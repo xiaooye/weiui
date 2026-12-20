@@ -1,6 +1,7 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 84f265e0675d3d39
+// @generated ee2630849dcb7a97
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
+import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import {
   type Dyn,
@@ -65,7 +66,11 @@ const family: Family = {
           if (x.p("src") !== undefined && !(x.n.v.has("failed") ? x.n.v.get("failed") : false)) {
             el(x, pl, "3", { m: ["img"] }, (node: Element) => {
               w(x, node, undefined, ["wui-avatar__image"], {
-                a: { src: x.p("src"), alt: x.p("alt") ?? x.p("name") ?? "" },
+                a: {
+                  src: x.p("src"),
+                  alt: x.p("alt") ?? x.p("name") ?? "",
+                  "data-alt-missing": x.p("alt") !== undefined || x.p("name") ? undefined : "",
+                },
                 on: { error: () => x.so("failed", true) },
               });
             });
@@ -94,6 +99,7 @@ const family: Family = {
     },
     p: { name: [2], colorFromName: [1], src: [2], alt: [2], size: [2, "md"] },
     rf: [["avatar", 0]],
+    b: [[checks, { c: { image: "Avatar" } }]],
     when: (x: X) =>
       !(ctx(x, "wui-avatar-group") !== undefined) ||
       math(
@@ -108,9 +114,16 @@ const family: Family = {
       n: "AvatarImage",
       r: (x: X, pl: Place) => {
         el(x, pl, "8", { m: ["img", undefined, 1] }, (node: Element) => {
-          w(x, node, undefined, ["wui-avatar__image"], { d: { alt: "" } });
+          w(x, node, undefined, ["wui-avatar__image"], {
+            a: {
+              alt: x.p("alt") ?? "",
+              "data-alt-missing": x.p("alt") !== undefined ? undefined : "",
+            },
+          });
         });
       },
+      p: { alt: [2] },
+      b: [[checks, { c: { image: "AvatarImage" } }]],
     },
     fallback: {
       n: "AvatarFallback",

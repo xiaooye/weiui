@@ -13,7 +13,9 @@ import {
   eq,
   fallback,
   get,
+  ifElse,
   math,
+  none,
   not,
   or,
   own,
@@ -79,7 +81,11 @@ export const avatar = blueprint({
           [
             el("img", {
               class: ["wui-avatar__image"],
-              attrs: { src: prop("src"), alt: fallback(prop("alt"), prop("name"), "") },
+              attrs: {
+                src: prop("src"),
+                alt: fallback(prop("alt"), prop("name"), ""),
+                "data-alt-missing": ifElse(or(defined(prop("alt")), prop("name")), none, ""),
+              },
               // A picture that does not load gives way to the fallback.
               on: { error: setOwn("failed", true) },
             }),
@@ -100,7 +106,17 @@ export const avatar = blueprint({
       description: "Its picture, written out.",
       tag: "img",
       class: ["wui-avatar__image"],
-      defaults: { alt: "" },
+      props: {
+        alt: {
+          type: "string",
+          optional: true,
+          description: "Describe the image, or pass an empty string for a decorative picture.",
+        },
+      },
+      attrs: {
+        alt: fallback(prop("alt"), ""),
+        "data-alt-missing": ifElse(defined(prop("alt")), none, ""),
+      },
       children: [],
     },
     AvatarFallback: {

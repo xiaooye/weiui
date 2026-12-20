@@ -19,6 +19,7 @@ import {
   list,
   type Node,
   omit,
+  or,
   prop,
   recurse,
   slot,
@@ -26,6 +27,7 @@ import {
   use,
   when,
 } from "../../format";
+import { rootNaming } from "../shared";
 
 /** What a task's item holds; `subtasks` renders its children. */
 const taskBody = (task: Expr, subtasks: Node): Node[] => [
@@ -78,6 +80,8 @@ export const taskList = blueprint({
         }),
         el("ol", {
           part: "list",
+          args: [or(defined(rootNaming["aria-label"]), defined(rootNaming["aria-labelledby"]))],
+          defaults: rootNaming,
           children: [
             // The items, when the consumer renders them (`TaskListItem`s); else one per task.
             slot({

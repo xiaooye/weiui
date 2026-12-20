@@ -80,5 +80,8 @@
     "build": "node ./scripts/fix-esm-specifiers.mjs",
     "test": "node ../../scripts/vitest-guard.mjs src/__tests__",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "terser": "5.51.4"
   }
 }

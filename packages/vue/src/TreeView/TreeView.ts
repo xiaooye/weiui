@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tree-view.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated f99257c05e3ece58
+// @generated 2c3f9637f4897b68
 import {
   createTreeViewController,
   type TreeNode,
@@ -9,6 +9,7 @@ import {
 import { defineComponent, Fragment, h, type PropType, useId, type VNodeChild } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed } from "../binding/diagnostics";
 import { partProps } from "../binding/part-props";
 import { eachTree } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -93,7 +94,11 @@ export const TreeView = /* @__PURE__ */ defineComponent({
       const controller = binding.read();
       return h(
         "ul",
-        { ...partProps(controller.getRootProps(), attrs), class: ["wui-tree", attrs.class] },
+        {
+          ...partProps(controller.getRootProps(), attrs),
+          ...diagnosed({ name: "TreeView", visible: "TreeView" }),
+          class: ["wui-tree", attrs.class],
+        },
         eachTree(controller.getNodes(), (node, nodes) =>
           h(Fragment, { key: node?.id }, [
             h("li", { ...partProps(controller.getItemProps(node)), class: "wui-tree__item" }, [

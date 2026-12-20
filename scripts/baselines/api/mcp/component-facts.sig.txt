@@ -1,5 +1,6 @@
 ComponentFacts	interface ComponentFacts
 ComponentFacts.component	component?: string
+ComponentFacts.keyboard	keyboard?: readonly SpecKeyboardScenario[]
 ComponentFacts.name	name: string
 ComponentFacts.options	options: FactOption[]
 ComponentFacts.partNames	partNames: string[]
@@ -33,4 +34,5 @@ renderSpec	function renderSpec(facts: ComponentFacts, compound?: readonly string
 unknownComponentMessage	function unknownComponentMessage(name: string): string
 internal:PortabilityClass	as in core/index.sig.txt
 internal:RegistryComponentSchema	as in mcp/registry-loader.sig.txt
+internal:SpecKeyboardScenario	as in core/spec.sig.txt
 internal:WeiFramework	as in core/index.sig.txt

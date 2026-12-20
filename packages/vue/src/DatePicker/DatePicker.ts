@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6c5fe4245eb2d325
+// @generated 9297a141f6e259ea
 import {
   announceFormValue,
   type CalendarMode,
@@ -34,7 +34,7 @@ import {
   useOverlayLayer,
   useSync,
 } from "../binding/page";
-import { partProps, withListener } from "../binding/part-props";
+import { partProps, withListener, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { Calendar } from "../Calendar/Calendar";
 import { FieldContext } from "../Field/Field";
@@ -78,8 +78,6 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
      */
     onRangeChange: { type: Function as PropType<(range: [Date, Date]) => void> },
     disabled: Boolean,
-    /** Names the trigger, or the field. */
-    label: String,
     /** What the trigger, or the field, reads with no date. */
     placeholder: String,
     /** Offers a button that clears the date. */
@@ -97,6 +95,8 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
      * the calendar as it takes focus.
      */
     variant: { type: String as PropType<"trigger" | "input">, default: "trigger" },
+    /** Names the trigger, or the field. Without it, the `aria-label` written on the picker. */
+    label: String,
     /** Dates (or spans) offered above the calendar, each a button that sets it. */
     presets: { type: Array as PropType<readonly DatePickerPreset[]> },
     /** The weekday the calendar's rows start on. Default: Sunday. */
@@ -135,7 +135,9 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
           return props.onRangeChange;
         },
         disabled: () => props.disabled,
-        label: () => props.label,
+        label: () => props.label ?? (attrs["aria-label"] as string | undefined),
+        labelledBy: () => attrs["aria-labelledby"] as string | undefined,
+        describedBy: () => attrs["aria-describedby"] as string | undefined,
         placeholder: () => props.placeholder,
         clearable: () => props.clearable,
         min: () => props.min,
@@ -180,8 +182,12 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
       return h(
         "div",
         {
-          ...partProps(controller.getRootProps(), attrs),
+          ...partProps(
+            controller.getRootProps(),
+            without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+          ),
           ref: element,
+          ...diagnosed({ label: "DatePicker", visible: "DatePicker" }),
           class: ["wui-date-picker", attrs.class],
         },
         h("div", { ref: control }, [

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b6d56914e03fccc4 -->
+<!-- @generated 77841df76cd31323 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -18,6 +18,7 @@ import {
   share,
   withListener,
 } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import Glyph from "../../binding/Glyph.svelte";
 import { focusAfterRender, useFormReset, useSync, whileOn } from "../../binding/page.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
@@ -53,6 +54,9 @@ let {
   onOpenChange,
   option,
   emptyState,
+  "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: AutoCompleteProps = $props();
@@ -151,10 +155,11 @@ whileOn(
 <div
   {...partProps(binding.controller.getRootProps(), rest)}
   class={["wui-autocomplete", className]}
+  {@attach diagnosed({"name":"AutoComplete","label":"AutoComplete","visible":"AutoComplete"})}
 >
   <div bind:this={wrapperElement} class="wui-autocomplete__wrapper">
     <input
-      {...partProps(fieldValidityProps(binding.controller.getInputProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)), withListener({ "aria-label": label, placeholder: placeholder }, "oninput", (event: Event) => {
+      {...partProps(fieldValidityProps(binding.controller.getInputProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, name), { "aria-label": label ?? ariaLabelAttribute, "aria-labelledby": (ariaLabelledbyAttribute ?? undefined), "aria-describedby": (ariaDescribedbyAttribute ?? undefined) }), withListener({ placeholder: placeholder }, "oninput", (event: Event) => {
       if (event.defaultPrevented) return;
       binding.controller.setInputValue((event.currentTarget as HTMLInputElement).value);
       }))}

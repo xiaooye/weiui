@@ -278,6 +278,8 @@ export const EXCLUDED_PROPS: Readonly<Record<string, string>> = {
   class: "styling belongs to the host",
   style: "styling belongs to the host",
   id: "ids in the page belong to the host",
+  labelledBy: "ids in the page belong to the host",
+  describedBy: "ids in the page belong to the host",
   form: "names a form element of the host page",
   locale: "the document's locale applies",
 };

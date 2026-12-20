@@ -1398,20 +1398,17 @@ Switch	states	root: data-disabled=""
 Switch	states	root: data-state="checked"
 Switch	states	root: data-state="unchecked"
 Tabs	callbacks	onValueChange
-Tabs	keyboard	list: keydown (no key table)
 Tabs	methods	isSelected
 Tabs	methods	select
 Tabs	methods	syncValue
 Tabs	options	activationMode="manual"
 Tabs	options	loop=false
-Tabs	options	orientation="vertical"
 Tabs	options	value: controlled
 Tabs	states	content: data-selected=""
 Tabs	states	content: data-state="active"
 Tabs	states	content: data-state="inactive"
 Tabs	states	content: hidden="true"
 Tabs	states	list: aria-orientation="horizontal"
-Tabs	states	list: aria-orientation="vertical"
 Tabs	states	list: data-orientation="horizontal"
 Tabs	states	list: data-orientation="vertical"
 Tabs	states	root: data-orientation="horizontal"

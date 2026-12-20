@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/response-error.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e6f85f5484314bb1
+// @generated d30b7a7c4ff86d6c
 import { focusClosestOnRemoval } from "@weiui/core";
 import { createResponseErrorController, type ResponseErrorController } from "@weiui/core/ai";
 import {
@@ -130,7 +130,7 @@ export const ResponseErrorRetry = /* @__PURE__ */ defineComponent({
         {
           ...partProps(controller.getRetryProps(), attrs),
           ref: retry,
-          ...diagnosed({ name: "ResponseErrorRetry" }),
+          ...diagnosed({ name: "ResponseErrorRetry", visible: "ResponseErrorRetry" }),
           class: [attrs.class],
         },
         controller.getRetryLabel(),

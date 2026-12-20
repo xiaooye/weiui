@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e283d254a49d6e61
+// @generated afbcb7c31b34eceb
 import {
   createMenuController,
   formatFor,
@@ -121,7 +121,7 @@ export const MenuTrigger = /* @__PURE__ */ defineComponent({
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getTriggerProps(), attrs),
         ref: root.trigger,
-        ...diagnosed({ name: "MenuTrigger" }, props.asChild),
+        ...diagnosed({ name: "MenuTrigger", visible: "MenuTrigger" }, props.asChild),
         class: ["wui-menu__trigger", attrs.class],
       });
     };
@@ -254,6 +254,7 @@ export const MenuItem = /* @__PURE__ */ defineComponent({
             }),
             attrs,
           ),
+          ...diagnosed({ name: "MenuItem", visible: "MenuItem" }),
           class: ["wui-menu__item", attrs.class],
         },
         [
@@ -339,6 +340,7 @@ export const MenuCheckboxItem = /* @__PURE__ */ defineComponent({
             }),
             attrs,
           ),
+          ...diagnosed({ name: "MenuCheckboxItem", visible: "MenuCheckboxItem" }),
           class: ["wui-menu__item", attrs.class],
         },
         [
@@ -428,6 +430,7 @@ export const MenuRadioItem = /* @__PURE__ */ defineComponent({
             }),
             attrs,
           ),
+          ...diagnosed({ name: "MenuRadioItem", visible: "MenuRadioItem" }),
           class: ["wui-menu__item", attrs.class],
         },
         [

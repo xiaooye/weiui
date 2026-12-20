@@ -6,6 +6,8 @@ import {
   tokensOfGroup,
 } from "../tokens.js";
 
+export type { TokenTable };
+
 export interface GetTokensInput {
   /** `color`, `spacing`, `font`, `shape`, `size`, `shadow`, `motion`, `zIndex`… or a longer prefix. */
   group?: string;

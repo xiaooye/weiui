@@ -329,10 +329,12 @@ DatePickerDraft.text	text: string
 DatePickerOptions	interface DatePickerOptions extends LocalizedOptions<DatePickerStrings>
 DatePickerOptions.clearable	clearable?: Live<boolean>
 DatePickerOptions.defaultValue	defaultValue?: Date | null
+DatePickerOptions.describedBy	describedBy?: Live<string | undefined>
 DatePickerOptions.disabled	disabled?: Live<boolean>
 DatePickerOptions.id	id: string
 DatePickerOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
 DatePickerOptions.label	label?: Live<string | undefined>
+DatePickerOptions.labelledBy	labelledBy?: Live<string | undefined>
 DatePickerOptions.max	max?: Live<Date | undefined>
 DatePickerOptions.min	min?: Live<Date | undefined>
 DatePickerOptions.mode	mode?: Live<CalendarMode>
@@ -485,9 +487,11 @@ FileUploadController.removeFile	removeFile(index: number): void
 FileUploadController.reset	reset(): void
 FileUploadOptions	interface FileUploadOptions<Item extends FileInfo = FileInfo> extends LocalizedOptions<FileUploadStrings>
 FileUploadOptions.accept	accept?: Live<string | undefined>
+FileUploadOptions.describedBy	describedBy?: Live<string | undefined>
 FileUploadOptions.disabled	disabled?: Live<boolean | undefined>
 FileUploadOptions.files	files?: () => readonly Item[] | undefined
 FileUploadOptions.label	label?: Live<string | undefined>
+FileUploadOptions.labelledBy	labelledBy?: Live<string | undefined>
 FileUploadOptions.maxFiles	maxFiles?: Live<number | undefined>
 FileUploadOptions.maxSize	maxSize?: Live<number | undefined>
 FileUploadOptions.multiple	multiple?: Live<boolean | undefined>
@@ -579,6 +583,7 @@ InputNumberController.reset	reset(): void
 InputNumberController.setValue	setValue(value: number): void
 InputNumberOptions	interface InputNumberOptions extends LocalizedOptions<InputNumberStrings>
 InputNumberOptions.defaultValue	defaultValue?: number
+InputNumberOptions.describedBy	describedBy?: Live<string | undefined>
 InputNumberOptions.disabled	disabled?: Live<boolean>
 InputNumberOptions.formatOptions	formatOptions?: Live<Intl.NumberFormatOptions | undefined>
 InputNumberOptions.formatValueText	formatValueText?: (value: number) => string | undefined
@@ -969,11 +974,13 @@ SliderController.valueAt	valueAt(point: SliderPoint, track: SliderRect, directio
 SliderDirection	type SliderDirection = "ltr" | "rtl"
 SliderOptions	interface SliderOptions<Value extends SliderValue = SliderValue> extends LocalizedOptions<SliderStrings>
 SliderOptions.defaultValue	defaultValue?: Value
+SliderOptions.describedBy	describedBy?: Live<string | undefined>
 SliderOptions.direction	direction?: (element: unknown) => SliderDirection
 SliderOptions.disabled	disabled?: Live<boolean>
 SliderOptions.formatValueText	formatValueText?: (value: number) => string | undefined
 SliderOptions.id	id: string
 SliderOptions.label	label?: Live<string | undefined>
+SliderOptions.labelledBy	labelledBy?: Live<string | undefined>
 SliderOptions.max	max?: Live<number>
 SliderOptions.measure	measure?: (element: unknown) => SliderRect | undefined
 SliderOptions.min	min?: Live<number>
@@ -1413,7 +1420,7 @@ createTransferController	function createTransferController<Item extends Collecti
 createTreeViewController	function createTreeViewController<Node extends TreeViewNode = TreeViewNode>(options: TreeViewOptions<Node>): TreeViewController<Node>
 fieldControlProps	function fieldControlProps(field: FieldController | undefined, own: FieldControlOptions): WeiDOMProps
 fieldDescribedBy	function fieldDescribedBy(field: FieldDescribing | null, existing: string | undefined): string | undefined
-fieldValidityProps	function fieldValidityProps(props: WeiDOMProps, field: FieldController | null | undefined, invalid?: boolean): WeiDOMProps
+fieldValidityProps	function fieldValidityProps(props: WeiDOMProps, field: FieldController | null | undefined, invalid?: boolean, naming?: { "aria-label"?: string; "aria-labelledby"?: string; "aria-describedby"?: string; }): WeiDOMProps
 fileNames	function fileNames(files: readonly FileInfo[]): string[]
 flagOf	function flagOf(given: boolean | string | null | undefined): boolean | undefined
 formFieldInvalid	function formFieldInvalid(form: Pick<FormValidationController<unknown>, "getFieldError"> | null | undefined, name: string | undefined): boolean

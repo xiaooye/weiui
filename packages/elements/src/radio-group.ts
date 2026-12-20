@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated b4e403566c74103c
+// @generated ea5f52ca3163c352
 import {
   announceFormValue,
   fieldValidityProps,
@@ -233,7 +233,7 @@ const family: Family = {
       fw: ["input", "item"],
       rf: [["radio", ["input", "item"]]],
       b: [
-        [checks, { c: { label: "RadioGroupItem" }, f: 1 }],
+        [checks, { c: { label: "RadioGroupItem", visible: "RadioGroupItem" }, f: 1 }],
         [unique, ["RadioGroup", "RadioGroupItem"]],
       ],
       sl: {

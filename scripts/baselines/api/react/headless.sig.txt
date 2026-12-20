@@ -37,12 +37,15 @@ ComboboxProps.onValueChange	onValueChange?: (value: string) => void
 DIAGNOSTIC_CODES	const DIAGNOSTIC_CODES: {…}
 DIAGNOSTIC_CODES.WUI101	readonly WUI101: "A part is rendered outside its root component"
 DIAGNOSTIC_CODES.WUI102	readonly WUI102: "A dialog, drawer, popover or command palette has no title and no aria-label"
-DIAGNOSTIC_CODES.WUI103	readonly WUI103: "An icon-only button, trigger or close button has no accessible name"
+DIAGNOSTIC_CODES.WUI103	readonly WUI103: "An icon-only control or item has no accessible name"
 DIAGNOSTIC_CODES.WUI104	readonly WUI104: "A form control has no label"
 DIAGNOSTIC_CODES.WUI105	readonly WUI105: "An owner-held value has no change handler"
 DIAGNOSTIC_CODES.WUI106	readonly WUI106: "A component switches between owner-held and self-held state"
 DIAGNOSTIC_CODES.WUI107	readonly WUI107: "Two items share the same value"
 DIAGNOSTIC_CODES.WUI108	readonly WUI108: "A tooltip trigger cannot receive focus"
+DIAGNOSTIC_CODES.WUI109	readonly WUI109: "An image has no alternative text or explicit decorative intent"
+DIAGNOSTIC_CODES.WUI110	readonly WUI110: "An actionable or long toast disappears automatically"
+DIAGNOSTIC_CODES.WUI111	readonly WUI111: "A control's accessible name omits its visible label"
 DIAGNOSTIC_CODES.WUI201	readonly WUI201: "A message list has no accessible name"
 DIAGNOSTIC_CODES.WUI202	readonly WUI202: "Two messages in one list share an id"
 DIAGNOSTIC_CODES.WUI203	readonly WUI203: "Text was appended to a stream that is no longer streaming"
@@ -282,10 +285,12 @@ UseCommandPaletteOptions.recent	recent?: CommandPaletteRecent
 UseDatePickerOptions	interface UseDatePickerOptions
 UseDatePickerOptions.clearable	clearable?: boolean
 UseDatePickerOptions.defaultValue	defaultValue?: Date | null
+UseDatePickerOptions.describedBy	describedBy?: string
 UseDatePickerOptions.disabled	disabled?: boolean
 UseDatePickerOptions.id	id?: string
 UseDatePickerOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
 UseDatePickerOptions.label	label?: string
+UseDatePickerOptions.labelledBy	labelledBy?: string
 UseDatePickerOptions.locale	locale?: string
 UseDatePickerOptions.max	max?: Date
 UseDatePickerOptions.min	min?: Date
@@ -337,9 +342,11 @@ UseFieldValidationOptions.name	name?: string
 UseFieldValidationOptions.validate	validate?: StandardSchemaV1
 UseFileUploadOptions	interface UseFileUploadOptions
 UseFileUploadOptions.accept	accept?: string
+UseFileUploadOptions.describedBy	describedBy?: string
 UseFileUploadOptions.disabled	disabled?: boolean
 UseFileUploadOptions.files	files?: readonly File[]
 UseFileUploadOptions.label	label?: string
+UseFileUploadOptions.labelledBy	labelledBy?: string
 UseFileUploadOptions.maxFiles	maxFiles?: number
 UseFileUploadOptions.maxSize	maxSize?: number
 UseFileUploadOptions.multiple	multiple?: boolean
@@ -366,6 +373,7 @@ UseFormValidationOptions.schema	schema?: StandardSchemaV1<unknown, Output>
 UseFormValidationOptions.values	values?: unknown
 UseInputNumberOptions	interface UseInputNumberOptions
 UseInputNumberOptions.defaultValue	defaultValue?: number
+UseInputNumberOptions.describedBy	describedBy?: string
 UseInputNumberOptions.diagnostics	diagnostics?: false
 UseInputNumberOptions.disabled	disabled?: boolean
 UseInputNumberOptions.formatOptions	formatOptions?: Intl.NumberFormatOptions
@@ -494,11 +502,13 @@ UseSidebarOptions.id	id?: string
 UseSidebarOptions.onCollapsedChange	onCollapsedChange?: (collapsed: boolean) => void
 UseSliderOptions	interface UseSliderOptions
 UseSliderOptions.defaultValue	defaultValue?: SliderValue
+UseSliderOptions.describedBy	describedBy?: string
 UseSliderOptions.diagnostics	diagnostics?: false
 UseSliderOptions.disabled	disabled?: boolean
 UseSliderOptions.formatValueText	formatValueText?: (value: number) => string
 UseSliderOptions.id	id?: string
 UseSliderOptions.label	label?: string
+UseSliderOptions.labelledBy	labelledBy?: string
 UseSliderOptions.max	max?: number
 UseSliderOptions.min	min?: number
 UseSliderOptions.onValueChange	onValueChange?: (value: number | number[]) => void
@@ -659,7 +669,7 @@ useKeyboardNav	function useKeyboardNav(props: UseKeyboardNavProps): UseKeyboardN
 useLocalizedOptions	function useLocalizedOptions<Group extends keyof WeiStrings>(group: Group, locale?: string): { strings: () => Partial<WeiStrings[Group]> | undefined; locale: () => string; }
 useMenu	function useMenu(options?: UseMenuOptions): MenuController
 useMultiSelect	function useMultiSelect<Item extends CollectionItem>(options: UseMultiSelectOptions<Item>): MultiSelectController<Item>
-useOutsideClick	function useOutsideClick(ref: RefObject<HTMLElement | null>, handler: () => void, active: boolean, ignoreRef?: RefObject<HTMLElement | null>): void
+useOutsideClick	function useOutsideClick(ref: RefObject<HTMLElement | null>, handler: () => void, active: boolean, ignoreRef?: RefObject<HTMLElement | null>, activation?: "press" | "release"): void
 usePagination	function usePagination(options: UsePaginationOptions): PaginationController
 usePopover	function usePopover(options?: UsePopoverOptions): PopoverController
 useRadioGroup	function useRadioGroup(options: UseRadioGroupOptions): RadioGroupController

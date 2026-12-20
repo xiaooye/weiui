@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { controllerDeclarations } from "../../../scripts/lib/controller-declarations";
 import * as aiControllers from "../src/ai";
 import { blueprintFiles, planBlueprints } from "../src/blueprint";
 import { coreTypes } from "../src/blueprint/core-types";
@@ -46,29 +47,7 @@ for (const name of Object.keys(controllerSamples))
     problems.push(`samples.ts: ${name} names no Core controller (create${name}Controller)`);
 
 /* The declarations' half. */
-const configPath = join(core, "tsconfig.json");
-const config = ts.getParsedCommandLineOfConfigFile(
-  configPath,
-  {},
-  {
-    ...ts.sys,
-    onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
-      throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-    },
-  },
-);
-if (config === undefined) throw new Error(`cannot read ${configPath}`);
-const entryFiles = [join(core, "src", "controllers.ts"), join(core, "src", "ai", "index.ts")];
-const program = ts.createProgram(entryFiles, config.options);
-const checker = program.getTypeChecker();
-const exported = new Map<string, ts.Symbol>();
-for (const entryFile of entryFiles) {
-  const entrySource = program.getSourceFile(entryFile);
-  const moduleSymbol = entrySource && checker.getSymbolAtLocation(entrySource);
-  if (moduleSymbol === undefined) throw new Error(`cannot read ${relative(core, entryFile)}`);
-  for (const symbol of checker.getExportsOfModule(moduleSymbol))
-    if (!exported.has(symbol.name)) exported.set(symbol.name, symbol);
-}
+const { checker, lookup } = controllerDeclarations(core);
 
 const flat = (text: string) => text.replace(/\s+/g, " ").trim();
 const describe = (symbol: ts.Symbol) =>
@@ -91,14 +70,7 @@ interface Declared {
 }
 
 function declared(factory: string): Declared {
-  const symbol = exported.get(factory);
-  if (symbol === undefined)
-    throw new Error(`${factory} is exported from neither src/controllers.ts nor src/ai/index.ts`);
-  const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
-  const declaration = target.declarations?.find(ts.isFunctionDeclaration);
-  if (declaration === undefined) throw new Error(`${factory} is not a function declaration`);
-  const signature = checker.getSignatureFromDeclaration(declaration);
-  if (signature === undefined) throw new Error(`${factory} has no signature`);
+  const { signature, declaration } = lookup(factory);
 
   // An option whose whole type is a type parameter (`defaultValue?: Value`) is written as what the
   // parameter may be, its constraint (`SliderValue`): the bare name says nothing to a reader of

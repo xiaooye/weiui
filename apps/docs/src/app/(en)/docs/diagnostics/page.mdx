@@ -2,7 +2,7 @@ import { DIAGNOSTIC_CODES } from "@weiui/core";
 
 # Diagnostics
 
-When a component is used wrongly, WeiUI says so in the console, once, in development. A message reads `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx` (`WUI2xx` for the AI components). The codes are stable: a code is never reused for another mistake. In production every diagnostic is silent and stripped; the one exception is a part rendered outside its root (`WUI101`), which still throws, with the code alone. Every runtime raises `WUI102`, `WUI103`, `WUI104`, `WUI107` and `WUI108`, from the same checks in Core. `WUI101` is thrown by React, Vue and Svelte (an element's part outside its element is plain HTML that nothing upgrades, so Elements has nothing to throw). `WUI105` and `WUI106` are raised by React and Vue, the two runtimes where the owner of a value must also listen for its change (in Vue, `v-model` does both); a Svelte component and an element keep working with a value that is only given. The examples below are written in React. Elements read `process.env.NODE_ENV`, which a bundler replaces: on a page that loads them with no bundler, their diagnostics are silent.
+When a component is used wrongly, WeiUI says so in the console, once, in development. A message reads `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx` (`WUI2xx` for the AI components). The codes are stable: a code is never reused for another mistake. In production every diagnostic is silent and stripped; the one exception is a part rendered outside its root (`WUI101`), which still throws, with the code alone. Every runtime raises `WUI102`, `WUI103`, `WUI104`, `WUI107`, `WUI108`, `WUI109`, `WUI110` and `WUI111`, from the same checks in Core. `WUI101` is thrown by React, Vue and Svelte (an element's part outside its element is plain HTML that nothing upgrades, so Elements has nothing to throw). `WUI105` and `WUI106` are raised by React and Vue, the two runtimes where the owner of a value must also listen for its change (in Vue, `v-model` does both); a Svelte component and an element keep working with a value that is only given. The examples below are written in React. Elements read `process.env.NODE_ENV`, which a bundler replaces: on a page that loads them with no bundler, their diagnostics are silent.
 
 <table>
   <thead>
@@ -234,6 +234,18 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
 ```ts
 configureDiagnostics({ silence: ["WUI108"] });
 ```
+
+<h2 id="wui109">WUI109</h2>
+
+{DIAGNOSTIC_CODES.WUI109}. Give an informative image a short description. An Avatar can use the person’s name. For a decorative image, set `alt=""` explicitly. Spaces alone do not count as a description.
+
+<h2 id="wui110">WUI110</h2>
+
+{DIAGNOSTIC_CODES.WUI110}. For a Toast with an action or a long message, use `duration={0}` to keep it available. The check flags automatic dismissal when there is an action or the title and description together reach 80 Unicode code points. This threshold is a review aid.
+
+<h2 id="wui111">WUI111</h2>
+
+{DIAGNOSTIC_CODES.WUI111}. Keep the visible words in the accessible name so a person using voice control can speak what they see. For a button labelled “Save”, “Save changes” works. Check the text referenced by `aria-labelledby` first, then `aria-label`.
 
 ## AI components
 

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/reasoning.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 1a13c716e0aa9102 -->
+<!-- @generated 8284e3f991dde67b -->
 <!--
 @component
 Named "Thinking" while it streams, "Thought for 12 seconds" once done; the ticking count is for the eye.
@@ -17,7 +17,7 @@ const root = ReasoningContext.get("ReasoningTrigger");
 <button
   {...partProps(root.controller.getTriggerProps(), rest)}
   class={[className]}
-  {@attach diagnosed({"name":"ReasoningTrigger"})}
+  {@attach diagnosed({"name":"ReasoningTrigger","visible":"ReasoningTrigger"})}
 >
   {root.controller.getLabel()}{#if !(root.controller.getElapsedText() === "")}
     {" "}<span {...partProps(root.controller.getElapsedProps())}>

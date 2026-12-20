@@ -48,6 +48,7 @@ export const inputNumber = blueprint({
     // Named by its owner's `aria-label`; in a field, by the field's label, through the input's ID.
     label: from(fallback(attr("aria-label"), ifElse(context("Field"), null, none))),
     labelledBy: from(attr("aria-labelledby")),
+    describedBy: from(attr("aria-describedby")),
     inputId: from(get(invoke(get(context("Field"), "getIds")), "control")),
     // The locale it writes numbers in: its own, else its provider's.
     locale: from(fallback(prop("locale"), provided("locale"))),

@@ -29,6 +29,7 @@ import {
   use,
   when,
 } from "../../format";
+import { partNaming } from "../shared";
 
 const lines = call("getLines");
 
@@ -92,6 +93,9 @@ export const codeBlock = blueprint({
       tag: "pre",
       part: "code",
       ref: "code",
+      // A name written on the block is the code's: a region then (`getCodeProps(named)`).
+      args: [or(defined(partNaming["aria-label"]), defined(partNaming["aria-labelledby"]))],
+      defaults: partNaming,
       measure: { read: "overflow", into: "measured", resize: true },
       children: [
         el("code", {

@@ -260,6 +260,11 @@ export interface PartUses {
   readonly emits: boolean;
   /** Attributes the consumer writes that go to Core instead of the element. */
   readonly attrs: readonly string[];
+  /**
+   * Attributes the consumer wrote on the root that this part reads (`rootAttr`); the root holds
+   * them for it and does not put them on its own element. (Added 2026-12-19.)
+   */
+  readonly rootAttrs: readonly string[];
   /** What it reads of the provider (`provided`), by name. (Added 2026-12-17.) */
   readonly provided?: readonly ProvidedName[];
   /** Other blueprints' public parts it renders (`use`), by part. (Added 2026-12-17.) */
@@ -351,6 +356,8 @@ export interface ComponentPlan {
   readonly shared: {
     readonly refs: readonly string[];
     readonly props: readonly PropPlan[];
+    /** Attributes written on the root that other parts read (`rootAttr`). (Added 2026-12-19.) */
+    readonly attrs: readonly string[];
   };
   /** Other blueprints' components it reads (`context`). */
   readonly contexts: readonly string[];
@@ -416,6 +423,7 @@ const REF_KINDS = new Set([
   "none",
   "slotted",
   "attr",
+  "rootAttr",
   "element",
   "labelOf",
   "index",
@@ -1165,6 +1173,7 @@ function planOne(
   const parts: PartPlan[] = [];
   const sharedRefs = new Set<string>();
   const sharedProps = new Set<string>();
+  const sharedAttrs = new Set<string>();
   const contexts = new Set<string>();
   const fragments = new Set<string>();
   const renders = new Map<string, string>();
@@ -1199,6 +1208,7 @@ function planOne(
       services: new Set<string>(),
       emits: false,
       attrs: new Set<string>(),
+      rootAttrs: new Set<string>(),
       provided: new Set<ProvidedName>(),
       parts: new Set<string>(),
     };
@@ -1298,6 +1308,13 @@ function planOne(
           break;
         case "attr":
           used.attrs.add(ref.name);
+          break;
+        case "rootAttr":
+          if (isRoot) problems.push(`${here}: the root reads its own attributes with attr()`);
+          else {
+            used.rootAttrs.add(ref.name);
+            sharedAttrs.add(ref.name);
+          }
           break;
         case "context":
           if (!names.has(ref.component))
@@ -1494,6 +1511,7 @@ function planOne(
           Object.keys(part.model ?? {}).length > 0 ||
           (isRoot && root.models.length > 0),
         attrs: [...used.attrs],
+        rootAttrs: [...used.rootAttrs],
         provided: [...used.provided].sort(),
         parts: [...used.parts].sort(),
       },
@@ -1537,6 +1555,8 @@ function planOne(
         ...part.uses,
         // The root holds the shared elements itself.
         sharedRefs: part.root ? [] : [...new Set([...part.uses.sharedRefs, ...shared])],
+        // And the attributes written on it that other parts read: not its element's.
+        attrs: part.root ? [...new Set([...part.uses.attrs, ...sharedAttrs])] : part.uses.attrs,
       },
     };
   });
@@ -1567,6 +1587,7 @@ function planOne(
     shared: {
       refs: [...sharedRefs].sort(),
       props: rootProps.filter((prop) => sharedProps.has(prop.name)),
+      attrs: [...sharedAttrs].sort(),
     },
     contexts: [...contexts].sort(),
     fragments: [...fragments].sort(),
@@ -1885,12 +1906,7 @@ export interface PartDiagnostics {
   /** Every plan element that is it: one per branch, where the part renders it in several. */
   readonly elements: readonly PlanElement[];
   /** The checks (`diagnostics-checks.ts`, `PartChecks`), each present only where it applies. */
-  readonly checks: {
-    readonly name?: string;
-    readonly overlay?: readonly [component: string, titlePart?: string];
-    readonly label?: string;
-    readonly trigger?: boolean;
-  };
+  readonly checks: import("../diagnostics-checks").PartChecks;
   /**
    * The name check (WUI103) is skipped while the part's `asChild` is on: the element is then the
    * consumer's own, which checks itself if it is a WeiUI part.
@@ -1920,13 +1936,34 @@ export function partChecks(plan: ComponentPlan, part: PartPlan): PartDiagnostics
   const checks: {
     -readonly [Key in keyof PartDiagnostics["checks"]]: PartDiagnostics["checks"][Key];
   } = {};
-  if (part.layer !== undefined && element === own) {
+  if ((part.layer !== undefined || part.name === "Confirmation") && element === own) {
     const title = plan.parts.find((each) => each.name === `${plan.name}Title`)?.name;
     checks.overlay = title === undefined ? [plan.name] : [plan.name, title];
   }
   if (tag === "input" || tag === "select" || tag === "textarea") checks.label = part.name;
   if (written === undefined && element.part === "trigger") checks.trigger = true;
   if (tag === "button" && element === own) checks.name = part.name;
+  if (
+    ["MenuItem", "MenuRadioItem", "MenuCheckboxItem", "SelectItem", "ComboboxItem"].includes(
+      part.name,
+    )
+  )
+    checks.name = part.name;
+  if (["AutoComplete", "MultiSelect", "TreeView", "CommandPalette"].includes(part.name))
+    checks.name = part.name;
+  if (
+    ["AutoComplete", "DatePicker", "InputNumber", "FileUpload", "MultiSelect", "Slider"].includes(
+      part.name,
+    )
+  )
+    checks.label = part.name;
+  if (part.name === "SelectTrigger") {
+    delete checks.name;
+    checks.label = part.name;
+  }
+  if (["Avatar", "AvatarImage", "StreamingText"].includes(part.name)) checks.image = part.name;
+  if (part.name === "Toast") checks.timing = part.name;
+  if (checks.name || checks.label) checks.visible = part.name;
   if (Object.keys(checks).length === 0) return undefined;
   const same = elements.filter((each) =>
     element.forward ? each.forward : each.own && !elements.some((other) => other.forward),

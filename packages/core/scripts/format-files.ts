@@ -52,7 +52,7 @@ export function formatFiles(
     }
     const biome = join(repo, "node_modules", "@biomejs", "biome", "bin", "biome");
     // The top directories, not the files: a list of 373 paths nears Windows' command-line limit.
-    const tops = [...new Set([...where.values()].map((shown) => shown.split("/")[0]))];
+    const tops = [...new Set([...where.values()].map((shown) => shown.split("/", 1)[0] ?? shown))];
     for (let pass = 0; pass < passes; pass++) {
       const result = spawnSync(
         process.execPath,

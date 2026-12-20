@@ -1,5 +1,8 @@
-import { type LintWarning, lintCode } from "../lint.js";
 import type { RegistryComponentSchema, RegistryIndex } from "../registry-types.js";
+import { type LintWarning, lintFile } from "../rules.js";
+import { readUsage, type UsageSyntax } from "../usage-source.js";
+
+export type { UsageSyntax };
 
 export interface CheckUsageDeps {
   /**
@@ -12,15 +15,18 @@ export interface CheckUsageDeps {
 }
 
 export interface CheckUsageInput {
-  /** Raw TSX source to check. */
+  /** Source syntax may be given explicitly for ambiguous snippets. */
+  syntax?: UsageSyntax;
+  path?: string;
   code: string;
 }
 
 export interface CheckUsageOutput {
   warnings: LintWarning[];
+  limitations?: Array<{ line: number; message: string }>;
 }
 
-/** Check a TSX snippet against the WeiUI usage rules (`WUI001`…). */
+/** Check one UI source file against the WeiUI usage rules (`WUI001`…). */
 export async function checkUsage(
   deps: CheckUsageDeps,
   input: CheckUsageInput,
@@ -28,7 +34,18 @@ export async function checkUsage(
   const index = await deps.loadIndex?.().catch(() => undefined);
   const exports = index?.components.flatMap((entry) => entry.exports ?? [entry.name]);
   // Only the components the snippet names are loaded: their records hold the declared props.
-  const used = new Set(input.code.match(/<([A-Z][A-Za-z0-9]*)/g)?.map((tag) => tag.slice(1)));
+  const source = await readUsage(input.code, input.path, input.syntax);
+  const owners = new Map(
+    index?.components.flatMap((entry) =>
+      (entry.exports ?? [entry.name]).map((name) => [name, entry.name] as const),
+    ),
+  );
+  const used = new Set(
+    source.elements
+      .map((el) => source.imports.find((i) => i.local === el.tag)?.imported ?? el.tag)
+      .filter((tag) => /^[A-Z]/.test(tag))
+      .map((tag) => owners.get(tag) ?? tag),
+  );
   const props = new Map<string, readonly string[]>();
   const childrenIn = new Map<string, readonly string[]>();
   if (deps.loadComponent)
@@ -49,22 +66,24 @@ export async function checkUsage(
       }),
     );
   return {
-    warnings: lintCode(input.code, {
+    warnings: lintFile(input.code, source, {
       ...(exports ? { exports } : {}),
       props: (component) => props.get(component),
       childrenIn: (tag) => childrenIn.get(tag),
     }),
+    ...(source.limitations?.length ? { limitations: source.limitations } : {}),
   };
 }
 
 export interface UsageFile {
   /** Shown in the findings (`src/App.tsx`); any label will do. */
   path: string;
+  syntax?: UsageSyntax;
   code: string;
 }
 
 export interface CheckUsageFilesOutput {
-  files: Array<{ path: string; warnings: LintWarning[] }>;
+  files: Array<{ path: string } & CheckUsageOutput>;
 }
 
 /** Check several files in one call: each file's findings keep its own line numbers. */
@@ -76,7 +95,7 @@ export async function checkUsageFiles(
   for (const file of input.files)
     files.push({
       path: file.path,
-      warnings: (await checkUsage(deps, { code: file.code })).warnings,
+      ...(await checkUsage(deps, file)),
     });
   return { files };
 }
@@ -87,6 +106,12 @@ export async function checkUsageFiles(
  */
 export function renderUsage(output: CheckUsageFilesOutput): string {
   const total = output.files.reduce((sum, file) => sum + file.warnings.length, 0);
+  const limits = output.files.flatMap(
+    (file) =>
+      file.limitations?.map((item) => `${file.path}:${item.line} unresolved — ${item.message}`) ??
+      [],
+  );
+  if (total === 0 && limits.length) return limits.join("\n");
   if (total === 0)
     return `ok: no issues in ${output.files.length} file${output.files.length === 1 ? "" : "s"}`;
   const lines = [`${total} issue${total === 1 ? "" : "s"}`];
@@ -95,6 +120,7 @@ export function renderUsage(output: CheckUsageFilesOutput): string {
       lines.push(`${file.path}:${warning.line} ${warning.code} ${warning.message}`);
       if (warning.suggestion) lines.push(`  fix: ${warning.suggestion}`);
     }
+  lines.push(...limits);
   lines.push(
     "next: get_diagnostic <code> explains a code; get_component <name> shows the real parts and props.",
   );

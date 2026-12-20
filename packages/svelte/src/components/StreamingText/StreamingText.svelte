@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/streaming-text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated c970f14bd6e6154d -->
+<!-- @generated 5cb71030e6ee3d26 -->
 <!--
 @component
 Give it the text so far and whether more is coming. The `code` slot replaces how a fence renders (`{ code, language, streaming }`), the `citation` slot a citation (`{ citation }`).
@@ -14,6 +14,7 @@ import {
 } from "@weiui/core/ai";
 import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, type Entry, type Field, partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { useSync, whileOn } from "../../binding/page.svelte.ts";
 import CodeBlock from "../CodeBlock/CodeBlock.svelte";
 import { MessageContext } from "../Message/context.ts";
@@ -237,7 +238,11 @@ whileOn(
       <hr {...partProps(binding.controller.getBlockProps(block))} />
     {/if}
   {/each}
-{/snippet}<div {...partProps(binding.controller.getRootProps(), rest)} class={[className]}>
+{/snippet}<div
+  {...partProps(binding.controller.getRootProps(), rest)}
+  class={[className]}
+  {@attach diagnosed({"image":"StreamingText"})}
+>
   {@render blocks(binding.controller.getBlocks())}{#if binding.state.streaming && (!(binding.controller.getCaretBlock() !== undefined))}
     <span {...partProps(binding.controller.getCaretProps())}></span>
   {/if}

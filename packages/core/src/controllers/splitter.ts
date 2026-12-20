@@ -162,6 +162,7 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
   let drag: { boundary: number; start: number; sizes: readonly number[] } | null = null;
   /** Whether the pointer moved while held on a separator: its release is then no click. */
   let dragged = false;
+  let press: { id: unknown; start: Point; boundary: number } | undefined;
   /** The sizes before the last step a click made: what a double click's second click restores. */
   let beforeStep: readonly number[] | undefined;
   /** A collapsed panel's size before it collapsed, so that it can be restored. */
@@ -239,6 +240,35 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
 
   const endDrag = () => {
     drag = null;
+  };
+
+  const cancelPress = (event: WeiUIEvent) => {
+    const id = (event as WeiUIEvent & { pointerId?: unknown }).pointerId;
+    if (!press || (id !== undefined && press.id !== id)) return;
+    press = undefined;
+    // A resize is applied on each deliberate move. A canceled drag stops there,
+    // with no click step. Undo only the incidental movement of a pending click.
+    if (!dragged && drag !== null) commit(drag.sizes);
+    dragged = true;
+    beforeStep = undefined;
+    endDrag();
+  };
+
+  // The separator's visible bounds are narrower than its pseudo-element hit area. Hit-test the
+  // actual page when possible, since pointer capture retargets the release to the separator.
+  const onHandle = (event: WeiUIEvent, point: Point) => {
+    const handle = event.currentTarget as
+      | {
+          ownerDocument?: { elementFromPoint(x: number, y: number): unknown };
+          contains?(node: unknown): boolean;
+        }
+      | undefined;
+    const hit = handle?.ownerDocument?.elementFromPoint?.(point.x, point.y);
+    if (handle?.ownerDocument?.elementFromPoint)
+      return handle === hit || handle.contains?.(hit) === true;
+    // With no page hit-test, measure travel from the known hit rather than the
+    // visible bar. Its expanded target can extend well beyond that box.
+    return !!press && Math.hypot(point.x - press.start.x, point.y - press.start.y) <= DRAG_SLOP;
   };
 
   /**
@@ -344,20 +374,51 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
         },
         listeners: {
           pointerdown: (event) => {
+            const { button, pointerId } = event as WeiUIEvent & {
+              button?: unknown;
+              pointerId?: unknown;
+            };
+            if (press || (button !== undefined && button !== 0)) return;
             const point = pointOf(event);
             const root = measureRoot(event);
             if (point === undefined || root === undefined) return;
+            press = { id: pointerId, start: point, boundary };
             startDrag(boundary, point, root.rect, root.direction);
             capturePointer(event);
           },
           pointermove: (event) => {
-            if (drag === null) return;
+            const { buttons, pointerId } = event as WeiUIEvent & {
+              buttons?: unknown;
+              pointerId?: unknown;
+            };
+            if (!press || press.id !== pointerId || press.boundary !== boundary || drag === null)
+              return;
+            if (buttons === 0) {
+              cancelPress(event);
+              return;
+            }
             const point = pointOf(event);
             const root = measureRoot(event);
-            if (point !== undefined && root !== undefined) dragTo(point, root.rect, root.direction);
+            if (point === undefined || root === undefined) return;
+            const moved =
+              orientation() === "vertical" ? point.y - press.start.y : point.x - press.start.x;
+            if (dragged || Math.abs(moved) > DRAG_SLOP) beforeStep = undefined;
+            dragTo(point, root.rect, root.direction);
           },
-          pointerup: endDrag,
-          pointercancel: endDrag,
+          pointerup: (event) => {
+            if (!press || press.id !== (event as WeiUIEvent & { pointerId?: unknown }).pointerId)
+              return;
+            const point = pointOf(event);
+            if (!dragged && (!point || !onHandle(event, point))) {
+              if (drag) commit(drag.sizes);
+              dragged = true;
+              beforeStep = undefined;
+            }
+            press = undefined;
+            endDrag();
+          },
+          pointercancel: cancelPress,
+          lostpointercapture: cancelPress,
           keydown: (event) => {
             // Enter collapses or restores a collapsible panel beside the separator, as the window
             // splitter pattern has it; with none beside it, Enter is left alone.
@@ -374,7 +435,9 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
             resize(boundary, delta);
           },
           click: (event) => stepByClick(boundary, event),
-          dblclick: () => toggleCollapse(boundary),
+          dblclick: () => {
+            if (!dragged) toggleCollapse(boundary);
+          },
         },
       };
     },

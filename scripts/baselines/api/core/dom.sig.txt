@@ -1,8 +1,12 @@
+LONG_TOAST_LENGTH	const LONG_TOAST_LENGTH
 PartChecks	interface PartChecks
+PartChecks.image	readonly image?: string
 PartChecks.label	readonly label?: string
 PartChecks.name	readonly name?: string
 PartChecks.overlay	readonly overlay?: readonly [ component: string, titlePart?: string ]
+PartChecks.timing	readonly timing?: string
 PartChecks.trigger	readonly trigger?: boolean
+PartChecks.visible	readonly visible?: string
 PartElement	interface PartElement
 PartElement.closest	closest(selector: string): unknown
 PartElement.focus	focus(options?: { preventScroll?: boolean; }): void

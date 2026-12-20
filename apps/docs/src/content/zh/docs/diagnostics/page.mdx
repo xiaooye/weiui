@@ -2,7 +2,7 @@ import { DIAGNOSTIC_CODES } from "@weiui/core";
 
 # 诊断信息
 
-组件用错了的时候，WeiUI 会在开发环境的控制台里说出来，每个问题只说一次。消息的格式是 `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx`（AI 组件用 `WUI2xx`）。代码是稳定的：一个代码绝不会被挪给另一种错误。在生产环境里，所有诊断都不出声，并且会被移除；唯一的例外是渲染在根组件之外的部件（`WUI101`），它仍然会抛出错误，只带代码本身。`WUI102`、`WUI103`、`WUI104`、`WUI107` 和 `WUI108` 四个运行时都会报，用的是 Core 里的同一套检查。`WUI101` 由 React、Vue 和 Svelte 抛出（Elements 的部件写在元素之外时只是没有被升级的普通 HTML，没有可抛的地方）。`WUI105` 和 `WUI106` 由 React 和 Vue 报：只有这两个运行时要求持有值的一方同时监听它的变化（在 Vue 里 `v-model` 两件事都做了）；Svelte 组件和 Elements 元素在只给值的情况下仍然正常工作。下面的例子用 React 写。Elements 读取 `process.env.NODE_ENV`，由打包器替换：页面不经打包器直接加载它们时，诊断不出声。
+组件用错了的时候，WeiUI 会在开发环境的控制台里说出来，每个问题只说一次。消息的格式是 `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx`（AI 组件用 `WUI2xx`）。代码是稳定的：一个代码绝不会被挪给另一种错误。在生产环境里，所有诊断都不出声，并且会被移除；唯一的例外是渲染在根组件之外的部件（`WUI101`），它仍然会抛出错误，只带代码本身。`WUI102`、`WUI103`、`WUI104`、`WUI107`、`WUI108`、`WUI109`、`WUI110` 和 `WUI111` 四个运行时都会报，用的是 Core 里的同一套检查。`WUI101` 由 React、Vue 和 Svelte 抛出（Elements 的部件写在元素之外时只是没有被升级的普通 HTML，没有可抛的地方）。`WUI105` 和 `WUI106` 由 React 和 Vue 报：只有这两个运行时要求持有值的一方同时监听它的变化（在 Vue 里 `v-model` 两件事都做了）；Svelte 组件和 Elements 元素在只给值的情况下仍然正常工作。下面的例子用 React 写。Elements 读取 `process.env.NODE_ENV`，由打包器替换：页面不经打包器直接加载它们时，诊断不出声。
 
 下表和各节开头的说明文字来自库本身，是英文。
 
@@ -236,6 +236,18 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
 ```ts
 configureDiagnostics({ silence: ["WUI108"] });
 ```
+
+<h2 id="wui109">WUI109</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI109}</span>。用简短的文字说明图片传达的信息。Avatar 可以使用人物姓名。纯装饰图片应显式设置 `alt=""`。只填写空格无法说明图片内容。
+
+<h2 id="wui110">WUI110</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI110}</span>。Toast 带有操作或内容较长时，可设置 `duration={0}` 让通知保留。若通知会自动关闭，且带有操作，或标题和描述合计达到 80 个 Unicode 码点，组件会提示检查。这个长度只用于提醒。
+
+<h2 id="wui111">WUI111</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI111}</span>。使用语音控制的人会说出屏幕上的文字。例如，按钮显示“保存”，无障碍名称可以是“保存更改”。先检查 `aria-labelledby` 引用的文本，再检查 `aria-label`。
 
 ## AI 组件
 

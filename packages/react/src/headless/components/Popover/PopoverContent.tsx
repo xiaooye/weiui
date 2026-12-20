@@ -31,7 +31,7 @@ export function PopoverContent({ children, ...props }: PopoverContentProps) {
 
   useFocusTrap(contentRef, isOpen && controller.isModal());
   // Core decides what a press outside does; only the page can tell what is outside.
-  const overlay = useOutsidePress(contentRef, controller, isOpen);
+  const overlay = useOutsidePress(contentRef, controller, isOpen, undefined, "release");
   usePopoverFocus(contentRef, isOpen);
 
   if (!isOpen) return null;

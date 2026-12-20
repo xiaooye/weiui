@@ -30,7 +30,7 @@ const outputs = (dir) => tree(dir).filter((file) => /\.(?:js|d\.ts)(?:\.map)?$/.
 const snapshot = (dir) =>
   hash(JSON.stringify(outputs(dir).map((file) => [file, hash(readFileSync(file))])));
 
-export async function compile(root, finish) {
+export async function compile(root, finish, transformKey) {
   const dist = join(root, "dist");
   const cache = join(root, "node_modules", ".cache", "weiui-tsc");
   mkdirSync(cache, { recursive: true });
@@ -49,6 +49,7 @@ export async function compile(root, finish) {
       ),
       hash(readFileSync(new URL(import.meta.url))),
       Boolean(finish),
+      transformKey,
     ]),
   );
   let reuse = false;
@@ -114,19 +115,24 @@ export async function compile(root, finish) {
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
   await compile(process.cwd());
 
-export async function buildEsm(root) {
-  await compile(root, async (emitted) => {
-    const SPECIFIER = /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])(\.{1,2}(?:\/[^"']*)?)\2/g;
-    for (const file of emitted) {
-      if (!/\.(js|d\.ts)$/.test(file)) continue;
-      const source = await readFile(file, "utf8");
-      const fixed = source.replace(SPECIFIER, (whole, lead, quote, specifier) => {
-        if (/\.(?:js|json)$/.test(specifier)) return whole;
-        const target = join(dirname(file), specifier);
-        const suffix = existsSync(`${target}.js`) ? ".js" : "/index.js";
-        return `${lead}${quote}${specifier}${suffix}${quote}`;
-      });
-      if (fixed !== source) await writeFile(file, fixed, "utf8");
-    }
-  });
+export async function buildEsm(root, transform) {
+  await compile(
+    root,
+    async (emitted) => {
+      const SPECIFIER = /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])(\.{1,2}(?:\/[^"']*)?)\2/g;
+      for (const file of emitted) {
+        if (!/\.(js|d\.ts)$/.test(file)) continue;
+        const source = await readFile(file, "utf8");
+        const fixed = source.replace(SPECIFIER, (whole, lead, quote, specifier) => {
+          if (/\.(?:js|json)$/.test(specifier)) return whole;
+          const target = join(dirname(file), specifier);
+          const suffix = existsSync(`${target}.js`) ? ".js" : "/index.js";
+          return `${lead}${quote}${specifier}${suffix}${quote}`;
+        });
+        if (transform && file.endsWith(".js")) await transform.emit(file, fixed);
+        else if (fixed !== source) await writeFile(file, fixed, "utf8");
+      }
+    },
+    transform?.key,
+  );
 }

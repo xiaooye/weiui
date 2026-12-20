@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5579cd5ab2d4ef08
+// @generated 01b758e79218d439
 import { createPopoverController, type PopoverController, showOverlay } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
@@ -114,7 +114,7 @@ export const PopoverTrigger = /* @__PURE__ */ defineComponent({
           ? asChild(slots.default?.(), ownProps)
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
-        ...diagnosed({ name: "PopoverTrigger" }, props.asChild),
+        ...diagnosed({ name: "PopoverTrigger", visible: "PopoverTrigger" }, props.asChild),
         class: ["wui-popover__trigger", attrs.class],
       });
     };
@@ -219,7 +219,7 @@ export const PopoverClose = /* @__PURE__ */ defineComponent({
           controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
           attrs,
         ),
-        ...diagnosed({ name: "PopoverClose" }, props.asChild),
+        ...diagnosed({ name: "PopoverClose", visible: "PopoverClose" }, props.asChild),
         class: ["wui-popover__close", attrs.class],
       });
     };

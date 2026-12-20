@@ -1,11 +1,11 @@
 // Generated from packages/core/src/blueprint/components/ai/message-list.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1b7abd19a3728793
+// @generated b62ee382fac29ff1
 import { createMessageListController, type MessageListController } from "@weiui/core/ai";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync } from "../binding/page";
-import { partProps, useListens } from "../binding/part-props";
+import { partProps, useListens, without } from "../binding/part-props";
 import { withAiProvider } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { whileOn } from "../binding/when";
@@ -24,10 +24,6 @@ export const MessageList = /* @__PURE__ */ withAiProvider(
     props: {
       /** The ID its parts' IDs are derived from. Generated when absent. */
       id: String,
-      /** The list's name. */
-      label: String,
-      /** The id of the element that names the list. */
-      labelledBy: String,
       /** How many messages are loaded. */
       count: { type: Number, required: true },
       /** How many messages the whole conversation has, when known. */
@@ -40,6 +36,16 @@ export const MessageList = /* @__PURE__ */ withAiProvider(
       historyThreshold: { type: Number, default: 400 },
       /** How close to the end, in pixels, still counts as at the end. */
       stickThreshold: { type: Number, default: 48 },
+      /**
+       * The list's name. Without it, the `aria-label` written on the list; else "Conversation".
+       * Ignored with `labelledBy`.
+       */
+      label: String,
+      /**
+       * The IDs of the elements that name the list, over `label`. Without it, the `aria-labelledby`
+       * written on the list.
+       */
+      labelledBy: String,
       /**
        * How much of a response is spoken; the provider's when absent (the provider it renders is
        * given it).
@@ -63,8 +69,8 @@ export const MessageList = /* @__PURE__ */ withAiProvider(
       const binding = bindController(() =>
         createMessageListController({
           id: props.id ?? generatedId,
-          label: () => props.label,
-          labelledBy: () => props.labelledBy,
+          label: () => props.label ?? (attrs["aria-label"] as string | undefined),
+          labelledBy: () => props.labelledBy ?? (attrs["aria-labelledby"] as string | undefined),
           count: () => props.count,
           total: () => props.total,
           moreHistory: () => props.moreHistory,
@@ -95,25 +101,40 @@ export const MessageList = /* @__PURE__ */ withAiProvider(
       );
       return () => {
         const controller = binding.read();
-        return h("div", { ...partProps(controller.getRootProps(), attrs), class: [attrs.class] }, [
-          h(
-            "div",
-            { ...partProps(controller.getScrollerProps()), ref: scroller },
-            h("div", { ...partProps(controller.getContentProps()), ref: content }, [
-              h(
-                "div",
-                { ...partProps(controller.getHistoryStatusProps()) },
-                controller.getHistoryStatusText(),
-              ),
-              slots.default?.(),
-            ]),
-          ),
-          h(
-            "button",
-            { ...partProps(controller.getJumpToLatestProps()) },
-            slots.jumpToLatest?.() ?? controller.getJumpToLatestLabel(),
-          ),
-        ]);
+        return h(
+          "div",
+          {
+            ...partProps(
+              controller.getRootProps(),
+              without(attrs, ["aria-describedby", "aria-label", "aria-labelledby"]),
+            ),
+            class: [attrs.class],
+          },
+          [
+            h(
+              "div",
+              {
+                ...partProps(controller.getScrollerProps(), {
+                  "aria-describedby": attrs["aria-describedby"] as string | undefined,
+                }),
+                ref: scroller,
+              },
+              h("div", { ...partProps(controller.getContentProps()), ref: content }, [
+                h(
+                  "div",
+                  { ...partProps(controller.getHistoryStatusProps()) },
+                  controller.getHistoryStatusText(),
+                ),
+                slots.default?.(),
+              ]),
+            ),
+            h(
+              "button",
+              { ...partProps(controller.getJumpToLatestProps()) },
+              slots.jumpToLatest?.() ?? controller.getJumpToLatestLabel(),
+            ),
+          ],
+        );
       };
     },
   }),

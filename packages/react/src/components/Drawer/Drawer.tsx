@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8a1ae5113b22c4dc
+// @generated ef1faea4886d414c
 "use client";
 import type { DrawerController, DrawerSide } from "@weiui/core";
 import {
@@ -167,7 +167,7 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
     const contentRef = useRef<HTMLDialogElement>(null);
     const portalTarget = usePortalTarget(to, inline);
     const shown = controller.isOpen() && portalTarget !== undefined;
-    const overlay = useOutsidePress([contentRef], controller, shown, onInteractOutside);
+    const overlay = useOutsidePress([contentRef], controller, shown, onInteractOutside, "release");
     useFocusMoves(shown, contentRef);
     const overlayRef = useRef<HTMLDivElement>(null);
     const { native } = useUnanchoredLayer(contentRef, shown, {
@@ -186,7 +186,7 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
       setLocalOpened(true);
     }, [effect0]);
     const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, contentRef), [ref]);
-    const nameRef = useOverlayNameRef<HTMLDialogElement>("Drawer", undefined, setRef);
+    const overlayNameRef = useOverlayNameRef<HTMLDialogElement>("Drawer", undefined, setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
     if (!(controller.isOpen() || localOpened)) return null;
     const transitionStyle = controller.getState().dragOffset === 0 ? undefined : "none";
@@ -223,11 +223,11 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
           />
         )}
         {asChild ? (
-          <Slot ref={nameRef} {...elementProps}>
+          <Slot ref={overlayNameRef} {...elementProps}>
             {content}
           </Slot>
         ) : (
-          <dialog ref={nameRef} {...elementProps}>
+          <dialog ref={overlayNameRef} {...elementProps}>
             {content}
           </dialog>
         )}

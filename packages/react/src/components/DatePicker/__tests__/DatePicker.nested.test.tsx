@@ -37,6 +37,8 @@ const picker = () => screen.queryByRole("dialog", { name: "Choose date" });
 const press = (element: Element) => {
   fireEvent.pointerDown(element);
   fireEvent.mouseDown(element);
+  fireEvent.pointerUp(element);
+  fireEvent.mouseUp(element);
 };
 
 async function openAll(user: ReturnType<typeof userEvent.setup>) {
@@ -69,7 +71,12 @@ describe("DatePicker in a Dialog in a Drawer", () => {
     act(() => press(picker() as HTMLElement));
     expect(picker()).not.toBeNull();
     // In the dialog, outside the picker: the picker closes, the dialog and the drawer stay.
-    act(() => press(screen.getByRole("button", { name: "In dialog" })));
+    const insideDialog = screen.getByRole("button", { name: "In dialog" });
+    fireEvent.pointerDown(insideDialog);
+    expect(picker()).not.toBeNull();
+    fireEvent.pointerUp(picker() as HTMLElement);
+    expect(picker()).not.toBeNull();
+    act(() => press(insideDialog));
     expect(picker()).toBeNull();
     expect(screen.getByTestId("dialog")).toBeInTheDocument();
     // On the page: the dialog, now the topmost, closes; the drawer stays.

@@ -1,9 +1,9 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2e82819497e960d3
+// @generated 620f392f0dc04956
 import type { TabsActivationMode, TabsOrientation } from "@weiui/core";
 import { createTabsController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
-import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
+import { attr, define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { discover } from "./runtime/parts.js";
 import { el, slot } from "./runtime/render.js";
@@ -52,7 +52,15 @@ const family: Family = {
           "3",
           { m: ["div", "list", 1] },
           (node: Element) => {
-            w(x, node, x.c.getListProps?.(), ["wui-tabs__list"]);
+            w(x, node, x.c.getListProps?.(), ["wui-tabs__list"], {
+              d: {
+                "aria-label": attr(x, "aria-label") ?? attr(x, "aria-label", 1),
+                "aria-labelledby":
+                  attr(x, "aria-labelledby") ??
+                  (attr(x, "aria-label") !== undefined ? undefined : attr(x, "aria-labelledby", 1)),
+                "aria-describedby": attr(x, "aria-describedby") ?? attr(x, "aria-describedby", 1),
+              },
+            });
           },
           (pl: Place) => {
             slot(x, pl, "default", undefined, 1);
@@ -79,7 +87,7 @@ const family: Family = {
       },
       p: { value: [2], disabled: [1, false] },
       b: [
-        [checks, { c: { name: "TabsTrigger" } }],
+        [checks, { c: { name: "TabsTrigger", visible: "TabsTrigger" } }],
         [unique, ["Tabs", "TabsTrigger"]],
       ],
       sl: { default: [["button", "trigger", 1]] },
@@ -118,6 +126,7 @@ const family: Family = {
     } as never),
   pd: discover,
   cb: binding,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**

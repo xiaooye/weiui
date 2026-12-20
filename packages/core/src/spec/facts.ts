@@ -1,6 +1,7 @@
 import { activityFacts } from "../ai/activity/spec-facts";
 import { conversationFacts } from "../ai/conversation/spec-facts";
 import { promptFacts } from "../ai/prompt/spec-facts";
+import { serverRenderingFacts } from "./rendering";
 import type { ComponentFacts } from "./types";
 
 /**
@@ -12,7 +13,7 @@ import type { ComponentFacts } from "./types";
  * list and the scenarios agree. Server-rendering safety comes with a check that renders the parts
  * on the server.
  */
-export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
+const behaviorFacts: Readonly<Record<string, ComponentFacts>> = {
   Accordion: {
     scenarios: [
       "headers-are-collapsed-buttons-in-headings",
@@ -139,11 +140,34 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
     ],
   },
   Tabs: {
+    // targetIndex and getListProps in controllers/tabs.ts. Activation is a
+    // separate click on the focused trigger, so a controlled owner can decline it.
+    keyboard: [
+      {
+        part: "list",
+        keys: ["ArrowRight", "ArrowLeft"],
+        effect:
+          "In a horizontal list, focus the next or previous enabled tab. Wrap when loop is enabled. Automatic activation requests selection.",
+      },
+      {
+        part: "list",
+        keys: ["ArrowDown", "ArrowUp"],
+        effect:
+          "In a vertical list, focus the next or previous enabled tab. Wrap when loop is enabled. Automatic activation requests selection.",
+      },
+      {
+        part: "list",
+        keys: ["Home", "End"],
+        effect:
+          "Focus the first or last enabled tab. Automatic activation requests selection. Manual activation leaves selection unchanged.",
+      },
+    ],
     scenarios: [
       "inspect-finds-nothing",
       "structure",
       "tab-enters-on-selected-then-panel",
       "arrows-select",
+      "vertical-arrows-select",
       "arrows-skip-disabled-and-wrap",
       "home-end-select-first-and-last",
       "click-selects",
@@ -607,4 +631,14 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
   ...conversationFacts,
   ...promptFacts,
   ...activityFacts,
+};
+
+export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
+  ...behaviorFacts,
+  ...Object.fromEntries(
+    Object.entries(serverRenderingFacts).map(([name, serverRendering]) => [
+      name,
+      { ...behaviorFacts[name], serverRendering },
+    ]),
+  ),
 };

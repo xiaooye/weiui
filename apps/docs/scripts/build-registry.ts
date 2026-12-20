@@ -481,7 +481,11 @@ function importedParts(examples: RegistryExampleSchema[], name: string): string[
 }
 
 function buildComponent(project: Project, name: string, folder: string): RegistryComponentSchema {
-  const tsxPath = join(REACT_COMPONENTS_DIR, folder, `${folder}.tsx`);
+  const source =
+    blueprints.find((b) => b.name === folder)?.entry === "ai"
+      ? join(REACT_COMPONENTS_DIR, "..", "ai", "components")
+      : REACT_COMPONENTS_DIR;
+  const tsxPath = join(source, folder, `${folder}.tsx`);
   const mdx = findMdxSource(name);
   const description = mdx ? extractDescriptionFromMdx(mdx.section) : "";
   const examples = mdx ? extractExamples(mdx.section, name) : [];

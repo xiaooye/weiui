@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d7d4f23cf68d6236
+// @generated 3143d23dd344e0ae
 import { focusPart } from "@weiui/core";
 import { AI_STRINGS, type ConfirmationStatus, createConfirmationController } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
@@ -113,6 +113,7 @@ const family: Family = {
           },
         ],
       ],
+      [checks, { c: { overlay: ["Confirmation", "ConfirmationTitle"] } }],
     ],
     sl: { default: [["div", "root", 1]], details: [["div", "root", 1]] },
   },
@@ -244,7 +245,7 @@ const family: Family = {
           },
         );
       },
-      b: [[checks, { c: { name: "ConfirmationDeny" } }]],
+      b: [[checks, { c: { name: "ConfirmationDeny", visible: "ConfirmationDeny" } }]],
       when: (x: X) => x.c.isPending?.(),
       sl: { default: [["button", "deny", 1]] },
     },
@@ -266,7 +267,7 @@ const family: Family = {
           },
         );
       },
-      b: [[checks, { c: { name: "ConfirmationEdit" } }]],
+      b: [[checks, { c: { name: "ConfirmationEdit", visible: "ConfirmationEdit" } }]],
       when: (x: X) => x.c.isPending?.() && x.c.canEdit?.(),
       sl: { default: [["button", "edit", 1]] },
     },
@@ -288,7 +289,7 @@ const family: Family = {
           },
         );
       },
-      b: [[checks, { c: { name: "ConfirmationApprove" } }]],
+      b: [[checks, { c: { name: "ConfirmationApprove", visible: "ConfirmationApprove" } }]],
       when: (x: X) => x.c.isPending?.(),
       sl: { default: [["button", "approve", 1]] },
     },

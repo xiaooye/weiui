@@ -43,6 +43,7 @@ export function useOutsidePress(
   whileActive(active, () => {
     const overlay = enterOverlay(document, { content: () => inside()[0] });
     const stop = watchOutsidePress(document, {
+      activation: "release",
       inside,
       overlay,
       onPress: (event) => {

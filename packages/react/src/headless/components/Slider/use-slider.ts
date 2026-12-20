@@ -33,6 +33,10 @@ export interface UseSliderOptions {
   orientation?: "horizontal" | "vertical";
   /** Names the slider; a slider of two thumbs names them its minimum and maximum. */
   label?: string;
+  /** The IDs of the elements that name the slider, over `label`. */
+  labelledBy?: string;
+  /** The IDs of the elements that describe the slider. */
+  describedBy?: string;
   /** The words for a value, for `aria-valuetext` and the tooltip. */
   formatValueText?: (value: number) => string;
 }
@@ -61,6 +65,8 @@ export function useSlider(options: UseSliderOptions): SliderController {
       disabled: () => latest.current.disabled ?? false,
       orientation: () => latest.current.orientation ?? "horizontal",
       label: () => latest.current.label,
+      labelledBy: () => latest.current.labelledBy,
+      describedBy: () => latest.current.describedBy,
       formatValueText: (value) => latest.current.formatValueText?.(value),
       measure: measureElement,
       direction: readDirection,

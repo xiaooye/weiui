@@ -26,6 +26,7 @@ import { ProgressBarDemo } from "../../../../../components/demos/ProgressBarDemo
 <Button
   onClick={() =>
     toast("Undo?", {
+      duration: 0,
       action: { label: "Undo", onClick: () => toast.success("Undone") },
     })
   }
@@ -69,6 +70,7 @@ toast.warning("Session expiring soon");
 const restoreMessage = () => console.log("restored");
 
 toast("Message archived", {
+  duration: 0,
   action: { label: "Undo", onClick: () => restoreMessage() },
 });
 ```

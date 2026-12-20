@@ -8,9 +8,9 @@ CreateServerOptions.loadIndex	loadIndex?: () => Promise<RegistryIndex>
 CreateServerOptions.loadTokens	loadTokens?: () => Promise<TokenTable>
 CreateServerOptions.registryDir	registryDir?: string
 SERVER_INSTRUCTIONS	const SERVER_INSTRUCTIONS: string
+TokenTable	type TokenTable = Readonly<Record<string, string | number>>
 createServer	function createServer(options?: CreateServerOptions): McpServer
 run	function run(): Promise<void>
 internal:DocsFiles	as in mcp/docs.sig.txt
 internal:RegistryComponentSchema	as in mcp/registry-loader.sig.txt
 internal:RegistryIndex	as in mcp/registry-loader.sig.txt
-internal:TokenTable	type internal:TokenTable = Readonly<Record<string, string | number>>

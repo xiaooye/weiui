@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b97a729b2e226a3d -->
+<!-- @generated 0c4a4d27c6997802 -->
 <!--
 @component
 A toggle button: wrap long lines, or scroll them.
@@ -20,7 +20,7 @@ const root = CodeBlockContext.get("CodeBlockWrap");
 <button
   {...partProps(root.controller.getWrapProps(), rest)}
   class={[className]}
-  {@attach diagnosed({"name":"CodeBlockWrap"})}
+  {@attach diagnosed({"name":"CodeBlockWrap","visible":"CodeBlockWrap"})}
 >
   {#if children}
     {@render children()}

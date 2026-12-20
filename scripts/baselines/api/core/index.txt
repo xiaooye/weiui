@@ -136,6 +136,7 @@ InputState	type
 InputStrings	type
 KbdStrings	type
 KeyedEntry	type
+LONG_TOAST_LENGTH	value
 Layer	type
 LayerOptions	type
 LayerSupport	type

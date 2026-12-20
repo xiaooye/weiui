@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 848da9b740a3b58f
+// @generated 739f02bb7c995d96
 "use client";
 import {
   type CommandPaletteController,
@@ -24,7 +24,7 @@ import {
   useRef,
 } from "react";
 import { useCommandPalette } from "../../headless/components/CommandPalette/use-command-palette";
-import { useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
+import { useAccessibleNameRef, useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
 import { useEnvironment } from "../../headless/hooks/use-environment";
 import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
@@ -163,7 +163,7 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
     });
     const portalTarget = usePortalTarget(to, inline);
     const shown = controller.isOpen() && portalTarget !== undefined;
-    useOutsidePress([elementRef], controller, shown, onInteractOutside);
+    useOutsidePress([elementRef], controller, shown, onInteractOutside, "release");
     useFocusMoves(shown, elementRef);
     const overlayRef = useRef<HTMLDivElement>(null);
     const { native } = useUnanchoredLayer(elementRef, shown, {
@@ -187,7 +187,16 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [effect1, effect1Arg0]);
     const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, elementRef), [ref]);
-    const nameRef = useOverlayNameRef<HTMLDialogElement>("CommandPalette", undefined, setRef);
+    const overlayNameRef = useOverlayNameRef<HTMLDialogElement>(
+      "CommandPalette",
+      undefined,
+      setRef,
+    );
+    const nameRef = useAccessibleNameRef<HTMLDialogElement>(
+      "CommandPalette",
+      false,
+      overlayNameRef,
+    );
     if (!controller.isOpen()) return null;
     return (
       <CommandPaletteContext.Provider value={{ controller }}>

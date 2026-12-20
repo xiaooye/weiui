@@ -1068,7 +1068,6 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
     optIn: assistant("a conversation that announces new messages to assistive technology"),
     omit: {
       count: "the number of its Message children",
-      labelledBy: "ids in the page belong to the host",
       moreHistory: "earlier messages load through the host's handler",
       loadingHistory: "earlier messages load through the host's handler",
       historyThreshold: "earlier messages load through the host's handler",

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8837bd2584dca4c2
+// @generated 1434ef224cf10bcf
 "use client";
 import type { TooltipController } from "@weiui/core";
 import {
@@ -167,7 +167,7 @@ export const TooltipContent = /* @__PURE__ */ Object.assign(
       offset: root.offset,
     });
     const setRef = useMemo(() => mergeRefs<HTMLSpanElement>(ref, contentRef), [ref]);
-    const nameRef = useOverlayNameRef<HTMLSpanElement>("Tooltip", undefined, setRef);
+    const overlayNameRef = useOverlayNameRef<HTMLSpanElement>("Tooltip", undefined, setRef);
     if (!controller.isOpen()) return null;
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"span">>(controller.getContentProps(), rest),
@@ -176,11 +176,11 @@ export const TooltipContent = /* @__PURE__ */ Object.assign(
     return (
       <PopupPortal layer={{ native: native || portalTarget === null, container: portalTarget }}>
         {asChild ? (
-          <Slot ref={nameRef} {...elementProps}>
+          <Slot ref={overlayNameRef} {...elementProps}>
             {children}
           </Slot>
         ) : (
-          <span ref={nameRef} {...elementProps}>
+          <span ref={overlayNameRef} {...elementProps}>
             {children}
           </span>
         )}

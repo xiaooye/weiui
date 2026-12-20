@@ -183,7 +183,15 @@ describe("the codes", () => {
         expect(text.fix, `${locale} ${code}`).not.toBe("");
       }
     }
-    expect(INSPECT_CODES).toEqual(["WUI102", "WUI103", "WUI104", "WUI108"]);
+    expect(INSPECT_CODES).toEqual([
+      "WUI102",
+      "WUI103",
+      "WUI104",
+      "WUI108",
+      "WUI109",
+      "WUI110",
+      "WUI111",
+    ]);
     expect(Object.keys(messagesOf("zh").composer.diagnostics.codes).sort()).toEqual(
       [...INSPECT_CODES].sort(),
     );

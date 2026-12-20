@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated fd06e1ed4d968b70
+// @generated 9ea82f0749c3cefe
 import {
   type SpeedDialDirection,
   type SpeedDialTriggerMode,
@@ -167,7 +167,7 @@ const family: Family = {
         );
       },
       p: { label: [2] },
-      b: [[checks, { c: { name: "SpeedDialAction" } }]],
+      b: [[checks, { c: { name: "SpeedDialAction", visible: "SpeedDialAction" } }]],
       sl: { default: [["button", "action", 1]] },
     },
   },

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 4be2d47d9c41e980
+// @generated 9a064889c77a8cbe
 import {
   announceFormValue,
   fieldValidityProps,
@@ -171,7 +171,7 @@ const family: Family = {
       },
       p: { value: [2], disabled: [1, false] },
       b: [
-        [checks, { c: { name: "ToggleGroupItem" } }],
+        [checks, { c: { name: "ToggleGroupItem", visible: "ToggleGroupItem" } }],
         [unique, ["ToggleGroup", "ToggleGroupItem"]],
       ],
       sl: { default: [["button", "item", 1]] },

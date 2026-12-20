@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 672c4e43d3125056
+// @generated c97d33406886c325
 "use client";
 import { focusPart } from "@weiui/core";
 import type { ConfirmationController, ConfirmationStatus } from "@weiui/core/ai";
@@ -14,7 +14,7 @@ import {
   useRef,
 } from "react";
 import { useConfirmation } from "../../../ai/headless/activity/Confirmation/use-confirmation";
-import { useAccessibleNameRef } from "../../../headless/hooks/use-diagnostics";
+import { useAccessibleNameRef, useOverlayNameRef } from "../../../headless/hooks/use-diagnostics";
 import { useFocusTrap } from "../../../headless/hooks/use-focus-trap";
 import { useFollowing } from "../../../headless/hooks/use-page";
 import { requireRoot } from "../../../headless/utils/diagnostics";
@@ -141,10 +141,15 @@ export const Confirmation = /* @__PURE__ */ Object.assign(
         : undefined,
     );
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, rootRef), [ref]);
+    const overlayNameRef = useOverlayNameRef<HTMLDivElement>(
+      "Confirmation",
+      "ConfirmationTitle",
+      setRef,
+    );
     return (
       <ConfirmationContext.Provider value={{ controller, title: title, description: description }}>
         <div
-          ref={setRef}
+          ref={overlayNameRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
           className={className}
         >

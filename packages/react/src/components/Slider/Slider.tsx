@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 71ec2e23dd0aabd3
+// @generated 3a1839bd75a925dc
 "use client";
 import {
   announceFormValue,
@@ -29,6 +29,7 @@ import {
   useFormValidationState,
 } from "../../headless/components/Form/form-context";
 import { useSlider } from "../../headless/components/Slider/use-slider";
+import { useControlLabelRef } from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { useFollowing } from "../../headless/hooks/use-page";
 import { requireRoot } from "../../headless/utils/diagnostics";
@@ -115,6 +116,8 @@ export const Slider = /* @__PURE__ */ Object.assign(
       form,
       onValueChange,
       "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -137,15 +140,18 @@ export const Slider = /* @__PURE__ */ Object.assign(
       disabled,
       orientation,
       label: label ?? attrAriaLabel,
+      labelledBy: attrAriaLabelledby,
+      describedBy: attrAriaDescribedby,
       formatValueText,
     });
     useFormReset(formAnchorRef, () => controller.syncValue(defaultValue ?? min ?? 0));
     const effect0 = controller.getValues();
     useFollowing(effect0, () => announceFormValue(formAnchorRef.current));
+    const labelRef = useControlLabelRef<HTMLDivElement>("Slider", ref);
     return (
       <SliderContext.Provider value={{ controller }}>
         <div
-          ref={ref}
+          ref={labelRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
           className={cn(
             "wui-slider",

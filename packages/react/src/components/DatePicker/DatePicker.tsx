@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c19b2cfa4decfbf8
+// @generated 98e379841a08427c
 "use client";
 import {
   announceFormValue,
@@ -33,7 +33,7 @@ import {
   FormValidationContext,
   useFormValidationState,
 } from "../../headless/components/Form/form-context";
-import { useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
+import { useControlLabelRef, useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
@@ -102,8 +102,6 @@ export interface DatePickerProps
   /** Called with a span once both of its ends are chosen, first to last: the consumer's to keep. */
   onRangeChange?: (range: [Date, Date]) => void;
   disabled?: boolean;
-  /** Names the trigger, or the field. */
-  label?: string;
   /** What the trigger, or the field, reads with no date. */
   placeholder?: string;
   /** Offers a button that clears the date. */
@@ -119,6 +117,8 @@ export interface DatePickerProps
    * calendar as it takes focus.
    */
   variant?: "trigger" | "input";
+  /** Names the trigger, or the field. Without it, the `aria-label` written on the picker. */
+  label?: string;
   /** Dates (or spans) offered above the calendar, each a button that sets it. */
   presets?: readonly DatePickerPreset[];
   /** The weekday the calendar's rows start on. Default: Sunday. */
@@ -147,13 +147,13 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
       range,
       onRangeChange,
       disabled = false,
-      label,
       placeholder,
       clearable = false,
       min,
       max,
       isDateDisabled,
       variant = "trigger",
+      label,
       presets,
       firstDayOfWeek = 0,
       monthChoice = false,
@@ -162,6 +162,9 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
       locale,
       onValueChange,
       topSlot,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -187,7 +190,9 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
       range,
       onRangeChange,
       disabled,
-      label,
+      label: label ?? attrAriaLabel,
+      labelledBy: attrAriaLabelledby,
+      describedBy: attrAriaDescribedby,
       placeholder,
       clearable,
       min,
@@ -202,6 +207,7 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
     const effect0 = formValueText(controller.getHiddenInputProps(name)?.attributes?.value);
     useFollowing(effect0, () => announceFormValue(formAnchorRef.current));
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
+    const labelRef = useControlLabelRef<HTMLDivElement>("DatePicker", setRef);
     return (
       <DatePickerContext.Provider
         value={{
@@ -221,7 +227,7 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
         }}
       >
         <div
-          ref={setRef}
+          ref={labelRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
           className={cn("wui-date-picker", className)}
         >
@@ -344,18 +350,24 @@ export const DatePickerContent = /* @__PURE__ */ Object.assign(
     const inputWrapperRef = root.inputWrapper;
     const triggerRef = root.trigger;
     const controlRef = root.control;
-    const overlay = useOutsidePress([contentRef, controlRef], controller, controller.isOpen());
+    const overlay = useOutsidePress(
+      [contentRef, controlRef],
+      controller,
+      controller.isOpen(),
+      undefined,
+      "release",
+    );
     useOverlayLayer(contentRef, controller.isOpen(), {
       anchor: root.variant === "input" ? inputWrapperRef : triggerRef,
       measure: true,
       offset: 4,
     });
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
-    const nameRef = useOverlayNameRef<HTMLDivElement>("DatePicker", undefined, setRef);
+    const overlayNameRef = useOverlayNameRef<HTMLDivElement>("DatePicker", undefined, setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
     return (
       <div
-        ref={nameRef}
+        ref={overlayNameRef}
         {...domProps<ComponentPropsWithoutRef<"div">>(controller.getContentProps(), rest)}
         className={cn("wui-date-picker__dropdown", className)}
       >

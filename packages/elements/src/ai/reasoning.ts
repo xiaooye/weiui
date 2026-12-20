@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/reasoning.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 594478f21c2150a1
+// @generated 901731ab8f7ea5f6
 import { AI_STRINGS, createReasoningController } from "@weiui/core/ai";
 import { active } from "../runtime/active.js";
 import { announcer } from "../runtime/ai.js";
@@ -88,7 +88,7 @@ const family: Family = {
           },
         );
       },
-      b: [[checks, { c: { name: "ReasoningTrigger" } }]],
+      b: [[checks, { c: { name: "ReasoningTrigger", visible: "ReasoningTrigger" } }]],
     },
     content: {
       n: "ReasoningContent",

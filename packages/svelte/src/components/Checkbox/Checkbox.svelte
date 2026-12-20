@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/checkbox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 2b28ed13ddf031ba -->
+<!-- @generated 09ae9155b15edc68 -->
 <script lang="ts">
 import { createChoiceController, flagOf, messageOf, resetChoiceInput } from "@weiui/core";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
@@ -95,7 +95,7 @@ const variants = {
       {...partProps(binding.controller.getInputProps({ description: typeof description === "function" || ((typeof description === "function" ? undefined : description) !== undefined), error: messageOf(error) !== undefined, describedBy: { before: (ariaDescribedbyAttribute ?? undefined) } }), rest)}
       bind:this={inputElement}
       class="wui-checkbox__input"
-      {@attach diagnosed({"label":"Checkbox"})}
+      {@attach diagnosed({"label":"Checkbox","visible":"Checkbox"})}
     />{#if children !== undefined || (label !== undefined)}
       <label {...partProps(binding.controller.getLabelProps())} class="wui-checkbox__label">
         {#if children}

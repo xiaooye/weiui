@@ -66,12 +66,23 @@ export const reactAdapter: RuntimeAdapter = createReactAdapter();
  * timeouts, intervals and `Date`. They also follow the real clock, so a scenario that never calls
  * `advance` runs as it did with real timers; animation frames and microtasks stay real.
  */
-export function installScenarioClock(): void {
+export function installScenarioClock(manual = false): void {
+  // In a boundary check (e.g. 199 ms + 1 ms), elapsed CPU time must not also
+  // advance the timer. Keep animation frames on the host clock, as Elements does.
+  const later = globalThis.setTimeout.bind(globalThis);
+  const stop = globalThis.clearTimeout.bind(globalThis);
+  const frame = globalThis.requestAnimationFrame;
+  const cancel = globalThis.cancelAnimationFrame;
   beforeEach(() => {
     vi.useFakeTimers({
       toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
-      shouldAdvanceTime: true,
+      shouldAdvanceTime: !manual,
     });
+    if (manual) {
+      globalThis.requestAnimationFrame = (callback) =>
+        later(() => callback(performance.now()), 16) as unknown as number;
+      globalThis.cancelAnimationFrame = (handle) => stop(handle);
+    }
   });
   afterEach(() => {
     // jsdom runs animation frames on an interval it starts with the first frame asked for, and
@@ -80,6 +91,10 @@ export function installScenarioClock(): void {
     // file: run what is waiting first, so that frames start afresh.
     for (let round = 0; round < 10 && vi.getTimerCount() > 0; round += 1) vi.runOnlyPendingTimers();
     vi.useRealTimers();
+    if (manual) {
+      globalThis.requestAnimationFrame = frame;
+      globalThis.cancelAnimationFrame = cancel;
+    }
   });
 }
 

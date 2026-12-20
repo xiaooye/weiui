@@ -203,6 +203,18 @@ export const en = {
           what: "This tooltip's trigger cannot receive keyboard focus.",
           fix: "Make the trigger an enabled button or a link.",
         },
+        WUI109: {
+          what: "This image has no text alternative.",
+          fix: "Describe the image with alt text. For a decorative image, set alt to an empty string.",
+        },
+        WUI110: {
+          what: "This notification may disappear before someone can read it or use its action.",
+          fix: "Set the duration to zero or offer a persistent way to read the message and use the action.",
+        },
+        WUI111: {
+          what: "The accessible name omits the visible label.",
+          fix: "Include the words shown on the control in its accessible name.",
+        },
       } satisfies Record<InspectCode, { what: string; fix: string }>,
     },
     handles: {

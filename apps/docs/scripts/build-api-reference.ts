@@ -351,12 +351,24 @@ function svelteFixtures(): FixtureTable {
     if (!name || !path || !existsSync(path)) continue;
     let markup = readFileSync(path, "utf8").replace(/\r\n/g, "\n");
     // The fixture takes its props from the test that mounts it: give them where they are used.
-    const props = Object.fromEntries(
-      [...(match[4] ?? "").matchAll(/(\w+):\s*("[^"]*"|[\w.]+)/g)].map((m) => [m[1], m[2]]),
+    const props = new Map<string, string>();
+    for (const [, key, value] of (match[4] ?? "").matchAll(/(\w+):\s*("[^"]*"|[\w.]+)/g)) {
+      if (key && value) props.set(key, value);
+    }
+    // Only expand shorthand attributes. Named attributes like action={suggestions}
+    // and control flow still need a local binding for the original identifier.
+    const initial = [...props].map(([key, value]) => `${key}: ${value}`).join(", ");
+    markup = markup.replace(
+      /(let\s+[^;]+?=\s*)\$props\(\);/g,
+      (_, prefix: string) => `${prefix}{ ${initial} };`,
     );
-    markup = markup.replace(/^\s*let\s*\{[^}]*\}[^;]*\$props\(\);\n/m, "");
-    for (const [key, value] of Object.entries(props))
-      markup = markup.replace(new RegExp(`\\{${key}\\}`, "g"), `${key}=${value}`);
+    for (const [key, value] of props) {
+      const literal = value.startsWith('"') ? value : `{${value}}`;
+      markup = markup.replace(
+        new RegExp(`(\\s)\\{${key}\\}(?=[\\s/>])`, "g"),
+        `$1${key}=${literal}`,
+      );
+    }
     markup = markup.replace(/(\.\.\/)+index\.ts/g, "@weiui/svelte");
     markup = markup.replace(/<script lang="ts">\n\s*<\/script>\n+/, "");
     out[name] = {

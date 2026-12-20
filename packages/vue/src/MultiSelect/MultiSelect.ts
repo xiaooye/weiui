@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 24f23c6fde3996b1
+// @generated 71d7ec9d742f70e9
 import {
   announceFormValue,
   createMultiSelectController,
@@ -16,7 +16,7 @@ import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useFormReset, useOutsidePress, useOverlayLayer, useSync } from "../binding/page";
-import { partProps, withListener } from "../binding/part-props";
+import { partProps, withListener, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { whileOn } from "../binding/when";
 import { FieldContext } from "../Field/Field";
@@ -135,7 +135,11 @@ export const MultiSelect = /* @__PURE__ */ defineComponent({
       return h(
         "div",
         {
-          ...partProps(controller.getRootProps(), attrs),
+          ...partProps(
+            controller.getRootProps(),
+            without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+          ),
+          ...diagnosed({ name: "MultiSelect", label: "MultiSelect", visible: "MultiSelect" }),
           class: ["wui-multi-select", attrs.class],
         },
         [
@@ -148,8 +152,12 @@ export const MultiSelect = /* @__PURE__ */ defineComponent({
                     controller.getTriggerProps(),
                     field?.read(),
                     formFieldInvalid(form?.read(), props.name),
+                    {
+                      "aria-label": props.label ?? (attrs["aria-label"] as string | undefined),
+                      "aria-labelledby": attrs["aria-labelledby"] as string | undefined,
+                      "aria-describedby": attrs["aria-describedby"] as string | undefined,
+                    },
                   ),
-                  { "aria-label": props.label },
                 ),
                 ref: trigger,
                 class: "wui-multi-select__trigger",

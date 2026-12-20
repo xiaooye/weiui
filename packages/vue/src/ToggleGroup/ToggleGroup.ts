@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 26b396535738ecad
+// @generated 30f0087aafc34dc6
 import {
   announceFormValue,
   createToggleGroupController,
@@ -208,7 +208,7 @@ export const ToggleGroupItem = /* @__PURE__ */ defineComponent({
           ? asChild(slots.default?.(), ownProps)
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getItemProps(props.value, props.disabled), attrs),
-        ...diagnosed({ name: "ToggleGroupItem" }, props.asChild),
+        ...diagnosed({ name: "ToggleGroupItem", visible: "ToggleGroupItem" }, props.asChild),
         class: ["wui-toggle-group__item", attrs.class],
       });
     };

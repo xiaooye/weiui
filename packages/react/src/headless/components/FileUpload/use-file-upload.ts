@@ -15,6 +15,10 @@ export interface UseFileUploadOptions {
   disabled?: boolean;
   /** The drop zone's accessible name. */
   label?: string;
+  /** The IDs of the elements that name the drop zone, over `label`. */
+  labelledBy?: string;
+  /** The IDs of the elements that describe the drop zone. */
+  describedBy?: string;
   /** The file list, when the owner holds it. */
   files?: readonly File[];
   /** Upload progress per file name, from 0 to 100. */
@@ -48,6 +52,8 @@ export function useFileUpload(options: UseFileUploadOptions): FileUploadControll
       disabled: () => latest.current.disabled,
       // Without one, the strings table's `fileUpload.dropzone`, in the provider's language.
       label: () => latest.current.label,
+      labelledBy: () => latest.current.labelledBy,
+      describedBy: () => latest.current.describedBy,
       files: () => latest.current.files,
       progress: () => latest.current.progress,
       onFilesChange: (files) => latest.current.onFilesChange?.(files),

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated f354047567b74480
+// @generated f5cdcde6d6b58e3b
 import {
   announceFormValue,
   type CollectionItem,
@@ -15,7 +15,7 @@ import { focusAfterRender } from "./runtime/actions.js";
 import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { effects } from "./runtime/effects.js";
-import { type Dyn, define, type Family, type Place, w, type X } from "./runtime/element.js";
+import { attr, type Dyn, define, type Family, type Place, w, type X } from "./runtime/element.js";
 import { empty } from "./runtime/expr.js";
 import { hidden, sync, WuiFormElement } from "./runtime/form.js";
 import { closeIcon } from "./runtime/glyphs.js";
@@ -83,10 +83,15 @@ const family: Family = {
                     (x.c.getInputProps?.() ?? {}) as never,
                     ctx(x, "wui-field") as never,
                     formFieldInvalid(ctx(x, "wui-form") as never, x.p("name") as never) as never,
+                    {
+                      "aria-label": x.p("label") ?? attr(x, "aria-label"),
+                      "aria-labelledby": attr(x, "aria-labelledby"),
+                      "aria-describedby": attr(x, "aria-describedby"),
+                    } as never,
                   ),
                   ["wui-autocomplete__input"],
                   {
-                    a: { "aria-label": x.p("label"), placeholder: x.p("placeholder") },
+                    a: { placeholder: x.p("placeholder") },
                     on: {
                       input: (v: Event) =>
                         x.c.setInputValue?.(
@@ -307,6 +312,7 @@ const family: Family = {
           },
         ],
       ],
+      [checks, { c: { name: "AutoComplete", label: "AutoComplete", visible: "AutoComplete" } }],
     ],
     sl: {
       option: [
@@ -402,6 +408,7 @@ const family: Family = {
   pd: discover,
   cb: binding,
   post: sync,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**

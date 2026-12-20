@@ -98,7 +98,7 @@ export function useMenuContent(
   const { controller, triggerRef } = menu;
   const open = controller.isOpen();
 
-  useOutsidePress(contentRef, controller, open);
+  useOutsidePress(contentRef, controller, open, undefined, "release");
   useFocusMoves(open, contentRef, { enter: false, back: triggerRef, onlyWhenLost: true });
   useFocusFollowsHighlight(open, contentRef, "menu", controller.getState().highlightedIndex);
 

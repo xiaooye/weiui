@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated d3b3d782b212028e
+// @generated 54ea42520101e174
 import {
   type ChoiceController,
   createChoiceController,
@@ -141,7 +141,7 @@ export const Checkbox = /* @__PURE__ */ defineComponent({
                 without(attrs, ["class", "style", "aria-describedby"]),
               ),
               ref: input,
-              ...diagnosed({ label: "Checkbox" }),
+              ...diagnosed({ label: "Checkbox", visible: "Checkbox" }),
               class: "wui-checkbox__input",
             }),
             slots.default !== undefined || props.label !== undefined

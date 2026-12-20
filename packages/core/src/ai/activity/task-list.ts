@@ -53,7 +53,8 @@ export interface TaskListController extends Controller<TaskListState> {
   getHeaderProps(): WeiDOMProps;
   getHeadingProps(): WeiDOMProps;
   getProgressProps(): WeiDOMProps;
-  getListProps(): WeiDOMProps;
+  /** Use the header as the list's name unless the consumer supplied a name. */
+  getListProps(named?: boolean): WeiDOMProps;
   getItemProps(task: Task): WeiDOMProps;
   getItemIconProps(task: Task): WeiDOMProps;
   getItemStatusProps(task: Task): WeiDOMProps;
@@ -135,8 +136,11 @@ export function createTaskListController(options: TaskListOptions): TaskListCont
     }),
     getHeadingProps: () => ({ attributes: semanticPart(COMPONENT, "heading") }),
     getProgressProps: () => ({ attributes: semanticPart(COMPONENT, "progress") }),
-    getListProps: () => ({
-      attributes: { ...semanticPart(COMPONENT, "list"), "aria-labelledby": ids.part("header") },
+    getListProps: (named) => ({
+      attributes: {
+        ...semanticPart(COMPONENT, "list"),
+        ...(named ? {} : { "aria-labelledby": ids.part("header") }),
+      },
     }),
     getItemProps: (task) => ({
       attributes: {

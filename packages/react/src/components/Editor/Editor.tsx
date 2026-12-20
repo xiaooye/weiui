@@ -129,10 +129,8 @@ function ToolbarBtn({ action, isActive, label, shortcut, disabled, children }: T
       aria-pressed={isActive}
       title={fullLabel}
       disabled={disabled}
-      onMouseDown={(e) => {
-        e.preventDefault();
-        if (!disabled) action();
-      }}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => action()}
     >
       {/* A glyph ("H1", "1.", "B") standing for the name: the name is the label's, in words. */}
       <span aria-hidden="true">{children}</span>

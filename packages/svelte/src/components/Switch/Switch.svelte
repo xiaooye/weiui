@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/switch.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ea136e07ac7f5c19 -->
+<!-- @generated bd957b069c55f842 -->
 <script lang="ts">
 import { createChoiceController, resetChoiceInput } from "@weiui/core";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
@@ -87,7 +87,7 @@ const variants = { size: { sm: "wui-switch--sm", md: "", lg: "wui-switch--lg" } 
       {...partProps(binding.controller.getInputProps({ describedBy: { before: (ariaDescribedbyAttribute ?? undefined) } }), rest)}
       bind:this={inputElement}
       class="wui-switch__input"
-      {@attach diagnosed({"label":"Switch"})}
+      {@attach diagnosed({"label":"Switch","visible":"Switch"})}
     />{#if onLabel !== undefined}
       <span
         aria-hidden="true"

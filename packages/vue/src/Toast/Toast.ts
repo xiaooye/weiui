@@ -1,9 +1,10 @@
 // Generated from packages/core/src/blueprint/components/toast.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated afd14824de203fc4
+// @generated da30d1d7075a892d
 import { createToastController, type ToastController, toastWords } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed } from "../binding/diagnostics";
 import { whileActive } from "../binding/page";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -79,6 +80,7 @@ export const Toast = /* @__PURE__ */ defineComponent({
             attrs,
           ),
           ref: element,
+          ...diagnosed({ timing: "Toast" }),
           class: [
             "wui-toast",
             props.variant !== undefined && `wui-toast--${props.variant}`,

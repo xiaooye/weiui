@@ -32,6 +32,7 @@ export function outsidePress(
         const document = s.h.ownerDocument;
         overlay = enterOverlay(document, { content: () => n.o as HTMLElement | null });
         stop = watchOutsidePress(document, {
+          activation: "release",
           inside: () => [n.o, ...spec.i(new X(s, n))] as (Element | null)[],
           overlay,
           onPress: (event) => {

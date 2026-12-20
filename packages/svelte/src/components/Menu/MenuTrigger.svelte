@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 14647000663f4e7d -->
+<!-- @generated 6ce5fbf76463efa2 -->
 <script lang="ts">
 import { attachment, partProps } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
@@ -22,7 +22,7 @@ const root = MenuContext.get("MenuTrigger");
     {...partProps(root.controller.getTriggerProps(), rest)}
     bind:this={root.triggerElement}
     class={["wui-menu__trigger", className]}
-    {@attach diagnosed({"name":"MenuTrigger"}, child !== undefined)}
+    {@attach diagnosed({"name":"MenuTrigger","visible":"MenuTrigger"}, child !== undefined)}
   >
     {@render children?.()}
   </button>

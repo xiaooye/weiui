@@ -6,6 +6,7 @@
  */
 import {
   asProp,
+  attr,
   blueprint,
   call,
   el,
@@ -30,8 +31,9 @@ export const messageList = blueprint({
   entry: "ai",
   provider: "ai",
   options: {
-    label: asProp({ optional: true }),
-    labelledBy: asProp(),
+    // Its `label` / `labelledBy`, else the `aria-label` / `aria-labelledby` written on it: the log's.
+    label: from(fallback(prop("label"), attr("aria-label"))),
+    labelledBy: from(fallback(prop("labelledBy"), attr("aria-labelledby"))),
     count: asProp({ required: true }),
     total: asProp(),
     moreHistory: asProp(),
@@ -52,6 +54,17 @@ export const messageList = blueprint({
       tag: "div",
       part: "root",
       props: {
+        label: {
+          type: "string",
+          optional: true,
+          description:
+            'The list\'s name. Without it, the `aria-label` written on the list; else "Conversation". Ignored with `labelledBy`.',
+        },
+        labelledBy: {
+          type: "string",
+          description:
+            "The IDs of the elements that name the list, over `label`. Without it, the `aria-labelledby` written on the list.",
+        },
         announce: {
           type: { oneOf: ["status", "sentences", "complete"] },
           optional: true,
@@ -70,6 +83,7 @@ export const messageList = blueprint({
         el("div", {
           part: "scroller",
           ref: "scroller",
+          defaults: { "aria-describedby": attr("aria-describedby") },
           children: [
             el("div", {
               part: "content",

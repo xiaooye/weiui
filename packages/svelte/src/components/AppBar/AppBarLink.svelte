@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/app-bar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a405fd1af9c8ff88 -->
+<!-- @generated 388a6101feed2b34 -->
 <!--
 @component
 A page of its navigation, as a button.
@@ -20,7 +20,7 @@ let { active = false, children, child, class: className, ...rest }: AppBarLinkPr
     data-active={active ? "" : undefined}
     aria-current={active ? "page" : undefined}
     class={["wui-app-bar__link", className]}
-    {@attach diagnosed({"name":"AppBarLink"}, child !== undefined)}
+    {@attach diagnosed({"name":"AppBarLink","visible":"AppBarLink"}, child !== undefined)}
   >
     {@render children?.()}
   </button>

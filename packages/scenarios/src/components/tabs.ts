@@ -74,6 +74,26 @@ export const tabsScenarios = defineScenarios("Tabs", [
     },
   },
   {
+    id: "vertical-arrows-select",
+    title: "ArrowDown and ArrowUp move focus and select tabs in a vertical list",
+    fixture: "tabs-vertical",
+    async run(t) {
+      await t.mount("tabs-vertical");
+      const list = t.getByRole("tablist", { name: "Account" });
+      expect.equal(list.getAttribute("aria-orientation"), "vertical", "vertical tab list");
+      await t.tab();
+      expect.focused(t, tab(t, "Profile"), "first Tab");
+      await t.press("ArrowDown");
+      expect.focused(t, tab(t, "Password"), "ArrowDown");
+      shows(t, "Password");
+      expect.selected(tab(t, "Profile"), false);
+      await t.press("ArrowUp");
+      expect.focused(t, tab(t, "Profile"), "ArrowUp");
+      shows(t, "Profile");
+      expect.selected(tab(t, "Password"), false);
+    },
+  },
+  {
     id: "arrows-skip-disabled-and-wrap",
     title:
       "The arrow keys pass over a disabled tab and wrap from the last tab to the first and back",

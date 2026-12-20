@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/tabs.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 471be34f5bfbfc48 -->
+<!-- @generated f04ef37b6e5a2ef0 -->
 <script lang="ts">
 import { partProps } from "../../binding/core.svelte.ts";
 import { diagnosed, uniqueValue } from "../../binding/diagnostics.svelte.ts";
@@ -24,7 +24,7 @@ uniqueValue(root, "Tabs", "TabsTrigger", () => value);
   <button
     {...partProps(root.controller.getTriggerProps(value, disabled), rest)}
     class={["wui-tabs__trigger", className]}
-    {@attach diagnosed({"name":"TabsTrigger"}, child !== undefined)}
+    {@attach diagnosed({"name":"TabsTrigger","visible":"TabsTrigger"}, child !== undefined)}
   >
     {@render children?.()}
   </button>

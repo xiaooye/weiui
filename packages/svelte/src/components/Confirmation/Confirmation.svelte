@@ -1,10 +1,11 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a9ca32ded379fce4 -->
+<!-- @generated e8b23a231259b8d4 -->
 <script lang="ts">
 import { focusPart, trapFocus } from "@weiui/core";
 import { createConfirmationController } from "@weiui/core/ai";
 import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, partProps, share, withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { onPage, useSync } from "../../binding/page.svelte.ts";
 import ConfirmationActions from "./ConfirmationActions.svelte";
 import ConfirmationDescription from "./ConfirmationDescription.svelte";
@@ -95,6 +96,7 @@ useSync(
   }))}
   bind:this={rootElement}
   class={[className]}
+  {@attach diagnosed({"overlay":["Confirmation","ConfirmationTitle"]})}
 >
   {#if children}
     {@render children()}

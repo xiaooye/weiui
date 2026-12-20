@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/file-upload.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 99760adfe512575c -->
+<!-- @generated 0f4fe4296b60964d -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -12,6 +12,7 @@ import {
 } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { openFilePicker, setFiles, useFormReset, useSync } from "../../binding/page.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
@@ -36,6 +37,8 @@ let {
   required = false,
   onFilesChange,
   "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: FileUploadProps = $props();
@@ -59,6 +62,8 @@ const binding = bindController(
       maxFiles: () => maxFiles,
       disabled: () => disabled,
       label: () => label ?? ariaLabelAttribute,
+      labelledBy: () => ariaLabelledbyAttribute ?? undefined,
+      describedBy: () => ariaDescribedbyAttribute ?? undefined,
       files: () => filesModel.current,
       onFilesChange: (next) => {
         const value = [...next];
@@ -101,6 +106,7 @@ useSync(
 <div
   {...partProps(binding.controller.getRootProps(), rest)}
   class={["wui-file-upload", className]}
+  {@attach diagnosed({"label":"FileUpload","visible":"FileUpload"})}
 >
   <input
     {...partProps(binding.controller.getInputProps(), { name: name, form: form })}

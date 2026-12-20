@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/reasoning.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b4dfb58d3c69a3b0
+// @generated 89d706c53313745b
 import { createReasoningController, type ReasoningController } from "@weiui/core/ai";
 import { defineComponent, h, type SlotsType, useId, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
@@ -100,7 +100,7 @@ export const ReasoningTrigger = /* @__PURE__ */ defineComponent({
         "button",
         {
           ...partProps(controller.getTriggerProps(), attrs),
-          ...diagnosed({ name: "ReasoningTrigger" }),
+          ...diagnosed({ name: "ReasoningTrigger", visible: "ReasoningTrigger" }),
           class: [attrs.class],
         },
         [

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/sidebar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated f9d933b019008d09 -->
+<!-- @generated 55ac024787333cff -->
 <!--
 @component
 The button that narrows and widens the sidebar: named "Toggle sidebar".
@@ -20,7 +20,7 @@ const root = SidebarContext.get("SidebarTrigger");
 <button
   {...partProps(root.controller.getTriggerProps(), { "aria-label": stringsOf(env, "sidebar", sidebarDefaults)?.toggle, ...rest })}
   class={["wui-sidebar__trigger", className]}
-  {@attach diagnosed({"name":"SidebarTrigger"})}
+  {@attach diagnosed({"name":"SidebarTrigger","visible":"SidebarTrigger"})}
 >
   {#if children}
     {@render children()}

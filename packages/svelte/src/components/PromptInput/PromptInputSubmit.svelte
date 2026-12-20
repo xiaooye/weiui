@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e37cfc068c48cce6 -->
+<!-- @generated e25ec78059b60394 -->
 <!--
 @component
 Send, and Stop while a response streams: named "Send message" or "Stop response" whatever its content (an icon).
@@ -18,7 +18,7 @@ const root = PromptInputContext.get("PromptInputSubmit");
 <button
   {...partProps(root.controller.getSubmitProps(), rest)}
   class={[className]}
-  {@attach diagnosed({"name":"PromptInputSubmit"})}
+  {@attach diagnosed({"name":"PromptInputSubmit","visible":"PromptInputSubmit"})}
 >
   {#if children}
     {@render children()}

@@ -106,7 +106,11 @@ export interface CodeBlockController extends Controller<CodeBlockState> {
   getLanguageProps(): WeiDOMProps;
   getCopyProps(): WeiDOMProps;
   getWrapProps(): WeiDOMProps;
-  getCodeProps(): WeiDOMProps;
+  /**
+   * The code's element. `named`: its owner names it (an `aria-label` written on the block): it is
+   * a region then, overflowing or not, as a name needs a role to belong to.
+   */
+  getCodeProps(named?: boolean): WeiDOMProps;
   getLineProps(index: number): WeiDOMProps;
   getTokenProps(token: HighlightToken): WeiDOMProps;
 }
@@ -281,17 +285,18 @@ export function createCodeBlockController(options: CodeBlockOptions): CodeBlockC
       },
       listeners: { click: toggleWrap },
     }),
-    getCodeProps: () => {
+    getCodeProps: (named) => {
       const lang = language();
+      const scrollable = overflowRegion();
       return {
         attributes: {
           ...semanticPart("code-block", "code"),
           id: ids.part("code"),
           "data-language": lang,
-          ...(overflowRegion()
+          ...(named || scrollable ? { role: "region" } : {}),
+          ...(scrollable ? { tabindex: 0 } : {}),
+          ...(scrollable && !named
             ? {
-                tabindex: 0,
-                role: "region",
                 "aria-label":
                   lang === undefined
                     ? text("codeBlock.regionPlain")

@@ -328,12 +328,15 @@ ContainerProps.maxWidth	maxWidth?: string
 DIAGNOSTIC_CODES	const DIAGNOSTIC_CODES: {…}
 DIAGNOSTIC_CODES.WUI101	readonly WUI101: "A part is rendered outside its root component"
 DIAGNOSTIC_CODES.WUI102	readonly WUI102: "A dialog, drawer, popover or command palette has no title and no aria-label"
-DIAGNOSTIC_CODES.WUI103	readonly WUI103: "An icon-only button, trigger or close button has no accessible name"
+DIAGNOSTIC_CODES.WUI103	readonly WUI103: "An icon-only control or item has no accessible name"
 DIAGNOSTIC_CODES.WUI104	readonly WUI104: "A form control has no label"
 DIAGNOSTIC_CODES.WUI105	readonly WUI105: "An owner-held value has no change handler"
 DIAGNOSTIC_CODES.WUI106	readonly WUI106: "A component switches between owner-held and self-held state"
 DIAGNOSTIC_CODES.WUI107	readonly WUI107: "Two items share the same value"
 DIAGNOSTIC_CODES.WUI108	readonly WUI108: "A tooltip trigger cannot receive focus"
+DIAGNOSTIC_CODES.WUI109	readonly WUI109: "An image has no alternative text or explicit decorative intent"
+DIAGNOSTIC_CODES.WUI110	readonly WUI110: "An actionable or long toast disappears automatically"
+DIAGNOSTIC_CODES.WUI111	readonly WUI111: "A control's accessible name omits its visible label"
 DIAGNOSTIC_CODES.WUI201	readonly WUI201: "A message list has no accessible name"
 DIAGNOSTIC_CODES.WUI202	readonly WUI202: "Two messages in one list share an id"
 DIAGNOSTIC_CODES.WUI203	readonly WUI203: "Text was appended to a stream that is no longer streaming"
@@ -1284,7 +1287,8 @@ internal:AppBarNavProps.children	children?: ReactNode
 internal:AvatarFallbackProps	interface AvatarFallbackProps extends Omit<ComponentPropsWithoutRef<"span">, "asChild" | "children">
 internal:AvatarFallbackProps.asChild	asChild?: boolean
 internal:AvatarFallbackProps.children	children?: ReactNode
-internal:AvatarImageProps	interface AvatarImageProps extends Omit<ComponentPropsWithoutRef<"img">, "children">
+internal:AvatarImageProps	interface AvatarImageProps extends Omit<ComponentPropsWithoutRef<"img">, "alt" | "children">
+internal:AvatarImageProps.alt	alt?: string
 internal:AvatarImageProps.children	children?: ReactNode
 internal:BreadcrumbSeparatorProps	interface BreadcrumbSeparatorProps extends Omit<ComponentPropsWithoutRef<"span">, "children">
 internal:BreadcrumbSeparatorProps.children	children?: ReactNode

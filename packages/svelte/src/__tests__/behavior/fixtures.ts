@@ -27,6 +27,7 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   select: [() => import("./fixtures/SelectFixture.svelte")],
   combobox: [() => import("./fixtures/ComboboxFixture.svelte")],
   tabs: [() => import("./fixtures/TabsFixture.svelte")],
+  "tabs-vertical": [() => import("./fixtures/TabsFixture.svelte"), { orientation: "vertical" }],
   field: [() => import("./fixtures/FieldFixture.svelte")],
   "field-composite": [() => import("./fixtures/FieldCompositeFixture.svelte")],
   "field-entry": [() => import("./fixtures/FieldEntryFixture.svelte")],

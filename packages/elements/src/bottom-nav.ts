@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/bottom-nav.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 6d8249b0dbff54a5
+// @generated d6a881dd19155188
 import { bottomNavStrings, semanticPart } from "@weiui/core";
 import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
@@ -168,7 +168,7 @@ const family: Family = {
         );
       },
       p: { label: [2], value: [2], active: [1] },
-      b: [[checks, { c: { name: "BottomNavItem" } }]],
+      b: [[checks, { c: { name: "BottomNavItem", visible: "BottomNavItem" } }]],
       sl: { icon: [["button", undefined, 1]], badge: [["button", undefined, 1]] },
     },
   },

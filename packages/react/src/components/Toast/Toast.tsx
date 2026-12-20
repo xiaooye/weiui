@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toast.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c575ec5215ff98e8
+// @generated 380d69eacb085a77
 "use client";
 import { type ToastController, toastWords } from "@weiui/core";
 import {
@@ -13,6 +13,7 @@ import {
   useRef,
 } from "react";
 import { useToast } from "../../headless/components/Toast/use-toast";
+import { usePartChecksRef } from "../../headless/hooks/use-diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
@@ -95,10 +96,11 @@ export const Toast = /* @__PURE__ */ Object.assign(
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [effect0, effect0Arg0]);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
+    const partRef = usePartChecksRef<HTMLDivElement>({ timing: "Toast" }, setRef);
     return (
       <ToastContext.Provider value={{ controller }}>
         <div
-          ref={setRef}
+          ref={partRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(
             controller.getRootProps({ index: index, total: total, expanded: expanded }),
             rest,

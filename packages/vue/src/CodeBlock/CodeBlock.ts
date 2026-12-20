@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9cf3c282c476bef4
+// @generated 3fd86cc12d9f45cd
 import {
   AI_STRINGS,
   type CodeBlockController,
@@ -21,11 +21,16 @@ import { stringsOf, useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useMeasure } from "../binding/page";
-import { partProps, useListens } from "../binding/part-props";
+import { partProps, useListens, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const CodeBlockContext =
-  /* @__PURE__ */ createContext<BindingOf<CodeBlockController>>("CodeBlock");
+export const CodeBlockContext = /* @__PURE__ */ createContext<
+  BindingOf<CodeBlockController> & {
+    readonly attrAriaDescribedby: () => string | undefined;
+    readonly attrAriaLabel: () => string | undefined;
+    readonly attrAriaLabelledby: () => string | undefined;
+  }
+>("CodeBlock");
 
 /**
  * Without content it renders the whole block: a header with the language, Copy and Wrap, then the
@@ -97,12 +102,23 @@ export const CodeBlock = /* @__PURE__ */ defineComponent({
         }),
       (controller) => controller.dispose(),
     );
-    CodeBlockContext.provide(binding);
+    CodeBlockContext.provide({
+      ...binding,
+      attrAriaDescribedby: () => attrs["aria-describedby"] as string | undefined,
+      attrAriaLabel: () => attrs["aria-label"] as string | undefined,
+      attrAriaLabelledby: () => attrs["aria-labelledby"] as string | undefined,
+    });
     return () => {
       const controller = binding.read();
       return h(
         "div",
-        { ...partProps(controller.getRootProps(), attrs), class: [attrs.class] },
+        {
+          ...partProps(
+            controller.getRootProps(),
+            without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+          ),
+          class: [attrs.class],
+        },
         slots.default?.() ?? [
           h(CodeBlockHeader, null, () => [
             h(CodeBlockLanguage, null),
@@ -174,7 +190,7 @@ export const CodeBlockCopy = /* @__PURE__ */ defineComponent({
         "button",
         {
           ...partProps(controller.getCopyProps(), attrs),
-          ...diagnosed({ name: "CodeBlockCopy" }),
+          ...diagnosed({ name: "CodeBlockCopy", visible: "CodeBlockCopy" }),
           class: [attrs.class],
         },
         slots.default?.() ?? controller.getCopyLabel(),
@@ -197,7 +213,7 @@ export const CodeBlockWrap = /* @__PURE__ */ defineComponent({
         "button",
         {
           ...partProps(controller.getWrapProps(), attrs),
-          ...diagnosed({ name: "CodeBlockWrap" }),
+          ...diagnosed({ name: "CodeBlockWrap", visible: "CodeBlockWrap" }),
           class: [attrs.class],
         },
         slots.default?.() ?? stringsOf(env, "ai", AI_STRINGS)?.["codeBlock.wrap"],
@@ -221,7 +237,30 @@ export const CodeBlockCode = /* @__PURE__ */ defineComponent({
       const controller = root.read();
       return h(
         "pre",
-        { ...partProps(controller.getCodeProps(), attrs), ref: code, class: [attrs.class] },
+        {
+          ...partProps(
+            controller.getCodeProps(
+              ((attrs["aria-label"] as string | undefined) ?? root.attrAriaLabel()) !== undefined ||
+                ((attrs["aria-labelledby"] as string | undefined) ??
+                  ((attrs["aria-label"] as string | undefined) !== undefined
+                    ? undefined
+                    : root.attrAriaLabelledby())) !== undefined,
+            ),
+            {
+              "aria-label": (attrs["aria-label"] as string | undefined) ?? root.attrAriaLabel(),
+              "aria-labelledby":
+                (attrs["aria-labelledby"] as string | undefined) ??
+                ((attrs["aria-label"] as string | undefined) !== undefined
+                  ? undefined
+                  : root.attrAriaLabelledby()),
+              "aria-describedby":
+                (attrs["aria-describedby"] as string | undefined) ?? root.attrAriaDescribedby(),
+              ...without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+            },
+          ),
+          ref: code,
+          class: [attrs.class],
+        },
         h(
           "code",
           null,

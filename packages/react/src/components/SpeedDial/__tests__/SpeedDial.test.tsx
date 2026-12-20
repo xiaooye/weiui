@@ -224,6 +224,8 @@ describe("SpeedDial P1 additions", () => {
     const root = screen.getByRole("group", { name: /speed dial/i });
     expect(root).toHaveAttribute("data-state", "open");
     fireEvent.mouseDown(document.body);
+    expect(root).toHaveAttribute("data-state", "open");
+    fireEvent.mouseUp(document.body);
     expect(root).toHaveAttribute("data-state", "closed");
   });
 

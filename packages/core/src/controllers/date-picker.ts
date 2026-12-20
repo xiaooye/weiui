@@ -76,6 +76,13 @@ export interface DatePickerOptions extends LocalizedOptions<DatePickerStrings> {
   disabled?: Live<boolean>;
   /** Names the trigger, or the field. */
   label?: Live<string | undefined>;
+  /**
+   * The IDs of the elements that name the trigger, or the field, over `label`; the trigger's name
+   * goes on with what it shows.
+   */
+  labelledBy?: Live<string | undefined>;
+  /** The IDs of the elements that describe the trigger, or the field. */
+  describedBy?: Live<string | undefined>;
   /** What the trigger, or the field, reads with no date. @default the strings table's */
   placeholder?: Live<string | undefined>;
   /** Offers a button that clears the date. @default false */
@@ -415,22 +422,28 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
         disabled: disabled(),
       }),
     }),
-    getTriggerProps: () => ({
-      attributes: {
-        ...disclosure.getTriggerProps().attributes,
-        type: "button",
-        disabled: disabled(),
-        "aria-haspopup": "dialog",
-        // Its label, then what it shows (the date, or the placeholder): a name that replaced what it
-        // shows would hide the date.
-        "aria-label": triggerName(),
-      },
-      listeners: {
-        click: () => {
-          if (!disabled()) disclosure.toggle();
+    getTriggerProps: () => {
+      const trigger = disclosure.getTriggerProps().attributes;
+      const labelledBy = live(options.labelledBy);
+      return {
+        attributes: {
+          ...trigger,
+          type: "button",
+          disabled: disabled(),
+          "aria-haspopup": "dialog",
+          // Its label, then what it shows (the date, or the placeholder): a name that replaced what
+          // it shows would hide the date. Labelled by others, it goes on with its own content.
+          "aria-label": labelledBy ? undefined : triggerName(),
+          "aria-labelledby": labelledBy ? `${labelledBy} ${String(trigger?.id)}` : undefined,
+          "aria-describedby": live(options.describedBy) || undefined,
         },
-      },
-    }),
+        listeners: {
+          click: () => {
+            if (!disabled()) disclosure.toggle();
+          },
+        },
+      };
+    },
     getInputProps: () => ({
       attributes: {
         ...semanticPart("date-picker", "input", { disabled: disabled() }),
@@ -444,7 +457,9 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
         "aria-controls": disclosure.getTriggerProps().attributes?.["aria-controls"],
         value: getText(),
         disabled: disabled(),
-        "aria-label": live(options.label),
+        "aria-label": live(options.labelledBy) ? undefined : live(options.label),
+        "aria-labelledby": live(options.labelledBy) || undefined,
+        "aria-describedby": live(options.describedBy) || undefined,
       },
       listeners: {
         focus: () => {

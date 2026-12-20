@@ -1,4 +1,5 @@
 CreateServerOptions	type
 SERVER_INSTRUCTIONS	value
+TokenTable	type
 createServer	value
 run	value

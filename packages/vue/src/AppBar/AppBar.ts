@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/app-bar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0bd1bf8aefde270d
+// @generated e92ed396adcea1d4
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
@@ -109,7 +109,7 @@ export const AppBarLink = /* @__PURE__ */ defineComponent({
         ...{ type: "button", ...attrs },
         "data-active": props.active ? "" : undefined,
         "aria-current": props.active ? "page" : undefined,
-        ...diagnosed({ name: "AppBarLink" }, props.asChild),
+        ...diagnosed({ name: "AppBarLink", visible: "AppBarLink" }, props.asChild),
         class: ["wui-app-bar__link", attrs.class],
       });
     };

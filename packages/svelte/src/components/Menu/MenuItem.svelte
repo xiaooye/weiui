@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 0098c2884fbf215a -->
+<!-- @generated f3fa48778586def6 -->
 <script lang="ts">
 import {
   formatFor,
@@ -9,6 +9,7 @@ import {
 } from "@weiui/core";
 import { stringsOf, useConfig, usePlatform } from "../../binding/config.svelte.ts";
 import { partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { MenuContentItems, MenuContext } from "./context.ts";
 import { type MenuItemProps } from "./types.ts";
 
@@ -30,6 +31,7 @@ const item = MenuContentItems.get("MenuItem").register(() => ({ disabled }));
   {...partProps(root.controller.getItemProps(item.index, { disabled: disabled, onSelect: () => onSelect?.() }), rest)}
   class={["wui-menu__item", className]}
   {@attach item.attach}
+  {@attach diagnosed({"name":"MenuItem","visible":"MenuItem"})}
 >
   {#if shortcut !== undefined}
     <span class="wui-menu__label">

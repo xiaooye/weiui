@@ -141,11 +141,18 @@ describe("a contained interface", () => {
 });
 
 describe("a contained interface and its host's page", () => {
-  it("keeps an overlay open through a press or a key on the page outside it", () => {
-    view(CASES.Dialog ?? [], true);
+  function pressOutside() {
     fireEvent.pointerDown(document.body);
     fireEvent.mouseDown(document.body);
+    expect(drawn("c")).not.toBeNull();
+    fireEvent.pointerUp(document.body);
+    fireEvent.mouseUp(document.body);
     fireEvent.click(document.body);
+  }
+
+  it("keeps an overlay open through a press or a key on the page outside it", () => {
+    view(CASES.Dialog ?? [], true);
+    pressOutside();
     fireEvent.keyDown(document.body, { key: "Escape" });
     expect(drawn("c")).not.toBeNull();
   });
@@ -159,9 +166,7 @@ describe("a contained interface and its host's page", () => {
 
   it("closes it as before when the interface is not contained", () => {
     view(CASES.Popover ?? []);
-    fireEvent.pointerDown(document.body);
-    fireEvent.mouseDown(document.body);
-    fireEvent.click(document.body);
+    pressOutside();
     expect(drawn("c")).toBeNull();
   });
 });

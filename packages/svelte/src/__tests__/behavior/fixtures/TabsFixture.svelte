@@ -1,8 +1,10 @@
 <script lang="ts">
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../index.ts";
+
+let { orientation }: { orientation?: "horizontal" | "vertical" } = $props();
 </script>
 
-<Tabs defaultValue="profile">
+<Tabs defaultValue="profile" {orientation}>
   <TabsList aria-label="Account">
     <TabsTrigger value="profile">Profile</TabsTrigger>
     <TabsTrigger value="password">Password</TabsTrigger>

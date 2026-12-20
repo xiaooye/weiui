@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/bottom-nav.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c59715b4636a2083
+// @generated 5c482519a158fd68
 import { bottomNavStrings, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
@@ -95,7 +95,7 @@ export const BottomNavItem = /* @__PURE__ */ defineComponent({
               props.value !== undefined ? bottomNav?.setValue(props.value) : undefined;
             },
           ),
-          ...diagnosed({ name: "BottomNavItem" }),
+          ...diagnosed({ name: "BottomNavItem", visible: "BottomNavItem" }),
           class: ["wui-bottom-nav__item", attrs.class],
         },
         [

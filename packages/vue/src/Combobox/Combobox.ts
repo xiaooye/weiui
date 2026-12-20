@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated f201ac42405afdb6
+// @generated 2d220c13f1b1bb96
 import {
   type ComboboxController,
   createComboboxController,
@@ -24,7 +24,7 @@ import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld, uniqueValue } from "../binding/diagnostics";
 import { useOutsidePress, useOverlayLayer } from "../binding/page";
-import { partProps, withListener } from "../binding/part-props";
+import { partProps, withListener, without } from "../binding/part-props";
 import { declaredItems } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
@@ -34,6 +34,9 @@ export const ComboboxContext = /* @__PURE__ */ createContext<
   BindingOf<ComboboxController> & {
     readonly input: Ref<HTMLElement | null>;
     readonly name: () => string | undefined;
+    readonly attrAriaDescribedby: () => string | undefined;
+    readonly attrAriaLabel: () => string | undefined;
+    readonly attrAriaLabelledby: () => string | undefined;
   }
 >("Combobox");
 
@@ -120,7 +123,14 @@ export const Combobox = /* @__PURE__ */ defineComponent({
         strings: () => env().strings?.combobox,
       }),
     );
-    ComboboxContext.provide({ ...binding, input, name: () => props.name });
+    ComboboxContext.provide({
+      ...binding,
+      input,
+      name: () => props.name,
+      attrAriaDescribedby: () => attrs["aria-describedby"] as string | undefined,
+      attrAriaLabel: () => attrs["aria-label"] as string | undefined,
+      attrAriaLabelledby: () => attrs["aria-labelledby"] as string | undefined,
+    });
     return () => {
       const controller = binding.read();
       const children = slots.default?.({
@@ -131,7 +141,13 @@ export const Combobox = /* @__PURE__ */ defineComponent({
       controller.syncItems(declaredItems(children, ComboboxItem));
       return h(
         "div",
-        { ...partProps(controller.getRootProps(), attrs), class: ["wui-combobox", attrs.class] },
+        {
+          ...partProps(
+            controller.getRootProps(),
+            without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+          ),
+          class: ["wui-combobox", attrs.class],
+        },
         [
           children,
           props.name !== undefined
@@ -163,14 +179,31 @@ export const ComboboxInput = /* @__PURE__ */ defineComponent({
             controller.getInputProps(),
             field?.read(),
             formFieldInvalid(form?.read(), root.name()),
+            {
+              "aria-label": (attrs["aria-label"] as string | undefined) ?? root.attrAriaLabel(),
+              "aria-labelledby":
+                (attrs["aria-labelledby"] as string | undefined) ??
+                ((attrs["aria-label"] as string | undefined) !== undefined
+                  ? undefined
+                  : root.attrAriaLabelledby()),
+              "aria-describedby":
+                (attrs["aria-describedby"] as string | undefined) ?? root.attrAriaDescribedby(),
+            },
           ),
-          withListener({ type: "text", ...attrs }, "onInput", (event: Event) => {
-            if (event.defaultPrevented) return;
-            controller.setInputValue((event.currentTarget as HTMLInputElement).value);
-          }),
+          withListener(
+            {
+              type: "text",
+              ...without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+            },
+            "onInput",
+            (event: Event) => {
+              if (event.defaultPrevented) return;
+              controller.setInputValue((event.currentTarget as HTMLInputElement).value);
+            },
+          ),
         ),
         ref: root.input,
-        ...diagnosed({ label: "ComboboxInput" }),
+        ...diagnosed({ label: "ComboboxInput", visible: "ComboboxInput" }),
         class: ["wui-combobox__input", attrs.class],
       });
     };
@@ -247,6 +280,7 @@ export const ComboboxItem = /* @__PURE__ */ defineComponent({
           ? asChild(slots.default?.(), ownProps)
           : h("div", ownProps, slots.default?.()))({
         ...partProps(controller.getItemProps(controller.indexOf(props.value)), attrs),
+        ...diagnosed({ name: "ComboboxItem", visible: "ComboboxItem" }, props.asChild),
         class: ["wui-combobox__item", attrs.class],
       });
     };

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 43760fa29224d3c3
+// @generated a8ea55c889c44db5
 import {
   createTabsController,
   type TabsActivationMode,
@@ -10,10 +10,16 @@ import { defineComponent, h, type PropType, type SlotsType, useId, type VNode } 
 import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld, uniqueValue } from "../binding/diagnostics";
-import { partProps } from "../binding/part-props";
+import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const TabsContext = /* @__PURE__ */ createContext<BindingOf<TabsController>>("Tabs");
+export const TabsContext = /* @__PURE__ */ createContext<
+  BindingOf<TabsController> & {
+    readonly attrAriaDescribedby: () => string | undefined;
+    readonly attrAriaLabel: () => string | undefined;
+    readonly attrAriaLabelledby: () => string | undefined;
+  }
+>("Tabs");
 
 export const Tabs = /* @__PURE__ */ defineComponent({
   name: "WuiTabs",
@@ -54,7 +60,12 @@ export const Tabs = /* @__PURE__ */ defineComponent({
         activationMode: () => props.activationMode,
       }),
     );
-    TabsContext.provide(binding);
+    TabsContext.provide({
+      ...binding,
+      attrAriaDescribedby: () => attrs["aria-describedby"] as string | undefined,
+      attrAriaLabel: () => attrs["aria-label"] as string | undefined,
+      attrAriaLabelledby: () => attrs["aria-labelledby"] as string | undefined,
+    });
     return () => {
       const controller = binding.read();
       return ((ownProps) =>
@@ -68,14 +79,17 @@ export const Tabs = /* @__PURE__ */ defineComponent({
               ownProps,
               slots.default?.({ value: props.modelValue ?? binding.state.value.value }),
             ))({
-        ...partProps(controller.getRootProps(), attrs),
+        ...partProps(
+          controller.getRootProps(),
+          without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+        ),
         class: ["wui-tabs", attrs.class],
       });
     };
   },
 });
 
-/** The list of tabs: name it with `aria-label` or `aria-labelledby`. */
+/** The list of tabs: name it with `aria-label` or `aria-labelledby`, on it or on the tabs. */
 export const TabsList = /* @__PURE__ */ defineComponent({
   name: "WuiTabsList",
   inheritAttrs: false,
@@ -95,7 +109,17 @@ export const TabsList = /* @__PURE__ */ defineComponent({
         props.asChild
           ? asChild(slots.default?.(), ownProps)
           : h("div", ownProps, slots.default?.()))({
-        ...partProps(controller.getListProps(), attrs),
+        ...partProps(controller.getListProps(), {
+          "aria-label": (attrs["aria-label"] as string | undefined) ?? root.attrAriaLabel(),
+          "aria-labelledby":
+            (attrs["aria-labelledby"] as string | undefined) ??
+            ((attrs["aria-label"] as string | undefined) !== undefined
+              ? undefined
+              : root.attrAriaLabelledby()),
+          "aria-describedby":
+            (attrs["aria-describedby"] as string | undefined) ?? root.attrAriaDescribedby(),
+          ...without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+        }),
         class: ["wui-tabs__list", attrs.class],
       });
     };
@@ -126,7 +150,7 @@ export const TabsTrigger = /* @__PURE__ */ defineComponent({
           ? asChild(slots.default?.(), ownProps)
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getTriggerProps(props.value, props.disabled), attrs),
-        ...diagnosed({ name: "TabsTrigger" }, props.asChild),
+        ...diagnosed({ name: "TabsTrigger", visible: "TabsTrigger" }, props.asChild),
         class: ["wui-tabs__trigger", attrs.class],
       });
     };

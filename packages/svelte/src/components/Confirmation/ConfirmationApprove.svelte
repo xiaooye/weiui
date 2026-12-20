@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 1df774111be3ea47 -->
+<!-- @generated 4851a9330585185e -->
 <!--
 @component
 Approves: last in order; a danger button when destructive; inert while the arguments stream.
@@ -18,7 +18,7 @@ const root = ConfirmationContext.get("ConfirmationApprove");
   <button
     {...partProps(root.controller.getApproveProps(), rest)}
     class={[className]}
-    {@attach diagnosed({"name":"ConfirmationApprove"})}
+    {@attach diagnosed({"name":"ConfirmationApprove","visible":"ConfirmationApprove"})}
   >
     {#if children}
       {@render children()}

@@ -425,6 +425,8 @@ class PartPrinter {
       }
       case "attr":
         return `(${attributeVar(value.name)} ?? undefined)`;
+      case "rootAttr":
+        return `(root.${attributeVar(value.name)} ?? undefined)`;
       case "element":
         return this.refVar(value.name);
       case "labelOf":
@@ -900,7 +902,8 @@ class PartPrinter {
       let given = `${this.controller}.${method}(${args})`;
       if (node.validity !== undefined) {
         this.core("fieldValidityProps");
-        given = `fieldValidityProps(${given}, ${this.expr(node.validity.field, scope)}, ${this.expr(node.validity.invalid, scope)})`;
+        const naming = node.validity.naming ? `, ${this.expr(node.validity.naming, scope)}` : "";
+        given = `fieldValidityProps(${given}, ${this.expr(node.validity.field, scope)}, ${this.expr(node.validity.invalid, scope)}${naming})`;
       }
       const props = this.refused(node, scope, `partProps(${given}${own ? `, ${own}` : ""})`);
       if (node.own && part.when !== undefined && this.keepsItems)
@@ -1243,6 +1246,7 @@ class PartPrinter {
     } else if (
       part.uses.controller ||
       part.uses.rootProps.length > 0 ||
+      part.uses.rootAttrs.length > 0 ||
       part.uses.sharedRefs.length > 0 ||
       component.present.has(part.name)
     ) {
@@ -1362,6 +1366,9 @@ class PartPrinter {
             `get ${elementVar(ref)}() {\nreturn ${elementVar(ref)};\n},\nset ${elementVar(ref)}(element: HTMLElement | null) {\n${elementVar(ref)} = element;\n}`,
         ),
         ...plan.shared.props.map((prop) => `get ${prop.name}() {\nreturn ${prop.name};\n}`),
+        ...plan.shared.attrs.map(
+          (name) => `get ${attributeVar(name)}() {\nreturn ${attributeVar(name)};\n}`,
+        ),
         ...part.uses.has.map((found) => `has${found}`),
       ];
       this.context(component.rootContext);
@@ -1815,6 +1822,9 @@ class ComponentPrinter {
       const shared = [
         ...plan.shared.refs.map((ref) => `${elementVar(ref)}: HTMLElement | null`),
         ...plan.shared.props.map((prop) => `readonly ${prop.name}: ${written(prop)}`),
+        ...plan.shared.attrs.map(
+          (name) => `readonly ${attributeVar(name)}: string | null | undefined`,
+        ),
         ...root.uses.has.map((found) => `readonly has${found}: Presence`),
       ];
       if (root.uses.has.length > 0)

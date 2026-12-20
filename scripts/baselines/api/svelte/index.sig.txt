@@ -127,7 +127,8 @@ AvatarGroupProps.children	children?: Snippet
 AvatarGroupProps.max	max?: number
 AvatarImage	from svelte
 AvatarImage#2	from svelte
-AvatarImageProps	interface AvatarImageProps extends Omit<SvelteHTMLElements["img"], "children">
+AvatarImageProps	interface AvatarImageProps extends Omit<SvelteHTMLElements["img"], "children" | "alt">
+AvatarImageProps.alt	alt?: string
 AvatarProps	interface AvatarProps extends Omit<SvelteHTMLElements["span"], "children" | "name" | "colorFromName" | "src" | "alt" | "size">
 AvatarProps.alt	alt?: string
 AvatarProps.children	children?: Snippet
@@ -368,7 +369,7 @@ DatePickerContent	from svelte
 DatePickerContent#2	from svelte
 DatePickerContentProps	interface DatePickerContentProps extends Omit<SvelteHTMLElements["div"], "children">
 DatePickerContentProps.children	children?: Snippet
-DatePickerProps	interface DatePickerProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "mode" | "value" | "defaultValue" | "range" | "onRangeChange" | "disabled" | "label" | "placeholder" | "clearable" | "min" | "max" | "isDateDisabled" | "variant" | "presets" | "firstDayOfWeek" | "monthChoice" | "name" | "form" | "locale" | "onValueChange" | "topSlot">
+DatePickerProps	interface DatePickerProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "mode" | "value" | "defaultValue" | "range" | "onRangeChange" | "disabled" | "placeholder" | "clearable" | "min" | "max" | "isDateDisabled" | "variant" | "label" | "presets" | "firstDayOfWeek" | "monthChoice" | "name" | "form" | "locale" | "onValueChange" | "topSlot">
 DatePickerProps.clearable	clearable?: boolean
 DatePickerProps.defaultValue	defaultValue?: Date | null
 DatePickerProps.disabled	disabled?: boolean

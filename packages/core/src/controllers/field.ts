@@ -382,8 +382,10 @@ export function fieldValidityProps(
   props: WeiDOMProps,
   field: FieldController | null | undefined,
   invalid?: boolean,
+  naming?: { "aria-label"?: string; "aria-labelledby"?: string; "aria-describedby"?: string },
 ): WeiDOMProps {
-  const own = props.attributes ?? {};
+  // Merge before wiring the field: applying the caller's description afterwards would hide errors.
+  const own = naming ? { ...props.attributes, ...naming } : (props.attributes ?? {});
   const describedBy = own["aria-describedby"];
   const existing = typeof describedBy === "string" && describedBy !== "" ? describedBy : undefined;
   const wired: Record<string, WeiAttributeValue> = {};

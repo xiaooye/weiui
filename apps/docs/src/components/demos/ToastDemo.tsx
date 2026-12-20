@@ -21,6 +21,7 @@ export function ToastDemo() {
         variant="soft"
         onClick={() =>
           toast("Undo?", {
+            duration: 0,
             action: { label: "Undo", onClick: () => toast.success("Undone") },
           })
         }

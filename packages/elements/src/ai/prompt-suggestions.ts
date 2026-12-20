@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-suggestions.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9619d1a603d4a8ac
+// @generated 9a43544a7399e53c
 import type { CollectionItem } from "@weiui/core";
 import {
   AI_STRINGS,
@@ -88,7 +88,7 @@ const family: Family = {
         );
       },
       p: { index: [4] },
-      b: [[checks, { c: { name: "PromptSuggestion" } }]],
+      b: [[checks, { c: { name: "PromptSuggestion", visible: "PromptSuggestion" } }]],
       sl: { default: [["button", "item", 1]] },
     },
   },

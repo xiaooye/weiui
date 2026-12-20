@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 39281f8a0ad802e8 -->
+<!-- @generated 6b1a3a27cc1ddf97 -->
 <script lang="ts">
 import { createInputController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -105,7 +105,7 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
         (clearable || showCount || binding.controller.hasRevealToggle() || startAddon !== undefined || prefix !== undefined || suffix !== undefined || endAddon !== undefined) && "wui-input--with-addons",
         variants.size[size],
       ]}
-      {@attach diagnosed({"label":"Input"})}
+      {@attach diagnosed({"label":"Input","visible":"Input"})}
     />{#if showCount}
       <span {...partProps(binding.controller.getCountProps())} class="wui-input-group__count">
         {binding.controller.getCountText()}
@@ -153,6 +153,6 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
       variants.size[size],
       className,
     ]}
-    {@attach diagnosed({"label":"Input"})}
+    {@attach diagnosed({"label":"Input","visible":"Input"})}
   />
 {/if}

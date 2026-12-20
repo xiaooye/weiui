@@ -370,12 +370,15 @@ DEFAULT_LOCALE	const DEFAULT_LOCALE
 DIAGNOSTIC_CODES	const DIAGNOSTIC_CODES: {…}
 DIAGNOSTIC_CODES.WUI101	readonly WUI101: "A part is rendered outside its root component"
 DIAGNOSTIC_CODES.WUI102	readonly WUI102: "A dialog, drawer, popover or command palette has no title and no aria-label"
-DIAGNOSTIC_CODES.WUI103	readonly WUI103: "An icon-only button, trigger or close button has no accessible name"
+DIAGNOSTIC_CODES.WUI103	readonly WUI103: "An icon-only control or item has no accessible name"
 DIAGNOSTIC_CODES.WUI104	readonly WUI104: "A form control has no label"
 DIAGNOSTIC_CODES.WUI105	readonly WUI105: "An owner-held value has no change handler"
 DIAGNOSTIC_CODES.WUI106	readonly WUI106: "A component switches between owner-held and self-held state"
 DIAGNOSTIC_CODES.WUI107	readonly WUI107: "Two items share the same value"
 DIAGNOSTIC_CODES.WUI108	readonly WUI108: "A tooltip trigger cannot receive focus"
+DIAGNOSTIC_CODES.WUI109	readonly WUI109: "An image has no alternative text or explicit decorative intent"
+DIAGNOSTIC_CODES.WUI110	readonly WUI110: "An actionable or long toast disappears automatically"
+DIAGNOSTIC_CODES.WUI111	readonly WUI111: "A control's accessible name omits its visible label"
 DIAGNOSTIC_CODES.WUI201	readonly WUI201: "A message list has no accessible name"
 DIAGNOSTIC_CODES.WUI202	readonly WUI202: "Two messages in one list share an id"
 DIAGNOSTIC_CODES.WUI203	readonly WUI203: "Text was appended to a stream that is no longer streaming"
@@ -436,10 +439,12 @@ DatePickerDraft.text	text: string
 DatePickerOptions	interface DatePickerOptions extends LocalizedOptions<DatePickerStrings>
 DatePickerOptions.clearable	clearable?: Live<boolean>
 DatePickerOptions.defaultValue	defaultValue?: Date | null
+DatePickerOptions.describedBy	describedBy?: Live<string | undefined>
 DatePickerOptions.disabled	disabled?: Live<boolean>
 DatePickerOptions.id	id: string
 DatePickerOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
 DatePickerOptions.label	label?: Live<string | undefined>
+DatePickerOptions.labelledBy	labelledBy?: Live<string | undefined>
 DatePickerOptions.max	max?: Live<Date | undefined>
 DatePickerOptions.min	min?: Live<Date | undefined>
 DatePickerOptions.mode	mode?: Live<CalendarMode>
@@ -625,9 +630,11 @@ FileUploadController.removeFile	removeFile(index: number): void
 FileUploadController.reset	reset(): void
 FileUploadOptions	interface FileUploadOptions<Item extends FileInfo = FileInfo> extends LocalizedOptions<FileUploadStrings>
 FileUploadOptions.accept	accept?: Live<string | undefined>
+FileUploadOptions.describedBy	describedBy?: Live<string | undefined>
 FileUploadOptions.disabled	disabled?: Live<boolean | undefined>
 FileUploadOptions.files	files?: () => readonly Item[] | undefined
 FileUploadOptions.label	label?: Live<string | undefined>
+FileUploadOptions.labelledBy	labelledBy?: Live<string | undefined>
 FileUploadOptions.maxFiles	maxFiles?: Live<number | undefined>
 FileUploadOptions.maxSize	maxSize?: Live<number | undefined>
 FileUploadOptions.multiple	multiple?: Live<boolean | undefined>
@@ -774,6 +781,7 @@ InputNumberController.reset	reset(): void
 InputNumberController.setValue	setValue(value: number): void
 InputNumberOptions	interface InputNumberOptions extends LocalizedOptions<InputNumberStrings>
 InputNumberOptions.defaultValue	defaultValue?: number
+InputNumberOptions.describedBy	describedBy?: Live<string | undefined>
 InputNumberOptions.disabled	disabled?: Live<boolean>
 InputNumberOptions.formatOptions	formatOptions?: Live<Intl.NumberFormatOptions | undefined>
 InputNumberOptions.formatValueText	formatValueText?: (value: number) => string | undefined
@@ -858,6 +866,7 @@ KeyedEntry	interface KeyedEntry<Item>
 KeyedEntry.index	readonly index: number
 KeyedEntry.item	readonly item: Item
 KeyedEntry.key	readonly key: string
+LONG_TOAST_LENGTH	const LONG_TOAST_LENGTH
 Layer	interface Layer
 Layer.close	close(): void
 Layer.path	readonly path: "native" | "fallback"
@@ -1019,6 +1028,7 @@ NameColor	type NameColor = "primary" | "success" | "warning" | "destructive"
 OVERLAY_FALLBACK_ATTRIBUTE	const OVERLAY_FALLBACK_ATTRIBUTE
 OtpPattern	type OtpPattern = "numeric" | "alphanumeric" | RegExp
 OutsidePressOptions	interface OutsidePressOptions
+OutsidePressOptions.activation	activation?: "press" | "release"
 OutsidePressOptions.inside	inside: () => readonly (Element | null | undefined)[]
 OutsidePressOptions.onPress	onPress: (event: Event) => void
 OutsidePressOptions.overlay	overlay?: OverlayEntry
@@ -1096,10 +1106,13 @@ ParsedShortcut.meta	readonly meta: boolean
 ParsedShortcut.mod	readonly mod: boolean
 ParsedShortcut.shift	readonly shift: boolean
 PartChecks	interface PartChecks
+PartChecks.image	readonly image?: string
 PartChecks.label	readonly label?: string
 PartChecks.name	readonly name?: string
 PartChecks.overlay	readonly overlay?: readonly [ component: string, titlePart?: string ]
+PartChecks.timing	readonly timing?: string
 PartChecks.trigger	readonly trigger?: boolean
+PartChecks.visible	readonly visible?: string
 PartElement	interface PartElement
 PartElement.closest	closest(selector: string): unknown
 PartElement.focus	focus(options?: { preventScroll?: boolean; }): void
@@ -1310,11 +1323,13 @@ SliderController.valueAt	valueAt(point: SliderPoint, track: SliderRect, directio
 SliderDirection	type SliderDirection = "ltr" | "rtl"
 SliderOptions	interface SliderOptions<Value extends SliderValue = SliderValue> extends LocalizedOptions<SliderStrings>
 SliderOptions.defaultValue	defaultValue?: Value
+SliderOptions.describedBy	describedBy?: Live<string | undefined>
 SliderOptions.direction	direction?: (element: unknown) => SliderDirection
 SliderOptions.disabled	disabled?: Live<boolean>
 SliderOptions.formatValueText	formatValueText?: (value: number) => string | undefined
 SliderOptions.id	id: string
 SliderOptions.label	label?: Live<string | undefined>
+SliderOptions.labelledBy	labelledBy?: Live<string | undefined>
 SliderOptions.max	max?: Live<number>
 SliderOptions.measure	measure?: (element: unknown) => SliderRect | undefined
 SliderOptions.min	min?: Live<number>
@@ -1976,7 +1991,7 @@ enterOverlay	function enterOverlay(document: Document, options: OverlayEntryOpti
 fieldControlProps	function fieldControlProps(field: FieldController | undefined, own: FieldControlOptions): WeiDOMProps
 fieldDescribedBy	function fieldDescribedBy(field: FieldDescribing | null, existing: string | undefined): string | undefined
 fieldStrings	const fieldStrings: FieldStrings
-fieldValidityProps	function fieldValidityProps(props: WeiDOMProps, field: FieldController | null | undefined, invalid?: boolean): WeiDOMProps
+fieldValidityProps	function fieldValidityProps(props: WeiDOMProps, field: FieldController | null | undefined, invalid?: boolean, naming?: { "aria-label"?: string; "aria-labelledby"?: string; "aria-describedby"?: string; }): WeiDOMProps
 fileNames	function fileNames(files: readonly FileInfo[]): string[]
 fileUploadStrings	const fileUploadStrings: FileUploadStrings
 flagOf	function flagOf(given: boolean | string | null | undefined): boolean | undefined

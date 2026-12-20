@@ -17,7 +17,7 @@ export function ComboboxContent({ children, ...props }: ComboboxContentProps) {
   const isOpen = controller.isOpen();
 
   // The input's own events drive the list: a press on it is not one outside.
-  useOutsidePress([ref, inputRef], controller, isOpen);
+  useOutsidePress([ref, inputRef], controller, isOpen, undefined, "release");
   // In the top layer, anchored below the field and at least as wide, where the browser can do
   // both; in the page's flow otherwise.
   useOverlayLayer(ref, isOpen, {

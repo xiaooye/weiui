@@ -23,6 +23,9 @@ export interface PartChecks {
   readonly label?: string;
   /** WUI108: the element is a trigger the consumer wrote. */
   readonly trigger?: boolean;
+  readonly image?: string;
+  readonly timing?: string;
+  readonly visible?: string;
 }
 
 /**
@@ -34,12 +37,16 @@ export const PART_CHECK_CODES = Object.freeze({
   name: "WUI103",
   label: "WUI104",
   trigger: "WUI108",
+  image: "WUI109",
+  timing: "WUI110",
+  visible: "WUI111",
 } as const) satisfies Readonly<Record<keyof PartChecks, DiagnosticCode>>;
 
 /** A code a part's check reports. */
 export type PartCheckCode = (typeof PART_CHECK_CODES)[keyof PartChecks];
 
 export interface PartProblem {
+  readonly element?: Element;
   readonly code: PartCheckCode;
   readonly message: string;
 }
@@ -55,11 +62,98 @@ export function partProblems(element: Element, checks: PartChecks): PartProblem[
     if (element.tagName === "DIALOG" || role === "dialog" || role === "alertdialog")
       found.push(overlayNameProblem(element, checks.overlay[0], checks.overlay[1]));
   }
-  if (checks.label !== undefined) found.push(controlLabelProblem(element, checks.label));
   if (checks.trigger) found.push(tooltipTriggerProblem(element));
-  if (checks.name !== undefined) found.push(accessibleNameProblem(element, checks.name));
+  const target = checks.label && controls[checks.label];
+  const list = checks.name && compositeItems.has(checks.name);
+  if (checks.label && !target) found.push(controlLabelProblem(element, checks.label));
+  if (checks.name && !list) found.push(accessibleNameProblem(element, checks.name));
+  if (checks.visible && !list && !target) found.push(visibleProblem(element, checks.visible));
+  if (target) {
+    for (const control of element.querySelectorAll(target)) {
+      if (control.closest('[hidden],[aria-hidden="true"]')) continue;
+      const part = `${checks.label} ${control.getAttribute("data-part")}`;
+      const problem =
+        controlLabelProblem(control, part) ??
+        (checks.visible && (control as HTMLInputElement).labels?.length
+          ? visibleProblem(control, part)
+          : undefined);
+      if (problem) found.push({ ...problem, element: control });
+    }
+  }
+  if (list) {
+    for (const item of element.querySelectorAll(
+      '[role="treeitem"],[role="option"],[role="menuitem"]',
+    )) {
+      if (item.closest('[hidden],[aria-hidden="true"]')) continue;
+      const part = `${checks.name} ${item.getAttribute("role")}`;
+      const problem =
+        accessibleNameProblem(item, part) ??
+        (checks.visible ? visibleProblem(item, part) : undefined);
+      if (problem) found.push({ ...problem, element: item });
+    }
+  }
+  if (checks.image) {
+    const images =
+      element.localName === "img"
+        ? [element]
+        : element.querySelectorAll(
+            checks.image === "Avatar" ? ":scope > img.wui-avatar__image" : 'img[data-part="image"]',
+          );
+    for (const image of images) {
+      if (
+        image.getAttribute("aria-hidden") === "true" ||
+        ["presentation", "none"].includes(image.getAttribute("role") ?? "") ||
+        ownLabel(image)
+      )
+        continue;
+      const alt = image.getAttribute("alt");
+      if (alt !== null && (alt.trim() || (alt === "" && !image.hasAttribute("data-alt-missing"))))
+        continue;
+      found.push({
+        code: PART_CHECK_CODES.image,
+        element: image,
+        message: describeDiagnostic(
+          `This ${checks.image} image has no alternative text`,
+          'describe the image with alt or explicitly set alt="" for a decorative image',
+        ),
+      });
+    }
+  }
+  if (checks.timing) {
+    const duration = Number(element.getAttribute("data-duration"));
+    if (duration > 0) {
+      const action = !!element.querySelector('[data-part="action"]');
+      const text = Array.from(
+        element.querySelectorAll('[data-part="title"],[data-part="description"]'),
+        textOf,
+      )
+        .join(" ")
+        .trim()
+        .replace(/\s+/g, " ");
+      if (action || [...text].length >= LONG_TOAST_LENGTH)
+        found.push({
+          code: PART_CHECK_CODES.timing,
+          message: describeDiagnostic(
+            `This Toast disappears after ${duration} ms with ${action ? "an action" : "long content"}`,
+            "set duration to 0 for persistent display or provide a persistent way to access it",
+          ),
+        });
+    }
+  }
   return found.filter((problem): problem is PartProblem => problem !== undefined);
 }
+
+/** A review threshold for the title and description combined, not a WCAG time limit. */
+export const LONG_TOAST_LENGTH = 80;
+const compositeItems = new Set(["AutoComplete", "MultiSelect", "TreeView", "CommandPalette"]);
+const controls: Record<string, string> = {
+  Slider: '[data-part="thumb"][role="slider"]',
+  InputNumber: 'input[data-part="input"]',
+  FileUpload: '[data-part="dropzone"]',
+  DatePicker: '[data-part="input"],[data-part="trigger"]',
+  AutoComplete: 'input[data-part="input"]',
+  MultiSelect: '[role="combobox"]',
+};
 
 /** Runs a part's checks on its mounted element. */
 export function diagnosePart(element: Element, checks: PartChecks): void {
@@ -86,17 +180,71 @@ function textOf(node: Node): string {
 }
 
 /** Whether an element named by an `aria-labelledby` list exists and has something to read. */
-function referencedName(element: Element): boolean {
+function referencedText(element: Element): string {
   const ids = element.getAttribute("aria-labelledby")?.split(/\s+/).filter(Boolean) ?? [];
-  const doc = element.ownerDocument;
-  return ids.some((id) => {
-    const target = doc.getElementById(id);
-    return target !== null && (textOf(target).trim() !== "" || target.hasAttribute("aria-label"));
-  });
+  return ids
+    .map((id) => {
+      const target = element.ownerDocument.getElementById(id);
+      return target ? target.getAttribute("aria-label")?.trim() || textOf(target).trim() : "";
+    })
+    .filter(Boolean)
+    .join(" ");
+}
+
+function visibleText(node: Node, descriptions: readonly string[]): string {
+  if (node.nodeType !== 1) return node.nodeType === 3 ? (node.textContent ?? "") : "";
+  const element = node as Element;
+  if (element.id && descriptions.includes(element.id)) return "";
+  if (
+    element.matches(
+      'svg,[hidden],[aria-hidden="true"],[role="group"],.sr-only,.visually-hidden,.wui-visually-hidden',
+    )
+  )
+    return "";
+  return Array.from(node.childNodes, (child) => visibleText(child, descriptions)).join("");
+}
+function visibleProblem(element: Element, component: string): PartProblem | undefined {
+  // Selected values and input values are not visible labels.
+  const labels = (element as HTMLInputElement).labels;
+  if (!labels?.length && element.getAttribute("role") === "combobox") return undefined;
+  const via = referencedText(element);
+  const name = via || element.getAttribute("aria-label")?.trim();
+  if (!name) return undefined;
+  // A description may be rendered inside the button next to its label.
+  const descriptions = element.getAttribute("aria-describedby")?.split(/\s+/) ?? [];
+  const read = (node: Element) => visibleText(node, descriptions);
+  const visible = (
+    labels?.length
+      ? Array.from(labels, read).join(" ")
+      : // A command's shortcut is separate metadata, exposed via aria-keyshortcuts.
+        read(element.querySelector(":scope > .wui-command__item-label") ?? element)
+  )
+    .replace(/\s+/g, " ")
+    .trim();
+  if (
+    !/[\p{L}\p{N}]/u.test(visible) ||
+    name.replace(/\s+/g, " ").toLowerCase().includes(visible.toLowerCase())
+  )
+    return undefined;
+  return {
+    code: PART_CHECK_CODES.visible,
+    message: describeDiagnostic(
+      `This ${component} shows "${visible}" but ${via ? "aria-labelledby" : "aria-label"} names it "${name}"`,
+      "include the visible text in the accessible name",
+    ),
+  };
 }
 
 function ownLabel(element: Element): boolean {
-  return (element.getAttribute("aria-label")?.trim() ?? "") !== "" || referencedName(element);
+  return (
+    (element.getAttribute("aria-label")?.trim() ?? "") !== "" || referencedText(element) !== ""
+  );
+}
+
+function hasNamedImage(element: Element): boolean {
+  return Array.from(element.querySelectorAll("img[alt]")).some(
+    (image) => image.getAttribute("alt")?.trim() && !image.closest('[hidden],[aria-hidden="true"]'),
+  );
 }
 
 /** Whether an element has an accessible name: a label, visible or hidden text, an image's alt. */
@@ -105,16 +253,17 @@ export function hasAccessibleName(element: Element): boolean {
   if ((element.getAttribute("title")?.trim() ?? "") !== "") return true;
   if (textOf(element).trim() !== "") return true;
   // A named image counts where it is read: not inside what is hidden (a button's icon slot).
-  return Array.from(
-    element.querySelectorAll(
-      'img[alt]:not([alt=""]),[aria-label]:not([aria-label=""]),svg > title,[role="img"][aria-labelledby]',
-    ),
-  ).some((found) => !element.contains(found.closest('[aria-hidden="true"]')));
+  return (
+    hasNamedImage(element) ||
+    Array.from(element.querySelectorAll('[aria-label],[role="img"][aria-labelledby]')).some(
+      (found) => !found.closest('[hidden],[aria-hidden="true"]') && ownLabel(found),
+    )
+  );
 }
 
 /** Icon-only buttons, triggers and close buttons: nothing a screen reader could say for them. */
 export function checkAccessibleName(element: Element, component: string): void {
-  report(accessibleNameProblem(element, component));
+  diagnosePart(element, { name: component, visible: component });
 }
 
 function accessibleNameProblem(element: Element, component: string): PartProblem | undefined {
@@ -122,7 +271,7 @@ function accessibleNameProblem(element: Element, component: string): PartProblem
   return {
     code: PART_CHECK_CODES.name,
     message: describeDiagnostic(
-      `This ${component} has no accessible name: it holds only an icon, so a screen reader can only say "button"`,
+      `This ${component} has no accessible name: it holds only an icon, so a screen reader can only say "${element.getAttribute("role") ?? "button"}"`,
       `add aria-label="…" to the ${component} (for example aria-label="Close"), or put visible or visually hidden text inside it`,
     ),
   };
@@ -162,19 +311,22 @@ function unnamedOverlay(component: string, titlePart?: string): PartProblem {
 export function hasControlLabel(element: Element): boolean {
   if (ownLabel(element)) return true;
   const labels = (element as HTMLInputElement).labels;
-  if (labels && labels.length > 0) return true;
-  if (element.closest("label")) return true;
+  const readable = (node: Element) =>
+    textOf(node).trim() !== "" || ownLabel(node) || hasNamedImage(node);
+  if (labels && Array.from(labels).some(readable)) return true;
+  const wrapper = element.closest("label");
+  if (wrapper && readable(wrapper)) return true;
   // A custom control (role="switch" on a div) is not labelable: a `<label for>` still names it.
   const id = element.getAttribute("id");
   if (!labels && id) {
     for (const label of Array.from(element.ownerDocument.querySelectorAll("label[for]")))
-      if (label.getAttribute("for") === id) return true;
+      if (label.getAttribute("for") === id && readable(label)) return true;
   }
   return false;
 }
 
 export function checkControlLabel(element: Element, component: string): void {
-  report(controlLabelProblem(element, component));
+  diagnosePart(element, { label: component, visible: component });
 }
 
 function controlLabelProblem(element: Element, component: string): PartProblem | undefined {

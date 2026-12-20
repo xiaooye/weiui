@@ -4,6 +4,9 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [react()],
   test: {
+    // Registry and example workers each start a TypeScript program. Leave CPU for
+    // the jsdom interactions and the other package sharing Turbo's test slot.
+    maxWorkers: "25%",
     projects: [
       {
         extends: true,

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated fbc924739f01cb7e
+// @generated 7d5c030f6750f1c3
 import { popoverStrings } from "@weiui/core";
 import { createPopoverController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -79,7 +79,7 @@ const family: Family = {
           },
         );
       },
-      b: [[checks, { c: { name: "PopoverTrigger" } }]],
+      b: [[checks, { c: { name: "PopoverTrigger", visible: "PopoverTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
     content: {
@@ -143,7 +143,7 @@ const family: Family = {
           },
         );
       },
-      b: [[checks, { c: { name: "PopoverClose" } }]],
+      b: [[checks, { c: { name: "PopoverClose", visible: "PopoverClose" } }]],
       sl: { default: [["button", "close", 1]] },
     },
     arrow: {

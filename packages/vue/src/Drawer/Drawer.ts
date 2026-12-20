@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a26a4470fe4968df
+// @generated 9e3dca4a0d305351
 import {
   createDrawerController,
   type DrawerController,
@@ -106,7 +106,7 @@ export const DrawerTrigger = /* @__PURE__ */ defineComponent({
           ? asChild(slots.default?.(), ownProps)
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
-        ...diagnosed({ name: "DrawerTrigger" }, props.asChild),
+        ...diagnosed({ name: "DrawerTrigger", visible: "DrawerTrigger" }, props.asChild),
         class: [attrs.class],
       });
     };
@@ -298,7 +298,7 @@ export const DrawerClose = /* @__PURE__ */ defineComponent({
           controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
           attrs,
         ),
-        ...diagnosed({ name: "DrawerClose" }, props.asChild),
+        ...diagnosed({ name: "DrawerClose", visible: "DrawerClose" }, props.asChild),
         class: [attrs.class],
       });
     };

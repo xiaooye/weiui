@@ -18,6 +18,7 @@ import {
   text,
   when,
 } from "../../format";
+import { rootNaming } from "../shared";
 
 export const workingStatus = blueprint({
   name: "WorkingStatus",
@@ -43,6 +44,7 @@ export const workingStatus = blueprint({
         el("span", { part: "indicator" }),
         el("span", {
           part: "status",
+          defaults: rootNaming,
           children: [text(ifElse(call("isActive"), state("label"), ""))],
         }),
         when(not(eq(call("getElapsedText"), "")), [

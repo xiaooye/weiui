@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/tool-call.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 071866ceaa25a4c4
+// @generated 9f044bca9caaf2b1
 import {
   type ToolCallStatus as CoreToolCallStatus,
   createToolCallController,
@@ -115,7 +115,7 @@ export const ToolCallTrigger = /* @__PURE__ */ defineComponent({
         "button",
         {
           ...partProps(controller.getTriggerProps(), attrs),
-          ...diagnosed({ name: "ToolCallTrigger" }),
+          ...diagnosed({ name: "ToolCallTrigger", visible: "ToolCallTrigger" }),
           class: [attrs.class],
         },
         slots.default?.() ?? [

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 6a296c774481096d
+// @generated d0f1e441c15e0b80
 import {
   type CommandPaletteFilter,
   type CommandPaletteItem,
@@ -515,7 +515,10 @@ const family: Family = {
           },
         ],
       ],
-      [checks, { c: { overlay: ["CommandPalette"] } }],
+      [
+        checks,
+        { c: { overlay: ["CommandPalette"], name: "CommandPalette", visible: "CommandPalette" } },
+      ],
     ],
     when: (x: X) => x.c.isOpen?.(),
     sl: { emptyState: [["dialog", "root", 1]] },

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated d744006d13c9188b
+// @generated 7124ad363f535aaf
 "use client";
 import {
   formatShortcut,
@@ -183,7 +183,7 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
     const triggerRef = root.trigger;
     const portalTarget = usePortalTarget(to, inline);
     const shown = controller.isOpen() && portalTarget !== undefined;
-    const overlay = useOutsidePress([contentRef], controller, shown, onInteractOutside);
+    const overlay = useOutsidePress([contentRef], controller, shown, onInteractOutside, "release");
     useFocusMoves(shown, contentRef, { enter: false, back: triggerRef, onlyWhenLost: true });
     const { native } = useOverlayLayer(contentRef, shown, {
       anchor: triggerRef,
@@ -194,7 +194,7 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
     });
     useFocusFollowsHighlight(shown, contentRef, "menu", controller.getState().highlightedIndex);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
-    const nameRef = useOverlayNameRef<HTMLDivElement>("Menu", undefined, setRef);
+    const overlayNameRef = useOverlayNameRef<HTMLDivElement>("Menu", undefined, setRef);
     const content = children;
     const { nodes: numbered, items } = MenuContentItems.number(
       content,
@@ -218,11 +218,11 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
     return (
       <PopupPortal layer={{ native: native || portalTarget === null, container: portalTarget }}>
         {asChild ? (
-          <Slot ref={nameRef} {...elementProps}>
+          <Slot ref={overlayNameRef} {...elementProps}>
             {overlaid}
           </Slot>
         ) : (
-          <div ref={nameRef} {...elementProps}>
+          <div ref={overlayNameRef} {...elementProps}>
             {overlaid}
           </div>
         )}
@@ -257,9 +257,10 @@ export const MenuItem = /* @__PURE__ */ Object.assign(
     const platform = useEnvironment("platform");
     const kbdStrings = useGroupStrings("kbd", kbdDefaults);
     const format = useFormat();
+    const nameRef = useAccessibleNameRef<HTMLDivElement>("MenuItem", false, ref);
     return (
       <div
-        ref={ref}
+        ref={nameRef}
         {...domProps<ComponentPropsWithoutRef<"div">>(
           controller.getItemProps(index, { disabled: disabled, onSelect: () => onSelect?.() }),
           rest,
@@ -346,9 +347,10 @@ export const MenuCheckboxItem = /* @__PURE__ */ Object.assign(
     const kbdStrings = useGroupStrings("kbd", kbdDefaults);
     const format = useFormat();
     const [ownChecked, setOwnChecked] = useState(defaultChecked);
+    const nameRef = useAccessibleNameRef<HTMLDivElement>("MenuCheckboxItem", false, ref);
     return (
       <div
-        ref={ref}
+        ref={nameRef}
         {...domProps<ComponentPropsWithoutRef<"div">>(
           controller.getItemProps(index, {
             type: "checkbox",
@@ -435,10 +437,11 @@ export const MenuRadioItem = /* @__PURE__ */ Object.assign(
     const platform = useEnvironment("platform");
     const kbdStrings = useGroupStrings("kbd", kbdDefaults);
     const format = useFormat();
+    const nameRef = useAccessibleNameRef<HTMLDivElement>("MenuRadioItem", false, ref);
     useUniqueValue(controller, "Menu", "MenuRadioItem", value);
     return (
       <div
-        ref={ref}
+        ref={nameRef}
         {...domProps<ComponentPropsWithoutRef<"div">>(
           controller.getItemProps(index, {
             type: "radio",

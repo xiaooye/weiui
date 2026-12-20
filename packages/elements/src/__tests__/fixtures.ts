@@ -513,6 +513,9 @@ const written = {
       }),
   ),
   tabs: fixture(example("Tabs")),
+  "tabs-vertical": fixture(
+    family("Tabs", { value: "profile", orientation: "vertical" }, childrenOf("Tabs")),
+  ),
   tooltip: fixture([
     family(
       "Tooltip",

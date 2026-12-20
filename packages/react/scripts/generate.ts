@@ -775,6 +775,8 @@ class ComponentPrinter {
         return `${this.slotVar(value.name)} != null`;
       case "attr":
         return this.attrVar(value.name);
+      case "rootAttr":
+        return `root.${this.attrVar(value.name)}`;
       case "element":
         return `${this.refVar(value.name, part)}.current`;
       case "labelOf":
@@ -1227,7 +1229,8 @@ class ComponentPrinter {
       // The element a person uses of a composite control shows its form's verdict and its field's.
       if (node.validity !== undefined) {
         this.core("fieldValidityProps");
-        dom = `fieldValidityProps(${dom}, ${this.expr(node.validity.field, scope)}, ${this.expr(node.validity.invalid, scope)})`;
+        const naming = node.validity.naming ? `, ${this.expr(node.validity.naming, scope)}` : "";
+        dom = `fieldValidityProps(${dom}, ${this.expr(node.validity.field, scope)}, ${this.expr(node.validity.invalid, scope)}${naming})`;
       }
     } else if (part.root && this.plan.controller === undefined && node.own) {
       this.core("semanticPart");
@@ -1653,7 +1656,10 @@ return ${body};
     const controllerPlan = plan.controller;
     if (
       !part.root &&
-      (part.uses.controller || part.uses.rootProps.length > 0 || part.uses.sharedRefs.length > 0)
+      (part.uses.controller ||
+        part.uses.rootProps.length > 0 ||
+        part.uses.rootAttrs.length > 0 ||
+        part.uses.sharedRefs.length > 0)
     ) {
       if (controllerPlan === undefined)
         throw new Error(`${part.name}: reads a root with no controller`);
@@ -1803,9 +1809,9 @@ return ${body};
       this.from("../../headless/hooks/use-diagnostics", "useOverlayNameRef");
       const title = checks.overlay[1];
       setup.push(
-        `const nameRef = useOverlayNameRef<${refType}>(${JSON.stringify(plan.name)}, ${title === undefined ? "undefined" : JSON.stringify(title)}, ${refExpr});`,
+        `const overlayNameRef = useOverlayNameRef<${refType}>(${JSON.stringify(plan.name)}, ${title === undefined ? "undefined" : JSON.stringify(title)}, ${refExpr});`,
       );
-      refExpr = "nameRef";
+      refExpr = "overlayNameRef";
     }
     // A form control is labelled (WUI104): a field's label, its own, or a label around it.
     if (checks?.label !== undefined) {
@@ -1829,6 +1835,17 @@ return ${body};
       refExpr = "nameRef";
     }
 
+    if (checks?.image || checks?.timing) {
+      this.from("../../headless/hooks/use-diagnostics", "usePartChecksRef");
+      const nested = {
+        image: checks.image,
+        timing: checks.timing,
+      };
+      setup.push(
+        `const partRef=usePartChecksRef<${refType}>(${JSON.stringify(nested)},${refExpr});`,
+      );
+      refExpr = "partRef";
+    }
     // The default slot, with what it is given.
     const slot = part.uses.slots.find((each) => each.name === "default");
     const scoped = slot !== undefined && Object.keys(slot.scope).length > 0;
@@ -1952,6 +1969,7 @@ return ${body};
         ...plan.shared.props.map(
           (prop) => `${prop.name}: ${this.expr({ $: "prop", name: prop.name }, scope)}`,
         ),
+        ...plan.shared.attrs.map((name) => this.attrVar(name)),
         ...(part.provides.length > 0
           ? part.provides.map((each) => this.provideField(each.name, part, scope))
           : []),
@@ -2445,7 +2463,7 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
       const holds =
         part.uses.slots.some((each) => each.name === "default") && !handsSlotOn(part.render);
       lines.push(
-        `${holds ? "const overlay = " : ""}useOutsidePress([${inside.join(", ")}], controller, ${openText}${ask === undefined ? "" : `, ${ask}`});`,
+        `${holds ? "const overlay = " : ""}useOutsidePress([${inside.join(", ")}], controller, ${openText} ,${ask ?? "undefined"}, "release");`,
       );
     }
     if (part.scrollOutside !== undefined && main !== undefined && openText !== undefined) {
@@ -2646,6 +2664,7 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
           (prop) =>
             `readonly ${prop.name}: ${this.optionalType(prop.type.ts, !(prop.required || prop.default !== undefined))}`,
         ),
+        ...plan.shared.attrs.map((name) => `readonly ${this.attrVar(name)}: string | undefined`),
       ];
       head.push(
         `/** What ${plan.name} gives its parts: a new object each render, so that each reads the controller afresh. */\n${this.readElsewhere() ? "export " : ""}const ${plan.name}Context = /* @__PURE__ */ createContext<{ ${fields.join("; ")} } | null>(null);`,

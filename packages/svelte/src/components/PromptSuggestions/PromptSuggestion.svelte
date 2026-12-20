@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/prompt-suggestions.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 25280d82f42b4c7a -->
+<!-- @generated f417816c6fc2b3f0 -->
 <!--
 @component
 One suggestion's button; its label by default.
@@ -17,7 +17,7 @@ const root = PromptSuggestionsContext.get("PromptSuggestion");
 <button
   {...partProps(root.controller.getItemProps(index), rest)}
   class={[className]}
-  {@attach diagnosed({"name":"PromptSuggestion"})}
+  {@attach diagnosed({"name":"PromptSuggestion","visible":"PromptSuggestion"})}
 >
   {#if children}
     {@render children()}

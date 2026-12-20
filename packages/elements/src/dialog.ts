@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 0c62a93945362c70
+// @generated 5ba46a1e06784d9d
 import { dialogStrings } from "@weiui/core";
 import { createDialogController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -58,7 +58,7 @@ const family: Family = {
           },
         );
       },
-      b: [[checks, { c: { name: "DialogTrigger" } }]],
+      b: [[checks, { c: { name: "DialogTrigger", visible: "DialogTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
     content: {
@@ -185,7 +185,7 @@ const family: Family = {
           },
         );
       },
-      b: [[checks, { c: { name: "DialogClose" } }]],
+      b: [[checks, { c: { name: "DialogClose", visible: "DialogClose" } }]],
       sl: { default: [["button", "close", 1]] },
     },
   },

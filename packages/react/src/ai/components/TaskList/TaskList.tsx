@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/task-list.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated edd3fdaaac0ad87a
+// @generated e574cd7235e25d66
 "use client";
 import type { Task, TaskListAnnounce, TaskListController } from "@weiui/core/ai";
 import {
@@ -36,7 +36,18 @@ export interface TaskListProps
 
 export const TaskList = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, TaskListProps>(function TaskList(
-    { tasks, label, announce = "failures", headingLevel = 3, children, className, ...rest },
+    {
+      tasks,
+      label,
+      announce = "failures",
+      headingLevel = 3,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
     const controller = useTaskList({ id: rest.id, tasks, label, announce });
@@ -56,7 +67,16 @@ export const TaskList = /* @__PURE__ */ Object.assign(
               {controller.getProgressText()}
             </span>
           </div>
-          <ol {...domProps<ComponentPropsWithoutRef<"ol">>(controller.getListProps())}>
+          <ol
+            {...domProps<ComponentPropsWithoutRef<"ol">>(
+              controller.getListProps(attrAriaLabel != null || attrAriaLabelledby != null),
+              {
+                "aria-label": attrAriaLabel,
+                "aria-labelledby": attrAriaLabelledby,
+                "aria-describedby": attrAriaDescribedby,
+              },
+            )}
+          >
             {children ??
               tasks.map((task) => (
                 <Fragment key={task.id}>

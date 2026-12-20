@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/working-status.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 374e4d72b7bbaa67
+// @generated eed1dde4b65535b9
 "use client";
 import type { WorkingStatusController } from "@weiui/core/ai";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -45,6 +45,9 @@ export const WorkingStatus = /* @__PURE__ */ Object.assign(
       showElapsed = false,
       remindEvery = 10000,
       minLabelInterval = 2000,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -67,7 +70,13 @@ export const WorkingStatus = /* @__PURE__ */ Object.assign(
           className={className}
         >
           <span {...domProps<ComponentPropsWithoutRef<"span">>(controller.getIndicatorProps())} />
-          <span {...domProps<ComponentPropsWithoutRef<"span">>(controller.getStatusProps())}>
+          <span
+            {...domProps<ComponentPropsWithoutRef<"span">>(controller.getStatusProps(), {
+              "aria-label": attrAriaLabel,
+              "aria-labelledby": attrAriaLabelledby,
+              "aria-describedby": attrAriaDescribedby,
+            })}
+          >
             {controller.isActive() ? controller.getState().label : ""}
           </span>
           {!(controller.getElapsedText() === "") ? (

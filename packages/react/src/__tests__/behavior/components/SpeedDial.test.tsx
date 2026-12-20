@@ -1,3 +1,3 @@
 import { runBehavior } from "../run";
 
-runBehavior("SpeedDial");
+runBehavior("SpeedDial", { manualClock: true });

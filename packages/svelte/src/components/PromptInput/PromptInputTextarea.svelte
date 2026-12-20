@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 87460eb1ebdb83de -->
+<!-- @generated 4f6d9fc39498b3d4 -->
 <!--
 @component
 Named, described by the hint, sending on Enter. It renders the visually hidden hint after itself unless `hint` is false.
@@ -30,7 +30,7 @@ useMeasure(() => textareaElement, "contentHeight", {
   {...partProps(root.controller.getTextareaProps(), rest)}
   bind:this={textareaElement}
   class={[className]}
-  {@attach diagnosed({"label":"PromptInputTextarea"})}
+  {@attach diagnosed({"label":"PromptInputTextarea","visible":"PromptInputTextarea"})}
 ></textarea>{#if hint}
   <PromptInputHint />
 {/if}

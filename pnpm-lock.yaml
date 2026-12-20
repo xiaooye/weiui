@@ -428,7 +428,11 @@ importers:
         specifier: workspace:*
         version: link:../genui
 
-  packages/core: {}
+  packages/core:
+    devDependencies:
+      terser:
+        specifier: 5.51.4
+        version: 5.51.4
 
   packages/css:
     devDependencies:
@@ -539,6 +543,9 @@ importers:
       '@weiui/tokens':
         specifier: workspace:*
         version: link:../tokens
+      terser:
+        specifier: 5.51.4
+        version: 5.51.4
       tsup:
         specifier: 9.0.0
         version: 9.0.0(postcss@8.5.34)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)

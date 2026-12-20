@@ -209,9 +209,9 @@ function ComboboxFixture() {
   );
 }
 
-function TabsFixture() {
+function TabsFixture({ orientation }: { orientation?: "horizontal" | "vertical" }) {
   return (
-    <Tabs defaultValue="profile">
+    <Tabs defaultValue="profile" orientation={orientation}>
       <TabsList aria-label="Account">
         <TabsTrigger value="profile">Profile</TabsTrigger>
         <TabsTrigger value="password">Password</TabsTrigger>
@@ -405,7 +405,8 @@ export const reactFixtures: Record<FixtureName, ComponentType> = {
   menu: MenuFixture,
   select: SelectFixture,
   combobox: ComboboxFixture,
-  tabs: TabsFixture,
+  tabs: () => <TabsFixture />,
+  "tabs-vertical": () => <TabsFixture orientation="vertical" />,
   tooltip: TooltipFixture,
   "tooltip-open-initially": TooltipOpenInitiallyFixture,
   "dialog-open-initially": DialogOpenInitiallyFixture,

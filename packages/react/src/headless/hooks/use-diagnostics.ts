@@ -1,4 +1,5 @@
 import { describeDiagnostic, registerUniqueValue, warnOnce } from "@weiui/core";
+import { diagnosePart, type PartChecks } from "@weiui/core/dom";
 import { type Ref, useEffect, useMemo, useRef } from "react";
 import {
   checkAccessibleName,
@@ -146,6 +147,12 @@ export const useUniqueValues: <Source>(
   source: Source,
   collect: (source: Source) => Iterable<string>,
 ) => void = process.env.NODE_ENV === "production" ? nothing : useUniqueValuesDev;
+
+function usePartChecksRefDev<Node extends Element>(checks: PartChecks, outer?: Ref<Node>) {
+  return useDiagnosticRefDev<Node>((element) => diagnosePart(element, checks), outer);
+}
+export const usePartChecksRef: typeof usePartChecksRefDev =
+  process.env.NODE_ENV === "production" ? (_checks, outer) => outer : usePartChecksRefDev;
 
 function useAccessibleNameRefDev<Node extends HTMLElement>(
   component: string,

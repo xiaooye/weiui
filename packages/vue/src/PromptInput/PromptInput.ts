@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b73c3e8409486502
+// @generated 73ee72828829342b
 import {
   createPromptInputController,
   type PromptInputController,
@@ -152,7 +152,7 @@ export const PromptInputTextarea = /* @__PURE__ */ defineComponent({
         h("textarea", {
           ...partProps(controller.getTextareaProps(), attrs),
           ref: textarea,
-          ...diagnosed({ label: "PromptInputTextarea" }),
+          ...diagnosed({ label: "PromptInputTextarea", visible: "PromptInputTextarea" }),
           class: [attrs.class],
         }),
         props.hint ? h(PromptInputHint, null) : null,
@@ -225,7 +225,7 @@ export const PromptInputSubmit = /* @__PURE__ */ defineComponent({
         "button",
         {
           ...partProps(controller.getSubmitProps(), attrs),
-          ...diagnosed({ name: "PromptInputSubmit" }),
+          ...diagnosed({ name: "PromptInputSubmit", visible: "PromptInputSubmit" }),
           class: [attrs.class],
         },
         slots.default?.() ?? [

@@ -232,7 +232,7 @@ const options = [
 ];
 const [value, setValue] = useState("");
 
-<AutoComplete options={options} onValueChange={setValue} />`}
+<AutoComplete label="Language" options={options} onValueChange={setValue} />`}
 >
   <AutoCompleteDemo />
 </Preview>
@@ -250,10 +250,10 @@ const [value, setValue] = useState("");
 const [results, setResults] = useState(options);
 const [isFetching, setIsFetching] = useState(false);
 
-<AutoComplete options={options} onValueChange={setValue} />
+<AutoComplete label="Language" options={options} onValueChange={setValue} />
 
 {/* Async loading state: swap `results` and `isFetching` as your request resolves */}
-<AutoComplete options={results} loading={isFetching} placeholder="Search packages..." />
+<AutoComplete label="Package" options={results} loading={isFetching} placeholder="Search packages..." />
 ```
 
 `option` 和 `emptyState` 是插槽：`option` 是一个节点，或者 `{ option }` 的函数，用来替换每一行显示的内容；`emptyState` 是没有匹配项时显示的节点（`emptyText` 则只改那句普通文字）。`openOnFocus`、`autoHighlight` 和 `loop` 用来调整列表，`open` / `onOpenChange` 让你自己掌管它是否打开。
@@ -265,6 +265,7 @@ const options = [
 ];
 
 <AutoComplete
+  label="Language"
   options={options}
   option={({ option }) => <strong>{option.label}</strong>}
   emptyState={<em>No language found</em>}
@@ -343,7 +344,7 @@ const options = [
 ];
 const [values, setValues] = useState<string[]>([]);
 
-<MultiSelect options={options} onValueChange={setValues} placeholder="Pick teams" />`}
+<MultiSelect label="Teams" options={options} onValueChange={setValues} placeholder="Pick teams" />`}
 >
   <MultiSelectDemo />
 </Preview>
@@ -360,7 +361,7 @@ const options = [
 ];
 const [values, setValues] = useState<string[]>([]);
 
-<MultiSelect options={options} onValueChange={setValues} placeholder="Pick teams" />
+<MultiSelect label="Teams" options={options} onValueChange={setValues} placeholder="Pick teams" />
 ```
 
 <ApiReference component="MultiSelect" />

@@ -13,12 +13,15 @@ declare const process: { env: { NODE_ENV?: string } } | undefined;
 export const DIAGNOSTIC_CODES = {
   WUI101: "A part is rendered outside its root component",
   WUI102: "A dialog, drawer, popover or command palette has no title and no aria-label",
-  WUI103: "An icon-only button, trigger or close button has no accessible name",
+  WUI103: "An icon-only control or item has no accessible name",
   WUI104: "A form control has no label",
   WUI105: "An owner-held value has no change handler",
   WUI106: "A component switches between owner-held and self-held state",
   WUI107: "Two items share the same value",
   WUI108: "A tooltip trigger cannot receive focus",
+  WUI109: "An image has no alternative text or explicit decorative intent",
+  WUI110: "An actionable or long toast disappears automatically",
+  WUI111: "A control's accessible name omits its visible label",
   // The AI interface components (docs/design/ai-components.md §5.4).
   WUI201: "A message list has no accessible name",
   WUI202: "Two messages in one list share an id",

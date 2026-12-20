@@ -38,6 +38,7 @@ const EVENT_PROPS: Readonly<Record<string, string>> = {
   mouseup: "onMouseUp",
   paste: "onPaste",
   pointercancel: "onPointerCancel",
+  lostpointercapture: "onLostPointerCapture",
   pointerdown: "onPointerDown",
   pointerenter: "onPointerEnter",
   pointerleave: "onPointerLeave",

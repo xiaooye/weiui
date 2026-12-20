@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2022afdfc4fb5ccc
+// @generated fa4bebf0366049db
 import { type DrawerSide, dialogStrings, readDirection } from "@weiui/core";
 import { createDrawerController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -64,7 +64,7 @@ const family: Family = {
           },
         );
       },
-      b: [[checks, { c: { name: "DrawerTrigger" } }]],
+      b: [[checks, { c: { name: "DrawerTrigger", visible: "DrawerTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
     content: {
@@ -191,7 +191,7 @@ const family: Family = {
           },
         );
       },
-      b: [[checks, { c: { name: "DrawerClose" } }]],
+      b: [[checks, { c: { name: "DrawerClose", visible: "DrawerClose" } }]],
       sl: { default: [["button", "close", 1]] },
     },
   },

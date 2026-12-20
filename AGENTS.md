@@ -1,5 +1,9 @@
 # Using and modifying WeiUI
 
+For both WeiUI milestones, start with [the execution plan](SUBAGENT-PLAN.md), [handoff rules](ROADMAP.md#任务交接规则), and the current task sheet. Follow the prerequisite IDs across sheets. Historical notes are reference only.
+
+When the user authorizes delegation, select each subagent's model and reasoning effort from the execution plan's routing table, subject to session availability. Keep the user's main session settings.
+
 ## Architecture rules
 
 1. Choose a native WeiUI runtime when behavior/components are needed: `@weiui/react`, `@weiui/vue`, `@weiui/svelte`, or `@weiui/elements`. CSS-only use remains `@weiui/tokens` + `@weiui/css`.

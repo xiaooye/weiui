@@ -19,7 +19,9 @@ import { createStore } from "../store";
 import {
   baseController,
   type Controller,
+  capturePointer,
   clamp,
+  DRAG_START_DISTANCE,
   fieldValue,
   keyIs,
   type Live,
@@ -332,7 +334,9 @@ function eventValue(event: WeiUIEvent): string {
 
 /** What Core reads off a key or mouse event, structurally. */
 interface EventFields {
+  button?: unknown;
   buttons?: unknown;
+  pointerId?: unknown;
   shiftKey?: unknown;
 }
 
@@ -386,11 +390,14 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
     }, ANNOUNCE_FOR);
   };
 
-  const setValue = (color: string) => {
-    if (disabled()) return;
+  const commitValue = (color: string) => {
     patch(options.value?.() === undefined ? { value: color, draft: null } : { draft: null });
     options.onValueChange?.(color);
     announce(text.strings().changed(color));
+  };
+
+  const setValue = (color: string) => {
+    if (!disabled()) commitValue(color);
   };
 
   const input = (typed: string) => {
@@ -430,10 +437,20 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
     setValue(hsvToHex(hsv.h, x, 1 - y));
   };
 
-  const pickFromPointer = (event: WeiUIEvent) => {
-    const point = pointOf(event);
-    const area = options.measure?.(event.currentTarget);
-    if (point !== undefined && area !== undefined) pickAt(point, area);
+  let press:
+    | { mouse?: boolean; id: unknown; start: Point; original: string; dragging: boolean }
+    | undefined;
+  const insideArea = (point: Point, area: Rect) =>
+    point.x >= area.left &&
+    point.x <= area.left + area.width &&
+    point.y >= area.top &&
+    point.y <= area.top + area.height;
+
+  const cancelPress = (event: WeiUIEvent) => {
+    if (!press || press.id !== (event as WeiUIEvent & EventFields).pointerId) return;
+    const previous = press;
+    press = undefined;
+    if (previous.dragging) commitValue(previous.original);
   };
 
   /** Saturation and value a key asks for, or nothing for a key that is not the area's. */
@@ -531,13 +548,77 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
           "aria-disabled": off || undefined,
         },
         listeners: {
+          // A mouse-only host has no pointer capture. Leaving the area aborts its preview.
           mousedown: (event) => {
-            if (!disabled()) pickFromPointer(event);
+            if (
+              (event.currentTarget as Element | undefined)?.ownerDocument?.defaultView?.PointerEvent
+            )
+              return;
+            const { button } = event as WeiUIEvent & EventFields;
+            if (disabled() || press || (button !== undefined && button !== 0)) return;
+            const point = pointOf(event);
+            const area = options.measure?.(event.currentTarget);
+            if (!point || !area) return;
+            press = {
+              mouse: true,
+              id: undefined,
+              start: point,
+              original: getValue(),
+              dragging: true,
+            };
+            pickAt(point, area);
           },
           mousemove: (event) => {
-            // Only a drag with the main button held picks.
-            if ((event as WeiUIEvent & EventFields).buttons === 1) pickFromPointer(event);
+            if (!press?.mouse || (event as WeiUIEvent & EventFields).buttons === 0) return;
+            const point = pointOf(event);
+            const area = options.measure?.(event.currentTarget);
+            if (point && area) pickAt(point, area);
           },
+          mouseleave: (event) => {
+            if (press?.mouse) cancelPress(event);
+          },
+          mouseup: () => {
+            if (press?.mouse) press = undefined;
+          },
+          pointerdown: (event) => {
+            const { button, pointerId } = event as WeiUIEvent & EventFields;
+            if (disabled() || press || (button !== undefined && button !== 0)) return;
+            const point = pointOf(event);
+            if (!point || !options.measure?.(event.currentTarget)) return;
+            press = { id: pointerId, start: point, original: getValue(), dragging: false };
+            capturePointer(event);
+          },
+          pointermove: (event) => {
+            const { buttons, pointerId } = event as WeiUIEvent & EventFields;
+            if (!press || press.id !== pointerId) return;
+            if (buttons === 0 || disabled()) {
+              cancelPress(event);
+              return;
+            }
+            const point = pointOf(event);
+            const area = options.measure?.(event.currentTarget);
+            if (!point || !area) return;
+            if (!press.dragging) {
+              const distance = Math.hypot(point.x - press.start.x, point.y - press.start.y);
+              if (distance < DRAG_START_DISTANCE || !insideArea(point, area)) return;
+              press.dragging = true;
+            }
+            pickAt(point, area);
+          },
+          pointerup: (event) => {
+            if (!press || press.id !== (event as WeiUIEvent & EventFields).pointerId) return;
+            if (disabled()) {
+              cancelPress(event);
+              return;
+            }
+            const point = pointOf(event);
+            const area = options.measure?.(event.currentTarget);
+            const dragging = press.dragging;
+            press = undefined;
+            if (point && area && (dragging || insideArea(point, area))) pickAt(point, area);
+          },
+          pointercancel: cancelPress,
+          lostpointercapture: cancelPress,
           keydown: (event) => {
             const current = getHsv();
             if (disabled() || current === undefined) return;

@@ -1,9 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/tree-view.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated fa75ca38ce10dcc1 -->
+<!-- @generated 45128745489c1b28 -->
 <script lang="ts">
 import { createTreeViewController, type TreeNode, type TreeViewController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { TreeViewContext } from "./context.ts";
 import { type TreeViewProps } from "./types.ts";
 
@@ -111,6 +112,10 @@ TreeViewContext.set(binding);
       {/if}
     </li>
   {/each}
-{/snippet}<ul {...partProps(binding.controller.getRootProps(), rest)} class={["wui-tree", className]}>
+{/snippet}<ul
+  {...partProps(binding.controller.getRootProps(), rest)}
+  class={["wui-tree", className]}
+  {@attach diagnosed({"name":"TreeView","visible":"TreeView"})}
+>
   {@render nodesTree(binding.controller.getNodes())}
 </ul>

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9ac64e5ad03668b0
+// @generated 5eb9c830cc3dd878
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroup";
@@ -107,7 +107,7 @@ export const Button = /* @__PURE__ */ defineComponent({
             "aria-busy": props.loading ? "true" : undefined,
             "aria-disabled": props.disabled || props.loading ? "true" : undefined,
             "data-loading": props.loading ? "" : undefined,
-            ...diagnosed({ name: "Button" }, props.asChild),
+            ...diagnosed({ name: "Button", visible: "Button" }, props.asChild),
             class: [
               "wui-button",
               sizeUsed === "sm" && "wui-button--sm",

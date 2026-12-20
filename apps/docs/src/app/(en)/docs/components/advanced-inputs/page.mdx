@@ -232,7 +232,7 @@ const options = [
 ];
 const [value, setValue] = useState("");
 
-<AutoComplete options={options} onValueChange={setValue} />`}
+<AutoComplete label="Language" options={options} onValueChange={setValue} />`}
 >
   <AutoCompleteDemo />
 </Preview>
@@ -250,10 +250,10 @@ const [value, setValue] = useState("");
 const [results, setResults] = useState(options);
 const [isFetching, setIsFetching] = useState(false);
 
-<AutoComplete options={options} onValueChange={setValue} />
+<AutoComplete label="Language" options={options} onValueChange={setValue} />
 
 {/* Async loading state: swap `results` and `isFetching` as your request resolves */}
-<AutoComplete options={results} loading={isFetching} placeholder="Search packages..." />
+<AutoComplete label="Package" options={results} loading={isFetching} placeholder="Search packages..." />
 ```
 
 `option` and `emptyState` are slots: `option` is a node or a function of `{ option }` that replaces what each row shows; `emptyState` is the node shown when nothing matches (`emptyText` changes the plain message instead). `openOnFocus`, `autoHighlight` and `loop` tune the list, and `open` / `onOpenChange` let you own whether it is open.
@@ -265,6 +265,7 @@ const options = [
 ];
 
 <AutoComplete
+  label="Language"
   options={options}
   option={({ option }) => <strong>{option.label}</strong>}
   emptyState={<em>No language found</em>}
@@ -343,7 +344,7 @@ const options = [
 ];
 const [values, setValues] = useState<string[]>([]);
 
-<MultiSelect options={options} onValueChange={setValues} placeholder="Pick teams" />`}
+<MultiSelect label="Teams" options={options} onValueChange={setValues} placeholder="Pick teams" />`}
 >
   <MultiSelectDemo />
 </Preview>
@@ -360,7 +361,7 @@ const options = [
 ];
 const [values, setValues] = useState<string[]>([]);
 
-<MultiSelect options={options} onValueChange={setValues} placeholder="Pick teams" />
+<MultiSelect label="Teams" options={options} onValueChange={setValues} placeholder="Pick teams" />
 ```
 
 <ApiReference component="MultiSelect" />

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 1caab67d1aedf268
+// @generated 018e86dd3dbacf98
 import {
   announceFormValue,
   fieldValidityProps,
@@ -13,6 +13,7 @@ import { collect } from "./runtime/collect.js";
 import { ctx } from "./runtime/context.js";
 import { effects } from "./runtime/effects.js";
 import {
+  attr,
   type Dyn,
   define,
   type Family,
@@ -130,6 +131,15 @@ const family: Family = {
                   ctx(x, "wui-form") as never,
                   x.s.p(x.s.r, "name") as never,
                 ) as never,
+                {
+                  "aria-label": attr(x, "aria-label") ?? attr(x, "aria-label", 1),
+                  "aria-labelledby":
+                    attr(x, "aria-labelledby") ??
+                    (attr(x, "aria-label") !== undefined
+                      ? undefined
+                      : attr(x, "aria-labelledby", 1)),
+                  "aria-describedby": attr(x, "aria-describedby") ?? attr(x, "aria-describedby", 1),
+                } as never,
               ),
               ["wui-select__trigger"],
               { d: { disabled: x.s.p(x.s.r, "disabled") } },
@@ -141,7 +151,7 @@ const family: Family = {
         );
       },
       rf: [["trigger", 0]],
-      b: [[checks, { c: { name: "SelectTrigger" } }]],
+      b: [[checks, { c: { label: "SelectTrigger", visible: "SelectTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
     value: {
@@ -221,7 +231,10 @@ const family: Family = {
         );
       },
       p: { value: [2], disabled: [1, false] },
-      b: [[unique, ["Select", "SelectItem"]]],
+      b: [
+        [checks, { c: { name: "SelectItem", visible: "SelectItem" } }],
+        [unique, ["Select", "SelectItem"]],
+      ],
       sl: { default: [["div", "item", 1]] },
     },
   },
@@ -247,6 +260,7 @@ const family: Family = {
   pd: discover,
   cb: binding,
   post: sync,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**

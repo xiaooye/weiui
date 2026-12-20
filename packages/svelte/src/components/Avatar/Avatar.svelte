@@ -1,9 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/avatar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 0eb5b4b1695d4c77 -->
+<!-- @generated 7d69e516814bcefc -->
 <script lang="ts">
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import { register } from "../../binding/collection.svelte.ts";
 import { withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { AvatarGroupContext, AvatarGroupRegistry } from "../AvatarGroup/context.ts";
 import { type AvatarProps } from "./types.ts";
 
@@ -42,6 +43,7 @@ const variants = {
       className,
     ]}
     {@attach registration.attach}
+    {@attach diagnosed({"image":"Avatar"})}
   >
     {#if (src !== undefined) && (!localFailed)}
       <img
@@ -51,6 +53,7 @@ const variants = {
         })}
         src={src}
         alt={alt ?? name ?? ""}
+        data-alt-missing={((alt !== undefined) || name) ? undefined : ""}
         class="wui-avatar__image"
       />
     {:else}

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/button.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated f4ace50cc2303ee1 -->
+<!-- @generated 0e1e5ca6feedaf6c -->
 <script lang="ts">
 import {
   announceOnPage,
@@ -89,7 +89,7 @@ const variants = {
       fullWidth && "wui-button--full-width",
       className,
     ]}
-    {@attach diagnosed({"name":"Button"}, child !== undefined)}
+    {@attach diagnosed({"name":"Button","visible":"Button"}, child !== undefined)}
   >
     {#if loading}
       <span aria-hidden="true" class="wui-button-icon">

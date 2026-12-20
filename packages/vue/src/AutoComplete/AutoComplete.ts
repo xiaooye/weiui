@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 51a3c733c59b0a44
+// @generated a0cd4a05ebd9fc5a
 import {
   type AutocompleteController,
   announceFormValue,
@@ -36,7 +36,7 @@ import {
   useOverlayLayer,
   useSync,
 } from "../binding/page";
-import { partProps, withListener } from "../binding/part-props";
+import { partProps, withListener, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { whileOn } from "../binding/when";
 import { FieldContext } from "../Field/Field";
@@ -185,7 +185,11 @@ export const AutoComplete = /* @__PURE__ */ defineComponent({
       return h(
         "div",
         {
-          ...partProps(controller.getRootProps(), attrs),
+          ...partProps(
+            controller.getRootProps(),
+            without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+          ),
+          ...diagnosed({ name: "AutoComplete", label: "AutoComplete", visible: "AutoComplete" }),
           class: ["wui-autocomplete", attrs.class],
         },
         [
@@ -196,15 +200,16 @@ export const AutoComplete = /* @__PURE__ */ defineComponent({
                   controller.getInputProps(),
                   field?.read(),
                   formFieldInvalid(form?.read(), props.name),
-                ),
-                withListener(
-                  { "aria-label": props.label, placeholder: props.placeholder },
-                  "onInput",
-                  (event: Event) => {
-                    if (event.defaultPrevented) return;
-                    controller.setInputValue((event.currentTarget as HTMLInputElement).value);
+                  {
+                    "aria-label": props.label ?? (attrs["aria-label"] as string | undefined),
+                    "aria-labelledby": attrs["aria-labelledby"] as string | undefined,
+                    "aria-describedby": attrs["aria-describedby"] as string | undefined,
                   },
                 ),
+                withListener({ placeholder: props.placeholder }, "onInput", (event: Event) => {
+                  if (event.defaultPrevented) return;
+                  controller.setInputValue((event.currentTarget as HTMLInputElement).value);
+                }),
               ),
               ref: input,
               class: "wui-autocomplete__input",

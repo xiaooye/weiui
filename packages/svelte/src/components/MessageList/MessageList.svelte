@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/message-list.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 68de1ee5d17d5fd6 -->
+<!-- @generated 696e589daff38fab -->
 <!--
 @component
 Its content is the messages: a `Message` each, given its `index`. The `jumpToLatest` slot replaces the jump button's visible label.
@@ -16,14 +16,14 @@ import { type MessageListProps } from "./types.ts";
 
 let {
   id,
-  label,
-  labelledBy,
   count,
   total,
   moreHistory = false,
   loadingHistory = false,
   historyThreshold = 400,
   stickThreshold = 48,
+  label,
+  labelledBy,
   announce,
   onLoadHistory,
   onStuckChange,
@@ -31,6 +31,9 @@ let {
   onLeave,
   children,
   jumpToLatest,
+  "aria-describedby": ariaDescribedbyAttribute,
+  "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
   class: className,
   ...rest
 }: MessageListProps = $props();
@@ -44,8 +47,8 @@ let contentElement: HTMLElement | null = $state(null);
 const binding = bindController(() =>
   createMessageListController({
     id: id ?? generatedId,
-    label: () => label,
-    labelledBy: () => labelledBy,
+    label: () => label ?? ariaLabelAttribute,
+    labelledBy: () => labelledBy ?? ariaLabelledbyAttribute,
     count: () => count,
     total: () => total,
     moreHistory: () => moreHistory,
@@ -76,7 +79,10 @@ useSync(
 </script>
 
 <div {...partProps(binding.controller.getRootProps(), rest)} class={[className]}>
-  <div {...partProps(binding.controller.getScrollerProps())} bind:this={scrollerElement}>
+  <div
+    {...partProps(binding.controller.getScrollerProps(), { "aria-describedby": (ariaDescribedbyAttribute ?? undefined) })}
+    bind:this={scrollerElement}
+  >
     <div {...partProps(binding.controller.getContentProps())} bind:this={contentElement}>
       <div {...partProps(binding.controller.getHistoryStatusProps())}>
         {binding.controller.getHistoryStatusText()}

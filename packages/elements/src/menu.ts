@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated dab24310712df677
+// @generated f29f416d0fb3cf74
 import { formatFor, formatShortcut, isShortcutDefinition, kbdStrings } from "@weiui/core";
 import { createMenuController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
@@ -81,7 +81,7 @@ const family: Family = {
         );
       },
       rf: [["trigger", 0]],
-      b: [[checks, { c: { name: "MenuTrigger" } }]],
+      b: [[checks, { c: { name: "MenuTrigger", visible: "MenuTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
     content: {
@@ -232,6 +232,7 @@ const family: Family = {
         );
       },
       p: { disabled: [1, false], shortcut: [2] },
+      b: [[checks, { c: { name: "MenuItem", visible: "MenuItem" } }]],
       sl: { default: [["div", "item", 1]] },
     },
     "checkbox-item": {
@@ -364,6 +365,7 @@ const family: Family = {
       },
       p: { disabled: [1, false], shortcut: [2], defaultChecked: [1, false, undefined, "checked"] },
       lm: { checked: ["checked-change", "defaultChecked"] },
+      b: [[checks, { c: { name: "MenuCheckboxItem", visible: "MenuCheckboxItem" } }]],
       sl: { default: [["div", "item", 1]] },
       pe: [["span", "itemIndicator"]],
     },
@@ -486,7 +488,10 @@ const family: Family = {
         );
       },
       p: { disabled: [1, false], shortcut: [2], value: [2], checked: [1, false] },
-      b: [[unique, ["Menu", "MenuRadioItem"]]],
+      b: [
+        [checks, { c: { name: "MenuRadioItem", visible: "MenuRadioItem" } }],
+        [unique, ["Menu", "MenuRadioItem"]],
+      ],
       sl: { default: [["div", "item", 1]] },
       pe: [["span", "itemIndicator"]],
     },

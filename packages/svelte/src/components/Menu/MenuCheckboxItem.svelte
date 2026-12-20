@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 450949438a36407f -->
+<!-- @generated 66134b0c1223af52 -->
 <script lang="ts">
 import {
   formatFor,
@@ -10,6 +10,7 @@ import {
 import { untrack } from "svelte";
 import { stringsOf, useConfig, usePlatform } from "../../binding/config.svelte.ts";
 import { ownerModel, partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import Glyph from "../../binding/Glyph.svelte";
 import { MenuContentItems, MenuContext } from "./context.ts";
 import { type MenuCheckboxItemProps } from "./types.ts";
@@ -44,6 +45,7 @@ const item = MenuContentItems.get("MenuCheckboxItem").register(() => ({ disabled
   } }), rest)}
   class={["wui-menu__item", className]}
   {@attach item.attach}
+  {@attach diagnosed({"name":"MenuCheckboxItem","visible":"MenuCheckboxItem"})}
 >
   <span
     {...partProps(root.controller.getItemIndicatorProps((checkedModel.current ?? ownChecked)))}

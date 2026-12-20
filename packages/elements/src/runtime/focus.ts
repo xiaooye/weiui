@@ -47,7 +47,15 @@ export function focus(s: State, n: Inst, spec: Focus): Run {
       const open = isOpen(s, n, spec.o);
       if (spec.h) {
         const target = open && own ? (own.querySelector(spec.h) ?? own) : null;
-        if (target !== followed && target instanceof HTMLElement) target.focus();
+        // During an owner-held close the highlight clears before open changes.
+        // Don't pull focus back from the external target into a disappearing list.
+        const clearingOutside =
+          target === own &&
+          followed !== null &&
+          own !== null &&
+          !own.contains(own.ownerDocument.activeElement);
+        if (!clearingOutside && target !== followed && target instanceof HTMLElement)
+          target.focus();
         followed = target;
       }
       if (spec.ap && own && spec.ap.w(x)) {

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-otp.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated b1cba802a1d7a6c6
+// @generated 64bf263694cf14df
 import {
   announceFormValue,
   fieldValidityProps,
@@ -178,6 +178,7 @@ const family: Family = {
       strings: () => inputOTPStrings,
     } as never),
   cb: binding,
+  names: ["aria-label"],
 };
 
 /**

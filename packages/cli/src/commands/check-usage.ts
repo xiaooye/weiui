@@ -5,17 +5,21 @@ import { checkUsage } from "@weiui/mcp/tools/check-usage";
 /** What a clean file prints. */
 export const CLEAN = "✓ No issues found";
 
-export async function checkUsageCommand(filePath: string): Promise<string> {
+export async function checkUsageReport(filePath: string) {
   const code = readFileSync(filePath, "utf-8");
   const result = await checkUsage(
     { loadIndex: defaultLoadIndex(), loadComponent: defaultLoadComponent() },
-    { code },
+    { code, path: filePath },
   );
-  if (result.warnings.length === 0) return CLEAN;
-  return result.warnings
-    .map(
-      (w) =>
-        `${filePath}:${w.line} ${w.code} — ${w.message}${w.suggestion ? `\n  → ${w.suggestion}` : ""}`,
-    )
-    .join("\n");
+  const lines = result.warnings.map(
+    (w) =>
+      `${filePath}:${w.line} ${w.code} — ${w.message}${w.suggestion ? `\n  → ${w.suggestion}` : ""}`,
+  );
+  for (const limit of result.limitations ?? [])
+    lines.push(`${filePath}:${limit.line} unresolved — ${limit.message}`);
+  return { text: lines.join("\n") || CLEAN, failed: result.warnings.length > 0 };
+}
+
+export async function checkUsageCommand(filePath: string): Promise<string> {
+  return (await checkUsageReport(filePath)).text;
 }

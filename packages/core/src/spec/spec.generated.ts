@@ -111,6 +111,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "tab-visits-enabled-headers",
         "disabled-header-stays-collapsed",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -207,6 +211,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "keyboard-dismisses",
         "new-alert-is-announced",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -504,6 +512,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "disabled-is-inert",
         "loading-is-announced",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -838,6 +850,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "range-chooses-both-ends",
         "range-keyboard-chooses-both-ends",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -1014,6 +1030,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "disabled-is-inert",
         "named-on-the-component",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -1171,7 +1191,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      serverRendering: {
+        safe: true,
+        note: "Covered through the Checkbox and Switch fixtures. Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
+    },
   },
   {
     name: "Citations",
@@ -1390,6 +1415,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "sources-list-named",
         "missing-source-is-text",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -1573,6 +1602,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "overflowing-code-is-a-focusable-named-region",
         "language-shown",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -1756,7 +1789,18 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "id" },
           { name: "tabindex" },
         ],
-        listeners: ["keydown", "mousedown", "mousemove"],
+        listeners: [
+          "keydown",
+          "lostpointercapture",
+          "mousedown",
+          "mouseleave",
+          "mousemove",
+          "mouseup",
+          "pointercancel",
+          "pointerdown",
+          "pointermove",
+          "pointerup",
+        ],
         style: ["background"],
       },
       {
@@ -1896,6 +1940,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "swatches-are-one-tab-stop-with-arrows",
         "disabled-is-inert",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -2201,6 +2249,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "disabled-option-is-inert",
         "outside-press-closes",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -2473,6 +2525,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "reopens-blank",
         "loading-is-announced",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -2764,6 +2820,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "dialog-is-alertdialog-with-deny-focused",
         "dialog-escape-denies",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -2812,6 +2872,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         type: "Live<string | undefined>",
         optional: true,
         description: "Names the trigger, or the field.",
+      },
+      {
+        name: "labelledBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "The IDs of the elements that name the trigger, or the field, over `label`; the trigger's name goes on with what it shows.",
+      },
+      {
+        name: "describedBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The IDs of the elements that describe the trigger, or the field.",
       },
       {
         name: "placeholder",
@@ -3060,6 +3133,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "field-takes-typed-date-when-left",
         "field-refuses-text-that-is-no-date",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -3244,6 +3321,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "not-modal",
         "outside-press-keeps-focus-where-pressed",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -3470,7 +3551,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "hidden", values: ["false", "true"] },
           { name: "id" },
         ],
-        listeners: ["keydown", "pointercancel", "pointerdown", "pointermove", "pointerup"],
+        listeners: [
+          "keydown",
+          "lostpointercapture",
+          "pointercancel",
+          "pointerdown",
+          "pointermove",
+          "pointerup",
+        ],
         style: [],
       },
       {
@@ -3509,6 +3597,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "not-modal",
         "outside-press-keeps-focus-where-pressed",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -3722,6 +3814,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "fixed-error-leaves",
         "disabled-field-disables-control",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -3762,6 +3858,18 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         default: "the strings table's `fileUpload.dropzone`",
         description: "The drop zone's accessible name.",
+      },
+      {
+        name: "labelledBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The IDs of the elements that name the drop zone, over `label`.",
+      },
+      {
+        name: "describedBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The IDs of the elements that describe the drop zone.",
       },
       {
         name: "files",
@@ -3981,6 +4089,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "disabled-is-inert",
         "named-on-the-component",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -4147,6 +4259,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "enter-in-field-submits",
         "reset-clears-errors",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Covered through the Form component in the form-validation fixture. Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -4360,6 +4476,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "affixes-in-the-group",
         "named-on-the-component",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -4439,6 +4559,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description:
           "The IDs of the elements that name the spin button: given, it is named by them alone, and not by `label`.",
+      },
+      {
+        name: "describedBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The IDs of the elements that describe the input.",
       },
       {
         name: "inputId",
@@ -4571,6 +4697,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "disabled-is-inert",
         "affixes-beside-the-value",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -4722,6 +4852,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "disabled-is-inert",
         "a-replaced-handler-is-the-one-called",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -4913,6 +5047,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "open-initially",
         "open-initially-through-as-child",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -5081,6 +5219,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "user-message-is-not-announced",
         "hydration-announces-nothing",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -5273,6 +5415,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "pressing-again-clears",
         "submit-announces-thanks",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -5523,6 +5669,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "same-text-twice-is-said-twice",
         "content-before-status-in-one-flush",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -5854,6 +6004,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "max-limits-choices",
         "loading-is-announced",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -6076,6 +6230,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "jump-to-page",
         "page-size-choice",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -6231,6 +6389,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "scroll-outside-closes-and-returns-focus",
         "open-initially",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -6527,6 +6689,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "remove-button-named-per-file",
         "remove-moves-focus-to-neighbour",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -6755,6 +6921,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "submits-without-a-handler",
         "a-replaced-handler-is-the-one-called",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -6839,6 +7009,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
     ],
     facts: {
       scenarios: ["group-named", "click-fills-prompt-and-focuses-it", "click-sends-in-send-mode"],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -7182,6 +7356,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "right-to-left-mirrors-horizontal-arrows",
         "form-value-and-reset",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -7336,6 +7514,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "right-to-left-mirrors-arrows",
         "form-value-and-reset",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -7502,6 +7684,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "enter-and-space-toggle",
         "reasoning-text-never-announced",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -7682,6 +7868,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "retry-disabled-while-retrying",
         "details-disclosure",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -7845,6 +8035,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "disabled-option-is-inert",
         "outside-press-closes",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -7971,6 +8165,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "submenu-click-toggles",
         "submenu-by-keyboard",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -8059,7 +8257,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      serverRendering: {
+        safe: true,
+        note: "Covered through SidebarSubMenu in the sidebar fixture. Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
+    },
   },
   {
     name: "Slider",
@@ -8124,6 +8327,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         type: "Live<string | undefined>",
         optional: true,
         description: "Names the slider; a slider of two thumbs names them its minimum and maximum.",
+      },
+      {
+        name: "labelledBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "The IDs of the elements that name the slider, over `label`; a slider of two thumbs names them its minimum and maximum after it.",
+      },
+      {
+        name: "describedBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The IDs of the elements that describe the slider: each thumb's description.",
       },
       {
         name: "formatValueText",
@@ -8218,7 +8434,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "data-orientation", values: ["horizontal", "vertical"] },
           { name: "id" },
         ],
-        listeners: ["pointercancel", "pointerdown", "pointermove", "pointerup"],
+        listeners: [
+          "lostpointercapture",
+          "pointercancel",
+          "pointerdown",
+          "pointermove",
+          "pointerup",
+        ],
         style: [],
       },
       {
@@ -8308,6 +8530,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "form-value-and-reset",
         "named-on-the-component",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -8434,6 +8660,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "kind-and-host-describe",
         "button-when-no-url",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -8597,6 +8827,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "hover-opens-and-leaving-closes-after-delay",
         "interact-outside-asked",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -8719,6 +8953,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           "click",
           "dblclick",
           "keydown",
+          "lostpointercapture",
           "pointercancel",
           "pointerdown",
           "pointermove",
@@ -8738,6 +8973,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "right-to-left-mirrors-arrows",
         "vertical-arrows",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -8839,6 +9078,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "enter-and-space-pick",
         "static-steps-are-not-controls",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -9088,6 +9331,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "headings-are-offset",
         "user-text-is-literal",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -9133,7 +9380,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         unmarked: true,
         roles: [],
         attributes: [],
-        listeners: ["pointercancel", "pointerdown", "pointermove", "pointerup"],
+        listeners: [
+          "lostpointercapture",
+          "pointercancel",
+          "pointerdown",
+          "pointermove",
+          "pointerup",
+        ],
         style: [],
       },
     ],
@@ -9312,6 +9565,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "track-labels-are-not-its-name",
         "named-on-the-component",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -9422,16 +9679,41 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
     ],
     facts: {
+      keyboard: [
+        {
+          part: "list",
+          keys: ["ArrowRight", "ArrowLeft"],
+          effect:
+            "In a horizontal list, focus the next or previous enabled tab. Wrap when loop is enabled. Automatic activation requests selection.",
+        },
+        {
+          part: "list",
+          keys: ["ArrowDown", "ArrowUp"],
+          effect:
+            "In a vertical list, focus the next or previous enabled tab. Wrap when loop is enabled. Automatic activation requests selection.",
+        },
+        {
+          part: "list",
+          keys: ["Home", "End"],
+          effect:
+            "Focus the first or last enabled tab. Automatic activation requests selection. Manual activation leaves selection unchanged.",
+        },
+      ],
       scenarios: [
         "inspect-finds-nothing",
         "structure",
         "tab-enters-on-selected-then-panel",
         "arrows-select",
+        "vertical-arrows-select",
         "arrows-skip-disabled-and-wrap",
         "home-end-select-first-and-last",
         "click-selects",
         "disabled-tab-is-inert",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -9599,6 +9881,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "failure-announced",
         "finish-announced",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -9732,6 +10018,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "form-reset",
         "named-on-the-component",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -9815,12 +10105,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
         roles: ["alert", "status"],
         attributes: [
           { name: "aria-live", values: ["off"] },
+          { name: "data-duration" },
           { name: "data-paused", values: [""] },
           { name: "data-state", values: ["paused", "running"] },
         ],
         listeners: [
           "focusin",
           "focusout",
+          "lostpointercapture",
           "mouseenter",
           "mouseleave",
           "pointercancel",
@@ -9963,7 +10255,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      serverRendering: {
+        safe: true,
+        note: "Covered through Toaster in the toast fixture, initially with an empty region. Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
+    },
   },
   {
     name: "ToggleGroup",
@@ -10092,6 +10389,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "right-to-left-mirrors-arrows",
         "form-value-and-reset",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -10415,6 +10716,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "long-output-shortened-with-show-all",
         "output-is-text-not-markup",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -10554,6 +10859,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "escape-hides-and-keeps-focus",
         "open-initially",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -10866,6 +11175,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "select-all-selects-enabled-items",
         "search-narrows-list",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -11092,6 +11405,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "checkbox-checks-the-branch",
         "lazy-branch-loads-its-items",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -11234,6 +11551,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "level-in-text-not-color-alone",
         "crossing-warn-announced",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
   {
@@ -11367,6 +11688,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "label-change-heard-once",
         "reminder-after-interval",
       ],
+      serverRendering: {
+        safe: true,
+        note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
+      },
     },
   },
 ];

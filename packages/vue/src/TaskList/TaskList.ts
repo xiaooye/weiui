@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/task-list.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated cbd3b4193b75510f
+// @generated b0f8f5772d42175d
 import {
   createTaskListController,
   type Task,
@@ -18,7 +18,7 @@ import {
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync } from "../binding/page";
-import { partProps } from "../binding/part-props";
+import { partProps, without } from "../binding/part-props";
 import { eachTree } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
@@ -63,25 +63,51 @@ export const TaskList = /* @__PURE__ */ defineComponent({
     );
     return () => {
       const controller = binding.read();
-      return h("div", { ...partProps(controller.getRootProps(), attrs), class: [attrs.class] }, [
-        h("div", { ...partProps(controller.getHeaderProps()) }, [
-          h(
-            `h${props.headingLevel}`,
-            { ...partProps(controller.getHeadingProps()) },
-            controller.getLabel(),
+      return h(
+        "div",
+        {
+          ...partProps(
+            controller.getRootProps(),
+            without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
           ),
-          " ",
-          h("span", { ...partProps(controller.getProgressProps()) }, controller.getProgressText()),
-        ]),
-        h(
-          "ol",
-          { ...partProps(controller.getListProps()) },
-          slots.default?.() ??
-            props.tasks.map((task) =>
-              h(Fragment, { key: task?.id }, [h(TaskListItem, { task: task })]),
+          class: [attrs.class],
+        },
+        [
+          h("div", { ...partProps(controller.getHeaderProps()) }, [
+            h(
+              `h${props.headingLevel}`,
+              { ...partProps(controller.getHeadingProps()) },
+              controller.getLabel(),
             ),
-        ),
-      ]);
+            " ",
+            h(
+              "span",
+              { ...partProps(controller.getProgressProps()) },
+              controller.getProgressText(),
+            ),
+          ]),
+          h(
+            "ol",
+            {
+              ...partProps(
+                controller.getListProps(
+                  (attrs["aria-label"] as string | undefined) !== undefined ||
+                    (attrs["aria-labelledby"] as string | undefined) !== undefined,
+                ),
+                {
+                  "aria-label": attrs["aria-label"] as string | undefined,
+                  "aria-labelledby": attrs["aria-labelledby"] as string | undefined,
+                  "aria-describedby": attrs["aria-describedby"] as string | undefined,
+                },
+              ),
+            },
+            slots.default?.() ??
+              props.tasks.map((task) =>
+                h(Fragment, { key: task?.id }, [h(TaskListItem, { task: task })]),
+              ),
+          ),
+        ],
+      );
     };
   },
 });

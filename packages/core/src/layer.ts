@@ -10,7 +10,9 @@
  * A runtime calls these with elements already on the page, from an effect: nothing here runs at
  * import, and nothing reads the page outside these calls.
  */
+
 import { readKeyboardInset, watchKeyboardInset } from "./environment";
+import { listen } from "./listen";
 import {
   type FloatingAlign,
   type FloatingPlacement,
@@ -283,12 +285,7 @@ function open(content: HTMLElement, options: LayerOptions, place: Placer | undef
     const dismissed = () => {
       if (!closed) options.onDismiss?.();
     };
-    content.addEventListener("cancel", refuse);
-    content.addEventListener("close", dismissed);
-    cleanups.push(() => {
-      content.removeEventListener("cancel", refuse);
-      content.removeEventListener("close", dismissed);
-    });
+    cleanups.push(listen(content, "cancel", refuse), listen(content, "close", dismissed));
     if (!content.open) content.showModal();
     hide = () => {
       if (content.open) content.close();
@@ -484,13 +481,10 @@ function watch(
   cleanups: (() => void)[],
 ): void {
   const document = content.ownerDocument;
-  const listen = { capture: true, passive: true } as const;
-  view.addEventListener("resize", look);
-  document.addEventListener("scroll", look, listen);
-  cleanups.push(() => {
-    view.removeEventListener("resize", look);
-    document.removeEventListener("scroll", look, listen);
-  });
+  cleanups.push(
+    listen(view, "resize", look),
+    listen(document, "scroll", look, { capture: true, passive: true }),
+  );
   if (typeof view.ResizeObserver === "function") {
     const observer = new view.ResizeObserver(() => look());
     observer.observe(anchor);

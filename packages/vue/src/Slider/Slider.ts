@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a57d33f2e430a7b0
+// @generated 176218cc540af9d0
 import {
   announceFormValue,
   createSliderController,
@@ -15,7 +15,7 @@ import {
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
-import { ownerHeld } from "../binding/diagnostics";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useFormReset, useSync } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -90,6 +90,8 @@ export const Slider = /* @__PURE__ */ defineComponent({
         disabled: () => props.disabled,
         orientation: () => props.orientation,
         label: () => props.label ?? (attrs["aria-label"] as string | undefined),
+        labelledBy: () => attrs["aria-labelledby"] as string | undefined,
+        describedBy: () => attrs["aria-describedby"] as string | undefined,
         get formatValueText() {
           return props.formatValueText;
         },
@@ -113,7 +115,11 @@ export const Slider = /* @__PURE__ */ defineComponent({
       return h(
         "div",
         {
-          ...partProps(controller.getRootProps(), without(attrs, ["aria-label"])),
+          ...partProps(
+            controller.getRootProps(),
+            without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+          ),
+          ...diagnosed({ label: "Slider", visible: "Slider" }),
           class: [
             "wui-slider",
             props.orientation === "vertical" && "wui-slider--vertical",

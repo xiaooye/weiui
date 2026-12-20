@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/accordion.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 47909dc1eb51e7a1
+// @generated 9d212b962e8f9690
 import {
   type AccordionController,
   type AccordionType,
@@ -148,7 +148,7 @@ export const AccordionTrigger = /* @__PURE__ */ defineComponent({
               ),
               attrs,
             ),
-            ...diagnosed({ name: "AccordionTrigger" }),
+            ...diagnosed({ name: "AccordionTrigger", visible: "AccordionTrigger" }),
             class: ["wui-accordion__trigger", attrs.class],
           },
           [

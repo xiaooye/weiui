@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3c70de0c7ae979b6
+// @generated ec21d09c8b3380ca
 import {
   announceFormValue,
   createFileUploadController,
@@ -14,6 +14,7 @@ import {
 import { defineComponent, Fragment, h, type PropType, ref, useId } from "vue";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed } from "../binding/diagnostics";
 import { openFilePicker, setFiles, useFormReset, useSync } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -92,6 +93,8 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
           maxFiles: () => props.maxFiles,
           disabled: () => props.disabled,
           label: () => props.label ?? (attrs["aria-label"] as string | undefined),
+          labelledBy: () => attrs["aria-labelledby"] as string | undefined,
+          describedBy: () => attrs["aria-describedby"] as string | undefined,
           files: () => props.files,
           onFilesChange: (value) => emit("update:files", [...value]),
           progress: () => props.progress,
@@ -131,7 +134,11 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
       return h(
         "div",
         {
-          ...partProps(controller.getRootProps(), without(attrs, ["aria-label"])),
+          ...partProps(
+            controller.getRootProps(),
+            without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+          ),
+          ...diagnosed({ label: "FileUpload", visible: "FileUpload" }),
           class: ["wui-file-upload", attrs.class],
         },
         [

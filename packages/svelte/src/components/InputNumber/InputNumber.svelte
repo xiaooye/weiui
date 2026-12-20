@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/input-number.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated c84e99fbeb9022fb -->
+<!-- @generated cccdddb7af84f275 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -9,6 +9,7 @@ import {
 } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { useDomProperties, useFormReset, useSync } from "../../binding/page.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
@@ -34,6 +35,7 @@ let {
   suffix,
   "aria-label": ariaLabelAttribute,
   "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: InputNumberProps = $props();
@@ -67,6 +69,7 @@ const binding = bindController(() =>
     },
     label: () => ariaLabelAttribute ?? (fieldContext?.controller ? null : undefined),
     labelledBy: () => ariaLabelledbyAttribute ?? undefined,
+    describedBy: () => ariaDescribedbyAttribute ?? undefined,
     inputId: () => fieldContext?.controller?.getIds()?.control,
     locale: () => locale ?? env().locale,
     strings: () => env().strings?.inputNumber,
@@ -91,6 +94,7 @@ useSync(
 <div
   {...partProps(binding.controller.getRootProps(), rest)}
   class={["wui-input-number", className]}
+  {@attach diagnosed({"label":"InputNumber","visible":"InputNumber"})}
 >
   <button
     {...partProps(binding.controller.getDecrementTriggerProps())}

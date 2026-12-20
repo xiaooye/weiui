@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 37b629642b012d14
+// @generated ce803cf63397be7b
 import {
   announceFormValue,
   type CalendarMode,
@@ -17,7 +17,7 @@ import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { days } from "./runtime/day.js";
 import { effects } from "./runtime/effects.js";
-import { type Dyn, define, type Family, type Place, w, type X } from "./runtime/element.js";
+import { attr, type Dyn, define, type Family, type Place, w, type X } from "./runtime/element.js";
 import { empty } from "./runtime/expr.js";
 import { focus } from "./runtime/focus.js";
 import { hidden, sync, WuiFormElement } from "./runtime/form.js";
@@ -265,13 +265,13 @@ const family: Family = {
       range: [24],
       onRangeChange: [16],
       disabled: [1, false],
-      label: [2],
       placeholder: [2],
       clearable: [1, false],
       min: [32],
       max: [32],
       isDateDisabled: [16],
       variant: [2, "trigger"],
+      label: [2],
       presets: [24],
       firstDayOfWeek: [4, 0],
       monthChoice: [1, false],
@@ -311,6 +311,7 @@ const family: Family = {
           },
         ],
       ],
+      [checks, { c: { label: "DatePicker", visible: "DatePicker" } }],
     ],
     sl: { topSlot: [["div", "root", 1]] },
     pe: [
@@ -454,7 +455,9 @@ const family: Family = {
         return x.p("onRangeChange");
       },
       disabled: () => x.p("disabled"),
-      label: () => x.p("label"),
+      label: () => x.p("label") ?? attr(x, "aria-label"),
+      labelledBy: () => attr(x, "aria-labelledby"),
+      describedBy: () => attr(x, "aria-describedby"),
       placeholder: () => x.p("placeholder"),
       clearable: () => x.p("clearable"),
       min: () => x.p("min"),
@@ -469,6 +472,7 @@ const family: Family = {
   cb: binding,
   dy: days,
   post: sync,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**
@@ -487,9 +491,6 @@ export class WuiDatePickerElement extends WuiFormElement<WuiDatePickerEventMap> 
   declare onRangeChange: ((range: [Date, Date]) => void) | undefined;
 
   declare disabled: boolean;
-
-  /** Names the trigger, or the field. */
-  declare label: string | undefined;
 
   /** What the trigger, or the field, reads with no date. */
   declare placeholder: string | undefined;
@@ -511,6 +512,9 @@ export class WuiDatePickerElement extends WuiFormElement<WuiDatePickerEventMap> 
    * calendar as it takes focus.
    */
   declare variant: "trigger" | "input";
+
+  /** Names the trigger, or the field. Without it, the `aria-label` written on the picker. */
+  declare label: string | undefined;
 
   /** Dates (or spans) offered above the calendar, each a button that sets it. */
   declare presets: readonly DatePickerPreset[] | undefined;

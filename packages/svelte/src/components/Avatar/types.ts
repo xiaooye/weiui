@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8b8c7ae060242cf9
+// @generated 2da72d3376e1e059
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -22,7 +22,10 @@ export interface AvatarProps
 }
 
 /** Its picture, written out. */
-export interface AvatarImageProps extends Omit<SvelteHTMLElements["img"], "children"> {}
+export interface AvatarImageProps extends Omit<SvelteHTMLElements["img"], "children" | "alt"> {
+  /** Describe the image, or pass an empty string for a decorative picture. */
+  alt?: string;
+}
 
 /** What stands in for its picture, written out. */
 export interface AvatarFallbackProps

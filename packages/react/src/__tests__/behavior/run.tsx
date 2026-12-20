@@ -59,8 +59,8 @@ export const withoutController = [
  * every effect and ref callback twice — a listener, timer or ref that is not cleaned up or not
  * idempotent fails there. `-t "StrictMode"` runs only the second pass.
  */
-export function runBehavior(component: string): void {
-  installScenarioClock();
+export function runBehavior(component: string, options?: { manualClock: boolean }): void {
+  installScenarioClock(options?.manualClock);
   const ofComponent = (cases: ScenarioCase[]) =>
     cases.filter((each) => each.component === component);
   runPass(`behavior: ${component}`, component, ofComponent(scenarioCases(knownFailures)), {});

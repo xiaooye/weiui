@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9b6f4c1e6fa0a319
+// @generated daf146d8f7768672
 import { type InputPurpose, inputStrings } from "@weiui/core";
 import { createInputController } from "@weiui/core/controllers";
 import { clearInput } from "./runtime/actions.js";
@@ -286,7 +286,7 @@ const family: Family = {
       ["input", ["input", "input"]],
       ["input", 0],
     ],
-    b: [[checks, { c: { label: "Input" }, f: 1 }]],
+    b: [[checks, { c: { label: "Input", visible: "Input" }, f: 1 }]],
     sl: {
       startAddon: [["div", "group", 1]],
       prefix: [["div", "group", 1]],
@@ -323,6 +323,7 @@ const family: Family = {
       strings: () => inputStrings,
     } as never),
   cb: binding,
+  names: ["aria-describedby"],
 };
 
 /**

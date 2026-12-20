@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sidebar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8f3d0e87e15678e4
+// @generated 37c4f47693f69535
 import {
   createSidebarController,
   type SidebarController,
@@ -169,7 +169,7 @@ export const SidebarTrigger = /* @__PURE__ */ defineComponent({
             "aria-label": stringsOf(env, "sidebar", sidebarStrings)?.toggle,
             ...attrs,
           }),
-          ...diagnosed({ name: "SidebarTrigger" }),
+          ...diagnosed({ name: "SidebarTrigger", visible: "SidebarTrigger" }),
           class: ["wui-sidebar__trigger", attrs.class],
         },
         slots.default?.() ??
@@ -227,7 +227,7 @@ export const SidebarItem = /* @__PURE__ */ defineComponent({
           }),
           { type: "button", ...attrs },
         ),
-        ...diagnosed({ name: "SidebarItem" }, props.asChild),
+        ...diagnosed({ name: "SidebarItem", visible: "SidebarItem" }, props.asChild),
         class: ["wui-sidebar__item", attrs.class],
       });
     };

@@ -79,6 +79,7 @@ export function useOutsidePress(
     });
     own.current = overlay;
     const stop = watchOutsidePress(document, {
+      activation: "release",
       inside,
       overlay,
       onPress: (event) => {

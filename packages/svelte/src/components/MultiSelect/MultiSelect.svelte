@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/multi-select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated faafd0da468b3c3f -->
+<!-- @generated 1473e92c99857816 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -11,6 +11,7 @@ import {
 } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, share } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { useFormReset, useSync } from "../../binding/page.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
@@ -37,6 +38,9 @@ let {
   placeholder,
   selectAll = false,
   onValueChange,
+  "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: MultiSelectProps = $props();
@@ -115,10 +119,11 @@ useSync(
 <div
   {...partProps(binding.controller.getRootProps(), rest)}
   class={["wui-multi-select", className]}
+  {@attach diagnosed({"name":"MultiSelect","label":"MultiSelect","visible":"MultiSelect"})}
 >
   <div bind:this={containerElement}>
     <div
-      {...partProps(fieldValidityProps(binding.controller.getTriggerProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)), { "aria-label": label })}
+      {...partProps(fieldValidityProps(binding.controller.getTriggerProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, name), { "aria-label": label ?? ariaLabelAttribute, "aria-labelledby": (ariaLabelledbyAttribute ?? undefined), "aria-describedby": (ariaDescribedbyAttribute ?? undefined) }))}
       bind:this={triggerElement}
       class="wui-multi-select__trigger"
     >

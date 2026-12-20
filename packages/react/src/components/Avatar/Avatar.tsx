@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 675869ad06b52af6
+// @generated 8947d6b8e2cdd393
 "use client";
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import {
@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { usePartChecksRef } from "../../headless/hooks/use-diagnostics";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { useRegistration } from "../../headless/utils/registry";
 import { Slot } from "../../headless/utils/slot";
@@ -49,10 +50,11 @@ export const Avatar = /* @__PURE__ */ Object.assign(
     const avatarRef = useRef<HTMLSpanElement>(null);
     const registration = useRegistration(useContext(AvatarGroupRegistry), "item", avatarRef);
     const setRef = useMemo(() => mergeRefs<HTMLSpanElement>(ref, avatarRef), [ref]);
+    const partRef = usePartChecksRef<HTMLSpanElement>({ image: "Avatar" }, setRef);
     if (!(!(avatarGroup != null) || registration.index < (avatarGroup?.max ?? 0))) return null;
     return (
       <span
-        ref={setRef}
+        ref={partRef}
         {...semanticPart("avatar", "root")}
         {...rest}
         className={cn(
@@ -81,6 +83,7 @@ export const Avatar = /* @__PURE__ */ Object.assign(
           <img
             src={src}
             alt={alt ?? name ?? ""}
+            data-alt-missing={alt != null || name ? undefined : ""}
             onError={() => {
               setLocalFailed(true);
             }}
@@ -97,17 +100,29 @@ export const Avatar = /* @__PURE__ */ Object.assign(
 );
 
 /** Its picture, written out. */
-export interface AvatarImageProps extends Omit<ComponentPropsWithoutRef<"img">, "children"> {
+export interface AvatarImageProps
+  extends Omit<ComponentPropsWithoutRef<"img">, "alt" | "children"> {
+  /** Describe the image, or pass an empty string for a decorative picture. */
+  alt?: string;
   children?: ReactNode;
 }
 
 /** Its picture, written out. */
 export const AvatarImage = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLImageElement, AvatarImageProps>(function AvatarImage(
-    { children, className, ...rest },
+    { alt, children, className, ...rest },
     ref,
   ) {
-    return <img ref={ref} alt="" {...rest} className={cn("wui-avatar__image", className)} />;
+    const partRef = usePartChecksRef<HTMLImageElement>({ image: "AvatarImage" }, ref);
+    return (
+      <img
+        ref={partRef}
+        {...rest}
+        alt={alt ?? ""}
+        data-alt-missing={alt != null ? undefined : ""}
+        className={cn("wui-avatar__image", className)}
+      />
+    );
   }),
   { displayName: "AvatarImage" },
 );

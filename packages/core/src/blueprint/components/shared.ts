@@ -8,6 +8,7 @@ import {
   type Expr,
   el,
   element,
+  fallback,
   from,
   get,
   icon,
@@ -19,12 +20,33 @@ import {
   type PartSpec,
   prop,
   provided,
+  rootAttr,
   rootProp,
   slot,
   slotted,
   text,
   when,
 } from "../format";
+
+/**
+ * A name written on a part takes precedence as a whole: an inherited `aria-labelledby`
+ * would otherwise silence the part's own `aria-label`. A description is independent.
+ */
+export const partNaming = {
+  "aria-label": fallback(attr("aria-label"), rootAttr("aria-label")),
+  "aria-labelledby": fallback(
+    attr("aria-labelledby"),
+    ifElse(defined(attr("aria-label")), none, rootAttr("aria-labelledby")),
+  ),
+  "aria-describedby": fallback(attr("aria-describedby"), rootAttr("aria-describedby")),
+};
+
+/** A control rendered inside the root has no separate part props. */
+export const rootNaming = {
+  "aria-label": attr("aria-label"),
+  "aria-labelledby": attr("aria-labelledby"),
+  "aria-describedby": attr("aria-describedby"),
+};
 
 /** A close button: content of its own names it; an empty one is named "Close" by Core. */
 export const closeButton = (component: string): PartSpec => ({

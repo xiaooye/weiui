@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated dd54d0521fee909b
+// @generated 9c09e7aea70409b6
 import {
   createSpeedDialController,
   type SpeedDialController,
@@ -197,7 +197,7 @@ export const SpeedDialAction = /* @__PURE__ */ defineComponent({
               title: props.label,
               ...attrs,
             }),
-            ...diagnosed({ name: "SpeedDialAction" }),
+            ...diagnosed({ name: "SpeedDialAction", visible: "SpeedDialAction" }),
             class: ["wui-speed-dial__action", attrs.class],
           },
           slots.default?.(),

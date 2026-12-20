@@ -18,7 +18,7 @@ export function SelectContent({ children, ...props }: SelectContentProps) {
   const isOpen = controller.isOpen();
 
   // The trigger's own click toggles the list: a press on it is not one outside.
-  useOutsidePress([contentRef, triggerRef], controller, isOpen);
+  useOutsidePress([contentRef, triggerRef], controller, isOpen, undefined, "release");
   // In the top layer, anchored below the trigger and at least as wide, where the browser can do
   // both; in the page's flow otherwise.
   useOverlayLayer(contentRef, isOpen, {

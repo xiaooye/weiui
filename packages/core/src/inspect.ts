@@ -14,7 +14,7 @@ import { inspectedComponents } from "./inspect.generated";
 
 /**
  * The code each kind of check in `InspectedPart["checks"]` reports: `overlay` WUI102, `name`
- * WUI103, `label` WUI104, `trigger` WUI108. The table the checks report from, not a copy of it.
+ * WUI103, `label` WUI104, `trigger` WUI108, `image` WUI109, `timing` WUI110 and `visible` WUI111. The table the checks report from, not a copy of it.
  */
 export const INSPECT_CHECK_CODES = PART_CHECK_CODES;
 
@@ -26,7 +26,7 @@ export const INSPECT_CODES: readonly InspectCode[] = Object.freeze(Object.values
 
 /** What `inspect` found wrong with one element. */
 export interface InspectProblem {
-  /** The diagnostic code: one of `INSPECT_CODES` (`WUI102`, `WUI103`, `WUI104`, `WUI108`). */
+  /** The diagnostic code: one of `INSPECT_CODES` for mounted parts. */
   code: InspectCode;
   /** What is wrong and how to fix it, in one sentence pair (the text the runtimes print). */
   message: string;
@@ -148,7 +148,7 @@ function rootOf(element: Element, entry: Compiled, holders: readonly string[]): 
  * The development checks of every WeiUI part in a rendered tree (any runtime's, or `wui-*`
  * markup once its elements are defined): a dialog-like content with no name (WUI102), a button
  * with nothing to read (WUI103), a form control with no label (WUI104), a tooltip trigger the
- * keyboard cannot reach (WUI108). In document order; nothing is printed, thrown or changed.
+ * keyboard cannot reach (WUI108), image alternatives, toast timing and visible labels (WUI109–111). In document order; nothing is printed, thrown or changed.
  *
  * A part is found by its `data-wui-component` and `data-part` (or, for one with no `data-part`, its
  * class). A part that is hidden, or inside a closed layer, is not checked: the runtimes check it
@@ -166,6 +166,7 @@ function rootOf(element: Element, entry: Compiled, holders: readonly string[]): 
 export function inspect(root: ParentNode): InspectProblem[] {
   const table = compile();
   const problems: InspectProblem[] = [];
+  const images = new Set<Element>();
   const selector = table.flatMap((entry) => entry.parts.map((part) => part.select)).join(",");
   const found = Array.from(root.querySelectorAll(selector));
   const self = root as Partial<Element>;
@@ -175,16 +176,32 @@ export function inspect(root: ParentNode): InspectProblem[] {
     for (const entry of table)
       for (const part of entry.parts) {
         if (!element.matches(part.select)) continue;
+        // Menu variants share data-part="item". Only the matching role owns this node.
+        if (entry.owner.name === "Menu" && part.part === "item") {
+          const role = element.getAttribute("role");
+          const owner =
+            role === "menuitemradio"
+              ? "MenuRadioItem"
+              : role === "menuitemcheckbox"
+                ? "MenuCheckboxItem"
+                : "MenuItem";
+          if (part.checks.name !== owner) continue;
+        }
         if (part.tag !== undefined && element.localName !== part.tag) continue;
-        for (const problem of partProblems(element, part.checks))
+        for (const problem of partProblems(element, part.checks)) {
+          if (problem.code === "WUI109" && problem.element) {
+            if (images.has(problem.element)) continue;
+            images.add(problem.element);
+          }
           problems.push({
             code: problem.code,
             message: problem.message,
-            element,
+            element: problem.element ?? element,
             root: rootOf(element, entry, part.holders),
             component: entry.owner.name,
             part: part.part,
           });
+        }
       }
   }
   return problems;

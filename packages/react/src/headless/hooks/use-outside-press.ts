@@ -42,6 +42,7 @@ export function useOutsidePress(
   controller: OutsidePressTarget,
   active: boolean,
   onInteractOutside?: (event: MouseEvent) => void,
+  activation: "press" | "release" = "press",
 ): OverlayHolder {
   const parent = useContext(OverlayContext);
   const holder = useRef<OverlayHolder | null>(null);
@@ -63,6 +64,7 @@ export function useOutsidePress(
     });
     own.current = overlay;
     const stop = watchOutsidePress(document, {
+      activation,
       inside: () => regions.current.map((region) => region.current),
       overlay,
       onPress: (event) => {
@@ -77,6 +79,6 @@ export function useOutsidePress(
       overlay.leave();
       if (own.current === overlay) own.current = null;
     };
-  }, [controller, active, ask, regions, parent, own]);
+  }, [controller, active, ask, regions, parent, own, activation]);
   return own;
 }

@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/tree-view.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 3f237699047bbe3d
+// @generated e74aac87e2d8b2e2
 import { type TreeNode, type TreeViewSelectionMode, treeViewStrings } from "@weiui/core";
 import { createTreeViewController } from "@weiui/core/controllers";
+import { checks } from "./runtime/checks.js";
 import {
   type Dyn,
   define,
@@ -208,6 +209,7 @@ const family: Family = {
       loadChildren: [16],
       label: [2],
     },
+    b: [[checks, { c: { name: "TreeView", visible: "TreeView" } }]],
   },
   k: ["branch", "checkbox", "indicator", "item", "root", "trigger"],
   models: {

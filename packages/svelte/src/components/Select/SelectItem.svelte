@@ -1,8 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 0e459bff1a3d7d1f -->
+<!-- @generated 17e07b59f3848a9d -->
 <script lang="ts">
 import { attachment, partProps } from "../../binding/core.svelte.ts";
-import { uniqueValue } from "../../binding/diagnostics.svelte.ts";
+import { diagnosed, uniqueValue } from "../../binding/diagnostics.svelte.ts";
 import { SelectContext, SelectItems } from "./context.ts";
 import { type SelectItemProps } from "./types.ts";
 
@@ -26,6 +26,7 @@ const item = SelectItems.get("SelectItem").register(() => ({ value, disabled }))
     {...partProps(root.controller.getItemProps(root.controller.indexOf(value)), rest)}
     class={["wui-select__item", className]}
     {@attach item.attach}
+    {@attach diagnosed({"name":"SelectItem","visible":"SelectItem"}, child !== undefined)}
   >
     {@render children?.()}
   </div>

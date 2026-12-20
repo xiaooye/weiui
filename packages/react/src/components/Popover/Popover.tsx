@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c51b65e5e9a7235d
+// @generated af6d0e0efd36bd80
 "use client";
 import type { PopoverController } from "@weiui/core";
 import {
@@ -204,6 +204,7 @@ export const PopoverContent = /* @__PURE__ */ Object.assign(
       controller,
       controller.isOpen(),
       onInteractOutside,
+      "release",
     );
     useScrollOutside(contentRef, () => controller.scrollOutside(), controller.isOpen());
     useFocusMoves(controller.isOpen(), contentRef, {
@@ -220,7 +221,7 @@ export const PopoverContent = /* @__PURE__ */ Object.assign(
     });
     useFocusTrap(contentRef, controller.isOpen() && controller.isModal());
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
-    const nameRef = useOverlayNameRef<HTMLDivElement>("Popover", undefined, setRef);
+    const overlayNameRef = useOverlayNameRef<HTMLDivElement>("Popover", undefined, setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
     if (!controller.isOpen()) return null;
     const elementProps = {
@@ -231,11 +232,11 @@ export const PopoverContent = /* @__PURE__ */ Object.assign(
       className: cn("wui-popover__content", className),
     } as const;
     return asChild ? (
-      <Slot ref={nameRef} {...elementProps}>
+      <Slot ref={overlayNameRef} {...elementProps}>
         {content}
       </Slot>
     ) : (
-      <div ref={nameRef} {...elementProps}>
+      <div ref={overlayNameRef} {...elementProps}>
         {content}
       </div>
     );

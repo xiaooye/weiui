@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/prompt-attachments.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 2da5c8e03f0f0a6d -->
+<!-- @generated 2d4b223814c67c32 -->
 <!--
 @component
 "Remove {name}". Focus then goes to the next item's Remove, else the previous one's, else Attach.
@@ -19,7 +19,7 @@ const promptAttachment = PromptAttachmentContext.get("PromptAttachmentRemove");
 <button
   {...partProps(root.controller.getItemRemoveProps(promptAttachment.attachment?.id), rest)}
   class={[className]}
-  {@attach diagnosed({"name":"PromptAttachmentRemove"})}
+  {@attach diagnosed({"name":"PromptAttachmentRemove","visible":"PromptAttachmentRemove"})}
 >
   {#if children}
     {@render children()}

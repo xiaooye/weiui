@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-number.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 82b56e5d057e54cd
+// @generated ca173b6a6e1b92dd
 "use client";
 import {
   announceFormValue,
@@ -25,6 +25,7 @@ import {
   useFormValidationState,
 } from "../../headless/components/Form/form-context";
 import { useInputNumber } from "../../headless/components/InputNumber/use-input-number";
+import { useControlLabelRef } from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { useFollowing } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
@@ -112,6 +113,7 @@ export const InputNumber = /* @__PURE__ */ Object.assign(
       suffix,
       "aria-label": attrAriaLabel,
       "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -138,16 +140,18 @@ export const InputNumber = /* @__PURE__ */ Object.assign(
       formatValueText,
       label: attrAriaLabel ?? (field ? null : undefined),
       labelledBy: attrAriaLabelledby,
+      describedBy: attrAriaDescribedby,
       inputId: field?.getIds()?.control,
       locale: locale ?? weiui.locale,
     });
     useFormReset(inputRef, () => controller.reset());
     const effect0 = controller.getValue() === undefined ? undefined : `${controller.getValue()}`;
     useFollowing(effect0, () => announceFormValue(formAnchorRef.current));
+    const labelRef = useControlLabelRef<HTMLDivElement>("InputNumber", ref);
     return (
       <InputNumberContext.Provider value={{ controller }}>
         <div
-          ref={ref}
+          ref={labelRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
           className={cn("wui-input-number", className)}
         >

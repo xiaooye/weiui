@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message-list.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7781a68f4a40723e
+// @generated da3efb46626c6279
 "use client";
 import type { MessageListController } from "@weiui/core/ai";
 import {
@@ -44,10 +44,6 @@ export interface MessageListProps
     | "stickThreshold"
     | "total"
   > {
-  /** The list's name. */
-  label?: string;
-  /** The id of the element that names the list. */
-  labelledBy?: string;
   /** How many messages are loaded. */
   count: number;
   /** How many messages the whole conversation has, when known. */
@@ -60,6 +56,16 @@ export interface MessageListProps
   historyThreshold?: number;
   /** How close to the end, in pixels, still counts as at the end. */
   stickThreshold?: number;
+  /**
+   * The list's name. Without it, the `aria-label` written on the list; else "Conversation". Ignored
+   * with `labelledBy`.
+   */
+  label?: string;
+  /**
+   * The IDs of the elements that name the list, over `label`. Without it, the `aria-labelledby`
+   * written on the list.
+   */
+  labelledBy?: string;
   /**
    * How much of a response is spoken; the provider's when absent (the provider it renders is given
    * it).
@@ -81,20 +87,23 @@ export interface MessageListProps
 const MessageListOwn = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, MessageListProps>(function MessageListOwn(
     {
-      label,
-      labelledBy,
       count,
       total,
       moreHistory = false,
       loadingHistory = false,
       historyThreshold = 400,
       stickThreshold = 48,
+      label,
+      labelledBy,
       announce,
       onLoadHistory,
       onStuckChange,
       onRequestVisible,
       onLeave,
       jumpToLatest,
+      "aria-describedby": attrAriaDescribedby,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
       children,
       className,
       ...rest
@@ -106,8 +115,8 @@ const MessageListOwn = /* @__PURE__ */ Object.assign(
     const contentRef = useRef<HTMLDivElement>(null);
     const controller = useMessageList({
       id: rest.id,
-      label,
-      labelledBy,
+      label: label ?? attrAriaLabel,
+      labelledBy: labelledBy ?? attrAriaLabelledby,
       count,
       total,
       moreHistory,
@@ -136,7 +145,9 @@ const MessageListOwn = /* @__PURE__ */ Object.assign(
         >
           <div
             ref={scrollerRef}
-            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getScrollerProps())}
+            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getScrollerProps(), {
+              "aria-describedby": attrAriaDescribedby,
+            })}
           >
             <div
               ref={contentRef}

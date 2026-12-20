@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 98ebdcf4b0e7b8a1 -->
+<!-- @generated 1d923b83f99e5a5d -->
 <!--
 @component
 Without content it renders the whole block: a header with the language, Copy and Wrap, then the code.
@@ -7,7 +7,7 @@ Without content it renders the whole block: a header with the language, Copy and
 <script lang="ts">
 import { createCodeBlockController } from "@weiui/core/ai";
 import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
-import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
+import { bindController, ownerModel, partProps, share } from "../../binding/core.svelte.ts";
 import CodeBlockCode from "./CodeBlockCode.svelte";
 import CodeBlockCopy from "./CodeBlockCopy.svelte";
 import CodeBlockHeader from "./CodeBlockHeader.svelte";
@@ -29,6 +29,9 @@ let {
   onWrapChange,
   onCopy,
   children,
+  "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: CodeBlockProps = $props();
@@ -68,7 +71,19 @@ const binding = bindController(
     }),
   (controller) => controller.dispose(),
 );
-CodeBlockContext.set(binding);
+CodeBlockContext.set(
+  share(binding, {
+    get ariaDescribedbyAttribute() {
+      return ariaDescribedbyAttribute;
+    },
+    get ariaLabelAttribute() {
+      return ariaLabelAttribute;
+    },
+    get ariaLabelledbyAttribute() {
+      return ariaLabelledbyAttribute;
+    },
+  }),
+);
 </script>
 
 <div {...partProps(binding.controller.getRootProps(), rest)} class={[className]}>

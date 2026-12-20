@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tree-view.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7a229163f5526702
+// @generated 3c90bb91346ff69f
 "use client";
 import type {
   TreeNode,
@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import { useTreeView } from "../../headless/components/TreeView/use-tree-view";
+import { useAccessibleNameRef } from "../../headless/hooks/use-diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
@@ -119,10 +120,11 @@ export const TreeView = /* @__PURE__ */ Object.assign(
       loadChildren,
       label,
     });
+    const nameRef = useAccessibleNameRef<HTMLUListElement>("TreeView", false, ref);
     return (
       <TreeViewContext.Provider value={{ controller }}>
         <ul
-          ref={ref}
+          ref={nameRef}
           {...domProps<ComponentPropsWithoutRef<"ul">>(controller.getRootProps(), rest)}
           className={cn("wui-tree", className)}
         >

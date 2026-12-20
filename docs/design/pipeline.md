@@ -8,6 +8,10 @@ For a read-only development server, launch `node packages/mcp/scripts/plan.mjs -
 
 The published design server has no checkout access. See [the CI comparison and decisions](pipeline-comparison.md) for the available upstream evidence.
 
+## Runtime packaging
+
+Core retains separate ESM files and declaration comments. Its post-emit step compacts only emitted JavaScript, chains TypeScript source maps and preserves pure annotations. Incremental state also depends on the transform and Terser version. MCP builds a single usage entry, lazily imports a syntax compiler when needed and shares declarations with its other entries. This avoids loading documentation renderers to list component parts. The package, size and single-import checks still measure the actual tarballs.
+
 Follow the [P0 pipeline tasks](../milestones/0.1.0/pipeline.md) before the [P1 dependency upgrade](../milestones/0.1.0/dependencies.md) for milestone 1. Follow-up work on browser focus, diagnostics, package size and CI is tracked in the [milestone task sheets](../../ROADMAP.md#里程碑一收尾). The timings below were measured on 2026-12-19 on the owner's Windows machine while another worktree ran `next dev` and Playwright. Individual timings varied substantially.
 
 ## What `pnpm check:changed` does (G-1, G-2, G-3, local part)

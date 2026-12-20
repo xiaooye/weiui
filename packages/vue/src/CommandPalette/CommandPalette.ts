@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8a5be29c0ba1bd84
+// @generated 71a1a0c925881baa
 import {
   type CommandPaletteController,
   type CommandPaletteFilter,
@@ -186,7 +186,11 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
                   }),
                 ),
                 ref: element,
-                ...diagnosed({ overlay: ["CommandPalette"] }),
+                ...diagnosed({
+                  overlay: ["CommandPalette"],
+                  name: "CommandPalette",
+                  visible: "CommandPalette",
+                }),
                 class: ["wui-command", attrs.class],
               },
               [

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6dc755df00f1125a
+// @generated f5428bd50ba99b6b
 "use client";
 import {
   type SpeedDialController,
@@ -113,7 +113,7 @@ export const SpeedDial = /* @__PURE__ */ Object.assign(
       trigger,
       closeDelay,
     });
-    useOutsidePress([rootRef], controller, controller.isOpen(), onInteractOutside);
+    useOutsidePress([rootRef], controller, controller.isOpen(), onInteractOutside, "release");
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, rootRef), [ref]);
     return (
       <SpeedDialContext.Provider value={{ controller, trigger: triggerRef, direction: direction }}>
@@ -175,7 +175,7 @@ export const SpeedDialMenu = /* @__PURE__ */ Object.assign(
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [controller, effect0]);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, menuRef), [ref]);
-    const nameRef = useOverlayNameRef<HTMLDivElement>("SpeedDial", undefined, setRef);
+    const overlayNameRef = useOverlayNameRef<HTMLDivElement>("SpeedDial", undefined, setRef);
     const content = children;
     const { nodes: numbered } = SpeedDialActionPlaces.number(content, [SpeedDialAction]);
     if (!controller.isOpen()) return null;
@@ -184,11 +184,11 @@ export const SpeedDialMenu = /* @__PURE__ */ Object.assign(
       className: cn("wui-speed-dial__menu", className),
     } as const;
     return asChild ? (
-      <Slot ref={nameRef} {...elementProps}>
+      <Slot ref={overlayNameRef} {...elementProps}>
         {numbered}
       </Slot>
     ) : (
-      <div ref={nameRef} {...elementProps}>
+      <div ref={overlayNameRef} {...elementProps}>
         {numbered}
       </div>
     );

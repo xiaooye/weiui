@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/streaming-text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f0ba4619bc3b66d3
+// @generated 32de64527dc09a44
 "use client";
 import {
   type CitationRef,
@@ -18,6 +18,7 @@ import {
   useEffect,
 } from "react";
 import { useStreamingText } from "../../../ai/headless/conversation/StreamingText/use-streaming-text";
+import { usePartChecksRef } from "../../../headless/hooks/use-diagnostics";
 import { domProps } from "../../../headless/utils/dom-props";
 import { useProvided } from "../../../provider/config";
 import { CodeBlock } from "../CodeBlock/CodeBlock";
@@ -182,10 +183,11 @@ export const StreamingText = /* @__PURE__ */ Object.assign(
       const release: unknown = effect0Arg0?.(effect0Arg1);
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [effect0, effect0Arg0, effect0Arg1]);
+    const partRef = usePartChecksRef<HTMLDivElement>({ image: "StreamingText" }, ref);
     return (
       <StreamingTextContext.Provider value={{ controller }}>
         <div
-          ref={ref}
+          ref={partRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
           className={className}
         >

@@ -96,12 +96,13 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
       current.element,
     );
 
-  const end = (event: SwipePointerEvent) => {
+  const end = (event: SwipePointerEvent, canceled = false) => {
     const current = drag;
     if (current === null || event.pointerId !== current.pointerId) return;
     drag = null;
     store.setState({ offset: 0 });
     if (current.captured) releasePointer(current.element, current.pointerId);
+    if (canceled) return;
     const distance = Math.abs(travel(current));
     const speed = distance / Math.max(1, current.time - current.startTime);
     if (distance >= DISMISS_DISTANCE || (speed >= FLICK_SPEED && distance >= FLICK_DISTANCE))
@@ -114,7 +115,7 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
       const offset = store.getState().offset;
       const listeners = {
         pointerdown: (event: SwipePointerEvent) => {
-          if (options.enabled?.() === false) return;
+          if (drag || options.enabled?.() === false) return;
           // A mouse drags with its main button only; touch and pen with any contact.
           if (event.pointerType === "mouse" && event.button !== 0) return;
           const { pointerId, clientX, clientY } = event;
@@ -146,8 +147,9 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
           }
           store.setState({ offset: travel(drag) });
         },
-        pointerup: end,
-        pointercancel: end,
+        pointerup: (event: SwipePointerEvent) => end(event),
+        lostpointercapture: (event: SwipePointerEvent) => end(event, true),
+        pointercancel: (event: SwipePointerEvent) => end(event, true),
       };
       // The transform only while dragged, so as not to fight the stylesheet's own animation.
       if (offset === 0) return { listeners };

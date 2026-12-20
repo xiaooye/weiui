@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ffd3aff35896f8a3
+// @generated 47109042fde2923f
 import {
   announceFormValue,
   fieldValidityProps,
@@ -15,6 +15,7 @@ import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { effects } from "./runtime/effects.js";
 import {
+  attr,
   type Dyn,
   define,
   type Family,
@@ -150,9 +151,13 @@ const family: Family = {
                       (x.c.getTriggerProps?.() ?? {}) as never,
                       ctx(x, "wui-field") as never,
                       formFieldInvalid(ctx(x, "wui-form") as never, x.p("name") as never) as never,
+                      {
+                        "aria-label": x.p("label") ?? attr(x, "aria-label"),
+                        "aria-labelledby": attr(x, "aria-labelledby"),
+                        "aria-describedby": attr(x, "aria-describedby"),
+                      } as never,
                     ),
                     ["wui-multi-select__trigger"],
-                    { a: { "aria-label": x.p("label") } },
                   );
                 },
                 (pl: Place) => {
@@ -302,6 +307,7 @@ const family: Family = {
           },
         ],
       ],
+      [checks, { c: { name: "MultiSelect", label: "MultiSelect", visible: "MultiSelect" } }],
     ],
   },
   parts: {
@@ -551,6 +557,7 @@ const family: Family = {
     } as never),
   pd: discover,
   cb: binding,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**

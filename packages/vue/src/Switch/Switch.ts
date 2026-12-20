@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 837061df1fc7f18a
+// @generated c79d050c55cb2cb7
 import { type ChoiceController, createChoiceController, resetChoiceInput } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
@@ -104,7 +104,7 @@ export const Switch = /* @__PURE__ */ defineComponent({
                 without(attrs, ["class", "style", "aria-describedby"]),
               ),
               ref: input,
-              ...diagnosed({ label: "Switch" }),
+              ...diagnosed({ label: "Switch", visible: "Switch" }),
               class: "wui-switch__input",
             }),
             slots.onLabel !== undefined

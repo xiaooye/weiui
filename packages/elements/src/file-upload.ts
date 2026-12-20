@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9968d7ed4ca38263
+// @generated dacc96bed9840af2
 import {
   announceFormValue,
   type FileRejection,
@@ -11,6 +11,7 @@ import {
 } from "@weiui/core";
 import { createFileUploadController } from "@weiui/core/controllers";
 import { openFilePicker, setFiles } from "./runtime/actions.js";
+import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { dispose } from "./runtime/dispose.js";
 import { effects } from "./runtime/effects.js";
@@ -378,6 +379,7 @@ const family: Family = {
           },
         ],
       ],
+      [checks, { c: { label: "FileUpload", visible: "FileUpload" } }],
     ],
   },
   k: [
@@ -401,6 +403,8 @@ const family: Family = {
       maxFiles: () => x.p("maxFiles"),
       disabled: () => x.p("disabled"),
       label: () => x.p("label") ?? attr(x, "aria-label"),
+      labelledBy: () => attr(x, "aria-labelledby"),
+      describedBy: () => attr(x, "aria-describedby"),
       files: () => ov(x.s, "files"),
       onFilesChange: (v: unknown) => ch(x.s, undefined, "files", v),
       progress: () => x.p("progress"),
@@ -416,6 +420,7 @@ const family: Family = {
       strings: () => fileUploadStrings,
     } as never),
   cb: binding,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**

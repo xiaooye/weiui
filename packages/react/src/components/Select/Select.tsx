@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 14e8bb3aa45fd29a
+// @generated 7a6a8e851867be95
 "use client";
 import {
   announceFormValue,
@@ -31,6 +31,7 @@ import {
 import { useSelect } from "../../headless/components/Select/use-select";
 import {
   useAccessibleNameRef,
+  useControlLabelRef,
   useOverlayNameRef,
   useUniqueValue,
 } from "../../headless/hooks/use-diagnostics";
@@ -53,6 +54,9 @@ const SelectContext = /* @__PURE__ */ createContext<{
   readonly trigger: RefObject<HTMLButtonElement | null>;
   readonly name: string | undefined;
   readonly disabled: boolean | undefined;
+  readonly attrAriaDescribedby: string | undefined;
+  readonly attrAriaLabel: string | undefined;
+  readonly attrAriaLabelledby: string | undefined;
 } | null>(null);
 
 export interface SelectProps
@@ -114,6 +118,9 @@ export const Select = /* @__PURE__ */ Object.assign(
       disabled = false,
       onValueChange,
       onOpenChange,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -141,7 +148,15 @@ export const Select = /* @__PURE__ */ Object.assign(
     useCollected(controller.syncItems, declaredItems(content, SelectItem));
     return (
       <SelectContext.Provider
-        value={{ controller, trigger: triggerRef, name: name, disabled: disabled }}
+        value={{
+          controller,
+          trigger: triggerRef,
+          name: name,
+          disabled: disabled,
+          attrAriaDescribedby,
+          attrAriaLabel,
+          attrAriaLabelledby,
+        }}
       >
         <div
           ref={ref}
@@ -194,7 +209,15 @@ export interface SelectTriggerProps
 
 export const SelectTrigger = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLButtonElement, SelectTriggerProps>(function SelectTrigger(
-    { asChild = false, children, className, ...rest },
+    {
+      asChild = false,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
     const root = requireRoot(useContext(SelectContext), "Select", "SelectTrigger");
@@ -205,24 +228,30 @@ export const SelectTrigger = /* @__PURE__ */ Object.assign(
     useFormValidationState(formContext);
     const triggerRef = root.trigger;
     const setRef = useMemo(() => mergeRefs<HTMLButtonElement>(ref, triggerRef), [ref, triggerRef]);
-    const nameRef = useAccessibleNameRef<HTMLButtonElement>("SelectTrigger", asChild, setRef);
+    const labelRef = useControlLabelRef<HTMLButtonElement>("SelectTrigger", setRef);
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"button">>(
         fieldValidityProps(
           controller.getTriggerProps(),
           field,
           formFieldInvalid(formContext, root.name),
+          {
+            "aria-label": attrAriaLabel ?? root.attrAriaLabel,
+            "aria-labelledby":
+              attrAriaLabelledby ?? (attrAriaLabel != null ? undefined : root.attrAriaLabelledby),
+            "aria-describedby": attrAriaDescribedby ?? root.attrAriaDescribedby,
+          },
         ),
         { disabled: root.disabled, ...rest },
       ),
       className: cn("wui-select__trigger", className),
     } as const;
     return asChild ? (
-      <Slot ref={nameRef} {...elementProps}>
+      <Slot ref={labelRef} {...elementProps}>
         {children}
       </Slot>
     ) : (
-      <button ref={nameRef} {...elementProps}>
+      <button ref={labelRef} {...elementProps}>
         {children}
       </button>
     );
@@ -283,7 +312,13 @@ export const SelectContent = /* @__PURE__ */ Object.assign(
     const controller = root.controller;
     const contentRef = useRef<HTMLDivElement>(null);
     const triggerRef = root.trigger;
-    const overlay = useOutsidePress([contentRef, triggerRef], controller, controller.isOpen());
+    const overlay = useOutsidePress(
+      [contentRef, triggerRef],
+      controller,
+      controller.isOpen(),
+      undefined,
+      "release",
+    );
     useOverlayLayer(contentRef, controller.isOpen(), {
       anchor: triggerRef,
       measure: true,
@@ -291,7 +326,7 @@ export const SelectContent = /* @__PURE__ */ Object.assign(
       matchWidth: true,
     });
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
-    const nameRef = useOverlayNameRef<HTMLDivElement>("Select", undefined, setRef);
+    const overlayNameRef = useOverlayNameRef<HTMLDivElement>("Select", undefined, setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
     if (!controller.isOpen()) return null;
     const elementProps = {
@@ -309,11 +344,11 @@ export const SelectContent = /* @__PURE__ */ Object.assign(
       className: cn("wui-select__content", className),
     } as const;
     return asChild ? (
-      <Slot ref={nameRef} {...elementProps}>
+      <Slot ref={overlayNameRef} {...elementProps}>
         {content}
       </Slot>
     ) : (
-      <div ref={nameRef} {...elementProps}>
+      <div ref={overlayNameRef} {...elementProps}>
         {content}
       </div>
     );
@@ -342,6 +377,7 @@ export const SelectItem = /* @__PURE__ */ Object.assign(
   ) {
     const root = requireRoot(useContext(SelectContext), "Select", "SelectItem");
     const controller = root.controller;
+    const nameRef = useAccessibleNameRef<HTMLDivElement>("SelectItem", asChild, ref);
     useUniqueValue(controller, "Select", "SelectItem", value);
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"div">>(
@@ -351,11 +387,11 @@ export const SelectItem = /* @__PURE__ */ Object.assign(
       className: cn("wui-select__item", className),
     } as const;
     return asChild ? (
-      <Slot ref={ref} {...elementProps}>
+      <Slot ref={nameRef} {...elementProps}>
         {children}
       </Slot>
     ) : (
-      <div ref={ref} {...elementProps}>
+      <div ref={nameRef} {...elementProps}>
         {children}
       </div>
     );

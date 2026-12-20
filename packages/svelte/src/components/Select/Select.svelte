@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a4a4a05319c35c17 -->
+<!-- @generated 3bd3fcf8814219d0 -->
 <script lang="ts">
 import { announceFormValue, createSelectController } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
@@ -21,6 +21,9 @@ let {
   onValueChange,
   onOpenChange,
   children,
+  "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: SelectProps = $props();
@@ -71,6 +74,15 @@ SelectContext.set(
     },
     get disabled() {
       return disabled;
+    },
+    get ariaDescribedbyAttribute() {
+      return ariaDescribedbyAttribute;
+    },
+    get ariaLabelAttribute() {
+      return ariaLabelAttribute;
+    },
+    get ariaLabelledbyAttribute() {
+      return ariaLabelledbyAttribute;
     },
   }),
 );

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5e7fbd2a34e1509e -->
+<!-- @generated 72bbba2ad651e748 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -16,6 +16,7 @@ import {
   share,
   withListener,
 } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { useFocusApply, useFormReset, useSync } from "../../binding/page.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
@@ -31,13 +32,13 @@ let {
   range,
   onRangeChange,
   disabled = false,
-  label,
   placeholder,
   clearable = false,
   min,
   max,
   isDateDisabled,
   variant = "trigger",
+  label,
   presets,
   firstDayOfWeek = 0,
   monthChoice = false,
@@ -46,6 +47,9 @@ let {
   locale,
   onValueChange,
   topSlot,
+  "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: DatePickerProps = $props();
@@ -78,7 +82,9 @@ const binding = bindController(() =>
       return onRangeChange;
     },
     disabled: () => disabled,
-    label: () => label,
+    label: () => label ?? ariaLabelAttribute,
+    labelledBy: () => ariaLabelledbyAttribute ?? undefined,
+    describedBy: () => ariaDescribedbyAttribute ?? undefined,
     placeholder: () => placeholder,
     clearable: () => clearable,
     min: () => min,
@@ -158,6 +164,7 @@ useSync(
   {...partProps(binding.controller.getRootProps(), rest)}
   bind:this={elementElement}
   class={["wui-date-picker", className]}
+  {@attach diagnosed({"label":"DatePicker","visible":"DatePicker"})}
 >
   <div bind:this={controlElement}>
     {#if variant === "input"}

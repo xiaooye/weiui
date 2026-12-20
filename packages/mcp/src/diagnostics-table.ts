@@ -33,11 +33,18 @@ export const DIAGNOSTIC_FIXES: Readonly<Record<string, string>> = {
     "Use component props (`size`, `variant`, `color`, `fullWidth`) or `wui-*` classes; do not put Tailwind utilities on a WeiUI component.",
   WUI009:
     'Import heavy components from their subpath: `import { DataTable } from "@weiui/react/data-table"`.',
+  WUI010: "Give the actual form control a Field label, an associated label or an explicit name.",
+  WUI011:
+    "Include the visible label in the accessible name. Check aria-labelledby before aria-label.",
+  WUI012: 'Supply alt text, an Avatar name or an explicit decorative alt="".',
+  WUI013:
+    "Set duration to 0 or provide a persistent equivalent for the notification and its actions.",
   WUI101:
     "Render the part inside its root (`DialogContent` inside `Dialog`). It throws; check also that only one copy of the package is installed.",
   WUI102:
     "Add a title part (`DialogTitle`), or `aria-label` / `aria-labelledby`; a command palette takes `label`.",
-  WUI103: "Add `aria-label` (or visually hidden text) to the button; an icon alone has no name.",
+  WUI103:
+    "Add `aria-label` (or visually hidden text) to the control or item. An icon alone has no name.",
   WUI104:
     "Use `Field` with `FieldLabel`, or `aria-label` / `aria-labelledby`, or wrap the control in a `<label>`. A placeholder is not a label.",
   WUI105:
@@ -48,6 +55,10 @@ export const DIAGNOSTIC_FIXES: Readonly<Record<string, string>> = {
     "Give every tab, accordion item, option, radio, toggle and tree node its own `value` (a tree node its own `id`).",
   WUI108:
     "Make the tooltip trigger a button or link, or give it `tabIndex={0}`; a disabled button cannot receive focus.",
+  WUI109: 'Describe the image with alt text or explicitly set alt="" for decoration.',
+  WUI110:
+    "Set duration to 0 for a persistent Toast or make the same content and actions available elsewhere.",
+  WUI111: "Include visible wording in the accessible name of the control.",
   WUI201: "Give the message list `label` (default `Conversation`) or `labelledBy`.",
   WUI202: "Give every message an id that is unique in its list.",
   WUI203:

@@ -62,7 +62,7 @@ Input.defaultValue: its state: bind `value` to data
 Input.onValueChange: a function
 Input.children: a node's children are its `children`
 Input.id: ids in the page belong to the host
-Input.describedBy: not a prop of Input
+Input.describedBy: ids in the page belong to the host
 Input.field: no JSON form in the specification
 Input.onClear: a function or accessor in the specification
 Input.locale: the document's locale applies
@@ -72,7 +72,7 @@ Textarea.defaultValue: its state: bind `value` to data
 Textarea.onValueChange: a function
 Textarea.children: a node's children are its `children`
 Textarea.id: ids in the page belong to the host
-Textarea.describedBy: not a prop of Textarea
+Textarea.describedBy: ids in the page belong to the host
 Textarea.field: no JSON form in the specification
 Textarea.locale: the document's locale applies
 Textarea.strings: no JSON form in the specification
@@ -118,6 +118,8 @@ Slider.form: names a form element of the host page
 Slider.onValueChange: a function
 Slider.children: a node's children are its `children`
 Slider.id: ids in the page belong to the host
+Slider.labelledBy: ids in the page belong to the host
+Slider.describedBy: ids in the page belong to the host
 Slider.measure: a function or accessor in the specification
 Slider.direction: a function or accessor in the specification
 Slider.locale: the document's locale applies
@@ -131,7 +133,8 @@ InputNumber.locale: the document's locale applies
 InputNumber.onValueChange: a function
 InputNumber.children: a node's children are its `children`
 InputNumber.id: ids in the page belong to the host
-InputNumber.labelledBy: not a prop of InputNumber
+InputNumber.labelledBy: ids in the page belong to the host
+InputNumber.describedBy: ids in the page belong to the host
 InputNumber.inputId: not a prop of InputNumber
 InputNumber.strings: no JSON form in the specification
 ToggleGroup.value: its state: bind `value` to data
@@ -308,6 +311,8 @@ DatePicker.onValueChange: a function
 DatePicker.topSlot: the host's content above the calendar
 DatePicker.children: a node's children are its `children`
 DatePicker.id: ids in the page belong to the host
+DatePicker.labelledBy: ids in the page belong to the host
+DatePicker.describedBy: ids in the page belong to the host
 DatePicker.strings: no JSON form in the specification
 Pagination.page: its state: bind `page` to data
 Pagination.defaultPage: its state: bind `page` to data
@@ -462,7 +467,7 @@ SearchInput.value: its state: bind `value` to data
 SearchInput.onValueChange: a function
 SearchInput.purpose: autocomplete hints for credentials and one-time codes: a generated form never asks the browser to fill them
 SearchInput.type: not a prop of SearchInput
-SearchInput.describedBy: not a prop of SearchInput
+SearchInput.describedBy: ids in the page belong to the host
 SearchInput.field: no JSON form in the specification
 SearchInput.onClear: a function or accessor in the specification
 SearchInput.locale: the document's locale applies
@@ -567,6 +572,8 @@ FileUpload.onFilesAdd: a function
 FileUpload.form: names a form element of the host page
 FileUpload.onFilesChange: a function
 FileUpload.children: a node's children are its `children`
+FileUpload.labelledBy: ids in the page belong to the host
+FileUpload.describedBy: ids in the page belong to the host
 FileUpload.openPicker: a function or accessor in the specification
 FileUpload.locale: the document's locale applies
 FileUpload.strings: no JSON form in the specification
@@ -644,11 +651,11 @@ PromptAttachments.locale: the document's locale applies
 PromptAttachments.announcer: no JSON form in the specification
 PromptAttachments.scheduler: a function or accessor in the specification
 PromptAttachments.reducedMotion: a function or accessor in the specification
-MessageList.labelledBy: ids in the page belong to the host
 MessageList.count: the number of its Message children
 MessageList.moreHistory: earlier messages load through the host's handler
 MessageList.loadingHistory: earlier messages load through the host's handler
 MessageList.historyThreshold: earlier messages load through the host's handler
+MessageList.labelledBy: ids in the page belong to the host
 MessageList.onLoadHistory: a function
 MessageList.onStuckChange: a function
 MessageList.onRequestVisible: a function

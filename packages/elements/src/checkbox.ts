@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d528c3e701916fd0
+// @generated f7299eb2e8d6ad01
 import { flagOf, messageOf, resetChoiceInput } from "@weiui/core";
 import { createChoiceController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -163,7 +163,7 @@ const family: Family = {
     },
     fw: ["input", "control"],
     rf: [["input", ["input", "control"]]],
-    b: [[checks, { c: { label: "Checkbox" }, f: 1 }]],
+    b: [[checks, { c: { label: "Checkbox", visible: "Checkbox" }, f: 1 }]],
     sl: {
       default: [
         ["label", "label"],
@@ -200,6 +200,7 @@ const family: Family = {
       field: () => ctx(x, "wui-field"),
     } as never),
   cb: binding,
+  names: ["aria-describedby"],
 };
 
 /**

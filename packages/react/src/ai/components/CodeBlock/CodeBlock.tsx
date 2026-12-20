@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated cf24bf485ef84ea6
+// @generated 536185c364fb9ad5
 "use client";
 import type { CodeBlockController, HighlightToken } from "@weiui/core/ai";
 import {
@@ -24,6 +24,9 @@ import { Slot } from "../../../headless/utils/slot";
 /** What CodeBlock gives its parts: a new object each render, so that each reads the controller afresh. */
 const CodeBlockContext = /* @__PURE__ */ createContext<{
   readonly controller: CodeBlockController;
+  readonly attrAriaDescribedby: string | undefined;
+  readonly attrAriaLabel: string | undefined;
+  readonly attrAriaLabelledby: string | undefined;
 } | null>(null);
 
 /**
@@ -93,6 +96,9 @@ export const CodeBlock = /* @__PURE__ */ Object.assign(
       copiedDuration = 2000,
       onWrapChange,
       onCopy,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -113,7 +119,9 @@ export const CodeBlock = /* @__PURE__ */ Object.assign(
       onCopy: onCopy !== undefined ? (text: string) => onCopy?.(text) : undefined,
     });
     return (
-      <CodeBlockContext.Provider value={{ controller }}>
+      <CodeBlockContext.Provider
+        value={{ controller, attrAriaDescribedby, attrAriaLabel, attrAriaLabelledby }}
+      >
         <div
           ref={ref}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
@@ -260,7 +268,14 @@ export interface CodeBlockCodeProps extends Omit<ComponentPropsWithoutRef<"pre">
 /** The code, one line per `span`; a focusable, named region while it overflows without wrapping. */
 export const CodeBlockCode = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLElement, CodeBlockCodeProps>(function CodeBlockCode(
-    { children, className, ...rest },
+    {
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
     const root = requireRoot(useContext(CodeBlockContext), "CodeBlock", "CodeBlockCode");
@@ -274,7 +289,20 @@ export const CodeBlockCode = /* @__PURE__ */ Object.assign(
     return (
       <pre
         ref={setRef}
-        {...domProps<ComponentPropsWithoutRef<"pre">>(controller.getCodeProps(), rest)}
+        {...domProps<ComponentPropsWithoutRef<"pre">>(
+          controller.getCodeProps(
+            (attrAriaLabel ?? root.attrAriaLabel) != null ||
+              (attrAriaLabelledby ??
+                (attrAriaLabel != null ? undefined : root.attrAriaLabelledby)) != null,
+          ),
+          {
+            "aria-label": attrAriaLabel ?? root.attrAriaLabel,
+            "aria-labelledby":
+              attrAriaLabelledby ?? (attrAriaLabel != null ? undefined : root.attrAriaLabelledby),
+            "aria-describedby": attrAriaDescribedby ?? root.attrAriaDescribedby,
+            ...rest,
+          },
+        )}
         className={className}
       >
         <code>

@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { LINT_RULES, lintCode } from "../lint.js";
 import { packageName } from "../package-name.js";
+import { lintFile } from "../rules.js";
+import { readUsage, type UsageSyntax } from "../usage-source.js";
 
 /** For each rule: code that must trigger it (with a word of the message or fix) and code that must not. */
 const FIXTURES: Record<string, { bad: Array<[string, RegExp]>; good: string[] }> = {
@@ -52,6 +54,10 @@ const FIXTURES: Record<string, { bad: Array<[string, RegExp]>; good: string[] }>
         'import { Copy } from "lucide-react";\n<DialogTrigger><Copy /></DialogTrigger>',
         /aria-label/,
       ],
+      ['<TabsTrigger value="settings"><SettingsIcon /></TabsTrigger>', /tab.*accessible name/],
+      ["<MenuItem><CopyIcon /></MenuItem>", /menuitem.*accessible name/],
+      ['<div role="option"><CheckIcon /></div>', /option.*accessible name/],
+      ['<div role="treeitem"><FolderIcon /></div>', /treeitem.*accessible name/],
     ],
     good: [
       '<Button iconOnly aria-label="Close"><CloseIcon /></Button>',
@@ -60,17 +66,28 @@ const FIXTURES: Record<string, { bad: Array<[string, RegExp]>; good: string[] }>
       "<Button><SaveIcon /> Save</Button>",
       "<DialogTrigger><MenuIcon /><VisuallyHidden>Menu</VisuallyHidden></DialogTrigger>",
       "<Dialog><DialogContent><DialogTitle>T</DialogTitle><DialogClose><XIcon /></DialogClose></DialogContent></Dialog>",
+      '<TabsTrigger value="settings" aria-label="Settings"><SettingsIcon /></TabsTrigger>',
+      "<MenuItem><CopyIcon /> Copy</MenuItem>",
+      '<div role="option" aria-label="Selected"><CheckIcon /></div>',
+      '<div role="treeitem"><FolderIcon /> Documents</div>',
     ],
   },
   WUI005: {
     bad: [
       ["<Dialog><DialogContent><p>Sure?</p></DialogContent></Dialog>", /DialogTitle/],
       ["<Drawer><DrawerContent><p>Menu</p></DrawerContent></Drawer>", /aria-label/],
+      ["<Popover><PopoverContent><p>Settings</p></PopoverContent></Popover>", /PopoverContent/],
+      ['<div role="alertdialog">Continue?</div>', /alertdialog/],
+      ['<CommandPalette label="   " />', /CommandPalette/],
     ],
     good: [
       "<Dialog><DialogContent><DialogTitle>Sure?</DialogTitle></DialogContent></Dialog>",
       '<Dialog><DialogContent aria-label="Sure?"><p>x</p></DialogContent></Dialog>',
       '<Drawer><DrawerContent aria-labelledby="h"><h2 id="h">Menu</h2></DrawerContent></Drawer>',
+      '<Popover><PopoverContent aria-label="Settings" /></Popover>',
+      '<Popover><PopoverContent role="region">Settings</PopoverContent></Popover>',
+      '<div role="alertdialog" aria-label="Continue?" />',
+      "<CommandPalette />",
     ],
   },
   WUI006: {
@@ -115,6 +132,96 @@ const FIXTURES: Record<string, { bad: Array<[string, RegExp]>; good: string[] }>
       `import { Editor } from "${packageName}/react/editor";`,
     ],
   },
+  WUI010: {
+    bad: [
+      ['<Input placeholder="Email" />', /<Input>.*textbox/],
+      ["<Field><FieldLabel> </FieldLabel><Input /></Field>", /<Input>/],
+      ['<label htmlFor="other">Email</label><Input id="email" />', /<Input>/],
+      ['<Input aria-labelledby="missing" />', /aria-labelledby/],
+      [
+        "<Select><SelectTrigger><SelectValue /></SelectTrigger></Select>",
+        /<SelectTrigger>.*combobox/,
+      ],
+      ["<Combobox><ComboboxInput /></Combobox>", /<ComboboxInput>.*combobox/],
+      ['<DatePicker variant="input" />', /<DatePicker>.*combobox/],
+      ['<Slider aria-labelledby="missing" />', /<Slider>.*slider/],
+      ["<Checkbox />", /<Checkbox>.*checkbox/],
+    ],
+    good: [
+      '<Input aria-label="Email" />',
+      "<Field><FieldLabel>Email</FieldLabel><Input /></Field>",
+      '<label htmlFor="email">Email</label><Input id="email" />',
+      "<label>Email<Input /></label>",
+      '<span id="email-label">Email</span><Input aria-labelledby="email-label" />',
+      '<Select aria-label="Fruit"><SelectTrigger><SelectValue /></SelectTrigger></Select>',
+      '<Combobox aria-label="Fruit"><ComboboxInput /></Combobox>',
+      '<DatePicker variant="input" aria-label="Start date" />',
+      '<Slider aria-label="Volume" />',
+      "<Checkbox>Remember me</Checkbox>",
+      '<Switch label="Notifications" />',
+      "<Input aria-label={fieldName} />",
+      "<Input {...props} />",
+    ],
+  },
+  WUI011: {
+    bad: [
+      ['<Button aria-label="Submit">Save</Button>', /shows "Save".*aria-label/],
+      [
+        '<span id="name">Remove</span><Button aria-labelledby="name">Delete</Button>',
+        /"Delete".*"Remove".*aria-labelledby/,
+      ],
+      ['<Checkbox label="Subscribe" aria-label="Join" />', /"Subscribe".*"Join"/],
+    ],
+    good: [
+      '<Button aria-label="Add Stack" aria-describedby="hint">Stack<span id="hint">Arrange items</span></Button>',
+      '<Button aria-label="Save changes">Save</Button>',
+      '<Button aria-label="save this file">SAVE THIS FILE</Button>',
+      '<Button aria-label="Save"><SaveIcon /> Save</Button>',
+      '<Button aria-label="Save">Save<VisuallyHidden>shortcut</VisuallyHidden></Button>',
+      '<span id="name">Delete item</span><Button aria-labelledby="name">Delete</Button>',
+      "<Button aria-label={computedName}>Save</Button>",
+      '<Button aria-label="Save">{visibleText}</Button>',
+      '<Select aria-label="Fruit"><SelectTrigger>Apple</SelectTrigger></Select>',
+    ],
+  },
+  WUI012: {
+    bad: [
+      ['<img src="profile.png" />', /image.*text alternative/],
+      ['<Avatar src="profile.png" />', /<Avatar>/],
+      ['<Avatar><AvatarImage src="profile.png" /></Avatar>', /<AvatarImage>/],
+      ['<img src="profile.png" alt="  " />', /alt/],
+    ],
+    good: [
+      '<img src="profile.png" alt="Jane" />',
+      '<img src="decoration.png" alt="" />',
+      '<img src="decoration.png" alt={""} />',
+      '<img src="decoration.png" role="presentation" />',
+      '<Avatar src="profile.png" name="Jane" />',
+      '<Avatar name="Jane" />',
+      '<Avatar><AvatarImage src="profile.png" alt="" /></Avatar>',
+      '<Avatar><AvatarImage src="profile.png" alt="Jane" /></Avatar>',
+      '<img src="profile.png" alt={imageDescription} />',
+    ],
+  },
+  WUI013: {
+    bad: [
+      ['<Toast duration={5000} actionLabel="Undo" />', /5000 ms.*an action/],
+      [
+        `<Toast duration={5000} title="${"a".repeat(39)}" description="${"界".repeat(40)}" />`,
+        /long content/,
+      ],
+      [`<Toast duration={5000} description="${"😀".repeat(80)}" />`, /long content/],
+    ],
+    good: [
+      '<Toast actionLabel="Undo" />',
+      '<Toast duration={0} actionLabel="Undo" />',
+      '<Toast duration={-1} actionLabel="Undo" />',
+      '<Toast duration={5000} title="Saved" />',
+      `<Toast duration={5000} description="${"😀".repeat(79)}" />`,
+      `<Toast duration={5000} description=" ${"a ".repeat(38)}a  " />`,
+      '<Toast duration={configuredDuration} actionLabel="Undo" />',
+    ],
+  },
 };
 
 const codesOf = (code: string): string[] => lintCode(code).map((w) => w.code);
@@ -152,6 +259,87 @@ describe("usage rules", () => {
       [2, "WUI007"],
     ]);
   });
+
+  const templates: Record<Exclude<UsageSyntax, "jsx">, { bad: string[]; good: string[] }> = {
+    vue: {
+      bad: [
+        "<wui-input />",
+        '<Button aria-label="Submit">Save</Button>',
+        '<Avatar src="profile.png" />',
+        '<Toast :duration="5000" action-label="Undo" />',
+        '<TabsTrigger value="a"><svg /></TabsTrigger>',
+        "<PopoverContent />",
+      ],
+      good: [
+        '<label for="email">Email</label><wui-input id="email" />',
+        '<Button aria-label="Save changes">Save</Button>',
+        '<Avatar src="profile.png" name="Jane" />',
+        '<Toast :duration="0" action-label="Undo" />',
+        '<TabsTrigger value="a" aria-label="Account"><svg /></TabsTrigger>',
+        '<PopoverContent aria-label="Settings" />',
+      ],
+    },
+    svelte: {
+      bad: [
+        "<Input />",
+        '<Button aria-label="Submit">Save</Button>',
+        '<Avatar src="profile.png" />',
+        '<Toast duration={5000} actionLabel="Undo" />',
+        '<TabsTrigger value="a"><svg></svg></TabsTrigger>',
+        "<PopoverContent />",
+      ],
+      good: [
+        '<label for="email">Email</label><Input id="email" />',
+        '<Button aria-label="Save changes">Save</Button>',
+        '<Avatar src="profile.png" name="Jane" />',
+        '<Toast duration={0} actionLabel="Undo" />',
+        '<TabsTrigger value="a" aria-label="Account"><svg></svg></TabsTrigger>',
+        '<PopoverContent aria-label="Settings" />',
+      ],
+    },
+    html: {
+      bad: [
+        "<wui-input></wui-input>",
+        '<wui-button aria-label="Submit">Save</wui-button>',
+        '<wui-avatar src="profile.png"></wui-avatar>',
+        '<wui-toast duration="5000" action-label="Undo"></wui-toast>',
+        '<wui-tabs><button data-part="trigger"><svg></svg></button></wui-tabs>',
+        '<wui-popover><div data-part="content"></div></wui-popover>',
+      ],
+      good: [
+        '<wui-input><input aria-label="Email"></wui-input>',
+        '<wui-button aria-label="Save changes">Save</wui-button>',
+        '<wui-avatar src="profile.png" name="Jane"></wui-avatar>',
+        '<wui-toast duration="0" action-label="Undo"></wui-toast>',
+        '<wui-tabs><button data-part="trigger" aria-label="Account"><svg></svg></button></wui-tabs>',
+        '<wui-popover><div data-part="content" aria-label="Settings"></div></wui-popover>',
+      ],
+    },
+  };
+
+  for (const syntax of ["vue", "svelte", "html"] as const) {
+    it(`locates naming, image and timing findings in ${syntax} templates`, async () => {
+      const { bad, good } = templates[syntax];
+      const codes = ["WUI010", "WUI011", "WUI012", "WUI013", "WUI004", "WUI005"];
+      const wrap = (lines: string[]): string =>
+        syntax === "vue" ? ["<template>", ...lines, "</template>"].join("\n") : lines.join("\n");
+      const wanted = new Set(codes);
+      const source = wrap(bad);
+      const parsed = await readUsage(source, undefined, syntax);
+      expect(parsed.syntax).toBe(syntax);
+      expect(
+        lintFile(source, parsed)
+          .filter((finding) => wanted.has(finding.code))
+          .map((finding) => [finding.line, finding.code]),
+      ).toEqual(codes.map((code, index) => [index + (syntax === "vue" ? 2 : 1), code]));
+      const cleanSource = wrap(good);
+      const clean = await readUsage(cleanSource, undefined, syntax);
+      expect(clean.elements.length).toBeGreaterThanOrEqual(codes.length);
+      expect(lintFile(cleanSource, clean).filter((finding) => wanted.has(finding.code))).toEqual(
+        [],
+      );
+    });
+  }
 
   it("uses the registry's React props and exports when given", () => {
     const context = {

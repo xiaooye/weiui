@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 20380d2d274dbf1a
+// @generated 6918b68ed92f072a
 import {
   announceFormValue,
   createRadioGroupController,
@@ -165,7 +165,7 @@ export const RadioGroupItem = /* @__PURE__ */ defineComponent({
               without(attrs, ["class", "style", "id", "aria-describedby"]),
             ),
             ref: radio,
-            ...diagnosed({ label: "RadioGroupItem" }),
+            ...diagnosed({ label: "RadioGroupItem", visible: "RadioGroupItem" }),
             class: "wui-radio__input",
           }),
           slots.default !== undefined || props.label !== undefined

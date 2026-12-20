@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7d31ad841cc73adf -->
+<!-- @generated f3b5c45fc7963a78 -->
 <!--
 @component
 One choice of several: checked while it is the one chosen.
@@ -13,7 +13,7 @@ import {
 } from "@weiui/core";
 import { stringsOf, useConfig, usePlatform } from "../../binding/config.svelte.ts";
 import { partProps } from "../../binding/core.svelte.ts";
-import { uniqueValue } from "../../binding/diagnostics.svelte.ts";
+import { diagnosed, uniqueValue } from "../../binding/diagnostics.svelte.ts";
 import { MenuContentItems, MenuContext } from "./context.ts";
 import { type MenuRadioItemProps } from "./types.ts";
 
@@ -38,6 +38,7 @@ const item = MenuContentItems.get("MenuRadioItem").register(() => ({ disabled })
   {...partProps(root.controller.getItemProps(item.index, { type: "radio", checked: checked, disabled: disabled, onSelect: () => onSelect?.(value) }), rest)}
   class={["wui-menu__item", className]}
   {@attach item.attach}
+  {@attach diagnosed({"name":"MenuRadioItem","visible":"MenuRadioItem"})}
 >
   <span
     {...partProps(root.controller.getItemIndicatorProps(checked))}

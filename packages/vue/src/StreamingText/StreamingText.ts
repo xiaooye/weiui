@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/streaming-text.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 01a2bf5aeeb4a1e1
+// @generated 29ef44d8e7c58e40
 import {
   type Block,
   type CitationRef,
@@ -20,6 +20,7 @@ import {
 } from "vue";
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed } from "../binding/diagnostics";
 import { useSync } from "../binding/page";
 import { addStyle, partProps } from "../binding/part-props";
 import { eachTree } from "../binding/slots";
@@ -149,713 +150,748 @@ export const StreamingText = /* @__PURE__ */ defineComponent({
     );
     return () => {
       const controller = binding.read();
-      return h("div", { ...partProps(controller.getRootProps(), attrs), class: [attrs.class] }, [
-        eachTree(controller.getBlocks(), (block, blocks) =>
-          h(Fragment, { key: block?.key }, [
-            block?.kind === "paragraph"
-              ? h("p", { ...partProps(controller.getBlockProps(block)) }, [
-                  eachTree(block?.inlines, (node, inlines) =>
-                    h(Fragment, { key: node?.key }, [
-                      node?.type === "text" ? node?.text : null,
-                      node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
-                      node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
-                      node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
-                      node?.type === "code" ? h("code", null, node?.text) : null,
-                      node?.type === "break" ? h("br", null) : null,
-                      node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
-                      node?.type === "image"
-                        ? h("img", {
-                            ...partProps(controller.getImageProps(node), { alt: node?.alt }),
-                          })
-                        : null,
-                      node?.type === "citation"
-                        ? (slots.citation?.({ citation: node }) ?? controller.getCitationText(node))
-                        : null,
-                      node?.type === "link"
-                        ? [
-                            h("a", { ...partProps(controller.getLinkProps(node)) }, [
-                              inlines(node?.children),
-                              node?.newTab
-                                ? h(
-                                    "span",
-                                    { ...partProps(controller.getNewTabProps()) },
-                                    controller.getNewTabText() === undefined
-                                      ? undefined
-                                      : ` ${controller.getNewTabText()}`,
-                                  )
+      return h(
+        "div",
+        {
+          ...partProps(controller.getRootProps(), attrs),
+          ...diagnosed({ image: "StreamingText" }),
+          class: [attrs.class],
+        },
+        [
+          eachTree(controller.getBlocks(), (block, blocks) =>
+            h(Fragment, { key: block?.key }, [
+              block?.kind === "paragraph"
+                ? h("p", { ...partProps(controller.getBlockProps(block)) }, [
+                    eachTree(block?.inlines, (node, inlines) =>
+                      h(Fragment, { key: node?.key }, [
+                        node?.type === "text" ? node?.text : null,
+                        node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
+                        node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
+                        node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
+                        node?.type === "code" ? h("code", null, node?.text) : null,
+                        node?.type === "break" ? h("br", null) : null,
+                        node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
+                        node?.type === "image"
+                          ? h("img", {
+                              ...partProps(controller.getImageProps(node), { alt: node?.alt }),
+                            })
+                          : null,
+                        node?.type === "citation"
+                          ? (slots.citation?.({ citation: node }) ??
+                            controller.getCitationText(node))
+                          : null,
+                        node?.type === "link"
+                          ? [
+                              h("a", { ...partProps(controller.getLinkProps(node)) }, [
+                                inlines(node?.children),
+                                node?.newTab
+                                  ? h(
+                                      "span",
+                                      { ...partProps(controller.getNewTabProps()) },
+                                      controller.getNewTabText() === undefined
+                                        ? undefined
+                                        : ` ${controller.getNewTabText()}`,
+                                    )
+                                  : null,
+                              ]),
+                              !(node?.host === null)
+                                ? [
+                                    " ",
+                                    h(
+                                      "span",
+                                      { ...partProps(controller.getHostProps()) },
+                                      node?.host === undefined ? undefined : `(${node?.host})`,
+                                    ),
+                                  ]
                                 : null,
-                            ]),
-                            !(node?.host === null)
-                              ? [
-                                  " ",
-                                  h(
-                                    "span",
-                                    { ...partProps(controller.getHostProps()) },
-                                    node?.host === undefined ? undefined : `(${node?.host})`,
-                                  ),
-                                ]
-                              : null,
-                          ]
-                        : null,
-                    ]),
-                  ),
-                  block === controller.getCaretBlock()
-                    ? h("span", { ...partProps(controller.getCaretProps()) })
-                    : null,
-                ])
-              : null,
-            block?.kind === "heading" && block?.level === 1
-              ? h("h1", { ...partProps(controller.getBlockProps(block)) }, [
-                  eachTree(block?.inlines, (node, inlines) =>
-                    h(Fragment, { key: node?.key }, [
-                      node?.type === "text" ? node?.text : null,
-                      node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
-                      node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
-                      node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
-                      node?.type === "code" ? h("code", null, node?.text) : null,
-                      node?.type === "break" ? h("br", null) : null,
-                      node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
-                      node?.type === "image"
-                        ? h("img", {
-                            ...partProps(controller.getImageProps(node), { alt: node?.alt }),
-                          })
-                        : null,
-                      node?.type === "citation"
-                        ? (slots.citation?.({ citation: node }) ?? controller.getCitationText(node))
-                        : null,
-                      node?.type === "link"
-                        ? [
-                            h("a", { ...partProps(controller.getLinkProps(node)) }, [
-                              inlines(node?.children),
-                              node?.newTab
-                                ? h(
-                                    "span",
-                                    { ...partProps(controller.getNewTabProps()) },
-                                    controller.getNewTabText() === undefined
-                                      ? undefined
-                                      : ` ${controller.getNewTabText()}`,
-                                  )
+                            ]
+                          : null,
+                      ]),
+                    ),
+                    block === controller.getCaretBlock()
+                      ? h("span", { ...partProps(controller.getCaretProps()) })
+                      : null,
+                  ])
+                : null,
+              block?.kind === "heading" && block?.level === 1
+                ? h("h1", { ...partProps(controller.getBlockProps(block)) }, [
+                    eachTree(block?.inlines, (node, inlines) =>
+                      h(Fragment, { key: node?.key }, [
+                        node?.type === "text" ? node?.text : null,
+                        node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
+                        node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
+                        node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
+                        node?.type === "code" ? h("code", null, node?.text) : null,
+                        node?.type === "break" ? h("br", null) : null,
+                        node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
+                        node?.type === "image"
+                          ? h("img", {
+                              ...partProps(controller.getImageProps(node), { alt: node?.alt }),
+                            })
+                          : null,
+                        node?.type === "citation"
+                          ? (slots.citation?.({ citation: node }) ??
+                            controller.getCitationText(node))
+                          : null,
+                        node?.type === "link"
+                          ? [
+                              h("a", { ...partProps(controller.getLinkProps(node)) }, [
+                                inlines(node?.children),
+                                node?.newTab
+                                  ? h(
+                                      "span",
+                                      { ...partProps(controller.getNewTabProps()) },
+                                      controller.getNewTabText() === undefined
+                                        ? undefined
+                                        : ` ${controller.getNewTabText()}`,
+                                    )
+                                  : null,
+                              ]),
+                              !(node?.host === null)
+                                ? [
+                                    " ",
+                                    h(
+                                      "span",
+                                      { ...partProps(controller.getHostProps()) },
+                                      node?.host === undefined ? undefined : `(${node?.host})`,
+                                    ),
+                                  ]
                                 : null,
-                            ]),
-                            !(node?.host === null)
-                              ? [
-                                  " ",
-                                  h(
-                                    "span",
-                                    { ...partProps(controller.getHostProps()) },
-                                    node?.host === undefined ? undefined : `(${node?.host})`,
-                                  ),
-                                ]
-                              : null,
-                          ]
-                        : null,
-                    ]),
-                  ),
-                  block === controller.getCaretBlock()
-                    ? h("span", { ...partProps(controller.getCaretProps()) })
-                    : null,
-                ])
-              : null,
-            block?.kind === "heading" && block?.level === 2
-              ? h("h2", { ...partProps(controller.getBlockProps(block)) }, [
-                  eachTree(block?.inlines, (node, inlines) =>
-                    h(Fragment, { key: node?.key }, [
-                      node?.type === "text" ? node?.text : null,
-                      node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
-                      node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
-                      node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
-                      node?.type === "code" ? h("code", null, node?.text) : null,
-                      node?.type === "break" ? h("br", null) : null,
-                      node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
-                      node?.type === "image"
-                        ? h("img", {
-                            ...partProps(controller.getImageProps(node), { alt: node?.alt }),
-                          })
-                        : null,
-                      node?.type === "citation"
-                        ? (slots.citation?.({ citation: node }) ?? controller.getCitationText(node))
-                        : null,
-                      node?.type === "link"
-                        ? [
-                            h("a", { ...partProps(controller.getLinkProps(node)) }, [
-                              inlines(node?.children),
-                              node?.newTab
-                                ? h(
-                                    "span",
-                                    { ...partProps(controller.getNewTabProps()) },
-                                    controller.getNewTabText() === undefined
-                                      ? undefined
-                                      : ` ${controller.getNewTabText()}`,
-                                  )
+                            ]
+                          : null,
+                      ]),
+                    ),
+                    block === controller.getCaretBlock()
+                      ? h("span", { ...partProps(controller.getCaretProps()) })
+                      : null,
+                  ])
+                : null,
+              block?.kind === "heading" && block?.level === 2
+                ? h("h2", { ...partProps(controller.getBlockProps(block)) }, [
+                    eachTree(block?.inlines, (node, inlines) =>
+                      h(Fragment, { key: node?.key }, [
+                        node?.type === "text" ? node?.text : null,
+                        node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
+                        node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
+                        node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
+                        node?.type === "code" ? h("code", null, node?.text) : null,
+                        node?.type === "break" ? h("br", null) : null,
+                        node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
+                        node?.type === "image"
+                          ? h("img", {
+                              ...partProps(controller.getImageProps(node), { alt: node?.alt }),
+                            })
+                          : null,
+                        node?.type === "citation"
+                          ? (slots.citation?.({ citation: node }) ??
+                            controller.getCitationText(node))
+                          : null,
+                        node?.type === "link"
+                          ? [
+                              h("a", { ...partProps(controller.getLinkProps(node)) }, [
+                                inlines(node?.children),
+                                node?.newTab
+                                  ? h(
+                                      "span",
+                                      { ...partProps(controller.getNewTabProps()) },
+                                      controller.getNewTabText() === undefined
+                                        ? undefined
+                                        : ` ${controller.getNewTabText()}`,
+                                    )
+                                  : null,
+                              ]),
+                              !(node?.host === null)
+                                ? [
+                                    " ",
+                                    h(
+                                      "span",
+                                      { ...partProps(controller.getHostProps()) },
+                                      node?.host === undefined ? undefined : `(${node?.host})`,
+                                    ),
+                                  ]
                                 : null,
-                            ]),
-                            !(node?.host === null)
-                              ? [
-                                  " ",
-                                  h(
-                                    "span",
-                                    { ...partProps(controller.getHostProps()) },
-                                    node?.host === undefined ? undefined : `(${node?.host})`,
-                                  ),
-                                ]
-                              : null,
-                          ]
-                        : null,
-                    ]),
-                  ),
-                  block === controller.getCaretBlock()
-                    ? h("span", { ...partProps(controller.getCaretProps()) })
-                    : null,
-                ])
-              : null,
-            block?.kind === "heading" && block?.level === 3
-              ? h("h3", { ...partProps(controller.getBlockProps(block)) }, [
-                  eachTree(block?.inlines, (node, inlines) =>
-                    h(Fragment, { key: node?.key }, [
-                      node?.type === "text" ? node?.text : null,
-                      node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
-                      node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
-                      node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
-                      node?.type === "code" ? h("code", null, node?.text) : null,
-                      node?.type === "break" ? h("br", null) : null,
-                      node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
-                      node?.type === "image"
-                        ? h("img", {
-                            ...partProps(controller.getImageProps(node), { alt: node?.alt }),
-                          })
-                        : null,
-                      node?.type === "citation"
-                        ? (slots.citation?.({ citation: node }) ?? controller.getCitationText(node))
-                        : null,
-                      node?.type === "link"
-                        ? [
-                            h("a", { ...partProps(controller.getLinkProps(node)) }, [
-                              inlines(node?.children),
-                              node?.newTab
-                                ? h(
-                                    "span",
-                                    { ...partProps(controller.getNewTabProps()) },
-                                    controller.getNewTabText() === undefined
-                                      ? undefined
-                                      : ` ${controller.getNewTabText()}`,
-                                  )
+                            ]
+                          : null,
+                      ]),
+                    ),
+                    block === controller.getCaretBlock()
+                      ? h("span", { ...partProps(controller.getCaretProps()) })
+                      : null,
+                  ])
+                : null,
+              block?.kind === "heading" && block?.level === 3
+                ? h("h3", { ...partProps(controller.getBlockProps(block)) }, [
+                    eachTree(block?.inlines, (node, inlines) =>
+                      h(Fragment, { key: node?.key }, [
+                        node?.type === "text" ? node?.text : null,
+                        node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
+                        node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
+                        node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
+                        node?.type === "code" ? h("code", null, node?.text) : null,
+                        node?.type === "break" ? h("br", null) : null,
+                        node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
+                        node?.type === "image"
+                          ? h("img", {
+                              ...partProps(controller.getImageProps(node), { alt: node?.alt }),
+                            })
+                          : null,
+                        node?.type === "citation"
+                          ? (slots.citation?.({ citation: node }) ??
+                            controller.getCitationText(node))
+                          : null,
+                        node?.type === "link"
+                          ? [
+                              h("a", { ...partProps(controller.getLinkProps(node)) }, [
+                                inlines(node?.children),
+                                node?.newTab
+                                  ? h(
+                                      "span",
+                                      { ...partProps(controller.getNewTabProps()) },
+                                      controller.getNewTabText() === undefined
+                                        ? undefined
+                                        : ` ${controller.getNewTabText()}`,
+                                    )
+                                  : null,
+                              ]),
+                              !(node?.host === null)
+                                ? [
+                                    " ",
+                                    h(
+                                      "span",
+                                      { ...partProps(controller.getHostProps()) },
+                                      node?.host === undefined ? undefined : `(${node?.host})`,
+                                    ),
+                                  ]
                                 : null,
-                            ]),
-                            !(node?.host === null)
-                              ? [
-                                  " ",
-                                  h(
-                                    "span",
-                                    { ...partProps(controller.getHostProps()) },
-                                    node?.host === undefined ? undefined : `(${node?.host})`,
-                                  ),
-                                ]
-                              : null,
-                          ]
-                        : null,
-                    ]),
-                  ),
-                  block === controller.getCaretBlock()
-                    ? h("span", { ...partProps(controller.getCaretProps()) })
-                    : null,
-                ])
-              : null,
-            block?.kind === "heading" && block?.level === 4
-              ? h("h4", { ...partProps(controller.getBlockProps(block)) }, [
-                  eachTree(block?.inlines, (node, inlines) =>
-                    h(Fragment, { key: node?.key }, [
-                      node?.type === "text" ? node?.text : null,
-                      node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
-                      node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
-                      node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
-                      node?.type === "code" ? h("code", null, node?.text) : null,
-                      node?.type === "break" ? h("br", null) : null,
-                      node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
-                      node?.type === "image"
-                        ? h("img", {
-                            ...partProps(controller.getImageProps(node), { alt: node?.alt }),
-                          })
-                        : null,
-                      node?.type === "citation"
-                        ? (slots.citation?.({ citation: node }) ?? controller.getCitationText(node))
-                        : null,
-                      node?.type === "link"
-                        ? [
-                            h("a", { ...partProps(controller.getLinkProps(node)) }, [
-                              inlines(node?.children),
-                              node?.newTab
-                                ? h(
-                                    "span",
-                                    { ...partProps(controller.getNewTabProps()) },
-                                    controller.getNewTabText() === undefined
-                                      ? undefined
-                                      : ` ${controller.getNewTabText()}`,
-                                  )
+                            ]
+                          : null,
+                      ]),
+                    ),
+                    block === controller.getCaretBlock()
+                      ? h("span", { ...partProps(controller.getCaretProps()) })
+                      : null,
+                  ])
+                : null,
+              block?.kind === "heading" && block?.level === 4
+                ? h("h4", { ...partProps(controller.getBlockProps(block)) }, [
+                    eachTree(block?.inlines, (node, inlines) =>
+                      h(Fragment, { key: node?.key }, [
+                        node?.type === "text" ? node?.text : null,
+                        node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
+                        node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
+                        node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
+                        node?.type === "code" ? h("code", null, node?.text) : null,
+                        node?.type === "break" ? h("br", null) : null,
+                        node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
+                        node?.type === "image"
+                          ? h("img", {
+                              ...partProps(controller.getImageProps(node), { alt: node?.alt }),
+                            })
+                          : null,
+                        node?.type === "citation"
+                          ? (slots.citation?.({ citation: node }) ??
+                            controller.getCitationText(node))
+                          : null,
+                        node?.type === "link"
+                          ? [
+                              h("a", { ...partProps(controller.getLinkProps(node)) }, [
+                                inlines(node?.children),
+                                node?.newTab
+                                  ? h(
+                                      "span",
+                                      { ...partProps(controller.getNewTabProps()) },
+                                      controller.getNewTabText() === undefined
+                                        ? undefined
+                                        : ` ${controller.getNewTabText()}`,
+                                    )
+                                  : null,
+                              ]),
+                              !(node?.host === null)
+                                ? [
+                                    " ",
+                                    h(
+                                      "span",
+                                      { ...partProps(controller.getHostProps()) },
+                                      node?.host === undefined ? undefined : `(${node?.host})`,
+                                    ),
+                                  ]
                                 : null,
-                            ]),
-                            !(node?.host === null)
-                              ? [
-                                  " ",
-                                  h(
-                                    "span",
-                                    { ...partProps(controller.getHostProps()) },
-                                    node?.host === undefined ? undefined : `(${node?.host})`,
-                                  ),
-                                ]
-                              : null,
-                          ]
-                        : null,
-                    ]),
-                  ),
-                  block === controller.getCaretBlock()
-                    ? h("span", { ...partProps(controller.getCaretProps()) })
-                    : null,
-                ])
-              : null,
-            block?.kind === "heading" && block?.level === 5
-              ? h("h5", { ...partProps(controller.getBlockProps(block)) }, [
-                  eachTree(block?.inlines, (node, inlines) =>
-                    h(Fragment, { key: node?.key }, [
-                      node?.type === "text" ? node?.text : null,
-                      node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
-                      node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
-                      node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
-                      node?.type === "code" ? h("code", null, node?.text) : null,
-                      node?.type === "break" ? h("br", null) : null,
-                      node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
-                      node?.type === "image"
-                        ? h("img", {
-                            ...partProps(controller.getImageProps(node), { alt: node?.alt }),
-                          })
-                        : null,
-                      node?.type === "citation"
-                        ? (slots.citation?.({ citation: node }) ?? controller.getCitationText(node))
-                        : null,
-                      node?.type === "link"
-                        ? [
-                            h("a", { ...partProps(controller.getLinkProps(node)) }, [
-                              inlines(node?.children),
-                              node?.newTab
-                                ? h(
-                                    "span",
-                                    { ...partProps(controller.getNewTabProps()) },
-                                    controller.getNewTabText() === undefined
-                                      ? undefined
-                                      : ` ${controller.getNewTabText()}`,
-                                  )
+                            ]
+                          : null,
+                      ]),
+                    ),
+                    block === controller.getCaretBlock()
+                      ? h("span", { ...partProps(controller.getCaretProps()) })
+                      : null,
+                  ])
+                : null,
+              block?.kind === "heading" && block?.level === 5
+                ? h("h5", { ...partProps(controller.getBlockProps(block)) }, [
+                    eachTree(block?.inlines, (node, inlines) =>
+                      h(Fragment, { key: node?.key }, [
+                        node?.type === "text" ? node?.text : null,
+                        node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
+                        node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
+                        node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
+                        node?.type === "code" ? h("code", null, node?.text) : null,
+                        node?.type === "break" ? h("br", null) : null,
+                        node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
+                        node?.type === "image"
+                          ? h("img", {
+                              ...partProps(controller.getImageProps(node), { alt: node?.alt }),
+                            })
+                          : null,
+                        node?.type === "citation"
+                          ? (slots.citation?.({ citation: node }) ??
+                            controller.getCitationText(node))
+                          : null,
+                        node?.type === "link"
+                          ? [
+                              h("a", { ...partProps(controller.getLinkProps(node)) }, [
+                                inlines(node?.children),
+                                node?.newTab
+                                  ? h(
+                                      "span",
+                                      { ...partProps(controller.getNewTabProps()) },
+                                      controller.getNewTabText() === undefined
+                                        ? undefined
+                                        : ` ${controller.getNewTabText()}`,
+                                    )
+                                  : null,
+                              ]),
+                              !(node?.host === null)
+                                ? [
+                                    " ",
+                                    h(
+                                      "span",
+                                      { ...partProps(controller.getHostProps()) },
+                                      node?.host === undefined ? undefined : `(${node?.host})`,
+                                    ),
+                                  ]
                                 : null,
-                            ]),
-                            !(node?.host === null)
-                              ? [
-                                  " ",
-                                  h(
-                                    "span",
-                                    { ...partProps(controller.getHostProps()) },
-                                    node?.host === undefined ? undefined : `(${node?.host})`,
-                                  ),
-                                ]
-                              : null,
-                          ]
-                        : null,
-                    ]),
-                  ),
-                  block === controller.getCaretBlock()
-                    ? h("span", { ...partProps(controller.getCaretProps()) })
-                    : null,
-                ])
-              : null,
-            block?.kind === "heading" && block?.level === 6
-              ? h("h6", { ...partProps(controller.getBlockProps(block)) }, [
-                  eachTree(block?.inlines, (node, inlines) =>
-                    h(Fragment, { key: node?.key }, [
-                      node?.type === "text" ? node?.text : null,
-                      node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
-                      node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
-                      node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
-                      node?.type === "code" ? h("code", null, node?.text) : null,
-                      node?.type === "break" ? h("br", null) : null,
-                      node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
-                      node?.type === "image"
-                        ? h("img", {
-                            ...partProps(controller.getImageProps(node), { alt: node?.alt }),
-                          })
-                        : null,
-                      node?.type === "citation"
-                        ? (slots.citation?.({ citation: node }) ?? controller.getCitationText(node))
-                        : null,
-                      node?.type === "link"
-                        ? [
-                            h("a", { ...partProps(controller.getLinkProps(node)) }, [
-                              inlines(node?.children),
-                              node?.newTab
-                                ? h(
-                                    "span",
-                                    { ...partProps(controller.getNewTabProps()) },
-                                    controller.getNewTabText() === undefined
-                                      ? undefined
-                                      : ` ${controller.getNewTabText()}`,
-                                  )
+                            ]
+                          : null,
+                      ]),
+                    ),
+                    block === controller.getCaretBlock()
+                      ? h("span", { ...partProps(controller.getCaretProps()) })
+                      : null,
+                  ])
+                : null,
+              block?.kind === "heading" && block?.level === 6
+                ? h("h6", { ...partProps(controller.getBlockProps(block)) }, [
+                    eachTree(block?.inlines, (node, inlines) =>
+                      h(Fragment, { key: node?.key }, [
+                        node?.type === "text" ? node?.text : null,
+                        node?.type === "strong" ? h("strong", null, inlines(node?.children)) : null,
+                        node?.type === "emphasis" ? h("em", null, inlines(node?.children)) : null,
+                        node?.type === "strike" ? h("s", null, inlines(node?.children)) : null,
+                        node?.type === "code" ? h("code", null, node?.text) : null,
+                        node?.type === "break" ? h("br", null) : null,
+                        node?.type === "imageText" ? controller.getImageText(node?.alt) : null,
+                        node?.type === "image"
+                          ? h("img", {
+                              ...partProps(controller.getImageProps(node), { alt: node?.alt }),
+                            })
+                          : null,
+                        node?.type === "citation"
+                          ? (slots.citation?.({ citation: node }) ??
+                            controller.getCitationText(node))
+                          : null,
+                        node?.type === "link"
+                          ? [
+                              h("a", { ...partProps(controller.getLinkProps(node)) }, [
+                                inlines(node?.children),
+                                node?.newTab
+                                  ? h(
+                                      "span",
+                                      { ...partProps(controller.getNewTabProps()) },
+                                      controller.getNewTabText() === undefined
+                                        ? undefined
+                                        : ` ${controller.getNewTabText()}`,
+                                    )
+                                  : null,
+                              ]),
+                              !(node?.host === null)
+                                ? [
+                                    " ",
+                                    h(
+                                      "span",
+                                      { ...partProps(controller.getHostProps()) },
+                                      node?.host === undefined ? undefined : `(${node?.host})`,
+                                    ),
+                                  ]
                                 : null,
-                            ]),
-                            !(node?.host === null)
-                              ? [
-                                  " ",
-                                  h(
-                                    "span",
-                                    { ...partProps(controller.getHostProps()) },
-                                    node?.host === undefined ? undefined : `(${node?.host})`,
-                                  ),
-                                ]
-                              : null,
-                          ]
-                        : null,
-                    ]),
-                  ),
-                  block === controller.getCaretBlock()
-                    ? h("span", { ...partProps(controller.getCaretProps()) })
-                    : null,
-                ])
-              : null,
-            block?.kind === "code"
-              ? (slots.code?.({
-                  code: fenceCode(block),
-                  language: block?.language,
-                  streaming: !block?.closed,
-                }) ??
-                h(CodeBlock, {
-                  code: fenceCode(block),
-                  language: block?.language,
-                  streaming: !block?.closed,
-                }))
-              : null,
-            block?.kind === "blockquote"
-              ? h(
-                  "blockquote",
-                  { ...partProps(controller.getBlockProps(block)) },
-                  blocks(block?.blocks),
-                )
-              : null,
-            block?.kind === "list"
-              ? [
-                  block?.ordered
-                    ? h(
-                        "ol",
-                        { ...partProps(controller.getBlockProps(block)) },
-                        (block?.items ?? []).map((entry) =>
-                          h(Fragment, { key: entry?.key }, [
-                            h("li", null, [
-                              tightItemInlines(block, entry) !== undefined
-                                ? eachTree(tightItemInlines(block, entry) ?? [], (node, inlines) =>
-                                    h(Fragment, { key: node?.key }, [
-                                      node?.type === "text" ? node?.text : null,
-                                      node?.type === "strong"
-                                        ? h("strong", null, inlines(node?.children))
-                                        : null,
-                                      node?.type === "emphasis"
-                                        ? h("em", null, inlines(node?.children))
-                                        : null,
-                                      node?.type === "strike"
-                                        ? h("s", null, inlines(node?.children))
-                                        : null,
-                                      node?.type === "code" ? h("code", null, node?.text) : null,
-                                      node?.type === "break" ? h("br", null) : null,
-                                      node?.type === "imageText"
-                                        ? controller.getImageText(node?.alt)
-                                        : null,
-                                      node?.type === "image"
-                                        ? h("img", {
-                                            ...partProps(controller.getImageProps(node), {
-                                              alt: node?.alt,
-                                            }),
-                                          })
-                                        : null,
-                                      node?.type === "citation"
-                                        ? (slots.citation?.({ citation: node }) ??
-                                          controller.getCitationText(node))
-                                        : null,
-                                      node?.type === "link"
-                                        ? [
-                                            h(
-                                              "a",
-                                              { ...partProps(controller.getLinkProps(node)) },
-                                              [
-                                                inlines(node?.children),
-                                                node?.newTab
-                                                  ? h(
-                                                      "span",
-                                                      { ...partProps(controller.getNewTabProps()) },
-                                                      controller.getNewTabText() === undefined
-                                                        ? undefined
-                                                        : ` ${controller.getNewTabText()}`,
-                                                    )
+                            ]
+                          : null,
+                      ]),
+                    ),
+                    block === controller.getCaretBlock()
+                      ? h("span", { ...partProps(controller.getCaretProps()) })
+                      : null,
+                  ])
+                : null,
+              block?.kind === "code"
+                ? (slots.code?.({
+                    code: fenceCode(block),
+                    language: block?.language,
+                    streaming: !block?.closed,
+                  }) ??
+                  h(CodeBlock, {
+                    code: fenceCode(block),
+                    language: block?.language,
+                    streaming: !block?.closed,
+                  }))
+                : null,
+              block?.kind === "blockquote"
+                ? h(
+                    "blockquote",
+                    { ...partProps(controller.getBlockProps(block)) },
+                    blocks(block?.blocks),
+                  )
+                : null,
+              block?.kind === "list"
+                ? [
+                    block?.ordered
+                      ? h(
+                          "ol",
+                          { ...partProps(controller.getBlockProps(block)) },
+                          (block?.items ?? []).map((entry) =>
+                            h(Fragment, { key: entry?.key }, [
+                              h("li", null, [
+                                tightItemInlines(block, entry) !== undefined
+                                  ? eachTree(
+                                      tightItemInlines(block, entry) ?? [],
+                                      (node, inlines) =>
+                                        h(Fragment, { key: node?.key }, [
+                                          node?.type === "text" ? node?.text : null,
+                                          node?.type === "strong"
+                                            ? h("strong", null, inlines(node?.children))
+                                            : null,
+                                          node?.type === "emphasis"
+                                            ? h("em", null, inlines(node?.children))
+                                            : null,
+                                          node?.type === "strike"
+                                            ? h("s", null, inlines(node?.children))
+                                            : null,
+                                          node?.type === "code"
+                                            ? h("code", null, node?.text)
+                                            : null,
+                                          node?.type === "break" ? h("br", null) : null,
+                                          node?.type === "imageText"
+                                            ? controller.getImageText(node?.alt)
+                                            : null,
+                                          node?.type === "image"
+                                            ? h("img", {
+                                                ...partProps(controller.getImageProps(node), {
+                                                  alt: node?.alt,
+                                                }),
+                                              })
+                                            : null,
+                                          node?.type === "citation"
+                                            ? (slots.citation?.({ citation: node }) ??
+                                              controller.getCitationText(node))
+                                            : null,
+                                          node?.type === "link"
+                                            ? [
+                                                h(
+                                                  "a",
+                                                  { ...partProps(controller.getLinkProps(node)) },
+                                                  [
+                                                    inlines(node?.children),
+                                                    node?.newTab
+                                                      ? h(
+                                                          "span",
+                                                          {
+                                                            ...partProps(
+                                                              controller.getNewTabProps(),
+                                                            ),
+                                                          },
+                                                          controller.getNewTabText() === undefined
+                                                            ? undefined
+                                                            : ` ${controller.getNewTabText()}`,
+                                                        )
+                                                      : null,
+                                                  ],
+                                                ),
+                                                !(node?.host === null)
+                                                  ? [
+                                                      " ",
+                                                      h(
+                                                        "span",
+                                                        { ...partProps(controller.getHostProps()) },
+                                                        node?.host === undefined
+                                                          ? undefined
+                                                          : `(${node?.host})`,
+                                                      ),
+                                                    ]
                                                   : null,
-                                              ],
-                                            ),
-                                            !(node?.host === null)
-                                              ? [
-                                                  " ",
-                                                  h(
-                                                    "span",
-                                                    { ...partProps(controller.getHostProps()) },
-                                                    node?.host === undefined
-                                                      ? undefined
-                                                      : `(${node?.host})`,
-                                                  ),
-                                                ]
-                                              : null,
-                                          ]
-                                        : null,
-                                    ]),
-                                  )
-                                : blocks(entry?.blocks),
+                                              ]
+                                            : null,
+                                        ]),
+                                    )
+                                  : blocks(entry?.blocks),
+                              ]),
                             ]),
-                          ]),
+                          ),
+                        )
+                      : h(
+                          "ul",
+                          { ...partProps(controller.getBlockProps(block)) },
+                          (block?.items ?? []).map((entry) =>
+                            h(Fragment, { key: entry?.key }, [
+                              h("li", null, [
+                                tightItemInlines(block, entry) !== undefined
+                                  ? eachTree(
+                                      tightItemInlines(block, entry) ?? [],
+                                      (node, inlines) =>
+                                        h(Fragment, { key: node?.key }, [
+                                          node?.type === "text" ? node?.text : null,
+                                          node?.type === "strong"
+                                            ? h("strong", null, inlines(node?.children))
+                                            : null,
+                                          node?.type === "emphasis"
+                                            ? h("em", null, inlines(node?.children))
+                                            : null,
+                                          node?.type === "strike"
+                                            ? h("s", null, inlines(node?.children))
+                                            : null,
+                                          node?.type === "code"
+                                            ? h("code", null, node?.text)
+                                            : null,
+                                          node?.type === "break" ? h("br", null) : null,
+                                          node?.type === "imageText"
+                                            ? controller.getImageText(node?.alt)
+                                            : null,
+                                          node?.type === "image"
+                                            ? h("img", {
+                                                ...partProps(controller.getImageProps(node), {
+                                                  alt: node?.alt,
+                                                }),
+                                              })
+                                            : null,
+                                          node?.type === "citation"
+                                            ? (slots.citation?.({ citation: node }) ??
+                                              controller.getCitationText(node))
+                                            : null,
+                                          node?.type === "link"
+                                            ? [
+                                                h(
+                                                  "a",
+                                                  { ...partProps(controller.getLinkProps(node)) },
+                                                  [
+                                                    inlines(node?.children),
+                                                    node?.newTab
+                                                      ? h(
+                                                          "span",
+                                                          {
+                                                            ...partProps(
+                                                              controller.getNewTabProps(),
+                                                            ),
+                                                          },
+                                                          controller.getNewTabText() === undefined
+                                                            ? undefined
+                                                            : ` ${controller.getNewTabText()}`,
+                                                        )
+                                                      : null,
+                                                  ],
+                                                ),
+                                                !(node?.host === null)
+                                                  ? [
+                                                      " ",
+                                                      h(
+                                                        "span",
+                                                        { ...partProps(controller.getHostProps()) },
+                                                        node?.host === undefined
+                                                          ? undefined
+                                                          : `(${node?.host})`,
+                                                      ),
+                                                    ]
+                                                  : null,
+                                              ]
+                                            : null,
+                                        ]),
+                                    )
+                                  : blocks(entry?.blocks),
+                              ]),
+                            ]),
+                          ),
                         ),
-                      )
-                    : h(
-                        "ul",
-                        { ...partProps(controller.getBlockProps(block)) },
-                        (block?.items ?? []).map((entry) =>
-                          h(Fragment, { key: entry?.key }, [
-                            h("li", null, [
-                              tightItemInlines(block, entry) !== undefined
-                                ? eachTree(tightItemInlines(block, entry) ?? [], (node, inlines) =>
-                                    h(Fragment, { key: node?.key }, [
-                                      node?.type === "text" ? node?.text : null,
-                                      node?.type === "strong"
-                                        ? h("strong", null, inlines(node?.children))
-                                        : null,
-                                      node?.type === "emphasis"
-                                        ? h("em", null, inlines(node?.children))
-                                        : null,
-                                      node?.type === "strike"
-                                        ? h("s", null, inlines(node?.children))
-                                        : null,
-                                      node?.type === "code" ? h("code", null, node?.text) : null,
-                                      node?.type === "break" ? h("br", null) : null,
-                                      node?.type === "imageText"
-                                        ? controller.getImageText(node?.alt)
-                                        : null,
-                                      node?.type === "image"
-                                        ? h("img", {
-                                            ...partProps(controller.getImageProps(node), {
-                                              alt: node?.alt,
-                                            }),
-                                          })
-                                        : null,
-                                      node?.type === "citation"
-                                        ? (slots.citation?.({ citation: node }) ??
-                                          controller.getCitationText(node))
-                                        : null,
-                                      node?.type === "link"
-                                        ? [
-                                            h(
-                                              "a",
-                                              { ...partProps(controller.getLinkProps(node)) },
-                                              [
-                                                inlines(node?.children),
-                                                node?.newTab
-                                                  ? h(
-                                                      "span",
-                                                      { ...partProps(controller.getNewTabProps()) },
-                                                      controller.getNewTabText() === undefined
-                                                        ? undefined
-                                                        : ` ${controller.getNewTabText()}`,
-                                                    )
-                                                  : null,
-                                              ],
-                                            ),
-                                            !(node?.host === null)
-                                              ? [
-                                                  " ",
-                                                  h(
-                                                    "span",
-                                                    { ...partProps(controller.getHostProps()) },
-                                                    node?.host === undefined
-                                                      ? undefined
-                                                      : `(${node?.host})`,
-                                                  ),
-                                                ]
-                                              : null,
-                                          ]
-                                        : null,
-                                    ]),
-                                  )
-                                : blocks(entry?.blocks),
-                            ]),
+                  ]
+                : null,
+              block?.kind === "table"
+                ? h("table", { ...partProps(controller.getBlockProps(block)) }, [
+                    h(
+                      "thead",
+                      null,
+                      h(
+                        "tr",
+                        null,
+                        (block?.head ?? []).map((cell, column) =>
+                          h(Fragment, { key: cell?.key }, [
+                            h(
+                              "th",
+                              addStyle(
+                                { scope: "col" },
+                                { "text-align": tableCellAlign(block, column) },
+                              ),
+                              eachTree(cell?.inlines, (node, inlines) =>
+                                h(Fragment, { key: node?.key }, [
+                                  node?.type === "text" ? node?.text : null,
+                                  node?.type === "strong"
+                                    ? h("strong", null, inlines(node?.children))
+                                    : null,
+                                  node?.type === "emphasis"
+                                    ? h("em", null, inlines(node?.children))
+                                    : null,
+                                  node?.type === "strike"
+                                    ? h("s", null, inlines(node?.children))
+                                    : null,
+                                  node?.type === "code" ? h("code", null, node?.text) : null,
+                                  node?.type === "break" ? h("br", null) : null,
+                                  node?.type === "imageText"
+                                    ? controller.getImageText(node?.alt)
+                                    : null,
+                                  node?.type === "image"
+                                    ? h("img", {
+                                        ...partProps(controller.getImageProps(node), {
+                                          alt: node?.alt,
+                                        }),
+                                      })
+                                    : null,
+                                  node?.type === "citation"
+                                    ? (slots.citation?.({ citation: node }) ??
+                                      controller.getCitationText(node))
+                                    : null,
+                                  node?.type === "link"
+                                    ? [
+                                        h("a", { ...partProps(controller.getLinkProps(node)) }, [
+                                          inlines(node?.children),
+                                          node?.newTab
+                                            ? h(
+                                                "span",
+                                                { ...partProps(controller.getNewTabProps()) },
+                                                controller.getNewTabText() === undefined
+                                                  ? undefined
+                                                  : ` ${controller.getNewTabText()}`,
+                                              )
+                                            : null,
+                                        ]),
+                                        !(node?.host === null)
+                                          ? [
+                                              " ",
+                                              h(
+                                                "span",
+                                                { ...partProps(controller.getHostProps()) },
+                                                node?.host === undefined
+                                                  ? undefined
+                                                  : `(${node?.host})`,
+                                              ),
+                                            ]
+                                          : null,
+                                      ]
+                                    : null,
+                                ]),
+                              ),
+                            ),
                           ]),
                         ),
                       ),
-                ]
-              : null,
-            block?.kind === "table"
-              ? h("table", { ...partProps(controller.getBlockProps(block)) }, [
-                  h(
-                    "thead",
-                    null,
+                    ),
                     h(
-                      "tr",
+                      "tbody",
                       null,
-                      (block?.head ?? []).map((cell, column) =>
-                        h(Fragment, { key: cell?.key }, [
+                      (block?.rows ?? []).map((row) =>
+                        h(Fragment, { key: row?.key }, [
                           h(
-                            "th",
-                            addStyle(
-                              { scope: "col" },
-                              { "text-align": tableCellAlign(block, column) },
-                            ),
-                            eachTree(cell?.inlines, (node, inlines) =>
-                              h(Fragment, { key: node?.key }, [
-                                node?.type === "text" ? node?.text : null,
-                                node?.type === "strong"
-                                  ? h("strong", null, inlines(node?.children))
-                                  : null,
-                                node?.type === "emphasis"
-                                  ? h("em", null, inlines(node?.children))
-                                  : null,
-                                node?.type === "strike"
-                                  ? h("s", null, inlines(node?.children))
-                                  : null,
-                                node?.type === "code" ? h("code", null, node?.text) : null,
-                                node?.type === "break" ? h("br", null) : null,
-                                node?.type === "imageText"
-                                  ? controller.getImageText(node?.alt)
-                                  : null,
-                                node?.type === "image"
-                                  ? h("img", {
-                                      ...partProps(controller.getImageProps(node), {
-                                        alt: node?.alt,
-                                      }),
-                                    })
-                                  : null,
-                                node?.type === "citation"
-                                  ? (slots.citation?.({ citation: node }) ??
-                                    controller.getCitationText(node))
-                                  : null,
-                                node?.type === "link"
-                                  ? [
-                                      h("a", { ...partProps(controller.getLinkProps(node)) }, [
-                                        inlines(node?.children),
-                                        node?.newTab
-                                          ? h(
-                                              "span",
-                                              { ...partProps(controller.getNewTabProps()) },
-                                              controller.getNewTabText() === undefined
-                                                ? undefined
-                                                : ` ${controller.getNewTabText()}`,
-                                            )
-                                          : null,
-                                      ]),
-                                      !(node?.host === null)
+                            "tr",
+                            null,
+                            (row?.cells ?? []).map((cell, column) =>
+                              h(Fragment, { key: cell?.key }, [
+                                h(
+                                  "td",
+                                  addStyle({}, { "text-align": tableCellAlign(block, column) }),
+                                  eachTree(cell?.inlines, (node, inlines) =>
+                                    h(Fragment, { key: node?.key }, [
+                                      node?.type === "text" ? node?.text : null,
+                                      node?.type === "strong"
+                                        ? h("strong", null, inlines(node?.children))
+                                        : null,
+                                      node?.type === "emphasis"
+                                        ? h("em", null, inlines(node?.children))
+                                        : null,
+                                      node?.type === "strike"
+                                        ? h("s", null, inlines(node?.children))
+                                        : null,
+                                      node?.type === "code" ? h("code", null, node?.text) : null,
+                                      node?.type === "break" ? h("br", null) : null,
+                                      node?.type === "imageText"
+                                        ? controller.getImageText(node?.alt)
+                                        : null,
+                                      node?.type === "image"
+                                        ? h("img", {
+                                            ...partProps(controller.getImageProps(node), {
+                                              alt: node?.alt,
+                                            }),
+                                          })
+                                        : null,
+                                      node?.type === "citation"
+                                        ? (slots.citation?.({ citation: node }) ??
+                                          controller.getCitationText(node))
+                                        : null,
+                                      node?.type === "link"
                                         ? [
-                                            " ",
                                             h(
-                                              "span",
-                                              { ...partProps(controller.getHostProps()) },
-                                              node?.host === undefined
-                                                ? undefined
-                                                : `(${node?.host})`,
+                                              "a",
+                                              { ...partProps(controller.getLinkProps(node)) },
+                                              [
+                                                inlines(node?.children),
+                                                node?.newTab
+                                                  ? h(
+                                                      "span",
+                                                      { ...partProps(controller.getNewTabProps()) },
+                                                      controller.getNewTabText() === undefined
+                                                        ? undefined
+                                                        : ` ${controller.getNewTabText()}`,
+                                                    )
+                                                  : null,
+                                              ],
                                             ),
+                                            !(node?.host === null)
+                                              ? [
+                                                  " ",
+                                                  h(
+                                                    "span",
+                                                    { ...partProps(controller.getHostProps()) },
+                                                    node?.host === undefined
+                                                      ? undefined
+                                                      : `(${node?.host})`,
+                                                  ),
+                                                ]
+                                              : null,
                                           ]
                                         : null,
-                                    ]
-                                  : null,
+                                    ]),
+                                  ),
+                                ),
                               ]),
                             ),
                           ),
                         ]),
                       ),
                     ),
-                  ),
-                  h(
-                    "tbody",
-                    null,
-                    (block?.rows ?? []).map((row) =>
-                      h(Fragment, { key: row?.key }, [
-                        h(
-                          "tr",
-                          null,
-                          (row?.cells ?? []).map((cell, column) =>
-                            h(Fragment, { key: cell?.key }, [
-                              h(
-                                "td",
-                                addStyle({}, { "text-align": tableCellAlign(block, column) }),
-                                eachTree(cell?.inlines, (node, inlines) =>
-                                  h(Fragment, { key: node?.key }, [
-                                    node?.type === "text" ? node?.text : null,
-                                    node?.type === "strong"
-                                      ? h("strong", null, inlines(node?.children))
-                                      : null,
-                                    node?.type === "emphasis"
-                                      ? h("em", null, inlines(node?.children))
-                                      : null,
-                                    node?.type === "strike"
-                                      ? h("s", null, inlines(node?.children))
-                                      : null,
-                                    node?.type === "code" ? h("code", null, node?.text) : null,
-                                    node?.type === "break" ? h("br", null) : null,
-                                    node?.type === "imageText"
-                                      ? controller.getImageText(node?.alt)
-                                      : null,
-                                    node?.type === "image"
-                                      ? h("img", {
-                                          ...partProps(controller.getImageProps(node), {
-                                            alt: node?.alt,
-                                          }),
-                                        })
-                                      : null,
-                                    node?.type === "citation"
-                                      ? (slots.citation?.({ citation: node }) ??
-                                        controller.getCitationText(node))
-                                      : null,
-                                    node?.type === "link"
-                                      ? [
-                                          h("a", { ...partProps(controller.getLinkProps(node)) }, [
-                                            inlines(node?.children),
-                                            node?.newTab
-                                              ? h(
-                                                  "span",
-                                                  { ...partProps(controller.getNewTabProps()) },
-                                                  controller.getNewTabText() === undefined
-                                                    ? undefined
-                                                    : ` ${controller.getNewTabText()}`,
-                                                )
-                                              : null,
-                                          ]),
-                                          !(node?.host === null)
-                                            ? [
-                                                " ",
-                                                h(
-                                                  "span",
-                                                  { ...partProps(controller.getHostProps()) },
-                                                  node?.host === undefined
-                                                    ? undefined
-                                                    : `(${node?.host})`,
-                                                ),
-                                              ]
-                                            : null,
-                                        ]
-                                      : null,
-                                  ]),
-                                ),
-                              ),
-                            ]),
-                          ),
-                        ),
-                      ]),
-                    ),
-                  ),
-                ])
-              : null,
-            block?.kind === "thematicBreak"
-              ? h("hr", { ...partProps(controller.getBlockProps(block)) })
-              : null,
-          ]),
-        ),
-        binding.state.value.streaming && !(controller.getCaretBlock() !== undefined)
-          ? h("span", { ...partProps(controller.getCaretProps()) })
-          : null,
-      ]);
+                  ])
+                : null,
+              block?.kind === "thematicBreak"
+                ? h("hr", { ...partProps(controller.getBlockProps(block)) })
+                : null,
+            ]),
+          ),
+          binding.state.value.streaming && !(controller.getCaretBlock() !== undefined)
+            ? h("span", { ...partProps(controller.getCaretProps()) })
+            : null,
+        ],
+      );
     };
   },
 });

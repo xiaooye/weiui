@@ -9,11 +9,11 @@ H-1/2/4、I-4。保留原分支未提交的 13 个组件改动。先查 [WCAG �
 | [x]  | NAME-01 | DEP-12                    | 核对原分支与 P0、P1 的合并基点、改动归属和可恢复副本 | 记录合并前后提交、文件差异和保留方式。旧工作未丢，升级后的工具链可用，冲突逐项处理。                                                                                                        |
 | [x]  | WCAG-01 | NAME-01                   | I-4 提前定适用范围与判据                             | 按 W3C 正式清单核对编号、名称、等级和日期，对照 `docs/design/wcag.md` 第 5 节。六项 G、十项 D 逐项列责任层、适用部件、运行时、预期证据和主责 ID。区分 AA 目标、已有增强、页面责任及人工项。 |
 | [~]  | SPEC-01 | NAME-01                   | 对照 Core 规格、蓝图、四端公开声明                   | 逐组件列属性名、类型、可选性与框架惯用映射。所有差异有源位置，未解释差异为零。核对每个组件的 `serverRendering` 声明和实际支持。 标明控制器、蓝图、注册表、生成器与消费端的依赖方向。        |
-| [!]  | NAME-02 | SPEC-01                   | `packages/genui/src/catalog` 与 Core 选项映射        | 逐个解释 Slider、DatePicker、FileUpload 的两项及 InputNumber 的一项新增选项，核对 MessageList 排序。公开项、内部项和排除原因吻合。现有目录检查仍失败则标阻塞，不能改测试或快照消除差异。    |
+| [~]  | NAME-02 | SPEC-01                   | `packages/genui/src/catalog` 与 Core 选项映射        | 逐个解释 Slider、DatePicker、FileUpload 的两项及 InputNumber 的一项新增选项，核对 MessageList 排序。公开项、内部项和排除原因吻合。现有目录检查仍失败则标阻塞，不能改测试或快照消除差异。    |
 | [~]  | SPEC-02 | SPEC-01                   | 控制器动作到方法映射，先查原先 524 个无法判断的方法  | 每个方法均有可追溯的动作映射或无法映射的具体理由。区分公共操作和内部辅助方法，不按同名猜测。列改前改后计数。                                                                                |
 | [~]  | SPEC-03 | SPEC-01、WCAG-01          | 键表与焦点去向                                       | 从控制器和蓝图提取按键、前置状态、目标部件、结果状态及焦点落点。按组件列缺失字段与依据，无法判断的值不伪填。                                                                                |
 | [~]  | SPEC-04 | SPEC-01、WCAG-01          | 默认值、可缺性、部件元素、状态与角色                 | 来源与公开声明一致，区分显式默认、条件默认和无默认。生成后能按组件、部件查询，缺失或运行时特例可解释。                                                                                      |
-| [!]  | SPEC-07 | SPEC-02、SPEC-03、SPEC-04 | 先验证一个完整组件族                                 | 选包含焦点切换、部件命名和状态的组件族，沿 Core → 蓝图 → 四端 → 文档与代理核对字段。示例能查询到源和差异，再扩展到同类组件，禁止手改生成物。                                                |
+| [~]  | SPEC-07 | SPEC-02、SPEC-03、SPEC-04 | 先验证一个完整组件族                                 | 选包含焦点切换、部件命名和状态的组件族，沿 Core → 蓝图 → 四端 → 文档与代理核对字段。示例能查询到源和差异，再扩展到同类组件，禁止手改生成物。                                                |
 | [~]  | D-01    | SPEC-07                   | `check_usage` 跨语法                                 | JSX、Vue、Svelte、Elements HTML 的适用规则共用判定依据，返回源位置。动态表达式无法判断时说明限制。                                                                                          |
 
 **阶段出口**　共享规则有来源、代表组件有四端证据，GenUI 目录有结论。NAME-02 已知目录快照失败，禁止改写测试及快照绕过；如只余快照冲突，保留阻塞、汇报差异，可继续无关工作。最终覆盖统计留在 P5。
@@ -29,3 +29,8 @@ H-1/2/4、I-4。保留原分支未提交的 13 个组件改动。先查 [WCAG �
 - SPEC-07　Tabs 从 trigger.click 经 select 到条件同步，list 六键与焦点源写入 facts，spec:update 派生四个部件、九属性、一事件。文档与 MCP 均读到六键。Core 定向 14、React 147、Vue 131、Svelte 131、Elements 133、Chromium 四端 Tabs 32 项通过。提交阻塞在 check:coverage，旧基线的无键表行已过期，垂直 ArrowDown 和 ArrowUp 无四端共享证据。Core 和单端证据不计作四端覆盖。详见 spec07-coverage.log。保留真实键表和原覆盖要求。
 - D-01　MCP 与 CLI 共用带源位置的语法读取和规则。对实际文档示例逐项调用构建后的 check_usage，JSX 66、Vue 85、Svelte 85、HTML 89 共 325，无解析错误或规则报告，动态等限制分别 5、178、226、9 条，见 usage-final.json（后续新增规则需另核）。MCP 73、CLI 8、文档 18 项定向通过，三者类型检查通过。文档生成调用现有 Vue 示例有 onMounted 提示，留给 P6。
 - 后续复核　D-04 引入 AvatarImage.alt 后重查，contracts.json 共 723 项属性、75 个事件，未解释差异与缺失监听器为零。D-02 至 06、09 加入后对 325 份实际示例再次调用已构建的 check_usage，修正 JSX 注释后的 Field 范围、原生标签和选择值判读，补齐六份中英文文档源中的控件名。p3-optimized.json 无规则或解析错误，动态限制单列。MCP 规则清单的现有 guard 仍阻塞，详见 P3。
+
+## 授权维护测试后的复核
+
+- NAME-02　宿主页 ID 统一由 EXCLUDED_PROPS 说明。核对七项新增、四项理由更新和 MessageList 顺序，目录数据未改变。仅对排除清单使用 guard 定向更新，随后独立只读 catalog-drift 14/14，genui-id-final.log。
+- SPEC-07　保留横向场景，新增共享 vertical-arrows-select 与四端 fixture，重生成规格。匹配当前 Playwright 的 Chromium 1255 定向 36/36。覆盖率检查新增缺口 0，coverage:update 只移除旧的无键表、垂直选项及状态三行。复核 544/2233、缺失 818、未知 871。p23-tabs-pw.log、p23-cover.log、p23-cov-final.log。

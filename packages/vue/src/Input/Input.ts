@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 82ff83a5b35507d6
+// @generated 50add30f63d632ef
 import { createInputController, type InputController, type InputPurpose } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { useConfig } from "../binding/config";
@@ -133,7 +133,7 @@ export const Input = /* @__PURE__ */ defineComponent({
                   ),
                 ),
                 ref: input,
-                ...diagnosed({ label: "Input" }),
+                ...diagnosed({ label: "Input", visible: "Input" }),
                 class: [
                   "wui-input",
                   controller.isDisabled() && "wui-input--disabled",
@@ -195,7 +195,7 @@ export const Input = /* @__PURE__ */ defineComponent({
               ),
             ),
             ref: input,
-            ...diagnosed({ label: "Input" }),
+            ...diagnosed({ label: "Input", visible: "Input" }),
             class: [
               "wui-input",
               controller.isDisabled() && "wui-input--disabled",

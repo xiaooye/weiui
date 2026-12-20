@@ -25,6 +25,10 @@ export interface UseDatePickerOptions {
   disabled?: boolean;
   /** Names the trigger, or the field. */
   label?: string;
+  /** The IDs of the elements that name the trigger, or the field, over `label`. */
+  labelledBy?: string;
+  /** The IDs of the elements that describe the trigger, or the field. */
+  describedBy?: string;
   /** What the trigger, or the field, reads with no date. @default the strings table's */
   placeholder?: string;
   /** @default "en-US" */
@@ -60,6 +64,8 @@ export function useDatePicker(options: UseDatePickerOptions): DatePickerControll
       onRangeChange: ([start, end]) => latest.current.onRangeChange?.([start, end]),
       disabled: () => latest.current.disabled ?? false,
       label: () => latest.current.label,
+      labelledBy: () => latest.current.labelledBy,
+      describedBy: () => latest.current.describedBy,
       placeholder: () => latest.current.placeholder,
       clearable: () => latest.current.clearable ?? false,
       min: () => latest.current.min,

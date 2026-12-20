@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b52786976130ae12 -->
+<!-- @generated b6d81f0e5fa7baf7 -->
 <!--
 @component
 Named by what it shows: "Copy code", and "Copied" for a moment after copying.
@@ -17,7 +17,7 @@ const root = CodeBlockContext.get("CodeBlockCopy");
 <button
   {...partProps(root.controller.getCopyProps(), rest)}
   class={[className]}
-  {@attach diagnosed({"name":"CodeBlockCopy"})}
+  {@attach diagnosed({"name":"CodeBlockCopy","visible":"CodeBlockCopy"})}
 >
   {#if children}
     {@render children()}

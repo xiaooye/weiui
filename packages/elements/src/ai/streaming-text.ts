@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/streaming-text.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ee43bdb45cdc2d76
+// @generated 401a4e10e5cc63fb
 import {
   AI_STRINGS,
   type CitationRef,
@@ -10,6 +10,7 @@ import {
 } from "@weiui/core/ai";
 import { defineCodeBlock } from "../ai/code-block.js";
 import { announce, announcer } from "../runtime/ai.js";
+import { checks } from "../runtime/checks.js";
 import { ctx } from "../runtime/context.js";
 import { dispose } from "../runtime/dispose.js";
 import { effects } from "../runtime/effects.js";
@@ -2876,6 +2877,7 @@ const family: Family = {
           },
         ],
       ],
+      [checks, { c: { image: "StreamingText" } }],
     ],
     sl: {
       citation: [

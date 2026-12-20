@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/tool-call.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 9a37751f01e03bfd -->
+<!-- @generated 97f320911eb02770 -->
 <!--
 @component
 The disclosure button: its name says the tool, its summary and its status. Its content replaces them.
@@ -18,7 +18,7 @@ const root = ToolCallContext.get("ToolCallTrigger");
 <button
   {...partProps(root.controller.getTriggerProps(), rest)}
   class={[className]}
-  {@attach diagnosed({"name":"ToolCallTrigger"})}
+  {@attach diagnosed({"name":"ToolCallTrigger","visible":"ToolCallTrigger"})}
 >
   {#if children}
     {@render children()}

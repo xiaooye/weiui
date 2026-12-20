@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/response-error.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 859c4496ee0dd63b -->
+<!-- @generated 865f4136846a2e2a -->
 <!--
 @component
 Retry: `aria-disabled` and "Retrying" while under way. When it goes while focused (the retry worked), focus moves to the closest message `article`.
@@ -26,7 +26,7 @@ whileOn(
     {...partProps(root.controller.getRetryProps(), rest)}
     bind:this={retryElement}
     class={[className]}
-    {@attach diagnosed({"name":"ResponseErrorRetry"})}
+    {@attach diagnosed({"name":"ResponseErrorRetry","visible":"ResponseErrorRetry"})}
   >
     {root.controller.getRetryLabel()}
   </button>

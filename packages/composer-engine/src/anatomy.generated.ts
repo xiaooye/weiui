@@ -230,7 +230,9 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       image: {
         name: "AvatarImage",
         tag: "img",
-        props: {},
+        props: {
+          alt: "data-alt",
+        },
       },
       fallback: {
         name: "AvatarFallback",
@@ -931,12 +933,12 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     attributes: {
       mode: "mode",
       disabled: "disabled",
-      label: "label",
       placeholder: "placeholder",
       clearable: "clearable",
       min: "min",
       max: "max",
       variant: "variant",
+      label: "label",
       firstDayOfWeek: "first-day-of-week",
       monthChoice: "month-choice",
       name: "name",
@@ -1732,14 +1734,14 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     tag: "wui-message-list",
     file: "ai/message-list",
     attributes: {
-      label: "label",
-      labelledBy: "labelled-by",
       count: "count",
       total: "total",
       moreHistory: "more-history",
       loadingHistory: "loading-history",
       historyThreshold: "history-threshold",
       stickThreshold: "stick-threshold",
+      label: "label",
+      labelledBy: "labelled-by",
       announce: "announce",
     },
     properties: [],

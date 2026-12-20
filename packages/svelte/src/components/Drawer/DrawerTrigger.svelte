@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated dc2f5c7fb83e5286 -->
+<!-- @generated 2cc0f7f68ac41390 -->
 <script lang="ts">
 import { partProps } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
@@ -16,7 +16,7 @@ const root = DrawerContext.get("DrawerTrigger");
   <button
     {...partProps(root.controller.getTriggerProps(), { type: "button", ...rest })}
     class={[className]}
-    {@attach diagnosed({"name":"DrawerTrigger"}, child !== undefined)}
+    {@attach diagnosed({"name":"DrawerTrigger","visible":"DrawerTrigger"}, child !== undefined)}
   >
     {@render children?.()}
   </button>

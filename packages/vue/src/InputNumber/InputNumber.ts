@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-number.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated efcccbb29eb7fd17
+// @generated 5627bf69a35cf5f4
 import {
   announceFormValue,
   createInputNumberController,
@@ -10,7 +10,7 @@ import {
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
-import { ownerHeld } from "../binding/diagnostics";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useDomProperties, useFormReset, useSync } from "../binding/page";
 import { partProps, withListener, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -82,6 +82,7 @@ export const InputNumber = /* @__PURE__ */ defineComponent({
         label: () =>
           (attrs["aria-label"] as string | undefined) ?? (field?.read() ? null : undefined),
         labelledBy: () => attrs["aria-labelledby"] as string | undefined,
+        describedBy: () => attrs["aria-describedby"] as string | undefined,
         inputId: () => field?.read()?.getIds()?.control,
         locale: () => props.locale ?? env().locale,
         strings: () => env().strings?.inputNumber,
@@ -107,8 +108,9 @@ export const InputNumber = /* @__PURE__ */ defineComponent({
         {
           ...partProps(
             controller.getRootProps(),
-            without(attrs, ["aria-label", "aria-labelledby"]),
+            without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
           ),
+          ...diagnosed({ label: "InputNumber", visible: "InputNumber" }),
           class: ["wui-input-number", attrs.class],
         },
         [

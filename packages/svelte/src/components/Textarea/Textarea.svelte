@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/textarea.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 1cfe4a057493f8f7 -->
+<!-- @generated dd71928c929dcbef -->
 <script lang="ts">
 import { createTextareaController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -93,7 +93,7 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
         showCount && "wui-textarea--with-count",
         variants.size[size],
       ]}
-      {@attach diagnosed({"label":"Textarea"})}
+      {@attach diagnosed({"label":"Textarea","visible":"Textarea"})}
     ></textarea><span {...partProps(binding.controller.getCountProps())} class="wui-textarea__count">
       {binding.controller.getCountText()}
     </span>
@@ -115,6 +115,6 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
       variants.size[size],
       className,
     ]}
-    {@attach diagnosed({"label":"Textarea"})}
+    {@attach diagnosed({"label":"Textarea","visible":"Textarea"})}
   ></textarea>
 {/if}

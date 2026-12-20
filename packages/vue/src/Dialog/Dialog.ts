@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c73202e4a5ce83f4
+// @generated 3f5bed3ad31bd938
 import {
   createDialogController,
   type DialogController,
@@ -106,7 +106,7 @@ export const DialogTrigger = /* @__PURE__ */ defineComponent({
           ? asChild(slots.default?.(), ownProps)
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
-        ...diagnosed({ name: "DialogTrigger" }, props.asChild),
+        ...diagnosed({ name: "DialogTrigger", visible: "DialogTrigger" }, props.asChild),
         class: ["wui-dialog__trigger", attrs.class],
       });
     };
@@ -297,7 +297,7 @@ export const DialogClose = /* @__PURE__ */ defineComponent({
           controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
           attrs,
         ),
-        ...diagnosed({ name: "DialogClose" }, props.asChild),
+        ...diagnosed({ name: "DialogClose", visible: "DialogClose" }, props.asChild),
         class: ["wui-dialog__close", attrs.class],
       });
     };

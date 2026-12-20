@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 616f1f78c1ee2182
+// @generated 232a9b1dcade8685
 import {
   comboboxStrings,
   fieldValidityProps,
@@ -11,7 +11,7 @@ import { createComboboxController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
 import { collect } from "./runtime/collect.js";
 import { ctx } from "./runtime/context.js";
-import { define, type Family, type Place, type State, w, type X } from "./runtime/element.js";
+import { attr, define, type Family, type Place, type State, w, type X } from "./runtime/element.js";
 import { empty, math } from "./runtime/expr.js";
 import { hidden, sync, WuiFormElement } from "./runtime/form.js";
 import { layer } from "./runtime/layer.js";
@@ -83,6 +83,13 @@ const family: Family = {
               (x.c.getInputProps?.() ?? {}) as never,
               ctx(x, "wui-field") as never,
               formFieldInvalid(ctx(x, "wui-form") as never, x.s.p(x.s.r, "name") as never) as never,
+              {
+                "aria-label": attr(x, "aria-label") ?? attr(x, "aria-label", 1),
+                "aria-labelledby":
+                  attr(x, "aria-labelledby") ??
+                  (attr(x, "aria-label") !== undefined ? undefined : attr(x, "aria-labelledby", 1)),
+                "aria-describedby": attr(x, "aria-describedby") ?? attr(x, "aria-describedby", 1),
+              } as never,
             ),
             ["wui-combobox__input"],
             {
@@ -96,7 +103,7 @@ const family: Family = {
         });
       },
       rf: [["input", 0]],
-      b: [[checks, { c: { label: "ComboboxInput" } }]],
+      b: [[checks, { c: { label: "ComboboxInput", visible: "ComboboxInput" } }]],
     },
     content: {
       n: "ComboboxContent",
@@ -146,7 +153,10 @@ const family: Family = {
         );
       },
       p: { value: [2], disabled: [1, false] },
-      b: [[unique, ["Combobox", "ComboboxItem"]]],
+      b: [
+        [checks, { c: { name: "ComboboxItem", visible: "ComboboxItem" } }],
+        [unique, ["Combobox", "ComboboxItem"]],
+      ],
       when: (x: X) => math(">=", x.c.indexOf?.(x.p("value")), 0),
       sl: { default: [["div", "item", 1]] },
     },
@@ -207,6 +217,7 @@ const family: Family = {
   pd: discover,
   cb: binding,
   post: sync,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**

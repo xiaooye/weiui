@@ -1,8 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/tabs.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ffb431f0bb49361a -->
+<!-- @generated b667ecc9fd26289e -->
 <script lang="ts">
 import { createTabsController } from "@weiui/core";
-import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
+import { bindController, ownerModel, partProps, share } from "../../binding/core.svelte.ts";
 import { TabsContext } from "./context.ts";
 import { type TabsProps } from "./types.ts";
 
@@ -16,6 +16,9 @@ let {
   onValueChange,
   children,
   child,
+  "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: TabsProps = $props();
@@ -39,7 +42,19 @@ const binding = bindController(() =>
     activationMode: () => activationMode,
   }),
 );
-TabsContext.set(binding);
+TabsContext.set(
+  share(binding, {
+    get ariaDescribedbyAttribute() {
+      return ariaDescribedbyAttribute;
+    },
+    get ariaLabelAttribute() {
+      return ariaLabelAttribute;
+    },
+    get ariaLabelledbyAttribute() {
+      return ariaLabelledbyAttribute;
+    },
+  }),
+);
 </script>
 
 {#if child}

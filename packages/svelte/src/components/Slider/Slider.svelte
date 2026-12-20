@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5ba710a026bc49d8 -->
+<!-- @generated e9a3900704a0f012 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -13,6 +13,7 @@ import {
 } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { useFormReset, useSync } from "../../binding/page.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
@@ -36,6 +37,8 @@ let {
   onValueChange,
   children,
   "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: SliderProps = $props();
@@ -64,6 +67,8 @@ const binding = bindController(() =>
     disabled: () => disabled,
     orientation: () => orientation,
     label: () => label ?? ariaLabelAttribute,
+    labelledBy: () => ariaLabelledbyAttribute ?? undefined,
+    describedBy: () => ariaDescribedbyAttribute ?? undefined,
     get formatValueText() {
       return formatValueText;
     },
@@ -91,6 +96,7 @@ useSync(
     (orientation === "vertical") && "wui-slider--vertical",
     className,
   ]}
+  {@attach diagnosed({"label":"Slider","visible":"Slider"})}
 >
   <div {...partProps(binding.controller.getTrackProps())} class="wui-slider__track">
     <div {...partProps(binding.controller.getRangeProps())} class="wui-slider__fill"></div>{@render children?.()}{#if binding.controller.getValues()?.[0] !== undefined}

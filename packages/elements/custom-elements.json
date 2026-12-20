@@ -862,22 +862,6 @@
           },
           "attributes": [
             {
-              "name": "label",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "The list's name.",
-              "fieldName": "label"
-            },
-            {
-              "name": "labelled-by",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "The id of the element that names the list.",
-              "fieldName": "labelledBy"
-            },
-            {
               "name": "count",
               "type": {
                 "text": "number"
@@ -930,6 +914,22 @@
               "fieldName": "stickThreshold"
             },
             {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The list's name. Without it, the `aria-label` written on the list; else \"Conversation\". Ignored with `labelledBy`.",
+              "fieldName": "label"
+            },
+            {
+              "name": "labelled-by",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The IDs of the elements that name the list, over `label`. Without it, the `aria-labelledby` written on the list.",
+              "fieldName": "labelledBy"
+            },
+            {
               "name": "announce",
               "type": {
                 "text": "\"status\" | \"sentences\" | \"complete\" | undefined"
@@ -939,24 +939,6 @@
             }
           ],
           "members": [
-            {
-              "kind": "field",
-              "name": "label",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "The list's name.",
-              "attribute": "label"
-            },
-            {
-              "kind": "field",
-              "name": "labelledBy",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "The id of the element that names the list.",
-              "attribute": "labelled-by"
-            },
             {
               "kind": "field",
               "name": "count",
@@ -1014,6 +996,24 @@
               "description": "How close to the end, in pixels, still counts as at the end.",
               "default": "48",
               "attribute": "stick-threshold"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The list's name. Without it, the `aria-label` written on the list; else \"Conversation\". Ignored with `labelledBy`.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "labelledBy",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The IDs of the elements that name the list, over `label`. Without it, the `aria-labelledby` written on the list.",
+              "attribute": "labelled-by"
             },
             {
               "kind": "field",
@@ -5658,14 +5658,6 @@
               "fieldName": "disabled"
             },
             {
-              "name": "label",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Names the trigger, or the field.",
-              "fieldName": "label"
-            },
-            {
               "name": "placeholder",
               "type": {
                 "text": "string | undefined"
@@ -5706,6 +5698,14 @@
               "description": "`trigger`: a button reading the date. `input`: a field the date is typed into, popping up the calendar as it takes focus.",
               "default": "\"trigger\"",
               "fieldName": "variant"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the trigger, or the field. Without it, the `aria-label` written on the picker.",
+              "fieldName": "label"
             },
             {
               "name": "first-day-of-week",
@@ -5794,15 +5794,6 @@
             },
             {
               "kind": "field",
-              "name": "label",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Names the trigger, or the field.",
-              "attribute": "label"
-            },
-            {
-              "kind": "field",
               "name": "placeholder",
               "type": {
                 "text": "string | undefined"
@@ -5855,6 +5846,15 @@
               "description": "`trigger`: a button reading the date. `input`: a field the date is typed into, popping up the calendar as it takes focus.",
               "default": "\"trigger\"",
               "attribute": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the trigger, or the field. Without it, the `aria-label` written on the picker.",
+              "attribute": "label"
             },
             {
               "kind": "field",

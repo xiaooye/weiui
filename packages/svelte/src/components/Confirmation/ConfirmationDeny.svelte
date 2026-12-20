@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated cd4ca604227fb639 -->
+<!-- @generated ad1affd67ac30955 -->
 <!--
 @component
 The safe choice: first in order, first to take focus.
@@ -18,7 +18,7 @@ const root = ConfirmationContext.get("ConfirmationDeny");
   <button
     {...partProps(root.controller.getDenyProps(), rest)}
     class={[className]}
-    {@attach diagnosed({"name":"ConfirmationDeny"})}
+    {@attach diagnosed({"name":"ConfirmationDeny","visible":"ConfirmationDeny"})}
   >
     {#if children}
       {@render children()}

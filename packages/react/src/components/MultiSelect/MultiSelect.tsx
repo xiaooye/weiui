@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b8e78be1a2faff6c
+// @generated 5aa320299b9637ae
 "use client";
 import {
   announceFormValue,
@@ -34,7 +34,11 @@ import {
   useFormValidationState,
 } from "../../headless/components/Form/form-context";
 import { useMultiSelect } from "../../headless/components/MultiSelect/use-multi-select";
-import { useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
+import {
+  useAccessibleNameRef,
+  useControlLabelRef,
+  useOverlayNameRef,
+} from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
@@ -146,6 +150,9 @@ export const MultiSelect = /* @__PURE__ */ Object.assign(
       placeholder,
       selectAll = false,
       onValueChange,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -178,6 +185,8 @@ export const MultiSelect = /* @__PURE__ */ Object.assign(
     useFormReset(formAnchorRef, () => controller.syncValue(defaultValue ?? []));
     const effect0 = controller.getValue();
     useFollowing(effect0, () => announceFormValue(formAnchorRef.current));
+    const labelRef = useControlLabelRef<HTMLDivElement>("MultiSelect", ref);
+    const nameRef = useAccessibleNameRef<HTMLDivElement>("MultiSelect", false, labelRef);
     return (
       <MultiSelectContext.Provider
         value={{
@@ -190,7 +199,7 @@ export const MultiSelect = /* @__PURE__ */ Object.assign(
         }}
       >
         <div
-          ref={ref}
+          ref={nameRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
           className={cn("wui-multi-select", className)}
         >
@@ -202,8 +211,12 @@ export const MultiSelect = /* @__PURE__ */ Object.assign(
                   controller.getTriggerProps(),
                   field,
                   formFieldInvalid(formContext, name),
+                  {
+                    "aria-label": label ?? attrAriaLabel,
+                    "aria-labelledby": attrAriaLabelledby,
+                    "aria-describedby": attrAriaDescribedby,
+                  },
                 ),
-                { "aria-label": label },
               )}
               className="wui-multi-select__trigger"
             >
@@ -303,7 +316,13 @@ export const MultiSelectList = /* @__PURE__ */ Object.assign(
     const statusRef = useRef<HTMLSpanElement>(null);
     const triggerRef = root.trigger;
     const containerRef = root.container;
-    useOutsidePress([dropdownRef, containerRef], controller, controller.isOpen());
+    useOutsidePress(
+      [dropdownRef, containerRef],
+      controller,
+      controller.isOpen(),
+      undefined,
+      "release",
+    );
     useOverlayLayer(dropdownRef, controller.isOpen(), {
       anchor: triggerRef,
       measure: true,
@@ -318,9 +337,9 @@ export const MultiSelectList = /* @__PURE__ */ Object.assign(
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [effect0, effect0Arg0]);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, dropdownRef), [ref]);
-    const nameRef = useOverlayNameRef<HTMLDivElement>("MultiSelect", undefined, setRef);
+    const overlayNameRef = useOverlayNameRef<HTMLDivElement>("MultiSelect", undefined, setRef);
     return (
-      <div ref={nameRef} {...rest} className={cn("wui-multi-select__dropdown", className)}>
+      <div ref={overlayNameRef} {...rest} className={cn("wui-multi-select__dropdown", className)}>
         <input
           {...domProps<ComponentPropsWithoutRef<"input">>(controller.getInputProps(), {
             placeholder: multiSelectStrings.searchPlaceholder,

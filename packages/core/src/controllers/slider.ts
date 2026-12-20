@@ -7,6 +7,7 @@ import {
   type Controller,
   capturePointer,
   clamp,
+  DRAG_START_DISTANCE,
   decimals,
   type Live,
   live,
@@ -72,6 +73,13 @@ export interface SliderOptions<Value extends SliderValue = SliderValue>
   orientation?: Live<SliderOrientation>;
   /** Names the slider; a slider of two thumbs names them its minimum and maximum. */
   label?: Live<string | undefined>;
+  /**
+   * The IDs of the elements that name the slider, over `label`; a slider of two thumbs names them
+   * its minimum and maximum after it.
+   */
+  labelledBy?: Live<string | undefined>;
+  /** The IDs of the elements that describe the slider: each thumb's description. */
+  describedBy?: Live<string | undefined>;
   /** The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone. */
   formatValueText?: (value: number) => string | undefined;
   /**
@@ -133,7 +141,9 @@ const listOf = (value: SliderValue): readonly number[] =>
 
 /** Which buttons a pointer event says are down. */
 interface PointerButtons {
+  button?: unknown;
   buttons?: unknown;
+  pointerId?: unknown;
 }
 
 export function createSliderController<Value extends SliderValue = SliderValue>(
@@ -242,6 +252,14 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
 
   const endDrag = () => update({ dragging: null });
 
+  let press: { id: unknown; start: Point; moved: boolean; values: readonly number[] } | undefined;
+  const cancelPress = (event: WeiUIEvent) => {
+    if (!press || press.id !== (event as WeiUIEvent & PointerButtons).pointerId) return;
+    const original = press.values;
+    press = undefined;
+    if (store.getState().dragging !== null) commit(original, { dragging: null });
+  };
+
   /** The value a key asks of a thumb now at `current`, or nothing for a key that is not ours. */
   const keyTarget = (event: WeiUIEvent, current: number): number | undefined => {
     const size = step();
@@ -280,6 +298,16 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
     return rect && { rect, direction: options.direction?.(root) };
   };
 
+  const insideRoot = (event: WeiUIEvent, point: Point, track: Rect) => {
+    const box = options.measure?.(event.currentTarget) ?? track;
+    return (
+      point.x >= box.left &&
+      point.x <= box.left + box.width &&
+      point.y >= box.top &&
+      point.y <= box.top + box.height
+    );
+  };
+
   const hover = (index: number) => update({ hovered: index });
   const leave = (index: number) => {
     if (store.getState().hovered === index) update({ hovered: null });
@@ -290,6 +318,23 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
     if (!label) return text.strings().label;
     if (count < 2) return label;
     return text.strings().thumb(label, index + 1, count, text.format());
+  };
+
+  /**
+   * A thumb's name: by `labelledBy` where it is given (a range's thumb after it, by its own
+   * `aria-label`: its minimum or maximum), else by `label`.
+   */
+  const thumbName = (index: number, count: number) => {
+    const labelledBy = live(options.labelledBy);
+    if (!labelledBy) return { "aria-label": thumbLabel(index, count) };
+    if (count < 2) return { "aria-labelledby": labelledBy };
+    return {
+      "aria-labelledby": `${labelledBy} ${ids.part(`thumb-${index}`)}`,
+      "aria-label": text
+        .strings()
+        .thumb("", index + 1, count, text.format())
+        .trim(),
+    };
   };
 
   /** Where a point along the track sits, as the logical inset that places it there. */
@@ -327,24 +372,56 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
       },
       listeners: {
         pointerdown: (event) => {
-          if (disabled()) return;
+          const { button, pointerId } = event as WeiUIEvent & PointerButtons;
+          if (disabled() || press || (button !== undefined && button !== 0)) return;
           const point = pointOf(event);
           const track = measureTrack(event);
           if (point === undefined || track === undefined) return;
+          press = { id: pointerId, start: point, moved: false, values: [...getValues()] };
+          // Preview immediately. A canceled press also reports the original values to controlled owners.
           startDrag(point, track.rect, track.direction);
           capturePointer(event);
         },
         pointermove: (event) => {
-          // A pointer that moves with no button held is not dragging, whatever came before.
-          const { buttons } = event as WeiUIEvent & PointerButtons;
-          if (store.getState().dragging === null || buttons === 0) return;
+          const { buttons, pointerId } = event as WeiUIEvent & PointerButtons;
+          if (!press || press.id !== pointerId) return;
+          if (disabled()) return cancelPress(event);
+          if (buttons === 0) return;
           const point = pointOf(event);
           const track = measureTrack(event);
-          if (point !== undefined && track !== undefined)
-            dragTo(point, track.rect, track.direction);
+          if (!point || !track) return;
+          if (!press.moved) {
+            const along =
+              orientation() === "vertical" ? point.y - press.start.y : point.x - press.start.x;
+            if (Math.abs(along) < DRAG_START_DISTANCE || !insideRoot(event, point, track.rect))
+              return;
+            press.moved = true;
+          }
+          dragTo(point, track.rect, track.direction);
         },
-        pointerup: endDrag,
-        pointercancel: endDrag,
+        pointerup: (event) => {
+          const id = (event as WeiUIEvent & PointerButtons).pointerId;
+          if (!press || (id !== undefined && id !== press.id)) return;
+          const point = pointOf(event);
+          const track = point && measureTrack(event);
+          if (
+            disabled() ||
+            (point && (!track || (!press.moved && !insideRoot(event, point, track.rect))))
+          )
+            return cancelPress(event);
+          press = undefined;
+          const index = store.getState().dragging;
+          if (
+            point &&
+            track &&
+            index !== null &&
+            getValues()[index] !== valueAt(point, track.rect, track.direction)
+          )
+            dragTo(point, track.rect, track.direction);
+          endDrag();
+        },
+        pointercancel: cancelPress,
+        lostpointercapture: cancelPress,
       },
     }),
     getTrackProps: () => ({
@@ -382,12 +459,13 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
           "aria-valuemax": high,
           "aria-valuetext": options.formatValueText?.(value),
           "aria-orientation": orientation(),
-          "aria-label": thumbLabel(index, values.length),
+          ...thumbName(index, values.length),
+          "aria-describedby": live(options.describedBy) || undefined,
           "aria-disabled": off || undefined,
           "data-thumb": index,
         },
         // With no label given, "Slider" is nobody's choice: a field's label takes its place.
-        defaultName: !live(options.label),
+        defaultName: !live(options.label) && !live(options.labelledBy),
         listeners: {
           keydown: (event) => {
             const current = getValues()[index];

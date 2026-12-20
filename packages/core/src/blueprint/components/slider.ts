@@ -67,6 +67,8 @@ export const slider = blueprint({
     orientation: asProp(),
     // Its `label`, else the `aria-label` written on it: the thumbs' names, which Core tells apart.
     label: from(fallback(prop("label"), attr("aria-label"))),
+    labelledBy: from(attr("aria-labelledby")),
+    describedBy: from(attr("aria-describedby")),
     formatValueText: asProp(),
     // A pointer is placed against the track's box; right to left, the axis runs the other way.
     measure: from(service("measureElement")),

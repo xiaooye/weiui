@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/toast.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated b5e0af4afdc04f7a
+// @generated 5a761c7252864cfc
 import { toastStrings, toastWords } from "@weiui/core";
 import { createToastController } from "@weiui/core/controllers";
 import { active } from "./runtime/active.js";
+import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { effects } from "./runtime/effects.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
@@ -166,6 +167,7 @@ const family: Family = {
           },
         ],
       ],
+      [checks, { c: { timing: "Toast" } }],
     ],
     sl: {
       title: [

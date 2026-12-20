@@ -1,9 +1,10 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 46e5806b4dfce643
+// @generated 73abeab01630c47b
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { AvatarGroupContext, AvatarGroupRegistry } from "../AvatarGroup/AvatarGroup";
 import { asChild } from "../binding/as-child";
+import { diagnosed } from "../binding/diagnostics";
 import { withListener } from "../binding/part-props";
 import { useRegistration } from "../binding/slots";
 
@@ -42,6 +43,7 @@ export const Avatar = /* @__PURE__ */ defineComponent({
           ...semanticPart("avatar", "root"),
           ...attrs,
           ref: avatar,
+          ...diagnosed({ image: "Avatar" }),
           class: [
             "wui-avatar",
             props.name !== undefined &&
@@ -68,7 +70,11 @@ export const Avatar = /* @__PURE__ */ defineComponent({
           props.src !== undefined && !localFailed.value
             ? h("img", {
                 ...withListener(
-                  { src: props.src, alt: props.alt ?? nameUsed },
+                  {
+                    src: props.src,
+                    alt: props.alt ?? nameUsed,
+                    "data-alt-missing": props.alt !== undefined || props.name ? undefined : "",
+                  },
                   "onError",
                   (event: Event) => {
                     if (event.defaultPrevented) return;
@@ -92,9 +98,19 @@ export const Avatar = /* @__PURE__ */ defineComponent({
 export const AvatarImage = /* @__PURE__ */ defineComponent({
   name: "WuiAvatarImage",
   inheritAttrs: false,
-  setup(_props, { attrs }) {
+  props: {
+    /** Describe the image, or pass an empty string for a decorative picture. */
+    alt: String,
+  },
+  setup(props, { attrs }) {
     return () => {
-      return h("img", { alt: "", ...attrs, class: ["wui-avatar__image", attrs.class] });
+      return h("img", {
+        ...attrs,
+        alt: props.alt ?? "",
+        "data-alt-missing": props.alt !== undefined ? undefined : "",
+        ...diagnosed({ image: "AvatarImage" }),
+        class: ["wui-avatar__image", attrs.class],
+      });
     };
   },
 });

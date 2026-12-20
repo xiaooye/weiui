@@ -7,13 +7,23 @@ export const inspectedComponents: readonly InspectedComponent[] = [
     name: "Accordion",
     component: "accordion",
     root: "root",
-    parts: [{ part: "trigger", checks: { name: "AccordionTrigger" }, within: ["item"] }],
+    parts: [
+      {
+        part: "trigger",
+        checks: { name: "AccordionTrigger", visible: "AccordionTrigger" },
+        within: ["item"],
+      },
+    ],
   },
   {
     name: "AutoComplete",
     component: "autocomplete",
     root: "root",
     parts: [
+      {
+        part: "root",
+        checks: { name: "AutoComplete", label: "AutoComplete", visible: "AutoComplete" },
+      },
       { part: "list", find: ".wui-autocomplete__list", checks: { overlay: ["AutoComplete"] } },
     ],
   },
@@ -22,26 +32,53 @@ export const inspectedComponents: readonly InspectedComponent[] = [
     component: "app-bar",
     root: ".wui-app-bar",
     parts: [
-      { part: "link", find: ".wui-app-bar__link", checks: { name: "AppBarLink" }, tag: "button" },
+      {
+        part: "link",
+        find: ".wui-app-bar__link",
+        checks: { name: "AppBarLink", visible: "AppBarLink" },
+        tag: "button",
+      },
+    ],
+  },
+  {
+    name: "Avatar",
+    component: "avatar",
+    root: ".wui-avatar",
+    parts: [
+      { part: "root", find: ".wui-avatar", checks: { image: "Avatar" } },
+      { part: "image", find: ".wui-avatar__image", checks: { image: "AvatarImage" } },
     ],
   },
   {
     name: "BottomNav",
     component: "bottom-nav",
     root: ".wui-bottom-nav",
-    parts: [{ part: "item", find: ".wui-bottom-nav__item", checks: { name: "BottomNavItem" } }],
+    parts: [
+      {
+        part: "item",
+        find: ".wui-bottom-nav__item",
+        checks: { name: "BottomNavItem", visible: "BottomNavItem" },
+      },
+    ],
   },
   {
     name: "Button",
     component: "button",
     root: ".wui-button",
-    parts: [{ part: "root", find: ".wui-button", checks: { name: "Button" }, tag: "button" }],
+    parts: [
+      {
+        part: "root",
+        find: ".wui-button",
+        checks: { name: "Button", visible: "Button" },
+        tag: "button",
+      },
+    ],
   },
   {
     name: "Checkbox",
     component: "checkbox",
     root: "root",
-    parts: [{ part: "control", checks: { label: "Checkbox" } }],
+    parts: [{ part: "control", checks: { label: "Checkbox", visible: "Checkbox" } }],
     scope: ".wui-checkbox",
   },
   {
@@ -49,43 +86,77 @@ export const inspectedComponents: readonly InspectedComponent[] = [
     component: "combobox",
     root: "root",
     parts: [
-      { part: "input", checks: { label: "ComboboxInput" } },
+      { part: "input", checks: { label: "ComboboxInput", visible: "ComboboxInput" } },
       { part: "content", checks: { overlay: ["Combobox"] } },
+      {
+        part: "item",
+        checks: { name: "ComboboxItem", visible: "ComboboxItem" },
+        within: ["content"],
+        tag: "div",
+      },
     ],
   },
   {
     name: "CommandPalette",
     component: "command-palette",
     root: "root",
-    parts: [{ part: "root", checks: { overlay: ["CommandPalette"] } }],
+    parts: [
+      {
+        part: "root",
+        checks: { overlay: ["CommandPalette"], name: "CommandPalette", visible: "CommandPalette" },
+      },
+    ],
   },
   {
     name: "DatePicker",
     component: "date-picker",
     root: "root",
-    parts: [{ part: "content", checks: { overlay: ["DatePicker"] } }],
+    parts: [
+      { part: "root", checks: { label: "DatePicker", visible: "DatePicker" } },
+      { part: "content", checks: { overlay: ["DatePicker"] } },
+    ],
   },
   {
     name: "Dialog",
     component: "dialog",
     parts: [
-      { part: "trigger", checks: { name: "DialogTrigger" }, tag: "button" },
+      {
+        part: "trigger",
+        checks: { name: "DialogTrigger", visible: "DialogTrigger" },
+        tag: "button",
+      },
       { part: "content", checks: { overlay: ["Dialog", "DialogTitle"] } },
-      { part: "close", checks: { name: "DialogClose" }, within: ["content"], tag: "button" },
+      {
+        part: "close",
+        checks: { name: "DialogClose", visible: "DialogClose" },
+        within: ["content"],
+        tag: "button",
+      },
     ],
   },
   {
     name: "Input",
     component: "input",
     root: "group",
-    parts: [{ part: "input", checks: { label: "Input" }, within: ["group"] }],
+    parts: [{ part: "input", checks: { label: "Input", visible: "Input" }, within: ["group"] }],
   },
   {
     name: "Menu",
     component: "menu",
     parts: [
-      { part: "trigger", checks: { name: "MenuTrigger" }, tag: "button" },
+      { part: "trigger", checks: { name: "MenuTrigger", visible: "MenuTrigger" }, tag: "button" },
       { part: "content", checks: { overlay: ["Menu"] } },
+      { part: "item", checks: { name: "MenuItem", visible: "MenuItem" }, within: ["content"] },
+      {
+        part: "item",
+        checks: { name: "MenuCheckboxItem", visible: "MenuCheckboxItem" },
+        within: ["content"],
+      },
+      {
+        part: "item",
+        checks: { name: "MenuRadioItem", visible: "MenuRadioItem" },
+        within: ["content"],
+      },
     ],
   },
   {
@@ -93,6 +164,10 @@ export const inspectedComponents: readonly InspectedComponent[] = [
     component: "multi-select",
     root: "root",
     parts: [
+      {
+        part: "root",
+        checks: { name: "MultiSelect", label: "MultiSelect", visible: "MultiSelect" },
+      },
       { part: "list", find: ".wui-multi-select__dropdown", checks: { overlay: ["MultiSelect"] } },
     ],
   },
@@ -100,38 +175,60 @@ export const inspectedComponents: readonly InspectedComponent[] = [
     name: "Popover",
     component: "popover",
     parts: [
-      { part: "trigger", checks: { name: "PopoverTrigger" }, tag: "button" },
+      {
+        part: "trigger",
+        checks: { name: "PopoverTrigger", visible: "PopoverTrigger" },
+        tag: "button",
+      },
       { part: "content", checks: { overlay: ["Popover"] } },
-      { part: "close", checks: { name: "PopoverClose" }, within: ["content"], tag: "button" },
+      {
+        part: "close",
+        checks: { name: "PopoverClose", visible: "PopoverClose" },
+        within: ["content"],
+        tag: "button",
+      },
     ],
   },
   {
     name: "RadioGroup",
     component: "radio-group",
     root: "root",
-    parts: [{ part: "item", checks: { label: "RadioGroupItem" } }],
+    parts: [{ part: "item", checks: { label: "RadioGroupItem", visible: "RadioGroupItem" } }],
   },
   {
     name: "Select",
     component: "select",
     root: "root",
     parts: [
-      { part: "trigger", checks: { name: "SelectTrigger" }, tag: "button" },
+      { part: "trigger", checks: { label: "SelectTrigger", visible: "SelectTrigger" } },
       { part: "content", checks: { overlay: ["Select"] } },
+      {
+        part: "item",
+        checks: { name: "SelectItem", visible: "SelectItem" },
+        within: ["content"],
+        tag: "div",
+      },
     ],
   },
   {
     name: "Switch",
     component: "checkbox",
     root: "root",
-    parts: [{ part: "control", checks: { label: "Switch" } }],
+    parts: [{ part: "control", checks: { label: "Switch", visible: "Switch" } }],
     scope: ".wui-switch",
   },
   {
     name: "Tabs",
     component: "tabs",
     root: "root",
-    parts: [{ part: "trigger", checks: { name: "TabsTrigger" }, within: ["list"], tag: "button" }],
+    parts: [
+      {
+        part: "trigger",
+        checks: { name: "TabsTrigger", visible: "TabsTrigger" },
+        within: ["list"],
+        tag: "button",
+      },
+    ],
   },
   {
     name: "Tooltip",
@@ -145,21 +242,56 @@ export const inspectedComponents: readonly InspectedComponent[] = [
     name: "Textarea",
     component: "textarea",
     root: "wrapper",
-    parts: [{ part: "textarea", checks: { label: "Textarea" }, within: ["wrapper"] }],
+    parts: [
+      { part: "textarea", checks: { label: "Textarea", visible: "Textarea" }, within: ["wrapper"] },
+    ],
+  },
+  {
+    name: "InputNumber",
+    component: "input-number",
+    root: "root",
+    parts: [{ part: "root", checks: { label: "InputNumber", visible: "InputNumber" } }],
+  },
+  {
+    name: "FileUpload",
+    component: "file-upload",
+    root: "root",
+    parts: [{ part: "root", checks: { label: "FileUpload", visible: "FileUpload" } }],
+  },
+  {
+    name: "Slider",
+    component: "slider",
+    root: "root",
+    parts: [{ part: "root", checks: { label: "Slider", visible: "Slider" } }],
   },
   {
     name: "ToggleGroup",
     component: "toggle-group",
     root: "root",
-    parts: [{ part: "item", checks: { name: "ToggleGroupItem" }, tag: "button" }],
+    parts: [
+      {
+        part: "item",
+        checks: { name: "ToggleGroupItem", visible: "ToggleGroupItem" },
+        tag: "button",
+      },
+    ],
   },
   {
     name: "Drawer",
     component: "drawer",
     parts: [
-      { part: "trigger", checks: { name: "DrawerTrigger" }, tag: "button" },
+      {
+        part: "trigger",
+        checks: { name: "DrawerTrigger", visible: "DrawerTrigger" },
+        tag: "button",
+      },
       { part: "content", checks: { overlay: ["Drawer"] } },
-      { part: "close", checks: { name: "DrawerClose" }, within: ["content"], tag: "button" },
+      {
+        part: "close",
+        checks: { name: "DrawerClose", visible: "DrawerClose" },
+        within: ["content"],
+        tag: "button",
+      },
     ],
   },
   {
@@ -167,8 +299,8 @@ export const inspectedComponents: readonly InspectedComponent[] = [
     component: "sidebar",
     root: "root",
     parts: [
-      { part: "trigger", checks: { name: "SidebarTrigger" } },
-      { part: "item", checks: { name: "SidebarItem" }, tag: "button" },
+      { part: "trigger", checks: { name: "SidebarTrigger", visible: "SidebarTrigger" } },
+      { part: "item", checks: { name: "SidebarItem", visible: "SidebarItem" }, tag: "button" },
     ],
   },
   {
@@ -177,16 +309,40 @@ export const inspectedComponents: readonly InspectedComponent[] = [
     root: "root",
     parts: [
       { part: "menu", checks: { overlay: ["SpeedDial"] } },
-      { part: "action", checks: { name: "SpeedDialAction" }, within: ["menu"] },
+      {
+        part: "action",
+        checks: { name: "SpeedDialAction", visible: "SpeedDialAction" },
+        within: ["menu"],
+      },
     ],
+  },
+  {
+    name: "Toast",
+    component: "toast",
+    root: "root",
+    parts: [{ part: "root", checks: { timing: "Toast" } }],
+  },
+  {
+    name: "TreeView",
+    component: "tree-view",
+    root: "root",
+    parts: [{ part: "root", checks: { name: "TreeView", visible: "TreeView" } }],
   },
   {
     name: "CodeBlock",
     component: "code-block",
     root: "root",
     parts: [
-      { part: "copy", checks: { name: "CodeBlockCopy" }, within: ["header"] },
-      { part: "wrap", checks: { name: "CodeBlockWrap" }, within: ["header"] },
+      {
+        part: "copy",
+        checks: { name: "CodeBlockCopy", visible: "CodeBlockCopy" },
+        within: ["header"],
+      },
+      {
+        part: "wrap",
+        checks: { name: "CodeBlockWrap", visible: "CodeBlockWrap" },
+        within: ["header"],
+      },
     ],
   },
   {
@@ -194,18 +350,39 @@ export const inspectedComponents: readonly InspectedComponent[] = [
     component: "confirmation",
     root: "root",
     parts: [
-      { part: "deny", checks: { name: "ConfirmationDeny" }, within: ["actions"] },
-      { part: "edit", checks: { name: "ConfirmationEdit" }, within: ["actions"] },
-      { part: "approve", checks: { name: "ConfirmationApprove" }, within: ["actions"] },
+      { part: "root", checks: { overlay: ["Confirmation", "ConfirmationTitle"] } },
+      {
+        part: "deny",
+        checks: { name: "ConfirmationDeny", visible: "ConfirmationDeny" },
+        within: ["actions"],
+      },
+      {
+        part: "edit",
+        checks: { name: "ConfirmationEdit", visible: "ConfirmationEdit" },
+        within: ["actions"],
+      },
+      {
+        part: "approve",
+        checks: { name: "ConfirmationApprove", visible: "ConfirmationApprove" },
+        within: ["actions"],
+      },
     ],
   },
   {
     name: "PromptAttachments",
     component: "prompt-attachments",
     parts: [
-      { part: "pick", checks: { name: "PromptAttachmentsPick" } },
-      { part: "itemRetry", checks: { name: "PromptAttachmentRetry" }, within: ["item", "list"] },
-      { part: "itemRemove", checks: { name: "PromptAttachmentRemove" }, within: ["item", "list"] },
+      { part: "pick", checks: { name: "PromptAttachmentsPick", visible: "PromptAttachmentsPick" } },
+      {
+        part: "itemRetry",
+        checks: { name: "PromptAttachmentRetry", visible: "PromptAttachmentRetry" },
+        within: ["item", "list"],
+      },
+      {
+        part: "itemRemove",
+        checks: { name: "PromptAttachmentRemove", visible: "PromptAttachmentRemove" },
+        within: ["item", "list"],
+      },
     ],
   },
   {
@@ -213,32 +390,47 @@ export const inspectedComponents: readonly InspectedComponent[] = [
     component: "prompt-input",
     root: "root",
     parts: [
-      { part: "textarea", checks: { label: "PromptInputTextarea" } },
-      { part: "submit", checks: { name: "PromptInputSubmit" }, within: ["toolbar"] },
+      {
+        part: "textarea",
+        checks: { label: "PromptInputTextarea", visible: "PromptInputTextarea" },
+      },
+      {
+        part: "submit",
+        checks: { name: "PromptInputSubmit", visible: "PromptInputSubmit" },
+        within: ["toolbar"],
+      },
     ],
   },
   {
     name: "PromptSuggestions",
     component: "prompt-suggestions",
     root: "root",
-    parts: [{ part: "item", checks: { name: "PromptSuggestion" } }],
+    parts: [{ part: "item", checks: { name: "PromptSuggestion", visible: "PromptSuggestion" } }],
   },
   {
     name: "Reasoning",
     component: "reasoning",
     root: "root",
-    parts: [{ part: "trigger", checks: { name: "ReasoningTrigger" } }],
+    parts: [{ part: "trigger", checks: { name: "ReasoningTrigger", visible: "ReasoningTrigger" } }],
   },
   {
     name: "ResponseError",
     component: "response-error",
     root: "root",
-    parts: [{ part: "retry", checks: { name: "ResponseErrorRetry" } }],
+    parts: [
+      { part: "retry", checks: { name: "ResponseErrorRetry", visible: "ResponseErrorRetry" } },
+    ],
+  },
+  {
+    name: "StreamingText",
+    component: "streaming-text",
+    root: "root",
+    parts: [{ part: "root", checks: { image: "StreamingText" } }],
   },
   {
     name: "ToolCall",
     component: "tool-call",
     root: "root",
-    parts: [{ part: "trigger", checks: { name: "ToolCallTrigger" } }],
+    parts: [{ part: "trigger", checks: { name: "ToolCallTrigger", visible: "ToolCallTrigger" } }],
   },
 ];

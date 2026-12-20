@@ -4,10 +4,11 @@ import {
   type PortabilityClass,
   type WeiFramework,
 } from "@weiui/core/registry";
-import { type ComponentSpec, specsOfComponent } from "@weiui/core/spec";
+import { type ComponentSpec, type SpecKeyboardScenario, specsOfComponent } from "@weiui/core/spec";
 import { packageName, runtimeModule } from "./package-name.js";
 import { parentOf } from "./part-tree.js";
 import type { RegistryComponentSchema } from "./registry-types.js";
+import { publicOptions } from "./spec-index.js";
 
 /**
  * What an agent is told about a component, assembled from Core: the registry (status,
@@ -47,9 +48,6 @@ export const IMPORT_SUBPATHS: Readonly<Record<string, string>> = {
   WorkingStatus: runtimeModule("react", "ai"),
 };
 
-/** Options that are Core's plumbing: runtimes fill them (`id` is generated), no consumer needs them listed. */
-const INTERNAL_OPTIONS = new Set(["component", "id"]);
-
 export interface PartNode {
   name: string;
   roles: string[];
@@ -77,6 +75,7 @@ export interface ComponentFacts {
   specified: boolean;
   parts: PartNode[];
   options: FactOption[];
+  keyboard?: readonly SpecKeyboardScenario[];
   /** Every part name, nested ones too. */
   partNames: string[];
 }
@@ -142,18 +141,13 @@ function flatten(nodes: readonly PartNode[]): string[] {
 }
 
 function specOptions(entryName: string, specs: readonly ComponentSpec[]): FactOption[] {
-  const primary =
-    specs.find((spec) => spec.name.toLowerCase() === entryName.toLowerCase()) ?? specs[0];
-  if (!primary) return [];
-  return primary.options
-    .filter((option) => !INTERNAL_OPTIONS.has(option.name))
-    .map((option) => ({
-      name: option.name,
-      type: plainType(option.type),
-      optional: option.optional,
-      ...(option.default === undefined ? {} : { default: option.default }),
-      ...(option.description === undefined ? {} : { description: option.description }),
-    }));
+  return publicOptions(entryName, specs).map((option) => ({
+    name: option.name,
+    type: plainType(option.type),
+    optional: option.optional,
+    ...(option.default === undefined ? {} : { default: option.default }),
+    ...(option.description === undefined ? {} : { description: option.description }),
+  }));
 }
 
 function recordOptions(record: RegistryComponentSchema | undefined): FactOption[] {
@@ -196,6 +190,7 @@ export function componentFacts(
     specified,
     parts,
     options,
+    keyboard: specs.flatMap((spec) => spec.facts.keyboard ?? []),
     partNames: flatten(parts),
   };
 }
@@ -294,6 +289,11 @@ export function renderSpec(facts: ComponentFacts, compound: readonly string[] = 
     ...facts.parts.flatMap((node) => renderNode(node, 0)),
   ];
   if (facts.options.length > 0) lines.push("options:", ...facts.options.map(renderOption));
+  if (facts.keyboard?.length)
+    lines.push(
+      "keyboard:",
+      ...facts.keyboard.map(({ part, keys, effect }) => `  ${part} [${keys.join(", ")}] ${effect}`),
+    );
   return lines.join("\n");
 }
 

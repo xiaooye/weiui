@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6f5842b91788a44a
+// @generated 5b776e0bf3ab3572
 "use client";
 import {
   announceFormValue,
@@ -30,6 +30,7 @@ import {
   FormValidationContext,
   useFormValidationState,
 } from "../../headless/components/Form/form-context";
+import { useControlLabelRef } from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { openFilePicker, setFiles, useFollowing } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
@@ -132,6 +133,8 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
       required = false,
       onFilesChange,
       "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -153,6 +156,8 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
       maxFiles,
       disabled,
       label: label ?? attrAriaLabel,
+      labelledBy: attrAriaLabelledby,
+      describedBy: attrAriaDescribedby,
       files,
       onFilesChange,
       progress,
@@ -168,10 +173,11 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
     useFollowing(effect1, () => controller.releasePreviews());
     const effect2 = controller.getFiles();
     useFollowing(effect2, () => announceFormValue(formAnchorRef.current));
+    const labelRef = useControlLabelRef<HTMLDivElement>("FileUpload", ref);
     return (
       <FileUploadContext.Provider value={{ controller }}>
         <div
-          ref={ref}
+          ref={labelRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
           className={cn("wui-file-upload", className)}
         >

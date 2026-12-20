@@ -24,7 +24,7 @@ export function DialogContent({ children, ...props }: DialogContentProps) {
 
   useFocusTrap(contentRef, isOpen);
   // Of overlays open at once only the topmost answers a press outside: Core's stack decides.
-  const overlay = useOutsidePress(contentRef, controller, isOpen);
+  const overlay = useOutsidePress(contentRef, controller, isOpen, undefined, "release");
   // Focus noted before `showModal()` moves it in (so called before the layer), moved to the first
   // focusable element as it opens, and given back as Core's `returnFocus` says for what closed it.
   useFocusMoves(isOpen, contentRef);

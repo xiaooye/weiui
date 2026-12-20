@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3e38b8fef79940c0
+// @generated 2ba689ec3dc99076
 "use client";
 import {
   announceFormValue,
@@ -35,7 +35,11 @@ import {
   FormValidationContext,
   useFormValidationState,
 } from "../../headless/components/Form/form-context";
-import { useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
+import {
+  useAccessibleNameRef,
+  useControlLabelRef,
+  useOverlayNameRef,
+} from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
@@ -193,6 +197,9 @@ export const AutoComplete = /* @__PURE__ */ Object.assign(
       onOpenChange,
       option,
       emptyState,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -240,10 +247,12 @@ export const AutoComplete = /* @__PURE__ */ Object.assign(
       const release: unknown = sayInRegion(statusRef.current, effect1Arg0);
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [effect1, effect1Arg0]);
+    const labelRef = useControlLabelRef<HTMLDivElement>("AutoComplete", ref);
+    const nameRef = useAccessibleNameRef<HTMLDivElement>("AutoComplete", false, labelRef);
     return (
       <AutoCompleteContext.Provider value={{ controller, input: inputRef, wrapper: wrapperRef }}>
         <div
-          ref={ref}
+          ref={nameRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
           className={cn("wui-autocomplete", className)}
         >
@@ -255,9 +264,13 @@ export const AutoComplete = /* @__PURE__ */ Object.assign(
                   controller.getInputProps(),
                   field,
                   formFieldInvalid(formContext, name),
+                  {
+                    "aria-label": label ?? attrAriaLabel,
+                    "aria-labelledby": attrAriaLabelledby,
+                    "aria-describedby": attrAriaDescribedby,
+                  },
                 ),
                 {
-                  "aria-label": label,
                   placeholder,
                   onInput: (event: ReactInputEvent<HTMLInputElement>) => {
                     controller.setInputValue(
@@ -408,7 +421,13 @@ export const AutoCompleteList = /* @__PURE__ */ Object.assign(
     const elementRef = useRef<HTMLDivElement>(null);
     const inputRef = root.input;
     const wrapperRef = root.wrapper;
-    const overlay = useOutsidePress([elementRef, wrapperRef], controller, controller.isOpen());
+    const overlay = useOutsidePress(
+      [elementRef, wrapperRef],
+      controller,
+      controller.isOpen(),
+      undefined,
+      "release",
+    );
     useOverlayLayer(elementRef, controller.isOpen(), {
       anchor: inputRef,
       measure: true,
@@ -416,7 +435,7 @@ export const AutoCompleteList = /* @__PURE__ */ Object.assign(
       matchWidth: true,
     });
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
-    const nameRef = useOverlayNameRef<HTMLDivElement>("AutoComplete", undefined, setRef);
+    const overlayNameRef = useOverlayNameRef<HTMLDivElement>("AutoComplete", undefined, setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
     const elementProps = {
       ...rest,
@@ -428,11 +447,11 @@ export const AutoCompleteList = /* @__PURE__ */ Object.assign(
       className: cn("wui-autocomplete__list", className),
     } as const;
     return asChild ? (
-      <Slot ref={nameRef} {...elementProps}>
+      <Slot ref={overlayNameRef} {...elementProps}>
         {content}
       </Slot>
     ) : (
-      <div ref={nameRef} {...elementProps}>
+      <div ref={overlayNameRef} {...elementProps}>
         {content}
       </div>
     );

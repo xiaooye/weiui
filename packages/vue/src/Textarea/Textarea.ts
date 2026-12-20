@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 71d7b9cc7cd626e3
+// @generated 0dd384ca3f63947a
 import { createTextareaController, type TextareaController } from "@weiui/core";
 import { defineComponent, h, type PropType, ref } from "vue";
 import { useConfig } from "../binding/config";
@@ -109,7 +109,7 @@ export const Textarea = /* @__PURE__ */ defineComponent({
                   ),
                 ),
                 ref: textarea,
-                ...diagnosed({ label: "Textarea" }),
+                ...diagnosed({ label: "Textarea", visible: "Textarea" }),
                 class: [
                   "wui-input",
                   props.showCount && "wui-textarea--with-count",
@@ -140,7 +140,7 @@ export const Textarea = /* @__PURE__ */ defineComponent({
               ),
             ),
             ref: textarea,
-            ...diagnosed({ label: "Textarea" }),
+            ...diagnosed({ label: "Textarea", visible: "Textarea" }),
             class: [
               "wui-input",
               props.showCount && "wui-textarea--with-count",

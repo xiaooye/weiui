@@ -8,6 +8,7 @@
 import {
   asModel,
   asProp,
+  attr,
   blueprint,
   call,
   core,
@@ -39,6 +40,7 @@ import {
   formValueProps,
   formValues,
 } from "./form-values";
+import { rootNaming } from "./shared";
 
 export const multiSelect = blueprint({
   name: "MultiSelect",
@@ -95,9 +97,10 @@ export const multiSelect = blueprint({
               part: "trigger",
               ref: "trigger",
               class: ["wui-multi-select__trigger"],
-              attrs: { "aria-label": prop("label") },
-              // Where a person, and assistive technology, meet the control: its validity shows there.
-              validity: formValidity(prop("name")),
+              validity: formValidity(prop("name"), {
+                ...rootNaming,
+                "aria-label": fallback(prop("label"), attr("aria-label")),
+              }),
               children: [
                 when(
                   not(empty(call("getValue"))),

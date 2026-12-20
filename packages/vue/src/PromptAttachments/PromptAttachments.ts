@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-attachments.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated f8eab288ffcd0bb3
+// @generated 66aa01139df04ce7
 import type { FileRejection } from "@weiui/core";
 import {
   type PromptAttachment as CorePromptAttachment,
@@ -127,7 +127,7 @@ export const PromptAttachmentsPick = /* @__PURE__ */ defineComponent({
           {
             ...partProps(controller.getPickProps(), attrs),
             ref: pick,
-            ...diagnosed({ name: "PromptAttachmentsPick" }),
+            ...diagnosed({ name: "PromptAttachmentsPick", visible: "PromptAttachmentsPick" }),
             class: [attrs.class],
           },
           slots.default?.() ?? glyph("attach"),
@@ -288,7 +288,7 @@ export const PromptAttachmentRetry = /* @__PURE__ */ defineComponent({
         "button",
         {
           ...partProps(controller.getItemRetryProps(promptAttachment.attachment?.id), attrs),
-          ...diagnosed({ name: "PromptAttachmentRetry" }),
+          ...diagnosed({ name: "PromptAttachmentRetry", visible: "PromptAttachmentRetry" }),
           class: [attrs.class],
         },
         slots.default?.() ?? glyph("retry"),
@@ -314,7 +314,7 @@ export const PromptAttachmentRemove = /* @__PURE__ */ defineComponent({
         "button",
         {
           ...partProps(controller.getItemRemoveProps(promptAttachment.attachment?.id), attrs),
-          ...diagnosed({ name: "PromptAttachmentRemove" }),
+          ...diagnosed({ name: "PromptAttachmentRemove", visible: "PromptAttachmentRemove" }),
           class: [attrs.class],
         },
         slots.default?.() ?? glyph("remove"),

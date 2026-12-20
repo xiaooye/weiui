@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 7010717d0a77167a
+// @generated efa272db7588ad9e
 import { resetChoiceInput } from "@weiui/core";
 import { createChoiceController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -150,7 +150,7 @@ const family: Family = {
     },
     fw: ["input", "control"],
     rf: [["input", ["input", "control"]]],
-    b: [[checks, { c: { label: "Switch" }, f: 1 }]],
+    b: [[checks, { c: { label: "Switch", visible: "Switch" }, f: 1 }]],
     sl: {
       onLabel: [["div", "root", 1]],
       offLabel: [["div", "root", 1]],
@@ -179,6 +179,7 @@ const family: Family = {
       field: () => ctx(x, "wui-field"),
     } as never),
   cb: binding,
+  names: ["aria-describedby"],
 };
 
 /**

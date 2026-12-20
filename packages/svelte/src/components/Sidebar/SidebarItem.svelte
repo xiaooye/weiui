@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/sidebar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 936a98fdaf24a351 -->
+<!-- @generated b391b0aa8b46a47f -->
 <!--
 @component
 An item: a button named by its label, which stays its name while collapsed.
@@ -38,7 +38,7 @@ afterRender(
   <button
     {...partProps(root.controller.getItemProps({ active: active, label: tooltip ?? localLabel }), { type: "button", ...rest })}
     class={["wui-sidebar__item", className]}
-    {@attach diagnosed({"name":"SidebarItem"}, child !== undefined)}
+    {@attach diagnosed({"name":"SidebarItem","visible":"SidebarItem"}, child !== undefined)}
   >
     {#if icon !== undefined}
       <span aria-hidden="true" class="wui-sidebar__icon">

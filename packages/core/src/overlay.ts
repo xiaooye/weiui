@@ -8,8 +8,10 @@
  * Each runs with elements already on the page, from a runtime's effect or event handler: nothing
  * here touches the page at import, and every listener it adds is taken off by what it returns.
  */
+
 import type { CollectionItem } from "./collection";
 import { controlOf, pressedOutside } from "./layer";
+import { listen } from "./listen";
 
 /** What can take focus by Tab: links, enabled form controls, and anything with a tab stop. */
 export const FOCUSABLE_SELECTOR = [
@@ -181,16 +183,16 @@ export function notePresses(
     // A press is a `pointerdown`; a `click` alone is one too (what a script or an assistive
     // technology sends, with no pointer events). A key's own `click` (Enter on a button) comes
     // after its `keydown`, on the element that has focus.
-    document.addEventListener("pointerdown", press, options);
-    document.addEventListener("click", press, options);
-    document.addEventListener("keydown", key, options);
+    const stopPointer = listen(document, "pointerdown", press, options);
+    const stopClick = listen(document, "click", press, options);
+    const stopKey = listen(document, "keydown", key, options);
     const made: Presses = {
       target: null,
       watchers: 0,
       stop() {
-        document.removeEventListener("pointerdown", press, options);
-        document.removeEventListener("click", press, options);
-        document.removeEventListener("keydown", key, options);
+        stopPointer();
+        stopClick();
+        stopKey();
         presses.delete(document);
       },
     };
@@ -438,6 +440,8 @@ export function overlayContainer(owner: Element | null | undefined): Element | n
 }
 
 export interface OutsidePressOptions {
+  /** Owners that dismiss the overlay wait for a matching release outside the same layer. */
+  activation?: "press" | "release";
   /**
    * The overlay's content first, then its own parts beside it that a press on is not outside
    * either (a trigger, a field). Read at each press; nothing is reported while the content is not
@@ -467,13 +471,20 @@ export interface OutsidePressOptions {
  */
 export function watchOutsidePress(document: Document, options: OutsidePressOptions): () => void {
   let pressed: EventTarget | null | undefined;
+  let pending: { content: Element; id: number | undefined } | undefined;
+  const cancel = () => {
+    pending = undefined;
+  };
   /** Each press and key, before anything on the page hears it: an earlier press is not this one. */
   const note = (by: ClosedBy) => {
     const content = options.inside()[0];
     if (content) closedBy.set(content, by);
   };
   const pointer = () => note("pointer");
-  const key = () => note("key");
+  const key = () => {
+    cancel();
+    note("key");
+  };
   /**
    * A scroll of anything the content is not in. Heard on the window, capturing: before any
    * listener on the document — a runtime's own, that closes the content on that scroll and may
@@ -488,7 +499,7 @@ export function watchOutsidePress(document: Document, options: OutsidePressOptio
   const view = document.defaultView as Partial<EventTarget> | null | undefined;
   const scrolls: Pick<EventTarget, "addEventListener" | "removeEventListener"> =
     typeof view?.addEventListener === "function" ? (view as EventTarget) : document;
-  const report = (event: Event) => {
+  const outside = (event: Event) => {
     const regions = options.inside();
     const content = regions[0];
     if (!content) return;
@@ -499,8 +510,34 @@ export function watchOutsidePress(document: Document, options: OutsidePressOptio
     // opened inside it, is inside.
     if (overlay !== undefined && event.target !== content && overlay.contains(event.target)) return;
     if (!pressedOutside(event, regions)) return;
+    return content;
+  };
+  const report = (event: Event) => {
+    cancel();
+    const content = outside(event);
+    if (!content) return;
     if (content.getAttribute?.("aria-modal") !== "true") closedBy.set(content, "away");
     else keepFocusFromPress(document, event);
+    if (options.activation === "release")
+      pending = { content, id: (event as PointerEvent).pointerId };
+    else options.onPress(event);
+  };
+  const release = (event: Event) => {
+    if (!pending || pending.id !== (event as PointerEvent).pointerId) return;
+    const { content } = pending;
+    cancel();
+    if (outside(event) !== content) return;
+    // Implicit touch capture can keep the down target after moving into the overlay.
+    const { clientX, clientY } = event as MouseEvent;
+    const hit = document.elementFromPoint?.(clientX, clientY);
+    if (
+      hit === null ||
+      (hit &&
+        hit !== event.target &&
+        (!pressedOutside({ target: hit, clientX, clientY }, options.inside()) ||
+          options.overlay?.contains(hit)))
+    )
+      return;
     options.onPress(event);
   };
   const pointerDown = (event: Event) => {
@@ -512,23 +549,26 @@ export function watchOutsidePress(document: Document, options: OutsidePressOptio
     pressed = undefined;
     if (!same) report(event);
   };
-  const passive = { capture: true, passive: true } as const;
-  document.addEventListener("pointerdown", pointer, true);
-  document.addEventListener("keydown", key, true);
-  scrolls.addEventListener("scroll", scroll, passive);
-  document.addEventListener("pointerdown", pointerDown);
-  document.addEventListener("mousedown", mouseDown);
+  const stops = [
+    listen(document, "pointerdown", pointer, true),
+    listen(document, "keydown", key, true),
+    listen(scrolls, "scroll", scroll, { capture: true, passive: true }),
+    listen(document, "pointerdown", pointerDown),
+    listen(document, "mousedown", mouseDown),
+  ];
+  if (options.activation === "release")
+    stops.push(
+      listen(document, "pointerup", release),
+      listen(document, "mouseup", release),
+      listen(document, "pointercancel", cancel),
+    );
   return () => {
-    document.removeEventListener("pointerdown", pointer, true);
-    document.removeEventListener("keydown", key, true);
-    scrolls.removeEventListener("scroll", scroll, passive);
-    document.removeEventListener("pointerdown", pointerDown);
-    document.removeEventListener("mousedown", mouseDown);
+    for (const stop of stops) stop();
   };
 }
 
 /**
- * A press on a modal's backdrop closes it on its `pointerdown`, and focus goes back to the trigger
+ * A backdrop press must preserve focus until a modal closes and focus goes back to the trigger
  * (`returnFocus`) before the browser moves focus for that press: on its `mousedown`, which comes
  * after (after the touch ends, for a finger), on what is under the pointer once the modal is gone —
  * the page, which would take focus from the trigger. That move is cancelled: this press's
@@ -551,10 +591,7 @@ function keepFocusFromPress(document: Document, press: Event): void {
       lost = from as HTMLElement;
   };
   const stop = () => {
-    document.removeEventListener("mousedown", cancel, true);
-    document.removeEventListener("focusout", blurred, true);
-    document.removeEventListener("mouseup", end, true);
-    document.removeEventListener("pointerdown", stop, true);
+    for (const remove of listeners) remove();
   };
   const end = () => {
     stop();
@@ -563,10 +600,13 @@ function keepFocusFromPress(document: Document, press: Event): void {
       lost.focus({ preventScroll: true });
   };
   // Added as this press is dispatched: none of them hears it.
-  document.addEventListener("mousedown", cancel, true);
-  document.addEventListener("focusout", blurred, true);
-  document.addEventListener("mouseup", end, true);
-  document.addEventListener("pointerdown", stop, true);
+  const listeners = [
+    listen(document, "mousedown", cancel, true),
+    listen(document, "focusout", blurred, true),
+    listen(document, "mouseup", end, true),
+    listen(document, "pointerdown", stop, true),
+    listen(document, "pointercancel", stop, true),
+  ];
 }
 
 /** The form `element` takes part in: the one `form` names by ID, else its own, else its ancestor. */
@@ -594,8 +634,7 @@ export function watchFormReset(
   const listener = (event: Event) => {
     if (!event.defaultPrevented) onReset(event);
   };
-  owner.addEventListener("reset", listener);
-  return () => owner.removeEventListener("reset", listener);
+  return listen(owner, "reset", listener);
 }
 
 /**

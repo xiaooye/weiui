@@ -46,6 +46,8 @@ export const fileUpload = blueprint({
     disabled: asProp(),
     // Its `label`, else the `aria-label` written on it: the drop zone's name.
     label: from(fallback(prop("label"), attr("aria-label"))),
+    labelledBy: from(attr("aria-labelledby")),
+    describedBy: from(attr("aria-describedby")),
     files: asModel({ current: call("getFiles") }),
     progress: asProp(),
     onError: asProp(),

@@ -132,7 +132,7 @@ describe("Editor", () => {
   });
 
   // P1 group G: without onImageUpload, falls back to window.prompt
-  it("without onImageUpload, prompts for URL and inserts image", () => {
+  it("without onImageUpload, waits for activation before prompting and inserting an image", () => {
     vi.stubGlobal(
       "prompt",
       vi.fn(() => "https://cdn.example.com/fallback.png"),
@@ -142,7 +142,12 @@ describe("Editor", () => {
     const imgBtn = screen.getByRole("button", { name: /insert image/i });
     act(() => {
       imgBtn.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+      document.body.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
     });
+    expect(window.prompt).not.toHaveBeenCalled();
+    expect(ref.current?.getHTML()).not.toContain("<img");
+    act(() => imgBtn.click());
+    expect(window.prompt).toHaveBeenCalledTimes(1);
     expect(ref.current?.getHTML()).toMatch(
       /<img[^>]+src="https:\/\/cdn\.example\.com\/fallback\.png"/,
     );

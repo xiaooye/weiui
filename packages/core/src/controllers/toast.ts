@@ -469,13 +469,14 @@ export function createToastController(options: ToastOptions): ToastController {
     else if (store.getState().paused) resume();
   };
 
-  const endSwipe = (event: WeiUIEvent) => {
+  const endSwipe = (event: WeiUIEvent, canceled = false) => {
     const { pointerId } = event as WeiUIEvent & EventFields;
     if (swipe === null || swipe.pointerId !== pointerId) return;
     const { start: from, last, startedAt: began, lastAt, element, captured } = swipe;
     swipe = null;
     patch({ offset: null });
     if (captured) releasePointer(element, pointerId);
+    if (canceled) return;
     const distance = Math.hypot(last.x - from.x, last.y - from.y);
     const speed = distance / Math.max(1, lastAt - began);
     if (distance >= SWIPE_DISTANCE || (speed >= FLICK_SPEED && distance >= FLICK_DISTANCE))
@@ -521,6 +522,7 @@ export function createToastController(options: ToastOptions): ToastController {
           ...(live(options.urgent ?? false)
             ? { role: "alert" }
             : { role: "status", "aria-live": "off" }),
+          "data-duration": live(options.duration ?? 0) || undefined,
           "data-paused": paused ? "" : undefined,
           "data-dragging": offset ? "" : undefined,
         },
@@ -545,7 +547,7 @@ export function createToastController(options: ToastOptions): ToastController {
             settle();
           },
           pointerdown: (event) => {
-            if (options.reducedMotion?.()) return;
+            if (swipe || options.reducedMotion?.()) return;
             const { pointerId, pointerType, button } = event as WeiUIEvent & EventFields;
             if (pointerType === "mouse" && button !== 0) return;
             const point = pointOf(event);
@@ -576,8 +578,9 @@ export function createToastController(options: ToastOptions): ToastController {
             }
             patch({ offset: { x: point.x - swipe.start.x, y: point.y - swipe.start.y } });
           },
-          pointerup: endSwipe,
-          pointercancel: endSwipe,
+          pointerup: (event: WeiUIEvent) => endSwipe(event),
+          lostpointercapture: (event: WeiUIEvent) => endSwipe(event, true),
+          pointercancel: (event: WeiUIEvent) => endSwipe(event, true),
         },
         style: stackStyle(placement),
       };

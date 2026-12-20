@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 11026be3e06710de
+// @generated 4c748642698b3e3d
 "use client";
 import {
   type ComboboxController,
@@ -30,6 +30,7 @@ import {
   useFormValidationState,
 } from "../../headless/components/Form/form-context";
 import {
+  useAccessibleNameRef,
   useControlLabelRef,
   useOverlayNameRef,
   useUniqueValue,
@@ -48,6 +49,9 @@ const ComboboxContext = /* @__PURE__ */ createContext<{
   readonly controller: ComboboxController;
   readonly input: RefObject<HTMLInputElement | null>;
   readonly name: string | undefined;
+  readonly attrAriaDescribedby: string | undefined;
+  readonly attrAriaLabel: string | undefined;
+  readonly attrAriaLabelledby: string | undefined;
 } | null>(null);
 
 export interface ComboboxProps
@@ -148,6 +152,9 @@ export const Combobox = /* @__PURE__ */ Object.assign(
       onInputValueChange,
       onValueChange,
       onOpenChange,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -181,7 +188,16 @@ export const Combobox = /* @__PURE__ */ Object.assign(
         : children;
     useCollected(controller.syncItems, declaredItems(content, ComboboxItem));
     return (
-      <ComboboxContext.Provider value={{ controller, input: inputRef, name: name }}>
+      <ComboboxContext.Provider
+        value={{
+          controller,
+          input: inputRef,
+          name: name,
+          attrAriaDescribedby,
+          attrAriaLabel,
+          attrAriaLabelledby,
+        }}
+      >
         <div
           ref={ref}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
@@ -209,7 +225,14 @@ export interface ComboboxInputProps extends Omit<ComponentPropsWithoutRef<"input
 
 export const ComboboxInput = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLInputElement, ComboboxInputProps>(function ComboboxInput(
-    { children, className, ...rest },
+    {
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
     const root = requireRoot(useContext(ComboboxContext), "Combobox", "ComboboxInput");
@@ -229,6 +252,12 @@ export const ComboboxInput = /* @__PURE__ */ Object.assign(
             controller.getInputProps(),
             field,
             formFieldInvalid(formContext, root.name),
+            {
+              "aria-label": attrAriaLabel ?? root.attrAriaLabel,
+              "aria-labelledby":
+                attrAriaLabelledby ?? (attrAriaLabel != null ? undefined : root.attrAriaLabelledby),
+              "aria-describedby": attrAriaDescribedby ?? root.attrAriaDescribedby,
+            },
           ),
           {
             type: "text",
@@ -269,7 +298,13 @@ export const ComboboxContent = /* @__PURE__ */ Object.assign(
     const controller = root.controller;
     const contentRef = useRef<HTMLDivElement>(null);
     const inputRef = root.input;
-    const overlay = useOutsidePress([contentRef, inputRef], controller, controller.isOpen());
+    const overlay = useOutsidePress(
+      [contentRef, inputRef],
+      controller,
+      controller.isOpen(),
+      undefined,
+      "release",
+    );
     useOverlayLayer(contentRef, controller.isOpen(), {
       anchor: inputRef,
       measure: true,
@@ -277,7 +312,7 @@ export const ComboboxContent = /* @__PURE__ */ Object.assign(
       matchWidth: true,
     });
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
-    const nameRef = useOverlayNameRef<HTMLDivElement>("Combobox", undefined, setRef);
+    const overlayNameRef = useOverlayNameRef<HTMLDivElement>("Combobox", undefined, setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
     if (!controller.isOpen()) return null;
     const elementProps = {
@@ -295,11 +330,11 @@ export const ComboboxContent = /* @__PURE__ */ Object.assign(
       className: cn("wui-combobox__content", className),
     } as const;
     return asChild ? (
-      <Slot ref={nameRef} {...elementProps}>
+      <Slot ref={overlayNameRef} {...elementProps}>
         {content}
       </Slot>
     ) : (
-      <div ref={nameRef} {...elementProps}>
+      <div ref={overlayNameRef} {...elementProps}>
         {content}
       </div>
     );
@@ -328,6 +363,7 @@ export const ComboboxItem = /* @__PURE__ */ Object.assign(
   ) {
     const root = requireRoot(useContext(ComboboxContext), "Combobox", "ComboboxItem");
     const controller = root.controller;
+    const nameRef = useAccessibleNameRef<HTMLDivElement>("ComboboxItem", asChild, ref);
     useUniqueValue(controller, "Combobox", "ComboboxItem", value);
     if (!(controller.indexOf(value) >= 0)) return null;
     const elementProps = {
@@ -338,11 +374,11 @@ export const ComboboxItem = /* @__PURE__ */ Object.assign(
       className: cn("wui-combobox__item", className),
     } as const;
     return asChild ? (
-      <Slot ref={ref} {...elementProps}>
+      <Slot ref={nameRef} {...elementProps}>
         {children}
       </Slot>
     ) : (
-      <div ref={ref} {...elementProps}>
+      <div ref={nameRef} {...elementProps}>
         {children}
       </div>
     );

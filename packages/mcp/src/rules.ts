@@ -1,23 +1,18 @@
 import { getComponentMetadata } from "@weiui/core/registry";
-import { specsOfComponent } from "@weiui/core/spec";
+import { getComponentSpec, specsOfComponent } from "@weiui/core/spec";
+import { componentNames, IMPORT_SUBPATHS, nearest, partTag, pascal } from "./component-facts.js";
+import { type JsxElement, type JsxFile, type JsxImport, readJsx } from "./jsx.js";
 import {
-  componentFacts,
-  componentNames,
-  IMPORT_SUBPATHS,
-  nearest,
-  partTag,
-  pascal,
-} from "./component-facts.js";
-import {
-  attribute,
-  descendants,
-  type JsxElement,
-  type JsxFile,
-  type JsxImport,
-  readJsx,
-} from "./jsx.js";
+  formWithoutLabel,
+  iconOnlyWithoutName,
+  imageAlternative,
+  overlayWithoutTitle,
+  toastTiming,
+  visibleNameMismatch,
+} from "./naming-rules.js";
 import { packageName, runtimeModule } from "./package-name.js";
 import { parentOf } from "./part-tree.js";
+import { partNamesFor, publicOptions } from "./spec-index.js";
 
 /** One finding of `check_usage`. `code` is stable: tools and CI may match on it. */
 export interface LintWarning {
@@ -102,7 +97,7 @@ const registryNames = (): string[] =>
   componentNames().sort((a, b) => b.length - a.length || a.localeCompare(b));
 
 function partsOf(component: string): string[] {
-  return componentFacts(component)?.partNames ?? [];
+  return partNamesFor(component);
 }
 
 /** The tags WeiUI components and their parts can be written as. */
@@ -179,19 +174,12 @@ function isPassthrough(name: string): boolean {
 }
 
 function validProps(component: string, context: LintContext): Set<string> {
-  const valid = new Set<string>(componentFacts(component)?.options.map((option) => option.name));
+  const owner = getComponentMetadata(component)?.component;
+  const valid = new Set<string>(
+    owner ? publicOptions(component, specsOfComponent(owner)).map((option) => option.name) : [],
+  );
   for (const name of context.props?.(component) ?? []) valid.add(name);
   return valid;
-}
-
-function hasPartAttribute(component: string, part: string, name: string): boolean {
-  const entry = getComponentMetadata(component);
-  if (!entry?.component) return false;
-  return specsOfComponent(entry.component).some((spec) =>
-    spec.parts.some(
-      (candidate) => candidate.name === part && candidate.attributes.some((a) => a.name === name),
-    ),
-  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -302,7 +290,16 @@ const partOutsideParent: LintRule = {
       for (let up = element.parent; up; up = up.parent) {
         const found = resolve(up.tag);
         if (found?.component !== resolved.component) continue;
-        if (found.part === "root") insideRoot = true;
+        if (found.part === "root") {
+          insideRoot = true;
+          // A nested controller can implement a non-root part of its family.
+          if (
+            getComponentSpec(found.component)?.parts.some(
+              (p) => p.name === parent && p.methods.includes("getRootProps"),
+            )
+          )
+            insideParent = true;
+        }
         if (found.part === parent) insideParent = true;
         // What is written in a part that renders the parent around its content sits in the parent.
         for (const around of context.childrenIn?.(up.tag) ?? [])
@@ -315,107 +312,6 @@ const partOutsideParent: LintRule = {
           message: `<${element.tag}> must be inside <${partTag(resolved.component, parent)}>, it is not a direct part of <${resolved.component}>.`,
           suggestion: `Wrap it: <${partTag(resolved.component, parent)}><${element.tag} /></${partTag(resolved.component, parent)}>.`,
         });
-    }
-    return out;
-  },
-};
-
-// ---------------------------------------------------------------------------------------------
-// WUI004  an icon-only button or trigger without an accessible name
-// ---------------------------------------------------------------------------------------------
-const ICON_SOURCE =
-  /(?:^|\/)icons(?:\/|$)|^(?:lucide-react|react-icons|@heroicons\/|@radix-ui\/react-icons)/;
-
-/** An icon by its name (`SearchIcon`, `svg`) or by where it is imported from (`@weiui/icons/react`, `lucide-react`). */
-function iconLike(element: JsxElement, imports: readonly JsxImport[]): boolean {
-  if (/Icon$|^Icon|^svg$/.test(element.tag)) return true;
-  return imports.some((item) => item.local === element.tag && ICON_SOURCE.test(item.source));
-}
-
-/** Whether something in `element` names it: a label attribute, text, or an expression. */
-function named(element: JsxElement): boolean {
-  if (element.hasSpread) return true;
-  if (element.attributes.some((a) => ["aria-label", "aria-labelledby", "title"].includes(a.name)))
-    return true;
-  for (const child of element.children) {
-    if (child.kind === "text" && /[\p{L}\p{N}]/u.test(child.text)) return true;
-    if (child.kind === "expression") return true;
-    if (child.kind === "element") {
-      if (child.element.tag === "title" || child.element.tag === "VisuallyHidden") return true;
-      if (named(child.element)) return true;
-    }
-  }
-  return false;
-}
-
-const iconOnlyWithoutName: LintRule = {
-  code: "WUI004",
-  title: "An icon-only button or trigger with no aria-label, aria-labelledby or text",
-  check({ file, resolve }) {
-    const out: LintWarning[] = [];
-    for (const element of file.elements) {
-      const resolved = resolve(element.tag);
-      const plain = ["Button", "IconButton", "button"].includes(element.tag);
-      const partLike =
-        resolved?.part !== undefined &&
-        resolved.part !== "root" &&
-        /(?:trigger|close|remove)$/i.test(resolved.part) &&
-        !hasPartAttribute(resolved.component, resolved.part, "aria-label");
-      if (!plain && !partLike) continue;
-      if (element.hasSpread) continue;
-      const labelled = element.attributes.some((a) =>
-        ["aria-label", "aria-labelledby"].includes(a.name),
-      );
-      const iconOnly = attribute(element, "iconOnly") !== undefined;
-      const onlyIcons =
-        !named(element) &&
-        element.children.some(
-          (child) => child.kind === "element" && iconLike(child.element, file.imports),
-        );
-      if (labelled || !(iconOnly || onlyIcons)) continue;
-      out.push({
-        code: "WUI004",
-        line: element.line,
-        message: `<${element.tag}> shows only an icon and has no accessible name: add aria-label.`,
-        suggestion: 'Add aria-label="<what it does>" (a verb: "Close", "Open menu").',
-      });
-    }
-    return out;
-  },
-};
-
-// ---------------------------------------------------------------------------------------------
-// WUI005  Dialog/Drawer content without a title or label
-// ---------------------------------------------------------------------------------------------
-const OVERLAYS = new Set(["Dialog", "Drawer"]);
-
-const overlayWithoutTitle: LintRule = {
-  code: "WUI005",
-  title: "Dialog or Drawer content with no title part and no aria-label or aria-labelledby",
-  check({ file, resolve }) {
-    const out: LintWarning[] = [];
-    for (const element of file.elements) {
-      const resolved = resolve(element.tag);
-      if (resolved?.part !== "content" || !OVERLAYS.has(resolved.component)) continue;
-      if (element.hasSpread) continue;
-      if (element.attributes.some((a) => ["aria-label", "aria-labelledby"].includes(a.name)))
-        continue;
-      const titled = descendants(element).some(
-        (child) =>
-          resolve(child.tag)?.part === "title" ||
-          /Title$|Heading$/.test(child.tag) ||
-          /^h[1-6]$/.test(child.tag),
-      );
-      if (titled) continue;
-      const hasTitlePart = partsOf(resolved.component).includes("title");
-      out.push({
-        code: "WUI005",
-        line: element.line,
-        message: `<${element.tag}> has no accessible name: the ${resolved.component.toLowerCase()} is announced as an unlabelled dialog.`,
-        suggestion: hasTitlePart
-          ? `Put a <${partTag(resolved.component, "title")}> inside it, or give it aria-label="…".`
-          : 'Give it aria-label="…", or aria-labelledby pointing at its heading.',
-      });
     }
     return out;
   },
@@ -442,6 +338,8 @@ const controlledWithoutHandler: LintRule = {
       if (resolved?.part !== "root" || element.hasSpread) continue;
       const valid = validProps(resolved.component, context);
       const present = new Set(element.attributes.map((a) => a.name));
+      // Elements model attributes initialize state. The live owner writes a JS property.
+      if (file.syntax === "html") continue;
       // A component the specification lets be read-only, made so, only shows its value.
       const readOnly =
         valid.has("readOnly") &&
@@ -579,39 +477,35 @@ const rawStyle: LintRule = {
   check({ file }) {
     const out: LintWarning[] = [];
     for (const element of file.elements) {
-      const style = attribute(element, "style");
-      if (!style) continue;
-      for (const [key, value] of styleDeclarations(style)) {
-        const bare = value.replace(/^["'`]|["'`]$/g, "");
-        const logical = PHYSICAL.get(key);
-        if (logical)
-          out.push({
-            code: "WUI007",
-            line: style.line,
-            message: `Inline style "${key}" is physical: it does not flip in right-to-left layouts.`,
-            suggestion: `Use ${logical}, with a spacing token: var(--wui-spacing-2).`,
-          });
-        else if (
-          (key === "textAlign" && /^(left|right)$/.test(bare)) ||
-          (key === "float" && /^(left|right)$/.test(bare))
-        )
-          out.push({
-            code: "WUI007",
-            line: style.line,
-            message: `Inline style ${key}: "${bare}" is physical: it does not flip in right-to-left layouts.`,
-            suggestion:
-              key === "textAlign"
-                ? `Use ${key}: "${bare === "left" ? "start" : "end"}".`
-                : `Use ${key}: "inline-${bare === "left" ? "start" : "end"}".`,
-          });
-        if (COLOR_KEYS.has(key) && RAW_COLOR.test(bare) && !bare.includes("var("))
-          out.push({
-            code: "WUI007",
-            line: style.line,
-            message: `Inline style "${key}" has a raw color (${bare}): it ignores the theme and dark mode.`,
-            suggestion:
-              "Use a token: var(--wui-color-foreground), var(--wui-color-background), var(--wui-color-border) or var(--wui-color-primary).",
-          });
+      for (const style of element.attributes.filter((a) => a.name === "style")) {
+        for (const [key, value] of styleDeclarations(style)) {
+          const bare = value.replace(/^["'`]|["'`]$/g, "");
+          const logical = PHYSICAL.get(key);
+          if (logical)
+            out.push({
+              code: "WUI007",
+              line: style.line,
+              message: `Inline style "${key}" is physical: it does not flip in right-to-left layouts.`,
+              suggestion: `Use ${logical}, with a spacing token: var(--wui-spacing-2).`,
+            });
+          else if (
+            (key === "textAlign" && /^(left|right)$/.test(bare)) ||
+            (key === "float" && /^(left|right)$/.test(bare))
+          )
+            out.push({
+              code: "WUI007",
+              line: style.line,
+              message: `Inline style ${key}: "${bare}" is physical: it does not flip in right-to-left layouts.`,
+              suggestion: `Use ${key}: "${key === "textAlign" ? "" : "inline-"}${bare === "left" ? "start" : "end"}".`,
+            });
+          if (COLOR_KEYS.has(key) && RAW_COLOR.test(bare) && !bare.includes("var("))
+            out.push({
+              code: "WUI007",
+              line: style.line,
+              message: `Inline style "${key}" has a raw color (${bare}): it ignores the theme and dark mode.`,
+              suggestion: "Use a theme token such as var(--wui-color-foreground).",
+            });
+        }
       }
     }
     return out;
@@ -619,7 +513,7 @@ const rawStyle: LintRule = {
 };
 
 // ---------------------------------------------------------------------------------------------
-// WUI008 / WUI009  the rules WeiUI had before the specification (line based)
+// WUI008 / WUI009
 // ---------------------------------------------------------------------------------------------
 const TAILWIND_PATTERNS: RegExp[] = [
   /\binline-flex\b/,
@@ -645,19 +539,27 @@ const TAILWIND_PATTERNS: RegExp[] = [
 const tailwindLeak: LintRule = {
   code: "WUI008",
   title: "Tailwind utility classes in className",
-  check({ lines }) {
+  check({ file }) {
     const out: LintWarning[] = [];
-    lines.forEach((line, index) => {
-      if (/className\s*=/.test(line) && TAILWIND_PATTERNS.some((re) => re.test(line)))
-        out.push({
-          code: "WUI008",
-          line: index + 1,
-          message:
-            "Tailwind utility classes in consumer code. Use wui-* classes or component variants.",
-          suggestion:
-            "Replace className utilities with component props (e.g. `size`, `variant`, `fullWidth`).",
-        });
-    });
+    const seen = new Set<number>();
+    for (const element of file.elements)
+      for (const attr of element.attributes) {
+        if (
+          attr.name === "className" &&
+          !seen.has(attr.line) &&
+          TAILWIND_PATTERNS.some((re) => re.test(attr.value))
+        ) {
+          seen.add(attr.line);
+          out.push({
+            code: "WUI008",
+            line: attr.line,
+            message:
+              "Tailwind utility classes in consumer code. Use wui-* classes or component variants.",
+            suggestion:
+              "Replace className utilities with component props (e.g. `size`, `variant`, `fullWidth`).",
+          });
+        }
+      }
     return out;
   },
 };
@@ -703,6 +605,10 @@ export const LINT_RULES: readonly LintRule[] = [
   rawStyle,
   tailwindLeak,
   heavyImport,
+  formWithoutLabel,
+  visibleNameMismatch,
+  imageAlternative,
+  toastTiming,
 ];
 
 /**
@@ -711,7 +617,11 @@ export const LINT_RULES: readonly LintRule[] = [
  * WUI001/WUI002/WUI006 reach the props and parts Core's specification does not list.
  */
 export function lintCode(code: string, context: LintContext = {}): LintWarning[] {
-  const file = readJsx(code);
+  return lintFile(code, readJsx(code), context);
+}
+
+/** Shared rule pass over a syntax reader’s original source locations. */
+export function lintFile(code: string, file: JsxFile, context: LintContext = {}): LintWarning[] {
   const input: RuleInput = {
     code,
     lines: code.split(/\r?\n/),

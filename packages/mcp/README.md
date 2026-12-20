@@ -101,17 +101,21 @@ code, its line and the fix. The list is generated from the rules; `pnpm test` fa
 when it is stale (`WEIUI_UPDATE=1 pnpm test` rewrites it).
 
 <!-- wui-rules:start -->
-| Code     | Checks                                                                           |
-| -------- | -------------------------------------------------------------------------------- |
-| `WUI001` | A JSX tag that is no WeiUI component or part, or a slip of one's name            |
-| `WUI002` | A prop the component does not have, with the nearest real name                   |
-| `WUI003` | A part rendered outside the part that must hold it                               |
-| `WUI004` | An icon-only button or trigger with no aria-label, aria-labelledby or text       |
-| `WUI005` | Dialog or Drawer content with no title part and no aria-label or aria-labelledby |
-| `WUI006` | A controlled prop (value, open, checked…) without its on…Change handler          |
-| `WUI007` | A raw color or a physical-direction property in an inline style                  |
-| `WUI008` | Tailwind utility classes in className                                            |
-| `WUI009` | A heavy component imported from the main @wx-dev/ui/react barrel                 |
+| Code     | Checks                                                                  |
+| -------- | ----------------------------------------------------------------------- |
+| `WUI001` | A JSX tag that is no WeiUI component or part, or a slip of one's name   |
+| `WUI002` | A prop the component does not have, with the nearest real name          |
+| `WUI003` | A part rendered outside the part that must hold it                      |
+| `WUI004` | An icon-only control without an accessible name                         |
+| `WUI005` | A dialog or alert dialog without an accessible name                     |
+| `WUI006` | A controlled prop (value, open, checked…) without its on…Change handler |
+| `WUI007` | A raw color or a physical-direction property in an inline style         |
+| `WUI008` | Tailwind utility classes in className                                   |
+| `WUI009` | A heavy component imported from the main @wx-dev/ui/react barrel        |
+| `WUI010` | A form control without an accessible name                               |
+| `WUI011` | A control's accessible name omits its visible text                      |
+| `WUI012` | An image has no alternative text or explicit decorative intent          |
+| `WUI013` | An actionable or long toast disappears automatically                    |
 <!-- wui-rules:end -->
 
 ## How it works

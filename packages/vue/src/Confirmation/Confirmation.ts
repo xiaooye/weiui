@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 272fda0836443d69
+// @generated e716c8a5a73c7d6d
 import { focusPart } from "@weiui/core";
 import {
   type ConfirmationController,
@@ -121,6 +121,7 @@ export const Confirmation = /* @__PURE__ */ defineComponent({
             }),
           ),
           ref: root,
+          ...diagnosed({ overlay: ["Confirmation", "ConfirmationTitle"] }),
           class: [attrs.class],
         },
         slots.default?.() ?? [
@@ -266,7 +267,7 @@ export const ConfirmationDeny = /* @__PURE__ */ defineComponent({
         "button",
         {
           ...partProps(controller.getDenyProps(), attrs),
-          ...diagnosed({ name: "ConfirmationDeny" }),
+          ...diagnosed({ name: "ConfirmationDeny", visible: "ConfirmationDeny" }),
           class: [attrs.class],
         },
         slots.default?.() ?? controller.getLabels()?.deny,
@@ -289,7 +290,7 @@ export const ConfirmationEdit = /* @__PURE__ */ defineComponent({
         "button",
         {
           ...partProps(controller.getEditProps(), attrs),
-          ...diagnosed({ name: "ConfirmationEdit" }),
+          ...diagnosed({ name: "ConfirmationEdit", visible: "ConfirmationEdit" }),
           class: [attrs.class],
         },
         slots.default?.() ?? controller.getLabels()?.edit,
@@ -312,7 +313,7 @@ export const ConfirmationApprove = /* @__PURE__ */ defineComponent({
         "button",
         {
           ...partProps(controller.getApproveProps(), attrs),
-          ...diagnosed({ name: "ConfirmationApprove" }),
+          ...diagnosed({ name: "ConfirmationApprove", visible: "ConfirmationApprove" }),
           class: [attrs.class],
         },
         slots.default?.() ?? controller.getLabels()?.approve,

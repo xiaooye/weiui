@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/accordion.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2f3e03c6782c0514
+// @generated 81e665e410a869d4
 import type { AccordionType } from "@weiui/core";
 import { createAccordionController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
@@ -113,7 +113,7 @@ const family: Family = {
       },
       p: { disabled: [1], headingLevel: [4, 3] },
       w: "AccordionItem",
-      b: [[checks, { c: { name: "AccordionTrigger" } }]],
+      b: [[checks, { c: { name: "AccordionTrigger", visible: "AccordionTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
     content: {

@@ -90,11 +90,11 @@ import { DatePicker } from "@weiui/react";
 
 const [date, setDate] = useState<Date | undefined>(new Date());
 
-<DatePicker placeholder="Pick a date" onValueChange={(date) => console.log(date)} />
-<DatePicker value={date} onValueChange={(next) => setDate(next ?? undefined)} min={new Date()} />
+<DatePicker label="Start date" placeholder="Pick a date" onValueChange={(date) => console.log(date)} />
+<DatePicker label="Due date" value={date} onValueChange={(next) => setDate(next ?? undefined)} min={new Date()} />
 
 {/* Localised */}
-<DatePicker locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />`}
+<DatePicker label="Date du rendez-vous" locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />`}
 >
   <DatePickerDemo />
 </Preview>
@@ -105,11 +105,11 @@ import { DatePicker } from "@weiui/react";
 
 const [date, setDate] = useState<Date | undefined>(new Date());
 
-<DatePicker placeholder="Pick a date" onValueChange={(date) => console.log(date)} />
-<DatePicker value={date} onValueChange={(next) => setDate(next ?? undefined)} min={new Date()} />
+<DatePicker label="Start date" placeholder="Pick a date" onValueChange={(date) => console.log(date)} />
+<DatePicker label="Due date" value={date} onValueChange={(next) => setDate(next ?? undefined)} min={new Date()} />
 
 {/* Localised */}
-<DatePicker locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />
+<DatePicker label="Date du rendez-vous" locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />
 ```
 
 <ApiReference component="DatePicker" />

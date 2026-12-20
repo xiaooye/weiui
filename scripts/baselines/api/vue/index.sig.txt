@@ -97,6 +97,7 @@ AvatarGroup	const AvatarGroup: Vue component
 AvatarGroup.$props.max	max?: number
 AvatarGroup.$slots.default	default?: () => VNode[]
 AvatarImage	const AvatarImage: Vue component
+AvatarImage.$props.alt	alt?: string
 Badge	const Badge: Vue component
 Badge.$props.asChild	asChild?: boolean
 Badge.$props.color	color?: "destructive" | "primary" | "success" | "warning"

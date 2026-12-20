@@ -1,9 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/toast.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated d1819f583e58f0cd -->
+<!-- @generated cffb3044e3c6ea76 -->
 <script lang="ts">
 import { createToastController, toastWords } from "@weiui/core";
 import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { whileActive, whileOn } from "../../binding/page.svelte.ts";
 import { ToasterContext } from "../Toaster/context.ts";
 import { ToastContext } from "./context.ts";
@@ -59,6 +60,7 @@ whileOn(
     variant !== undefined && `wui-toast--${variant}`,
     className,
   ]}
+  {@attach diagnosed({"timing":"Toast"})}
 >
   <div {...partProps(binding.controller.getContentProps())} class="wui-toast__content">
     <div {...partProps(binding.controller.getTitleProps())} class="wui-toast__title">

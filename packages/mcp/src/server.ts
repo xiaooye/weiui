@@ -201,20 +201,33 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "Check usage",
       description:
-        "Check TSX code that uses WeiUI against the usage rules, without a browser: unknown parts and props, parts outside their parent, icon-only buttons without a name, dialogs without a title, owner-held values without a change handler, raw colors and physical sides, Tailwind utilities, heavy imports. Call it on every file you write before you say you are done. Pass `code` for a snippet or `files` for several files at once. Each finding has a stable WUI code, its line and the fix.",
+        "Check JSX/TSX, Vue, Svelte or Elements HTML that uses WeiUI against the usage rules, without a browser: unknown parts and props, parts outside their parent, icon-only buttons without a name, dialogs without a title, owner-held values without a change handler, raw colors and physical sides, Tailwind utilities, heavy imports. Call it on every file you write before you say you are done. Pass `code` for a snippet or `files` for several files at once. Each finding has a stable WUI code, its line and the fix.",
       inputSchema: {
-        code: z.string().optional().describe("One snippet of TSX."),
+        code: z.string().optional().describe("One UI source snippet."),
+        syntax: z
+          .enum(["jsx", "vue", "svelte", "html"])
+          .optional()
+          .describe("Override syntax detection for the snippet."),
         files: z
-          .array(z.object({ path: z.string().min(1), code: z.string() }))
+          .array(
+            z.object({
+              path: z.string().min(1),
+              code: z.string(),
+              syntax: z.enum(["jsx", "vue", "svelte", "html"]).optional(),
+            }),
+          )
           .optional()
           .describe("Several files: [{ path, code }]."),
       },
       annotations: readOnly,
     },
-    async ({ code, files }) => {
+    async ({ code, syntax, files }) => {
       if (code === undefined && (files === undefined || files.length === 0))
         throw new Error("Give `code` (one snippet) or `files` ([{ path, code }]).");
-      const all = [...(code === undefined ? [] : [{ path: "snippet", code }]), ...(files ?? [])];
+      const all = [
+        ...(code === undefined ? [] : [{ path: "snippet", code, syntax }]),
+        ...(files ?? []),
+      ];
       return text(renderUsage(await checkUsageFiles({ loadIndex, loadComponent }, { files: all })));
     },
   );

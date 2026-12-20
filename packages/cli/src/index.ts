@@ -58,15 +58,13 @@ program
 
 program
   .command("check-usage <files...>")
-  .description(
-    "Check .tsx files against the WeiUI usage rules (WUI001...); exit code 1 when anything is found",
-  )
+  .description("Check JSX, TSX, Vue, Svelte or Elements HTML. Exit 1 for WUI findings.")
   .action(async (files: string[]) => {
-    const { checkUsageCommand, CLEAN } = await import("./commands/check-usage.js");
-    const outputs = await Promise.all(files.map((file) => checkUsageCommand(file)));
-    const findings = outputs.filter((output) => output !== CLEAN);
+    const { checkUsageReport, CLEAN } = await import("./commands/check-usage.js");
+    const outputs = await Promise.all(files.map((file) => checkUsageReport(file)));
+    const findings = outputs.map((output) => output.text).filter((text) => text !== CLEAN);
     console.log(findings.length > 0 ? findings.join("\n") : CLEAN);
-    if (findings.length > 0) process.exitCode = 1;
+    if (outputs.some((output) => output.failed)) process.exitCode = 1;
   });
 
 program

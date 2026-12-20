@@ -54,15 +54,66 @@ describe("partChecks: which checks a part's element gets, read off its plan", ()
 
   it("a button is named, an input labelled, a dialog's content named by its title", () => {
     expect(checksOf("Button", "Button").checks).toMatchObject({
-      checks: { name: "Button" },
+      checks: { name: "Button", visible: "Button" },
       unlessAsChild: true,
     });
-    expect(checksOf("Input", "Input").checks?.checks).toEqual({ label: "Input" });
+    expect(checksOf("Input", "Input").checks?.checks).toEqual({
+      label: "Input",
+      visible: "Input",
+    });
     expect(checksOf("Dialog", "DialogContent").checks?.checks).toEqual({
       overlay: ["Dialog", "DialogTitle"],
     });
     expect(checksOf("Tooltip", "TooltipTrigger").checks?.checks).toEqual({ trigger: true });
     expect(checksOf("Dialog", "DialogTitle").checks).toBeUndefined();
+  });
+
+  it("plans image, timing, label and item checks for the parts that need them", () => {
+    expect(checksOf("Avatar", "Avatar").checks?.checks).toEqual({ image: "Avatar" });
+    expect(checksOf("Avatar", "AvatarImage").checks?.checks).toEqual({ image: "AvatarImage" });
+    expect(checksOf("StreamingText", "StreamingText").checks?.checks).toEqual({
+      image: "StreamingText",
+    });
+    expect(checksOf("Toast", "Toast").checks?.checks).toEqual({ timing: "Toast" });
+    expect(checksOf("Popover", "PopoverContent").checks?.checks).toEqual({
+      overlay: ["Popover"],
+    });
+    expect(checksOf("CommandPalette", "CommandPalette").checks?.checks).toEqual({
+      overlay: ["CommandPalette"],
+      name: "CommandPalette",
+      visible: "CommandPalette",
+    });
+    for (const component of ["DatePicker", "InputNumber", "FileUpload", "Slider"]) {
+      expect(checksOf(component, component).checks?.checks).toEqual({
+        label: component,
+        visible: component,
+      });
+    }
+    for (const component of ["AutoComplete", "MultiSelect"]) {
+      expect(checksOf(component, component).checks?.checks).toEqual({
+        name: component,
+        label: component,
+        visible: component,
+      });
+    }
+    expect(checksOf("TreeView", "TreeView").checks?.checks).toEqual({
+      name: "TreeView",
+      visible: "TreeView",
+    });
+    for (const [component, part] of [
+      ["Menu", "MenuItem"],
+      ["Menu", "MenuCheckboxItem"],
+      ["Menu", "MenuRadioItem"],
+      ["Select", "SelectItem"],
+      ["Combobox", "ComboboxItem"],
+      ["Tabs", "TabsTrigger"],
+    ] as const) {
+      expect(checksOf(component, part).checks?.checks).toEqual({ name: part, visible: part });
+    }
+    expect(checksOf("Select", "SelectTrigger").checks?.checks).toEqual({
+      label: "SelectTrigger",
+      visible: "SelectTrigger",
+    });
   });
 
   it("a tab's trigger is one choice of its group; its list is not", () => {

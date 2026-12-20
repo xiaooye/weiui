@@ -24,6 +24,25 @@ const accordion = (type: "single" | "multiple") =>
     <button type="button">After</button>
   `);
 
+const tabs = (orientation?: "horizontal" | "vertical") =>
+  fixture(
+    `
+    <Tabs default-value="profile" :orientation="orientation">
+      <TabsList aria-label="Account">
+        <TabsTrigger value="profile">Profile</TabsTrigger>
+        <TabsTrigger value="password">Password</TabsTrigger>
+        <TabsTrigger value="billing" disabled>Billing</TabsTrigger>
+        <TabsTrigger value="notifications">Notifications</TabsTrigger>
+      </TabsList>
+      <TabsContent value="profile">Profile panel</TabsContent>
+      <TabsContent value="password">Password panel</TabsContent>
+      <TabsContent value="billing">Billing panel</TabsContent>
+      <TabsContent value="notifications">Notifications panel</TabsContent>
+    </Tabs>
+  `,
+    () => ({ orientation }),
+  );
+
 export const pilotFixtures: Partial<Record<FixtureName, Component>> = {
   accordion: accordion("single"),
   "accordion-multiple": accordion("multiple"),
@@ -123,20 +142,8 @@ export const pilotFixtures: Partial<Record<FixtureName, Component>> = {
   `,
     () => ({ fruits: FRUIT, query: ref("") }),
   ),
-  tabs: fixture(`
-    <Tabs default-value="profile">
-      <TabsList aria-label="Account">
-        <TabsTrigger value="profile">Profile</TabsTrigger>
-        <TabsTrigger value="password">Password</TabsTrigger>
-        <TabsTrigger value="billing" disabled>Billing</TabsTrigger>
-        <TabsTrigger value="notifications">Notifications</TabsTrigger>
-      </TabsList>
-      <TabsContent value="profile">Profile panel</TabsContent>
-      <TabsContent value="password">Password panel</TabsContent>
-      <TabsContent value="billing">Billing panel</TabsContent>
-      <TabsContent value="notifications">Notifications panel</TabsContent>
-    </Tabs>
-  `),
+  tabs: tabs(),
+  "tabs-vertical": tabs("vertical"),
   field: fixture(
     `
     <Field required :error="error">

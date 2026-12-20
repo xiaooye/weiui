@@ -155,7 +155,7 @@ const lookup = (framework: CliFramework): string[] => [
 const verify = (framework: CliFramework): string[] => [
   framework === "react"
     ? "- `npx weiui check-usage <file.tsx>` after every file you write (or MCP `check_usage` with several files). Each finding has a code, a line and the fix. Done means: no findings."
-    : "- `npx weiui check-usage` reads TSX only; for this runtime your checks are the development diagnostics and role-based tests below.",
+    : "- Run `npx weiui check-usage <file>` on Vue, Svelte or Elements HTML. Review unresolved dynamic values in the running app.",
   "- Run the app or its tests in development: a console warning `[WeiUI WUI1xx] …` is a bug to fix now (`get_diagnostic <code>`). It is silent in production.",
   '- Test behavior by role and name, never by class or markup: `getByRole("dialog", { name: "Delete this project?" })` after pressing `getByRole("button", { name: "Delete project" })`. Keyboard, focus and ARIA of each component are already guaranteed by its behavior scenarios (`npx weiui docs <Name>`); test your composition, not WeiUI.',
   "- `tsc --noEmit` must pass: a wrong prop is a type error.",

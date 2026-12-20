@@ -22,7 +22,7 @@ function ExamplePopup({ open }: { open: boolean }) {
   if (!open) return null;
   return (
     <Portal>
-      <div role="dialog" aria-modal="true" className="wui-dialog">
+      <div role="dialog" aria-label="Portal example" className="wui-dialog">
         Portal content lives at the end of document.body
       </div>
     </Portal>

@@ -25,6 +25,7 @@ import {
   forwardRef,
   type KeyboardEvent,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   useCallback,
   useId,
@@ -170,6 +171,37 @@ function DataTableInner<TData>(
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const [columnSizing, setColumnSizing] = useState<ColumnSizingState>({});
+  // Capture on the separator, so cancellation and capture loss can roll back the live widths.
+  // Group headers resize their leaf columns in proportion to their starting widths.
+  const resizing = useRef<{
+    id: number;
+    start: number;
+    size: number;
+    direction: number;
+    before: ColumnSizingState;
+    columns: Array<[string, number]>;
+  } | null>(null);
+  const resize = (event: PointerEvent<HTMLHRElement>) => {
+    const drag = resizing.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    const delta = (event.clientX - drag.start) * drag.direction;
+    if (delta === 0) {
+      setColumnSizing(drag.before);
+      return;
+    }
+    const scale = Math.max(0, 1 + delta / drag.size);
+    const next = { ...drag.before };
+    for (const [key, width] of drag.columns) next[key] = Math.round(width * scale * 100) / 100;
+    setColumnSizing(next);
+  };
+  const stopResize = (event: PointerEvent<HTMLHRElement>) => {
+    const drag = resizing.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    if (event.type === "pointerup") resize(event);
+    else setColumnSizing(drag.before);
+    resizing.current = null;
+    event.currentTarget.removeAttribute("data-resizing");
+  };
   const [visibilityMenuOpen, setVisibilityMenuOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -284,7 +316,6 @@ function DataTableInner<TData>(
     enableColumnPinning,
     enableExpanding,
     getRowCanExpand: enableExpanding ? (getRowCanExpand ?? (() => true)) : undefined,
-    columnResizeMode: "onChange",
     manualPagination,
     manualSorting,
     manualFiltering,
@@ -484,7 +515,15 @@ function DataTableInner<TData>(
                       }
                       // A press anywhere in the cell sorts; the button inside is what the
                       // keyboard reaches, and its click arrives here.
-                      onClick={canSort ? header.column.getToggleSortingHandler() : undefined}
+                      onClick={
+                        canSort
+                          ? (event) => {
+                              if ((event.target as Element).closest(".wui-data-table__resizer"))
+                                return;
+                              header.column.getToggleSortingHandler()?.(event);
+                            }
+                          : undefined
+                      }
                       style={enableColumnResizing ? { inlineSize: header.getSize() } : undefined}
                     >
                       <div className="wui-data-table__th-content">
@@ -542,9 +581,33 @@ function DataTableInner<TData>(
                           className="wui-data-table__resizer"
                           aria-orientation="vertical"
                           aria-label={strings.resizeColumn(header.column.id)}
-                          onMouseDown={header.getResizeHandler()}
-                          onTouchStart={header.getResizeHandler()}
-                          data-resizing={header.column.getIsResizing() ? "" : undefined}
+                          onPointerDown={(event) => {
+                            if (
+                              resizing.current ||
+                              event.button !== 0 ||
+                              !event.isPrimary ||
+                              !header.getSize()
+                            )
+                              return;
+                            const node = event.currentTarget;
+                            node.setPointerCapture(event.pointerId);
+                            resizing.current = {
+                              id: event.pointerId,
+                              start: event.clientX,
+                              size: header.getSize(),
+                              direction: getComputedStyle(node).direction === "rtl" ? -1 : 1,
+                              before: columnSizing,
+                              columns: header
+                                .getLeafHeaders()
+                                .filter((h) => !h.subHeaders.length)
+                                .map((h) => [h.column.id, h.column.getSize()]),
+                            };
+                            node.setAttribute("data-resizing", "");
+                          }}
+                          onPointerMove={resize}
+                          onPointerUp={stopResize}
+                          onPointerCancel={stopResize}
+                          onLostPointerCapture={stopResize}
                         />
                       )}
                     </th>

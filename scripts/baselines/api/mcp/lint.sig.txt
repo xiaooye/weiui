@@ -23,6 +23,8 @@ internal:RuleInput.resolve	resolve(tag: string): ResolvedTag | undefined
 internal:JsxFile	interface JsxFile
 internal:JsxFile.elements	readonly elements: JsxElement[]
 internal:JsxFile.imports	readonly imports: JsxImport[]
+internal:JsxFile.limitations	limitations?: Array<{ line: number; message: string; }>
+internal:JsxFile.syntax	syntax?: UsageSyntax
 internal:ResolvedTag	interface ResolvedTag
 internal:ResolvedTag.component	component: string
 internal:ResolvedTag.part	part: string | undefined
@@ -37,6 +39,7 @@ internal:JsxImport	interface JsxImport
 internal:JsxImport.imported	readonly imported: string
 internal:JsxImport.local	readonly local: string
 internal:JsxImport.source	readonly source: string
+internal:UsageSyntax	as in mcp/tools__check-usage.sig.txt
 internal:JsxAttribute	interface JsxAttribute
 internal:JsxAttribute.kind	readonly kind: "string" | "expression" | "none"
 internal:JsxAttribute.line	readonly line: number

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 46d6c7cc4eeb0935 -->
+<!-- @generated 4377bcd7bfe0dc93 -->
 <!--
 @component
 Asks to edit, when the owner listens for `edit`.
@@ -18,7 +18,7 @@ const root = ConfirmationContext.get("ConfirmationEdit");
   <button
     {...partProps(root.controller.getEditProps(), rest)}
     class={[className]}
-    {@attach diagnosed({"name":"ConfirmationEdit"})}
+    {@attach diagnosed({"name":"ConfirmationEdit","visible":"ConfirmationEdit"})}
   >
     {#if children}
       {@render children()}

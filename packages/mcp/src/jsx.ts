@@ -5,6 +5,7 @@
  * nothing, never something wrong).
  */
 
+import type { UsageSyntax } from "./usage-source.js";
 export interface JsxAttribute {
   readonly name: string;
   /** `string` for `a="x"`, `expression` for `a={x}`, `none` for a bare `a`. */
@@ -41,6 +42,9 @@ export interface JsxImport {
 }
 
 export interface JsxFile {
+  syntax?: UsageSyntax;
+  /** Source constructs whose runtime values cannot be known statically. */
+  limitations?: Array<{ line: number; message: string }>;
   readonly elements: JsxElement[];
   readonly imports: JsxImport[];
 }
@@ -86,12 +90,22 @@ class Reader {
     return low + 1;
   }
 
+  private readonly comments = new Map<number, number>();
+
   /** Whether the `<` at `index` begins an element rather than a comparison or a generic. */
   private startsElement(index: number): boolean {
     const next = this.source[index + 1] ?? "";
     if (next !== ">" && !IDENT_START.test(next)) return false;
     let back = index - 1;
-    while (back >= 0 && /\s/.test(this.source[back] ?? "")) back--;
+    while (back >= 0) {
+      if (/\s/.test(this.source[back] ?? "")) {
+        back--;
+        continue;
+      }
+      const comment = this.comments.get(back + 1);
+      if (comment === undefined) break;
+      back = comment - 1;
+    }
     if (back < 0) return true;
     const before = this.source[back] ?? "";
     if ("(,=:?&|{};>[".includes(before)) return true;
@@ -108,11 +122,13 @@ class Reader {
     const pair = this.source.slice(this.position, this.position + 2);
     if (pair === "//") {
       const end = this.source.indexOf("\n", this.position);
+      this.comments.set(end === -1 ? this.source.length : end, this.position);
       this.position = end === -1 ? this.source.length : end;
       return true;
     }
     if (pair === "/*") {
       const end = this.source.indexOf("*/", this.position + 2);
+      this.comments.set(end === -1 ? this.source.length : end + 2, this.position);
       this.position = end === -1 ? this.source.length : end + 2;
       return true;
     }
