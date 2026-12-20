@@ -13,8 +13,8 @@ F-3/4/5、H-6。[迁移](../../../MIGRATION.md)和[发布](../../../RELEASING.md
 | [x]  | DEP-07  | RC-03                                  | Nuxt + Vue 应用                                                                 | 两端版本组合的安装、Vue 类型、生产构建、SSR 与水合通过。记录实际加载的子路径与样式来源。                                                                                                      |
 | [x]  | DEP-08  | RC-03                                  | SvelteKit + Svelte 应用                                                         | 两端版本组合的安装、Svelte 类型、生产构建、SSR 与水合通过。记录服务端与客户端解析入口。                                                                                                       |
 | [x]  | DEP-09  | RC-03                                  | 纯 HTML + Elements                                                              | 使用打包后的模块和 CSS，安装、构建或静态交付、注册、交互均可用，无隐式框架依赖。记录浏览器与资源来源，SSR 不适用。                                                                            |
-| [~]  | DEP-11  | RC-03、DEP-14                          | 供应链与发布材料                                                                | 漏洞、密钥、许可证扫描各有范围、结果及处置，SBOM 对应本批包。未处置阻断项为零，未实际运行的云端能力标待核。 SBOM 和三包摘要对应，区别初审和最终依赖。                                         |
-| [ ]  | PACK-01 | DEP-06、DEP-07、DEP-08、DEP-09、DEP-11 | 消费矩阵收口                                                                    | 记录四类实际应用、最低和最新适用版本、Node/TS、服务端和浏览器结果。比较导入与用法是否符合 DOC-03，列所有不适用项与原因，未解释差异为零。                                                      |
+| [x]  | DEP-11  | RC-03、DEP-14                          | 供应链与发布材料                                                                | 漏洞、密钥、许可证扫描各有范围、结果及处置，SBOM 对应本批包。未处置阻断项为零，未实际运行的云端能力标待核。 SBOM 和三包摘要对应，区别初审和最终依赖。                                         |
+| [~]  | PACK-01 | DEP-06、DEP-07、DEP-08、DEP-09、DEP-11 | 消费矩阵收口                                                                    | 记录四类实际应用、最低和最新适用版本、Node/TS、服务端和浏览器结果。比较导入与用法是否符合 DOC-03，列所有不适用项与原因，未解释差异为零。                                                      |
 
 **阶段出口**　所有应用的实际依赖来源可追溯到同一候选。发包、云端和真实设备权限不包含在本地验收内。
 
@@ -28,3 +28,4 @@ F-3/4/5、H-6。[迁移](../../../MIGRATION.md)和[发布](../../../RELEASING.md
 - DEP-07　nuxt-min、nuxt-high 为 Nuxt 3.13.1 + Vue 3.5.0 和 4.7.1 + 3.5.47，vue-tsc、Nitro 生产服务。旧版 PostCSS 对相对颜色 calc(1 - l) 警告 6 次，SSR 内联样式保留两处表达式。新版 devSourcemap 弃用提示。实际颜色一致。
 - DEP-08　kit-min、kit-high 使用 SvelteKit 2.70.4 + Svelte 5.29.0 和 3.5.0 + 5.60.2，Vite 7.3.8 / 8.4.1。svelte-check 双端零错误零警告，adapter-node 实际服务，Kit 2 生成代码有一项未使用导入提示。
 - DEP-09　html 使用安装后的 tokens.css、weiui.css、elements/button.js 和 import map。静态服务 85 项资源，WuiButtonElement 已注册，依赖树无 React、Vue 或 Svelte。SSR 与水合不适用。
+- DEP-11　25a8cd72 三包与 delivery 实装比对 2620 个文件，差异为零。p7-supply/ 中 audit-root 与 audit-delivery 结果分别 1056、130 条，无已报告漏洞。licenses.json 含 130 实例，7 个疑似凭据为 jose 边界字符串及 zod 示例，经锁 SHA-512 和上游原文件核对排除，见 secret-disposition.json。is-reference 与 locate-character 的上游包以清单和 README 声明 MIT，外部依赖未打进三包，若另行再分发需补上游许可通知。三个 tarball 和合装分别对应 4 份 CycloneDX 1.5 *.cdx.json，schema-validation.json 全通过，不支持的格式未用在输出字段。当前树与交付文本扫描不含历史和二进制。云端检查待核，未处置本地阻断项为零。
