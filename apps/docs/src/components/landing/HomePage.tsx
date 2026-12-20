@@ -1,3 +1,4 @@
+import { componentRegistry } from "@weiui/core/registry";
 import type { Locale } from "../../i18n/config";
 import { messagesOf } from "../../i18n/index";
 import { Header } from "../chrome/Header";
@@ -15,7 +16,7 @@ export function HomePage({ locale }: { locale: Locale }) {
     <>
       <Header />
       <main id={MAIN_ID} tabIndex={-1} aria-label={messagesOf(locale).landmarks.main}>
-        <Hero />
+        <Hero componentCount={componentRegistry.length} />
         <ValueProps />
         <LiveShowcase />
         <Comparison />

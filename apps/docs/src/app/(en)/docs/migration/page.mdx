@@ -286,21 +286,27 @@ Better: use the primitives (`Stack`, `Card`, `Container`) instead of inline styl
 
 ```ts
 // Before (MUI theme object)
+import { createTheme } from "@mui/material/styles";
+
 const theme = createTheme({
   palette: { primary: { main: "#1976d2" } },
   typography: { fontFamily: "Inter" },
 });
-
-// After (WeiUI tokens JSON)
-// packages/tokens/tokens/color.json
-{
-  "color": {
-    "primary": { "500": { "$value": "oklch(0.62 0.19 250)", "$type": "color" } }
-  }
-}
 ```
 
-The tokens JSON gets compiled to CSS custom properties at build time. Runtime theming is a JS import away.
+```ts
+// After (WeiUI)
+import { createTheme, themeToCss } from "@weiui/tokens";
+
+const theme = createTheme({
+  brand: "#1976d2",
+  fonts: { sans: "'Inter', system-ui, sans-serif" },
+});
+
+const css = themeToCss(theme);
+```
+
+The generated CSS contains custom properties for both schemes. Load it alongside the WeiUI styles as described in [Theming](/docs/theming).
 
 ### Common pitfalls
 

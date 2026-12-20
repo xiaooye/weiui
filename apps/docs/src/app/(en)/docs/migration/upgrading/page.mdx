@@ -15,13 +15,13 @@ The codemod reads `.ts`, `.tsx` and `.jsx` files (and the code blocks of `.md` a
 Every Core option and every React prop is checked against these in CI:
 
 - **State** a consumer can own is `x`, `defaultX` and `onXChange`: the same names in Core and in React.
-- A value reports through **`onValueChange`**. WeiUI declares no `onChange` of its own; the platform's `onChange` on a native input passes through.
+- State changes use callbacks named for that state, such as **`onValueChange`** and `onCheckedChange`. Native form controls also expose the platform's `onChange` event.
 - **Callbacks** are `on<Thing>`, the value first, at most a details object second.
 - **Booleans** are bare adjectives (`disabled`, `readOnly`, `required`, `invalid`, `loop`, `modal`) or base-form verbs (`allowClear`, `showCount`), never `isX`, `hasX` or `allowsX`.
 - **`orientation`** is `"horizontal"` or `"vertical"`.
 - **Placement** is `side` (`top`, `bottom`, `start`, `end`; `start` and `end` follow the writing direction) and `align` (`start`, `center`, `end`).
 - **Sizes** are `sm`, `md`, `lg`, with `xs` and `xl` where a scale goes further.
-- **Intent** is `color`, with the values `default`, `primary`, `success`, `warning`, `destructive`, `info`.
+- **Intent** is `color`, with values such as `primary`, `success`, `warning` and `destructive`. Refer to each component's API for its supported values.
 - **Time**: a wait is `...Delay`, a length `...Duration`, both in milliseconds.
 
 ## Renamed props (React)

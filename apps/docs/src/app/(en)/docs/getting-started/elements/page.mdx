@@ -19,10 +19,10 @@ Importing registers nothing and touches no page global, so it is safe on a serve
 ```js
 import "@weiui/tokens/tokens.css";
 import "@weiui/css";
-import { defineAccordion, defineDialog } from "@weiui/elements";
+import { defineButton, defineTabs } from "@weiui/elements";
 
-defineAccordion();
-defineDialog();
+defineButton();
+defineTabs();
 ```
 
 A page that uses one element can ship just that one: `import { defineTabs } from "@weiui/elements/tabs"`.

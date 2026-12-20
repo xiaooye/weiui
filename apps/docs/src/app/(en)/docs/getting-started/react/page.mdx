@@ -37,7 +37,7 @@ import { Button } from "@weiui/react";
 <Button variant="solid">Save</Button>
 ```
 
-The Button's `variant` is `solid`, `outline`, `ghost`, `soft` or `link`, its `size` `sm`, `md`, `lg`, `xl` or `icon`, its `color` `primary`, `secondary`, `destructive`, `success`, `warning` or `neutral`. Across the library the same idea has the same name: intent is `color`, scale is `size`, emphasis is `variant`.
+The Button's `variant` is `solid`, `outline`, `ghost`, `soft` or `link`, its `size` `sm`, `md`, `lg`, `xl` or `icon`, its `color` `primary`, `destructive`, `success` or `warning`. Across the library the same idea has the same name: intent is `color`, scale is `size`, emphasis is `variant`.
 
 ## 4. Compound components
 
@@ -63,7 +63,7 @@ Where the browser has it, the dialog is a native `<dialog>` opened with `showMod
 
 ## 5. State you hold, state it holds
 
-Any state you may own is `x` / `defaultX` / `onXChange`: give `value` to hold it, `defaultValue` to let the component hold it, listen with `onValueChange` either way. A value always reports through `onValueChange`; WeiUI declares no `onChange` of its own.
+Any state you may own is `x` / `defaultX` / `onXChange`: give `value` to hold it, `defaultValue` to let the component hold it, listen with `onValueChange` either way. The callback follows the state name, for example `onOpenChange` or `onCheckedChange`. Native form controls also expose their native `onChange` events.
 
 ```tsx
 import { useState } from "react";
@@ -87,7 +87,7 @@ Pass `value` without `onValueChange` and development mode says so ([WUI105](/doc
 
 | Import | What |
 |--------|------|
-| `@weiui/react` | every styled component |
+| `@weiui/react` | the main styled components |
 | `@weiui/react/headless` | the same behavior with no styles: hooks and compound components |
 | `@weiui/react/ai` | the [AI components](/docs/ai-components) (styled with `@weiui/css/ai.css`); `@weiui/react/ai/headless` is their unstyled layer |
 | `@weiui/react/editor`, `/chart`, `/data-table` | Editor (Tiptap), the charts (Recharts), DataTable (TanStack Table); never in the main barrel |
@@ -95,7 +95,7 @@ Pass `value` without `onValueChange` and development mode says so ([WUI105](/doc
 
 ## Server rendering
 
-Every subpath is safe to import on the server: nothing reads `window` or `document` at import, and IDs are deterministic, so the markup hydrates without a mismatch. Components that need the page (focus, measuring, the top layer) do that in effects.
+The runtime entry points are safe to import on the server. They avoid browser globals at import time and use deterministic IDs for server rendering and hydration. Components that need the page (focus, measuring, the top layer) do that in effects.
 
 ## Next
 

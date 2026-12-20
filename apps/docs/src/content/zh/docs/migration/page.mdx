@@ -286,21 +286,27 @@ import { Box } from "@mui/material";
 
 ```ts
 // Before (MUI theme object)
+import { createTheme } from "@mui/material/styles";
+
 const theme = createTheme({
   palette: { primary: { main: "#1976d2" } },
   typography: { fontFamily: "Inter" },
 });
-
-// After (WeiUI tokens JSON)
-// packages/tokens/tokens/color.json
-{
-  "color": {
-    "primary": { "500": { "$value": "oklch(0.62 0.19 250)", "$type": "color" } }
-  }
-}
 ```
 
-令牌 JSON 在构建时编译成 CSS 自定义属性。运行时换主题只需要一次 JS 导入。
+```ts
+// After (WeiUI)
+import { createTheme, themeToCss } from "@weiui/tokens";
+
+const theme = createTheme({
+  brand: "#1976d2",
+  fonts: { sans: "'Inter', system-ui, sans-serif" },
+});
+
+const css = themeToCss(theme);
+```
+
+生成的 CSS 含有浅色和深色两套自定义属性。按[主题定制](/docs/theming)的说明，与 WeiUI 样式一起加载。
 
 ### 常见的坑
 

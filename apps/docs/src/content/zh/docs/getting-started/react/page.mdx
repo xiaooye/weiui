@@ -37,7 +37,7 @@ import { Button } from "@weiui/react";
 <Button variant="solid">Save</Button>
 ```
 
-Button 的 `variant` 可以是 `solid`、`outline`、`ghost`、`soft` 或 `link`，`size` 可以是 `sm`、`md`、`lg`、`xl` 或 `icon`，`color` 可以是 `primary`、`secondary`、`destructive`、`success`、`warning` 或 `neutral`。整个库里，同一个概念用同一个名字：语义用 `color`，尺寸用 `size`，强调程度用 `variant`。
+Button 的 `variant` 可以是 `solid`、`outline`、`ghost`、`soft` 或 `link`，`size` 可以是 `sm`、`md`、`lg`、`xl` 或 `icon`，`color` 可以是 `primary`、`destructive`、`success` 或 `warning`。整个库里，同一个概念用同一个名字：语义用 `color`，尺寸用 `size`，强调程度用 `variant`。
 
 ## 4. 复合组件
 
@@ -63,7 +63,7 @@ const onDelete = () => console.log("deleted");
 
 ## 5. 你持有的状态，组件持有的状态
 
-凡是可以由你持有的状态，都是 `x` / `defaultX` / `onXChange` 这一组：传 `value` 表示由你持有，传 `defaultValue` 表示交给组件持有，两种情况都可以用 `onValueChange` 监听。值的变化一律通过 `onValueChange` 报告；WeiUI 自己不声明 `onChange`。
+凡是可以由你持有的状态，都是 `x` / `defaultX` / `onXChange` 这一组：传 `value` 表示由你持有，传 `defaultValue` 表示交给组件持有，两种情况都可以用 `onValueChange` 监听。回调名称与状态对应，例如 `onOpenChange` 或 `onCheckedChange`。原生表单控件也提供原生的 `onChange` 事件。
 
 ```tsx
 import { useState } from "react";
@@ -87,7 +87,7 @@ const [tab, setTab] = useState("profile");
 
 | 导入 | 内容 |
 |--------|------|
-| `@weiui/react` | 所有带样式的组件 |
+| `@weiui/react` | 主入口的带样式组件 |
 | `@weiui/react/headless` | 同样的行为，不带样式：hooks 和复合组件 |
 | `@weiui/react/ai` | [AI 组件](/docs/ai-components)（样式在 `@weiui/css/ai.css`）；`@weiui/react/ai/headless` 是它们的无样式层 |
 | `@weiui/react/editor`、`/chart`、`/data-table` | Editor（Tiptap）、图表（Recharts）、DataTable（TanStack Table）；它们从不出现在主入口里 |
@@ -95,7 +95,7 @@ const [tab, setTab] = useState("profile");
 
 ## 服务端渲染
 
-每个子路径都可以在服务端安全导入：导入时不读取 `window` 或 `document`，ID 是确定的，所以生成的标记在水合时不会出现不匹配。需要页面环境的组件（焦点、测量、顶层）把这些事放在 effect 里做。
+运行时入口可以在服务端安全导入。导入时避免读取浏览器全局对象，并使用确定的 ID 进行服务端渲染及水合。需要页面环境的组件（焦点、测量、顶层）把这些事放在 effect 里做。
 
 ## 接下来
 

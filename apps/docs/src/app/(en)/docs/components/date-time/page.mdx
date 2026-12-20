@@ -70,7 +70,7 @@ The full month grid supports keyboard navigation:
 - Each day button carries a full `aria-label` (e.g. `"Wednesday, April 15, 2026"`) so screen readers announce the date even when only the day number is visible.
 - Previous/Next month navigation buttons have `aria-label="Previous month"` / `"Next month"`.
 - Roving focus — only the focused day is tabbable, matching the ARIA grid pattern.
-- All day buttons and nav arrows meet the 44×44px minimum touch target.
+- Day and navigation buttons target 44×44 CSS pixels by default.
 - Dates outside `min` / `max` or rejected by `isDateDisabled` are skipped during keyboard navigation.
 
 ---
@@ -120,4 +120,4 @@ const [date, setDate] = useState<Date | undefined>(new Date());
 - Each day has full `aria-label` (e.g., "Wednesday, April 15, 2026")
 - Navigation buttons: `aria-label="Previous month"` / `"Next month"`
 - DatePicker trigger: `aria-haspopup="dialog"`, `aria-expanded`
-- 44px minimum touch target on all day buttons and nav arrows
+- Day and navigation buttons target 44×44 CSS pixels by default.

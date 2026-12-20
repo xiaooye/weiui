@@ -46,7 +46,7 @@ pnpm dlx @weiui/cli add Dialog --framework svelte
 
 ### `check-usage`
 
-Checks `.tsx` files against the usage rules (`WUI001` to `WUI009`) and exits with code 1 when it finds anything, so it can run in CI.
+Checks React JSX/TSX, Vue, Svelte and HTML files against the usage rules (`WUI001` to `WUI014`). It reports analysis limitations separately and exits with code 1 when it finds a rule violation, so it can run in CI.
 
 ```bash
 pnpm dlx @weiui/cli check-usage src/app/page.tsx
@@ -54,7 +54,7 @@ pnpm dlx @weiui/cli check-usage src/app/page.tsx
 
 ### `migrate`
 
-The rename codemod. Dry run by default; `--write` applies, `--package-names` also moves `@weiui/*` imports to the published package. See [Upgrading](/docs/migration/upgrading).
+The rename codemod. Dry run by default; `--write` applies, `--package-names` also moves <code>{"@weiui/*"}</code> imports to the published package. See [Upgrading](/docs/migration/upgrading).
 
 ### `tokens build` and `tokens validate`
 

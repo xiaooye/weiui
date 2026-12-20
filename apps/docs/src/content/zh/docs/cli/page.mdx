@@ -46,7 +46,7 @@ pnpm dlx @weiui/cli add Dialog --framework svelte
 
 ### `check-usage`
 
-按用法规则（`WUI001` 到 `WUI009`）检查 `.tsx` 文件，发现任何问题就以退出码 1 结束，所以可以放进 CI。
+按用法规则（`WUI001` 到 `WUI014`）检查 React 的 JSX/TSX、Vue、Svelte 和 HTML 文件。分析限制会单独报告，发现规则违规时以退出码 1 结束，可以放进 CI。
 
 ```bash
 pnpm dlx @weiui/cli check-usage src/app/page.tsx
@@ -54,7 +54,7 @@ pnpm dlx @weiui/cli check-usage src/app/page.tsx
 
 ### `migrate`
 
-重命名 codemod。默认只是试运行；`--write` 才会真正修改，`--package-names` 还会把 `@weiui/*` 的导入改成已发布的包名。见[升级](/docs/migration/upgrading)。
+重命名 codemod。默认只是试运行；`--write` 才会真正修改，`--package-names` 还会把 <code>{"@weiui/*"}</code> 的导入改成已发布的包名。见[升级](/docs/migration/upgrading)。
 
 ### `tokens build` 和 `tokens validate`
 

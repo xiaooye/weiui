@@ -69,7 +69,7 @@ const [priceRange, setPriceRange] = useState<number[]>([20, 120]);
 - `role="slider"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax`
 - Keyboard: ArrowRight/Up increments, ArrowLeft/Down decrements, Home/End jump to min/max
 - In range mode, each thumb is independently focusable and labelled `"{label} minimum"` / `"{label} maximum"`
-- 44px minimum touch target height
+- The default target height is 44 CSS pixels.
 
 ---
 
@@ -105,7 +105,7 @@ const [halfRating, setHalfRating] = useState(2.5);
 
 - `role="radiogroup"` with individual stars as `role="radio"`
 - `aria-checked` reflects selected star
-- 44px minimum touch target height per star
+- Each star targets a height of 44 CSS pixels by default.
 - Roving tabIndex within the group
 
 ---
@@ -166,7 +166,7 @@ import { InputNumber } from "@weiui/react";
 - Increment/Decrement buttons have `aria-label`
 - ArrowUp/ArrowDown keyboard support on the input
 - Buttons auto-disable at min/max bounds
-- 44px minimum height touch targets
+- The default target height is 44 CSS pixels.
 
 ---
 

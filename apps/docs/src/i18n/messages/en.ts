@@ -653,7 +653,7 @@ export const en = {
     keys: "Keys",
     effect: "Effect",
     guarantees: "What every runtime guarantees",
-    sourceNote: "The descriptions in these tables are generated from the component specification.",
+    sourceNote: "Descriptions come from the Core specifications and component API comments.",
   },
   notFound: {
     title: "Page not found.",
@@ -666,13 +666,13 @@ export const en = {
     hero: {
       badge: "Pre-release",
       title: "The design system that ships everything.",
-      sub: "Tokens · CSS · Headless · React · WCAG 2.2 AA · Batteries included.",
+      sub: "React · Vue · Svelte · Elements · WCAG 2.2 AA target",
       getStarted: "Get Started",
       components: "Components",
       metricComponents: "Components",
-      metricContrast: "Text contrast",
+      metricContrast: "Body text target",
       metricLayers: "Layers",
-      metricJs: "JS required",
+      metricJs: "JS for CSS",
     },
     values: {
       eyebrow: "Why WeiUI",
@@ -680,22 +680,22 @@ export const en = {
       sub: "Every decision is graded against real production pain: drift, accessibility debt, designer–developer friction.",
       layersTitle: "Three Layers",
       layersBody:
-        "CSS-only primitives, accessible headless hooks, or fully styled React components. Pick your integration depth.",
+        "Use the CSS on its own, connect headless behavior, or choose styled components for React, Vue, Svelte or Elements.",
       aaaTitle: "WCAG 2.2 AA",
       aaaBody:
         "Components target AA. Shared scenarios check keyboard behavior across runtimes. Default targets are 44×44 CSS pixels, with a compact option for fine pointers.",
       tokensTitle: "OKLCH Tokens",
       tokensBody:
-        "W3C Design Tokens in JSON. Perceptually-uniform color space. Automatic light/dark via relative color functions.",
+        "Choose a brand color to generate light and dark palettes and inspect contrast for text, control fills and focus rings.",
       designerTitle: "Designer-Friendly",
       designerBody:
-        "Tokens live in JSON, Figma variables, and CSS vars — one source of truth. Designers edit without touching component code.",
+        "Compare token values in the theme editor and export them as CSS variables or design tokens in JSON.",
       zeroJsTitle: "Zero-JS tier",
       zeroJsBody:
-        "Drop the CSS package into any framework — Vue, Svelte, plain HTML — and get accessible primitives without a bundler.",
-      ownershipTitle: "Ownership, not lock-in",
+        "Style plain HTML with WeiUI CSS. For keyboard interactions and state, use a runtime or supply your own behavior.",
+      ownershipTitle: "CLI usage examples",
       ownershipBody:
-        "shadcn-style CLI copy-paste for components. Own the code, modify anything, no version-bump fear.",
+        "Run weiui add to print imports, styles and an example. It leaves your project files untouched.",
     },
     showcase: {
       eyebrow: "Live preview",
@@ -711,15 +711,15 @@ export const en = {
       email: "Email",
       password: "Password",
       signIn: "Sign in",
-      cardTitle: "WeiUI Shipped",
-      cardMeta: "v0.1.0 · 2 days ago",
+      cardTitle: "Component preview",
+      cardMeta: "v0.1.0 · Pre-release",
       cardBody:
-        "Phase 0 foundations landed — new shadow, motion, elevation tokens and a polish recipe applied to 36 component CSS files.",
+        "This card combines text, badges and actions. Try the controls to see how they look in the current theme.",
       view: "View",
       dismiss: "Dismiss",
       chipDefault: "Default",
       chipPrimary: "Primary",
-      chipShipped: "Shipped",
+      chipShipped: "Preview",
       chipBreaking: "Breaking",
       badgeNew: "New",
       badgeBeta: "Beta",
@@ -747,7 +747,7 @@ export const en = {
     install: {
       eyebrow: "Get started",
       title: "One command.",
-      sub: "All you need is the React package — tokens and CSS primitives come along for free.",
+      sub: "Install @wx-dev/ui, choose a runtime entry and include its required peer dependencies.",
     },
     footer: {
       docs: "Docs",

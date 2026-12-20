@@ -50,7 +50,7 @@ const LIBS: Lib[] = [
       "Designer contribution path": true,
       "RTL support": true,
       "Framework-agnostic CSS": true,
-      "Copy-paste ownership": true,
+      "Copy-paste ownership": false,
     },
   },
   {

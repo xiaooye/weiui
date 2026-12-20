@@ -673,7 +673,7 @@ export const zh: Messages = {
     keys: "按键",
     effect: "效果",
     guarantees: "各运行时共同保证的行为",
-    sourceNote: "下列表格中的说明文字由组件规范生成，规范目前只有英文，因此保留英文原文。",
+    sourceNote: "说明文字取自 Core 规范和组件 API 注释，保留英文原文。",
   },
   notFound: {
     title: "页面不存在。",
@@ -686,13 +686,13 @@ export const zh: Messages = {
     hero: {
       badge: "预发布",
       title: "一套设计系统，从令牌到组件全部备齐。",
-      sub: "设计令牌 · CSS · Headless · React · WCAG 2.2 AA · 开箱即用。",
+      sub: "React · Vue · Svelte · Elements · 以 WCAG 2.2 AA 为目标",
       getStarted: "开始使用",
       components: "组件",
       metricComponents: "个组件",
-      metricContrast: "文字对比度",
+      metricContrast: "正文对比度目标",
       metricLayers: "层",
-      metricJs: "必需的 JS",
+      metricJs: "样式所需 JS",
     },
     values: {
       eyebrow: "为什么选 WeiUI",
@@ -700,22 +700,19 @@ export const zh: Messages = {
       sub: "每个决定都对照真实的生产痛点来衡量：设计与实现走样、无障碍欠债、设计师和开发者之间的摩擦。",
       layersTitle: "三层结构",
       layersBody:
-        "纯 CSS 的基础样式、无障碍的 headless hooks，或带完整样式的 React 组件。集成到哪一层由你决定。",
+        "可以单独使用 CSS，接入无样式的行为层，或选用 React、Vue、Svelte 和 Elements 的带样式组件。",
       aaaTitle: "WCAG 2.2 AA",
       aaaBody:
         "组件以 AA 为目标。各端通过共享场景核对键盘操作。默认目标为 44×44 CSS 像素，没有粗指针时可选紧凑模式。",
       tokensTitle: "OKLCH 设计令牌",
-      tokensBody:
-        "以 JSON 书写的 W3C Design Tokens，感知均匀的色彩空间，明暗两套主题由相对颜色函数自动推导。",
+      tokensBody: "选定品牌色，生成明暗两套配色，检查文字、控件填充色和焦点环的对比度。",
       designerTitle: "对设计师友好",
-      designerBody:
-        "令牌同时存在于 JSON、Figma 变量和 CSS 变量中，来源只有一个。设计师改令牌，不必碰组件代码。",
+      designerBody: "在主题编辑器里对照令牌值，导出 CSS 变量或 JSON 设计令牌。",
       zeroJsTitle: "零 JS 层",
       zeroJsBody:
-        "把 CSS 包放进任何框架——Vue、Svelte 或纯 HTML——不需要打包工具，就能得到无障碍的基础样式。",
-      ownershipTitle: "代码归你，不被绑定",
-      ownershipBody:
-        "用 shadcn 式的 CLI 把组件复制进项目。代码是你的，想改就改，不必担心版本升级。",
+        "用 WeiUI CSS 为 HTML 添加样式。键盘交互和状态管理可以交给运行时，也可以自行实现。",
+      ownershipTitle: "CLI 用法示例",
+      ownershipBody: "运行 weiui add 查看导入语句、样式和示例。命令不会写入项目文件。",
     },
     showcase: {
       eyebrow: "实时预览",
@@ -731,15 +728,14 @@ export const zh: Messages = {
       email: "邮箱",
       password: "密码",
       signIn: "登录",
-      cardTitle: "WeiUI 已发布",
-      cardMeta: "v0.1.0 · 2 天前",
-      cardBody:
-        "第 0 阶段的基础已经落地——新的阴影、动效、层级令牌，以及应用到 36 个组件 CSS 文件的打磨方案。",
+      cardTitle: "组件预览",
+      cardMeta: "v0.1.0 · 发布前预览",
+      cardBody: "这张卡片组合了文字、徽标和操作按钮。试用下方控件，看看它们在当前主题中的效果。",
       view: "查看",
       dismiss: "忽略",
       chipDefault: "默认",
       chipPrimary: "主要",
-      chipShipped: "已发布",
+      chipShipped: "预览",
       chipBreaking: "破坏性变更",
       badgeNew: "新",
       badgeBeta: "测试版",
@@ -767,7 +763,7 @@ export const zh: Messages = {
     install: {
       eyebrow: "开始使用",
       title: "一条命令。",
-      sub: "只需要安装 React 包——设计令牌和 CSS 基础样式会随它一起装好。",
+      sub: "安装 @wx-dev/ui，选择运行时入口并安装该入口所需的同伴依赖。",
     },
     footer: {
       docs: "文档",

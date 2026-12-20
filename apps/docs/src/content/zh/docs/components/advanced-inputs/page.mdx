@@ -69,7 +69,7 @@ const [priceRange, setPriceRange] = useState<number[]>([20, 120]);
 - `role="slider"`，带 `aria-valuenow`、`aria-valuemin`、`aria-valuemax`
 - 键盘：ArrowRight/Up 增加，ArrowLeft/Down 减少，Home/End 跳到最小值/最大值
 - 范围模式下，每个滑钮都可以单独聚焦，标签分别是 `"{label} minimum"` / `"{label} maximum"`
-- 触控目标高度至少 44px
+- 默认目标高度为 44 CSS 像素。
 
 ---
 
@@ -105,7 +105,7 @@ const [halfRating, setHalfRating] = useState(2.5);
 
 - `role="radiogroup"`，每颗星是 `role="radio"`
 - `aria-checked` 反映选中的星
-- 每颗星的触控目标高度至少 44px
+- 每颗星的默认目标高度为 44 CSS 像素。
 - 组内使用游走 tabIndex
 
 ---
@@ -166,7 +166,7 @@ import { InputNumber } from "@weiui/react";
 - 增加/减少按钮带 `aria-label`
 - 输入框支持 ArrowUp/ArrowDown
 - 到达 min/max 边界时按钮自动禁用
-- 触控目标高度至少 44px
+- 默认目标高度为 44 CSS 像素。
 
 ---
 

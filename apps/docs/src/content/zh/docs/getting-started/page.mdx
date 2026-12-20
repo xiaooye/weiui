@@ -2,7 +2,7 @@ import { PackageManagerTabs } from "../../../../components/docs/PackageManagerTa
 
 # 快速上手
 
-WeiUI 只有一个包：React 用 `@weiui/react`，其他运行时用同一个包的其他子路径。行为、状态和无障碍只在与框架无关的核心里实现一次；每个运行时用自己的方式把它渲染出来，再由同一份样式表（`wui-` 类名加设计令牌）统一外观。先选你的运行时：
+WeiUI 的运行时、样式和令牌都在 `@wx-dev/ui` 一个包中：React 用 `@weiui/react`，其他运行时用同一个包的其他子路径。行为、状态和无障碍只在与框架无关的核心里实现一次；每个运行时用自己的方式把它渲染出来，再由同一份样式表（`wui-` 类名加设计令牌）统一外观。先选你的运行时：
 
 | 运行时 | 导入路径 | 组件 | 指南 |
 |---------|-------------|------------|-------|
@@ -30,7 +30,7 @@ AI 组件有自己的样式表 `@weiui/css/ai.css`，没有对话界面的应用
 
 3. **深色模式就是一个类名。** 令牌在 `:root` 上声明浅色值、在 `.dark` 上声明深色值，并分别设置了 `color-scheme`，所以原生表单控件和滚动条也会跟着变。给 `<html>`（或任意子树）加上 `class="dark"` 即可切换；没有任何东西会自动跟随 `prefers-color-scheme`，想跟随系统的页面需要自己根据媒体查询设置这个类名。见[主题定制](/docs/theming)。
 
-4. **每个控件至少 44×44 CSS 像素**，对任何指针设备都如此；不需要任何配置。
+4. **交互目标默认至少 44×44 CSS 像素。** 在祖先元素上设置 `data-wui-density="compact"` 可启用紧凑密度，仅在所有指针均为精细指针的设备上允许 24×24 的目标。
 
 ## 只用 CSS
 
@@ -50,16 +50,16 @@ AI 组件有自己的样式表 `@weiui/css/ai.css`，没有对话界面的应用
 
 | 导入 | 预算 |
 |--------|--------|
-| React `Button` | 15,900 |
-| React `Dialog` | 13,000 |
-| React `Select` | 13,500 |
-| React headless `useDialog` | 7,200 |
-| Core `createAccordionController` | 3,400 |
-| React 图标 `Check` | 900 |
-| Vue `Button` | 900 |
-| Elements `defineButton` | 1,200 |
+| React `Button` | 6,100 |
+| React `Dialog` | 5,000 |
+| React `Select` | 12,000 |
+| React headless `useDialog` | 4,500 |
+| Core `createAccordionController` | 3,500 |
+| React 图标 `Check` | 800 |
+| Vue `Button` | 6,700 |
+| Elements `defineButton` | 21,000 |
 
-这些是构建强制执行的上限（当前体积加 5%），并不是对你的打包工具产物的承诺；共享的部分在每一项里都重复计算了，所以同时导入两样东西的体积小于两者之和。
+这些是 CI 强制执行的上限，你的打包工具产物可能有所不同。共享部分在每一项里均有计入，同时导入两项可能会复用代码。
 
 ## 下一步
 

@@ -75,7 +75,7 @@ Two tokens exist because of this:
 Two different things are called density, and they are independent.
 
 - **Spacing density** is a theme input: `compact` multiplies the spacing scale by 0.75, `comfortable` by 1, `spacious` by 1.25 (rounded to half a pixel).
-- **Target size** is a rule: every control's hit area is at least `--wui-size-target`, 44×44 CSS px (WCAG 2.5.5 AAA), on every pointer. Checkbox, radio and switch labels are 44 px rows; small glyph buttons (close, remove, clear) extend their hit area with a pseudo-element. `size="sm"` variants keep their compact look only under the opt-in compact density.
+- **Target size** defaults to `--wui-size-target` (44×44 CSS pixels). Labels and expanded hit areas help keep small controls easy to activate.
 
 ```html
 <section data-wui-density="compact">…</section>

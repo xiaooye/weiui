@@ -83,7 +83,7 @@ const accepted = ref(false);
 
 ## 服务端渲染
 
-每个组件都能用 `renderToString` 渲染，并且水合时不会出现不匹配：ID 来自 Vue 的 `useId()`，组件挂载之前不会碰 `window` 或 `document`。`DialogContent`、`DrawerContent`、`MenuContent`、`TooltipContent` 和 `CommandPalette` 打开时的内容，只在浏览器没有顶层（top layer）的地方、并且在挂载之后，才被传送（teleport）到 `to`（默认 `body`；`inline` 让它留在原处）。服务端和水合的那一次渲染都把它留在书写的位置，所以一开始就打开的浮层（`defaultOpen`）在任何页面上都能水合，不管 `to` 是什么；页面不用为它放置任何东西。
+Vue 运行时支持通过 `renderToString` 进行服务端渲染。ID 来自 Vue 的 `useId()`，用于服务端渲染及水合；依赖浏览器的工作会等到挂载后再执行。`DialogContent`、`DrawerContent`、`MenuContent`、`TooltipContent` 和 `CommandPalette` 打开时的内容，只在浏览器没有顶层（top layer）的地方、并且在挂载之后，才被传送（teleport）到 `to`（默认 `body`；`inline` 让它留在原处）。服务端和水合的那一次渲染都把它留在书写的位置，包括设置了 `defaultOpen` 的浮层。挂载后才使用传送目标。
 
 ## 接下来
 

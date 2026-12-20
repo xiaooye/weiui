@@ -75,7 +75,7 @@ const css = themeToCss(theme); // :root and .dark, in @layer wui-theme
 有两件不同的事都被叫作密度，它们互不相干。
 
 - **间距密度**是主题的输入：`compact` 把间距刻度乘以 0.75，`comfortable` 乘以 1，`spacious` 乘以 1.25（取整到半个像素）。
-- **目标尺寸**是一条规则：每个控件的点击区域至少是 `--wui-size-target`，即 44×44 CSS 像素（WCAG 2.5.5 AAA），对任何指针都如此。复选框、单选和开关的标签是 44 px 高的行；小的图形按钮（关闭、移除、清除）用伪元素扩大点击区域。`size="sm"` 的变体只有在选择启用的紧凑密度下才保持紧凑的外观。
+- **目标尺寸**默认为 `--wui-size-target`（44×44 CSS 像素）。标签和扩大的点击区域让小控件更容易操作。
 
 ```html
 <section data-wui-density="compact">…</section>

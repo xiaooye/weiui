@@ -4,12 +4,12 @@ import NextLink from "next/link";
 import { useLocalizedHref, useMessages } from "../../i18n/client";
 import { siteConfig } from "../../lib/site-config";
 
-export function Hero() {
+export function Hero({ componentCount }: { componentCount: number }) {
   const messages = useMessages();
   const localized = useLocalizedHref();
   const t = messages.home.hero;
   const METRICS: Array<{ value: string; label: string }> = [
-    { value: "65+", label: t.metricComponents },
+    { value: String(componentCount), label: t.metricComponents },
     { value: "7:1", label: t.metricContrast },
     { value: "3", label: t.metricLayers },
     { value: "0", label: t.metricJs },

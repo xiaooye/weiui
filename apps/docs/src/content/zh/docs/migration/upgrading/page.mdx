@@ -15,13 +15,13 @@ npx weiui migrate src --write --package-names  # also moves the old package name
 Core 的每个选项和 React 的每个属性，都在 CI 里按这些规则检查：
 
 - 使用者可以掌管的**状态**是 `x`、`defaultX` 和 `onXChange`：在 Core 和 React 里名称相同。
-- 值通过 **`onValueChange`** 报告。WeiUI 不声明自己的 `onChange`；原生输入框上平台自带的 `onChange` 会原样透传。
+- 状态变化通过与状态对应的回调报告，例如 **`onValueChange`** 和 `onCheckedChange`。原生表单控件也提供平台的 `onChange` 事件。
 - **回调**是 `on<Thing>`，第一个参数是值，第二个参数至多是一个详情对象。
 - **布尔值**是不带前缀的形容词（`disabled`、`readOnly`、`required`、`invalid`、`loop`、`modal`）或动词原形（`allowClear`、`showCount`），绝不用 `isX`、`hasX` 或 `allowsX`。
 - **`orientation`** 是 `"horizontal"` 或 `"vertical"`。
 - **位置**是 `side`（`top`、`bottom`、`start`、`end`；`start` 和 `end` 跟随书写方向）和 `align`（`start`、`center`、`end`）。
 - **尺寸**是 `sm`、`md`、`lg`，在刻度更长的地方还有 `xs` 和 `xl`。
-- **意图**是 `color`，取值为 `default`、`primary`、`success`、`warning`、`destructive`、`info`。
+- **意图**用 `color` 表达，例如 `primary`、`success`、`warning` 和 `destructive`。具体支持的取值见各组件 API。
 - **时间**：等待是 `...Delay`，时长是 `...Duration`，单位都是毫秒。
 
 ## 重命名的属性（React）

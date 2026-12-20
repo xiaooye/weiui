@@ -2,7 +2,7 @@ import { PackageManagerTabs } from "../../../../components/docs/PackageManagerTa
 
 # Getting started
 
-WeiUI is one package, `@weiui/react` for React and the same package's other subpaths for the other runtimes. Behavior, state and accessibility live once in a framework-neutral core; each runtime renders it natively, and one stylesheet of `wui-` classes and design tokens styles all of them. Pick your runtime:
+WeiUI is one package, `@wx-dev/ui`, with `@weiui/react` for React and the same package's other subpaths for the other runtimes. Behavior, state and accessibility live once in a framework-neutral core; each runtime renders it natively, and one stylesheet of `wui-` classes and design tokens styles all of them. Pick your runtime:
 
 | Runtime | Import from | Components | Guide |
 |---------|-------------|------------|-------|
@@ -30,7 +30,7 @@ The AI components have their own stylesheet, `@weiui/css/ai.css`, so an app with
 
 3. **Dark mode is a class.** Tokens declare light on `:root` and dark on `.dark`, with `color-scheme` set for each, so native fields and scrollbars follow. Put `class="dark"` on `<html>` (or any subtree) to switch; nothing follows `prefers-color-scheme` by itself, so a page that wants to follow the system sets the class from a media query. See [Theming](/docs/theming).
 
-4. **Every control is at least 44×44 CSS pixels** on every pointer; there is nothing to configure.
+4. **Interactive targets default to at least 44×44 CSS pixels.** Opt into compact density with `data-wui-density="compact"` on an ancestor to allow 24×24 targets on devices with fine pointers only.
 
 ## CSS only
 
@@ -50,16 +50,16 @@ The package tree-shakes: an import brings in what it uses. CI bundles apps that 
 
 | Import | Budget |
 |--------|--------|
-| React `Button` | 15,900 |
-| React `Dialog` | 13,000 |
-| React `Select` | 13,500 |
-| React headless `useDialog` | 7,200 |
-| Core `createAccordionController` | 3,400 |
-| Icons for React, `Check` | 900 |
-| Vue `Button` | 900 |
-| Elements `defineButton` | 1,200 |
+| React `Button` | 6,100 |
+| React `Dialog` | 5,000 |
+| React `Select` | 12,000 |
+| React headless `useDialog` | 4,500 |
+| Core `createAccordionController` | 3,500 |
+| Icons for React, `Check` | 800 |
+| Vue `Button` | 6,700 |
+| Elements `defineButton` | 21,000 |
 
-These are limits the build enforces (today's size plus 5%), not a promise about your bundler's output; the shared parts are counted in each entry, so two imports together cost less than their sum.
+These are CI limits; your bundler's output can differ, and the shared parts are counted in each entry, so two imports may share code.
 
 ## Next steps
 
