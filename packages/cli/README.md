@@ -12,6 +12,12 @@ pnpx @weiui/cli <command>
 
 ## Commands
 
+### `weiui context [components...]`
+
+Run `weiui context Button PromptInput DataTable` in the app directory before selecting imports. It prints one JSON object. Choose a runtime with `--framework vue` when the project has several frameworks. An explicit flag takes precedence over weiui.config.json and local dependency detection. A lone index.html can identify an Elements project.
+
+Check `runtime`, `installed`, and each component's `module` and `status`. A null module means the runtime is unresolved or the component is unavailable. A null installed version means the CLI could not verify a local UI manifest in this directory's node_modules. Hoisted dependencies may need separate verification. The command reads manifests without executing project code or sending data. It omits absolute paths, scripts, and dependency ranges.
+
 ### `weiui init`
 
 Creates `weiui.config.json`, prints the install snippet, and writes the agent kit (below). Skips what exists. `--no-agent-kit` leaves the kit out, `--agents agents,claude,cursor,copilot` picks files, `--dry-run` writes nothing.

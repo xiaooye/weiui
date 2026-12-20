@@ -4,7 +4,7 @@
 
 ## 现在的状态
 
-- **R0 / CTX-01**　C:/Code/weiui-p1，feat/m2-foundation。用户授权略过 P8 余项。M1 17d55bfe 在原分支保留，RC-05 通过，RC-06 至 RC-08 暂缓。M2 证据 C:/Code/weiui-m2-evidence/。79dcc2d3 本地交接。EVAL-02 待样本预算和授权，EVAL-03、04 顺延。M3 基点 74023cce，按 R0 项目识别 → R1 离线按需查询 → R2 消费者交接推进。当前任务见 docs/milestones/m3/project.md。主代理每批约 30 次调用 × 3k，用现有构建和本地包验证，沿用下文限制。
+- **R1 / BRIEF-01**　C:/Code/weiui-p1，feat/m2-foundation。用户授权略过 P8 余项。M1 17d55bfe 在原分支保留，RC-05 通过，RC-06 至 RC-08 暂缓。M2 证据 C:/Code/weiui-m2-evidence/。79dcc2d3 本地交接。EVAL-02 待样本预算和授权，EVAL-03、04 顺延。M3 基点 74023cce，按 R0 项目识别 → R1 离线按需查询 → R2 消费者交接推进。当前任务见 docs/milestones/m3/brief.md。主代理每批约 30 次调用 × 3k，用现有构建和本地包验证，沿用下文限制。
 - Q6 基点 5a61996b。编辑器、主题由 gpt-6.2-sol medium 分别预算 25 次和实际约 9 次，图册 gpt-6.3-astra high 预算 24 次，峰值 3，实际 token 不可得。
 - Q5 基点 f798f16，设置区块 gpt-6.2-sol medium 约 22 次调用，对话区块 gpt-6.3-astra high 约 25 次，峰值 2，实际 token 不可得。
 - Q4 基点 a5529397。ENV-01 盘点由 gpt-6.2-sol medium 约 16 次调用，ENV-04 生成器由 gpt-6.3-astra high 约 23 次调用，峰值 1，实际 token 不可得。
