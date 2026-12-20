@@ -4,7 +4,7 @@
 
 ## 现在的状态
 
-- **Q0 / BASE-02、BASE-03**　C:/Code/weiui-p1，feat/m2-foundation。用户授权略过 P8 余项。M1 17d55bfe 在原分支保留，RC-05 通过，RC-06 至 RC-08 暂缓。M2 证据 C:/Code/weiui-m2-evidence/，下一步核对兼容政策和 ADR。无本地阻塞。
+- **Q0 / BASE-04、BASE-05**　C:/Code/weiui-p1，feat/m2-foundation。用户授权略过 P8 余项。M1 17d55bfe 在原分支保留，RC-05 通过，RC-06 至 RC-08 暂缓。M2 证据 C:/Code/weiui-m2-evidence/，下一步 Q0 / BASE-04、BASE-05，见 docs/milestones/0.1.x/foundation.md。无本地阻塞。
 - P2/P3 委派均为 gpt-6.2-sol medium，峰值 3。WCAG、SSR、原生声明、键表、选项、Svelte、Vue、指针审计、拖动控制器调用分别约 13、22、不可得、25、17、15、12、17、24 次，静态诊断委派约 13 次，PIPE-13 上游核对调用数不可得，同一模型档位，实际 token 不可得。开发期沿用 Biome 2.6.11，冻结已复核，2026-12-26 14:35 UTC 后在新输入撤销临时版本放行。DEP-10 独立委派 gpt-6.2-sol medium 约 14 次调用，实际 token 不可得。证据见 [P0](docs/milestones/0.1.0/pipeline.md)。P0 三次独立委派均为 gpt-6.2-sol medium，峰值并行 2，轻项调度、报告、归档各约 10、13、8 次工具调用，实际 token 不可得。
 - [M1 冻结交接](docs/milestones/0.1.0/candidate.md)。不得混入 M2 变更。M2 全量、外部发布及付费评测均未授权。
 - 依任务表的直接前置找下一行。用 `rg -n -F " ID " docs/milestones` 定位跨表引用，替换其中 ID。只看相关行。Composer 旧树保留，Card.footer 截图仅记录。

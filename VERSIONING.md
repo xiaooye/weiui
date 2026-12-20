@@ -27,7 +27,7 @@ A change to what the package does for accessibility is held to a higher bar than
 
 ## What "preview" means
 
-Each component has a status in the registry (`@weiui/core/registry`, and the component pages):
+Each component has a status in the registry (`@wx-dev/ui/core/registry`, and the component pages):
 
 - **stable**: covered by the rules above.
 - **preview**: it works and is tested, but its public surface may still change in a minor release, with a changeset note and a diagnostic or codemod where one is feasible. Today: the AI components (`/react/ai`) and the generative UI work in `packages/genui`. A preview component moves to stable in a release that says so; it never moves back silently.
@@ -44,6 +44,15 @@ From 1.0, a name is removed only after it has been deprecated for at least one m
 3. the removal and the version it happens in, in the changeset.
 
 The first release is the exception: public names were made consistent once, before publishing, so the old names are gone without a deprecation period and `MIGRATION.md` is the one-time bridge.
+
+## 0.1.x compatibility and release decisions
+
+A milestone groups work. It does not reserve a release date or promise that every item fits a patch. For each public change, identify the affected [decision](docs/design/decisions.md), the old behavior, migration path and rollback in the change description. Add a Changeset for the assembly package. See [release and recovery](RELEASING.md).
+
+- **Patch candidates** preserve the existing calls, markup, defaults, CSS contracts and observable behavior. New opt-in capabilities need an explicit compatibility review. Keep the documented defaults when the consumer opts out.
+- **Hold for a minor or later** if a change breaks those contracts, removes a diagnostic code, reuses a prop for a different meaning, makes an optional peer mandatory, raises a minimum or requires a browser feature without a fallback. A diagnostic code retains its meaning permanently. Record replacement guidance even when retiring a code. The same patch boundary applies to preview APIs.
+- **Browser support** follows [feature requirements](apps/docs/src/app/(en)/docs/browser-support/page.mdx). An engine version recorded by CI describes an observation. A new hard browser minimum requires owner approval. The browser version floor, release cadence, maintenance duration and any long-term support line remain undecided.
+- **Security coverage** follows [SECURITY.md](SECURITY.md). During 0.x the latest published release receives fixes. There is no commitment to backport to earlier releases. A local candidate starts no support period.
 
 ## Supported runtime versions
 
