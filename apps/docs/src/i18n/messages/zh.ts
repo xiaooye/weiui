@@ -788,7 +788,7 @@ export const zh: Messages = {
     description:
       "从一个品牌色和几个选项生成完整的 WeiUI 主题，浅色和深色各一套：每一对颜色的对比度都经过实测，可以导出为 CSS、DTCG JSON 或 createTheme 调用。",
     intro:
-      "本页的一切都来自 @weiui/tokens 的 createTheme：两套配色的全部令牌、组件依赖的每一对颜色的对比度，以及生成器为达到要求而调整过的每个颜色。输入保存在地址里，复制链接再打开，得到的是同一份主题。",
+      "本页的一切都来自 @wx-dev/ui/tokens 的 createTheme：两套配色的全部令牌、组件依赖的每一对颜色的对比度，以及生成器为达到要求而调整过的每个颜色。输入保存在地址里，复制链接再打开，得到的是同一份主题。",
     inputs: "输入",
     inputsHelp: "文本框在按 Enter 或离开时生效。",
     brand: "品牌色",

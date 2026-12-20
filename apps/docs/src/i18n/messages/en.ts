@@ -772,7 +772,7 @@ export const en = {
     description:
       "Generate a complete WeiUI theme, light and dark, from a brand color and a few options: every contrast pair measured, exported as CSS, as DTCG JSON or as the createTheme call.",
     intro:
-      "Everything on this page comes from createTheme in @weiui/tokens: the tokens of both schemes, the contrast of every pair the components rely on, and each color the generator had to move to meet its target. The address holds the inputs: a copied link opens the same theme.",
+      "Everything on this page comes from createTheme in @wx-dev/ui/tokens: the tokens of both schemes, the contrast of every pair the components rely on, and each color the generator had to move to meet its target. The address holds the inputs: a copied link opens the same theme.",
     inputs: "Inputs",
     inputsHelp: "Text fields apply when you press Enter or leave them.",
     brand: "Brand color",

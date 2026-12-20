@@ -40,8 +40,9 @@ export function Breadcrumbs() {
     active: boolean;
   }
 
+  const home: Crumb = { href: "/", label: messages.breadcrumbs.home, active: false };
   const crumbs: Crumb[] = [
-    { href: "/", label: messages.breadcrumbs.home, active: false },
+    home,
     ...segments.map((seg, idx) => {
       const href = `/${segments.slice(0, idx + 1).join("/")}`;
       const isLast = idx === segments.length - 1;
@@ -57,8 +58,7 @@ export function Breadcrumbs() {
 
   const truncate = crumbs.length > MAX_VISIBLE;
   const visibleCrumbs: Array<Crumb | "ellipsis"> = truncate
-    ? // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-      [crumbs[0]!, "ellipsis", ...crumbs.slice(crumbs.length - (MAX_VISIBLE - 2))]
+    ? [home, "ellipsis", ...crumbs.slice(crumbs.length - (MAX_VISIBLE - 2))]
     : crumbs;
 
   return (
@@ -76,7 +76,8 @@ export function Breadcrumbs() {
         return (
           <Fragment key={item.href}>
             <BreadcrumbItem active={item.active}>
-              {item.active ? (
+              {/* Patterns groups the guides without an index page. */}
+              {item.active || item.href === "/docs/patterns" ? (
                 item.label
               ) : (
                 <Link asChild underline="hover">
