@@ -4,9 +4,9 @@
 
 ## 现在的状态
 
-- **P5 / SPEC-05**　C:/Code/weiui-p1，integrate/m1-core。P4 实现 8956fdf0，22 项门禁通过，见 [LAY-07](docs/milestones/0.1.0/layout.md)。先从 scripts/coverage-interactions.mjs 对六个零覆盖项归因，复用 P4 的 112 页与打包产物。P4 委派 gpt-6.2-sol medium，峰值 3，动效 16、原生包装不可得、目录约 20、焦点规则约 39 次，实际 token 不可得。已明确获准按需修改现有测试，保留验收强度。
+- **P5 / SAFE-01**　C:/Code/weiui-p1，integrate/m1-core。P4 实现 8956fdf0，22 项门禁通过，见 [LAY-07](docs/milestones/0.1.0/layout.md)。SPEC-05、06 已在 72e5c8fc 通过 21 项受影响检查。复用同批产物核对四端导出与工具链。P4 委派 gpt-6.2-sol medium，峰值 3，动效 16、原生包装不可得、目录约 20、焦点规则约 39 次，实际 token 不可得。已明确获准按需修改现有测试，保留验收强度。
 - P2/P3 委派均为 gpt-6.2-sol medium，峰值 3。WCAG、SSR、原生声明、键表、选项、Svelte、Vue、指针审计、拖动控制器调用分别约 13、22、不可得、25、17、15、12、17、24 次，静态诊断委派约 13 次，PIPE-13 上游核对调用数不可得，同一模型档位，实际 token 不可得。开发期沿用 Biome 2.6.11，2026-12-26 14:35 UTC 后且冻结前撤销临时版本放行。DEP-10 独立委派 gpt-6.2-sol medium 约 14 次调用，实际 token 不可得。证据见 [P0](docs/milestones/0.1.0/pipeline.md)。P0 三次独立委派均为 gpt-6.2-sol medium，峰值并行 2，轻项调度、报告、归档各约 10、13、8 次工具调用，实际 token 不可得。
-- [独立管线](docs/milestones/0.1.0/accessibility.md) PIPE-14 已于 42167ce5 提交，14/14 通过。PIPE-13 尚缺原表中五库的可靠出处。P5 后续按任务单依次推进，P8 冻结后须等明确放行再集中验收。
+- [独立管线](docs/milestones/0.1.0/accessibility.md) PIPE-14 已于 42167ce5 提交，14/14 通过。PIPE-13 按用户确认的五库与五个未确认名额验收。P5 后续按任务单依次推进，P8 冻结后须等明确放行再集中验收。
 - 依任务表的直接前置找下一行。用 `rg -n -F " ID " docs/milestones` 定位跨表引用，替换其中 ID。只看相关行。Composer 旧树保留，Card.footer 截图仅记录。
 
 ## 模型与思考档位
