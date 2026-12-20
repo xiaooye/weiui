@@ -32,3 +32,21 @@ export const anatomy = {
   button: createAnatomy("button", ["root"] as const),
   ...specAnatomy(),
 };
+/**
+ * Identity within one controller's anatomy. An undefined result means the part
+ * can repeat or its identity is dynamic. Keep a separate set for each root.
+ * Tabs pair across kinds, while two triggers or two panels cannot own one ID.
+ */
+export function partIdentity(component: string, part: string, value?: unknown): string | undefined {
+  switch (component) {
+    case "Dialog":
+      if (part === "content" || part === "title" || part === "description") return part;
+      break;
+    case "Tabs":
+      if (part === "list") return part;
+      if ((part === "trigger" || part === "content") && typeof value === "string")
+        return `${part}:${value}`;
+      break;
+  }
+  return undefined;
+}

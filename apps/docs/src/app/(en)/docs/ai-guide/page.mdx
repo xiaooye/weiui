@@ -98,7 +98,7 @@ npx weiui migrate src                # the rename codemod (see "Upgrading")
 |------|--------|
 | `WUI001` | a JSX tag that is no WeiUI component or part, or a slip of one's name |
 | `WUI002` | a prop the component does not have, with the nearest real name |
-| `WUI003` | a part rendered outside the part that must hold it |
+| `WUI003` | A part outside its required parent or conflicting with an occupied part position |
 | `WUI004` | an icon-only button or trigger with no `aria-label`, `aria-labelledby` or text |
 | `WUI005` | Dialog or Drawer content with no title part and no `aria-label` or `aria-labelledby` |
 | `WUI006` | a controlled prop (`value`, `open`, `checked`) without its `on...Change` handler |

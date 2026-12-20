@@ -505,6 +505,7 @@ ownParts	value
 paginationStrings	value
 parseColor	value
 parseShortcut	value
+partIdentity	value
 partSelector	value
 physicalSide	value
 placeFloating	value

@@ -13,6 +13,7 @@
 //
 //   node scripts/assemble.mjs            assemble and pack
 //   node scripts/assemble.mjs --no-pack  assemble only
+//   node scripts/assemble.mjs --source-maps  separate local debugger package in dist-debug
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -31,6 +32,8 @@ import { builtinModules } from "node:module";
 import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readTarball } from "../../../scripts/lib/assembled.mjs";
+import { narrowElementsImports } from "./elements-imports.mjs";
+import { attachMaps } from "./source-maps.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const packageDir = resolve(here, "..");
@@ -389,7 +392,11 @@ function reusePack(finalDir, previous, item, tarballs) {
 }
 
 /** Assembles every published package into `outDir`; returns what it built. */
-export async function assemble({ outDir: finalDir = join(packageDir, "dist"), pack = true } = {}) {
+export async function assemble({
+  maps = false,
+  outDir: finalDir = join(packageDir, maps ? "dist-debug" : "dist"),
+  pack = true,
+} = {}) {
   // Built beside the output and moved into place at the end: a failed run leaves the last good one.
   const outDir = `${finalDir}.partial`;
   const template = readJson(join(packageDir, "package.json"));
@@ -524,6 +531,8 @@ export async function assemble({ outDir: finalDir = join(packageDir, "dist"), pa
       peerDependenciesMeta[pkg] = { optional: true };
     }
 
+  narrowElementsImports(copier.files, relativeSpecifier);
+  if (maps) attachMaps(copier.files, units, distribution.publicText);
   copier.write();
   const sideEffects = ["*.css"];
   writeManifest(mainDir, {
@@ -699,7 +708,10 @@ export async function assemble({ outDir: finalDir = join(packageDir, "dist"), pa
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const built = await assemble({ pack: !process.argv.includes("--no-pack") });
+  const built = await assemble({
+    pack: !process.argv.includes("--no-pack"),
+    maps: process.argv.includes("--source-maps"),
+  });
   for (const item of built)
     console.log(
       `${item.name}@${item.version}: ${item.fileCount} files${item.size === undefined ? "" : `, ${(item.size / 1000).toFixed(1)} kB packed`}`,

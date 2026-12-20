@@ -20,7 +20,8 @@ export const DIAGNOSTIC_FIXES: Readonly<Record<string, string>> = {
     "Use the name `get_component` / `list_components` gives; a part is `<Root><Part>` (DialogTitle), never a name guessed from another library.",
   WUI002:
     "Rename the prop to the nearest real one the finding names; `get_component` lists every option. WeiUI has no `onChange` of its own: a value reports through `onValueChange`.",
-  WUI003: "Wrap the part in its parent part (`TabsTrigger` in `TabsList` in `Tabs`).",
+  WUI003:
+    "Wrap the part in its required parent within the same component instance (`TabsTrigger` in `TabsList` in `Tabs`). Keep singleton parts unique and give repeated keyed parts of the same kind distinct values.",
   WUI004:
     'Give the control an `aria-label`, or visible text, or visually hidden text: `<Button aria-label="Delete row"><Trash aria-hidden="true" /></Button>`.',
   WUI005:

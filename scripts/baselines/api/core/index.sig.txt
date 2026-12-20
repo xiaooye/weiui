@@ -2074,6 +2074,7 @@ ownParts	function ownParts(root: PartElement, component: string, part: string, f
 paginationStrings	const paginationStrings: PaginationStrings
 parseColor	function parseColor(value: string): { hex: string; alpha?: number; } | undefined
 parseShortcut	function parseShortcut(shortcut: string): ParsedShortcut
+partIdentity	function partIdentity(component: string, part: string, value?: unknown): string | undefined
 partSelector	function partSelector(component: string, part: string): string
 physicalSide	function physicalSide(side: FloatingSide, rtl?: boolean): FloatingPlacement["side"]
 placeFloating	function placeFloating(anchor: RectLike, floating: SizeLike, options: FloatingPlacementOptions): FloatingPlacement

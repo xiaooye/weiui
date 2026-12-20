@@ -1,5 +1,6 @@
 node_modules/
 dist/
+/packages/ui/dist-debug/
 .turbo/
 *.tsbuildinfo
 .next/

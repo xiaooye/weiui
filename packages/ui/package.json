@@ -39,9 +39,11 @@
   },
   "scripts": {
     "build": "node scripts/assemble.mjs",
+    "build:debug": "node scripts/assemble.mjs --source-maps",
     "test": "node --test scripts/assemble.test.mjs scripts/cli-add.test.mjs"
   },
   "devDependencies": {
+    "@jridgewell/sourcemap-codec": "1.6.0",
     "@weiui/a11y": "workspace:*",
     "@weiui/cli": "workspace:*",
     "@weiui/core": "workspace:*",
