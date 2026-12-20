@@ -9,7 +9,7 @@ import { publicText } from "@weiui/core/distribution";
 
 const SITE = "WeiUI";
 const FALLBACK =
-  "An accessibility-first, layered design system: WCAG 2.2 AA guaranteed for its own components";
+  "A layered design system with WCAG 2.2 AA as the accessibility target for its components";
 
 /** The plain text of a node: text and inline code, links by their label, no embedded components. */
 function textOf(node) {

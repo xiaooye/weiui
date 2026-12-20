@@ -1,6 +1,6 @@
 # Accessibility
 
-WeiUI is built with accessibility as a first-class concern. Its own parts are held to WCAG 2.2 AA, and ship defaults for keyboard navigation, screen readers, and motion preferences. What exactly is guaranteed, and what is not, is in the [accessibility statement](/docs/accessibility-statement); this page is how to keep it when you build with the components.
+WeiUI components target WCAG 2.2 AA. Use this guide to check keyboard behavior, names, contrast and motion in your application. The [accessibility statement](/docs/accessibility-statement) describes the evidence and page responsibilities.
 
 ## Contrast Standards
 
@@ -15,7 +15,7 @@ The token build measures every such pair in light and dark and fails on any belo
 
 ## Touch Targets
 
-Every interactive element is at least 44×44 CSS pixels on every pointer (`--wui-size-target`), which meets WCAG 2.5.5 (AAA) and so 2.5.8. A page can opt a subtree into the 24 px minimum of 2.5.8 with `data-wui-density="compact"`, and only where no touch input exists. See [Theming](/docs/theming#density-and-the-44-px-target). What is guaranteed and how it is tested is in the [accessibility statement](/docs/accessibility-statement).
+The default target is 44×44 CSS pixels (`--wui-size-target`). A subtree with `data-wui-density="compact"` may use 24×24 only when no coarse pointer is present. Check actual hit areas after changing the layout. See [Theming](/docs/theming#density-and-the-44-px-target).
 
 ```css
 /* Built into every interactive component */

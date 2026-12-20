@@ -23,7 +23,7 @@ export const en = {
   site: {
     title: "WeiUI — Design System",
     description:
-      "An accessibility-first, layered design system: WCAG 2.2 AA guaranteed for its own components",
+      "A layered design system with WCAG 2.2 AA as the accessibility target for its components",
   },
   composer: {
     title: "Component Composer",
@@ -667,7 +667,7 @@ export const en = {
         "CSS-only primitives, accessible headless hooks, or fully styled React components. Pick your integration depth.",
       aaaTitle: "WCAG 2.2 AA",
       aaaBody:
-        "AA is guaranteed for every component. Text tokens at 7:1 and 44×44 targets go past it. Keyboard patterns are tested by the same scenarios in every runtime.",
+        "Components target AA. Shared scenarios check keyboard behavior across runtimes. Default targets are 44×44 CSS pixels, with a compact option for fine pointers.",
       tokensTitle: "OKLCH Tokens",
       tokensBody:
         "W3C Design Tokens in JSON. Perceptually-uniform color space. Automatic light/dark via relative color functions.",

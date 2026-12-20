@@ -7,7 +7,7 @@ import type { Messages } from "../index";
 export const zh: Messages = {
   site: {
     title: "WeiUI — 设计系统",
-    description: "无障碍优先的分层设计系统：自身组件保证达到 WCAG 2.2 AA",
+    description: "以 WCAG 2.2 AA 为组件无障碍目标的分层设计系统",
   },
   composer: {
     title: "组件设计器",
@@ -687,7 +687,7 @@ export const zh: Messages = {
         "纯 CSS 的基础样式、无障碍的 headless hooks，或带完整样式的 React 组件。集成到哪一层由你决定。",
       aaaTitle: "WCAG 2.2 AA",
       aaaBody:
-        "每个组件都保证达到 AA。文字令牌 7:1、触控目标 44×44，比它更进一步。键盘交互模式在每个运行时里由同一批场景测试。",
+        "组件以 AA 为目标。各端通过共享场景核对键盘操作。默认目标为 44×44 CSS 像素，没有粗指针时可选紧凑模式。",
       tokensTitle: "OKLCH 设计令牌",
       tokensBody:
         "以 JSON 书写的 W3C Design Tokens，感知均匀的色彩空间，明暗两套主题由相对颜色函数自动推导。",

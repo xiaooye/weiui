@@ -1,6 +1,6 @@
 # 无障碍
 
-WeiUI 把无障碍当作头等大事。它自身的部件以 WCAG 2.2 AA 为准，并为键盘导航、屏幕阅读器和动效偏好提供了默认处理。具体保证什么、不保证什么，见[无障碍声明](/docs/accessibility-statement)；这一页讲的是用这些组件构建时如何守住它。
+WeiUI 组件以 WCAG 2.2 AA 为目标。下文介绍如何在应用中核对键盘操作、名称、对比度和动效。已验证范围和宿主责任见[无障碍声明](/docs/accessibility-statement)。
 
 ## 对比度标准
 
@@ -15,7 +15,7 @@ WeiUI 把无障碍当作头等大事。它自身的部件以 WCAG 2.2 AA 为准�
 
 ## 触控目标
 
-对任何指针，每个可交互元素都至少是 44×44 CSS 像素（`--wui-size-target`），满足 WCAG 2.5.5（AAA），因而也满足 2.5.8。页面可以用 `data-wui-density="compact"` 让某个子树采用 2.5.8 的 24 px 下限，而且只在没有触摸输入的地方生效。见[主题定制](/docs/theming#density-and-the-44-px-target)。保证了什么、如何测试，见[无障碍声明](/docs/accessibility-statement)。
+默认交互目标为 44×44 CSS 像素（`--wui-size-target`）。仅在没有粗指针时，`data-wui-density="compact"` 才允许缩至 24×24。自定义布局后，请复核实际点击区域。见[主题定制](/docs/theming#density-and-the-44-px-target)。
 
 ```css
 /* Built into every interactive component */

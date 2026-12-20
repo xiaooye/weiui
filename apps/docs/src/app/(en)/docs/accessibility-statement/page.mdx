@@ -1,57 +1,53 @@
 # Accessibility statement
 
-What WeiUI guarantees, how each guarantee is tested, and what has not been tested. The guarantee is **WCAG 2.2 level AA for WeiUI's own parts**. Four level AAA criteria are also met by those parts and are listed below; no other AAA criterion is claimed. This page is the claim; the [Accessibility guide](/docs/accessibility) is how to keep it when you build with the components.
+WeiUI targets WCAG 2.2 AA for its own components. Of the 55 active A and AA criteria, 28 cover behavior or styling WeiUI controls. Conformance depends on the whole page and the complete user journey.
 
-WeiUI can only guarantee its own parts. A page built from accessible parts can still be inaccessible: a missing label, a heading order, a color you chose, content you wrote. [`check_usage`](/docs/ai-guide) catches the common ones in your source; nothing replaces testing your own pages.
+## Verified behavior in the checked states
 
-## What WeiUI guarantees
+For 21 criteria the checks cover the component states reached by the shared scenarios. They inspect keyboard operation, focus, names, roles, states, text spacing, reflow and the contents of live regions. See the [component checklist](/docs/accessibility) for the actions exercised.
 
-| Guarantee | Where it comes from |
-|-----------|---------------------|
-| Keyboard operation of every component, following the WAI-ARIA Authoring Practices pattern for its role | one implementation of the behavior in the framework-neutral core; the runtimes bind it, they do not re-implement it |
-| Names, roles, states and relationships exposed as ARIA from the core's attributes, identical in every runtime | the same anatomy and the same accessibility attributes, tested by the same scenarios in every runtime |
-| A focus ring on what the keyboard focuses, and focus moved, trapped and restored where the pattern needs it (dialogs, menus, popovers, confirmations) | core focus management and the stylesheet's `:focus-visible` ring (3 px) |
-| Token contrast of 7:1 for text and 4.5:1 for fills and their on-colors; 3:1 for control boundaries and the focus ring, in light and dark | the token generator solves each color against its surfaces; see [Theming](/docs/theming#contrast-by-construction) |
-| Targets are at least 44×44 CSS pixels on every pointer | the `--wui-size-target` token; the compact density opt-in lowers it to 24 px only where no touch input exists |
-| Motion respects the user: `prefers-reduced-motion` and `data-wui-motion` | the motion tokens and the stylesheet |
-| In forced-colors mode controls keep a boundary and focus keeps an outline; `prefers-contrast: more` strengthens borders | the stylesheet |
-| Text scales: type in `rem`, content reflows at 320 CSS px and at 200% root size | the tokens and the stylesheet |
-| Right-to-left and logical properties | the stylesheet uses logical properties only; `start` and `end` placement follow the writing direction |
-| Without JavaScript or without a platform feature, the content is still there, readable and, where HTML allows, operable | see [Browser support](/docs/browser-support) |
-| Developer warnings when a React component is used so that it would fail a person (no accessible name, a form field without a label) | [diagnostics](/docs/diagnostics), in development builds; Vue, Svelte and Elements do not raise them yet |
+**A** · 1.3.1, 2.1.1, 2.1.2, 2.1.4, 2.3.1, 2.4.3, 2.5.1, 2.5.3, 2.5.4, 3.2.1, 3.2.2, 4.1.2
+
+**AA** · 1.3.4, 1.4.3, 1.4.4, 1.4.10, 1.4.12, 1.4.13, 2.4.7, 2.5.7, 4.1.3
+
+The default theme checks 106 color pairs per scheme. Text tokens target 7∶1, fills and their foregrounds 4.5∶1, control borders and focus rings 3∶1. [Theming](/docs/theming) explains how to check overrides.
+
+## Partial support and manual observations (7)
+
+- **1.3.2** · Reading order was compared with visual order in both directions. Check custom grid placement and reordering.
+
+- **1.4.1** · Selected and invalid states use marks, movement or patterns in the sampled controls. Keep cues beyond color in your graphics.
+
+- **2.2.2** · The seven automatic effects reviewed stop within five seconds. Let people pause or stop ongoing updates and streams.
+
+- **2.5.2** · Controls activate on release or allow cancellation of a preview. Check custom handlers and physical touch devices.
+
+- **1.4.11** · Sampled control boundaries and state marks meet 3∶1. Check custom themes and overlays against the actual background.
+
+- **2.4.11** · Keyboard focus stayed visible past fixed bars, toasts and a sticky table header in the layouts checked. Retest your own scroll containers.
+
+- **2.5.8** · The default target is 44×44 CSS pixels. Compact density permits 24×24 only without a coarse pointer. Check actual hit areas, including labels.
+
+## Page responsibilities
+
+WeiUI provides attributes, parts or controls for 12 criteria. Supply meaningful labels, alternatives, instructions, errors and timing controls. [Diagnostics](/docs/diagnostics) help identify missing information.
+
+1.1.1, 2.2.1, 2.4.1, 2.4.4, 3.3.1, 3.3.2, 1.3.5, 2.4.6, 3.2.4, 3.3.3, 3.3.4, 3.3.8
+
+The remaining 15 criteria concern the host page, including media alternatives, language, titles, navigation and consistent help.
+
+1.2.1, 1.2.2, 1.2.3, 1.3.3, 1.4.2, 2.4.2, 3.1.1, 3.2.6, 3.3.7, 1.2.4, 1.2.5, 1.4.5, 2.4.5, 3.1.2, 3.2.3
 
 ## Level AAA
 
-Four AAA criteria are met by WeiUI's own parts:
-
-| Criterion | How |
-|-----------|-----|
-| 2.1.3 Keyboard (No Exception) | the parts a pointer drags (Slider, Splitter, ColorPicker) are fully operable by keys |
-| 2.3.3 Animation from Interactions | under `prefers-reduced-motion: reduce` only opacity and colors change; `data-wui-motion="off"` removes every transition and animation |
-| 2.5.5 Target Size (Enhanced) | the 44 px target above; the compact density is an opt-in step down to AA |
-| 2.5.6 Concurrent Input Mechanisms | no part restricts or switches off an input modality |
-
-Enhanced contrast (1.4.6) is not claimed. The text tokens are solved for 7:1, its ratio, and validated as token pairs, but rendered pages are not audited at that ratio.
-
-## How it is tested
-
-1. **Behavior scenarios, by role.** `packages/scenarios` holds, per component, the scenarios a user of a keyboard or a screen reader would go through ("arrow keys move between tabs", "Escape closes and focus returns to the trigger"). A scenario finds things by role and accessible name, as a user of assistive technology would, never by class or test id. The same scenario file runs against React, Vue, Svelte and Elements. A component that passes in one and fails in another is a bug in the binding.
-2. **A real browser.** `packages/browser-tests` runs every scenario with real input (key presses and mouse or touch events through Playwright) in Chromium, Firefox and WebKit, and audits every state the scenarios reach with axe's WCAG 2.2 A and AA rules. Two AAA rules run as well (links with the same name go to the same place; no timed refresh); axe's AAA contrast rule is switched off. Before each action, the role queries the scenario made are asked again of the browser's own accessibility tree (in Chromium); a disagreement fails the scenario. In Chromium the matrix also covers dark, right-to-left, forced colors, reduced motion, more contrast, touch (a phone viewport with a coarse pointer) and reflow (320 px wide with the root font at 200%). In the touch project every element of a WeiUI component that has a widget role is measured at 44×44 CSS px or more; a link inside a sentence is exempt. It runs in its own CI job, not in `pnpm verify`.
-3. **Contrast validation.** The token build measures the 212 contrast pairs the theme generator enforces (106 per scheme) on the built stylesheet and fails on any below its target. The text pairs are 7:1; the fills and their text are 4.5:1; control boundaries and the focus ring are 3:1.
-4. **Findings are recorded, not hidden.** Where the browser run finds something that is not fixed at once, it is recorded in the browser-tests package (`known/failures.ts`, `known/findings.json`) and runs as an expected failure; when it starts passing, the run fails until the entry is removed. Today the list holds WebKit-only cases and no audit finding.
+Of the 31 AAA criteria, 4 have additional component support in the reviewed scope (2.1.3, 2.3.3, 2.5.5, 2.5.6). These concern keyboard access, motion preferences, default target size and concurrent input. WeiUI makes no overall AAA claim. Retired criterion 4.1.1 is excluded from the counts.
 
 ## What is not verified
 
-- **Real screen readers.** No pass with NVDA, JAWS, VoiceOver, TalkBack or Narrator has been done. The scenarios and axe check names, roles and states and the browser's accessibility tree; they cannot tell what a screen reader says or how it reads a live region. The announcements of the [AI components](/docs/ai-components) are the part most in need of it.
-- **The matrix outside Chromium.** Dark, right-to-left, forced colors, reduced motion, more contrast, touch and reflow are emulated in Chromium only. Firefox and WebKit run the scenarios and axe in the default theme.
-- **Criteria with no automated check yet.** Content on hover (1.4.13): a shown tooltip closes when the pointer leaves its trigger, so it cannot be hovered. Dragging (2.5.7): a Splitter cannot be resized in steps with a single pointer without dragging. Focus not obscured (2.4.11), text spacing (1.4.12) and label in name (2.5.3) are not checked by any test.
-- **The focus indicator beyond its first state.** Some component rules replace the outline with their own indicator. That an indicator is drawn is checked under forced colors and on each fixture's first state only.
-- **Modes checked in part.** The forced-colors audit covers the boundaries of nine roles and first-state focus outlines. Under `prefers-contrast: more` only axe runs. `prefers-reduced-transparency` is handled for Toast and ColorPicker and tested nowhere. The compact density (24 px targets) is exercised by no test.
-- **Components that are in React only.** Vue, Svelte and Elements have <RuntimeCoverage form="of-total" /> components; the rest are React only (see the [component overview](/docs/components)). The guarantees above are tested for the components that exist in each runtime.
-- **Visual regression.** There are no screenshot baselines yet: a color or spacing change that keeps the contrast rules is not detected automatically.
-- **ColorPicker's popup is not on the platform's top layer.** It is positioned by the stylesheet and is covered by the same scenarios, but it can be clipped by an ancestor with `overflow: hidden`, which the overlay components cannot.
-- **Your content.** Headings, link text, alternative text, language, color choices outside the tokens, and the order of your page.
+Real screen reader output remains unverified. Browser accessibility trees and live-region text cannot establish what NVDA, JAWS, VoiceOver, TalkBack or Narrator announce. Check speech, reading order, zoom, translated labels and custom colors on the devices you support.
+
+The mode checks use Chromium emulation. Coverage of dark mode, right-to-left layout, forced colors, reduced motion, contrast, touch and reflow varies by fixture. WebKit checks do not verify Safari under load. [Browser support](/docs/browser-support) describes engine coverage.
 
 ## Reporting a problem
 
-An accessibility barrier in WeiUI is a bug, whatever its level. Report it with the component, the runtime, the browser and the assistive technology on [the issue tracker](https://github.com/xiaooye/weiui/issues).
+Include the component, runtime, browser, assistive technology and steps to reproduce when [reporting a barrier](https://github.com/xiaooye/weiui/issues).
