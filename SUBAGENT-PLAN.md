@@ -4,7 +4,7 @@
 
 ## 现在的状态
 
-- **Q2 / DEV-04**　C:/Code/weiui-p1，feat/m2-foundation。用户授权略过 P8 余项。M1 17d55bfe 在原分支保留，RC-05 通过，RC-06 至 RC-08 暂缓。M2 证据 C:/Code/weiui-m2-evidence/，下一步 Q2 / DEV-04，见 docs/milestones/0.1.x/workflow.md。无本地阻塞。
+- **Q3 / EXT-01**　C:/Code/weiui-p1，feat/m2-foundation。用户授权略过 P8 余项。M1 17d55bfe 在原分支保留，RC-05 通过，RC-06 至 RC-08 暂缓。M2 证据 C:/Code/weiui-m2-evidence/，下一步 Q3 / EXT-01，见 docs/milestones/0.1.x/extension.md。无本地阻塞。
 - Q6 按用户要求以免费、本地可复现的开源交付为准，外部适配单列。Q1 工程历史、人工底表和 Q2 的 DEV-03 由 gpt-6.2-sol medium 分担，峰值 2，调用数与实际 token 不可得。
 - P2/P3 委派均为 gpt-6.2-sol medium，峰值 3。WCAG、SSR、原生声明、键表、选项、Svelte、Vue、指针审计、拖动控制器调用分别约 13、22、不可得、25、17、15、12、17、24 次，静态诊断委派约 13 次，PIPE-13 上游核对调用数不可得，同一模型档位，实际 token 不可得。开发期沿用 Biome 2.6.11，冻结已复核，2026-12-26 14:35 UTC 后在新输入撤销临时版本放行。DEP-10 独立委派 gpt-6.2-sol medium 约 14 次调用，实际 token 不可得。证据见 [P0](docs/milestones/0.1.0/pipeline.md)。P0 三次独立委派均为 gpt-6.2-sol medium，峰值并行 2，轻项调度、报告、归档各约 10、13、8 次工具调用，实际 token 不可得。
 - [M1 冻结交接](docs/milestones/0.1.0/candidate.md)。不得混入 M2 变更。M2 全量、外部发布及付费评测均未授权。
