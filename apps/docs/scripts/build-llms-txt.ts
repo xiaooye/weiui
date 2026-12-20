@@ -1,6 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { publicText } from "@weiui/core/distribution";
+import { componentRegistry } from "@weiui/core/registry";
 import {
   componentFacts,
   IMPORT_SUBPATHS,
@@ -15,6 +16,10 @@ import { STATIC_ENDPOINTS } from "./build-static-endpoints";
 const from = <T>(mod: T): T => (mod as unknown as { default?: T }).default ?? mod;
 const { AGENT_PATHS } = from(await import("../src/lib/agent-readiness"));
 const { LOCALE_INFO, PREFIXED_LOCALES, DEFAULT_LOCALE } = from(await import("../src/i18n/config"));
+const { messagesOf } = from(await import("../src/i18n/index"));
+const { RUNTIME_LABEL, RUNTIMES, runtimeText } = from(await import("../src/lib/runtime-text"));
+const { describeRuntimes, runtimeCount, runtimeNames, reactOnlyNames } =
+  runtimeText(componentRegistry);
 type Locale = import("../src/i18n/config").Locale;
 
 /**
@@ -120,10 +125,54 @@ function extractDescription(raw: string): string {
 /** A fenced code block, whole: its text is code, not MDX, and stays as written. */
 const FENCE = /^(```|~~~)[^\n]*\n[\s\S]*?^\1[ \t]*$/gm;
 
+/** Keep the same registry facts in the index, Markdown and rendered page. */
+function runtimeProse(text: string, locale: Locale) {
+  const t = messagesOf(locale).runtimes;
+  return text
+    .replace(/<RuntimeCoverage\b([^>]*)\/>/g, (_, attrs: string) =>
+      runtimeCount(
+        locale,
+        RUNTIMES.find((key) => attrs.includes(`runtime="${key}"`)),
+        attrs.includes('form="of-total"') ? "of-total" : "count",
+      ),
+    )
+    .replace(/<RuntimeList\b([^>]*)\/>/g, (_, attrs: string) =>
+      runtimeNames(
+        locale,
+        RUNTIMES.find((key) => attrs.includes(`runtime="${key}"`)),
+      ),
+    )
+    .replace(/<ReactOnlyList\s*\/>/g, () => reactOnlyNames(locale))
+    .replace(
+      /<Runtimes name="([^"]+)"\s*\/>/g,
+      (_, name: string) => describeRuntimes(name, locale) ?? "",
+    )
+    .replace(/<RuntimeMatrix\s*\/>/g, () => {
+      const columns = [
+        t.component,
+        t.class,
+        t.status,
+        ...RUNTIMES.map((key) => RUNTIME_LABEL[key]),
+      ];
+      return [
+        columns,
+        columns.map(() => "---"),
+        ...componentRegistry.map((entry) => [
+          entry.name,
+          entry.portability,
+          entry.status,
+          ...RUNTIMES.map((key) => (entry.frameworks[key] ? t.yes : "—")),
+        ]),
+      ]
+        .map((row) => `| ${row.join(" | ")} |`)
+        .join("\n");
+    });
+}
+
 /** Strip MDX-specific JSX + imports so the body is plain markdown; fenced code is left alone. */
-function stripMdxJsx(raw: string): string {
+function stripMdxJsx(raw: string, locale: Locale): string {
   const prose = (text: string) =>
-    text
+    runtimeProse(text, locale)
       // Drop `import ... from "...";` lines.
       .replace(/^import\s+[^\n]*$/gm, "")
       // Drop multi-line `<Preview ...>...</Preview>` blocks (including
@@ -161,7 +210,7 @@ function coveredComponents(raw: string, segments: string[]): string[] {
  * Every documentation page, read from its MDX source, sorted by URL: the English pages, or with
  * `root` another tree of the same shape (a language's translations, `src/content/<locale>/docs`).
  */
-export function readDocs(root = DOCS_ROOT): DocPage[] {
+export function readDocs(root = DOCS_ROOT, locale: Locale = DEFAULT_LOCALE): DocPage[] {
   const files = walk(root);
   const pages: DocPage[] = [];
   for (const file of files) {
@@ -171,8 +220,8 @@ export function readDocs(root = DOCS_ROOT): DocPage[] {
       .replace(/(^|\/)page\.mdx$/, "");
     const href = rel === "" ? "/docs" : `/docs/${rel}`;
     const title = extractTitle(raw);
-    const description = extractDescription(raw);
-    const body = stripMdxJsx(raw);
+    const description = runtimeProse(extractDescription(raw), locale);
+    const body = stripMdxJsx(raw, locale);
     const segments = rel === "" ? [] : rel.split("/");
     const isComponent = segments[0] === "components" && segments.length === 2;
     const isFoundation = segments.length === 1 && FOUNDATION_SLUGS.has(segments[0] ?? "");
@@ -189,7 +238,7 @@ export function readDocs(root = DOCS_ROOT): DocPage[] {
  */
 export function readLocalizedDocs(locale: Locale, english = readDocs()): DocPage[] {
   const translated = new Map(
-    readDocs(join(process.cwd(), "src", "content", locale, "docs")).map((page) => [
+    readDocs(join(process.cwd(), "src", "content", locale, "docs"), locale).map((page) => [
       page.href,
       page,
     ]),
@@ -215,6 +264,7 @@ export function readLocalizedDocs(locale: Locale, english = readDocs()): DocPage
           kind: page.kind,
           covers: page.covers,
           body: inLanguage(own.body),
+          description: inLanguage(own.description),
           lang: LOCALE_INFO[locale].lang,
         }
       : {
@@ -316,7 +366,7 @@ function renderSmall(pages: DocPage[], siteUrl: string, mcpTools: readonly strin
   out.push("# WeiUI");
   out.push("");
   out.push(
-    "> An accessible design system for React, Vue, Svelte and Web Components on one framework-neutral core: components, CSS and design tokens, AI interface components, and machine-readable metadata for coding agents. One npm package, `@weiui/react` and the other runtimes as subpaths. WCAG-driven: contrast checked by construction, 44 px targets, keyboard behaviour tested in four runtimes. MIT license.",
+    "> An accessible design system for React, Vue, Svelte and Web Components on one framework-neutral core: components, CSS and design tokens, AI interface components, and machine-readable metadata for coding agents. One npm package, `@weiui/react` and the other runtimes as subpaths. WCAG-driven: contrast checked by construction, 44 px default targets, keyboard behaviour tested in four runtimes. MIT license.",
   );
   out.push("");
   out.push("## Getting started");

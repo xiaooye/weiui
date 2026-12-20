@@ -1,35 +1,15 @@
-import { componentRegistry, getComponentMetadata, type WeiFramework } from "@weiui/core/registry";
-import { DEFAULT_LOCALE, type Locale } from "../../i18n/config";
-import { format, joinList, messagesOf } from "../../i18n/index";
+import { componentRegistry, type WeiFramework } from "@weiui/core/registry";
+import type { Locale } from "../../i18n/config";
+import { messagesOf } from "../../i18n/index";
+import { RUNTIME_LABEL, RUNTIMES, runtimeText } from "../../lib/runtime-text";
+
+const { describeRuntimes, runtimeCount, runtimeNames, reactOnlyNames } =
+  runtimeText(componentRegistry);
+
+export { describeRuntimes };
+
 import { renderLocale } from "../../i18n/server";
 import { ScrollTable } from "../mdx/ScrollTable";
-
-const RUNTIME_LABEL: Readonly<Record<WeiFramework, string>> = {
-  react: "React",
-  vue: "Vue",
-  svelte: "Svelte",
-  elements: "Elements",
-};
-
-const RUNTIMES = Object.keys(RUNTIME_LABEL) as WeiFramework[];
-
-/** The sentence a component's runtime availability makes: the registry's, in words. */
-export function describeRuntimes(
-  name: string,
-  locale: Locale = DEFAULT_LOCALE,
-): string | undefined {
-  const entry = getComponentMetadata(name);
-  if (!entry) return undefined;
-  const t = messagesOf(locale).runtimes;
-  const have = RUNTIMES.filter((runtime) => entry.frameworks[runtime]);
-  const status = entry.status === "stable" ? "" : ` (${entry.status})`;
-  if (have.length === RUNTIMES.length) return format(t.all, { status });
-  if (have.length === 1 && have[0] === "react") return format(t.reactOnly, { status });
-  return format(t.some, {
-    list: have.map((runtime) => RUNTIME_LABEL[runtime]).join(", "),
-    status,
-  });
-}
 
 /**
  * What the runtime components take beside their own props: a language. A page does not give one:
@@ -98,21 +78,7 @@ export function RuntimeCoverage({
   runtime?: WeiFramework;
   form?: "of-total" | "count";
 } & Localized) {
-  const shipped = componentRegistry.filter((entry) =>
-    runtime === undefined
-      ? entry.frameworks.vue && entry.frameworks.svelte && entry.frameworks.elements
-      : entry.frameworks[runtime],
-  ).length;
-  return (
-    <>
-      {form === "count"
-        ? shipped
-        : format(messagesOf(locale).runtimes.ofTotal, {
-            count: shipped,
-            total: componentRegistry.length,
-          })}
-    </>
-  );
+  return <>{runtimeCount(locale, runtime, form)}</>;
 }
 
 /**
@@ -123,14 +89,7 @@ export function RuntimeList({
   runtime,
   locale = renderLocale().content,
 }: { runtime?: WeiFramework } & Localized) {
-  const names = componentRegistry
-    .filter((entry) =>
-      runtime === undefined
-        ? entry.frameworks.vue && entry.frameworks.svelte && entry.frameworks.elements
-        : entry.frameworks[runtime],
-    )
-    .map((entry) => entry.name);
-  return <>{joinList(messagesOf(locale), names)}</>;
+  return <>{runtimeNames(locale, runtime)}</>;
 }
 
 /**
@@ -138,12 +97,5 @@ export function RuntimeList({
  * libraries, which stay React-only. A page that names them stays true if one ever comes out.
  */
 export function ReactOnlyList({ locale = renderLocale().content }: Localized) {
-  const names = componentRegistry
-    .filter(
-      (entry) =>
-        entry.frameworks.react &&
-        !(entry.frameworks.vue && entry.frameworks.svelte && entry.frameworks.elements),
-    )
-    .map((entry) => entry.name);
-  return <>{joinList(messagesOf(locale), names)}</>;
+  return <>{reactOnlyNames(locale)}</>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { publicText } from "@weiui/core/distribution";
 import {
   Button,
   Field,
@@ -152,7 +153,7 @@ export function ThemeBuilder({ locale }: { locale: Locale }) {
 
   const radius = Number(state.values.radius);
   const css = exportCss(state.theme, state.applied);
-  const code = createThemeCode(state.applied);
+  const code = publicText(createThemeCode(state.applied));
   const dtcg = {
     light: exportDtcg(state.theme, state.applied, "light"),
     dark: exportDtcg(state.theme, state.applied, "dark"),
