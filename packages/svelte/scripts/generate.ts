@@ -1474,8 +1474,9 @@ class PartPrinter {
       this.binding("page.svelte.ts", "useOutsidePress");
       const inside = [main.slice(6), ...part.outsidePress.map((each) => this.expr(each))];
       const ask = this.ask("outsidePress");
+      const callback = ask !== undefined && part.asksFromRoot?.includes(ask) ? `root.${ask}` : ask;
       script.push(
-        `useOutsidePress(() => [${inside.join(", ")}], ${ctrl}, ${openFn}${ask === undefined ? "" : `, () => ${ask}`});`,
+        `useOutsidePress(() => [${inside.join(", ")}], ${ctrl}, ${openFn}${callback === undefined ? "" : `, () => ${callback}`});`,
       );
     }
     if (part.scrollOutside !== undefined && main && openFn) {

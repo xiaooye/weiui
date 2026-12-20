@@ -86,7 +86,7 @@ AutoCompleteList#2	from svelte
 AutoCompleteListProps	interface AutoCompleteListProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
 AutoCompleteListProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
 AutoCompleteListProps.children	children?: Snippet
-AutoCompleteProps	interface AutoCompleteProps extends Omit<SvelteHTMLElements["div"], "children" | "inputValue" | "defaultInputValue" | "filter" | "openOnFocus" | "autoHighlight" | "allowCustomValue" | "disabled" | "loading" | "id" | "value" | "defaultValue" | "open" | "loop" | "options" | "emptyText" | "name" | "required" | "form" | "label" | "placeholder" | "clearable" | "onInputValueChange" | "onValueChange" | "onOpenChange" | "option" | "emptyState">
+AutoCompleteProps	interface AutoCompleteProps extends Omit<SvelteHTMLElements["div"], "children" | "inputValue" | "defaultInputValue" | "filter" | "openOnFocus" | "autoHighlight" | "allowCustomValue" | "disabled" | "loading" | "id" | "value" | "defaultValue" | "open" | "loop" | "options" | "emptyText" | "name" | "required" | "form" | "label" | "placeholder" | "clearable" | "onInteractOutside" | "onInputValueChange" | "onValueChange" | "onOpenChange" | "option" | "emptyState">
 AutoCompleteProps.allowCustomValue	allowCustomValue?: boolean
 AutoCompleteProps.autoHighlight	autoHighlight?: boolean
 AutoCompleteProps.clearable	clearable?: boolean
@@ -104,6 +104,7 @@ AutoCompleteProps.loading	loading?: boolean
 AutoCompleteProps.loop	loop?: boolean
 AutoCompleteProps.name	name?: string
 AutoCompleteProps.onInputValueChange	onInputValueChange?: (inputValue: string) => void
+AutoCompleteProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 AutoCompleteProps.onOpenChange	onOpenChange?: (open: boolean) => void
 AutoCompleteProps.onValueChange	onValueChange?: (value: string) => void
 AutoCompleteProps.open	open?: boolean
@@ -296,9 +297,10 @@ Combobox	from svelte
 Combobox#2	from svelte
 ComboboxContent	from svelte
 ComboboxContent#2	from svelte
-ComboboxContentProps	interface ComboboxContentProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
+ComboboxContentProps	interface ComboboxContentProps extends Omit<SvelteHTMLElements["div"], "children" | "onInteractOutside" | "child">
 ComboboxContentProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
 ComboboxContentProps.children	children?: Snippet
+ComboboxContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 ComboboxEmpty	from svelte
 ComboboxEmpty#2	from svelte
 ComboboxEmptyProps	interface ComboboxEmptyProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
@@ -369,7 +371,7 @@ DatePickerContent	from svelte
 DatePickerContent#2	from svelte
 DatePickerContentProps	interface DatePickerContentProps extends Omit<SvelteHTMLElements["div"], "children">
 DatePickerContentProps.children	children?: Snippet
-DatePickerProps	interface DatePickerProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "mode" | "value" | "defaultValue" | "range" | "onRangeChange" | "disabled" | "placeholder" | "clearable" | "min" | "max" | "isDateDisabled" | "variant" | "label" | "presets" | "firstDayOfWeek" | "monthChoice" | "name" | "form" | "locale" | "onValueChange" | "topSlot">
+DatePickerProps	interface DatePickerProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "mode" | "value" | "defaultValue" | "range" | "onRangeChange" | "disabled" | "placeholder" | "clearable" | "min" | "max" | "isDateDisabled" | "variant" | "label" | "presets" | "firstDayOfWeek" | "monthChoice" | "name" | "form" | "locale" | "onInteractOutside" | "onValueChange" | "topSlot">
 DatePickerProps.clearable	clearable?: boolean
 DatePickerProps.defaultValue	defaultValue?: Date | null
 DatePickerProps.disabled	disabled?: boolean
@@ -384,6 +386,7 @@ DatePickerProps.min	min?: Date
 DatePickerProps.mode	mode?: CalendarMode
 DatePickerProps.monthChoice	monthChoice?: boolean
 DatePickerProps.name	name?: string
+DatePickerProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 DatePickerProps.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
 DatePickerProps.onValueChange	onValueChange?: (value: Date | null) => void
 DatePickerProps.placeholder	placeholder?: string
@@ -728,7 +731,7 @@ MultiSelect#2	from svelte
 MultiSelectList	from svelte
 MultiSelectList#2	from svelte
 MultiSelectListProps	interface MultiSelectListProps extends Omit<SvelteHTMLElements["div"], "children">
-MultiSelectProps	interface MultiSelectProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "label" | "value" | "defaultValue" | "max" | "creatable" | "onCreate" | "disabled" | "loading" | "loop" | "grouped" | "options" | "name" | "form" | "required" | "placeholder" | "selectAll" | "onValueChange">
+MultiSelectProps	interface MultiSelectProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "label" | "value" | "defaultValue" | "max" | "creatable" | "onCreate" | "disabled" | "loading" | "loop" | "grouped" | "options" | "name" | "form" | "required" | "placeholder" | "selectAll" | "onInteractOutside" | "onValueChange">
 MultiSelectProps.creatable	creatable?: boolean
 MultiSelectProps.defaultValue	defaultValue?: readonly string[]
 MultiSelectProps.disabled	disabled?: boolean
@@ -741,6 +744,7 @@ MultiSelectProps.loop	loop?: boolean
 MultiSelectProps.max	max?: number
 MultiSelectProps.name	name?: string
 MultiSelectProps.onCreate	onCreate?: (value: string) => void
+MultiSelectProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 MultiSelectProps.onValueChange	onValueChange?: (value: readonly string[]) => void
 MultiSelectProps.options	options: readonly MultiSelectOption[]
 MultiSelectProps.placeholder	placeholder?: string
@@ -871,9 +875,10 @@ Select	from svelte
 Select#2	from svelte
 SelectContent	from svelte
 SelectContent#2	from svelte
-SelectContentProps	interface SelectContentProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
+SelectContentProps	interface SelectContentProps extends Omit<SvelteHTMLElements["div"], "children" | "onInteractOutside" | "child">
 SelectContentProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
 SelectContentProps.children	children?: Snippet
+SelectContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 SelectItem	from svelte
 SelectItem#2	from svelte
 SelectItemProps	interface SelectItemProps extends Omit<SvelteHTMLElements["div"], "children" | "value" | "disabled" | "child">

@@ -113,6 +113,12 @@ npx weiui migrate src                # the rename codemod (see "Upgrading")
 
 The checker reads React JSX/TSX, Vue, Svelte and HTML. Review its separate analysis limitations and inspect dynamic values and external styles in the running page.
 
+## Fix component structure
+
+For `WUI003`, start at the reported part and find the nearest root of the same family. In nested tabs, the inner `TabsTrigger` needs its own `TabsList`. Give each trigger a unique `value` within that group and use the same value for its panel.
+
+Tool authors can check ancestry with `partPlacement` from `@wx-dev/ui/core/spec` and identify duplicate parts within one group with `partIdentity` from `@wx-dev/ui/core`. Keep branches you cannot resolve statically. Bind callbacks such as outside presses in the host, outside the GenUI JSON document.
+
 ## Diagnostics while it runs
 
 In development, the components report what they cannot fix themselves: a missing accessible name, a controlled value without a handler, two messages with one id, a confirmation with no announcer. Each message has a code, what is wrong and how to fix it, and a link to [its entry](/docs/diagnostics) (`WUI101` to `WUI108` for the core and the components, `WUI201` to `WUI210` for the AI components). In production they are silent and stripped (one exception: a part rendered outside its root, `WUI101`, still throws), and in development any code can be silenced with `configureDiagnostics`. An agent that runs your tests or dev server sees them, and `get_diagnostic` explains any code it meets.

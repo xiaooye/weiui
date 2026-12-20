@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 19fc6359c755c6dc -->
+<!-- @generated ee2ec01f6a80cd1b -->
 <script lang="ts">
 import { labelOf, showOverlay } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
@@ -8,13 +8,20 @@ import { useOutsidePress, useOverlayLayer } from "../../binding/page.svelte.ts";
 import { SelectContext } from "./context.ts";
 import { type SelectContentProps } from "./types.ts";
 
-let { children, child, class: className, ...rest }: SelectContentProps = $props();
+let {
+  onInteractOutside,
+  children,
+  child,
+  class: className,
+  ...rest
+}: SelectContentProps = $props();
 const root = SelectContext.get("SelectContent");
 let contentElement: HTMLElement | null = $state(null);
 useOutsidePress(
   () => [contentElement, root.triggerElement],
   root.controller,
   () => root.controller.isOpen(),
+  () => onInteractOutside,
 );
 useOverlayLayer(
   () => root.controller.isOpen(),

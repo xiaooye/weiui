@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 71d7ec9d742f70e9
+// @generated 63bdd50eaa7e0605
 import {
   announceFormValue,
   createMultiSelectController,
@@ -30,6 +30,7 @@ export const MultiSelectContext = /* @__PURE__ */ createContext<
     readonly label: () => string | undefined;
     readonly loading: () => boolean | undefined;
     readonly selectAll: () => boolean | undefined;
+    readonly onInteractOutside: () => ((event: MouseEvent) => void) | undefined;
   }
 >("MultiSelect");
 
@@ -81,6 +82,11 @@ export const MultiSelect = /* @__PURE__ */ defineComponent({
     placeholder: String,
     /** Offers a first option that chooses every enabled option, or none once all are chosen. */
     selectAll: Boolean,
+    /**
+     * Called when a press lands outside the list and the multi-select control. Call
+     * `event.preventDefault()` to keep it open.
+     */
+    onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
   },
   emits: { "update:modelValue": (_value: readonly string[]) => true },
   setup(props, { attrs, emit }) {
@@ -121,6 +127,7 @@ export const MultiSelect = /* @__PURE__ */ defineComponent({
       label: () => props.label,
       loading: () => props.loading,
       selectAll: () => props.selectAll,
+      onInteractOutside: () => props.onInteractOutside,
     });
     useFormReset(
       () => formAnchor.value,
@@ -252,6 +259,7 @@ export const MultiSelectList = /* @__PURE__ */ defineComponent({
       () => [dropdown.value, root.container.value],
       root.controller,
       () => root.read().isOpen(),
+      () => root.onInteractOutside(),
     );
     useOverlayLayer(
       () => root.read().isOpen(),

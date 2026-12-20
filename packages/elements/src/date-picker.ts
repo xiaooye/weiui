@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ce803cf63397be7b
+// @generated 471b491c8e2da25b
 import {
   announceFormValue,
   type CalendarMode,
@@ -35,6 +35,11 @@ import { el, hide, list, lit, slot, text } from "./runtime/render.js";
 export interface WuiDatePickerEventMap extends HTMLElementEventMap {
   /** The value a user asked for. Cancelable: preventing it keeps the value as it was. */
   "value-change": CustomEvent<Date | null>;
+  /**
+   * DatePicker asks before a press outside closes it, dispatched on its element with the DOM
+   * event as its detail; it bubbles. Cancelable: preventing it refuses the step.
+   */
+  "interact-outside": CustomEvent<MouseEvent>;
 }
 
 /** DatePicker's plan, compiled: its parts, its models and its controller. */
@@ -431,7 +436,7 @@ const family: Family = {
             of: 4,
           },
         ],
-        [outsidePress, { i: (x: X) => [x.ref("control")] }],
+        [outsidePress, { i: (x: X) => [x.ref("control")], k: "interact-outside", r: true }],
         [checks, { c: { overlay: ["DatePicker"] } }],
       ],
       sl: { default: [["div", "content", 1]] },

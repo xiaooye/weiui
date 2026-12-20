@@ -16,6 +16,7 @@ WuiMultiSelectElement.required	required: boolean
 WuiMultiSelectElement.selectAll	selectAll: boolean
 WuiMultiSelectElement.value	value: readonly string[]
 WuiMultiSelectEventMap	interface WuiMultiSelectEventMap extends HTMLElementEventMap
+WuiMultiSelectEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiMultiSelectEventMap."value-change"	"value-change": CustomEvent<readonly string[]>
 defineMultiSelect	function defineMultiSelect(): void
 internal:Family	as in elements/index.sig.txt

@@ -4,7 +4,7 @@
 
 ## 现在的状态
 
-- **Q3 / EXT-04**　C:/Code/weiui-p1，feat/m2-foundation。用户授权略过 P8 余项。M1 17d55bfe 在原分支保留，RC-05 通过，RC-06 至 RC-08 暂缓。M2 证据 C:/Code/weiui-m2-evidence/，下一步 Q3 / EXT-04，见 docs/milestones/0.1.x/extension.md。EXT-04 因 GenUI 文本快照与测试目录限制阻塞，先核对现有基准授权，见任务单。
+- **Q4 / ENV-01**　C:/Code/weiui-p1，feat/m2-foundation。用户授权略过 P8 余项。M1 17d55bfe 在原分支保留，RC-05 通过，RC-06 至 RC-08 暂缓。M2 证据 C:/Code/weiui-m2-evidence/，下一步 Q4 / ENV-01，见 docs/milestones/0.1.x/environment.md。无本地阻塞。
 - Q3 基点 e9e69d03，gpt-6.2-sol medium，峰值 3，宿主说明、外部交互、MCP、GenUI 分别约 11、39、16、12 次工具调用，实际 token 不可得。
 - Q3 文档反馈与本地化由 gpt-6.2-sol medium 分工，峰值 3。交互说明 5、9、4 次，属性说明 4、8、4、4 次，指南及迁移约 12、15、9、9 次，首轮上手和组件标题及 EXT-02、05 委派调用数不可得。实际 token 不可得。
 - Q6 按用户要求以免费、本地可复现的开源交付为准，外部适配单列。Q1 工程历史、人工底表和 Q2 的 DEV-03 由 gpt-6.2-sol medium 分担，峰值 2，调用数与实际 token 不可得。

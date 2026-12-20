@@ -174,6 +174,12 @@ const go = (path: string) => console.log("navigate", path);
 />
 ```
 
+## 点击外部时保留列表
+
+需要先确认选择时，在 `onInteractOutside` 中调用 `event.preventDefault()`。React、Vue 和 Svelte 将回调放在 `SelectContent` 或 `ComboboxContent` 上。使用 `MultiSelect`、`AutoComplete` 或 `DatePicker` 时，直接传给组件。Elements 在相应的内容元素或根元素上监听 `interact-outside`，也可以取消该事件。
+
+只有最上层浮层会收到通知。指针需要在浮层外按下并释放，点击触发器或从列表内拖到外面都不会触发。未取消时组件会请求关闭，受控用法仍需更新展开状态。
+
 ## 覆盖层比较
 
 | 特性                      | Tooltip | Popover   | Menu     | Dialog   | Drawer   | CommandPalette |

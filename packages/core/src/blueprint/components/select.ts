@@ -110,6 +110,13 @@ export const select = blueprint({
       args: [labelOf(element("trigger"))],
       when: call("isOpen"),
       outsidePress: [element("trigger")],
+      asks: {
+        onInteractOutside: {
+          before: "outsidePress",
+          description:
+            "Called when a press lands outside the list and its trigger. Call `event.preventDefault()` to keep it open.",
+        },
+      },
       // In the top layer, below the trigger and at least as wide, where the browser can; measured
       // otherwise.
       layer: { anchor: element("trigger"), offset: 4, matchWidth: true },

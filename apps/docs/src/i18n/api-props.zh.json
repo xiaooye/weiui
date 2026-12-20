@@ -936,5 +936,12 @@
   "When the work started, in epoch milliseconds: the elapsed count starts there.": "工作开始时间，以 Unix 纪元毫秒数表示，从该时间开始计算已用时间。",
   "Whether the elapsed seconds show.": "是否显示已用秒数。",
   "Milliseconds of silence after which \"Still working\" is said; `0`: never.": "持续无更新达到指定毫秒数后播报“Still working”，`0` 表示从不播报。",
-  "The least time, in milliseconds, between two labels shown.": "两次标签更新显示之间的最短间隔，单位为毫秒。"
+  "The least time, in milliseconds, between two labels shown.": "两次标签更新显示之间的最短间隔，单位为毫秒。",
+  "Called when a press lands outside the list and its trigger. Call `event.preventDefault()` to keep it open.": "在列表和触发器之外点击时调用。调用 `event.preventDefault()` 可阻止关闭。",
+  "Called when a press lands outside the list and its field. Call `event.preventDefault()` to keep it open.": "在列表和输入框之外点击时调用。调用 `event.preventDefault()` 可阻止关闭。",
+  "Called when a press lands outside both the list and its field (including the clear button). Call `event.preventDefault()` to keep it open.": "在列表和输入区域（含清除按钮）之外点击时调用。调用 `event.preventDefault()` 可阻止关闭。",
+  "Called when a press lands outside the list and the multi-select control. Call `event.preventDefault()` to keep it open.": "在列表和多选框之外点击时调用。调用 `event.preventDefault()` 可阻止关闭。",
+  "Called when a press lands outside the calendar and the date control. Call `event.preventDefault()` to keep it open.": "在日历和日期输入区域之外点击时调用。调用 `event.preventDefault()` 可阻止关闭。",
+  "A press outside the list and its trigger. Call `event.preventDefault()` to keep it open.": "在列表和触发器之外点击时调用。调用 `event.preventDefault()` 可阻止关闭。",
+  "A press outside the list and its field. Call `event.preventDefault()` to keep it open.": "在列表和输入框之外点击时调用。调用 `event.preventDefault()` 可阻止关闭。"
 }

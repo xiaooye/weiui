@@ -113,6 +113,12 @@ npx weiui migrate src                # the rename codemod (see "Upgrading")
 
 检查支持 React JSX/TSX、Vue、Svelte 和 HTML。动态值及外部样式受静态分析能力限制，需要结合实际页面核对。
 
+## 修复组件结构
+
+遇到 `WUI003`，先从出错部件向上查找最近的同类组件。例如，嵌套标签页时，内层的 `TabsTrigger` 需要自己的 `TabsList`。同一组中每个触发器的 `value` 应唯一，并与对应面板一致。
+
+编写工具时，可用 `@wx-dev/ui/core/spec` 的 `partPlacement` 检查父子关系，用 `@wx-dev/ui/core` 的 `partIdentity` 识别同一组内的重复部件。无法静态确定的分支请保留。GenUI 的 JSON 只描述界面，外部点击等回调由宿主绑定。
+
 ## 运行时的诊断
 
 开发环境中，组件会报告无法自动修正的用法，例如可访问名称缺失、受控属性缺少变更回调、消息 ID 重复或确认组件缺少播报器。诊断信息包含代码、问题说明、修复建议和[对应条目](/docs/diagnostics)的链接。常规组件使用 `WUI101` 至 `WUI108`，AI 组件使用 `WUI201` 至 `WUI210`。生产构建会移除这些诊断，`WUI101`（部件位于根组件之外）例外，仍会抛出错误。开发环境中可通过 `configureDiagnostics` 禁用指定诊断。代理可以从开发服务器及检查流程读取这些信息，并使用 `get_diagnostic` 查询修复建议。

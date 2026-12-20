@@ -16,9 +16,10 @@ AccordionTrigger	function AccordionTrigger({ children, ...props }: AccordionTrig
 AccordionTriggerProps	interface AccordionTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
 AccordionTriggerProps.children	children: ReactNode
 Combobox	function Combobox({ children, defaultValue, onValueChange }: ComboboxProps): import("react").JSX.Element
-ComboboxContent	function ComboboxContent({ children, ...props }: ComboboxContentProps): import("react").JSX.Element | null
+ComboboxContent	function ComboboxContent({ children, onInteractOutside, ...props }: ComboboxContentProps): import("react").JSX.Element | null
 ComboboxContentProps	interface ComboboxContentProps extends HTMLAttributes<HTMLDivElement>
 ComboboxContentProps.children	children: ReactNode
+ComboboxContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 ComboboxEmpty	function ComboboxEmpty({ children }: ComboboxEmptyProps): import("react").JSX.Element
 ComboboxEmptyProps	interface ComboboxEmptyProps
 ComboboxEmptyProps.children	children: ReactNode
@@ -132,9 +133,10 @@ PopoverTriggerProps	interface PopoverTriggerProps extends ButtonHTMLAttributes<H
 PopoverTriggerProps.asChild	asChild?: boolean
 PopoverTriggerProps.children	children: ReactNode
 Select	function Select({ children, defaultValue, value, onValueChange, name, form, required, }: SelectProps): import("react").JSX.Element
-SelectContent	function SelectContent({ children, ...props }: SelectContentProps): import("react").JSX.Element | null
+SelectContent	function SelectContent({ children, onInteractOutside, ...props }: SelectContentProps): import("react").JSX.Element | null
 SelectContentProps	interface SelectContentProps extends HTMLAttributes<HTMLDivElement>
 SelectContentProps.children	children: ReactNode
+SelectContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 SelectItem	function SelectItem({ value, children, disabled, ...props }: SelectItemProps): import("react").JSX.Element
 SelectItemProps	interface SelectItemProps extends HTMLAttributes<HTMLDivElement>
 SelectItemProps.children	children: ReactNode

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 018e86dd3dbacf98
+// @generated 232fbcf835b7ffa6
 import {
   announceFormValue,
   fieldValidityProps,
@@ -36,6 +36,11 @@ export interface WuiSelectEventMap extends HTMLElementEventMap {
   "value-change": CustomEvent<string>;
   /** The open a user asked for. Cancelable: preventing it keeps the open as it was. */
   "open-change": CustomEvent<boolean>;
+  /**
+   * SelectContent asks before a press outside closes it, dispatched on its element with the DOM
+   * event as its detail; it bubbles. Cancelable: preventing it refuses the step.
+   */
+  "interact-outside": CustomEvent<MouseEvent>;
 }
 
 /** Select's plan, compiled: its parts, its models and its controller. */
@@ -208,7 +213,7 @@ const family: Family = {
       rf: [["content", 0]],
       b: [
         [layer, { an: (x: X) => x.ref("trigger"), of: 4, mw: 1 }],
-        [outsidePress, { i: (x: X) => [x.ref("trigger")] }],
+        [outsidePress, { i: (x: X) => [x.ref("trigger")], k: "interact-outside" }],
         [checks, { c: { overlay: ["Select"] } }],
       ],
       when: (x: X) => x.c.isOpen?.(),

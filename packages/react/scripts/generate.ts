@@ -2489,11 +2489,12 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
         }),
       ];
       const ask = this.askOf(part, "outsidePress");
+      const callback = ask !== undefined && part.asksFromRoot?.includes(ask) ? `root.${ask}` : ask;
       // What it gives the overlays opened inside it, where it has content of its consumer's.
       const holds =
         part.uses.slots.some((each) => each.name === "default") && !handsSlotOn(part.render);
       lines.push(
-        `${holds ? "const overlay = " : ""}useOutsidePress([${inside.join(", ")}], controller, ${openText} ,${ask ?? "undefined"}, "release");`,
+        `${holds ? "const overlay = " : ""}useOutsidePress([${inside.join(", ")}], controller, ${openText} ,${callback ?? "undefined"}, "release");`,
       );
     }
     if (part.scrollOutside !== undefined && main !== undefined && openText !== undefined) {

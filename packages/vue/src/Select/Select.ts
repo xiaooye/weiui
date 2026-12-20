@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5085f4ccda59b0e4
+// @generated b734a74d7e550d3a
 import {
   announceFormValue,
   createSelectController,
@@ -10,7 +10,16 @@ import {
   selectStrings,
   showOverlay,
 } from "@weiui/core";
-import { defineComponent, h, type Ref, ref, type SlotsType, useId, type VNode } from "vue";
+import {
+  defineComponent,
+  h,
+  type PropType,
+  type Ref,
+  ref,
+  type SlotsType,
+  useId,
+  type VNode,
+} from "vue";
 import { asChild } from "../binding/as-child";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
@@ -234,6 +243,11 @@ export const SelectContent = /* @__PURE__ */ defineComponent({
   inheritAttrs: false,
   props: {
     /**
+     * Called when a press lands outside the list and its trigger. Call `event.preventDefault()`
+     * to keep it open.
+     */
+    onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
+    /**
      * Render the single child element in place of this part's own element, with the part's props
      * merged onto it; what the part would render inside it is the child's own.
      */
@@ -247,6 +261,7 @@ export const SelectContent = /* @__PURE__ */ defineComponent({
       () => [content.value, root.trigger.value],
       root.controller,
       () => root.read().isOpen(),
+      () => props.onInteractOutside,
     );
     useOverlayLayer(
       () => root.read().isOpen(),

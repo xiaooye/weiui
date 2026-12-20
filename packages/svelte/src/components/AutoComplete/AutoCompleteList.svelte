@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e2d2c7d0fb5ba85a -->
+<!-- @generated 17edb781f0af2baa -->
 <!--
 @component
 The open list, which the autocomplete renders itself and fills: the listbox of the options the text leaves, and beside it the loading status or what it says when none is left.
@@ -19,6 +19,7 @@ useOutsidePress(
   () => [elementElement, root.wrapperElement],
   root.controller,
   () => root.controller.isOpen(),
+  () => root.onInteractOutside,
 );
 useOverlayLayer(
   () => root.controller.isOpen(),

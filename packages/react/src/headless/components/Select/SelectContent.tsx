@@ -11,15 +11,17 @@ import { useSelectContext } from "./SelectContext";
 export interface SelectContentProps extends HTMLAttributes<HTMLDivElement> {
   /** SelectItem choices and other content displayed within the open popup. */
   children: ReactNode;
+  /** A press outside the list and its trigger. Call `event.preventDefault()` to keep it open. */
+  onInteractOutside?: (event: MouseEvent) => void;
 }
 
-export function SelectContent({ children, ...props }: SelectContentProps) {
+export function SelectContent({ children, onInteractOutside, ...props }: SelectContentProps) {
   const { controller, options, triggerRef } = useSelectContext();
   const contentRef = useRef<HTMLDivElement>(null);
   const isOpen = controller.isOpen();
 
   // The trigger's own click toggles the list: a press on it is not one outside.
-  useOutsidePress([contentRef, triggerRef], controller, isOpen, undefined, "release");
+  useOutsidePress([contentRef, triggerRef], controller, isOpen, onInteractOutside, "release");
   // In the top layer, anchored below the trigger and at least as wide, where the browser can do
   // both; in the page's flow otherwise.
   useOverlayLayer(contentRef, isOpen, {

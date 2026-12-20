@@ -1169,8 +1169,10 @@ class ComponentPrinter {
       this.binding("page", "useOutsidePress");
       const inside = [main.slice(6), ...part.outsidePress.map((each) => this.expr(each, closure))];
       const ask = askOf(part, "outsidePress");
+      const callback =
+        ask !== undefined && part.asksFromRoot?.includes(ask) ? `root.${ask}()` : `props.${ask}`;
       setup.push(
-        `useOutsidePress(() => [${inside.join(", ")}], ${part.root ? "binding" : "root"}.controller, ${openFn}${ask === undefined ? "" : `, () => props.${ask}`});`,
+        `useOutsidePress(() => [${inside.join(", ")}], ${part.root ? "binding" : "root"}.controller, ${openFn}${ask === undefined ? "" : `, () => ${callback}`});`,
       );
     }
     if (part.scrollOutside !== undefined && main && openFn) {

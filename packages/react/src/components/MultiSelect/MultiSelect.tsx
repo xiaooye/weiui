@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a31fc1def23cae53
+// @generated 111b4650e3d77c91
 "use client";
 import {
   announceFormValue,
@@ -59,6 +59,7 @@ const MultiSelectContext = /* @__PURE__ */ createContext<{
   readonly label: string | undefined;
   readonly loading: boolean | undefined;
   readonly selectAll: boolean | undefined;
+  readonly onInteractOutside: ((event: MouseEvent) => void) | undefined;
 } | null>(null);
 
 export interface MultiSelectProps
@@ -76,6 +77,7 @@ export interface MultiSelectProps
     | "max"
     | "name"
     | "onCreate"
+    | "onInteractOutside"
     | "onValueChange"
     | "options"
     | "placeholder"
@@ -125,6 +127,11 @@ export interface MultiSelectProps
   placeholder?: string;
   /** Offers a first option that chooses every enabled option, or none once all are chosen. */
   selectAll?: boolean;
+  /**
+   * Called when a press lands outside the list and the multi-select control. Call
+   * `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string[]) => void;
   /** This part has no default content slot; children are not rendered. */
@@ -150,6 +157,7 @@ export const MultiSelect = /* @__PURE__ */ Object.assign(
       required = false,
       placeholder,
       selectAll = false,
+      onInteractOutside,
       onValueChange,
       "aria-label": attrAriaLabel,
       "aria-labelledby": attrAriaLabelledby,
@@ -197,6 +205,7 @@ export const MultiSelect = /* @__PURE__ */ Object.assign(
           label: label,
           loading: loading,
           selectAll: selectAll,
+          onInteractOutside: onInteractOutside,
         }}
       >
         <div
@@ -322,7 +331,7 @@ export const MultiSelectList = /* @__PURE__ */ Object.assign(
       [dropdownRef, containerRef],
       controller,
       controller.isOpen(),
-      undefined,
+      root.onInteractOutside,
       "release",
     );
     useOverlayLayer(dropdownRef, controller.isOpen(), {

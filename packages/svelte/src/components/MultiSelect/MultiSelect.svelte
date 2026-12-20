@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/multi-select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 1473e92c99857816 -->
+<!-- @generated a2be595ede764754 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -37,6 +37,7 @@ let {
   required = false,
   placeholder,
   selectAll = false,
+  onInteractOutside,
   onValueChange,
   "aria-label": ariaLabelAttribute,
   "aria-labelledby": ariaLabelledbyAttribute,
@@ -103,6 +104,9 @@ MultiSelectContext.set(
     },
     get selectAll() {
       return selectAll;
+    },
+    get onInteractOutside() {
+      return onInteractOutside;
     },
   }),
 );

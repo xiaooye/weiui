@@ -12,6 +12,7 @@ WuiComboboxElement.required	required: boolean
 WuiComboboxElement.value	value: string
 WuiComboboxEventMap	interface WuiComboboxEventMap extends HTMLElementEventMap
 WuiComboboxEventMap."input-value-change"	"input-value-change": CustomEvent<string>
+WuiComboboxEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiComboboxEventMap."open-change"	"open-change": CustomEvent<boolean>
 WuiComboboxEventMap."value-change"	"value-change": CustomEvent<string>
 defineCombobox	function defineCombobox(): void

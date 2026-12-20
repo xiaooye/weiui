@@ -738,13 +738,15 @@ function buildFamily(
           description: `${part.name}'s ${model.name} a user asked for, dispatched on its element; it bubbles. Cancelable: preventing it keeps the ${model.name} as it was.`,
           on: part.name,
         })),
-      ...Object.entries(part.asks ?? {}).map(([prop, kind]) => ({
-        name: askEvent(prop),
-        ts: ASK_EVENTS[kind] ?? "Event",
-        names: [],
-        description: `${part.name} asks before ${ASK_STEPS[kind] ?? kind}, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step.`,
-        on: part.name,
-      })),
+      ...Object.entries(part.asks ?? {})
+        .filter(([prop]) => !part.asksFromRoot?.includes(prop))
+        .map(([prop, kind]) => ({
+          name: askEvent(prop),
+          ts: ASK_EVENTS[kind] ?? "Event",
+          names: [],
+          description: `${part.name} asks before ${ASK_STEPS[kind] ?? kind}, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step.`,
+          on: part.name,
+        })),
       // A callback reported as an event too (`asProp({ event })`): its arguments as the detail.
       ...(part.root
         ? plan.options.flatMap((option) => {
@@ -1885,6 +1887,7 @@ class Compiler {
           opt("o", layer?.open),
           `i: ${this.fn({ $: "list", of: part.outsidePress }, c, "x: X", "value")}`,
           opt("k", asking("outsidePress"), String),
+          part.asksFromRoot?.length ? "r: true" : undefined,
         ]),
       );
     if (part.scrollOutside !== undefined)

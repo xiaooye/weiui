@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 11bf2b81142b665c
+// @generated b12c0d4846979415
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -68,7 +68,13 @@ export interface SelectValueProps
   placeholder?: string;
 }
 
-export interface SelectContentProps extends Omit<SvelteHTMLElements["div"], "children" | "child"> {
+export interface SelectContentProps
+  extends Omit<SvelteHTMLElements["div"], "children" | "onInteractOutside" | "child"> {
+  /**
+   * Called when a press lands outside the list and its trigger. Call `event.preventDefault()` to
+   * keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /** The content. */
   children?: Snippet;
   /**

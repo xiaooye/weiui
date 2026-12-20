@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 37973ab08155e8b1 -->
+<!-- @generated ea4062c49fcca130 -->
 <!--
 @component
 The popup, which the date picker renders itself while open: its presets, then the calendar.
@@ -20,6 +20,7 @@ useOutsidePress(
   () => [contentElement, root.controlElement],
   root.controller,
   () => root.controller.isOpen(),
+  () => root.onInteractOutside,
 );
 useOverlayLayer(
   () => root.controller.isOpen(),

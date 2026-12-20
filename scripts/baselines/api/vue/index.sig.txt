@@ -70,6 +70,7 @@ AutoComplete.$props.loading	loading?: boolean
 AutoComplete.$props.loop	loop?: boolean
 AutoComplete.$props.modelValue	modelValue?: string
 AutoComplete.$props.name	name?: string
+AutoComplete.$props.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 AutoComplete.$props.onUpdate:inputValue	onUpdate:inputValue?: (_value: string) => any
 AutoComplete.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: string) => any
 AutoComplete.$props.onUpdate:open	onUpdate:open?: (_value: boolean) => any
@@ -240,6 +241,7 @@ Combobox.$props.required	required?: boolean
 Combobox.$slots.default	default?: (scope: { value: string; inputValue: string; open: boolean; }) => VNode[]
 ComboboxContent	const ComboboxContent: Vue component
 ComboboxContent.$props.asChild	asChild?: boolean
+ComboboxContent.$props.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 ComboboxContent.$slots.default	default?: () => VNode[]
 ComboboxEmpty	const ComboboxEmpty: Vue component
 ComboboxEmpty.$props.asChild	asChild?: boolean
@@ -292,6 +294,7 @@ DatePicker.$props.mode	mode?: "range" | "single"
 DatePicker.$props.modelValue	modelValue?: Date
 DatePicker.$props.monthChoice	monthChoice?: boolean
 DatePicker.$props.name	name?: string
+DatePicker.$props.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 DatePicker.$props.onRangeChange	onRangeChange?: (range: [Date, Date]) => void
 DatePicker.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: Date | null) => any
 DatePicker.$props.placeholder	placeholder?: string
@@ -564,6 +567,7 @@ MultiSelect.$props.max	max?: number
 MultiSelect.$props.modelValue	modelValue?: ReadonlyArray<string>
 MultiSelect.$props.name	name?: string
 MultiSelect.$props.onCreate	onCreate?: (value: string) => void
+MultiSelect.$props.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 MultiSelect.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: readonly string[]) => any
 MultiSelect.$props.options	options: ReadonlyArray<MultiSelectOption>
 MultiSelect.$props.placeholder	placeholder?: string
@@ -679,6 +683,7 @@ Select.$props.required	required?: boolean
 Select.$slots.default	default?: (scope: { value: string; open: boolean; }) => VNode[]
 SelectContent	const SelectContent: Vue component
 SelectContent.$props.asChild	asChild?: boolean
+SelectContent.$props.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 SelectContent.$slots.default	default?: () => VNode[]
 SelectItem	const SelectItem: Vue component
 SelectItem.$props.asChild	asChild?: boolean

@@ -220,6 +220,14 @@ export const datePicker = blueprint({
       },
       // The button and the field are the picker's own: their click is what opens and closes it.
       outsidePress: [element("control")],
+      asks: {
+        onInteractOutside: {
+          before: "outsidePress",
+          fromRoot: true,
+          description:
+            "Called when a press lands outside the calendar and the date control. Call `event.preventDefault()` to keep it open.",
+        },
+      },
       children: [
         slot(),
         when(not(empty(presets)), [

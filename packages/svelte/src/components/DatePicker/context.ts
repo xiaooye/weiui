@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 59c08536e4959a61
+// @generated 31985ad6dffb6238
 import type {
   CalendarMode,
   CalendarWeekday,
@@ -23,5 +23,6 @@ export const DatePickerContext = defineContext<
     readonly firstDayOfWeek: CalendarWeekday;
     readonly monthChoice: boolean;
     readonly locale: string | undefined;
+    readonly onInteractOutside: ((event: MouseEvent) => void) | undefined;
   }
 >("DatePicker");

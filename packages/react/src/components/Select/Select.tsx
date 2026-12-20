@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated eb7ca39b930eac84
+// @generated a4dd2babc8bfb1b1
 "use client";
 import {
   announceFormValue,
@@ -299,7 +299,12 @@ export const SelectValue = /* @__PURE__ */ Object.assign(
 );
 
 export interface SelectContentProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "onInteractOutside"> {
+  /**
+   * Called when a press lands outside the list and its trigger. Call `event.preventDefault()` to
+   * keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /** Choice items and related contents of the selection popup. */
   children?: ReactNode;
   /**
@@ -311,7 +316,7 @@ export interface SelectContentProps
 
 export const SelectContent = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, SelectContentProps>(function SelectContent(
-    { asChild = false, children, className, ...rest },
+    { onInteractOutside, asChild = false, children, className, ...rest },
     ref,
   ) {
     const root = requireRoot(useContext(SelectContext), "Select", "SelectContent");
@@ -322,7 +327,7 @@ export const SelectContent = /* @__PURE__ */ Object.assign(
       [contentRef, triggerRef],
       controller,
       controller.isOpen(),
-      undefined,
+      onInteractOutside,
       "release",
     );
     useOverlayLayer(contentRef, controller.isOpen(), {

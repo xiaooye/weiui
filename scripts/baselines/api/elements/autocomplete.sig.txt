@@ -19,6 +19,7 @@ WuiAutoCompleteElement.required	required: boolean
 WuiAutoCompleteElement.value	value: string
 WuiAutoCompleteEventMap	interface WuiAutoCompleteEventMap extends HTMLElementEventMap
 WuiAutoCompleteEventMap."input-value-change"	"input-value-change": CustomEvent<string>
+WuiAutoCompleteEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiAutoCompleteEventMap."open-change"	"open-change": CustomEvent<boolean>
 WuiAutoCompleteEventMap."value-change"	"value-change": CustomEvent<string>
 defineAutoComplete	function defineAutoComplete(): void

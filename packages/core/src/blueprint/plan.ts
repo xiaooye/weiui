@@ -316,8 +316,10 @@ export interface PartPlan {
   readonly layer?: LayerSpec;
   readonly focus?: FocusSpec;
   readonly outsidePress?: readonly Expr[];
-  /** Its `asks`: prop → the step it is asked before (added 2026-12-17). Each is in `props` too. */
+  /** Its `asks`: prop → the step it is asked before. The prop belongs to this part or its root. */
   readonly asks?: Readonly<Record<string, AskKind>>;
+  /** Asks whose callback belongs to the root that renders this part. */
+  readonly asksFromRoot?: readonly string[];
   /** Its `scrollOutside`: the controller's method each scroll outside it goes to (added 2026-12-17). */
   readonly scrollOutside?: string;
   readonly documentKeys?: { readonly while: Expr; readonly call: string };
@@ -1105,13 +1107,33 @@ function planOne(
     return chain;
   };
 
+  const rootUses = usesIn(normalized.get(rootName) ?? []);
+  const delegatedAsks = Object.entries(blueprint.parts).flatMap(([name, part]) =>
+    Object.entries(part.asks ?? {})
+      .filter(([, ask]) => ask.fromRoot)
+      .map(([prop, ask]) => {
+        if (name === rootName || ask.before !== "outsidePress")
+          problems.push(
+            `${where(context, name)}: ask "${prop}" can only be delegated from a part's outside press`,
+          );
+        if (!rootUses.some((node) => node.part === name))
+          problems.push(
+            `${where(context, name)}: the root must render a part whose ask it accepts`,
+          );
+        return [prop, ask] as const;
+      }),
+  );
   // Root props: options' and models', declared, variants.
   const partProps = (name: string, part: PartSpec, render: readonly PlanNode[]) => {
     const props: PropPlan[] = name === rootName ? [...root.props] : [];
     for (const [propName, declared] of Object.entries(part.props ?? {}))
       props.push(declaredProp(propName, declared, aliasKinds));
     // A callback asked before a step of the part's own: of the DOM event, refused by `preventDefault`.
-    for (const [propName, ask] of Object.entries(part.asks ?? {})) {
+    const ownAsks = Object.entries(part.asks ?? {});
+    for (const [propName, ask] of [
+      ...ownAsks.filter(([, ask]) => !ask.fromRoot),
+      ...(name === rootName ? delegatedAsks : []),
+    ]) {
       const event = ASK_EVENTS[ask.before];
       props.push({
         name: propName,
@@ -1120,6 +1142,8 @@ function planOne(
         optional: true,
         description: ask.description,
       });
+    }
+    for (const [propName, ask] of ownAsks) {
       if (ask.before === "outsidePress" && part.outsidePress === undefined)
         problems.push(
           `${where(context, name)}: ask "${propName}" is before an outside press, but the part has no outsidePress`,
@@ -1216,6 +1240,13 @@ function planOne(
       provided: new Set<ProvidedName>(),
       parts: new Set<string>(),
     };
+    const asksFromRoot = Object.entries(part.asks ?? {})
+      .filter(([, ask]) => ask.fromRoot)
+      .map(([prop]) => prop);
+    for (const prop of asksFromRoot) {
+      used.rootProps.add(prop);
+      sharedProps.add(prop);
+    }
     const eachNames = new Set<string>();
     collectEachNames(render, eachNames);
     const here = where(context, name);
@@ -1460,6 +1491,7 @@ function planOne(
     const local = [...ownRefs].filter((ref) => !sharedRefs.has(ref));
     const indexer = indexedBy.get(name);
     const specPart = specPartOf(name);
+    const askEntries = [...Object.entries(part.asks ?? {}), ...(isRoot ? delegatedAsks : [])];
     parts.push({
       name,
       root: isRoot,
@@ -1528,13 +1560,12 @@ function planOne(
       ...(part.layer === undefined ? {} : { layer: part.layer }),
       ...(part.focus === undefined ? {} : { focus: part.focus }),
       ...(part.outsidePress === undefined ? {} : { outsidePress: part.outsidePress }),
-      ...(part.asks === undefined
-        ? {}
-        : {
-            asks: Object.fromEntries(
-              Object.entries(part.asks).map(([prop, ask]) => [prop, ask.before]),
-            ),
-          }),
+      ...(askEntries.length
+        ? {
+            asks: Object.fromEntries(askEntries.map(([prop, ask]) => [prop, ask.before])),
+          }
+        : {}),
+      ...(asksFromRoot.length ? { asksFromRoot } : {}),
       ...(part.documentKeys === undefined ? {} : { documentKeys: part.documentKeys }),
       ...(part.scrollOutside === undefined ? {} : { scrollOutside: part.scrollOutside }),
       ...(part.syncs === undefined ? {} : { syncs: part.syncs }),

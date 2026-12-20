@@ -9,11 +9,11 @@ F-8、H-9 和旧计划明确列入里程碑二的三项。先提取共享约定�
 | [x]  | EXT-01 | DEV-04                         | F-8 应用级默认值      | 盘点四端 Provider、配置入口和蓝图可配置字段。确定组件显式值、就近配置、全局值与组件默认值优先级。禁止隐式共享请求态；未配置时既有行为不变。                            |
 | [x]  | EXT-02 | EXT-01                         | 四端接入与隔离        | 一个组件族完成后按蓝图生成其余适用端。嵌套 Provider、SSR 并发请求、多个根与局部覆盖均能追到生效值。受控状态、回调和 ARIA 不被静默替换。                                |
 | [x]  | EXT-03 | EXT-02                         | Shadow DOM 宿主兼容   | 保持 Elements 自身 light DOM 及原生包装方式。明确宿主根、样式注入、浮层目标、焦点恢复、ID 关系与跨根事件的支持边界。记录浏览器限制及可用方案。                         |
-| [!]  | EXT-04 | EXT-02                         | 外部交互钩子          | 逐项复核 Select、Combobox、MultiSelect、AutoComplete、DatePicker 的 `onInteractOutside`。在 Core 确定取消、嵌套和关闭顺序，列四端绑定和 GenUI 中可移除的重复处理依据。 |
+| [x]  | EXT-04 | EXT-02                         | 外部交互钩子          | 逐项复核 Select、Combobox、MultiSelect、AutoComplete、DatePicker 的 `onInteractOutside`。在 Core 确定取消、嵌套和关闭顺序，列四端绑定和 GenUI 中可移除的重复处理依据。 |
 | [x]  | EXT-05 | EXT-01                         | 结构诊断              | 先从蓝图核实父子关系、必需部件和重复基数。已有诊断足够时复用；确需新码先查编号。手写用法、Core、MCP 和 Composer 对相同结构的解释一致，无两套约束。                     |
 | [x]  | EXT-06 | EXT-02                         | Elements 直接加载成本 | 比较裸模块、打包后入口和共享 Core 成本。仅在有收益且遵守公共导出策略时细化控制器入口。记录前后字节、加载模块和兼容性决定，避免重复实例。                               |
 | [x]  | EXT-07 | EXT-06                         | H-9 发布包源映射      | 核查 JS、声明和映射对应的源位置，排除本机绝对路径、凭据和不应分发的源文件。记录消费端定位结果、包清单与体积差。                                                        |
-| [ ]  | EXT-08 | EXT-03、EXT-04、EXT-05、EXT-07 | 扩展接口收口          | 同步生成规格、四端文档和代理说明，核对默认使用、受影响交互、包体积与 Q1 基线。列支持和不支持边界，不把内部模块自动变成公共 API。                                       |
+| [x]  | EXT-08 | EXT-03、EXT-04、EXT-05、EXT-07 | 扩展接口收口          | 同步生成规格、四端文档和代理说明，核对默认使用、受影响交互、包体积与 Q1 基线。列支持和不支持边界，不把内部模块自动变成公共 API。                                       |
 
 **阶段出口**　四端行为及限制有据，既有默认值兼容。若发现必须破坏接口的方案，记录决策并移出 0.1.x 的实现范围。
 
@@ -26,6 +26,9 @@ F-8、H-9 和旧计划明确列入里程碑二的三项。先提取共享约定�
 - 审阅后续　首页与选型指南共用五库对比表和 Markdown 内容，突出 AA 目标、可独立使用的设计令牌、CSS、无样式入口与 AI 工作流。中英文页面的标题、规范链接和站点地图核对了 114 页。[代理入口](../../design/agent-readiness.md)记录了本地发现、搜索与内容协商，22 项请求见 ai-final.json，不代表线上排名。
 - 本地预览 cv51WhsvzoDi_fclahCE_。Three.js 首帧绘制后才淡出静态图。延迟客户端脚本时，Windows 搜索框在接管前后均为 220 px，主图高 562 px，另核对模拟 Apple 平台的快捷键与减少动效设置。切换示例标签页不改变页面高度。对比表在正文可用宽度 766 px 时原需 800 px，改用容器查询后中英文页在 768 至 1920 px 视口完整显示六列，375 px 下表内滚动，见 fit-4686.png。extdocs-2 受影响门禁通过，全量浏览器和 E2E 未执行。
 - EXT-03　e9e69d03 后按[宿主说明](../0.1.x-shadow.md)核对同根加载、事件、焦点与 ID。Chromium 两个开放根的 Button 变体互不影响，Select 展开、Escape 关闭和同根 Portal 已观察。未验证跨根组合与其他引擎。
-- EXT-04　五个选择类组件的蓝图、四端生成器、React Headless、事件归属及译文保存在 C:/Code/weiui-m2-evidence/ext04-implementation.patch。四端和 GenUI、MCP 类型检查通过，Elements Select 在取消后保持展开、再次点外部关闭。新增函数改变 GenUI 未收录属性快照，见 ext5-gen.log。用户禁止修改测试目录，未更新该快照，未将此批实现混入已签收项。解除后核对快照中外部交互回调清单、补做公开 API 签名与完整受影响门禁，EXT-08 等待本项。
+- EXT-04　c75a2d31 后在当前工作树恢复[外部交互实现](../0.1.x-outside.md)，保留副本 C:/Code/weiui-m2-evidence/ext04-latest.patch。四端生成和类型、148 份 API、157 个体积预算、24 个按需导入预算与命名检查通过。Chromium 内的 Elements Select 取消外部点击后保持展开，下一次允许关闭。生产包 WNeDlu-zknolMIeJjnf5o 已复查 5 个接口的中文说明。
+- EXT-04　经用户批准同步 GenUI 现有 left-out-props.txt。新增 Combobox、AutoComplete、MultiSelect 和 DatePicker 的 onInteractOutside，856 → 860，原有项无删除。非更新模式复核 14 项通过，见 ext4-confirm.log。
+
 - EXT-05　[结构诊断](../0.1.x-structure.md)由 Core 定义父链和身份，MCP WUI003 与 GenUI、Composer 共用，沿用运行时的名称及选择值诊断。MCP lint 140 项通过，未新增诊断编号。
 - EXT-06、07　[直接加载与调试包](../0.1.x-loading.md)记录同一批原生 ESM 和打包结果，157 项体积预算通过。调试包单独生成，1,409 份映射均能定位，普通包不含源码。
+- EXT-08　规格重生成未产生漂移。中英文浮层与代理指南补齐四端事件位置、取消条件和结构诊断，默认与宿主边界见上文。按 Q1 的独立历史口径，p6-ci-results/entries.json 至 ext8-size.json 普通包 1306471 → 1325024 字节，Elements Select 可达文件分别 gzip 后合计 103694 → 46410，EXT-02 同口径分别为 1320290、104328。157 项符合预算。Q1 当时没有同提交的体积档，历史差含中间改动。
