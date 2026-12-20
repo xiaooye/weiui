@@ -90,7 +90,7 @@ test.describe("theme builder", () => {
 
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toContain('"density": "compact"');
-    expect(copied).toContain('import { createTheme, themeToCss } from "@weiui/tokens";');
+    expect(copied).toContain('import { createTheme, themeToCss } from "@wx-dev/ui/tokens";');
     await expect(page.locator("[aria-live]").filter({ hasText: "Code copied" })).toHaveCount(1);
 
     await page.getByRole("tab", { name: "CSS" }).click();

@@ -147,7 +147,9 @@
     max-inline-size: 320px;
     inline-size: 100%;
   }
+  /* Card is a size container. Give centered flex items a width before capping it. */
   .wui-home-showcase__card {
+    inline-size: 100%;
     max-inline-size: 360px;
   }
 }
@@ -192,6 +194,7 @@
 
   /* Install snippet */
   .wui-home-install__wrap {
+    inline-size: 100%;
     max-inline-size: 48rem;
     margin-inline: auto;
     padding: 0;

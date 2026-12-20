@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>WeiUI</title>
+  <circle cx="16" cy="16" r="14" fill="white" stroke="#154af0" stroke-width="3"/>
+  <path d="M16 2a14 14 0 0 0 0 28Z" fill="#154af0"/>
+</svg>

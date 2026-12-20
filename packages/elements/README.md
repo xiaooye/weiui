@@ -884,7 +884,7 @@ walks.
   <dialog data-part="content">
     <h2 data-part="title">Edit profile</h2>
     <p data-part="description">Change your name, then save.</p>
-    <label>Name 
+    <label>Name
       <input type="text" name="name"></label>
     <button data-part="close" type="button">Cancel</button>
   </dialog>
@@ -908,7 +908,7 @@ walks.
 <wui-drawer>
   <button data-part="trigger" type="button">Filters</button>
   <dialog data-part="content" aria-label="Filters">
-    <label>Search 
+    <label>Search
       <input type="text"></label>
     <wui-menu>
       <button data-part="trigger" type="button">Sort</button>
@@ -1171,7 +1171,7 @@ walks.
 <wui-popover>
   <button data-part="trigger" type="button">Settings</button>
   <div data-part="content" aria-label="Display settings">
-    <label>Width 
+    <label>Width
       <input type="text" name="width"></label>
     <button data-part="close" type="button">Done</button>
   </div>

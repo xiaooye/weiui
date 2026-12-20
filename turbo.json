@@ -430,6 +430,7 @@
       ],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"],
       "env": [
+        "VERCEL",
         "WEIUI_DEPS_CLI",
         "WEIUI_DEPS_DOCS",
         "WEIUI_DEPS_ELEMENTS",

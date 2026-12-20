@@ -21,6 +21,8 @@
 
 **第三轮回修**　20ec8381 的受影响检查通过，含 188 项定向浏览器检查。RC-05 在 React 水合的 SpeedDial 计时边界失败，RC-06 至 08 未执行。单项隔离通过不代替验收。水合运行改用行为检查已有的手动时钟，避免真实时间与手动推进叠加，保留 199 和 200 毫秒的断言。整份水合文件 131 项通过，见外置 rc-20ec8381/clock-file.log。首次提交前检查中 Composer 快捷键在并行运行时超时，隔离后交互耗时 0.6 秒。文档站检查最多使用两个进程，保留原超时。按摘要复用同一批已核对的三包及七个应用结果。后续结论写入新冻结目录。
 
+**第四轮回修**　ff65993e 的 RC-05、06 通过，19,729 项浏览器矩阵无意外失败。RC-07 的 510 项中 490 通过、1 项移动端无目录跳过、19 项失败，见外置 rc-ff65993e/docs-summary.json。修复非 Vercel 环境的分析脚本请求和站点图标，6 个页面控制台无错误。按授权同步主题路径到公开入口，逐张审阅 12 张 Windows Chromium 截图。首页安装区宽度塌陷，修复安装区与预览卡片后仅重新采集首页，保留原 1% 阈值。复验见 docs-repair-check.json（18 项通过、1 项首次采集）和 docs-landing-check.json（1 项通过）。Elements 仅由生成器清除 README 行尾空格。按新输入重新签收，冻结后不改工作树。
+
 **本地引擎**　Playwright 1.65.2 默认 Firefox 159.0 构建 1572 在无障碍扫描后查询对话框时崩溃，单进程可复现，见 [上游问题 44135](https://github.com/microsoft/playwright/issues/44135)。本地使用[官方构建 1575](https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1575/firefox-win64.zip)（同为 159.0，Windows x64，归档 SHA-256 为 `0667b23ca72cf86638faa60ba028a7d7e794aff7155767dc6da31ba47e038854`）。保留正常的引擎安装步骤，两处 Playwright 配置通过 `PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH` 指向解压的 `firefox/firefox.exe`。构建 1589 与当前驱动协议不兼容。升级驱动前，不能以本地结果代签默认引擎或云端。
 
 **失败处理**　同一候选只做一次获准的集中验收。出现阻塞即记录首因与未执行项，返回对应任务。源、依赖或产物改变后重新标识候选，交代失效的证据和需重验范围，不循环自动重跑。不得自行打开全量开关。

@@ -50,6 +50,7 @@ export function Document({ locale, children }: { locale: Locale; children: React
       className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
       <head>
+        <link rel="icon" href="/weiui.svg" type="image/svg+xml" />
         <Script src="/theme-init.js" strategy="beforeInteractive" />
       </head>
       <body>
@@ -61,7 +62,7 @@ export function Document({ locale, children }: { locale: Locale; children: React
           <AppToaster />
           <RouteToastReset />
         </SiteProviders>
-        <Analytics />
+        {process.env.VERCEL === "1" && <Analytics />}
         <Script id="webmcp" strategy="lazyOnload">
           {WEBMCP_LOADER}
         </Script>

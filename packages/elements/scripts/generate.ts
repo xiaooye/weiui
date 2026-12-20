@@ -2501,7 +2501,10 @@ function readme(
       out.push("");
     }
   }
-  return out.join("\n").trimEnd();
+  return out
+    .join("\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .trimEnd();
 }
 
 /* ── The anatomy: what a consumer writes, for the markup helper (scripts/markup.ts) ─────────── */
