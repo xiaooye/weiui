@@ -59,6 +59,7 @@ export interface FileUploadOptions<Item extends FileInfo = FileInfo>
   maxSize?: Live<number | undefined>;
   /** The most files that may be held. */
   maxFiles?: Live<number | undefined>;
+  /** @remarks Prevents selecting or dropping new files. */
   disabled?: Live<boolean | undefined>;
   /** The drop zone's accessible name. @default the strings table's `fileUpload.dropzone` */
   label?: Live<string | undefined>;

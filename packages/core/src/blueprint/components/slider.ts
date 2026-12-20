@@ -76,6 +76,8 @@ export const slider = blueprint({
   },
   parts: {
     Slider: {
+      childrenDescription:
+        "SliderMark parts and other custom content associated with the slider track.",
       tag: "div",
       part: "root",
       class: [
@@ -136,6 +138,7 @@ export const slider = blueprint({
       ],
     },
     SliderMark: {
+      childrenDescription: "Visible label at the marked slider value.",
       description: "A mark on the track at `value`; its content, if any, is its label.",
       tag: "div",
       part: "mark",

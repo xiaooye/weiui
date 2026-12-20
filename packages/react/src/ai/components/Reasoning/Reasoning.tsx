@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/reasoning.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated fb1ee23be4bf7e8a
+// @generated 2ad3a667c4e93a92
 "use client";
 import type { ReasoningController } from "@weiui/core/ai";
 import {
@@ -50,6 +50,7 @@ export interface ReasoningProps
   defaultOpen?: boolean;
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
+  /** Reasoning trigger and content parts. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -112,6 +113,7 @@ export const Reasoning = /* @__PURE__ */ Object.assign(
  */
 export interface ReasoningTriggerProps
   extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -150,6 +152,7 @@ export const ReasoningTrigger = /* @__PURE__ */ Object.assign(
 
 /** The reasoning, rendered only while open; busy while it streams. */
 export interface ReasoningContentProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** Reasoning details displayed when the panel is expanded. */
   children?: ReactNode;
 }
 

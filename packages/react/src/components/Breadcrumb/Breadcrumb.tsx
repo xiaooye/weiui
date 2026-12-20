@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/breadcrumb.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8a69073478768b8c
+// @generated a0ff5298c3babd91
 "use client";
 import {
   breadcrumbStrings as breadcrumbDefaults,
@@ -33,6 +33,7 @@ export interface BreadcrumbProps
   extends Omit<ComponentPropsWithoutRef<"nav">, "children" | "maxItems"> {
   /** At most how many items it shows; the rest are put in one item. */
   maxItems?: number;
+  /** BreadcrumbItem and separator parts forming the navigation trail. */
   children?: ReactNode;
 }
 
@@ -67,6 +68,7 @@ export interface BreadcrumbItemProps
   extends Omit<ComponentPropsWithoutRef<"li">, "active" | "children"> {
   /** Whether it is the current page. */
   active?: boolean;
+  /** Link or label for a location in the navigation trail. */
   children?: ReactNode;
 }
 
@@ -104,6 +106,7 @@ export const BreadcrumbItem = /* @__PURE__ */ Object.assign(
 /** What is drawn between two items: left out of the accessibility tree. */
 export interface BreadcrumbSeparatorProps
   extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
+  /** Custom separator between breadcrumb items; a slash is used when omitted. */
   children?: ReactNode;
 }
 
@@ -143,6 +146,7 @@ export const BreadcrumbSeparator = /* @__PURE__ */ Object.assign(
 
 /** The item in place of those left out. */
 export interface BreadcrumbEllipsisProps extends Omit<ComponentPropsWithoutRef<"li">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

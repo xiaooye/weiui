@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7124ad363f535aaf
+// @generated 0c3b4371006f3d0d
 "use client";
 import {
   formatShortcut,
@@ -104,6 +104,7 @@ export const Menu = /* @__PURE__ */ Object.assign(
 
 export interface MenuTriggerProps
   extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  /** Visible label or control that opens the menu. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -156,6 +157,7 @@ export interface MenuContentProps
   to?: string;
   /** Render the open content where it is written instead of moving it to `to`. */
   inline?: boolean;
+  /** MenuItem, MenuGroup, MenuLabel and MenuSeparator parts of the menu. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -243,6 +245,7 @@ export interface MenuItemProps
   shortcut?: string;
   /** Called as it is selected. */
   onSelect?: () => void;
+  /** Visible label of the selectable menu command. */
   children?: ReactNode;
 }
 
@@ -422,6 +425,7 @@ export interface MenuRadioItemProps
   checked?: boolean;
   /** Called as it is selected. */
   onSelect?: (value: string) => void;
+  /** One choice of several: checked while it is the one chosen. */
   children?: ReactNode;
 }
 
@@ -485,6 +489,7 @@ export const MenuRadioItem = /* @__PURE__ */ Object.assign(
 /** A group of items, labelled by the MenuLabel inside it. */
 export interface MenuGroupProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Related menu items and their optional label. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -530,6 +535,7 @@ export const MenuGroup = /* @__PURE__ */ Object.assign(
  */
 export interface MenuLabelProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Visible heading for the associated menu items. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -568,6 +574,7 @@ export const MenuLabel = /* @__PURE__ */ Object.assign(
 );
 
 export interface MenuSeparatorProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

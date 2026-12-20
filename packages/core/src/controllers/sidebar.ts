@@ -14,6 +14,7 @@ export interface SidebarState {
 }
 export interface SidebarOptions {
   id: string;
+  /** @remarks Initial collapsed state when the sidebar manages its own state. */
   defaultCollapsed?: boolean;
   /**
    * The owner's value, for an owner that holds the state itself. While this returns a value, the
@@ -21,6 +22,7 @@ export interface SidebarOptions {
    * it asks for, through `onCollapsedChange`. `getState()` stays the controller's own state.
    */
   collapsed?: () => boolean | undefined;
+  /** @remarks Called when the sidebar is requested to collapse or expand. */
   onCollapsedChange?: (collapsed: boolean) => void;
 }
 export interface SidebarItemOptions {
@@ -119,9 +121,11 @@ export function createSidebarController(options: SidebarOptions): SidebarControl
 
 export interface SidebarSubmenuOptions {
   id: string;
+  /** @remarks Initial expanded state when the submenu manages its own state. */
   defaultOpen?: boolean;
   /** The owner's value, for an owner that holds the state itself; as `DisclosureOptions.open`. */
   open?: () => boolean | undefined;
+  /** @remarks Called when an interaction requests opening or closing the submenu. */
   onOpenChange?: (open: boolean) => void;
   /** How the closed submenu's items are kept out of reach; see `DisclosureClosedContent`. */
   closedContent?: DisclosureClosedContent;

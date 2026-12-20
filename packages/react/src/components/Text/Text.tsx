@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ba00730bac5fea61
+// @generated e44966f0ae309530
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
@@ -15,6 +15,7 @@ export interface TextProps
   weight?: "regular" | "medium" | "semibold" | "bold";
   /** The element it is. */
   as?: "p" | "span" | "div";
+  /** Text and inline content rendered using the selected typography. */
   children?: ReactNode;
 }
 

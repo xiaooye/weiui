@@ -22,6 +22,7 @@ export const grid = blueprint({
   name: "Grid",
   parts: {
     Grid: {
+      childrenDescription: "Items to lay out in the grid's rows and columns.",
       description: "Lays its children out in rows and columns, as a grid container.",
       tag: "div",
       class: ["wui-grid"],

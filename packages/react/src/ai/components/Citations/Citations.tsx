@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/citations.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3d39800d081bf317
+// @generated f4cbf404d8ab1030
 "use client";
 import type { CitationsController, SourcePart } from "@weiui/core/ai";
 import {
@@ -35,6 +35,7 @@ export interface CitationsProps {
   numbers?: ReadonlyMap<string, number>;
   linkTarget?: "_blank" | "_self";
   allowedProtocols?: readonly string[];
+  /** Citation-related children that can read the citations context. */
   children?: ReactNode;
 }
 
@@ -71,6 +72,7 @@ export interface CitationMarkerProps
   extends Omit<ComponentPropsWithoutRef<"a">, "children" | "sourceId"> {
   /** The source's `sourceId`. */
   sourceId: string;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -151,6 +153,10 @@ export interface CitationSourcesProps
   extends Omit<ComponentPropsWithoutRef<"section">, "children" | "headingLevel"> {
   /** The heading's level. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /**
+   * The numbered list of the message's sources, under a "Sources" heading: a `CitationSource` for
+   * every source, in number order, unless its content gives them.
+   */
   children?: ReactNode;
 }
 
@@ -194,6 +200,7 @@ export interface CitationSourceProps
   extends Omit<ComponentPropsWithoutRef<"li">, "children" | "sourceId"> {
   /** The source's `sourceId`. */
   sourceId: string;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

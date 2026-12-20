@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/search-input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9889f735fbee3732
+// @generated 16989f67800b402a
 import { type InputPurpose, inputStrings } from "@weiui/core";
 import { createInputController } from "@weiui/core/controllers";
 import { clearInput } from "./runtime/actions.js";
@@ -297,6 +297,7 @@ export class WuiSearchInputElement extends WuiElement<WuiSearchInputEventMap> {
 
   declare readOnly: boolean;
 
+  /** @remarks Height, padding and typography scale of the input. */
   declare size: "sm" | "md" | "lg";
 
   /**

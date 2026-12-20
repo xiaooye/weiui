@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated cddfb93a8b4f4612
+// @generated e77c8e902a35b95e
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { cctx } from "./runtime/cctx.js";
 import { checks } from "./runtime/checks.js";
@@ -287,10 +287,13 @@ export class WuiButtonElement extends WuiElement<WuiButtonEventMap> {
   /** Square padding, for a button that holds only an icon (give it `aria-label`). */
   declare iconOnly: boolean;
 
+  /** @remarks Visual treatment of the button: solid, outline, ghost, soft or link. */
   declare variant: "solid" | "outline" | "ghost" | "soft" | "link";
 
+  /** @remarks Semantic color of the button, such as primary or destructive. */
   declare color: "primary" | "destructive" | "success" | "warning";
 
+  /** @remarks Expands the button to the width of its container. */
   declare fullWidth: boolean;
 }
 

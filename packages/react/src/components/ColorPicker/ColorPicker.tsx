@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/color-picker.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2a9a32441de6fe8b
+// @generated 26da507c3aad2f82
 "use client";
 import {
   announceFormValue,
@@ -88,9 +88,11 @@ export interface ColorPickerProps
   name?: string;
   /** The ID of the form the color is submitted with, when not the one it is in. */
   form?: string;
+  /** @remarks Whether the picker appears inline or in a popover opened by its trigger. */
   variant?: "popover" | "inline";
   /** Called with the value an interaction asks for. */
   onValueChange?: (color: string) => void;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

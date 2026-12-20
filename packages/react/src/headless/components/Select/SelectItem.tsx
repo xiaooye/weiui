@@ -6,7 +6,9 @@ import { domProps } from "../../utils/dom-props";
 import { useSelectContext } from "./SelectContext";
 
 export interface SelectItemProps extends HTMLAttributes<HTMLDivElement> {
+  /** @remarks Unique option value reported when the user selects this item. */
   value: string;
+  /** @remarks Visible content of this choice; plain text also supplies its label on the trigger. */
   children: ReactNode;
   /** An option that cannot be chosen: the arrows pass over it and a click does nothing. */
   disabled?: boolean;

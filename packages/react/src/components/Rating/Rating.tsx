@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/rating.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated dfc603b4cb74a076
+// @generated ca4a7f9123c1cd84
 "use client";
 import {
   announceFormValue,
@@ -108,6 +108,7 @@ export interface RatingProps
             : never
           : never;
       }) => ReactNode);
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

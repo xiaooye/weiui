@@ -56,6 +56,8 @@ export const promptInput = blueprint({
   },
   parts: {
     PromptInput: {
+      childrenDescription:
+        "PromptInputTextarea, toolbar, hint and submit controls forming the prompt.",
       description:
         "Its `submit` listener (`@submit`) is handed the text and `{ attachments }`; its answer `false` vetoes the send, and a promise that rejects or resolves to `false` gives the text back.",
       tag: "form",
@@ -87,6 +89,7 @@ export const promptInput = blueprint({
       ],
     },
     PromptInputHint: {
+      childrenDescription: "Custom hint text; defaults to the controller's current hint.",
       description:
         'How to send, visually hidden: the textarea\'s description ("Enter to send, Shift+Enter for a new line"). The textarea renders it; render it yourself only with `hint` false on the textarea.',
       tag: "div",
@@ -95,12 +98,15 @@ export const promptInput = blueprint({
       children: [slot({ fallback: [text(call("getHintText"))] })],
     },
     PromptInputToolbar: {
+      childrenDescription: "Controls accompanying the prompt textarea.",
       description:
         "The row under the textarea: attach and voice at its start, Send/Stop at its end.",
       tag: "div",
       part: "toolbar",
     },
     PromptInputSubmit: {
+      childrenDescription:
+        "Custom submit-button content, replacing the default submit or stop presentation.",
       description:
         'Send, and Stop while a response streams: named "Send message" or "Stop response" whatever its content (an icon).',
       tag: "button",

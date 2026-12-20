@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1092ef8db5fc30e6
+// @generated c316cc736c837732
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -33,6 +33,7 @@ export interface SwitchProps
   invalid?: boolean;
   /** The visible label; the default slot can stand in for it. */
   label?: string;
+  /** @remarks Size of the switch track and thumb. */
   size?: "sm" | "md" | "lg";
   /** Called with the checked an interaction asks for. */
   onCheckedChange?: (checked: boolean) => void;

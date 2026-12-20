@@ -45,6 +45,7 @@ export const citations = blueprint({
   },
   parts: {
     Citations: {
+      childrenDescription: "Citation-related children that can read the citations context.",
       description:
         "The markers and the source list of one message: its content holds the response's text with its `CitationMarker`s, and its `CitationSources`.",
       render: [slot()],

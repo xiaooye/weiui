@@ -42,6 +42,9 @@ export const switchBlueprint = blueprint({
   },
   parts: {
     Switch: {
+      variantDescriptions: {
+        size: "Size of the switch track and thumb.",
+      },
       tag: "div",
       part: "root",
       class: ["wui-switch", { class: "wui-switch--with-track-labels", when: trackLabels }],

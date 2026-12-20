@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/visually-hidden.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated e80216da46087bf6
+// @generated 58c329f00632ac3d
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -9,6 +9,7 @@ import { cn } from "../../utils/cn";
 /** Read by assistive technology, and not shown. */
 export interface VisuallyHiddenProps
   extends Omit<ComponentPropsWithoutRef<"span">, "asChild" | "children"> {
+  /** Content made visually hidden while remaining available to assistive technology. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

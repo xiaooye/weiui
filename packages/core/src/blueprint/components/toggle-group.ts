@@ -45,6 +45,9 @@ export const toggleGroup = blueprint({
   },
   parts: {
     ToggleGroup: {
+      variantDescriptions: {
+        size: "Size of the toggle buttons in the group.",
+      },
       tag: "div",
       part: "root",
       class: [
@@ -73,6 +76,7 @@ export const toggleGroup = blueprint({
       ],
     },
     ToggleGroupItem: {
+      childrenDescription: "Visible label or icon of the toggle option.",
       tag: "button",
       part: "item",
       args: [prop("value"), prop("disabled")],

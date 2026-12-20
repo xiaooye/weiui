@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/form.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 496f1e22baa91676
+// @generated c874f6ce7101a5ad
 "use client";
 import type {
   FormFirstCheck,
@@ -57,6 +57,7 @@ export interface FormProps<Schema extends StandardSchemaV1 | undefined = undefin
   onValidSubmit?: (values: FormOutput<Schema>, details: { submitter: unknown }) => void;
   /** Called with the errors, by name, after a submit fails. */
   onInvalidSubmit?: (errors: Readonly<Record<string, string>>) => void;
+  /** Fields, validation messages and submit controls in the form. */
   children?: ReactNode;
 }
 
@@ -119,6 +120,7 @@ export interface FormErrorSummaryProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children" | "title"> {
   /** The heading; how many problems there are, by default. The `title` slot can stand in for it. */
   title?: string | ReactNode;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

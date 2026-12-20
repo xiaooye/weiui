@@ -29,11 +29,32 @@ export const sidebar = blueprint({
   controller: "Sidebar",
   options: { collapsed: asModel({ current: call("isCollapsed") }) },
   parts: {
-    Sidebar: { tag: "aside", part: "root", class: ["wui-sidebar"] },
-    SidebarHeader: { tag: "div", part: "header", class: ["wui-sidebar__header"] },
-    SidebarContent: { tag: "div", part: "content", class: ["wui-sidebar__content"] },
-    SidebarFooter: { tag: "div", part: "footer", class: ["wui-sidebar__footer"] },
+    Sidebar: {
+      childrenDescription: "Sidebar header, content and footer regions.",
+      tag: "aside",
+      part: "root",
+      class: ["wui-sidebar"],
+    },
+    SidebarHeader: {
+      childrenDescription: "Content at the top of the sidebar.",
+      tag: "div",
+      part: "header",
+      class: ["wui-sidebar__header"],
+    },
+    SidebarContent: {
+      childrenDescription: "Navigation groups and other scrollable sidebar content.",
+      tag: "div",
+      part: "content",
+      class: ["wui-sidebar__content"],
+    },
+    SidebarFooter: {
+      childrenDescription: "Content at the bottom of the sidebar.",
+      tag: "div",
+      part: "footer",
+      class: ["wui-sidebar__footer"],
+    },
     SidebarTrigger: {
+      childrenDescription: "Custom sidebar toggle control content.",
       description: 'The button that narrows and widens the sidebar: named "Toggle sidebar".',
       tag: "button",
       part: "trigger",
@@ -52,6 +73,7 @@ export const sidebar = blueprint({
       ],
     },
     SidebarItem: {
+      childrenDescription: "Visible content of the sidebar navigation item.",
       description: "An item: a button named by its label, which stays its name while collapsed.",
       tag: "button",
       part: "item",
@@ -85,6 +107,7 @@ export const sidebar = blueprint({
       ],
     },
     SidebarGroup: {
+      childrenDescription: "Related navigation items and their optional group label.",
       description: "A group of items, labelled by the SidebarGroupLabel inside it.",
       tag: "div",
       part: "group",
@@ -95,6 +118,7 @@ export const sidebar = blueprint({
       provides: ["key"],
     },
     SidebarGroupLabel: {
+      childrenDescription: "Visible label for a sidebar navigation group.",
       description: "A heading over a group of items. Inside a SidebarGroup, it names the group.",
       tag: "div",
       part: "groupLabel",

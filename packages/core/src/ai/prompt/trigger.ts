@@ -72,6 +72,7 @@ export interface PromptTriggerState {
 
 export interface PromptTriggerOptions extends AiControllerOptions {
   id: string;
+  /** @remarks Trigger definitions that detect text in the prompt and open their associated choices. */
   triggers: Live<readonly PromptTriggerDefinition[]>;
   /** The query of the open trigger changed (or it opened): fetch items for it here. */
   onQueryChange?: (kind: string, query: string) => void;

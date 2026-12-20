@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3f5bed3ad31bd938
+// @generated d66d427e68eaaca3
 import {
   createDialogController,
   type DialogController,
@@ -124,6 +124,7 @@ export const DialogContent = /* @__PURE__ */ defineComponent({
     onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
     /** Called when Escape is pressed. Call `event.preventDefault()` to keep the dialog open. */
     onEscapeKeyDown: { type: Function as PropType<(event: KeyboardEvent) => void> },
+    /** @remarks Size of the dialog panel. */
     size: { type: String as PropType<"sm" | "md" | "lg" | "full">, default: "md" },
     /**
      * Where the open content is rendered (a CSS selector) where the browser has no top layer for

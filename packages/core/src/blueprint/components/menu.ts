@@ -55,8 +55,15 @@ export const menu = blueprint({
       props: placementProps({ side: "bottom", align: "start", offset: 4 }),
       render: [slot({ scope: { open: call("isOpen") } })],
     },
-    MenuTrigger: { tag: "button", part: "trigger", class: ["wui-menu__trigger"], ref: "trigger" },
+    MenuTrigger: {
+      childrenDescription: "Visible label or control that opens the menu.",
+      tag: "button",
+      part: "trigger",
+      class: ["wui-menu__trigger"],
+      ref: "trigger",
+    },
     MenuContent: {
+      childrenDescription: "MenuItem, MenuGroup, MenuLabel and MenuSeparator parts of the menu.",
       tag: "div",
       part: "content",
       class: ["wui-menu__content"],
@@ -88,6 +95,7 @@ export const menu = blueprint({
       },
     },
     MenuItem: {
+      childrenDescription: "Visible label of the selectable menu command.",
       tag: "div",
       part: "item",
       class: ["wui-menu__item"],
@@ -157,6 +165,7 @@ export const menu = blueprint({
       ],
     },
     MenuGroup: {
+      childrenDescription: "Related menu items and their optional label.",
       description: "A group of items, labelled by the MenuLabel inside it.",
       tag: "div",
       part: "group",
@@ -166,6 +175,7 @@ export const menu = blueprint({
       provides: ["key"],
     },
     MenuLabel: {
+      childrenDescription: "Visible heading for the associated menu items.",
       description:
         "A heading over a group of items: not an item, the keys pass over it. Inside a MenuGroup, it names the group.",
       tag: "div",

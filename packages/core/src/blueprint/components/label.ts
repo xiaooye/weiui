@@ -4,6 +4,7 @@ export const label = blueprint({
   name: "Label",
   parts: {
     Label: {
+      childrenDescription: "Visible text associated with the labelled form control.",
       description: "A control's visible label.",
       tag: "label",
       class: [

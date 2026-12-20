@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 78573eb6c56d363f
+// @generated c44655baefa903c8
 import type { ToggleGroupOrientation, ToggleGroupType, ToggleGroupValue } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -44,6 +44,7 @@ export interface ToggleGroupProps
   form?: string;
   /** The form is invalid while no value is chosen. */
   required?: boolean;
+  /** @remarks Size of the toggle buttons in the group. */
   size?: "sm" | "md" | "lg";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: ToggleGroupValue) => void;

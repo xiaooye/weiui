@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/accordion.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 16921fed72a00c1a
+// @generated fcd0262e8d18075a
 "use client";
 import type { AccordionController, AccordionType } from "@weiui/core";
 import {
@@ -163,6 +163,7 @@ export interface AccordionTriggerProps
   disabled?: boolean;
   /** The level of the heading around the header's button. */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** Label of the accordion heading button, including optional decorative content. */
   children?: ReactNode;
 }
 
@@ -202,6 +203,7 @@ export const AccordionTrigger = /* @__PURE__ */ Object.assign(
 );
 
 export interface AccordionContentProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** Body of the accordion panel, shown when its item is expanded. */
   children?: ReactNode;
 }
 

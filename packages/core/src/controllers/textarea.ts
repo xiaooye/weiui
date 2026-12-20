@@ -13,10 +13,13 @@ export interface TextareaOptions extends LocalizedOptions<TextareaStrings> {
   defaultValue?: string;
   /** The owner's value, for an owner that holds it: what is shown, whatever has been typed. */
   value?: () => string | undefined;
+  /** @remarks The maximum number of characters the textarea accepts. */
   maxLength?: Live<number | undefined>;
   /** The textarea grows with its content, between `minRows` and `maxRows`. */
   autosize?: Live<boolean | undefined>;
+  /** @remarks Minimum visible text rows. */
   minRows?: Live<number>;
+  /** @remarks Maximum visible text rows when resizing to fit the value. */
   maxRows?: Live<number>;
   /** The textarea's own ID, when its owner gave one. */
   id?: Live<string | undefined>;

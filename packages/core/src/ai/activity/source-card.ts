@@ -16,12 +16,13 @@ export type SourceCardElement = "a" | "button" | "div";
 
 export interface SourceCardOptions extends AiControllerOptions {
   id: string;
+  /** @remarks Source data presented by the card, including the title and link when supplied. */
   source: Live<SourcePart>;
   /** Called when the card is activated; alone (no valid URL), it makes the card a button. */
   onOpen?: () => void;
-  /** @default "_blank" */
+  /** @remarks Target for the source link.  @default "_blank" */
   linkTarget?: "_blank" | "_self";
-  /** @default ["https:", "http:", "mailto:"] */
+  /** @remarks URL schemes permitted for the source link.  @default ["https:", "http:", "mailto:"] */
   allowedProtocols?: readonly string[];
 }
 

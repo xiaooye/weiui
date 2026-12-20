@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6918b68ed92f072a
+// @generated cdf348cd22508eac
 import {
   announceFormValue,
   createRadioGroupController,
@@ -50,6 +50,7 @@ export const RadioGroup = /* @__PURE__ */ defineComponent({
     required: Boolean,
     /** Marks the group invalid (`aria-invalid` on the radiogroup, `data-invalid` on the items). */
     invalid: Boolean,
+    /** @remarks Size of the radio indicators in the group. */
     size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
   },
   emits: { "update:modelValue": (_value: string) => true },

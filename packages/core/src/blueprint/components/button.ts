@@ -33,6 +33,12 @@ export const button = blueprint({
   name: "Button",
   parts: {
     Button: {
+      variantDescriptions: {
+        variant: "Visual treatment of the button: solid, outline, ghost, soft or link.",
+        color: "Semantic color of the button, such as primary or destructive.",
+        fullWidth: "Expands the button to the width of its container.",
+      },
+      childrenDescription: "Visible button label, icon or both.",
       tag: "button",
       class: [
         "wui-button",

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f49a94f15efdab18
+// @generated 366b34addcd8a9ca
 "use client";
 import { type ChoiceController, resetChoiceInput } from "@weiui/core";
 import {
@@ -58,6 +58,7 @@ export interface SwitchProps
   invalid?: boolean;
   /** The visible label; the default slot can stand in for it. */
   label?: string;
+  /** @remarks Size of the switch track and thumb. */
   size?: "sm" | "md" | "lg";
   /** Called with the checked an interaction asks for. */
   onCheckedChange?: (checked: boolean) => void;

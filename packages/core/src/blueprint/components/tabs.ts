@@ -20,6 +20,7 @@ export const tabs = blueprint({
       children: [slot({ scope: { value: model("value") } })],
     },
     TabsList: {
+      childrenDescription: "TabsTrigger parts forming the tab list.",
       description:
         "The list of tabs: name it with `aria-label` or `aria-labelledby`, on it or on the tabs.",
       tag: "div",
@@ -28,16 +29,21 @@ export const tabs = blueprint({
       defaults: partNaming,
     },
     TabsTrigger: {
+      childrenDescription: "Visible label of this tab.",
       tag: "button",
       part: "trigger",
       class: ["wui-tabs__trigger"],
       args: [prop("value"), prop("disabled")],
       props: {
         value: { ...value, description: "The value of the tab, unique in its tabs." },
-        disabled: { type: "boolean" },
+        disabled: {
+          type: "boolean",
+          description: "@remarks Prevents the tab from receiving focus or being activated.",
+        },
       },
     },
     TabsContent: {
+      childrenDescription: "Panel content associated with the tab.",
       tag: "div",
       part: "content",
       class: ["wui-tabs__content"],

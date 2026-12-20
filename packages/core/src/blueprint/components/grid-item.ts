@@ -18,6 +18,7 @@ export const gridItem = blueprint({
   name: "GridItem",
   parts: {
     GridItem: {
+      childrenDescription: "Content placed in this grid cell or spanned grid area.",
       description: "One item of a grid, with its own placement and alignment.",
       tag: "div",
       class: ["wui-grid__item"],

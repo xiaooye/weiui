@@ -42,6 +42,8 @@ const hidden = (method: string) => get(get(call(method), "attributes"), "hidden"
 /** A choice's button, while the choice is pending: its label, unless its content replaces it. */
 const button = (part: "deny" | "edit" | "approve", description: string): PartSpec => ({
   description,
+  childrenDescription:
+    "Custom action-button content; defaults to its configured or localized label.",
   tag: "button",
   part,
   when: part === "edit" ? and(call("isPending"), call("canEdit")) : call("isPending"),
@@ -80,6 +82,8 @@ export const confirmation = blueprint({
   },
   parts: {
     Confirmation: {
+      childrenDescription:
+        "Custom confirmation composition replacing the default title, description and actions.",
       tag: "div",
       part: "root",
       ref: "root",
@@ -111,6 +115,7 @@ export const confirmation = blueprint({
       children: [slot({ fallback: anatomy })],
     },
     ConfirmationTitle: {
+      childrenDescription: "Custom confirmation heading; defaults to the title prop.",
       description: "The title: the confirmation's `title`, unless its content replaces it.",
       tag: "h{headingLevel}",
       part: "title",
@@ -124,6 +129,7 @@ export const confirmation = blueprint({
       children: [slot({ fallback: [text(rootProp("title"))] })],
     },
     ConfirmationDescription: {
+      childrenDescription: "Custom explanation; defaults to the description prop.",
       description:
         "The description (the confirmation's `description`, unless its content replaces it), then — for a destructive action — \"This can't be undone.\" Both describe the root.",
       forward: "description",
@@ -141,11 +147,13 @@ export const confirmation = blueprint({
       ],
     },
     ConfirmationDetails: {
+      childrenDescription: "Additional details about the proposed action.",
       description: 'What the action would do: its arguments, a diff, an "always allow" checkbox.',
       tag: "div",
       part: "details",
     },
     ConfirmationActions: {
+      childrenDescription: "Custom action controls replacing the default confirmation buttons.",
       description:
         "The buttons (Deny, Edit when the owner edits, Approve, unless its content replaces them), while the choice is pending; gone once it is made.",
       tag: "div",
@@ -168,12 +176,14 @@ export const confirmation = blueprint({
       "Approves: last in order; a danger button when destructive; inert while the arguments stream.",
     ),
     ConfirmationEditor: {
+      childrenDescription: "Editor content for modifying the proposed action.",
       description: "The consumer's editor, shown once Edit was chosen.",
       tag: "div",
       part: "editor",
       when: not(hidden("getEditorProps")),
     },
     ConfirmationResult: {
+      childrenDescription: "Custom result message; defaults to the controller's result text.",
       description:
         'The decision, once made ("Approved", "Denied" or "Edited", unless its content replaces it); focus moves here when it was on a button that went.',
       tag: "p",

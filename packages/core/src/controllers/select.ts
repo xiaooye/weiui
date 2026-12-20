@@ -49,6 +49,7 @@ export function listboxName(
 }
 export interface SelectOptions {
   id: string;
+  /** @remarks Initial selected value when selection is managed internally. */
   defaultValue?: string;
   /**
    * The owner's value, for an owner that holds the state itself. While this returns a value, the
@@ -56,12 +57,14 @@ export interface SelectOptions {
    * it asks for, through `onValueChange`. `getState()` stays the controller's own state.
    */
   value?: () => string | undefined;
+  /** @remarks Called with the value an interaction selects. */
   onValueChange?: (value: string) => void;
   /**
    * Whether the list is open, for an owner that holds that itself. While this returns a value,
    * opening and closing only report what they ask for, through `onOpenChange`.
    */
   open?: () => boolean | undefined;
+  /** @remarks Called when an interaction requests opening or closing the choices. */
   onOpenChange?: (open: boolean) => void;
   /** See `ListboxClosedContent`. @default "hidden" */
   closedContent?: ListboxClosedContent;

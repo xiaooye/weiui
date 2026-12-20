@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated d001be042c2cb09c
+// @generated 4accb47f88440cb9
 "use client";
 import type { TabsActivationMode, TabsController, TabsOrientation } from "@weiui/core";
 import {
@@ -116,6 +116,7 @@ export const Tabs = /* @__PURE__ */ Object.assign(
 /** The list of tabs: name it with `aria-label` or `aria-labelledby`, on it or on the tabs. */
 export interface TabsListProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** TabsTrigger parts forming the tab list. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -167,7 +168,9 @@ export interface TabsTriggerProps
   extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children" | "disabled" | "value"> {
   /** The value of the tab, unique in its tabs. */
   value: string;
+  /** @remarks Prevents the tab from receiving focus or being activated. */
   disabled?: boolean;
+  /** Visible label of this tab. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -209,6 +212,7 @@ export interface TabsContentProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "value"> {
   /** The value of the tab whose panel it is. */
   value: string;
+  /** Panel content associated with the tab. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

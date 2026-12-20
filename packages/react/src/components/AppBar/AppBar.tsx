@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/app-bar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0505eede3eebc18e
+// @generated a6e21c45cba640b6
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -13,6 +13,7 @@ export interface AppBarProps
   position?: "static" | "sticky" | "fixed";
   /** Its background. */
   color?: "surface" | "primary" | "transparent";
+  /** Brand, navigation and action parts of the application bar. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -49,6 +50,7 @@ export const AppBar = /* @__PURE__ */ Object.assign(
 /** Its brand. */
 export interface AppBarBrandProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Application identity, such as a name or logo. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -80,6 +82,7 @@ export const AppBarBrand = /* @__PURE__ */ Object.assign(
 /** Its navigation: name it with `aria-label`. */
 export interface AppBarNavProps
   extends Omit<ComponentPropsWithoutRef<"nav">, "asChild" | "children"> {
+  /** Navigation links within the application bar. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -113,6 +116,7 @@ export interface AppBarLinkProps
   extends Omit<ComponentPropsWithoutRef<"button">, "active" | "asChild" | "children"> {
   /** Whether it is the current page. */
   active?: boolean;
+  /** Label or other visible content of the navigation link. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -151,6 +155,7 @@ export const AppBarLink = /* @__PURE__ */ Object.assign(
 /** Its actions. */
 export interface AppBarActionsProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Controls and other actions at the end of the application bar. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

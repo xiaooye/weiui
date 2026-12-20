@@ -638,6 +638,10 @@ export interface PartModel {
 
 /** One public part: a component the consumer writes. */
 export interface PartSpec extends Partial<ElementSpec> {
+  /** What the consumer supplies as the default slot, for its documentation. */
+  readonly childrenDescription?: string;
+  /** Documentation of visual variant props declared by this part. */
+  readonly variantDescriptions?: Readonly<Record<string, string>>;
   /** What it is, for its documentation. */
   readonly description?: string;
   /**

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/source-card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated aa5be70613dc08a4
+// @generated 193e5829d6001498
 "use client";
 import type { SourceCardController, SourcePart } from "@weiui/core/ai";
 import {
@@ -33,6 +33,7 @@ export interface SourceCardProps
   onOpen?: () => void;
   /** The content of its `icon` slot. */
   icon?: ReactNode;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

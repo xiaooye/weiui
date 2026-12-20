@@ -29,7 +29,9 @@ const RECENT_LIMIT = 5;
  * label names the command. (`icon` added 2026-12-17.)
  */
 export interface CommandPaletteItem<Icon = unknown> {
+  /** @remarks Stable identifier of the command. */
   id: string;
+  /** @remarks Visible and searchable name of the command. */
   label: string;
   /** Shown before its label, hidden from assistive technology. */
   icon?: Icon;
@@ -40,6 +42,7 @@ export interface CommandPaletteItem<Icon = unknown> {
    * `"mod+s"` (⌘ on Apple platforms, Ctrl elsewhere), `"ctrl+shift+p"`, `"cmd+s"`.
    */
   shortcut?: string;
+  /** @remarks Excludes the command from activation and keyboard selection. */
   disabled?: boolean;
   /** What running it does: called as it is chosen, before the palette's own `onSelect`. */
   onSelect?: () => void;
@@ -85,6 +88,7 @@ export interface CommandPaletteOptions<Item extends CommandPaletteItem = Command
   extends LocalizedOptions<CommandPaletteStrings> {
   /** The palette's ID; its parts' IDs are derived from it. */
   id: string;
+  /** @remarks The commands available to search and select. */
   items: Live<readonly Item[]>;
   /** The owner's open state, for an owner that holds it: while it returns a value, that rules. */
   open?: () => boolean | undefined;

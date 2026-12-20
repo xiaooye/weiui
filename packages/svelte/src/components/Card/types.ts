@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated d79e12a30d435928
+// @generated 92666401acdac07e
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
 export interface CardProps
   extends Omit<SvelteHTMLElements["div"], "children" | "variant" | "child"> {
+  /** @remarks Surface treatment of the card: elevated, outlined or filled. */
   variant?: "elevated" | "outlined" | "filled";
   /** The content. */
   children?: Snippet;

@@ -57,7 +57,7 @@ export interface DatePickerState extends DisclosureState {
 
 export interface DatePickerOptions extends LocalizedOptions<DatePickerStrings> {
   id: string;
-  /** @default "single" */
+  /** @remarks Whether the picker selects one date or a date range.  @default "single" */
   mode?: Live<CalendarMode>;
   /** The chosen date at first, when the picker holds it itself. */
   defaultValue?: Date | null;
@@ -73,6 +73,7 @@ export interface DatePickerOptions extends LocalizedOptions<DatePickerStrings> {
   range?: () => CalendarRange | undefined;
   /** Called with a span once both of its ends are chosen, first to last: the consumer's to keep. */
   onRangeChange?: (range: [Date, Date]) => void;
+  /** @remarks Prevents opening the picker or changing its date. */
   disabled?: Live<boolean>;
   /** Names the trigger, or the field. */
   label?: Live<string | undefined>;

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c97d33406886c325
+// @generated 1a2bad7361bf1dd5
 "use client";
 import { focusPart } from "@weiui/core";
 import type { ConfirmationController, ConfirmationStatus } from "@weiui/core/ai";
@@ -79,6 +79,7 @@ export interface ConfirmationProps
   onEdit?: () => void;
   /** The content of its `details` slot. */
   details?: ReactNode;
+  /** Custom confirmation composition replacing the default title, description and actions. */
   children?: ReactNode;
 }
 
@@ -174,6 +175,7 @@ export interface ConfirmationTitleProps
   extends Omit<ComponentPropsWithoutRef<"h2">, "children" | "headingLevel"> {
   /** The heading's level. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** Custom confirmation heading; defaults to the title prop. */
   children?: ReactNode;
 }
 
@@ -205,6 +207,7 @@ export const ConfirmationTitle = /* @__PURE__ */ Object.assign(
  */
 export interface ConfirmationDescriptionProps
   extends Omit<ComponentPropsWithoutRef<"p">, "children"> {
+  /** Custom explanation; defaults to the description prop. */
   children?: ReactNode;
 }
 
@@ -252,6 +255,7 @@ export const ConfirmationDescription = /* @__PURE__ */ Object.assign(
 /** What the action would do: its arguments, a diff, an "always allow" checkbox. */
 export interface ConfirmationDetailsProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Additional details about the proposed action. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -295,6 +299,7 @@ export const ConfirmationDetails = /* @__PURE__ */ Object.assign(
  */
 export interface ConfirmationActionsProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** Custom action controls replacing the default confirmation buttons. */
   children?: ReactNode;
 }
 
@@ -336,6 +341,7 @@ export const ConfirmationActions = /* @__PURE__ */ Object.assign(
 /** The safe choice: first in order, first to take focus. */
 export interface ConfirmationDenyProps
   extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** Custom action-button content; defaults to its configured or localized label. */
   children?: ReactNode;
 }
 
@@ -365,6 +371,7 @@ export const ConfirmationDeny = /* @__PURE__ */ Object.assign(
 /** Asks to edit, when the owner listens for `edit`. */
 export interface ConfirmationEditProps
   extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** Custom action-button content; defaults to its configured or localized label. */
   children?: ReactNode;
 }
 
@@ -394,6 +401,7 @@ export const ConfirmationEdit = /* @__PURE__ */ Object.assign(
 /** Approves: last in order; a danger button when destructive; inert while the arguments stream. */
 export interface ConfirmationApproveProps
   extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** Custom action-button content; defaults to its configured or localized label. */
   children?: ReactNode;
 }
 
@@ -426,6 +434,7 @@ export const ConfirmationApprove = /* @__PURE__ */ Object.assign(
 /** The consumer's editor, shown once Edit was chosen. */
 export interface ConfirmationEditorProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Editor content for modifying the proposed action. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -465,6 +474,7 @@ export const ConfirmationEditor = /* @__PURE__ */ Object.assign(
  * focus moves here when it was on a button that went.
  */
 export interface ConfirmationResultProps extends Omit<ComponentPropsWithoutRef<"p">, "children"> {
+  /** Custom result message; defaults to the controller's result text. */
   children?: ReactNode;
 }
 

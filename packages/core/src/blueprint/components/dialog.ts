@@ -21,12 +21,18 @@ export const dialog = blueprint({
       render: [slot({ scope: openScope })],
     },
     DialogTrigger: {
+      childrenDescription: "Visible label or control that opens the dialog.",
       tag: "button",
       part: "trigger",
       class: ["wui-dialog__trigger"],
       defaults: { type: "button" },
     },
     DialogContent: {
+      variantDescriptions: {
+        size: "Size of the dialog panel.",
+      },
+      childrenDescription:
+        "Contents of the dialog, including its title, description and close control.",
       tag: "dialog",
       part: "content",
       class: ["wui-dialog__content"],
@@ -77,8 +83,18 @@ export const dialog = blueprint({
       class: ["wui-dialog__overlay"],
       children: [],
     },
-    DialogTitle: { tag: "h2", part: "title", class: ["wui-dialog__title"] },
-    DialogDescription: { tag: "p", part: "description", class: ["wui-dialog__description"] },
+    DialogTitle: {
+      childrenDescription: "Visible title that provides the dialog's accessible name.",
+      tag: "h2",
+      part: "title",
+      class: ["wui-dialog__title"],
+    },
+    DialogDescription: {
+      childrenDescription: "Supporting text associated with the dialog as its description.",
+      tag: "p",
+      part: "description",
+      class: ["wui-dialog__description"],
+    },
     DialogClose: closeButton("dialog"),
   },
   unrendered: {

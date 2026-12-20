@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated cbdc4fad43612c22
+// @generated 346922b72b3aa3d0
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** Card's plan, compiled: what the element writes on its root and its parts. */
@@ -41,7 +41,10 @@ const family: VisualFamily = {
 export class WuiCardElement extends WuiVisualElement {
   static override readonly family: VisualFamily = family;
 
-  /** Card's `variant`. The `variant` attribute. Default: "elevated". */
+  /**
+   * @remarks Surface treatment of the card: elevated, outlined or filled. The `variant`
+   * attribute. Default: "elevated".
+   */
   declare variant: "elevated" | "outlined" | "filled";
 }
 

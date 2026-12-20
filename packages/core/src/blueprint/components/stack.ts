@@ -14,6 +14,7 @@ export const stack = blueprint({
   name: "Stack",
   parts: {
     Stack: {
+      childrenDescription: "Items arranged using the stack's direction and spacing.",
       description: "Lays its children out in one direction, as a flex container.",
       tag: "div",
       class: ["wui-stack"],

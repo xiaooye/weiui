@@ -82,6 +82,9 @@ export const input = blueprint({
   },
   parts: {
     Input: {
+      variantDescriptions: {
+        size: "Height, padding and typography scale of the input.",
+      },
       forward: "input",
       defaultVariants: { size: "md" },
       render: [

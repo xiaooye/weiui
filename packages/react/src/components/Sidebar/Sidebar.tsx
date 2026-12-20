@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sidebar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated d2e79d7c73217901
+// @generated 6ec97b4992577e4c
 "use client";
 import {
   type SidebarController,
@@ -47,6 +47,7 @@ export interface SidebarProps
   defaultCollapsed?: boolean;
   /** Called with the collapsed an interaction asks for. */
   onCollapsedChange?: (collapsed: boolean) => void;
+  /** Sidebar header, content and footer regions. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -92,6 +93,7 @@ export const Sidebar = /* @__PURE__ */ Object.assign(
 
 export interface SidebarHeaderProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Content at the top of the sidebar. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -126,6 +128,7 @@ export const SidebarHeader = /* @__PURE__ */ Object.assign(
 
 export interface SidebarContentProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Navigation groups and other scrollable sidebar content. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -160,6 +163,7 @@ export const SidebarContent = /* @__PURE__ */ Object.assign(
 
 export interface SidebarFooterProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Content at the bottom of the sidebar. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -194,6 +198,7 @@ export const SidebarFooter = /* @__PURE__ */ Object.assign(
 
 /** The button that narrows and widens the sidebar: named "Toggle sidebar". */
 export interface SidebarTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** Custom sidebar toggle control content. */
   children?: ReactNode;
 }
 
@@ -239,6 +244,7 @@ export interface SidebarItemProps
   tooltip?: string;
   /** The content of its `icon` slot. */
   icon?: ReactNode;
+  /** Visible content of the sidebar navigation item. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -291,6 +297,7 @@ export const SidebarItem = /* @__PURE__ */ Object.assign(
 /** A group of items, labelled by the SidebarGroupLabel inside it. */
 export interface SidebarGroupProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Related navigation items and their optional group label. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -333,6 +340,7 @@ export const SidebarGroup = /* @__PURE__ */ Object.assign(
 /** A heading over a group of items. Inside a SidebarGroup, it names the group. */
 export interface SidebarGroupLabelProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Visible label for a sidebar navigation group. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

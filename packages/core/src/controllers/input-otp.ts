@@ -32,9 +32,11 @@ export interface InputOTPOptions extends LocalizedOptions<InputOTPStrings> {
   defaultValue?: string;
   /** The owner's value, for an owner that holds it: what is shown, whatever has been typed. */
   value?: () => string | undefined;
+  /** @remarks The character pattern accepted for the verification code. */
   pattern?: Live<OtpPattern | undefined>;
   /** Sizes of the visual groups the slots fall into, as `[3, 3]`. */
   groups?: Live<readonly number[] | undefined>;
+  /** @remarks Prevents editing the verification code. */
   disabled?: Live<boolean | undefined>;
   /**
    * Called with the new value whenever an entry changes it: the characters of the filled slots, in

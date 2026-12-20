@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/task-list.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated e574cd7235e25d66
+// @generated 5dcfebcb153eacdc
 "use client";
 import type { Task, TaskListAnnounce, TaskListController } from "@weiui/core/ai";
 import {
@@ -31,6 +31,7 @@ export interface TaskListProps
   announce?: TaskListAnnounce;
   /** The heading's level. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** Custom task list replacing the list generated from tasks. */
   children?: ReactNode;
 }
 
@@ -99,6 +100,7 @@ export interface TaskListItemProps
   extends Omit<ComponentPropsWithoutRef<"li">, "children" | "task"> {
   /** The task it shows. */
   task: Task;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

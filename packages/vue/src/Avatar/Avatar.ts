@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 73abeab01630c47b
+// @generated 7c9a86b35e37a33a
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { AvatarGroupContext, AvatarGroupRegistry } from "../AvatarGroup/AvatarGroup";
@@ -25,6 +25,7 @@ export const Avatar = /* @__PURE__ */ defineComponent({
     src: String,
     /** What the picture shows. Default: the name. */
     alt: String,
+    /** @remarks Diameter of the avatar. */
     size: { type: String as PropType<"sm" | "md" | "lg" | "xl">, default: "md" },
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,

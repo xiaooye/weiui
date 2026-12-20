@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toaster.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 670f39f1158731c1
+// @generated f5b161921e75cbcb
 "use client";
 import type { ToasterController, ToastPosition } from "@weiui/core";
 import {
@@ -22,6 +22,7 @@ export const ToasterContext = /* @__PURE__ */ createContext<{
 export interface ToasterProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children" | "position"> {
   position?: ToastPosition;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

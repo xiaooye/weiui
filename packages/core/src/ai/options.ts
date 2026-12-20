@@ -10,13 +10,13 @@ import { type AiStrings, type AiTextKey, type AiTextValues, aiText } from "./str
 export interface AiControllerOptions {
   /** Strings over the English defaults. @default {} */
   strings?: Live<Partial<AiStrings> | undefined>;
-  /** @default "en" */
+  /** @remarks BCP 47 locale for localized strings, number formatting and announcements. @default "en" */
   locale?: Live<string>;
   /** Where the controller speaks; without one it announces nothing. */
   announcer?: Announcer;
-  /** @default pageTimers */
+  /** @remarks Timer and clock implementation used to schedule controller updates and announcements. @default pageTimers */
   scheduler?: Scheduler;
-  /** @default () => false */
+  /** @remarks Reports whether the user prefers reduced motion so activity indicators can avoid animation. @default () => false */
   reducedMotion?: () => boolean;
 }
 

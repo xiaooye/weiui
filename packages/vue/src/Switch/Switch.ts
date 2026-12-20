@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c79d050c55cb2cb7
+// @generated 98d5609d1cab494f
 import { type ChoiceController, createChoiceController, resetChoiceInput } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
@@ -35,6 +35,7 @@ export const Switch = /* @__PURE__ */ defineComponent({
     invalid: { type: Boolean, default: undefined },
     /** The visible label; the default slot can stand in for it. */
     label: String,
+    /** @remarks Size of the switch track and thumb. */
     size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
   },
   emits: { "update:checked": (_value: boolean) => true },

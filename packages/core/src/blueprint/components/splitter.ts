@@ -35,6 +35,7 @@ export const splitter = blueprint({
   },
   parts: {
     Splitter: {
+      childrenDescription: "SplitterPanel parts arranged with draggable boundaries between them.",
       tag: "div",
       part: "root",
       class: [
@@ -49,6 +50,7 @@ export const splitter = blueprint({
       },
     },
     SplitterPanel: {
+      childrenDescription: "Content of the resizable panel.",
       description:
         "A panel of the splitter, and the separator after it (unless it is the last), which resizes it.",
       forward: "panel",

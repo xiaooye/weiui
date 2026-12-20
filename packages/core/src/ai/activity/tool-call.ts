@@ -38,6 +38,7 @@ export interface ToolCallOptions extends AiControllerOptions {
   name: Live<string>;
   /** Its human name, shown instead of `name`. */
   title?: Live<string | undefined>;
+  /** @remarks Tool execution status. */
   status: Live<ToolCallStatus>;
   /** The arguments: untrusted, shown as text. */
   input?: Live<unknown>;

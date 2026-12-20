@@ -4,6 +4,7 @@ export const buttonGroup = blueprint({
   name: "ButtonGroup",
   parts: {
     ButtonGroup: {
+      childrenDescription: "Buttons arranged together and sharing the group's default size.",
       description:
         "A row of buttons that belong together: an ARIA group, not a toolbar (no arrow keys). Its buttons take its size while they have none of their own.",
       tag: "div",

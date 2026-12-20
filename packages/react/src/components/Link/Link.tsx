@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/link.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a5334e1fa4ef26a3
+// @generated 724647767255e127
 "use client";
 import { isExternalHref, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -19,6 +19,7 @@ export interface LinkProps
   underline?: "always" | "hover" | "none";
   /** Whether an external link draws its icon. */
   showExternalIcon?: boolean;
+  /** Visible text, icon or other content of the link. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

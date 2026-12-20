@@ -51,6 +51,8 @@ export const field = blueprint({
   },
   parts: {
     Field: {
+      childrenDescription:
+        "FieldLabel, FieldControl, FieldDescription and validation content for the field.",
       tag: "div",
       part: "root",
       class: ["wui-field"],
@@ -82,6 +84,7 @@ export const field = blueprint({
       ],
     },
     FieldLabel: {
+      childrenDescription: "Visible label associated with the field's control.",
       tag: "label",
       part: "label",
       class: ["wui-label"],
@@ -92,8 +95,14 @@ export const field = blueprint({
         ]),
       ],
     },
-    FieldDescription: { tag: "p", part: "description", class: ["wui-field__description"] },
+    FieldDescription: {
+      childrenDescription: "Supporting text linked to the field's control.",
+      tag: "p",
+      part: "description",
+      class: ["wui-field__description"],
+    },
     FieldControl: {
+      childrenDescription: "Form control or controls associated with the enclosing field.",
       description:
         "Wires its single child, a control of any kind, to the field: its ID, what describes it, its validity, disabled and required state. What the child says of itself stands.",
       tag: "div",

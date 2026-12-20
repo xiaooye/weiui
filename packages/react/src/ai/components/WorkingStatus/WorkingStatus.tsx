@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/working-status.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated eed1dde4b65535b9
+// @generated 8fbaaccbc3d125e2
 "use client";
 import type { WorkingStatusController } from "@weiui/core/ai";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -33,6 +33,7 @@ export interface WorkingStatusProps
   remindEvery?: number;
   /** The least time, in milliseconds, between two labels shown. */
   minLabelInterval?: number;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

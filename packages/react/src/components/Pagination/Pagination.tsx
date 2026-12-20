@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/pagination.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 22a986f799f3b2e7
+// @generated d4867ea44c1ce2d0
 "use client";
 import { type PaginationController, paginationStrings as paginationDefaults } from "@weiui/core";
 import {
@@ -71,6 +71,7 @@ export interface PaginationProps
   onPageChange?: (page: number) => void;
   /** Called with the pageSize an interaction asks for. */
   onPageSizeChange?: (pageSize: number) => void;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

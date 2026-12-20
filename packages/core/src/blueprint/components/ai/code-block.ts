@@ -50,6 +50,8 @@ export const codeBlock = blueprint({
   },
   parts: {
     CodeBlock: {
+      childrenDescription:
+        "Custom code block composition replacing the default header and code display.",
       description:
         "Without content it renders the whole block: a header with the language, Copy and Wrap, then the code.",
       tag: "div",
@@ -67,8 +69,13 @@ export const codeBlock = blueprint({
         }),
       ],
     },
-    CodeBlockHeader: { tag: "div", part: "header" },
+    CodeBlockHeader: {
+      childrenDescription: "Code block controls and language label.",
+      tag: "div",
+      part: "header",
+    },
     CodeBlockLanguage: {
+      childrenDescription: "Custom language label; defaults to the detected or supplied language.",
       description: "The language's name; nothing when the block has none.",
       tag: "span",
       part: "language",
@@ -76,12 +83,16 @@ export const codeBlock = blueprint({
       children: [slot({ fallback: [text(call("getLanguage"))] })],
     },
     CodeBlockCopy: {
+      childrenDescription:
+        "Custom copy-button label; defaults to the controller's localized copy label.",
       description: 'Named by what it shows: "Copy code", and "Copied" for a moment after copying.',
       tag: "button",
       part: "copy",
       children: [slot({ fallback: [text(call("getCopyLabel"))] })],
     },
     CodeBlockWrap: {
+      childrenDescription:
+        "Custom line-wrapping control label; defaults to the localized wrap label.",
       description: "A toggle button: wrap long lines, or scroll them.",
       tag: "button",
       part: "wrap",

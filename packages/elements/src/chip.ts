@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/chip.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 45b27f695fce87fb
+// @generated 89c19e124e3086e4
 import { chipStrings, removeKeepingFocus, semanticPart } from "@weiui/core";
 import { effects } from "./runtime/effects.js";
 import {
@@ -273,10 +273,13 @@ export class WuiChipElement extends WuiElement<WuiChipEventMap> {
   /** Out of reach: no press and no remove button. */
   declare disabled: boolean;
 
+  /** @remarks Semantic color of the chip. */
   declare color: "default" | "primary" | "success" | "warning" | "destructive";
 
+  /** @remarks Chip height, padding and typography scale. */
   declare size: "sm" | "md" | "lg";
 
+  /** @remarks Filled or outlined appearance of the chip. */
   declare variant: "filled" | "outlined";
 }
 

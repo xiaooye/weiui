@@ -23,6 +23,8 @@ export const avatarGroup = blueprint({
   name: "AvatarGroup",
   parts: {
     AvatarGroup: {
+      childrenDescription:
+        "Avatar instances displayed together, subject to the maximum visible count.",
       tag: "div",
       class: ["wui-avatar-group"],
       props: { max: { type: "number", default: 3, description: "At most how many it shows." } },

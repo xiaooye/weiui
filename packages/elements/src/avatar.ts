@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ee2630849dcb7a97
+// @generated de9286d2cbb311f0
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
@@ -167,6 +167,7 @@ export class WuiAvatarElement extends WuiElement<WuiAvatarEventMap> {
   /** What the picture shows. Default: the name. */
   declare alt: string | undefined;
 
+  /** @remarks Diameter of the avatar. */
   declare size: "sm" | "md" | "lg" | "xl";
 }
 

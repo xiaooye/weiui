@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/tool-call.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ced5a7e69fa5ccdb
+// @generated 872f2e9a2328a406
 "use client";
 import type { ToolCallStatus as CoreToolCallStatus, ToolCallController } from "@weiui/core/ai";
 import {
@@ -66,6 +66,7 @@ export interface ToolCallProps
   onOpenChange?: (open: boolean) => void;
   /** The content of its `approval` slot. */
   approval?: ReactNode;
+  /** Custom tool-call composition replacing its default trigger and details. */
   children?: ReactNode;
 }
 
@@ -132,6 +133,7 @@ export const ToolCall = /* @__PURE__ */ Object.assign(
  * them.
  */
 export interface ToolCallTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** Custom control content for expanding or collapsing the tool call. */
   children?: ReactNode;
 }
 
@@ -177,6 +179,7 @@ export const ToolCallTrigger = /* @__PURE__ */ Object.assign(
 
 /** The status in words, with an icon for the eye only. */
 export interface ToolCallStatusProps extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -207,6 +210,7 @@ export const ToolCallStatus = /* @__PURE__ */ Object.assign(
  * was shortened, a note and "Show all".
  */
 export interface ToolCallContentProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** Custom input and output details replacing the default sections. */
   children?: ReactNode;
 }
 
@@ -255,6 +259,7 @@ export interface ToolCallInputProps
   extends Omit<ComponentPropsWithoutRef<"section">, "children" | "headingLevel"> {
   /** The heading's level. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -291,6 +296,7 @@ export interface ToolCallOutputProps
   extends Omit<ComponentPropsWithoutRef<"section">, "children" | "headingLevel"> {
   /** The heading's level. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -328,6 +334,7 @@ export const ToolCallOutput = /* @__PURE__ */ Object.assign(
  */
 export interface ToolCallApprovalProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Approval controls for the tool call. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

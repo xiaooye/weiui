@@ -55,6 +55,9 @@ export const textarea = blueprint({
   },
   parts: {
     Textarea: {
+      variantDescriptions: {
+        size: "Padding and typography scale of the textarea.",
+      },
       forward: "textarea",
       ref: "textarea",
       defaultVariants: { size: "md" },

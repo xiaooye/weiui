@@ -85,6 +85,12 @@ export const chip = blueprint({
   name: "Chip",
   parts: {
     Chip: {
+      variantDescriptions: {
+        color: "Semantic color of the chip.",
+        size: "Chip height, padding and typography scale.",
+        variant: "Filled or outlined appearance of the chip.",
+      },
+      childrenDescription: "Visible chip label and optional icon.",
       forward: "root",
       props: {
         disabled: { type: "boolean", description: "Out of reach: no press and no remove button." },

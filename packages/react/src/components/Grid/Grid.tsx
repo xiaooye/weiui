@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated e90a7b22fecb5d2c
+// @generated 082fd8006e6e3738
 "use client";
 import { cssValue, gridTracks, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -151,6 +151,7 @@ export interface GridProps
    * a block (`display: grid`).
    */
   inline?: boolean;
+  /** Items to lay out in the grid's rows and columns. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/code.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 82fad04e0c20f90f
+// @generated 467fde223f445b9b
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode, useMemo, useRef } from "react";
@@ -10,6 +10,7 @@ import { cn } from "../../utils/cn";
 export interface CodeProps extends Omit<ComponentPropsWithoutRef<"code">, "children" | "inline"> {
   /** Inline in the text; off, a block (`pre`) of its own. */
   inline?: boolean;
+  /** The code fragment displayed with code typography. */
   children?: ReactNode;
 }
 

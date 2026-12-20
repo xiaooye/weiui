@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f5428bd50ba99b6b
+// @generated b9d23a606f6704c9
 "use client";
 import {
   type SpeedDialController,
@@ -79,6 +79,7 @@ export interface SpeedDialProps
   onOpenChange?: (open: boolean) => void;
   /** The content of its `icon` slot. */
   icon?: ReactNode;
+  /** The SpeedDialMenu and associated action parts. */
   children?: ReactNode;
 }
 
@@ -144,6 +145,7 @@ export const SpeedDial = /* @__PURE__ */ Object.assign(
 /** The menu of actions, shown while the dial is open; the dial renders it. */
 export interface SpeedDialMenuProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** SpeedDialAction parts displayed when the dial is expanded. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -201,6 +203,7 @@ export interface SpeedDialActionProps
   extends Omit<ComponentPropsWithoutRef<"button">, "children" | "label"> {
   /** Its name. */
   label: string;
+  /** Custom visible content of the dial action. */
   children?: ReactNode;
 }
 

@@ -36,6 +36,8 @@ export const promptSuggestions = blueprint({
   },
   parts: {
     PromptSuggestions: {
+      childrenDescription:
+        "Custom suggestion controls replacing the default buttons generated from items.",
       description: "A named group; by default a PromptSuggestion for each item.",
       tag: "div",
       part: "root",

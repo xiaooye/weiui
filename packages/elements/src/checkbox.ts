@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated f7299eb2e8d6ad01
+// @generated a517fde872e6570d
 import { flagOf, messageOf, resetChoiceInput } from "@weiui/core";
 import { createChoiceController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -234,8 +234,10 @@ export class WuiCheckboxElement extends WuiElement<WuiCheckboxEventMap> {
   /** Marks the checkbox invalid; a message is shown under the label and describes the checkbox. */
   declare error: boolean | string | undefined;
 
+  /** @remarks Size of the checkbox indicator. */
   declare size: "sm" | "md" | "lg";
 
+  /** @remarks Semantic color of the checked indicator. */
   declare color: "primary" | "success" | "warning" | "destructive";
 
   /**

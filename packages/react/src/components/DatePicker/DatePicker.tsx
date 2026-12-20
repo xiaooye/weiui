@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 98e379841a08427c
+// @generated 2226d2924c385d44
 "use client";
 import {
   announceFormValue,
@@ -135,6 +135,7 @@ export interface DatePickerProps
   onValueChange?: (value: Date | null) => void;
   /** The content of its `topSlot` slot. */
   topSlot?: ReactNode;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -335,6 +336,7 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
 
 /** The popup, which the date picker renders itself while open: its presets, then the calendar. */
 export interface DatePickerContentProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** The popup, which the date picker renders itself while open: its presets, then the calendar. */
   children?: ReactNode;
 }
 

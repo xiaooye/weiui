@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 50add30f63d632ef
+// @generated 21f842df28066ebc
 import { createInputController, type InputController, type InputPurpose } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { useConfig } from "../binding/config";
@@ -49,6 +49,7 @@ export const Input = /* @__PURE__ */ defineComponent({
     /** The owner's say on whether the input is disabled; without one, the field's. */
     disabled: { type: Boolean, default: undefined },
     readOnly: Boolean,
+    /** @remarks Height, padding and typography scale of the input. */
     size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
   },
   emits: { "update:modelValue": (_value: string) => true },

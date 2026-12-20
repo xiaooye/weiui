@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8df4144218313aac
+// @generated 8ab66d32ff0575aa
 "use client";
 import {
   announceFormValue,
@@ -93,6 +93,7 @@ export interface ToggleGroupProps
   form?: string;
   /** The form is invalid while no value is chosen. */
   required?: boolean;
+  /** @remarks Size of the toggle buttons in the group. */
   size?: "sm" | "md" | "lg";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: ToggleGroupValue) => void;
@@ -220,6 +221,7 @@ export interface ToggleGroupItemProps
   value: string;
   /** Out of reach, whatever the group says. */
   disabled?: boolean;
+  /** Visible label or icon of the toggle option. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

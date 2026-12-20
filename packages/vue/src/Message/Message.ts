@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated d391915bed9fe924
+// @generated 59d0b57053429d7c
 import {
   type MessageStatus as CoreMessageStatus,
   createMessageController,
@@ -126,6 +126,7 @@ export const MessageAvatar = /* @__PURE__ */ defineComponent({
   name: "WuiMessageAvatar",
   inheritAttrs: false,
   props: {
+    /** URL of the image representing the message author. */
     src: String,
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,

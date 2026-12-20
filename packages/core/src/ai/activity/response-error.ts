@@ -29,8 +29,9 @@ export interface ResponseErrorState extends DisclosureState {
 
 export interface ResponseErrorOptions extends AiControllerOptions {
   id: string;
-  /** @default "Something went wrong" */
+  /** @remarks Error heading.  @default "Something went wrong" */
   title?: Live<string | undefined>;
+  /** @remarks Why the response failed. */
   message?: Live<string | undefined>;
   /** Technical details, shown as text behind a disclosure. */
   details?: Live<string | undefined>;

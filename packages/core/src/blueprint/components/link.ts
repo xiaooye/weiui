@@ -10,6 +10,7 @@ export const link = blueprint({
   name: "Link",
   parts: {
     Link: {
+      childrenDescription: "Visible text, icon or other content of the link.",
       tag: "a",
       // The consumer's own link element (a router's) can take its place: it keeps its own content.
       asChild: true,

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ab82c637c61010ad
+// @generated 1c04e44f8075d336
 "use client";
 import { type ChoiceController, flagOf, messageOf, resetChoiceInput } from "@weiui/core";
 import {
@@ -81,7 +81,9 @@ export interface CheckboxProps
   description?: string | ReactNode;
   /** Marks the checkbox invalid; a message is shown under the label and describes the checkbox. */
   error?: boolean | string;
+  /** @remarks Size of the checkbox indicator. */
   size?: "sm" | "md" | "lg";
+  /** @remarks Semantic color of the checked indicator. */
   color?: "primary" | "success" | "warning" | "destructive";
   /** Called with the checked an interaction asks for. */
   onCheckedChange?: (checked: boolean) => void;

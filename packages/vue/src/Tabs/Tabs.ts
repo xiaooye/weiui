@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a8ea55c889c44db5
+// @generated d43865bd40b9d8cc
 import {
   createTabsController,
   type TabsActivationMode,
@@ -132,6 +132,7 @@ export const TabsTrigger = /* @__PURE__ */ defineComponent({
   props: {
     /** The value of the tab, unique in its tabs. */
     value: { type: String, required: true },
+    /** @remarks Prevents the tab from receiving focus or being activated. */
     disabled: Boolean,
     /**
      * Render the single child element in place of this part's own element, with the part's props

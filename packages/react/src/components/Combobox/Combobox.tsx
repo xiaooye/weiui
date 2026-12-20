@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4c748642698b3e3d
+// @generated 66ec3c59dadac6ca
 "use client";
 import {
   type ComboboxController,
@@ -220,6 +220,7 @@ export const Combobox = /* @__PURE__ */ Object.assign(
 );
 
 export interface ComboboxInputProps extends Omit<ComponentPropsWithoutRef<"input">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -281,6 +282,7 @@ export const ComboboxInput = /* @__PURE__ */ Object.assign(
 
 export interface ComboboxContentProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Choice items and empty-state content within the popup. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -348,6 +350,7 @@ export interface ComboboxItemProps
   value: string;
   /** Out of reach: the arrows pass over it, and a click chooses nothing. */
   disabled?: boolean;
+  /** Visible label and supporting content of the option. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -389,6 +392,7 @@ export const ComboboxItem = /* @__PURE__ */ Object.assign(
 /** What the list shows while no option is left in it. */
 export interface ComboboxEmptyProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Message shown when there are no matching choices. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

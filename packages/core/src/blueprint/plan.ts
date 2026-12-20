@@ -282,6 +282,7 @@ export interface PartPlan {
    */
   readonly asChild?: true;
   readonly description?: string;
+  readonly childrenDescription?: string;
   /** The specification part its element is, where it has one. */
   readonly specPart?: string;
   readonly props: readonly PropPlan[];
@@ -1160,6 +1161,9 @@ function planOne(
           ...(initial === undefined ? {} : { default: initial }),
           optional: false,
           ...(named === undefined ? {} : { named }),
+          ...(part.variantDescriptions?.[propName] === undefined
+            ? {}
+            : { description: `@remarks ${part.variantDescriptions[propName]}` }),
         });
       }
     const seen = new Set<string>();
@@ -1460,6 +1464,9 @@ function planOne(
       name,
       root: isRoot,
       ...(part.description === undefined ? {} : { description: part.description }),
+      ...(part.childrenDescription === undefined
+        ? {}
+        : { childrenDescription: part.childrenDescription }),
       ...(specPart === undefined ? {} : { specPart }),
       props,
       models: [

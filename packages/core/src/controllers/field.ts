@@ -20,6 +20,7 @@ export interface FieldOptions {
   success?: Live<boolean | string | undefined>;
   /** A check is pending. */
   validating?: Live<boolean>;
+  /** @remarks Marks the field as required and presents the required indication to the reader. */
   required?: Live<boolean>;
   /** Disables the field's control. */
   disabled?: Live<boolean>;

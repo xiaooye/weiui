@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7bc62c100c0ca96a
+// @generated 0db27dac5a9707b0
 import type { MessageStatus as CoreMessageStatus, MessagePart, MessageRole } from "@weiui/core/ai";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -45,6 +45,7 @@ export interface MessageAuthorProps extends Omit<SvelteHTMLElements["div"], "chi
  * or initials or an icon as content.
  */
 export interface MessageAvatarProps extends Omit<SvelteHTMLElements["img"], "children" | "src"> {
+  /** URL of the image representing the message author. */
   src?: string;
   /** The content. */
   children?: Snippet;

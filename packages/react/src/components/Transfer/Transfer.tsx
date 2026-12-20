@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/transfer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6053fb7adf2d72b8
+// @generated f455f76529980277
 "use client";
 import {
   announceFormValue,
@@ -92,6 +92,7 @@ export interface TransferProps
   searchPlaceholder?: string;
   /** Called with the targetValues an interaction asks for. */
   onTargetValuesChange?: (values: string[], details: TransferChangeDetails<CollectionItem>) => void;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

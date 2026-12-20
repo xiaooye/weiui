@@ -1,6 +1,9 @@
 export interface CollectionItem {
+  /** @remarks Unique value identifying this choice. */
   value: string;
+  /** @remarks Human-readable label used to display and search this choice. */
   label: string;
+  /** @remarks Excludes the choice from keyboard navigation and selection. */
   disabled?: boolean;
 }
 

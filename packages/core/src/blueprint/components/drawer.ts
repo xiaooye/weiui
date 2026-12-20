@@ -55,8 +55,14 @@ export const drawer = blueprint({
   },
   parts: {
     Drawer: { render: [slot({ scope: openScope })] },
-    DrawerTrigger: { tag: "button", part: "trigger", defaults: { type: "button" } },
+    DrawerTrigger: {
+      childrenDescription: "Visible label or control that opens the drawer.",
+      tag: "button",
+      part: "trigger",
+      defaults: { type: "button" },
+    },
     DrawerContent: {
+      childrenDescription: "Drawer body, including headings, actions and the close control.",
       description: "The drawer itself: name it with `aria-label` or `aria-labelledby`.",
       tag: "dialog",
       part: "content",
@@ -102,7 +108,11 @@ export const drawer = blueprint({
     DrawerHeader: { tag: "div", class: ["wui-drawer__header"] },
     DrawerFooter: { tag: "div", class: ["wui-drawer__footer"] },
     // A dialog's close button, with no class of its own: the stylesheet gives it none.
-    DrawerClose: { ...closeButton("drawer"), class: [] },
+    DrawerClose: {
+      childrenDescription: "Custom close-button content; defaults to the standard close icon.",
+      ...closeButton("drawer"),
+      class: [],
+    },
   },
   unrendered: {
     root: "A drawer renders no element of its own around its parts.",

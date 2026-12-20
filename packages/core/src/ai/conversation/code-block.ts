@@ -59,6 +59,7 @@ export interface CodeBlockMetrics {
 
 export interface CodeBlockOptions extends AiControllerOptions {
   id: string;
+  /** @remarks Source code displayed and copied by the block. */
   code: Live<string>;
   /** Kept only when it matches `[A-Za-z0-9+#._-]{1,32}`. */
   language?: Live<string | undefined>;

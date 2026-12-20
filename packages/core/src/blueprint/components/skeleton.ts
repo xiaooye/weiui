@@ -18,6 +18,7 @@ export const skeleton = blueprint({
   name: "Skeleton",
   parts: {
     Skeleton: {
+      childrenDescription: "Content displayed in place of the skeleton once visible is false.",
       description:
         "Where content is still loading: one block, or `count` of them; its content once `visible` is off.",
       props: {

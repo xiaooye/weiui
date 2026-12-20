@@ -19,8 +19,9 @@ export type PromptSuggestionsState = Record<string, never>;
 
 export interface PromptSuggestionsOptions extends AiControllerOptions {
   id: string;
+  /** @remarks Suggestions available for the user to choose. */
   items: Live<readonly CollectionItem[]>;
-  /** @default "fill" */
+  /** @remarks Whether choosing a suggestion fills the prompt or submits it.  @default "fill" */
   action?: Live<PromptSuggestionAction>;
   /** The group's accessible name. @default `suggestions.label` */
   label?: Live<string | undefined>;

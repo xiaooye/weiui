@@ -59,6 +59,7 @@ export const taskList = blueprint({
   },
   parts: {
     TaskList: {
+      childrenDescription: "Custom task list replacing the list generated from tasks.",
       tag: "div",
       part: "root",
       props: {

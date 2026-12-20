@@ -61,6 +61,8 @@ export const accordion = blueprint({
       children: [slot({ scope: { open: call("isExpanded", prop("value")) } })],
     },
     AccordionTrigger: {
+      childrenDescription:
+        "Label of the accordion heading button, including optional decorative content.",
       tag: "button",
       part: "trigger",
       class: ["wui-accordion__trigger"],
@@ -88,6 +90,7 @@ export const accordion = blueprint({
       ],
     },
     AccordionContent: {
+      childrenDescription: "Body of the accordion panel, shown when its item is expanded.",
       tag: "div",
       part: "content",
       class: ["wui-accordion__content"],

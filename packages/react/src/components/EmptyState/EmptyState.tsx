@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/empty-state.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ae2c0ba6ace6a2be
+// @generated 3a7a3ffb67a0d9c5
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
@@ -34,6 +34,7 @@ export interface EmptyStateProps
   icon?: ReactNode;
   /** The content of its `action` slot. */
   action?: ReactNode;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2ece7f721962bb61
+// @generated 36c269f6e5cff013
 import type { InputPurpose } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -56,6 +56,7 @@ export interface InputProps
   /** The owner's say on whether the input is disabled; without one, the field's. */
   disabled?: boolean;
   readOnly?: boolean;
+  /** @remarks Height, padding and typography scale of the input. */
   size?: "sm" | "md" | "lg";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;

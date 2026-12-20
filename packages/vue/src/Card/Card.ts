@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a1da2a9585cf9871
+// @generated 2d8773d7057d46fe
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
@@ -13,6 +13,7 @@ export const Card = /* @__PURE__ */ defineComponent({
   name: "WuiCard",
   inheritAttrs: false,
   props: {
+    /** @remarks Surface treatment of the card: elevated, outlined or filled. */
     variant: { type: String as PropType<"elevated" | "outlined" | "filled">, default: "elevated" },
     /**
      * Render the single child element in place of this part's own element, with the part's props

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stepper.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated cecb5641d54151b1
+// @generated 3fbb44b01452bf5a
 "use client";
 import type { StepperController, StepperOrientation } from "@weiui/core";
 import {
@@ -47,6 +47,7 @@ export interface StepperProps
   orientation?: StepperOrientation;
   /** Called with the activeStep an interaction asks for. */
   onActiveStepChange?: (index: number) => void;
+  /** Step and StepSeparator parts representing progress through the sequence. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -131,6 +132,7 @@ export interface StepProps
   completedIcon?: ReactNode;
   /** The content of its `icon` slot. */
   icon?: ReactNode;
+  /** Label and supporting content of the step. */
   children?: ReactNode;
 }
 
@@ -188,6 +190,7 @@ export interface StepSeparatorProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children" | "index"> {
   /** The step it follows (0-based); without one, its place among the stepper's separators. */
   index?: number;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

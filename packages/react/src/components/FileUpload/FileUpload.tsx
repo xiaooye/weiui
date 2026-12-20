@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5b776e0bf3ab3572
+// @generated 2c01fa95901fa808
 "use client";
 import {
   announceFormValue,
@@ -110,6 +110,7 @@ export interface FileUploadProps
   required?: boolean;
   /** Called with the files an interaction asks for. */
   onFilesChange?: (files: File[]) => void;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

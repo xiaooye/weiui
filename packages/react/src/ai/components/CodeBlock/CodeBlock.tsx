@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 536185c364fb9ad5
+// @generated a7bf09c5202f3c12
 "use client";
 import type { CodeBlockController, HighlightToken } from "@weiui/core/ai";
 import {
@@ -76,6 +76,7 @@ export interface CodeBlockProps
   onWrapChange?: (wrap: boolean) => void;
   /** Called as it is copyed. */
   onCopy?: (text: string) => void;
+  /** Custom code block composition replacing the default header and code display. */
   children?: ReactNode;
 }
 
@@ -146,6 +147,7 @@ export const CodeBlock = /* @__PURE__ */ Object.assign(
 
 export interface CodeBlockHeaderProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Code block controls and language label. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -180,6 +182,7 @@ export const CodeBlockHeader = /* @__PURE__ */ Object.assign(
 
 /** The language's name; nothing when the block has none. */
 export interface CodeBlockLanguageProps extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
+  /** Custom language label; defaults to the detected or supplied language. */
   children?: ReactNode;
 }
 
@@ -207,6 +210,7 @@ export const CodeBlockLanguage = /* @__PURE__ */ Object.assign(
 
 /** Named by what it shows: "Copy code", and "Copied" for a moment after copying. */
 export interface CodeBlockCopyProps extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** Custom copy-button label; defaults to the controller's localized copy label. */
   children?: ReactNode;
 }
 
@@ -234,6 +238,7 @@ export const CodeBlockCopy = /* @__PURE__ */ Object.assign(
 
 /** A toggle button: wrap long lines, or scroll them. */
 export interface CodeBlockWrapProps extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** Custom line-wrapping control label; defaults to the localized wrap label. */
   children?: ReactNode;
 }
 
@@ -262,6 +267,7 @@ export const CodeBlockWrap = /* @__PURE__ */ Object.assign(
 
 /** The code, one line per `span`; a focusable, named region while it overflows without wrapping. */
 export interface CodeBlockCodeProps extends Omit<ComponentPropsWithoutRef<"pre">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

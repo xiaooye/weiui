@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated efa272db7588ad9e
+// @generated d4c23deb3d300d2e
 import { resetChoiceInput } from "@weiui/core";
 import { createChoiceController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -198,6 +198,7 @@ export class WuiSwitchElement extends WuiElement<WuiSwitchEventMap> {
   /** The visible label; the default slot can stand in for it. */
   declare label: string | undefined;
 
+  /** @remarks Size of the switch track and thumb. */
   declare size: "sm" | "md" | "lg";
 
   /**

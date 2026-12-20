@@ -47,6 +47,7 @@ export interface PromptAttachmentsOptions extends AiControllerOptions {
   maxFiles?: Live<number | undefined>;
   /** Several files at once; without, the prompt holds one. @default true */
   multiple?: Live<boolean>;
+  /** @remarks Prevents adding or removing attachments through the prompt attachment controls. */
   disabled?: Live<boolean>;
   /** The owner's list, for an owner that holds it. */
   attachments?: () => readonly PromptAttachment[] | undefined;

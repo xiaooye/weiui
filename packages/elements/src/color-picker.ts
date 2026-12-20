@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/color-picker.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 74189926033c5a81
+// @generated 4fd2b19e43f0f863
 import {
   announceFormValue,
   type ColorPickerFormat,
@@ -330,6 +330,7 @@ export class WuiColorPickerElement extends WuiElement<WuiColorPickerEventMap> {
   /** The ID of the form the color is submitted with, when not the one it is in. */
   declare form: string | undefined;
 
+  /** @remarks Whether the picker appears inline or in a popover opened by its trigger. */
   declare variant: "popover" | "inline";
 
   /**

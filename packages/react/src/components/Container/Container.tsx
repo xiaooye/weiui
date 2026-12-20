@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/container.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 50d00328686f70c9
+// @generated 153855482f326211
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -11,6 +11,7 @@ export interface ContainerProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "maxWidth"> {
   /** Its greatest inline size: any CSS length ("80ch", "1200px"). */
   maxWidth?: string;
+  /** Content constrained to the container's configured maximum width. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/splitter.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 690489cad61cb30b
+// @generated dbb0cfef58d2af4a
 "use client";
 import type { SplitterController, SplitterOrientation } from "@weiui/core";
 import {
@@ -56,6 +56,7 @@ export interface SplitterProps
   defaultSizes?: readonly number[];
   /** Called with the sizes an interaction asks for. */
   onSizesChange?: (sizes: number[]) => void;
+  /** SplitterPanel parts arranged with draggable boundaries between them. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -148,6 +149,7 @@ export interface SplitterPanelProps
    * panel's content.
    */
   label?: string;
+  /** Content of the resizable panel. */
   children?: ReactNode;
 }
 

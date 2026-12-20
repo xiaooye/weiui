@@ -50,6 +50,7 @@ export const rootNaming = {
 
 /** A close button: content of its own names it; an empty one is named "Close" by Core. */
 export const closeButton = (component: string): PartSpec => ({
+  childrenDescription: "Custom close-button content; defaults to the standard close icon.",
   tag: "button",
   part: "close",
   class: [`wui-${component}__close`],
@@ -114,6 +115,7 @@ export const choiceLabel = (component: string, scope: Readonly<Record<string, Ex
 
 /** A listbox's item (Select, Combobox): its props come from its place among the declared items. */
 export const listboxItem = (component: string): PartSpec => ({
+  childrenDescription: "Visible label and supporting content of the option.",
   tag: "div",
   part: "item",
   class: [`wui-${component}__item`],

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/field.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2e73c2e7e887b3af
+// @generated c4adf50fb4cdcba2
 "use client";
 import {
   type FieldController,
@@ -59,6 +59,7 @@ export interface FieldProps
    * as it changes once it shows an error. An `error` given directly still wins.
    */
   validate?: StandardSchemaV1;
+  /** FieldLabel, FieldControl, FieldDescription and validation content for the field. */
   children?: ReactNode;
 }
 
@@ -142,6 +143,7 @@ export const Field = /* @__PURE__ */ Object.assign(
 );
 
 export interface FieldLabelProps extends Omit<ComponentPropsWithoutRef<"label">, "children"> {
+  /** Visible label associated with the field's control. */
   children?: ReactNode;
 }
 
@@ -180,6 +182,7 @@ export const FieldLabel = /* @__PURE__ */ Object.assign(
 
 export interface FieldDescriptionProps
   extends Omit<ComponentPropsWithoutRef<"p">, "asChild" | "children"> {
+  /** Supporting text linked to the field's control. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -217,6 +220,7 @@ export const FieldDescription = /* @__PURE__ */ Object.assign(
  * validity, disabled and required state. What the child says of itself stands.
  */
 export interface FieldControlProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** Form control or controls associated with the enclosing field. */
   children?: ReactNode;
 }
 

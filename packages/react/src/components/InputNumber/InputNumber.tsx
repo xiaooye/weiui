@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-number.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ca173b6a6e1b92dd
+// @generated 9c6d83a64022d89c
 "use client";
 import {
   announceFormValue,
@@ -90,6 +90,7 @@ export interface InputNumberProps
   prefix?: ReactNode;
   /** The content of its `suffix` slot. */
   suffix?: ReactNode;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

@@ -37,11 +37,13 @@ export interface UsageThresholds {
 
 export interface UsageMeterOptions extends AiControllerOptions {
   id: string;
+  /** @remarks Amount of the resource already consumed. */
   used: Live<number>;
+  /** @remarks Total capacity against which the used amount is measured. */
   max: Live<number>;
-  /** @default "Context used" */
+  /** @remarks Accessible name or displayed label for the resource being measured.  @default "Context used" */
   label?: Live<string | undefined>;
-  /** @default { warn: 0.8, critical: 0.95 } */
+  /** @remarks Usage ratios at which the meter changes its severity indication.  @default { warn: 0.8, critical: 0.95 } */
   thresholds?: Live<UsageThresholds | undefined>;
   /** What assistive technology reads for the value. @default "{used} of {max} tokens used, {percent}" */
   valueText?: Live<string | undefined>;

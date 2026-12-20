@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0dd384ca3f63947a
+// @generated 3ae4a5e8c3140030
 import { createTextareaController, type TextareaController } from "@weiui/core";
 import { defineComponent, h, type PropType, ref } from "vue";
 import { useConfig } from "../binding/config";
@@ -40,6 +40,7 @@ export const Textarea = /* @__PURE__ */ defineComponent({
     disabled: { type: Boolean, default: undefined },
     /** Shows a character count: the length against `maxLength`, when given. */
     showCount: Boolean,
+    /** @remarks Padding and typography scale of the textarea. */
     size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
   },
   emits: { "update:modelValue": (_value: string) => true },

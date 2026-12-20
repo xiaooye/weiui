@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/grid-item.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7fd6cc3b1c07fad3
+// @generated 715442e9669d1cb2
 "use client";
 import { gridLine, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -81,6 +81,7 @@ export interface GridItemProps
     | "baseline"
     | "first baseline"
     | "last baseline";
+  /** Content placed in this grid cell or spanned grid area. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

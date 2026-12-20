@@ -47,6 +47,7 @@ export const promptTrigger = blueprint({
   },
   parts: {
     PromptTrigger: {
+      childrenDescription: "Content associated with the trigger controller and its popup.",
       description:
         "Place it around a PromptInput, with a PromptTriggerPopup inside the prompt. It renders no element of its own. `onSelect` may answer `false` to write nothing (a command that runs at once).",
       events: ["queryChange"],
@@ -55,6 +56,8 @@ export const promptTrigger = blueprint({
       render: [slot()],
     },
     PromptTriggerPopup: {
+      childrenDescription:
+        "Custom popup contents replacing the choices generated for the active trigger.",
       description:
         'The popup at the caret: the listbox, named by the trigger\'s `label`, and its status ("No matches", "Loading") outside it. Rendered only while open. Its content replaces the listbox and the status: a PromptTriggerItem for each of the shown items. The `item` slot (`{ item, index }`) replaces only each item\'s content.',
       tag: "div",
@@ -106,6 +109,7 @@ export const promptTrigger = blueprint({
       ],
     },
     PromptTriggerItem: {
+      childrenDescription: "Custom choice contents replacing the generated trigger-item label.",
       description:
         "One option. A press chooses it and leaves focus in the textarea; hovering highlights it. By default its label, then its description.",
       tag: "div",

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/bottom-nav.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 49a28c1a2ef1d450
+// @generated 65ceca7622994375
 "use client";
 import { bottomNavStrings as bottomNavDefaults, semanticPart } from "@weiui/core";
 import {
@@ -35,6 +35,7 @@ export interface BottomNavProps
   defaultValue?: string;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
+  /** BottomNavItem parts representing the available destinations. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -107,6 +108,7 @@ export interface BottomNavItemProps
   icon?: ReactNode;
   /** The content of its `badge` slot. */
   badge?: ReactNode;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

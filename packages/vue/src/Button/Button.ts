@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5eb9c830cc3dd878
+// @generated b2670ef18f86a5a6
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroup";
@@ -37,14 +37,17 @@ export const Button = /* @__PURE__ */ defineComponent({
     loading: { type: Boolean, default: undefined },
     /** Square padding, for a button that holds only an icon (give it `aria-label`). */
     iconOnly: Boolean,
+    /** @remarks Visual treatment of the button: solid, outline, ghost, soft or link. */
     variant: {
       type: String as PropType<"solid" | "outline" | "ghost" | "soft" | "link">,
       default: "solid",
     },
+    /** @remarks Semantic color of the button, such as primary or destructive. */
     color: {
       type: String as PropType<"primary" | "destructive" | "success" | "warning">,
       default: "primary",
     },
+    /** @remarks Expands the button to the width of its container. */
     fullWidth: { type: Boolean, default: false },
     /**
      * Render the single child element in place of this part's own element, with the part's props

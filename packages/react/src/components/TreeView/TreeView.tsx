@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tree-view.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3c90bb91346ff69f
+// @generated 3223f0916c3f2170
 "use client";
 import type {
   TreeNode,
@@ -79,6 +79,7 @@ export interface TreeViewProps
   onSelectedChange?: (id: string) => void;
   /** Called with the selectedIds an interaction asks for. */
   onSelectedIdsChange?: (ids: string[]) => void;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

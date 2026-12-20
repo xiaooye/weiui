@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 01f3fa1520117e74
+// @generated e16ec684381c6ee1
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -29,8 +29,11 @@ export interface ButtonProps
   loading?: boolean;
   /** Square padding, for a button that holds only an icon (give it `aria-label`). */
   iconOnly?: boolean;
+  /** @remarks Visual treatment of the button: solid, outline, ghost, soft or link. */
   variant?: "solid" | "outline" | "ghost" | "soft" | "link";
+  /** @remarks Semantic color of the button, such as primary or destructive. */
   color?: "primary" | "destructive" | "success" | "warning";
+  /** @remarks Expands the button to the width of its container. */
   fullWidth?: boolean;
   /** The content of its startIcon slot. */
   startIcon?: Snippet;

@@ -4,6 +4,7 @@ export const timeline = blueprint({
   name: "Timeline",
   parts: {
     Timeline: {
+      childrenDescription: "TimelineItem parts representing chronological events.",
       description: "Events in order, each a `TimelineItem`.",
       tag: "ol",
       class: ["wui-timeline"],
@@ -18,6 +19,7 @@ export const timeline = blueprint({
       attrs: { "data-mode": prop("mode") },
     },
     TimelineItem: {
+      childrenDescription: "Content describing the event at this point in the timeline.",
       description:
         "One event: its title, a description and a time (props or slots of those names); a `dot` slot replaces the dot.",
       tag: "li",

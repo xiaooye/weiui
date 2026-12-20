@@ -98,7 +98,9 @@ export type ToastVariant = "default" | "success" | "destructive" | "warning" | "
 
 /** A button on a toast that does more than close it ("Undo"). */
 export interface ToastAction {
+  /** @remarks Visible label of the additional toast action, such as Undo. */
   label: string;
+  /** @remarks Called when the user activates the toast action. */
   onClick: () => void;
 }
 
@@ -222,7 +224,7 @@ export interface ToasterState<Content = string> {
 }
 
 export interface ToasterOptions extends LocalizedOptions<ToastStrings> {
-  /** @default "bottom-right" */
+  /** @remarks The edge or corner of the viewport at which toasts appear.  @default "bottom-right" */
   position?: Live<ToastPosition>;
   /** The toasts it shows. @default the page's, `toastQueue`, which `toast()` writes to */
   queue?: ToastQueue<PageToast<unknown>>;

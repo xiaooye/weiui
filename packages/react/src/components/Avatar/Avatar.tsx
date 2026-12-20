@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8947d6b8e2cdd393
+// @generated 04b3d1ad94729b46
 "use client";
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import {
@@ -36,7 +36,9 @@ export interface AvatarProps
   src?: string;
   /** What the picture shows. Default: the name. */
   alt?: string;
+  /** @remarks Diameter of the avatar. */
   size?: "sm" | "md" | "lg" | "xl";
+  /** Custom image or fallback parts replacing the automatically generated avatar content. */
   children?: ReactNode;
 }
 
@@ -104,6 +106,7 @@ export interface AvatarImageProps
   extends Omit<ComponentPropsWithoutRef<"img">, "alt" | "children"> {
   /** Describe the image, or pass an empty string for a decorative picture. */
   alt?: string;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -130,6 +133,7 @@ export const AvatarImage = /* @__PURE__ */ Object.assign(
 /** What stands in for its picture, written out. */
 export interface AvatarFallbackProps
   extends Omit<ComponentPropsWithoutRef<"span">, "asChild" | "children"> {
+  /** Content displayed while the avatar image is unavailable. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

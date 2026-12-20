@@ -36,6 +36,8 @@ export const select = blueprint({
   },
   parts: {
     Select: {
+      childrenDescription:
+        "SelectTrigger, SelectContent and choice items, or a render function receiving the selected value and open state.",
       tag: "div",
       part: "root",
       class: ["wui-select"],
@@ -62,6 +64,8 @@ export const select = blueprint({
       ],
     },
     SelectTrigger: {
+      childrenDescription:
+        "Trigger content, typically SelectValue and a visual affordance for opening the choices.",
       tag: "button",
       part: "trigger",
       class: ["wui-select__trigger"],
@@ -98,6 +102,7 @@ export const select = blueprint({
       ],
     },
     SelectContent: {
+      childrenDescription: "Choice items and related contents of the selection popup.",
       tag: "div",
       part: "content",
       class: ["wui-select__content"],

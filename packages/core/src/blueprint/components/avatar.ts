@@ -39,6 +39,11 @@ export const avatar = blueprint({
   name: "Avatar",
   parts: {
     Avatar: {
+      variantDescriptions: {
+        size: "Diameter of the avatar.",
+      },
+      childrenDescription:
+        "Custom image or fallback parts replacing the automatically generated avatar content.",
       tag: "span",
       class: [
         "wui-avatar",
@@ -120,6 +125,7 @@ export const avatar = blueprint({
       children: [],
     },
     AvatarFallback: {
+      childrenDescription: "Content displayed while the avatar image is unavailable.",
       description: "What stands in for its picture, written out.",
       tag: "span",
       class: ["wui-avatar__fallback"],

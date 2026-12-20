@@ -54,6 +54,10 @@ export const checkbox = blueprint({
   },
   parts: {
     Checkbox: {
+      variantDescriptions: {
+        size: "Size of the checkbox indicator.",
+        color: "Semantic color of the checked indicator.",
+      },
       tag: "div",
       part: "root",
       class: ["wui-checkbox"],

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b315f81b5dfefb1a
+// @generated cfd6d00b88ae6e13
 "use client";
 import type { TextareaController } from "@weiui/core";
 import {
@@ -66,9 +66,11 @@ export interface TextareaProps
   disabled?: boolean;
   /** Shows a character count: the length against `maxLength`, when given. */
   showCount?: boolean;
+  /** @remarks Padding and typography scale of the textarea. */
   size?: "sm" | "md" | "lg";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

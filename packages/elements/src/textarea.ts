@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2cb928bc60cf9386
+// @generated 3be3110699acc1ea
 import { textareaStrings } from "@weiui/core";
 import { createTextareaController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -200,6 +200,7 @@ export class WuiTextareaElement extends WuiElement<WuiTextareaEventMap> {
   /** Shows a character count: the length against `maxLength`, when given. */
   declare showCount: boolean;
 
+  /** @remarks Padding and typography scale of the textarea. */
   declare size: "sm" | "md" | "lg";
 
   /**

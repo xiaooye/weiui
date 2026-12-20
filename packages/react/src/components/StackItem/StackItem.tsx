@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stack-item.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7dd141a97bf409c0
+// @generated 9f8d154cb8555685
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -68,6 +68,7 @@ export interface StackItemProps
     | "baseline"
     | "first baseline"
     | "last baseline";
+  /** Content positioned as one item within the stack. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

@@ -58,7 +58,7 @@ export interface PromptInputOptions extends AiControllerOptions {
   streaming?: Live<boolean>;
   /** Enter sends even while a response streams. @default false */
   submitWhileStreaming?: Live<boolean>;
-  /** @default "enter" */
+  /** @remarks Submit with Enter or Ctrl/Command + Enter.  @default "enter" */
   submitKey?: Live<"enter" | "mod-enter">;
   /**
    * Files are attached: a prompt with no text may be sent. @default whether its `attachments`
@@ -67,10 +67,11 @@ export interface PromptInputOptions extends AiControllerOptions {
   attached?: Live<boolean | undefined>;
   /** Attachments are still uploading: sending waits. @default its `attachments`' uploads, else false */
   attachmentsPending?: Live<boolean | undefined>;
-  /** @default 1 */
+  /** @remarks Minimum visible prompt rows.  @default 1 */
   minRows?: Live<number>;
-  /** @default 8 */
+  /** @remarks Maximum visible prompt rows.  @default 8 */
   maxRows?: Live<number>;
+  /** @remarks Maximum number of characters accepted by the prompt. */
   maxLength?: Live<number | undefined>;
   /** Nothing can be typed or sent; the text stays readable and focusable. @default false */
   disabled?: Live<boolean>;

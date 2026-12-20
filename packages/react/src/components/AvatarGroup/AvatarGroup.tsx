@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/avatar-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 39f42d18e702a84c
+// @generated f5d92f9cbf9ea1f5
 "use client";
 import { avatarStrings as avatarDefaults, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -23,6 +23,7 @@ export interface AvatarGroupProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children" | "max"> {
   /** At most how many it shows. */
   max?: number;
+  /** Avatar instances displayed together, subject to the maximum visible count. */
   children?: ReactNode;
 }
 

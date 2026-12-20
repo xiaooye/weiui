@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7a6a8e851867be95
+// @generated eb7ca39b930eac84
 "use client";
 import {
   announceFormValue,
@@ -99,7 +99,10 @@ export interface SelectProps
   onValueChange?: (value: string) => void;
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
-  /** Its content, or a function of what it gives its content. */
+  /**
+   * SelectTrigger, SelectContent and choice items, or a render function receiving the selected
+   * value and open state.
+   */
   children?:
     | ReactNode
     | ((scope: { value: string; open: ReturnType<SelectController["isOpen"]> }) => ReactNode);
@@ -199,6 +202,7 @@ export const Select = /* @__PURE__ */ Object.assign(
 
 export interface SelectTriggerProps
   extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  /** Trigger content, typically SelectValue and a visual affordance for opening the choices. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -264,6 +268,7 @@ export interface SelectValueProps
   extends Omit<ComponentPropsWithoutRef<"span">, "children" | "placeholder"> {
   /** What the trigger reads while nothing is chosen. Default: the strings table's. */
   placeholder?: string;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -295,6 +300,7 @@ export const SelectValue = /* @__PURE__ */ Object.assign(
 
 export interface SelectContentProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Choice items and related contents of the selection popup. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -362,6 +368,7 @@ export interface SelectItemProps
   value: string;
   /** Out of reach: the arrows pass over it, and a click chooses nothing. */
   disabled?: boolean;
+  /** Visible label and supporting content of the option. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

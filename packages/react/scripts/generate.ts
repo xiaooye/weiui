@@ -2094,9 +2094,18 @@ return ${body};
         .map(([name, value]) => `${key(name)}: ${this.scopeType(value, part)}`)
         .join("; ");
       fields.push(
-        `${doc("Its content, or a function of what it gives its content.")}children?: ReactNode | ((scope: { ${scopeType} }) => ReactNode);`,
+        `${doc(part.childrenDescription ?? "Its content, or a function of what it gives its content.")}children?: ReactNode | ((scope: { ${scopeType} }) => ReactNode);`,
       );
-    } else fields.push("children?: ReactNode;");
+    } else {
+      const description =
+        part.childrenDescription ??
+        (slot === undefined
+          ? asChild
+            ? "A single child supplies the replacement element when asChild is enabled; otherwise this part renders its own content."
+            : "This part has no default content slot; children are not rendered."
+          : part.description);
+      fields.push(`${doc(description)}children?: ReactNode;`);
+    }
     if (asChild) {
       omitted.add("asChild");
       destructured.push("asChild = false");

@@ -11,6 +11,7 @@ export const stackItem = blueprint({
   name: "StackItem",
   parts: {
     StackItem: {
+      childrenDescription: "Content positioned as one item within the stack.",
       description: "One item of a stack, with its own flex properties.",
       tag: "div",
       class: ["wui-stack__item"],

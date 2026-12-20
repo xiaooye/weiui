@@ -76,6 +76,8 @@ export const toolCall = blueprint({
   },
   parts: {
     ToolCall: {
+      childrenDescription:
+        "Custom tool-call composition replacing its default trigger and details.",
       tag: "div",
       part: "root",
       syncs: { syncStatus: prop("status") },
@@ -92,6 +94,7 @@ export const toolCall = blueprint({
       ],
     },
     ToolCallTrigger: {
+      childrenDescription: "Custom control content for expanding or collapsing the tool call.",
       description:
         "The disclosure button: its name says the tool, its summary and its status. Its content replaces them.",
       tag: "button",
@@ -117,6 +120,7 @@ export const toolCall = blueprint({
       children: [el("span", { part: "statusIcon" }), text(call("getStatusText"))],
     },
     ToolCallContent: {
+      childrenDescription: "Custom input and output details replacing the default sections.",
       description:
         'Input and output (its content replaces them), rendered only while open. After them, when either was shortened, a note and "Show all".',
       tag: "div",
@@ -139,6 +143,7 @@ export const toolCall = blueprint({
       "The result, or the error, as text: never Markdown, never HTML. Nothing when there is none.",
     ),
     ToolCallApproval: {
+      childrenDescription: "Approval controls for the tool call.",
       description:
         "Where the approval (the consumer's Confirmation) goes: outside the content, visible while the call awaits approval only.",
       tag: "div",

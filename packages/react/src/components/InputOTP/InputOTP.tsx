@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-otp.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated d025d5d21ef4bdde
+// @generated 051a12ab3a0e0aee
 "use client";
 import {
   announceFormValue,
@@ -76,6 +76,7 @@ export interface InputOTPProps
   form?: string;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

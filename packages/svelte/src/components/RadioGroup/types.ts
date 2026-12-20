@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 525528ab949f02be
+// @generated 45fdc005b4346509
 import type { RadioGroupOrientation } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -38,6 +38,7 @@ export interface RadioGroupProps
   required?: boolean;
   /** Marks the group invalid (`aria-invalid` on the radiogroup, `data-invalid` on the items). */
   invalid?: boolean;
+  /** @remarks Size of the radio indicators in the group. */
   size?: "sm" | "md" | "lg";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;

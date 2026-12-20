@@ -8,6 +8,7 @@ export const kbd = blueprint({
   name: "Kbd",
   parts: {
     Kbd: {
+      childrenDescription: "Custom keycap content, used in place of the shortcut representation.",
       description: "A key, or a shortcut, as the keyboard shows it.",
       tag: "kbd",
       class: ["wui-kbd"],

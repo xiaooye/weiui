@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/chip.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 454b53f9eb8eadd8
+// @generated c4909c7f0772ed4c
 "use client";
 import {
   chipStrings as chipDefaults,
@@ -41,13 +41,17 @@ export interface ChipProps
   > {
   /** Out of reach: no press and no remove button. */
   disabled?: boolean;
+  /** @remarks Semantic color of the chip. */
   color?: "default" | "primary" | "success" | "warning" | "destructive";
+  /** @remarks Chip height, padding and typography scale. */
   size?: "sm" | "md" | "lg";
+  /** @remarks Filled or outlined appearance of the chip. */
   variant?: "filled" | "outlined";
   /** Called as it is removeed. */
   onRemove?: () => void;
   /** The content of its `icon` slot. */
   icon?: ReactNode;
+  /** Visible chip label and optional icon. */
   children?: ReactNode;
 }
 

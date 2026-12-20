@@ -52,6 +52,7 @@ export const promptAttachments = blueprint({
   },
   parts: {
     PromptAttachments: {
+      childrenDescription: "Attachment picker, list, drop overlay and rejection parts.",
       description:
         "Place it around a PromptInput, with the attachments' parts inside the prompt. It renders no element of its own.",
       events: ["filesAccepted", "reject", "retry"],
@@ -69,6 +70,7 @@ export const promptAttachments = blueprint({
       render: [slot()],
     },
     PromptAttachmentsPick: {
+      childrenDescription: "Custom attachment picker-button content.",
       description: 'The "Attach files" button, and the file picker\'s hidden input beside it.',
       forward: "pick",
       render: [
@@ -82,6 +84,7 @@ export const promptAttachments = blueprint({
       ],
     },
     PromptAttachmentsList: {
+      childrenDescription: "Custom attachment list replacing the default generated list.",
       description: "The attachments, a named list; nothing while there are none.",
       tag: "ul",
       part: "list",
@@ -163,6 +166,7 @@ export const promptAttachments = blueprint({
       children: [slot({ fallback: [icon("remove")] })],
     },
     PromptAttachmentsDropOverlay: {
+      childrenDescription: "Custom drop instruction; defaults to the controller's localized text.",
       description:
         "What the prompt shows while files are dragged over it; hidden from assistive technology.",
       tag: "div",

@@ -34,6 +34,7 @@ export const breadcrumb = blueprint({
   name: "Breadcrumb",
   parts: {
     Breadcrumb: {
+      childrenDescription: "BreadcrumbItem and separator parts forming the navigation trail.",
       tag: "nav",
       class: ["wui-breadcrumb"],
       props: {
@@ -49,6 +50,7 @@ export const breadcrumb = blueprint({
       children: [el("ol", { class: ["wui-breadcrumb__list"], children: [slot()] })],
     },
     BreadcrumbItem: {
+      childrenDescription: "Link or label for a location in the navigation trail.",
       description: "A page of the trail: a link to it, or, for the current page, its name.",
       forward: "item",
       props: { active: { type: "boolean", description: "Whether it is the current page." } },
@@ -66,6 +68,8 @@ export const breadcrumb = blueprint({
       ],
     },
     BreadcrumbSeparator: {
+      childrenDescription:
+        "Custom separator between breadcrumb items; a slash is used when omitted.",
       description: "What is drawn between two items: left out of the accessibility tree.",
       forward: "separator",
       registers: { with: "Breadcrumb", kind: "separator" },

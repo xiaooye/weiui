@@ -44,6 +44,8 @@ export const responseError = blueprint({
   },
   parts: {
     ResponseError: {
+      childrenDescription:
+        "Custom error display replacing the default message and retry composition.",
       tag: "div",
       part: "root",
       props: {
@@ -86,6 +88,7 @@ export const responseError = blueprint({
       children: [text(call("getRetryLabel"))],
     },
     ResponseErrorDetails: {
+      childrenDescription: "Additional details of the response error.",
       description:
         'A "Details" disclosure over the technical details (its content), shown as text.',
       forward: "details",

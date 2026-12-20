@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/progress-bar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0efdfc4827ef157c
+// @generated e1db86ce6160ad02
 "use client";
 import { progressBarStrings as progressBarDefaults, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -26,6 +26,7 @@ export interface ProgressBarProps
   label?: string;
   /** Shows the percent ("42%") over the bar. */
   showLabel?: boolean;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

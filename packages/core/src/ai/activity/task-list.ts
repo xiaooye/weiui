@@ -31,6 +31,7 @@ export type TaskListAnnounce = "failures" | "all" | "none";
 
 export interface TaskListOptions extends AiControllerOptions {
   id: string;
+  /** @remarks Tasks displayed in the list, including their statuses and subtasks. */
   tasks: Live<readonly Task[]>;
   /** The heading. @default "Plan" */
   label?: Live<string | undefined>;

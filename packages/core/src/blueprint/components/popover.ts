@@ -26,12 +26,14 @@ export const popover = blueprint({
       render: [slot({ scope: openScope })],
     },
     PopoverTrigger: {
+      childrenDescription: "Visible label or control that opens the popover.",
       tag: "button",
       part: "trigger",
       class: ["wui-popover__trigger"],
       defaults: { type: "button" },
     },
     PopoverContent: {
+      childrenDescription: "Content displayed inside the popover.",
       description:
         "The popover's content, a dialog: name it with `aria-label` or `aria-labelledby`.",
       tag: "div",

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2da72d3376e1e059
+// @generated 4b4ed72a928cfca7
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -16,6 +16,7 @@ export interface AvatarProps
   src?: string;
   /** What the picture shows. Default: the name. */
   alt?: string;
+  /** @remarks Diameter of the avatar. */
   size?: "sm" | "md" | "lg" | "xl";
   /** The content. */
   children?: Snippet;

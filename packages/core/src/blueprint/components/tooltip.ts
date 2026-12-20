@@ -25,6 +25,7 @@ export const tooltip = blueprint({
       render: [slot({ scope: { open: call("isOpen") } })],
     },
     TooltipTrigger: {
+      childrenDescription: "Element or visible content that receives the tooltip interaction.",
       description:
         "The element the tooltip describes: the consumer's own single child (a button, a link), which takes the trigger's props.",
       tag: { child: true },
@@ -33,6 +34,7 @@ export const tooltip = blueprint({
       args: [{ describedBy: attr("aria-describedby") }],
     },
     TooltipContent: {
+      childrenDescription: "Content displayed in the tooltip.",
       tag: "span",
       part: "content",
       class: ["wui-tooltip__content"],

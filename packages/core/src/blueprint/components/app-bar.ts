@@ -8,6 +8,7 @@ export const appBar = blueprint({
   name: "AppBar",
   parts: {
     AppBar: {
+      childrenDescription: "Brand, navigation and action parts of the application bar.",
       tag: "header",
       class: ["wui-app-bar"],
       props: {
@@ -24,13 +25,20 @@ export const appBar = blueprint({
       },
       attrs: { "data-position": prop("position"), "data-color": prop("color") },
     },
-    AppBarBrand: { description: "Its brand.", tag: "div", class: ["wui-app-bar__brand"] },
+    AppBarBrand: {
+      childrenDescription: "Application identity, such as a name or logo.",
+      description: "Its brand.",
+      tag: "div",
+      class: ["wui-app-bar__brand"],
+    },
     AppBarNav: {
+      childrenDescription: "Navigation links within the application bar.",
       description: "Its navigation: name it with `aria-label`.",
       tag: "nav",
       class: ["wui-app-bar__nav"],
     },
     AppBarLink: {
+      childrenDescription: "Label or other visible content of the navigation link.",
       description: "A page of its navigation, as a button.",
       tag: "button",
       class: ["wui-app-bar__link"],
@@ -41,6 +49,11 @@ export const appBar = blueprint({
         "aria-current": ifElse(prop("active"), "page", none),
       },
     },
-    AppBarActions: { description: "Its actions.", tag: "div", class: ["wui-app-bar__actions"] },
+    AppBarActions: {
+      childrenDescription: "Controls and other actions at the end of the application bar.",
+      description: "Its actions.",
+      tag: "div",
+      class: ["wui-app-bar__actions"],
+    },
   },
 });

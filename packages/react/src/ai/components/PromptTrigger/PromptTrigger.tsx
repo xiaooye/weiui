@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-trigger.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0e8c512cf7604238
+// @generated 05d99835a29569d4
 "use client";
 import type {
   CaretMeasure,
@@ -45,6 +45,7 @@ export interface PromptTriggerProps {
   measureCaret?: CaretMeasure;
   /** Called as it is queryChangeed. */
   onQueryChange?: (kind: string, query: string) => void;
+  /** Content associated with the trigger controller and its popup. */
   children?: ReactNode;
 }
 
@@ -104,6 +105,7 @@ export interface PromptTriggerPopupProps
           : unknown;
         index: number;
       }) => ReactNode);
+  /** Custom popup contents replacing the choices generated for the active trigger. */
   children?: ReactNode;
 }
 
@@ -171,6 +173,7 @@ export interface PromptTriggerItemProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children" | "index"> {
   /** Its place among the items shown. */
   index: number;
+  /** Custom choice contents replacing the generated trigger-item label. */
   children?: ReactNode;
 }
 
@@ -223,6 +226,9 @@ export const PromptTriggerItem = /* @__PURE__ */ Object.assign(
  * The list's status, outside the listbox: "No matches", "Loading"; hidden while there are items.
  */
 export interface PromptTriggerEmptyProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /**
+   * The list's status, outside the listbox: "No matches", "Loading"; hidden while there are items.
+   */
   children?: ReactNode;
 }
 

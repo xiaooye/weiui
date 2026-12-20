@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5aa320299b9637ae
+// @generated a31fc1def23cae53
 "use client";
 import {
   announceFormValue,
@@ -127,6 +127,7 @@ export interface MultiSelectProps
   selectAll?: boolean;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string[]) => void;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -297,6 +298,7 @@ export const MultiSelect = /* @__PURE__ */ Object.assign(
  * options.
  */
 export interface MultiSelectListProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

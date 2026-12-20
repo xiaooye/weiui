@@ -76,6 +76,7 @@ export interface MultiSelectOptions<Item extends CollectionItem = CollectionItem
    */
   value?: () => readonly string[] | undefined;
   onValueChange?: (value: readonly string[]) => void;
+  /** @remarks Called when an interaction requests opening or closing the choices. */
   onOpenChange?: (open: boolean) => void;
   /**
    * The filter that narrows the items to those the search text asks for, read each time it is

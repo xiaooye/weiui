@@ -34,6 +34,7 @@ export interface RatingOptions extends LocalizedOptions<RatingStrings> {
    */
   value?: () => number | undefined;
   onValueChange?: (value: number) => void;
+  /** @remarks Prevents selecting a different rating. */
   disabled?: Live<boolean>;
   /** Shown, and not to be changed. */
   readOnly?: Live<boolean>;
@@ -41,7 +42,7 @@ export interface RatingOptions extends LocalizedOptions<RatingStrings> {
   allowHalf?: Live<boolean>;
   /** Picking the current rating again clears it to 0. */
   allowClear?: Live<boolean>;
-  /** @default the strings table's `rating.label` */
+  /** @remarks Accessible name of the rating control.  @default the strings table's `rating.label` */
   label?: Live<string | undefined>;
   /**
    * Measures an element: its box on the page. Core does not measure the page itself; it asks for

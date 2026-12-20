@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/chip.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated d3bbb1a02618dda0
+// @generated e819caea45c46225
 import { chipStrings, removeKeepingFocus, semanticPart, textContentOf } from "@weiui/core";
 import {
   defineComponent,
@@ -33,11 +33,14 @@ export const Chip = /* @__PURE__ */ defineComponent({
   props: {
     /** Out of reach: no press and no remove button. */
     disabled: Boolean,
+    /** @remarks Semantic color of the chip. */
     color: {
       type: String as PropType<"default" | "primary" | "success" | "warning" | "destructive">,
       default: "default",
     },
+    /** @remarks Chip height, padding and typography scale. */
     size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
+    /** @remarks Filled or outlined appearance of the chip. */
     variant: { type: String as PropType<"filled" | "outlined">, default: "filled" },
   },
   emits: { remove: () => true },

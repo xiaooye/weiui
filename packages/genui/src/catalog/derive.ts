@@ -529,6 +529,21 @@ export function deriveProps(input: EntryInput): {
   if (decisions.named === true && props.label === undefined) {
     throw new Error(`${name}: named, but ${exports.join("/")} takes no aria-label`);
   }
+  // A runtime may move label to its own declarations to support aria-label.
+  // Keep its original place before subsequent options of the Core controller
+  // so a binding change doesn't reorder a model's prompt or JSON schema.
+  if (props.label?.source === "spec" && spec && !isPart) {
+    const at = spec.options.findIndex((o) => o.name === "label");
+    if (at >= 0) {
+      const later = new Set(spec.options.slice(at + 1).map((option) => option.name));
+      const ordered: Record<string, PropDef> = {};
+      for (const [key, prop] of Object.entries(props)) {
+        if (later.has(key)) ordered.label = props.label;
+        ordered[key] = prop;
+      }
+      return { props: ordered, considered: seen };
+    }
+  }
   return { props, considered: seen };
 }
 

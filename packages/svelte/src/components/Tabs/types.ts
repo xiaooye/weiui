@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated a7f52e697ce28b38
+// @generated 759f6f398a45582f
 import type { TabsActivationMode, TabsOrientation } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -56,6 +56,7 @@ export interface TabsTriggerProps
   extends Omit<SvelteHTMLElements["button"], "children" | "value" | "disabled" | "child"> {
   /** The value of the tab, unique in its tabs. */
   value: string;
+  /** @remarks Prevents the tab from receiving focus or being activated. */
   disabled?: boolean;
   /** The content. */
   children?: Snippet;

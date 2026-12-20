@@ -38,6 +38,7 @@ export const form = blueprint({
   },
   parts: {
     Form: {
+      childrenDescription: "Fields, validation messages and submit controls in the form.",
       tag: "form",
       part: "root",
       class: ["wui-form"],

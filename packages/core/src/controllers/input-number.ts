@@ -47,6 +47,7 @@ export interface InputNumberOptions extends LocalizedOptions<InputNumberStrings>
   value?: () => number | undefined;
   /** Called with the number an interaction asks for, kept within bounds. */
   onValueChange?: (value: number) => void;
+  /** @remarks Prevents typing, stepping or otherwise changing the number. */
   disabled?: Live<boolean>;
   /** How the number is formatted: `Intl.NumberFormat`'s options. None shows the plain number. */
   formatOptions?: Live<Intl.NumberFormatOptions | undefined>;

@@ -53,6 +53,9 @@ export const radioGroup = blueprint({
   },
   parts: {
     RadioGroup: {
+      variantDescriptions: {
+        size: "Size of the radio indicators in the group.",
+      },
       tag: "div",
       part: "root",
       class: [
@@ -77,6 +80,7 @@ export const radioGroup = blueprint({
       ],
     },
     RadioGroupItem: {
+      childrenDescription: "Visible label or custom content for this radio option.",
       tag: "div",
       class: ["wui-radio"],
       forward: "radio",

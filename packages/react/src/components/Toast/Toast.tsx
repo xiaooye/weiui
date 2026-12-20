@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toast.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 380d69eacb085a77
+// @generated 80c85c811954cca0
 "use client";
 import { type ToastController, toastWords } from "@weiui/core";
 import {
@@ -59,6 +59,7 @@ export interface ToastProps
   onDismiss?: () => void;
   /** Called as it is actioned. */
   onAction?: () => void;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

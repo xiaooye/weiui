@@ -29,7 +29,7 @@ export interface WorkingStatusState {
 export interface WorkingStatusOptions extends AiControllerOptions {
   /** What it is doing. @default "Working" */
   label?: Live<string | undefined>;
-  /** @default true */
+  /** @remarks Shows the activity indicator while work is underway.  @default true */
   active?: Live<boolean>;
   /** When the work started, in epoch milliseconds: the elapsed count starts there. */
   startedAt?: Live<number | undefined>;

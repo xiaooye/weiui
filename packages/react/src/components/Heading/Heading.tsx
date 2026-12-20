@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/heading.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 50cc07c890bcd602
+// @generated 0110ce020a10abc8
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
@@ -8,6 +8,7 @@ import { cn } from "../../utils/cn";
 export interface HeadingProps extends Omit<ComponentPropsWithoutRef<"h2">, "children" | "level"> {
   /** Its level in the page's outline. */
   level?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** Text or inline content of the heading. */
   children?: ReactNode;
 }
 

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7dbfde6a9d7ca6fc
+// @generated ee7b87154317b03a
 "use client";
 import type { DialogController } from "@weiui/core";
 import {
@@ -90,6 +90,7 @@ export const Dialog = /* @__PURE__ */ Object.assign(
 
 export interface DialogTriggerProps
   extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  /** Visible label or control that opens the dialog. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -138,6 +139,7 @@ export interface DialogContentProps
   onInteractOutside?: (event: MouseEvent) => void;
   /** Called when Escape is pressed. Call `event.preventDefault()` to keep the dialog open. */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  /** @remarks Size of the dialog panel. */
   size?: DialogSize;
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for it.
@@ -146,6 +148,7 @@ export interface DialogContentProps
   to?: string;
   /** Render the open content where it is written instead of moving it to `to`. */
   inline?: boolean;
+  /** Contents of the dialog, including its title, description and close control. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -224,6 +227,7 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
  * browser has no top layer (where it has one, `::backdrop` dims the page).
  */
 export interface DialogOverlayProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -251,6 +255,7 @@ export const DialogOverlay = /* @__PURE__ */ Object.assign(
 
 export interface DialogTitleProps
   extends Omit<ComponentPropsWithoutRef<"h2">, "asChild" | "children"> {
+  /** Visible title that provides the dialog's accessible name. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -285,6 +290,7 @@ export const DialogTitle = /* @__PURE__ */ Object.assign(
 
 export interface DialogDescriptionProps
   extends Omit<ComponentPropsWithoutRef<"p">, "asChild" | "children"> {
+  /** Supporting text associated with the dialog as its description. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -318,6 +324,7 @@ export const DialogDescription = /* @__PURE__ */ Object.assign(
 
 export interface DialogCloseProps
   extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  /** Custom close-button content; defaults to the standard close icon. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

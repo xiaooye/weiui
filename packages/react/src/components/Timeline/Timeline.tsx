@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/timeline.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8cbb121cf829f77d
+// @generated 88946452ad0b78d1
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -14,6 +14,7 @@ export interface TimelineProps
    * alternating.
    */
   mode?: "default" | "alternate" | "left" | "right";
+  /** TimelineItem parts representing chronological events. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -66,6 +67,7 @@ export interface TimelineItemProps
   color?: "default" | "primary" | "success" | "warning" | "destructive" | "info";
   /** The content of its `dot` slot. */
   dot?: ReactNode;
+  /** Content describing the event at this point in the timeline. */
   children?: ReactNode;
 }
 

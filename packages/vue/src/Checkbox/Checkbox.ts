@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 54ea42520101e174
+// @generated 8c92f9bb8d11a9ac
 import {
   type ChoiceController,
   createChoiceController,
@@ -65,7 +65,9 @@ export const Checkbox = /* @__PURE__ */ defineComponent({
      * Marks the checkbox invalid; a message is shown under the label and describes the checkbox.
      */
     error: { type: [Boolean, String] as PropType<boolean | string> },
+    /** @remarks Size of the checkbox indicator. */
     size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
+    /** @remarks Semantic color of the checked indicator. */
     color: {
       type: String as PropType<"primary" | "success" | "warning" | "destructive">,
       default: "primary",

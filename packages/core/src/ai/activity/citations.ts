@@ -38,9 +38,9 @@ export interface CitationsOptions extends AiControllerOptions {
   sources: Live<readonly SourcePart[]>;
   /** Each source's number. @default the sources numbered in order from 1 (`numberSources`) */
   numbers?: Live<ReadonlyMap<string, number> | undefined>;
-  /** @default "_blank" */
+  /** @remarks Target for source links.  @default "_blank" */
   linkTarget?: "_blank" | "_self";
-  /** @default ["https:", "http:", "mailto:"] */
+  /** @remarks URL schemes permitted for source links.  @default ["https:", "http:", "mailto:"] */
   allowedProtocols?: readonly string[];
 }
 

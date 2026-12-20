@@ -9,6 +9,7 @@ import { domProps } from "../../utils/dom-props";
 import { useSelectContext } from "./SelectContext";
 
 export interface SelectContentProps extends HTMLAttributes<HTMLDivElement> {
+  /** SelectItem choices and other content displayed within the open popup. */
   children: ReactNode;
 }
 

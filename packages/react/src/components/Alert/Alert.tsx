@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/alert.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a8ca94bf08c0f546
+// @generated 267612d3c0d60e2b
 "use client";
 import type { AlertController, AlertVariant } from "@weiui/core";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -31,6 +31,7 @@ export interface AlertProps
   icon?: ReactNode;
   /** The content of its `action` slot. */
   action?: ReactNode;
+  /** Message and supporting content of the alert. */
   children?: ReactNode;
 }
 
@@ -110,6 +111,7 @@ export const Alert = /* @__PURE__ */ Object.assign(
 /** Its title. */
 export interface AlertTitleProps
   extends Omit<ComponentPropsWithoutRef<"h5">, "asChild" | "children"> {
+  /** Its title. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -141,6 +143,7 @@ export const AlertTitle = /* @__PURE__ */ Object.assign(
 /** What it says. */
 export interface AlertDescriptionProps
   extends Omit<ComponentPropsWithoutRef<"p">, "asChild" | "children"> {
+  /** What it says. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

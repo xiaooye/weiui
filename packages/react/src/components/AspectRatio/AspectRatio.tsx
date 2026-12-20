@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/aspect-ratio.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 62ea62650733f2d0
+// @generated 2b3e976cef71432f
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -11,6 +11,7 @@ export interface AspectRatioProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "ratio"> {
   /** The ratio, width over height. */
   ratio?: number;
+  /** Media or other content constrained to the specified aspect ratio. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

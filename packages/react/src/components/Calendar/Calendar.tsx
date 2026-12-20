@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6689bb5d39c61f50
+// @generated 4aae727f8db20761
 "use client";
 import type { CalendarController, CalendarMode, CalendarRange, CalendarWeekday } from "@weiui/core";
 import {
@@ -104,6 +104,7 @@ export interface CalendarProps
           : unknown;
         state: ReturnType<CalendarController["getDayState"]>;
       }) => ReactNode);
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

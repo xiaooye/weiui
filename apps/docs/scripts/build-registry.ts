@@ -182,9 +182,8 @@ function extractDescription(docText: string): string {
   let body = docText.trim();
   if (body.startsWith("/**")) body = body.slice(3);
   if (body.endsWith("*/")) body = body.slice(0, -2);
-  // We only want the leading summary text -- drop everything from the
-  // first JSDoc tag onward.
-  const beforeTag = body.split(/^\s*@/m)[0] ?? "";
+  // A standalone TSDoc remarks block is also readable API prose.
+  const beforeTag = body.replace(/^\s*(?:\*\s*)?@remarks\s+/, "").split(/^\s*@/m)[0] ?? "";
   return beforeTag
     .split(/\r?\n/)
     .map((l) => l.replace(/^\s*\*\s?/, "").trim())

@@ -37,6 +37,7 @@ export const reasoning = blueprint({
   },
   parts: {
     Reasoning: {
+      childrenDescription: "Reasoning trigger and content parts.",
       tag: "div",
       part: "root",
       active: { while: prop("streaming"), start: "start", stop: "stop" },
@@ -55,6 +56,7 @@ export const reasoning = blueprint({
       ],
     },
     ReasoningContent: {
+      childrenDescription: "Reasoning details displayed when the panel is expanded.",
       description: "The reasoning, rendered only while open; busy while it streams.",
       tag: "div",
       part: "content",

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9a064889c77a8cbe
+// @generated ef2976eda9ece220
 import {
   announceFormValue,
   fieldValidityProps,
@@ -229,6 +229,7 @@ export class WuiToggleGroupElement extends WuiElement<WuiToggleGroupEventMap> {
   /** The form is invalid while no value is chosen. */
   declare required: boolean;
 
+  /** @remarks Size of the toggle buttons in the group. */
   declare size: "sm" | "md" | "lg";
 
   /**

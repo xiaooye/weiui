@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message-list.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated da3efb46626c6279
+// @generated 80bbe069b3c52d59
 "use client";
 import type { MessageListController } from "@weiui/core/ai";
 import {
@@ -81,6 +81,7 @@ export interface MessageListProps
   onLeave?: (direction: "before" | "after") => void;
   /** The content of its `jumpToLatest` slot. */
   jumpToLatest?: ReactNode;
+  /** Messages displayed in the conversation list. */
   children?: ReactNode;
 }
 

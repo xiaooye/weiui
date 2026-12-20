@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated daf146d8f7768672
+// @generated c21d0004ff4012b4
 import { type InputPurpose, inputStrings } from "@weiui/core";
 import { createInputController } from "@weiui/core/controllers";
 import { clearInput } from "./runtime/actions.js";
@@ -362,6 +362,7 @@ export class WuiInputElement extends WuiElement<WuiInputEventMap> {
 
   declare readOnly: boolean;
 
+  /** @remarks Height, padding and typography scale of the input. */
   declare size: "sm" | "md" | "lg";
 
   /**

@@ -71,6 +71,7 @@ export const combobox = blueprint({
       children: [],
     },
     ComboboxContent: {
+      childrenDescription: "Choice items and empty-state content within the popup.",
       tag: "div",
       part: "content",
       class: ["wui-combobox__content"],
@@ -83,11 +84,13 @@ export const combobox = blueprint({
       on: { mousedown: preventDefault },
     },
     ComboboxItem: {
+      childrenDescription: "Visible label and supporting content of the choice.",
       ...listboxItem("combobox"),
       // An option the filter leaves out is not shown.
       when: math(">=", call("indexOf", prop("value")), 0),
     },
     ComboboxEmpty: {
+      childrenDescription: "Message shown when there are no matching choices.",
       description: "What the list shows while no option is left in it.",
       tag: "div",
       part: "empty",

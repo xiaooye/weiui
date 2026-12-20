@@ -5,6 +5,7 @@ import { useFieldValidity } from "../Form/use-field-validity";
 import { useSelectContext } from "./SelectContext";
 
 export interface SelectTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Trigger content, typically SelectValue and an affordance for opening the choices. */
   children: ReactNode;
 }
 

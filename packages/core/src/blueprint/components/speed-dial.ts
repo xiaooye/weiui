@@ -31,6 +31,7 @@ export const speedDial = blueprint({
   },
   parts: {
     SpeedDial: {
+      childrenDescription: "The SpeedDialMenu and associated action parts.",
       description: "The dial: its trigger, then its menu of the actions in its default slot.",
       tag: "div",
       part: "root",
@@ -59,6 +60,7 @@ export const speedDial = blueprint({
       ],
     },
     SpeedDialMenu: {
+      childrenDescription: "SpeedDialAction parts displayed when the dial is expanded.",
       description: "The menu of actions, shown while the dial is open; the dial renders it.",
       tag: "div",
       part: "menu",
@@ -76,6 +78,7 @@ export const speedDial = blueprint({
       effects: [{ while: call("isOpen"), run: call("menuShown", element("self")) }],
     },
     SpeedDialAction: {
+      childrenDescription: "Custom visible content of the dial action.",
       description: "An action: a menu item named by its label, its icon in its default slot.",
       tag: "button",
       part: "action",

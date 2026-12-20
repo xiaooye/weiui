@@ -29,6 +29,7 @@ export interface MenuState extends DisclosureState {
 }
 export interface MenuOptions {
   id: string;
+  /** @remarks Wraps keyboard focus from the last enabled menu item to the first and vice versa. */
   loop?: boolean;
   /**
    * The owner's open state, for an owner that holds it (added 2026-12-17). While this returns a

@@ -35,6 +35,7 @@ export const alert = blueprint({
   },
   parts: {
     Alert: {
+      childrenDescription: "Message and supporting content of the alert.",
       tag: "div",
       part: "root",
       when: not(call("isDismissed")),

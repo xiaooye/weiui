@@ -13,6 +13,7 @@ export const sidebarSubMenu = blueprint({
   },
   parts: {
     SidebarSubMenu: {
+      childrenDescription: "Nested menu items shown within the collapsible submenu.",
       tag: "div",
       part: "submenu",
       class: ["wui-sidebar__submenu"],

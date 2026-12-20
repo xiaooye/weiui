@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2ba689ec3dc99076
+// @generated fb2896638e0184f8
 "use client";
 import {
   announceFormValue,
@@ -166,6 +166,7 @@ export interface AutoCompleteProps
       }) => ReactNode);
   /** The content of its `emptyState` slot. */
   emptyState?: ReactNode;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -399,6 +400,10 @@ export const AutoComplete = /* @__PURE__ */ Object.assign(
  */
 export interface AutoCompleteListProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /**
+   * The open list, which the autocomplete renders itself and fills: the listbox of the options the
+   * text leaves, and beside it the loading status or what it says when none is left.
+   */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

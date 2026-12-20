@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 414710001c50fe56
+// @generated 98ab36c7a5280f70
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -47,6 +47,7 @@ export interface DialogContentProps
   onInteractOutside?: (event: MouseEvent) => void;
   /** Called when Escape is pressed. Call `event.preventDefault()` to keep the dialog open. */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  /** @remarks Size of the dialog panel. */
   size?: "sm" | "md" | "lg" | "full";
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for

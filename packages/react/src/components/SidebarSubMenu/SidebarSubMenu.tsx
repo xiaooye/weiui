@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sidebar-submenu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8e049e3e86b532f3
+// @generated 3d99b874b0d61cbb
 "use client";
 import type { SidebarSubmenuController } from "@weiui/core";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -30,6 +30,7 @@ export interface SidebarSubMenuProps
   onOpenChange?: (open: boolean) => void;
   /** The content of its `icon` slot. */
   icon?: ReactNode;
+  /** Nested menu items shown within the collapsible submenu. */
   children?: ReactNode;
 }
 

@@ -251,8 +251,15 @@ export class ReactProps {
               .replace(/ \| undefined$/, ""),
             optional: (property.flags & ts.SymbolFlags.Optional) !== 0,
             ...(defaultText ? { default: defaultText } : {}),
-            description: ts
-              .displayPartsToString(property.getDocumentationComment(this.checker))
+            description: [
+              ts.displayPartsToString(property.getDocumentationComment(this.checker)),
+              ...property
+                .getJsDocTags(this.checker)
+                .filter((t) => t.name === "remarks")
+                .map((t) => ts.displayPartsToString(t.text)),
+            ]
+              .filter(Boolean)
+              .join(" ")
               .replace(/\s+/g, " ")
               .trim(),
           });

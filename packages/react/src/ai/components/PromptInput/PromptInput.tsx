@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated bd6ee7a0b4209916
+// @generated e9ce61799616b483
 "use client";
 import {
   type PromptInputController,
@@ -93,6 +93,7 @@ export interface PromptInputProps
   onValueChange?: (value: string) => void;
   /** Called as it is stoped. */
   onStop?: () => void;
+  /** PromptInputTextarea, toolbar, hint and submit controls forming the prompt. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -183,6 +184,7 @@ export interface PromptInputTextareaProps
   extends Omit<ComponentPropsWithoutRef<"textarea">, "children" | "hint"> {
   /** Render the hint after the textarea. */
   hint?: boolean;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -230,6 +232,7 @@ export const PromptInputTextarea = /* @__PURE__ */ Object.assign(
  * line"). The textarea renders it; render it yourself only with `hint` false on the textarea.
  */
 export interface PromptInputHintProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** Custom hint text; defaults to the controller's current hint. */
   children?: ReactNode;
 }
 
@@ -260,6 +263,7 @@ export const PromptInputHint = /* @__PURE__ */ Object.assign(
 /** The row under the textarea: attach and voice at its start, Send/Stop at its end. */
 export interface PromptInputToolbarProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Controls accompanying the prompt textarea. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -299,6 +303,7 @@ export const PromptInputToolbar = /* @__PURE__ */ Object.assign(
  */
 export interface PromptInputSubmitProps
   extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** Custom submit-button content, replacing the default submit or stop presentation. */
   children?: ReactNode;
 }
 

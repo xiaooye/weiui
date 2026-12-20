@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/response-error.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b6d5a51c2d9229c4
+// @generated 9b4d5a39b05180f2
 "use client";
 import { focusClosestOnRemoval } from "@weiui/core";
 import type { ResponseErrorController } from "@weiui/core/ai";
@@ -66,6 +66,7 @@ export interface ResponseErrorProps
   onOpenChange?: (open: boolean) => void;
   /** Called as it is retryed. */
   onRetry?: () => void;
+  /** Custom error display replacing the default message and retry composition. */
   children?: ReactNode;
 }
 
@@ -140,6 +141,7 @@ export const ResponseError = /* @__PURE__ */ Object.assign(
  */
 export interface ResponseErrorRetryProps
   extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
@@ -183,6 +185,7 @@ export const ResponseErrorRetry = /* @__PURE__ */ Object.assign(
 /** A "Details" disclosure over the technical details (its content), shown as text. */
 export interface ResponseErrorDetailsProps
   extends Omit<ComponentPropsWithoutRef<"pre">, "children"> {
+  /** Additional details of the response error. */
   children?: ReactNode;
 }
 

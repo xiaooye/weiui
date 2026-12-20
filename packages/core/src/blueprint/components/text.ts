@@ -4,6 +4,7 @@ export const textBlueprint = blueprint({
   name: "Text",
   parts: {
     Text: {
+      childrenDescription: "Text and inline content rendered using the selected typography.",
       description: "Body text in one of the type scale's sizes and colours.",
       tag: "{as}",
       class: [

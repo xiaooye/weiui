@@ -812,5 +812,8 @@ const DataTableForwarded = forwardRef(DataTableInner);
 DataTableForwarded.displayName = "DataTable";
 
 export const DataTable = DataTableForwarded as <TData>(
-  props: DataTableProps<TData> & { ref?: React.Ref<HTMLDivElement> },
+  props: DataTableProps<TData> & {
+    /** Reference to the outer table container element. */
+    ref?: React.Ref<HTMLDivElement>;
+  },
 ) => React.ReactElement;

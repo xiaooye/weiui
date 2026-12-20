@@ -4,6 +4,7 @@ export const code = blueprint({
   name: "Code",
   parts: {
     Code: {
+      childrenDescription: "The code fragment displayed with code typography.",
       description: "Code: inline, or as a block of its own.",
       props: {
         inline: {

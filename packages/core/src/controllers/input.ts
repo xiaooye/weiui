@@ -24,6 +24,7 @@ export interface InputOptions extends LocalizedOptions<InputStrings> {
   defaultValue?: string;
   /** The owner's value, for an owner that holds it: what is shown, whatever has been typed. */
   value?: () => string | undefined;
+  /** @remarks The maximum number of characters the input accepts. */
   maxLength?: Live<number | undefined>;
   /** Shows a clear button while the input has content. */
   clearable?: Live<boolean | undefined>;
@@ -39,6 +40,7 @@ export interface InputOptions extends LocalizedOptions<InputStrings> {
   invalid?: Live<boolean | undefined>;
   /** The owner's say on whether the input is disabled; without one, the field's. */
   disabled?: Live<boolean | undefined>;
+  /** @remarks Allows reading and selecting the value while preventing edits. */
   readOnly?: Live<boolean | undefined>;
   /** The field the input sits in. */
   field?: Live<FieldController | undefined>;

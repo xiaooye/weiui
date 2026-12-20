@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-attachments.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 25a895255231bece
+// @generated 0590d394cc12f22b
 "use client";
 import type { FileRejection } from "@weiui/core";
 import type {
@@ -65,6 +65,7 @@ export interface PromptAttachmentsProps {
   onReject?: (rejection: FileRejection) => void;
   /** Called as it is retryed. */
   onRetry?: (id: string) => void;
+  /** Attachment picker, list, drop overlay and rejection parts. */
   children?: ReactNode;
 }
 
@@ -123,6 +124,7 @@ export const PromptAttachments = /* @__PURE__ */ Object.assign(
 /** The "Attach files" button, and the file picker's hidden input beside it. */
 export interface PromptAttachmentsPickProps
   extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** Custom attachment picker-button content. */
   children?: ReactNode;
 }
 
@@ -181,6 +183,7 @@ export const PromptAttachmentsPick = /* @__PURE__ */ Object.assign(
 /** The attachments, a named list; nothing while there are none. */
 export interface PromptAttachmentsListProps
   extends Omit<ComponentPropsWithoutRef<"ul">, "children"> {
+  /** Custom attachment list replacing the default generated list. */
   children?: ReactNode;
 }
 
@@ -221,6 +224,10 @@ export const PromptAttachmentsList = /* @__PURE__ */ Object.assign(
 export interface PromptAttachmentProps
   extends Omit<ComponentPropsWithoutRef<"li">, "attachment" | "children"> {
   attachment: CorePromptAttachment;
+  /**
+   * One attachment, described by its error once it fails. By default: its name, its progress while
+   * uploading, its error and Retry when it failed, and Remove.
+   */
   children?: ReactNode;
 }
 
@@ -272,6 +279,7 @@ export const PromptAttachment = /* @__PURE__ */ Object.assign(
 /** The file's name: what the progress bar is named by. */
 export interface PromptAttachmentNameProps
   extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
+  /** The file's name: what the progress bar is named by. */
   children?: ReactNode;
 }
 
@@ -310,6 +318,7 @@ export const PromptAttachmentName = /* @__PURE__ */ Object.assign(
 /** The upload's progress bar, read as "Uploading {name}, {percent}%". */
 export interface PromptAttachmentProgressProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** The upload's progress bar, read as "Uploading {name}, {percent}%". */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -357,6 +366,7 @@ export const PromptAttachmentProgress = /* @__PURE__ */ Object.assign(
 /** Why the upload failed (its `error`, else "Upload failed"): the item's description. */
 export interface PromptAttachmentErrorProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** Why the upload failed (its `error`, else "Upload failed"): the item's description. */
   children?: ReactNode;
 }
 
@@ -395,6 +405,7 @@ export const PromptAttachmentError = /* @__PURE__ */ Object.assign(
 /** "Retry {name}", on a failed upload. Once it goes, focus goes to the item's Remove. */
 export interface PromptAttachmentRetryProps
   extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** "Retry {name}", on a failed upload. Once it goes, focus goes to the item's Remove. */
   children?: ReactNode;
 }
 
@@ -455,6 +466,10 @@ export const PromptAttachmentRetry = /* @__PURE__ */ Object.assign(
  */
 export interface PromptAttachmentRemoveProps
   extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /**
+   * "Remove {name}". Focus then goes to the next item's Remove, else the previous one's, else
+   * Attach.
+   */
   children?: ReactNode;
 }
 
@@ -513,6 +528,7 @@ export const PromptAttachmentRemove = /* @__PURE__ */ Object.assign(
 /** What the prompt shows while files are dragged over it; hidden from assistive technology. */
 export interface PromptAttachmentsDropOverlayProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** Custom drop instruction; defaults to the controller's localized text. */
   children?: ReactNode;
 }
 
@@ -543,6 +559,7 @@ export const PromptAttachmentsDropOverlay = /* @__PURE__ */ Object.assign(
 /** Why the latest files were turned away, as text (they were also announced); nothing otherwise. */
 export interface PromptAttachmentsRejectionsProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated af6d0e0efd36bd80
+// @generated 490ebe0ff1ae9b1e
 "use client";
 import type { PopoverController } from "@weiui/core";
 import {
@@ -115,6 +115,7 @@ export const Popover = /* @__PURE__ */ Object.assign(
 
 export interface PopoverTriggerProps
   extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  /** Visible label or control that opens the popover. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -173,6 +174,7 @@ export interface PopoverContentProps
   onOpenAutoFocus?: (event: Event) => void;
   /** Called as focus returns on close. Call `event.preventDefault()` to leave focus alone. */
   onCloseAutoFocus?: (event: Event) => void;
+  /** Content displayed inside the popover. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -246,6 +248,7 @@ export const PopoverContent = /* @__PURE__ */ Object.assign(
 
 export interface PopoverCloseProps
   extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  /** Custom close-button content; defaults to the standard close icon. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -302,6 +305,7 @@ export interface PopoverArrowProps
   extends Omit<ComponentPropsWithoutRef<"span">, "children" | "size"> {
   /** Its size, in pixels. */
   size?: number;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

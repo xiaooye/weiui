@@ -43,7 +43,9 @@ export interface ConfirmationState {
 
 export interface ConfirmationOptions extends AiControllerOptions {
   id: string;
+  /** @remarks Approval request title. */
   title: Live<string>;
+  /** @remarks Details of the proposed action. */
   description?: Live<string | undefined>;
   /** Whether the action cannot be undone: a warning, a danger Approve, Deny always first. @default false */
   destructive?: Live<boolean>;
@@ -58,13 +60,13 @@ export interface ConfirmationOptions extends AiControllerOptions {
   onDeny: () => void;
   /** Without it there is no Edit button. */
   onEdit?: () => void;
-  /** @default "Approve" */
+  /** @remarks Approve button label.  @default "Approve" */
   approveLabel?: Live<string | undefined>;
-  /** @default "Deny" */
+  /** @remarks Deny button label.  @default "Deny" */
   denyLabel?: Live<string | undefined>;
-  /** @default "Edit" */
+  /** @remarks Edit button label.  @default "Edit" */
   editLabel?: Live<string | undefined>;
-  /** @default "inline" */
+  /** @remarks Whether the confirmation sits in the conversation or appears in a dialog.  @default "inline" */
   presentation?: Live<"inline" | "dialog">;
   /** Whether focus moves to it when it appears; a dialog always takes it. @default false */
   focusOnAppear?: Live<boolean>;

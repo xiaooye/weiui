@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 152e893543754892
+// @generated 0e418713aad34722
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -13,7 +13,9 @@ const cardVariants = {
 
 export interface CardProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "variant"> {
+  /** @remarks Surface treatment of the card: elevated, outlined or filled. */
   variant?: "elevated" | "outlined" | "filled";
+  /** CardHeader, CardContent, CardFooter or other content of the card. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -47,6 +49,7 @@ export const Card = /* @__PURE__ */ Object.assign(
 
 export interface CardHeaderProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Heading and supporting controls in the card header. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -76,6 +79,7 @@ export const CardHeader = /* @__PURE__ */ Object.assign(
 
 export interface CardContentProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Main content of the card. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -105,6 +109,7 @@ export const CardContent = /* @__PURE__ */ Object.assign(
 
 export interface CardFooterProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Actions or supporting content at the bottom of the card. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

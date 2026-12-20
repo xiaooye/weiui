@@ -51,6 +51,8 @@ export const message = blueprint({
   },
   parts: {
     Message: {
+      childrenDescription:
+        "MessageAuthor, MessageAvatar, MessageBody, MessageStatus and other message parts.",
       description:
         "Give it its place among the loaded messages (`index`, from 0) inside a MessageList: the list's position, Tab stop and keys are on it.",
       tag: "article",
@@ -67,6 +69,7 @@ export const message = blueprint({
       effects: [{ while: true, run: call("placed") }],
     },
     MessageAuthor: {
+      childrenDescription: "Custom author name; defaults to the name derived by the controller.",
       description:
         'The author\'s name, the message\'s name: "You" or "Assistant" by role when none is given.',
       tag: "div",
@@ -74,9 +77,17 @@ export const message = blueprint({
       children: [slot({ fallback: [text(call("getAuthorName"))] })],
     },
     MessageAvatar: {
+      childrenDescription:
+        "Custom visual representation of the author when an image is not supplied.",
       description:
         'Decoration beside the author: an image (`src`, with `alt=""`: the name is in the author part), or initials or an icon as content.',
-      props: { src: { type: "string", optional: true } },
+      props: {
+        src: {
+          type: "string",
+          optional: true,
+          description: "URL of the image representing the message author.",
+        },
+      },
       render: [
         when(
           defined(prop("src")),
@@ -86,6 +97,7 @@ export const message = blueprint({
       ],
     },
     MessageStatus: {
+      childrenDescription: "Custom status text; defaults to the controller's status label.",
       description:
         '"Sending", "Stopped", "Response failed": visible text, not a live region. Nothing otherwise.',
       tag: "div",
@@ -94,11 +106,13 @@ export const message = blueprint({
       children: [slot({ fallback: [text(call("getStatusText"))] })],
     },
     MessageActions: {
+      childrenDescription: "Actions associated with this message.",
       description: 'A group named "Message actions": copy, retry, edit, feedback.',
       tag: "div",
       part: "actions",
     },
     MessageTime: {
+      childrenDescription: "Visible timestamp or other time content.",
       description: "When it was written; the text is the consumer's.",
       tag: "time",
       part: "time",
@@ -112,6 +126,7 @@ export const message = blueprint({
       },
     },
     MessageBody: {
+      childrenDescription: "Message content rendered before the structured message parts.",
       description:
         "The message's content: its children, then its `parts`. A text part renders through StreamingText (Markdown unless the user wrote it); every other part through the `part` slot (`{ part, index }`).",
       tag: "div",

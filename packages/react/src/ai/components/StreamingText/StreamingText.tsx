@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/streaming-text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 32de64527dc09a44
+// @generated b22fae00af39e70a
 "use client";
 import {
   type CitationRef,
@@ -126,6 +126,7 @@ export interface StreamingTextProps
           : never;
         streaming: boolean;
       }) => ReactNode);
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

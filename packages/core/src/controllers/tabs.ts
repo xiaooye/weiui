@@ -27,7 +27,7 @@ export interface TabsOptions {
   orientation?: TabsOrientation | (() => TabsOrientation);
   /** Whether the arrow keys wrap from the last tab to the first and back. @default true */
   loop?: boolean | (() => boolean);
-  /** @default "automatic" */
+  /** @remarks Whether moving focus with arrow keys activates a tab immediately or waits for explicit activation.  @default "automatic" */
   activationMode?: TabsActivationMode | (() => TabsActivationMode);
   onValueChange?: (value: string) => void;
 }

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ef1faea4886d414c
+// @generated e27414ec48295ca2
 "use client";
 import type { DrawerController, DrawerSide } from "@weiui/core";
 import {
@@ -81,6 +81,7 @@ export const Drawer = /* @__PURE__ */ Object.assign(
 
 export interface DrawerTriggerProps
   extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  /** Visible label or control that opens the drawer. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -137,6 +138,7 @@ export interface DrawerContentProps
   to?: string;
   /** Render the open content where it is written instead of moving it to `to`. */
   inline?: boolean;
+  /** Drawer body, including headings, actions and the close control. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -297,6 +299,7 @@ export const DrawerFooter = /* @__PURE__ */ Object.assign(
 
 export interface DrawerCloseProps
   extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  /** Custom close-button content; defaults to the standard close icon. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

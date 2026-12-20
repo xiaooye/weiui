@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/usage-meter.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 46417a023c3f8eb6
+// @generated b1e785149daec681
 "use client";
 import type { UsageMeterController, UsageThresholds } from "@weiui/core/ai";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -24,6 +24,7 @@ export interface UsageMeterProps
   valueText?: string;
   /** Whether the visible value is short ("12K / 200K"). */
   compact?: boolean;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

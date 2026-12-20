@@ -48,6 +48,9 @@ export const colorPicker = blueprint({
   },
   parts: {
     ColorPicker: {
+      variantDescriptions: {
+        variant: "Whether the picker appears inline or in a popover opened by its trigger.",
+      },
       tag: "div",
       part: "root",
       class: ["wui-color-picker"],

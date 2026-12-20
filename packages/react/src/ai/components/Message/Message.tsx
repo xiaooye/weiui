@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated d36e6fa0d6e95540
+// @generated bd3e9a24b9943264
 "use client";
 import type {
   MessageStatus as CoreMessageStatus,
@@ -50,6 +50,7 @@ export interface MessageProps
   index?: number;
   /** How its status is spoken; the provider's when absent. */
   announce?: "status" | "sentences" | "complete";
+  /** MessageAuthor, MessageAvatar, MessageBody, MessageStatus and other message parts. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -117,6 +118,7 @@ export const Message = /* @__PURE__ */ Object.assign(
 
 /** The author's name, the message's name: "You" or "Assistant" by role when none is given. */
 export interface MessageAuthorProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** Custom author name; defaults to the name derived by the controller. */
   children?: ReactNode;
 }
 
@@ -147,7 +149,9 @@ export const MessageAuthor = /* @__PURE__ */ Object.assign(
  */
 export interface MessageAvatarProps
   extends Omit<ComponentPropsWithoutRef<"img">, "children" | "src"> {
+  /** URL of the image representing the message author. */
   src?: string;
+  /** Custom visual representation of the author when an image is not supplied. */
   children?: ReactNode;
 }
 
@@ -187,6 +191,7 @@ export const MessageAvatar = /* @__PURE__ */ Object.assign(
 
 /** "Sending", "Stopped", "Response failed": visible text, not a live region. Nothing otherwise. */
 export interface MessageStatusProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** Custom status text; defaults to the controller's status label. */
   children?: ReactNode;
 }
 
@@ -215,6 +220,7 @@ export const MessageStatus = /* @__PURE__ */ Object.assign(
 /** A group named "Message actions": copy, retry, edit, feedback. */
 export interface MessageActionsProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Actions associated with this message. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -253,6 +259,7 @@ export interface MessageTimeProps
   extends Omit<ComponentPropsWithoutRef<"time">, "asChild" | "children" | "dateTime"> {
   /** The machine-readable time (`createdAt`). */
   dateTime?: string;
+  /** Visible timestamp or other time content. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -304,6 +311,7 @@ export interface MessageBodyProps
           : unknown;
         index: number;
       }) => ReactNode);
+  /** Message content rendered before the structured message parts. */
   children?: ReactNode;
 }
 

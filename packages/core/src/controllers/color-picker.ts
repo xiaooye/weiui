@@ -259,6 +259,7 @@ export interface ColorPickerOptions extends LocalizedOptions<ColorPickerStrings>
   value?: () => string | undefined;
   /** Called with the color a change asks for. */
   onValueChange?: (color: string) => void;
+  /** @remarks Prevents the user from changing the color or opening the picker. */
   disabled?: Live<boolean>;
   /** The picker's accessible name. @default the strings table's `colorPicker.label` */
   label?: Live<string | undefined>;
@@ -268,6 +269,7 @@ export interface ColorPickerOptions extends LocalizedOptions<ColorPickerStrings>
   defaultAlpha?: number;
   /** The owner's output format; as `value`, the picker then only reports what it asks for. */
   format?: () => ColorPickerFormat | undefined;
+  /** @remarks Called with the newly selected color notation. */
   onFormatChange?: (format: ColorPickerFormat) => void;
   /**
    * Measures an element: its box on the page. Core does not measure the page itself; it asks for

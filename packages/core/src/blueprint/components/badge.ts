@@ -4,6 +4,12 @@ export const badge = blueprint({
   name: "Badge",
   parts: {
     Badge: {
+      variantDescriptions: {
+        variant: "Visual treatment of the badge: solid, soft or outlined.",
+        color: "Semantic color of the badge.",
+        size: "Badge height, padding and typography scale.",
+      },
+      childrenDescription: "Short label or count displayed by the badge.",
       tag: "span",
       class: ["wui-badge"],
       variants: {

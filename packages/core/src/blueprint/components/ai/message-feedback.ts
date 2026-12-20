@@ -49,6 +49,7 @@ export const messageFeedback = blueprint({
   },
   parts: {
     MessageFeedback: {
+      childrenDescription: "Custom feedback content replacing the default reason controls.",
       description:
         'Its buttons are named "Good response" and "Bad response"; the `upIcon` and `downIcon` slots replace their icons, its content the reason form.',
       tag: "div",

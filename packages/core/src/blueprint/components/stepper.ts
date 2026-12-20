@@ -41,6 +41,8 @@ export const stepper = blueprint({
   },
   parts: {
     Stepper: {
+      childrenDescription:
+        "Step and StepSeparator parts representing progress through the sequence.",
       tag: "div",
       part: "root",
       class: [
@@ -52,6 +54,7 @@ export const stepper = blueprint({
       numbers: ["Step", "StepSeparator"],
     },
     Step: {
+      childrenDescription: "Label and supporting content of the step.",
       description: "One step: its indicator (its number, a check once completed), its label.",
       tag: "div",
       part: "step",

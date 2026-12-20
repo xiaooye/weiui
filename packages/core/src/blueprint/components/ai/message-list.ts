@@ -49,6 +49,7 @@ export const messageList = blueprint({
   },
   parts: {
     MessageList: {
+      childrenDescription: "Messages displayed in the conversation list.",
       description:
         "Its content is the messages: a `Message` each, given its `index`. The `jumpToLatest` slot replaces the jump button's visible label.",
       tag: "div",

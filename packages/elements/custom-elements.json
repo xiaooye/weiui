@@ -3562,6 +3562,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\" | \"xl\""
               },
+              "description": "@remarks Diameter of the avatar.",
               "default": "\"md\"",
               "fieldName": "size"
             }
@@ -3609,6 +3610,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\" | \"xl\""
               },
+              "description": "@remarks Diameter of the avatar.",
               "default": "\"md\"",
               "attribute": "size"
             }
@@ -3714,6 +3716,7 @@
               "type": {
                 "text": "\"solid\" | \"soft\" | \"outline\""
               },
+              "description": "@remarks Visual treatment of the badge: solid, soft or outlined.",
               "default": "\"solid\"",
               "fieldName": "variant"
             },
@@ -3722,6 +3725,7 @@
               "type": {
                 "text": "\"primary\" | \"destructive\" | \"success\" | \"warning\""
               },
+              "description": "@remarks Semantic color of the badge.",
               "default": "\"primary\"",
               "fieldName": "color"
             },
@@ -3730,6 +3734,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Badge height, padding and typography scale.",
               "default": "\"md\"",
               "fieldName": "size"
             }
@@ -3741,6 +3746,7 @@
               "type": {
                 "text": "\"solid\" | \"soft\" | \"outline\""
               },
+              "description": "@remarks Visual treatment of the badge: solid, soft or outlined.",
               "default": "\"solid\"",
               "attribute": "variant"
             },
@@ -3750,6 +3756,7 @@
               "type": {
                 "text": "\"primary\" | \"destructive\" | \"success\" | \"warning\""
               },
+              "description": "@remarks Semantic color of the badge.",
               "default": "\"primary\"",
               "attribute": "color"
             },
@@ -3759,6 +3766,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Badge height, padding and typography scale.",
               "default": "\"md\"",
               "attribute": "size"
             }
@@ -3978,6 +3986,7 @@
               "type": {
                 "text": "\"solid\" | \"outline\" | \"ghost\" | \"soft\" | \"link\""
               },
+              "description": "@remarks Visual treatment of the button: solid, outline, ghost, soft or link.",
               "default": "\"solid\"",
               "fieldName": "variant"
             },
@@ -3986,6 +3995,7 @@
               "type": {
                 "text": "\"primary\" | \"destructive\" | \"success\" | \"warning\""
               },
+              "description": "@remarks Semantic color of the button, such as primary or destructive.",
               "default": "\"primary\"",
               "fieldName": "color"
             },
@@ -3994,6 +4004,7 @@
               "type": {
                 "text": "boolean"
               },
+              "description": "@remarks Expands the button to the width of its container.",
               "default": "false",
               "fieldName": "fullWidth"
             }
@@ -4041,6 +4052,7 @@
               "type": {
                 "text": "\"solid\" | \"outline\" | \"ghost\" | \"soft\" | \"link\""
               },
+              "description": "@remarks Visual treatment of the button: solid, outline, ghost, soft or link.",
               "default": "\"solid\"",
               "attribute": "variant"
             },
@@ -4050,6 +4062,7 @@
               "type": {
                 "text": "\"primary\" | \"destructive\" | \"success\" | \"warning\""
               },
+              "description": "@remarks Semantic color of the button, such as primary or destructive.",
               "default": "\"primary\"",
               "attribute": "color"
             },
@@ -4059,6 +4072,7 @@
               "type": {
                 "text": "boolean"
               },
+              "description": "@remarks Expands the button to the width of its container.",
               "default": "false",
               "attribute": "full-width"
             }
@@ -4454,6 +4468,7 @@
               "type": {
                 "text": "\"elevated\" | \"outlined\" | \"filled\""
               },
+              "description": "@remarks Surface treatment of the card: elevated, outlined or filled.",
               "default": "\"elevated\"",
               "fieldName": "variant"
             }
@@ -4465,6 +4480,7 @@
               "type": {
                 "text": "\"elevated\" | \"outlined\" | \"filled\""
               },
+              "description": "@remarks Surface treatment of the card: elevated, outlined or filled.",
               "default": "\"elevated\"",
               "attribute": "variant"
             }
@@ -4559,6 +4575,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Size of the checkbox indicator.",
               "default": "\"md\"",
               "fieldName": "size"
             },
@@ -4567,6 +4584,7 @@
               "type": {
                 "text": "\"primary\" | \"success\" | \"warning\" | \"destructive\""
               },
+              "description": "@remarks Semantic color of the checked indicator.",
               "default": "\"primary\"",
               "fieldName": "color"
             },
@@ -4640,6 +4658,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Size of the checkbox indicator.",
               "default": "\"md\"",
               "attribute": "size"
             },
@@ -4649,6 +4668,7 @@
               "type": {
                 "text": "\"primary\" | \"success\" | \"warning\" | \"destructive\""
               },
+              "description": "@remarks Semantic color of the checked indicator.",
               "default": "\"primary\"",
               "attribute": "color"
             },
@@ -4720,6 +4740,7 @@
               "type": {
                 "text": "\"default\" | \"primary\" | \"success\" | \"warning\" | \"destructive\""
               },
+              "description": "@remarks Semantic color of the chip.",
               "default": "\"default\"",
               "fieldName": "color"
             },
@@ -4728,6 +4749,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Chip height, padding and typography scale.",
               "default": "\"md\"",
               "fieldName": "size"
             },
@@ -4736,6 +4758,7 @@
               "type": {
                 "text": "\"filled\" | \"outlined\""
               },
+              "description": "@remarks Filled or outlined appearance of the chip.",
               "default": "\"filled\"",
               "fieldName": "variant"
             }
@@ -4756,6 +4779,7 @@
               "type": {
                 "text": "\"default\" | \"primary\" | \"success\" | \"warning\" | \"destructive\""
               },
+              "description": "@remarks Semantic color of the chip.",
               "default": "\"default\"",
               "attribute": "color"
             },
@@ -4765,6 +4789,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Chip height, padding and typography scale.",
               "default": "\"md\"",
               "attribute": "size"
             },
@@ -4774,6 +4799,7 @@
               "type": {
                 "text": "\"filled\" | \"outlined\""
               },
+              "description": "@remarks Filled or outlined appearance of the chip.",
               "default": "\"filled\"",
               "attribute": "variant"
             }
@@ -4950,6 +4976,7 @@
               "type": {
                 "text": "\"popover\" | \"inline\""
               },
+              "description": "@remarks Whether the picker appears inline or in a popover opened by its trigger.",
               "default": "\"popover\"",
               "fieldName": "variant"
             },
@@ -5047,6 +5074,7 @@
               "type": {
                 "text": "\"popover\" | \"inline\""
               },
+              "description": "@remarks Whether the picker appears inline or in a popover opened by its trigger.",
               "default": "\"popover\"",
               "attribute": "variant"
             },
@@ -7478,6 +7506,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Height, padding and typography scale of the input.",
               "default": "\"md\"",
               "fieldName": "size"
             },
@@ -7576,6 +7605,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Height, padding and typography scale of the input.",
               "default": "\"md\"",
               "attribute": "size"
             },
@@ -9467,6 +9497,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Size of the radio indicators in the group.",
               "default": "\"md\"",
               "fieldName": "size"
             },
@@ -9532,6 +9563,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Size of the radio indicators in the group.",
               "default": "\"md\"",
               "attribute": "size"
             },
@@ -9883,6 +9915,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Height, padding and typography scale of the input.",
               "default": "\"md\"",
               "fieldName": "size"
             },
@@ -9983,6 +10016,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Height, padding and typography scale of the input.",
               "default": "\"md\"",
               "attribute": "size"
             },
@@ -11480,6 +11514,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Size of the switch track and thumb.",
               "default": "\"md\"",
               "fieldName": "size"
             },
@@ -11526,6 +11561,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Size of the switch track and thumb.",
               "default": "\"md\"",
               "attribute": "size"
             },
@@ -11876,6 +11912,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Padding and typography scale of the textarea.",
               "default": "\"md\"",
               "fieldName": "size"
             },
@@ -11957,6 +11994,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Padding and typography scale of the textarea.",
               "default": "\"md\"",
               "attribute": "size"
             },
@@ -12393,6 +12431,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Size of the toggle buttons in the group.",
               "default": "\"md\"",
               "fieldName": "size"
             },
@@ -12477,6 +12516,7 @@
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
               },
+              "description": "@remarks Size of the toggle buttons in the group.",
               "default": "\"md\"",
               "attribute": "size"
             },

@@ -7,6 +7,7 @@ import { SelectItem } from "./SelectItem";
 import { useSelect } from "./use-select";
 
 export interface SelectProps {
+  /** SelectTrigger, SelectContent and their SelectItem choices; these parts share the selection controller. */
   children: ReactNode;
   defaultValue?: string;
   value?: string;

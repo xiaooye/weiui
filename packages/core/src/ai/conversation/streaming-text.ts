@@ -58,7 +58,7 @@ export interface StreamingTextOptions extends AiControllerOptions {
   sourceNumbers?: Live<ReadonlyMap<string, number> | undefined>;
   /** Added to a Markdown heading's level: `#` renders `h3`, capped at `h6`. @default 2 */
   headingOffset?: number;
-  /** @default "_blank" */
+  /** @remarks Target for links in the text.  @default "_blank" */
   linkTarget?: "_blank" | "_self";
   /** Protocols a link may use. @default ["https:", "http:", "mailto:"] */
   allowedProtocols?: readonly string[];

@@ -68,8 +68,9 @@ export interface SliderOptions<Value extends SliderValue = SliderValue>
    * `defaultValue`): a number for a single slider, every thumb's value, low to high, for a list.
    */
   onValueChange?: (value: Value) => void;
+  /** @remarks Prevents dragging or using the keyboard to change the value. */
   disabled?: Live<boolean>;
-  /** @default "horizontal" */
+  /** @remarks Sets the slider axis and its corresponding keyboard behavior.  @default "horizontal" */
   orientation?: Live<SliderOrientation>;
   /** Names the slider; a slider of two thumbs names them its minimum and maximum. */
   label?: Live<string | undefined>;

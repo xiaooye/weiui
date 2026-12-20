@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/badge.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 13494debd72987c6
+// @generated ea905a77c81dcfde
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -23,9 +23,13 @@ export interface BadgeProps
     ComponentPropsWithoutRef<"span">,
     "asChild" | "children" | "color" | "size" | "variant"
   > {
+  /** @remarks Visual treatment of the badge: solid, soft or outlined. */
   variant?: "solid" | "soft" | "outline";
+  /** @remarks Semantic color of the badge. */
   color?: "primary" | "destructive" | "success" | "warning";
+  /** @remarks Badge height, padding and typography scale. */
   size?: "sm" | "md" | "lg";
+  /** Short label or count displayed by the badge. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

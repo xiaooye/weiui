@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/spinner.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated dd7979a63ee311c5
+// @generated 494a1ea38034a63d
 "use client";
 import { semanticPart, spinnerStrings as spinnerDefaults } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -15,6 +15,7 @@ export interface SpinnerProps
   label?: string;
   /** Its colour; `default` is the text's. */
   color?: "default" | "primary" | "success" | "warning" | "destructive";
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

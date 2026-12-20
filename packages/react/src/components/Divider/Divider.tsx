@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/divider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f18a2a83022c7fed
+// @generated 7bf319b92b210072
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
@@ -9,6 +9,7 @@ export interface DividerProps
   extends Omit<ComponentPropsWithoutRef<"hr">, "children" | "orientation"> {
   /** The axis it is drawn along. */
   orientation?: "horizontal" | "vertical";
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

@@ -13,6 +13,7 @@ import {
   plainType,
 } from "../../../packages/mcp/src/component-facts";
 import { behaviorScenarios } from "../../../packages/scenarios/src/index";
+import { controllerDeclarations } from "../../../scripts/lib/controller-declarations";
 import type {
   ApiComponent,
   ApiExample,
@@ -135,7 +136,33 @@ function finish(owner: string, into: Record<string, string[]>, prop: Draft): Api
   return { ...prop, description: fallbackDescription(prop.name, prop.type), fallback: true };
 }
 
-function specProps(specs: readonly ComponentSpec[]): Draft[] {
+// TSDoc remarks explain API usage without changing the short descriptions in
+// the serialized controller contract and the default GenUI model schema.
+function controllerRemarks() {
+  const { checker, lookup } = controllerDeclarations(join(REPO_ROOT, "packages/core"));
+  const byFactory = new Map<string, Map<string, string>>();
+  return (factory: string, name: string) => {
+    let notes = byFactory.get(factory);
+    if (!notes) {
+      notes = new Map();
+      const parameter = lookup(factory).signature.parameters[0];
+      if (parameter)
+        for (const symbol of checker.getPropertiesOfType(
+          checker.getNonNullableType(checker.getTypeOfSymbol(parameter)),
+        )) {
+          const note = symbol.getJsDocTags(checker).find((tag) => tag.name === "remarks");
+          if (note) notes.set(symbol.name, ts.displayPartsToString(note.text).trim());
+        }
+      byFactory.set(factory, notes);
+    }
+    return notes.get(name);
+  };
+}
+
+function specProps(
+  specs: readonly ComponentSpec[],
+  remarks: ReturnType<typeof controllerRemarks>,
+): Draft[] {
   const seen = new Set<string>();
   const out: Draft[] = [];
   for (const spec of specs)
@@ -147,7 +174,10 @@ function specProps(specs: readonly ComponentSpec[]): Draft[] {
         type: plainType(option.type),
         optional: option.optional,
         ...(option.default === undefined ? {} : { default: option.default }),
-        description: (option.description ?? "").replace(/\s+/g, " "),
+        description: [option.description, remarks(spec.factory, option.name)]
+          .filter(Boolean)
+          .join(" ")
+          .replace(/\s+/g, " "),
         source: "specification",
       });
     }
@@ -311,6 +341,7 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
   const exportsByPath = new Map<string, Set<string>>();
   const matrix = runtimeMatrix(undefined, exportsByPath);
   const react = new ReactProps();
+  const remarks = controllerRemarks();
   const fallbackNames: Record<string, string[]> = {};
   const wanted = new Set([...componentRegistry.map((entry) => entry.name), ...referencedNames()]);
   const components: Record<string, ApiComponent> = {};
@@ -319,7 +350,7 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
     const entry = componentRegistry.find((each) => each.name === name);
     const specs = entry?.component === undefined ? [] : specsOfComponent(entry.component);
     const facts = entry ? componentFacts(name) : undefined;
-    const spec = specProps(specs);
+    const spec = specProps(specs, remarks);
     const taken = new Set(spec.map((prop) => prop.name));
     const declared = react.declared(name).map((prop) => reactToProp(prop, name));
     const byName = new Map(declared.map((prop) => [prop.name, prop]));

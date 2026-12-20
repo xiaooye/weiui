@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated dabac00a1e3d9ef7
+// @generated 69aa528515b4a84b
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -51,7 +51,9 @@ export interface CheckboxProps
   description?: string | Snippet;
   /** Marks the checkbox invalid; a message is shown under the label and describes the checkbox. */
   error?: boolean | string;
+  /** @remarks Size of the checkbox indicator. */
   size?: "sm" | "md" | "lg";
+  /** @remarks Semantic color of the checked indicator. */
   color?: "primary" | "success" | "warning" | "destructive";
   /** Called with the checked an interaction asks for. */
   onCheckedChange?: (checked: boolean) => void;

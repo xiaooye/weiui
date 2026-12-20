@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a813df39b4e2f819
+// @generated f09570a9ce16f854
 "use client";
 import {
   announceFormValue,
@@ -77,6 +77,7 @@ export interface RadioGroupProps
   required?: boolean;
   /** Marks the group invalid (`aria-invalid` on the radiogroup, `data-invalid` on the items). */
   invalid?: boolean;
+  /** @remarks Size of the radio indicators in the group. */
   size?: "sm" | "md" | "lg";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
@@ -177,6 +178,7 @@ export interface RadioGroupItemProps
   description?: string | ReactNode;
   /** Out of reach. While absent, the radio follows the group. */
   disabled?: boolean;
+  /** Visible label or custom content for this radio option. */
   children?: ReactNode;
 }
 

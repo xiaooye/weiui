@@ -58,7 +58,7 @@ export interface CalendarState {
 
 export interface CalendarOptions extends LocalizedOptions<CalendarStrings> {
   id: string;
-  /** @default "single" */
+  /** @remarks Whether one date or a start and end date can be selected.  @default "single" */
   mode?: Live<CalendarMode>;
   /** The chosen day at first, when the calendar holds it itself. */
   defaultValue?: Date | null;

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/color-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2371dc8f42d093a4
+// @generated 7ee24c391b3aca3b
 import type { ColorPickerFormat } from "@weiui/core";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -53,6 +53,7 @@ export interface ColorPickerProps
   name?: string;
   /** The ID of the form the color is submitted with, when not the one it is in. */
   form?: string;
+  /** @remarks Whether the picker appears inline or in a popover opened by its trigger. */
   variant?: "popover" | "inline";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;

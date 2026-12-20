@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated d853534c8c227e5b
+// @generated 58a60f041937a66e
 "use client";
 import type { InputController, InputPurpose } from "@weiui/core";
 import {
@@ -81,6 +81,7 @@ export interface InputProps
   /** The owner's say on whether the input is disabled; without one, the field's. */
   disabled?: boolean;
   readOnly?: boolean;
+  /** @remarks Height, padding and typography scale of the input. */
   size?: "sm" | "md" | "lg";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
@@ -92,6 +93,7 @@ export interface InputProps
   suffix?: ReactNode;
   /** The content of its `endAddon` slot. */
   endAddon?: ReactNode;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

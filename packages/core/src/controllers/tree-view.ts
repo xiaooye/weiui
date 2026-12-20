@@ -74,7 +74,7 @@ export interface TreeViewOptions<Node extends TreeViewNode = TreeViewNode>
    */
   expanded?: () => readonly string[] | undefined;
   onExpandedChange?: (expanded: readonly string[]) => void;
-  /** @default "single" */
+  /** @remarks Whether the tree supports a single selected item or multiple selections.  @default "single" */
   selectionMode?: Live<TreeViewSelectionMode>;
   /** The chosen node of a single selection. Only the owner holds it. */
   selected?: () => string | undefined;

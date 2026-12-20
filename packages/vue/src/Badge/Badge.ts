@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/badge.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 484f7292c171f15a
+// @generated 152e3c298d8a0d2e
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
@@ -20,11 +20,14 @@ export const Badge = /* @__PURE__ */ defineComponent({
   name: "WuiBadge",
   inheritAttrs: false,
   props: {
+    /** @remarks Visual treatment of the badge: solid, soft or outlined. */
     variant: { type: String as PropType<"solid" | "soft" | "outline">, default: "solid" },
+    /** @remarks Semantic color of the badge. */
     color: {
       type: String as PropType<"primary" | "destructive" | "success" | "warning">,
       default: "primary",
     },
+    /** @remarks Badge height, padding and typography scale. */
     size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
     /**
      * Render the single child element in place of this part's own element, with the part's props

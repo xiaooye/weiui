@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 69c0fe7a98a4066c
+// @generated 067f35668780c843
 "use client";
 import {
   announceOnPage,
@@ -61,13 +61,17 @@ export interface ButtonProps
   loading?: boolean;
   /** Square padding, for a button that holds only an icon (give it `aria-label`). */
   iconOnly?: boolean;
+  /** @remarks Visual treatment of the button: solid, outline, ghost, soft or link. */
   variant?: "solid" | "outline" | "ghost" | "soft" | "link";
+  /** @remarks Semantic color of the button, such as primary or destructive. */
   color?: "primary" | "destructive" | "success" | "warning";
+  /** @remarks Expands the button to the width of its container. */
   fullWidth?: boolean;
   /** The content of its `startIcon` slot. */
   startIcon?: ReactNode;
   /** The content of its `endIcon` slot. */
   endIcon?: ReactNode;
+  /** Visible button label, icon or both. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

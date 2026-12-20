@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tooltip-provider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1652e0052460dda1
+// @generated 8d3ce3d3afd27975
 "use client";
 import type { TooltipGroupController } from "@weiui/core";
 import { createContext, type ReactNode } from "react";
@@ -21,6 +21,7 @@ export interface TooltipProviderProps {
   openDelay?: number;
   /** Milliseconds after the last tooltip closed in which the next opens at once. */
   skipDelayDuration?: number;
+  /** Descendants that share the configured tooltip delay. */
   children?: ReactNode;
 }
 

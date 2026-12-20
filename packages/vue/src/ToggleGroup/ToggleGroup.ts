@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 30f0087aafc34dc6
+// @generated eeb6f7826e7f022e
 import {
   announceFormValue,
   createToggleGroupController,
@@ -74,6 +74,7 @@ export const ToggleGroup = /* @__PURE__ */ defineComponent({
     form: String,
     /** The form is invalid while no value is chosen. */
     required: Boolean,
+    /** @remarks Size of the toggle buttons in the group. */
     size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
   },
   emits: { "update:modelValue": (_value: ToggleGroupValue) => true },

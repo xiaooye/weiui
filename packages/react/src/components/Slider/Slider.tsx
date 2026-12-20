@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3a1839bd75a925dc
+// @generated 92b094ff4df1f5e7
 "use client";
 import {
   announceFormValue,
@@ -96,6 +96,7 @@ export interface SliderProps<Value extends SliderValue = number>
   form?: string;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: Value) => void;
+  /** SliderMark parts and other custom content associated with the slider track. */
   children?: ReactNode;
 }
 
@@ -248,6 +249,7 @@ export interface SliderMarkProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children" | "value"> {
   /** Where on the track it stands. */
   value: number;
+  /** Visible label at the marked slider value. */
   children?: ReactNode;
 }
 

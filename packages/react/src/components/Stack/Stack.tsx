@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 80168b13b64143c0
+// @generated c245446e8f656ea6
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -97,6 +97,7 @@ export interface StackProps
    * a block (`display: flex`).
    */
   inline?: boolean;
+  /** Items arranged using the stack's direction and spacing. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props

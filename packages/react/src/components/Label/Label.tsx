@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/label.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 24167581672aa003
+// @generated 98d8ad28305f0874
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
@@ -13,6 +13,7 @@ export interface LabelProps
   size?: "sm" | "md" | "lg";
   /** Dims it, for a disabled control. */
   disabled?: boolean;
+  /** Visible text associated with the labelled form control. */
   children?: ReactNode;
 }
 

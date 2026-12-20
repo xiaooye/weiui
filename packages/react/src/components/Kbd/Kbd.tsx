@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/kbd.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 943f6936acfffb06
+// @generated 0353cedb36fce267
 "use client";
 import { formatShortcut, kbdStrings as kbdDefaults, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -15,6 +15,7 @@ export interface KbdProps extends Omit<ComponentPropsWithoutRef<"kbd">, "childre
    * the content is shown as it is.
    */
   shortcut?: string;
+  /** Custom keycap content, used in place of the shortcut representation. */
   children?: ReactNode;
 }
 

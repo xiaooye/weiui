@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/color-picker.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c0f1001f300a4aaa
+// @generated 933f2b8373cfa91b
 import {
   announceFormValue,
   type ColorPickerController,
@@ -61,6 +61,7 @@ export const ColorPicker = /* @__PURE__ */ defineComponent({
     name: String,
     /** The ID of the form the color is submitted with, when not the one it is in. */
     form: String,
+    /** @remarks Whether the picker appears inline or in a popover opened by its trigger. */
     variant: { type: String as PropType<"popover" | "inline">, default: "popover" },
   },
   emits: { "update:modelValue": (_value: string) => true },

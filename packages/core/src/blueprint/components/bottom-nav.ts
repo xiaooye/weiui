@@ -32,6 +32,7 @@ export const bottomNav = blueprint({
   name: "BottomNav",
   parts: {
     BottomNav: {
+      childrenDescription: "BottomNavItem parts representing the available destinations.",
       tag: "nav",
       class: ["wui-bottom-nav"],
       props: {

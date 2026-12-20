@@ -27,8 +27,9 @@ export interface MessageState {
 
 export interface MessageOptions extends AiControllerOptions {
   id: string;
+  /** @remarks Conversation role of the message author: user, assistant, system or tool. */
   role: Live<MessageRole>;
-  /** @default "complete" */
+  /** @remarks Message state, including streaming and errors.  @default "complete" */
   status?: Live<MessageStatus>;
   /** The author's name; `message.author.<role>` when absent. */
   authorName?: Live<string | undefined>;

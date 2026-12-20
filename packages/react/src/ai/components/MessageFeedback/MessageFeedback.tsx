@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message-feedback.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 07b83d462fdb9ec1
+// @generated 6d10e2bcdac4f71f
 "use client";
 import type { CollectionItem } from "@weiui/core";
 import type {
@@ -63,6 +63,7 @@ export interface MessageFeedbackProps
   upIcon?: ReactNode;
   /** The content of its `downIcon` slot. */
   downIcon?: ReactNode;
+  /** Custom feedback content replacing the default reason controls. */
   children?: ReactNode;
 }
 
@@ -130,6 +131,7 @@ export const MessageFeedback = /* @__PURE__ */ Object.assign(
  */
 export interface MessageFeedbackReasonsProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

@@ -50,9 +50,9 @@ export interface SpeedDialOptions extends LocalizedOptions<SpeedDialStrings> {
    * `speedDial.label`
    */
   label?: Live<string | undefined>;
-  /** @default "up" */
+  /** @remarks Direction in which the action menu extends from the trigger.  @default "up" */
   direction?: Live<SpeedDialDirection>;
-  /** @default "click" */
+  /** @remarks Whether clicks or pointer hovering open the action menu.  @default "click" */
   trigger?: Live<SpeedDialTriggerMode>;
   /**
    * Milliseconds the dial stays open after the pointer leaves it, when it opens on hover: a grace

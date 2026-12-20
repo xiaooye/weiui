@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ea5f52ca3163c352
+// @generated d77ab0667fd169c8
 import {
   announceFormValue,
   fieldValidityProps,
@@ -294,6 +294,7 @@ export class WuiRadioGroupElement extends WuiElement<WuiRadioGroupEventMap> {
   /** Marks the group invalid (`aria-invalid` on the radiogroup, `data-invalid` on the items). */
   declare invalid: boolean;
 
+  /** @remarks Size of the radio indicators in the group. */
   declare size: "sm" | "md" | "lg";
 
   /**

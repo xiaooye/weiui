@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/skeleton.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 33965a9c1b2211f8
+// @generated 1730e509edac9845
 import { cssLength, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, Fragment, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
@@ -23,6 +23,7 @@ export interface SkeletonProps
   height?: string | number;
   /** How many blocks, one above another. */
   count?: number;
+  /** Content displayed in place of the skeleton once visible is false. */
   children?: ReactNode;
 }
 

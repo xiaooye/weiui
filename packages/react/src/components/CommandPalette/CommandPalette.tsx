@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 739f02bb7c995d96
+// @generated 66812db440ba2c2f
 "use client";
 import {
   type CommandPaletteController,
@@ -111,6 +111,7 @@ export interface CommandPaletteProps
   onOpenChange?: (open: boolean) => void;
   /** The content of its `emptyState` slot. */
   emptyState?: ReactNode;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/badge.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 41aca482408e0119
+// @generated abaf32fef08f5da1
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** Badge's plan, compiled: what the element writes on its root and its parts. */
@@ -45,13 +45,16 @@ const family: VisualFamily = {
 export class WuiBadgeElement extends WuiVisualElement {
   static override readonly family: VisualFamily = family;
 
-  /** Badge's `variant`. The `variant` attribute. Default: "solid". */
+  /**
+   * @remarks Visual treatment of the badge: solid, soft or outlined. The `variant` attribute.
+   * Default: "solid".
+   */
   declare variant: "solid" | "soft" | "outline";
 
-  /** Badge's `color`. The `color` attribute. Default: "primary". */
+  /** @remarks Semantic color of the badge. The `color` attribute. Default: "primary". */
   declare color: "primary" | "destructive" | "success" | "warning";
 
-  /** Badge's `size`. The `size` attribute. Default: "md". */
+  /** @remarks Badge height, padding and typography scale. The `size` attribute. Default: "md". */
   declare size: "sm" | "md" | "lg";
 }
 

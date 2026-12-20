@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1434ef224cf10bcf
+// @generated 4635472d1e9a29c6
 "use client";
 import type { TooltipController } from "@weiui/core";
 import {
@@ -101,6 +101,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(
  * takes the trigger's props.
  */
 export interface TooltipTriggerProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** Element or visible content that receives the tooltip interaction. */
   children?: ReactNode;
 }
 
@@ -141,6 +142,7 @@ export interface TooltipContentProps
   to?: string;
   /** Render the open content where it is written instead of moving it to `to`. */
   inline?: boolean;
+  /** Content displayed in the tooltip. */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -195,6 +197,7 @@ export interface TooltipArrowProps
   extends Omit<ComponentPropsWithoutRef<"span">, "children" | "size"> {
   /** Its size, in pixels. */
   size?: number;
+  /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
 
