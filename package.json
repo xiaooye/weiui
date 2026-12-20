@@ -19,7 +19,7 @@
     "typecheck": "turbo run typecheck",
     "dev": "turbo run dev",
     "changeset": "changeset",
-    "version": "changeset version",
+    "version": "changeset version && biome format --write --no-errors-on-unmatched packages/ui/package.json packages/ui/CHANGELOG.md",
     "release": "pnpm build && node scripts/publish-assembled.mjs",
     "check-jsdoc": "tsx scripts/check-jsdoc-coverage.ts",
     "check:boundaries": "node scripts/check-package-boundaries.mjs",

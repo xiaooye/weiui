@@ -8,7 +8,7 @@ npx weiui migrate src --write                  # applies them
 npx weiui migrate src --write --package-names  # also moves the old package names to @wx-dev/ui/*
 ```
 
-这个 codemod 用你项目自己的 TypeScript 编译器读取 `.ts`、`.tsx` 和 `.jsx` 文件（以及 `.md` 和 `.mdx` 页面里的代码块）。它改写从 WeiUI 导入的组件的 JSX 属性、传给 WeiUI 钩子和控制器工厂的选项对象，以及导入路径，文件里的其他内容一概不动。它无法安全改写的地方，会连同文件和行号打印出来，由你手动完成：通过展开运算符传入的属性、以变量传入的选项、以表达式给出的值、不只是换个名字的改动。同一张表也是 [MCP 服务器](/docs/ai-guide)的 `get_migration` 工具的答案来源。
+这个 codemod 用你项目自己的 TypeScript 编译器读取 `.ts`、`.tsx`、`.mts`、`.cts` 和 `.jsx` 文件（以及 `.md` 和 `.mdx` 页面里的代码块）。它改写从 WeiUI 导入的组件的 JSX 属性、传给 WeiUI 钩子和控制器工厂的选项对象，以及导入路径，文件里的其他内容一概不动。它无法安全改写的地方，会连同文件和行号打印出来，由你手动完成：通过展开运算符传入的属性、以变量传入的选项、以表达式给出的值、不只是换个名字的改动。同一张表也是 [MCP 服务器](/docs/ai-guide)的 `get_migration` 工具的答案来源。
 
 ## 规则
 
@@ -210,7 +210,7 @@ Core 的每个选项和 React 的每个属性，都在 CI 里按这些规则检�
 
 ## 包名
 
-这一个包把每个运行时都作为 `@wx-dev/ui` 的子路径发布。`--package-names` 会改写每一个 <code>{"@weiui/<package>"}</code> 的导入、导出、动态 `import()`、`require()` 和 `vi.mock()` 路径：
+`--package-names` 支持已知包的静态导入、导出、类型导入，以及路径是字符串字面量的动态导入、`require()` 和受支持的模拟加载调用。它保留后缀，请按新包的 `exports` 核实入口。
 
 | 旧 | 新 |
 |-----|-----|
@@ -222,5 +222,13 @@ Core 的每个选项和 React 的每个属性，都在 CI 里按这些规则检�
 | <code>{"@weiui/tokens"}</code> | `@wx-dev/ui/tokens` |
 | <code>{"@weiui/icons"}</code> | `@wx-dev/ui/icons` |
 | <code>{"@weiui/vue"}</code>, <code>{"@weiui/svelte"}</code>, <code>{"@weiui/elements"}</code> | `@wx-dev/ui/vue`, `@wx-dev/ui/svelte`, `@wx-dev/ui/elements` |
+| <code>{"@weiui/a11y"}</code>, <code>{"@weiui/genui"}</code> | `@wx-dev/ui/a11y`, `@wx-dev/ui/genui` |
+| <code>{"@weiui/cli"}</code>, <code>{"@weiui/mcp"}</code> | `@wx-dev/ui-cli`, `@wx-dev/ui-mcp` |
 
-在你依赖的是 `@wx-dev/ui` 而不是分开的 <code>{"@weiui/*"}</code> 包之前，请不要加这个标志。
+先备份应用和锁文件，再预览改动。手动更新依赖清单、Vue、Svelte、HTML、独立 JS 和样式文件。切换到三包同版的安装后再加 `--package-names`。回退时一起还原源码、配置和锁文件，并用原版本重装。
+
+### 手工核对行为
+
+- 在 `TreeView`、`useTreeView`、`createTreeViewController` 中手动把 `onSelect` 改为 `onSelectedChange`。
+- 核对指针释放与取消、窄屏 AppBar 导航、紧凑目标和焦点位置，以及关闭动效时的状态文字。
+- Elements 保留原生控件和列表结构。按 [WUI112](/docs/diagnostics#wui112) 补上缺失节点。安装版本见[安装指南](/docs/installation)。

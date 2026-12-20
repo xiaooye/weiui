@@ -13,7 +13,7 @@ WeiUI is an accessible design system that runs natively in React, Vue, Svelte an
 npm install @weiui/react
 ```
 
-Every runtime is a subpath of this one package. Install the framework you use beside it (React 19, Vue 3.5 or Svelte 5); the others are optional peers and are never required. Load the tokens and the styles once:
+Every runtime is a subpath of this one package. Install the framework you use beside it (React and React DOM 19, Vue 3.5 or Svelte 5.29 and later in the same major); the others are optional peers and are never required. Load the tokens and the styles once:
 
 ```ts
 import "@weiui/tokens/tokens.css";
@@ -75,11 +75,11 @@ import { Button } from "@weiui/vue";
 <wui-button variant="solid"><button type="button">Save</button></wui-button>
 ```
 
-Elements enhance the HTML you write; register each one you use (`defineAll()` from `@weiui/elements` registers every element).
+Resolve bare imports through a bundler or an import map. Elements enhance the HTML you write; register each one you use (`defineAll()` from `@weiui/elements` registers every element).
 
 ## Also in the package
 
-`@weiui/core` (the framework-neutral controllers, registry and specification), `@weiui/tokens`, `@weiui/icons` (with `/react`, `/vue`, `/svelte` and `/svg` renderers) and `@weiui/a11y` (contrast utilities). Every subpath is server-render safe.
+`@weiui/core` (the framework-neutral controllers, registry and specification), `@weiui/tokens`, `@weiui/icons` (with `/react`, `/vue`, `/svelte` and `/svg` renderers) and `@weiui/a11y` (contrast utilities). Use Node 20.19 or later for server rendering. Register custom elements in the browser.
 
 ## Documentation and agents
 

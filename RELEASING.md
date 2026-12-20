@@ -12,12 +12,20 @@ The `@weiui/*` workspace packages are private build units and are never publishe
 
 The name is set in one place, `packages/ui/package.json`'s `"name"`. To rename: change that line, run `pnpm package:sync` (copies it into `packages/core/src/distribution.ts`, from which the docs, the CLI, the MCP server and the build take it), and run `pnpm verify`.
 
+## Local 0.1.0 candidate
+
+The two initial minor changesets for the private assembly workspace combine into **one** change from 0.0.0 to 0.1.0. Keep internal unit versions private. From the original unversioned branch, run `pnpm run version` once on a local candidate branch. The script runs the installed `biome` executable directly after versioning. This replaces Changesets’ automatic formatter invocation, which asks pnpm for a missing executable named `@biomejs/biome`. Inspect the two consumed notes, the assembly version, the changelog and the lockfile diff. When the assembly already says 0.1.0, reuse that commit. A second versioning pass would consume unrelated pending work.
+
+Run the affected checks and use the three archives listed in `packages/ui/dist/tarballs/index.json`. Check the installed CLI version, MCP initialization, registry metadata, site version, and exact companion dependencies against the assembly version. Verify peers against [VERSIONING.md](VERSIONING.md). Reuse the same archives by checksum for the consumer matrix and [candidate gates](docs/milestones/0.1.0/candidate.md). Store reports outside the candidate tree. A local candidate creates no tag and authorizes no publication. Keep a versioned branch off main until the first publication is approved and coordinated. A push to main with no pending changesets is eligible for automated publishing.
+
+Before first publication, roll back by returning consumers to their prior lockfiles and archive checksums. Keep the candidate commit and evidence for comparison. Fixes require a new candidate identity.
+
 ## First publish (once, by hand)
 
 npm trusted publishing can only be set up for a package that exists, so the first version of each of the three names is published from your machine. Do it from the release pull request's branch, before merging it, so that the automated release finds everything already published.
 
 1. **Scope.** On npmjs.com, make sure the `wx-dev` scope is yours: a user named `wx-dev` or an organization `wx-dev` you can publish to (create the organization, free plan, if not). Check: `npm access list packages @wx-dev` works once you are logged in (step 4).
-2. **Release pull request.** Merge the pull request that contains `.changeset/first-release-wx-dev-ui.md` into `main`. The Publish workflow opens a pull request "chore: version packages" (branch `changeset-release/main`) that sets the version to `0.1.0` and writes `packages/ui/CHANGELOG.md`. Check: that pull request's diff shows only those two files and the consumed `.changeset/*.md` files. Do not merge it yet.
+2. **Release pull request.** For the unversioned workflow, merge the pull request that contains both initial minor changesets into `main`. The Publish workflow opens a pull request "chore: version packages" (branch `changeset-release/main`) that sets the version to `0.1.0` and writes `packages/ui/CHANGELOG.md`. Check: that pull request's diff shows only those two files and the consumed `.changeset/*.md` files. Do not merge it yet. If using the already versioned local branch, skip version generation and substitute that reviewed branch below. Reconcile the release PR against the verified candidate before publishing.
 3. **Build and check on that branch.**
 
    ```bash
@@ -36,7 +44,7 @@ npm trusted publishing can only be set up for a package that exists, so the firs
 9. **Merge the release pull request.** The Publish workflow runs `verify`, then `pnpm release`, which finds `0.1.0` published and prints `already published` three times. Check: the workflow is green.
 10. **Try it as a user**, in an empty folder: `npm init -y && npm install @wx-dev/ui react react-dom`, then `node -e "import('@wx-dev/ui/react').then(m => console.log(typeof m.Button))"` prints `object` or `function`; `npx @wx-dev/ui-cli --help` prints the commands.
 
-Then, and not before: turn on `weiui migrate --package-names` in MIGRATION.md (it says to leave it off until the package is published).
+Verify public availability before directing consumers to migrate to registry installs. Local rehearsals can install the three matched archives.
 
 ## Every later release
 
@@ -70,4 +78,4 @@ npm versions are immutable; fix forward, and steer users away from the bad one m
    Check: `npm view @wx-dev/ui@<bad> deprecated`.
 3. Fix on `main` with a `patch` changeset and release it as usual; the new version becomes `latest`. If you moved `latest` back in step 1, check afterwards that it points at the fix.
 
-`npm unpublish` is only possible within 72 hours and when nothing depends on the version, and the version number can never be used again; keep it for a release that leaked something (a secret, private code), and then also rotate whatever leaked.
+For a leaked credential, revoke and rotate it immediately. Consult the registry’s current removal policy before taking any irreversible action.

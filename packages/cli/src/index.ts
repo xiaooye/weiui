@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs";
 import { program } from "commander";
 import { addCommand } from "./commands/add";
 import { agentKitCommand } from "./commands/agent-kit";
@@ -7,7 +8,8 @@ import { tokensBuildCommand } from "./commands/tokens-build";
 import { tokensValidateCommand } from "./commands/tokens-validate";
 import { packageName } from "./package-name";
 
-program.name("weiui").description("WeiUI Design System CLI").version("0.0.1");
+const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+program.name("weiui").description("WeiUI Design System CLI").version(version);
 program.addCommand(initCommand);
 program.addCommand(addCommand);
 program.addCommand(agentKitCommand);

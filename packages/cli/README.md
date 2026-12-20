@@ -34,7 +34,7 @@ Prints the docs bundled with the package (one Markdown file per component, plus 
 
 ### `weiui check-usage <files...>`
 
-Checks files against the usage rules (WUI001-009); exits 1 on findings.
+Checks React JSX/TSX, Vue, Svelte and HTML against WUI001–WUI014. Rule violations exit with status 1. Analysis limitations are reported separately.
 
 ### `weiui tokens build`
 
@@ -42,8 +42,6 @@ Compiles the design tokens to CSS custom properties, TypeScript declarations, an
 
 ### `weiui tokens validate`
 
-Runs the WCAG AAA contrast validator over every semantic token pair. Exits non-zero on failure.
+Validates the configured contrast thresholds for text, fills and non-text elements in the WeiUI workspace. A failed check exits with a nonzero status.
 
-## Status
-
-v0.0.1. Commands cover the bootstrap flow; a future release will detach `tokens build` and `tokens validate` from the monorepo so consumers can run them against their own config.
+Both tokens commands require the source workspace. For a standalone application, use `createTheme` and `themeToCss` from `@weiui/tokens`.

@@ -8,7 +8,7 @@ npx weiui migrate src --write                  # applies them
 npx weiui migrate src --write --package-names  # also moves the old package names to @wx-dev/ui/*
 ```
 
-The codemod reads `.ts`, `.tsx` and `.jsx` files (and the code blocks of `.md` and `.mdx` pages) with your project's own TypeScript compiler. It rewrites JSX props of components imported from WeiUI, the options object given to WeiUI hooks and controller factories, and import paths, and it changes nothing else in the file. What it cannot rewrite safely it prints with file and line, for you to finish by hand: props passed through a spread, options passed as a variable, a value given as an expression, a change that is more than a new name. The same table answers the `get_migration` tool of the [MCP server](/docs/ai-guide).
+The codemod reads `.ts`, `.tsx`, `.mts`, `.cts` and `.jsx` files (and the code blocks of `.md` and `.mdx` pages) with your project's own TypeScript compiler. It rewrites JSX props of components imported from WeiUI, the options object given to WeiUI hooks and controller factories, and import paths, and it changes nothing else in the file. What it cannot rewrite safely it prints with file and line, for you to finish by hand: props passed through a spread, options passed as a variable, a value given as an expression, a change that is more than a new name. The same table answers the `get_migration` tool of the [MCP server](/docs/ai-guide).
 
 ## The rules
 
@@ -210,7 +210,7 @@ Nothing to change; these are additions.
 
 ## Package names
 
-The one package ships every runtime as a subpath of `@wx-dev/ui`. `--package-names` rewrites every <code>{"@weiui/<package>"}</code> import, export, dynamic `import()`, `require()` and `vi.mock()` path:
+`--package-names` covers known packages in static imports, exports, type imports and literal paths in dynamic imports, `require()` and supported mock loaders. Verify preserved suffixes against the new package’s `exports`.
 
 | Old | New |
 |-----|-----|
@@ -222,5 +222,13 @@ The one package ships every runtime as a subpath of `@wx-dev/ui`. `--package-nam
 | <code>{"@weiui/tokens"}</code> | `@wx-dev/ui/tokens` |
 | <code>{"@weiui/icons"}</code> | `@wx-dev/ui/icons` |
 | <code>{"@weiui/vue"}</code>, <code>{"@weiui/svelte"}</code>, <code>{"@weiui/elements"}</code> | `@wx-dev/ui/vue`, `@wx-dev/ui/svelte`, `@wx-dev/ui/elements` |
+| <code>{"@weiui/a11y"}</code>, <code>{"@weiui/genui"}</code> | `@wx-dev/ui/a11y`, `@wx-dev/ui/genui` |
+| <code>{"@weiui/cli"}</code>, <code>{"@weiui/mcp"}</code> | `@wx-dev/ui-cli`, `@wx-dev/ui-mcp` |
 
-Leave the flag off until you depend on `@wx-dev/ui` rather than the separate <code>{"@weiui/*"}</code> packages.
+Back up the application and lockfile before the dry run. Update manifests, Vue, Svelte, HTML, standalone JS and styles by hand. Use `--package-names` once the matching packages are installed. To roll back, restore source, configuration and the lockfile together and reinstall the prior versions.
+
+### Manual behavior review
+
+- Rename `onSelect` to `onSelectedChange` manually in `TreeView`, `useTreeView` and `createTreeViewController`.
+- Review pointer release and cancellation, narrow AppBar navigation, compact targets, focus placement and status text with motion off.
+- Preserve native controls and lists in Elements. See [WUI112](/docs/diagnostics#wui112) for missing nodes and [Installation](/docs/installation) for peer versions.

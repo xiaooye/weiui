@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { Command } from "commander";
 
 export const tokensValidateCommand = new Command("validate")
-  .description("Validate AAA contrast compliance")
+  .description("Validate theme contrast targets in the WeiUI workspace")
   .action(() => {
     console.log("Validating token contrast...");
     try {
