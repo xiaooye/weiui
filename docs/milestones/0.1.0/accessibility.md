@@ -9,7 +9,7 @@
 | [ ]  | SPEC-05 | LAY-07                            | 六个零覆盖项逐个归因                                                                                  | Choice、SidebarSubmenu、Disclosure、Toaster、SwipeDismiss、TooltipGroup 各有行为入口、已有证据、缺少证据或无法判定原因。修复提取问题，真实缺口保留。                 |
 | [ ]  | SPEC-06 | SPEC-05                           | 从源重生成，复核 `check:spec`、`check:contract`、`check:consistency`、`check:api` 和 `check:coverage` | 按类别报告总数＝已覆盖＋未覆盖＋无法判定。数量增减可回溯，新增可判项有来源，不删除要求、放宽基线或把缺失记录为通过。交付给文档生成器的输入可复现。                   |
 | [!]  | PIPE-13 | PIPE-01                           | G-0 对标与取舍                                                                                        | 从项目原始对比表找回十个库的名称，按公开源码记录选取、缓存、分层及 CI 做法，注明链接与日期。缺失名单单列，不编造。只采用对本仓有收益且能复核的项。                   |
-| [~]  | PIPE-14 | PIPE-04、PIPE-05                  | G-2 查询接口                                                                                          | 本地命令与 MCP 复用同一规划结果，能按文件查原因与影响范围。MCP 只读，限定仓库内路径，不执行外部传入的命令，未提供工作树时明确说明。                                  |
+| [x]  | PIPE-14 | PIPE-04、PIPE-05                  | G-2 查询接口                                                                                          | 本地命令与 MCP 复用同一规划结果，能按文件查原因与影响范围。MCP 只读，限定仓库内路径，不执行外部传入的命令，未提供工作树时明确说明。                                  |
 | [ ]  | SAFE-01 | SPEC-06、PIPE-14                  | I-5 兼容性和四端现有护栏                                                                              | 从实际导出核对注册表、手写例外、类型与运行时可用性。复核 SSR 导入、水合、React StrictMode 和跨端差异。列不适用和证据范围，已有 2026-12-18 记录不能替代变更后的结果。 |
 | [ ]  | SAFE-02 | SAFE-01                           | 代理和 Composer 的共同来源                                                                            | 从同批规格核对 JSON Schema、MCP、CLI、GenUI、Composer、WebMCP、llms.txt、迁移表。工具名、可见组件、约束、错误码与公开子路径一致，区分默认目录与按需开放。            |
 | [ ]  | SAFE-03 | SAFE-02、WCAG-01、NAME-07、LAY-07 | WCAG 证据收口                                                                                         | 逐个核对 P2 至 P4 的 16 项和此前已完成条目。保留结果、环境、范围、证据路径、缺口及宿主责任，所有声明的保证能追溯。遗漏或失效项退回源任务，不能靠降级措辞结项。       |
@@ -22,4 +22,4 @@
 仅按直接依赖推进两项管线工作，不关闭 P2、P3 或进入跨端验收。
 
 - PIPE-13　从 G-0 原文确认 Base UI、MUI、React Aria、Primer、Ant Design。按 [九份上游源码与取舍](../../design/pipeline-comparison.md) 复核五库。原十行对比表不在可追溯资料中，其余五名待原表或可靠来源。未以首页对照或其他审计猜补。
-- PIPE-14　[本地查询入口与安全边界](../../design/pipeline.md)。独立开发 MCP 仅暴露 plan_checks，工作树由启动方指定，工具只接收仓内文件，使用 CLI 同一 filePlan，不执行检查。未配置时明确报错。实际查询 packages/mcp/src/naming-rules.ts，14 项步骤、影响包和原因与 CLI 逐项一致，原始结果在 C:/Code/weiui-m1-evidence/p14-{local,remote}.json。已有规划器与缓存检查 27/27。等待合并门禁后提交。
+- PIPE-14　[本地查询入口与安全边界](../../design/pipeline.md)。独立开发 MCP 仅暴露 plan_checks，工作树由启动方指定，工具只接收仓内文件，使用 CLI 同一 filePlan，不执行检查。未配置时明确报错。实际查询 packages/mcp/src/naming-rules.ts，14 项步骤、影响包和原因与 CLI 逐项一致，原始结果在 C:/Code/weiui-m1-evidence/p14-{local,remote}.json。已有规划器与缓存检查 27/27。基于 c77fbff6 独立提交 42167ce5。离线冻结安装，完整差异计划 14/22，check:changed --bail 用时 117.6 秒，14 项全部通过。构建缓存 12/15，类型 8/10，测试 14/18。未命中浏览器。见 p14-ready.log 与 p14-check.log。
