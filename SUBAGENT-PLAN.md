@@ -4,12 +4,11 @@
 
 ## 现在的状态
 
-- **P2 · SPEC-01 至 04**　[只读规格提取工具](docs/milestones/0.1.0/spec.md) 独立验证，不代替合并输入的组件验收。保留公开命名选项、Tabs 六键与真实诊断。Editor 在 click 执行。NAME-07 仍待原有门禁与这些行为一致。
+- NAME-01 基点与备份、WCAG-01 判据清单已核对。SPEC-01 至 04 只读工具 53645e0e 通过独立门禁。P2/P3 任务单指向 C:/Code/weiui-p1 的实测输入，本批只提交记录及判据。
 
-- **PIPE-14**　在 42167ce5 完成，14/14 项通过。见[本地规划查询](docs/milestones/0.1.0/accessibility.md)。PIPE-13 仅找到原十库中的五个，源码核对委派 gpt-6.2-sol medium，调用与 token 未取得。P2/P3 组件改动仍在 integrate/m1-core，NAME-02、SPEC-07 和诊断验收阻塞，未纳入本批。
-
-- **P2 · NAME-01**　C:/Code/weiui-p1，P1 实现 c457969f 已独立提交，[证据](docs/milestones/0.1.0/dependencies.md)。从交接提交新建 integrate/m1-core 接回原工作。开发期沿用 Biome 2.6.11，冻结前撤销临时版本放行。DEP-10 独立委派 gpt-6.2-sol medium 约 14 次调用，实际 token 不可得。证据见 [P0](docs/milestones/0.1.0/pipeline.md)。P0 三次独立委派均为 gpt-6.2-sol medium，峰值并行 2，轻项调度、报告、归档各约 10、13、8 次工具调用，实际 token 不可得。
-- P2 接回原工作后，处理 NAME-02 已知 GenUI 快照阻塞并先定规格与无障碍判据。P3/P4 分别落实控件与布局，P5–P8 依次完成集成、文档、消费与冻结。M2 从 RC-08 的固定基点开始，Q1 先留改动前证据，Q8 才涉及模型评测。
+- **P2 / NAME-02、SPEC-07 与 P3 / G-11、D-02 至 06、09 阻塞**　C:/Code/weiui-p1 的 integrate/m1-core 从 c77fbff6 接回原工作并快进至 53645e0e，组件未提交。工具独立提交前 338 个文件的恢复点与证据见 C:/Code/weiui-m1-evidence/integration-c35e3954/ 和同级 m1-wip.log。见 [P2](docs/milestones/0.1.0/spec.md) 的 GenUI 排除快照、Tabs 覆盖及 [P3](docs/milestones/0.1.0/naming.md) 的 Editor 按下行为、Core 与 MCP 诊断清单。保留页面 ID 归属、六键规格、释放激活和完整诊断。原断言与以上契约未兼容，保持测试与门禁原样。再验受影响范围和全差异门禁，NAME-07 通过后方可进入 LAY-01。
+- P2/P3 委派均为 gpt-6.2-sol medium，峰值 3。WCAG、SSR、原生声明、键表、选项、Svelte、Vue、指针审计、拖动控制器调用分别约 13、22、不可得、25、17、15、12、17、24 次，静态诊断委派约 13 次，PIPE-13 上游核对调用数不可得，同一模型档位，实际 token 不可得。开发期沿用 Biome 2.6.11，2026-12-26 14:35 UTC 后且冻结前撤销临时版本放行。DEP-10 独立委派 gpt-6.2-sol medium 约 14 次调用，实际 token 不可得。证据见 [P0](docs/milestones/0.1.0/pipeline.md)。P0 三次独立委派均为 gpt-6.2-sol medium，峰值并行 2，轻项调度、报告、归档各约 10、13、8 次工具调用，实际 token 不可得。
+- [独立管线](docs/milestones/0.1.0/accessibility.md) PIPE-14 已于 42167ce5 提交，14/14 通过。PIPE-13 尚缺原表中五库的可靠出处。P4 后续按任务单依次推进，P8 冻结后须等明确放行再集中验收。
 - 依任务表的直接前置找下一行。用 `rg -n -F " ID " docs/milestones` 定位跨表引用，替换其中 ID。只看相关行。Composer 旧树保留，Card.footer 截图仅记录。
 
 ## 模型与思考档位
