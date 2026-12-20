@@ -7,7 +7,13 @@ import {
 import { findDoc } from "@weiui/mcp/docs";
 import { Command } from "commander";
 import { bundledDocs } from "../docs-source.js";
-import { type CliFramework, detectFramework, packageFor, parseFramework } from "../framework.js";
+import {
+  type CliFramework,
+  detectFramework,
+  installPackages,
+  packageFor,
+  parseFramework,
+} from "../framework.js";
 import { cliPackageName, packageName, publicText } from "../package-name.js";
 
 /**
@@ -134,7 +140,7 @@ export function runAdd(componentName: string, opts: AddOptions = {}): string {
   return publicText(
     [
       `${name} (${framework}) comes from ${packageName}: import it, nothing is copied into your project.`,
-      `Install: npm install ${packageName}`,
+      `Install: npm install ${installPackages(framework)}`,
       "",
       code.trimEnd(),
       "",

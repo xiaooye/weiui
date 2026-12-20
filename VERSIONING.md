@@ -56,7 +56,7 @@ The package declares peer ranges, and the supported runtime versions are those r
 | `svelte`                         | `^5.29.0` |
 | Node (tooling, server rendering) | `>=20.19` |
 
-React and React DOM go together. Vue and Svelte are independent. Install the peers for the subpaths you use. Elements and the CSS and tokens entries require no UI framework. The same optional integration peers apply to the React and GenUI React subpaths.
+React and React DOM go together. For React and React-based GenUI, install `@floating-ui/react@^0.27.20` alongside them. It is an optional peer of the shared package so installing Elements, Vue or Svelte alone does not bring in React. Vue and Svelte are independent. Install the peers for the subpaths you use. Elements and the CSS and tokens entries require no UI framework. The same optional integration peers apply to the React and GenUI React subpaths.
 
 | Subpath             | Additional peers                                                                                                                          |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |

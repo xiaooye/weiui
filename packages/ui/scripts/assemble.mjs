@@ -467,7 +467,8 @@ export async function assemble({ outDir: finalDir = join(packageDir, "dist"), pa
   problems.push(...copier.problems);
 
   // Who needs what: a dependency, a peer, or an optional peer only an integration subpath needs.
-  const frameworks = new Set(config.frameworks);
+  // A hard dependency on a React adapter would auto-install React in plain HTML apps.
+  const runtimePeers = new Set(config.runtimePeers);
   const declaredRange = (pkg) => {
     let range;
     for (const unit of units.values()) {
@@ -498,13 +499,12 @@ export async function assemble({ outDir: finalDir = join(packageDir, "dist"), pa
   const integrationPeers = {};
   for (const pkg of [...new Set([...everywhere, ...integrationOnly.keys()])].sort()) {
     const peerName = pkg.startsWith("@types/") ? undefined : pkg;
-    const framework = frameworks.has(pkg) ? pkg : undefined;
-    const range = declaredRange(framework ?? pkg);
+    const range = declaredRange(pkg);
     if (range === undefined) {
       problems.push(`${pkg} is imported but no unit declares it as a dependency or peer`);
       continue;
     }
-    if (framework !== undefined) {
+    if (runtimePeers.has(pkg)) {
       peerDependencies[pkg] = range;
       peerDependenciesMeta[pkg] = { optional: true };
     } else if (!everywhere.has(pkg) && peerName !== undefined) {
@@ -518,7 +518,7 @@ export async function assemble({ outDir: finalDir = join(packageDir, "dist"), pa
     } else dependencies[pkg] = range;
   }
   // `react-dom` comes with `react`: a React app has both, and peers say so.
-  for (const pkg of frameworks)
+  for (const pkg of runtimePeers)
     if (peerDependencies[pkg] === undefined && declaredRange(pkg) !== undefined) {
       peerDependencies[pkg] = declaredRange(pkg);
       peerDependenciesMeta[pkg] = { optional: true };

@@ -26,3 +26,8 @@ export function detectFramework(cwd: string): CliFramework | undefined {
 export function packageFor(framework: CliFramework): string {
   return `${packageName}/${framework}`;
 }
+
+/** Framework peers are supplied by the host. React entry points also use Floating UI. */
+export function installPackages(framework: CliFramework): string {
+  return framework === "react" ? `${packageName} @floating-ui/react@^0.27.20` : packageName;
+}

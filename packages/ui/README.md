@@ -13,7 +13,7 @@ WeiUI is an accessible design system that runs natively in React, Vue, Svelte an
 npm install @weiui/react
 ```
 
-Every runtime is a subpath of this one package. Install the framework you use beside it (React and React DOM 19, Vue 3.5 or Svelte 5.29 and later in the same major); the others are optional peers and are never required. Load the tokens and the styles once:
+Every runtime is a subpath of this one package. Install the framework you use beside it (React and React DOM 19, Vue 3.5 or Svelte 5.29 and later in the same major); the others are optional peers and are never required. For React and React-based GenUI, also install `@floating-ui/react@^0.27.20` for the positioning hooks. Load the tokens and the styles once:
 
 ```ts
 import "@weiui/tokens/tokens.css";

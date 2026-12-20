@@ -29,7 +29,7 @@ React, Vue and Svelte are optional peer dependencies: you install the one you us
 ## Quick start
 
 ```bash
-npm install @wx-dev/ui
+npm install @wx-dev/ui react@19 react-dom@19 @floating-ui/react@^0.27.20
 ```
 
 ```tsx

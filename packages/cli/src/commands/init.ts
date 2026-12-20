@@ -3,8 +3,12 @@ import { join } from "node:path";
 import { Command } from "commander";
 import { describePlan, type KitAgent, parseAgents, runAgentKit } from "../agent-kit/index.js";
 import type { PlannedFile } from "../agent-kit/write.js";
-import { type CliFramework, detectFramework, parseFramework } from "../framework.js";
-import { packageName } from "../package-name.js";
+import {
+  type CliFramework,
+  detectFramework,
+  installPackages,
+  parseFramework,
+} from "../framework.js";
 
 export interface InitOptions {
   /** Write the agent kit too. @default true */
@@ -76,7 +80,7 @@ export const initCommand = new Command("init")
       );
       console.log(`Detected WeiUI runtime: ${result.framework}`);
       for (const line of describePlan(result.kit, dry)) console.log(line);
-      console.log(`Install: pnpm add ${packageName}`);
+      console.log(`Install: pnpm add ${installPackages(result.framework)}`);
     } catch (error) {
       console.error((error as Error).message);
       process.exitCode = 1;
