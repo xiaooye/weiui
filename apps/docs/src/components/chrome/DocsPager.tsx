@@ -19,9 +19,10 @@ export function DocsPager() {
   const prev = allItems[idx - 1];
   const next = allItems[idx + 1];
 
+  if (!prev && !next) return null;
+
   return (
     <Grid
-      columns={2}
       gap={4}
       role="navigation"
       aria-label={messages.landmarks.pager}
@@ -40,9 +41,7 @@ export function DocsPager() {
             </Stack>
           </NextLink>
         </Card>
-      ) : (
-        <span />
-      )}
+      ) : null}
       {next ? (
         <Card
           variant="outlined"
@@ -60,9 +59,7 @@ export function DocsPager() {
             </Stack>
           </NextLink>
         </Card>
-      ) : (
-        <span />
-      )}
+      ) : null}
     </Grid>
   );
 }

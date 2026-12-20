@@ -103,7 +103,7 @@
     display: none;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 60rem) {
     .wui-docs-app-bar {
       padding-inline: var(--wui-spacing-4);
       gap: var(--wui-spacing-2);
@@ -120,8 +120,12 @@
     .wui-docs-app-bar__menu {
       display: inline-flex;
     }
+  }
+
+  /* Keep all five links and actions visible before switching to the drawer. */
+  @media (max-width: 70rem) {
     .wui-docs-search-trigger {
-      min-inline-size: 44px;
+      min-inline-size: var(--wui-size-target);
       justify-content: center;
       padding-inline: var(--wui-spacing-2);
     }
@@ -132,7 +136,7 @@
       display: none;
     }
   }
-  @media (max-width: 23rem) {
+  @media (max-width: 25rem) {
     .wui-docs-app-bar__brand .wui-badge {
       display: none;
     }
@@ -146,7 +150,7 @@
 }
 
 @layer wui-docs {
-  /* Mobile nav drawer — shown via MobileNav on sub-768px */
+  /* Mobile nav drawer */
   .wui-docs-mobile-nav {
     inline-size: min(20rem, 85vw);
   }
@@ -267,12 +271,6 @@
     .wui-docs-sidebar {
       display: none;
     }
-    .wui-docs-pager {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .wui-docs-pager__card--next {
-      text-align: start;
-    }
   }
   .wui-docs-main {
     padding-block: var(--wui-spacing-8);
@@ -375,6 +373,8 @@
     border-block-start: 1px solid var(--wui-color-border);
   }
   .wui-docs-pager__card {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
     padding: var(--wui-spacing-4);
     text-decoration: none;
     color: inherit;
@@ -382,6 +382,22 @@
   }
   .wui-docs-pager__card--next {
     text-align: end;
+  }
+  @media (min-width: 769px) {
+    .wui-docs-pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .wui-docs-pager__card:only-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 768px) {
+    .wui-docs-pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wui-docs-pager__card--next {
+      text-align: start;
+    }
   }
   .wui-docs-pager__card:hover {
     border-color: var(--wui-color-primary);
