@@ -15,6 +15,7 @@ import {
   baselineKey,
   CATEGORIES,
   compareBaseline,
+  controllerEvidence,
   deriveRequirements,
   formatBaseline,
   judge,
@@ -69,6 +70,11 @@ export function measure() {
     .map((name) => `${FIXTURES}/${name}`);
   const fixtures = readFixtures(read(fixtureFiles), fixtureNames);
 
+  const related = controllerEvidence(
+    read(walk("packages/core/src/blueprint/components", (p) => p.endsWith(".ts"))),
+    scenarios,
+    fixtures,
+  );
   const excluded = {};
   const unresolvedTypes = {};
   const report = [];
@@ -80,6 +86,14 @@ export function measure() {
       unresolvedTypes[name] = (unresolvedTypes[name] ?? 0) + count;
     const { results, unread } = judge(spec, derived.items, scenarios, fixtures);
     const mine = scenarios.filter((each) => each.component === spec.name);
+    if (!mine.length && !unread.length)
+      for (const result of results) {
+        const via = related(spec.name, result);
+        if (!via.length) continue;
+        result.status = "covered";
+        delete result.reason;
+        result.via = via;
+      }
     report.push({
       name: spec.name,
       counts: tally(results),
@@ -100,7 +114,12 @@ export function measure() {
         ...(result.reason ? { reason: result.reason } : {}),
         source: result.source,
         ...(result.status === "covered"
-          ? { coveredBy: result.coveredBy.map((id) => `${spec.name}/${id}`) }
+          ? result.via
+            ? {
+                coveredBy: [...new Set(result.via.map((row) => row.scenario))].sort(),
+                via: result.via,
+              }
+            : { coveredBy: result.coveredBy.map((id) => `${spec.name}/${id}`) }
           : { suggestedId: `${spec.name}/${result.suggestedId}` }),
       })),
     });

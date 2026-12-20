@@ -154,7 +154,6 @@ Checkbox	states	root: data-disabled=""
 Checkbox	states	root: data-state="checked"
 Checkbox	states	root: data-state="indeterminate"
 Checkbox	states	root: data-state="unchecked"
-Choice	a11y	control: role checkbox
 Choice	a11y	error: announces
 Choice	a11y	error: role alert
 Choice	callbacks	onCheckedChange
@@ -166,11 +165,7 @@ Choice	methods	setChecked
 Choice	methods	syncChecked
 Choice	methods	toggle
 Choice	options	checked: controlled
-Choice	options	checked: uncontrolled
-Choice	options	component="checkbox"
-Choice	options	component="switch"
 Choice	options	control="element"
-Choice	options	control="input"
 Choice	options	defaultIndeterminate=false
 Choice	options	defaultIndeterminate=true
 Choice	options	disabled=false
@@ -181,8 +176,6 @@ Choice	options	invalid=false
 Choice	options	invalid=true
 Choice	states	control: aria-checked="false"
 Choice	states	control: aria-checked="true"
-Choice	states	control: checked="false"
-Choice	states	control: checked="true"
 Choice	states	control: data-state="checked"
 Choice	states	control: data-state="unchecked"
 Choice	states	control: disabled="false"
@@ -510,7 +503,6 @@ Disclosure	states	content: hidden="true"
 Disclosure	states	root: data-state="closed"
 Disclosure	states	root: data-state="open"
 Disclosure	states	trigger: aria-expanded="false"
-Disclosure	states	trigger: aria-expanded="true"
 Disclosure	states	trigger: data-state="closed"
 Disclosure	states	trigger: data-state="open"
 Drawer	a11y	close: named (aria-label)
@@ -1186,17 +1178,13 @@ Sidebar	states	root: data-state="collapsed"
 Sidebar	states	root: data-state="expanded"
 Sidebar	states	trigger: data-state="collapsed"
 Sidebar	states	trigger: data-state="expanded"
-SidebarSubmenu	a11y	submenuContent: named (aria-labelledby)
-SidebarSubmenu	a11y	submenuContent: role group
 SidebarSubmenu	callbacks	onOpenChange
 SidebarSubmenu	methods	isOpen
 SidebarSubmenu	methods	setOpen
 SidebarSubmenu	methods	toggle
 SidebarSubmenu	options	closedContent="hidden"
 SidebarSubmenu	options	closedContent="inert"
-SidebarSubmenu	options	closedContent="unmounted"
 SidebarSubmenu	options	open: controlled
-SidebarSubmenu	options	open: uncontrolled
 SidebarSubmenu	states	submenu: data-state="closed"
 SidebarSubmenu	states	submenu: data-state="open"
 SidebarSubmenu	states	submenuContent: data-state="closed"
@@ -1207,8 +1195,6 @@ SidebarSubmenu	states	submenuIndicator: aria-hidden="true"
 SidebarSubmenu	states	submenuIndicator: data-open=""
 SidebarSubmenu	states	submenuIndicator: data-state="closed"
 SidebarSubmenu	states	submenuIndicator: data-state="open"
-SidebarSubmenu	states	submenuTrigger: aria-expanded="false"
-SidebarSubmenu	states	submenuTrigger: aria-expanded="true"
 SidebarSubmenu	states	submenuTrigger: data-open=""
 SidebarSubmenu	states	submenuTrigger: data-state="closed"
 SidebarSubmenu	states	submenuTrigger: data-state="open"
@@ -1465,8 +1451,6 @@ Toast	states	root: data-paused=""
 Toast	states	root: data-state="paused"
 Toast	states	root: data-state="running"
 Toaster	a11y	announcer: announces
-Toaster	a11y	viewport: named (aria-label)
-Toaster	a11y	viewport: role region
 Toaster	methods	announce
 Toaster	methods	dismiss
 Toaster	methods	dismissalOf

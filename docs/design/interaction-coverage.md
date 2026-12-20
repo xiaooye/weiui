@@ -103,6 +103,33 @@ Of the 521 missing states, 401 are `ax-invisible`. Undecidable by reason: `spec-
 
 The 15 components covered least (required, covered, missing, undecidable): Choice 38/0/31/7, SidebarSubmenu 26/0/23/3, Disclosure 26/0/18/8, Toaster 15/0/10/5, SwipeDismiss 8/0/8/0, TooltipGroup 4/0/0/4 (these six list no scenarios: the specification's controllers that other components are built from), SourceCard 25/1/16/8, TaskList 23/1/17/5, Message 37/3/18/16, Confirmation 60/5/16/39, Pagination 38/4/4/30, ToolCall 78/9/44/25, Splitter 24/3/13/8, UsageMeter 23/3/16/4, MessageFeedback 46/7/28/11.
 
+## Shared controller evidence after P4 (SPEC-05 and SPEC-06)
+
+Run `pnpm coverage:interactions --json` against the regenerated 61 controllers and 389 parts. A controller without its own readable or listed scenarios can be observed via an actual mounted component. The report preserves the originating scenario ID, source line, blueprint and fixture in `via`. A fixture contributes only literal fixed options and direct model bindings. A state needs the part's own observable value. Controller calls, hidden nodes and inherited attributes are never inferred from a similar name. The original scenario-group counts remain direct counts.
+
+| Category  | Required | Covered | Missing | Undecidable |
+| --------- | -------- | ------- | ------- | ----------- |
+| keyboard  | 66       | 11      | 2       | 53          |
+| states    | 780      | 211     | 515     | 54          |
+| options   | 532      | 163     | 201     | 168         |
+| methods   | 524      | 0       | 0       | 524         |
+| callbacks | 72       | 11      | 56      | 5           |
+| a11y      | 259      | 164     | 28      | 67          |
+| all       | 2233     | 560     | 802     | 871         |
+
+All 2,233 source requirements and locations survived. From the P4 baseline 16 missing entries became covered, a gain of five states, six options and five accessibility contracts. 871 are still undecidable, including all 524 methods. The controller declaration inventory describes references to methods. It does not prove that a scenario invoked a particular method.
+
+| Controller     | Covered / missing / undecidable | Verified route and limits                                                                                                                                                                                                                                                      |
+| -------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Choice         | 7 / 24 / 7                      | Checkbox and Switch use a native input. Their checkbox and switch role assertions identify checked values. The model, two component bindings, input control and checkbox role are observed. No credit for a separate hidden input or a mirrored aria-checked attribute.        |
+| SidebarSubmenu | 6 / 17 / 3                      | Sidebar mounts SidebarSubMenu. Its label matches the scenario's button and group names. Expanded states, named group and role, uncontrolled open and fixed unmounted content are attributable. Indicator attributes are not.                                                   |
+| Disclosure     | 1 / 17 / 8                      | Dialog's getTriggerProps forwards the disclosure trigger in packages/core/src/controllers/dialog.ts. Dialog/open-initially explicitly asserts expanded=true. Neither dialog visibility nor focus trapping proves the other disclosure requirements.                            |
+| Toaster        | 2 / 8 / 5                       | The toast fixture mounts Toaster. The region query identifies the viewport and its name. An urgent Toast alert may speak independently, so a generic announcement does not prove the Toaster announcer.                                                                        |
+| SwipeDismiss   | 0 / 8 / 0                       | Drawer owns createSwipeDismissController and derives enabled from open and swipeable. Direct drag checks in drawer.test.ts are Core evidence. The shared scenarios do not supply the six side values and both enabled values to the swipe controller. These eight remain gaps. |
+| TooltipGroup   | 0 / 0 / 4                       | TooltipProvider creates the group. tooltip.test.ts exercises shared open delays and exclusive opening. A tooltip appearing on screen does not identify the four group calls. No public scenario trigger is recorded for them.                                                  |
+
+The two direct Core files passed 40 checks. The regeneration also gives the PromptAttachments sample its own still-scheduled announcer so that the sample obeys the same WUI208 requirement as applications. The output is byte-identical. Historical totals above are snapshots, not inputs to the gate.
+
 ## The gate
 
 `scripts/baselines/interaction-coverage.txt` holds every requirement not covered (missing or undecidable), one per line, `Component<TAB>category<TAB>item`, sorted: a scenario that covers something removes a line, a new option value adds one, and two changes to different components touch different lines. `pnpm check:coverage` (in `verify`, after `check:contract`) fails on

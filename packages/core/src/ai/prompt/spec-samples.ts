@@ -1,4 +1,5 @@
 import { type AnySample, sample, still } from "../../spec/sample";
+import { createAnnouncer } from "../announcer";
 import type { PromptAttachment } from "../model";
 import { createPromptAttachmentsController, type PromptAttachmentsController } from "./attachments";
 import { createPromptInputController, type PromptInputController } from "./prompt-input";
@@ -44,6 +45,7 @@ const attachments = (list: readonly PromptAttachment[] = []) =>
   createPromptAttachmentsController({
     id: "a",
     defaultAttachments: list,
+    announcer: createAnnouncer({ scheduler: still }),
     accept: "image/*",
     maxSize: 1024,
     scheduler: still,

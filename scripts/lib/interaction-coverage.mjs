@@ -526,8 +526,8 @@ export function readScenarios(files, entries, driverMethods) {
     const stack = new Set();
     let focus = null;
 
-    const observe = (kind, roles, values) =>
-      facts.observations.push({ kind, roles: roles ?? null, values: values ?? null });
+    const observe = (kind, roles, values, queryName) =>
+      facts.observations.push({ kind, roles: roles ?? null, values: values ?? null, queryName });
 
     function bindParams(fn, args, env) {
       fn.parameters.forEach((parameter, index) => {
@@ -635,13 +635,20 @@ export function readScenarios(files, entries, driverMethods) {
           query && ts.isObjectLiteralExpression(query)
             ? query.properties.map((property) => property.name && propName(property.name))
             : [];
+        const name =
+          query &&
+          ts.isObjectLiteralExpression(query) &&
+          query.properties.find((p) => ts.isPropertyAssignment(p) && propName(p.name) === "name");
+        const queryName =
+          name && ts.isStringLiteral(name.initializer) ? name.initializer.text : undefined;
         if (roles)
-          for (const role of roles) facts.finds.push({ role, named: keys.includes("name") });
+          for (const role of roles)
+            facts.finds.push({ role, named: keys.includes("name"), queryName });
         else facts.opaque.a11y = (facts.opaque.a11y ?? 0) + 1;
         // Found by role: it is in the accessibility tree.
         observe("present", roles, ["true"]);
         if (keys.includes("description")) observe("description", roles);
-        return { roles, element: true };
+        return { roles, element: true, queryName };
       }
       if (method === "queryByRole") return { roles: args[0]?.strings ?? null, element: true };
       if (method === "focused" || method === "active") return { roles: focus, element: true };
@@ -658,7 +665,7 @@ export function readScenarios(files, entries, driverMethods) {
           : value.strings
             ? [...value.strings]
             : null;
-        observe(STATE_EXPECTS[method], args[0]?.roles, values);
+        observe(STATE_EXPECTS[method], args[0]?.roles, values, args[0]?.queryName);
       } else if (method === "focused") focus = args[1]?.roles ?? null;
       else if (method === "focusedOn" || method === "activeOn") {
         const roles = args[1]?.strings ?? null;
@@ -1266,6 +1273,143 @@ export function judge(spec, requirements, scenarios, fixtures) {
     });
   }
   return { results, unread };
+}
+
+/**
+ * A shared controller may have no scenario group of its own. Follow only literal blueprint
+ * bindings, then require a mounted fixture and a matching observation. Never credit a whole
+ * host scenario to every descendant. Unreadable bindings leave the original result intact.
+ */
+export function controllerEvidence(files, scenarios, fixtures) {
+  const bindings = new Map();
+  const fields = (node) =>
+    node && ts.isObjectLiteralExpression(node)
+      ? Object.fromEntries(
+          node.properties
+            .filter(ts.isPropertyAssignment)
+            .map((p) => [propName(p.name), p.initializer]),
+        )
+      : {};
+  for (const [file, source] of files) {
+    if (!source.includes("blueprint(")) continue;
+    const sf = parse(file, source);
+    for (const statement of sf.statements) {
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const decl of statement.declarationList.declarations) {
+        const init = decl.initializer;
+        if (!init || !ts.isCallExpression(init) || init.expression.getText(sf) !== "blueprint")
+          continue;
+        const { name, controller, options } = fields(init.arguments[0]);
+        if (!name || !controller || !ts.isStringLiteral(name) || !ts.isStringLiteral(controller))
+          continue;
+        const fixed = new Map(),
+          models = new Set();
+        for (const [key, call] of Object.entries(fields(options))) {
+          if (!ts.isCallExpression(call)) continue;
+          if (
+            call.expression.getText(sf) === "fixed" &&
+            call.arguments[0] &&
+            ts.isStringLiteral(call.arguments[0])
+          )
+            fixed.set(key, call.arguments[0].text);
+          if (call.expression.getText(sf) === "asModel") models.add(key);
+        }
+        bindings.set(name.text, { controller: controller.text, fixed, models, file });
+      }
+    }
+  }
+  const routes = [];
+  for (const s of scenarios) {
+    for (const fixture of s.fixtures) {
+      const seen = new Set();
+      for (const element of fixtures.get(fixture) ?? []) {
+        const binding = bindings.get(element.tag);
+        if (!binding || element.spread) continue;
+        const owner = binding.controller;
+        const direct = s.component === element.tag;
+        // The Dialog trigger forwards the disclosure's expanded state. Other dialog
+        // attributes, modal visibility and focus trapping are not disclosure evidence.
+        const dialog = direct && owner === "Dialog";
+        const submenu =
+          owner === "SidebarSubmenu" &&
+          s.component === "Sidebar" &&
+          typeof element.attrs.label === "string" &&
+          s.finds.some((f) => f.role === "button" && f.queryName === element.attrs.label);
+        const toaster = owner === "Toaster" && s.component === "Toast";
+        const choice = direct && owner === "Choice" && binding.fixed.get("control") === "input";
+        if (!choice && !submenu && !toaster && !dialog) continue;
+        const supports = (r) => {
+          if (r.category === "options" && !dialog) {
+            if (binding.fixed.has(r.option)) return binding.fixed.get(r.option) === r.value;
+            if (r.usage && binding.models.has(r.option))
+              return Object.hasOwn(element.attrs, r.option) === (r.usage === "controlled");
+          }
+          if (r.category === "states") {
+            if (choice && r.part === "control" && r.attribute === "checked")
+              return s.observations.some(
+                (o) =>
+                  o.kind === "checked" &&
+                  o.roles?.includes(binding.fixed.get("component")) &&
+                  o.values?.includes(r.value),
+              );
+            if (
+              (submenu || dialog) &&
+              r.part === (dialog ? "trigger" : "submenuTrigger") &&
+              r.attribute === "aria-expanded"
+            )
+              return s.observations.some(
+                (o) =>
+                  o.kind === "expanded" &&
+                  (!submenu || o.queryName === element.attrs.label) &&
+                  o.roles?.includes("button") &&
+                  o.values?.includes(r.value),
+              );
+          }
+          if (r.category === "a11y" && (r.contract === "role" || r.contract === "name")) {
+            const role = choice
+              ? binding.fixed.get("component")
+              : submenu
+                ? "group"
+                : toaster
+                  ? "region"
+                  : undefined;
+            return (
+              role &&
+              r.roles.includes(role) &&
+              s.finds.some(
+                (f) =>
+                  f.role === role &&
+                  (!submenu || f.queryName === element.attrs.label) &&
+                  (r.contract === "role" || f.named),
+              )
+            );
+          }
+          return false;
+        };
+        // Multiple controls with the same bindings need only one source link.
+        const signature = JSON.stringify([element.tag, element.attrs]);
+        if (seen.has(signature)) continue;
+        seen.add(signature);
+        routes.push({
+          owner: dialog ? "Disclosure" : owner,
+          scenario: `${s.component}/${s.id}`,
+          source: `${s.file}:${s.line}`,
+          fixture,
+          blueprint: binding.file,
+          supports,
+        });
+      }
+    }
+  }
+  return (owner, requirement) =>
+    routes
+      .filter((r) => r.owner === owner && r.supports(requirement))
+      .map(({ scenario, source, fixture, blueprint }) => ({
+        scenario,
+        source,
+        fixture,
+        blueprint,
+      }));
 }
 
 /** Counts per category: required, covered, missing, undecidable. */
