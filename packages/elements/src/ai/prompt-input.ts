@@ -1,12 +1,12 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated bcfe0919f6f6bc9e
+// @generated 18acd5c7efb0703a
 import {
-  AI_STRINGS,
   createPromptInputController,
   type PromptSubmitDetails,
   supportsFieldSizing,
 } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import { checks } from "../runtime/checks.js";
 import { ctx } from "../runtime/context.js";
 import {
@@ -212,7 +212,7 @@ const family: Family = {
       clearOnSubmit: () => x.p("clearOnSubmit"),
       attachments: () => ctx(x, "wui-prompt-attachments"),
       trigger: () => ctx(x, "wui-prompt-trigger"),
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

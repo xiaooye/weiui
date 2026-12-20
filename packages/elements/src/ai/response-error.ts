@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/ai/response-error.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 7ba2559df4b52d6c
+// @generated f13aa2270c3a28d6
 import { focusClosestOnRemoval } from "@weiui/core";
-import { AI_STRINGS, createResponseErrorController } from "@weiui/core/ai";
+import { createResponseErrorController } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import { checks } from "../runtime/checks.js";
 import { effects } from "../runtime/effects.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "../runtime/element.js";
@@ -192,7 +193,7 @@ const family: Family = {
       defaultOpen: x.p("defaultOpen"),
       onOpenChange: (v: unknown) => ch(x.s, undefined, "open", v),
       closedContent: "unmounted",
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

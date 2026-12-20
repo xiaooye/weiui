@@ -4,7 +4,8 @@
 
 ## 现在的状态
 
-- **Q5 / BLOCK-01**　C:/Code/weiui-p1，feat/m2-foundation。用户授权略过 P8 余项。M1 17d55bfe 在原分支保留，RC-05 通过，RC-06 至 RC-08 暂缓。M2 证据 C:/Code/weiui-m2-evidence/，下一步 Q5 / BLOCK-01，见 docs/milestones/0.1.x/blocks.md。无本地阻塞。
+- **Q6 / TOOL-01**　C:/Code/weiui-p1，feat/m2-foundation。用户授权略过 P8 余项。M1 17d55bfe 在原分支保留，RC-05 通过，RC-06 至 RC-08 暂缓。M2 证据 C:/Code/weiui-m2-evidence/，下一步 Q6 / TOOL-01，见 docs/milestones/0.1.x/integrations.md。无本地阻塞。
+- Q5 基点 f798f16，设置区块 gpt-6.2-sol medium 约 22 次调用，对话区块 gpt-6.3-astra high 约 25 次，峰值 2，实际 token 不可得。
 - Q4 基点 a5529397。ENV-01 盘点由 gpt-6.2-sol medium 约 16 次调用，ENV-04 生成器由 gpt-6.3-astra high 约 23 次调用，峰值 1，实际 token 不可得。
 - Q3 基点 e9e69d03，gpt-6.2-sol medium，峰值 3，宿主说明、外部交互、MCP、GenUI 分别约 11、39、16、12 次工具调用，实际 token 不可得。
 - Q3 文档反馈与本地化由 gpt-6.2-sol medium 分工，峰值 3。交互说明 5、9、4 次，属性说明 4、8、4、4 次，指南及迁移约 12、15、9、9 次，首轮上手和组件标题及 EXT-02、05 委派调用数不可得。实际 token 不可得。

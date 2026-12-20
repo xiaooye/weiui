@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/ai/tool-call.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9bb345c9c1bc5b45
-import { AI_STRINGS, createToolCallController, type ToolCallStatus } from "@weiui/core/ai";
+// @generated ba16fd422da844f8
+import { createToolCallController, type ToolCallStatus } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import { checks } from "../runtime/checks.js";
 import {
   type Dyn,
@@ -352,7 +353,7 @@ const family: Family = {
         return x.p("formatValue");
       },
       closedContent: "unmounted",
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

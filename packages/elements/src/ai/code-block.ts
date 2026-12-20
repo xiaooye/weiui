@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2518c3b9915046c0
-import { AI_STRINGS, createCodeBlockController, type HighlightToken } from "@weiui/core/ai";
+// @generated 80a63d9963bcee43
+import { createCodeBlockController, type HighlightToken } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import { checks } from "../runtime/checks.js";
 import { dispose } from "../runtime/dispose.js";
 import {
@@ -148,7 +149,7 @@ const family: Family = {
           },
           (pl: Place) => {
             slot(x, pl, "default", (pl: Place) => {
-              text(x, pl, "18", (AI_STRINGS as unknown as Dyn)?.["codeBlock.wrap"]);
+              text(x, pl, "18", (aiStringsFor(x.s.h) as unknown as Dyn)?.["codeBlock.wrap"]);
             });
           },
         );
@@ -299,7 +300,7 @@ const family: Family = {
       get onCopy() {
         return ls(x, "copy") ? (d?: unknown) => x.emit("copy", d) : undefined;
       },
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

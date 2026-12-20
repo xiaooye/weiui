@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/ai/source-card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 4108e29f76c29740
-import { AI_STRINGS, createSourceCardController, type SourcePart } from "@weiui/core/ai";
+// @generated 514f081bca3a9f39
+import { createSourceCardController, type SourcePart } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import {
   type Dyn,
   define,
@@ -359,7 +360,7 @@ const family: Family = {
       },
       linkTarget: x.p("linkTarget"),
       allowedProtocols: x.p("allowedProtocols"),
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

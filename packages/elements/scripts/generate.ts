@@ -963,9 +963,9 @@ class Compiler {
           : "@weiui/core";
     return this.im(from, name);
   }
-  strings(group: string | undefined): string {
+  strings(group: string | undefined, x: string): string {
     // The AI group is the AI entry's own table.
-    if (group === "ai") return this.core("AI_STRINGS");
+    if (group === "ai") return `${this.rt("ai-strings", "aiStringsFor")}(${x}.s.h)`;
     return this.core(group === undefined ? "coreStrings" : `${group}Strings`);
   }
 
@@ -1085,7 +1085,7 @@ class Compiler {
       case "preventDefault":
         return `(() => ${event}?.preventDefault())`;
       case "string":
-        return `${this.strings(String(e.table))}${dot(String(e.key))}`;
+        return `${this.strings(String(e.table), x)}${dot(String(e.key))}`;
       case "context": {
         const found = this.family.contexts.get(String(e.component));
         if (found === undefined) throw new Error(`no context ${String(e.component)}`);
@@ -1186,7 +1186,7 @@ class Compiler {
       case "dir":
         return `${this.rt("provided", "dir")}(${x}.s.h)`;
       case "strings":
-        return this.strings(group);
+        return this.strings(group, x);
       case "format":
         return `${this.core("formatFor")}(${this.rt("provided", "locale")}(${x}.s.h))`;
       case "reducedMotion":
@@ -2944,7 +2944,9 @@ function generate(): Map<string, string> {
         ? " * the `define…()` of each element a page uses, or `defineAllAi()`."
         : " * `define…()` of each element a page uses, or `defineAll()`.",
       " */",
-      ...(ai ? [] : ['import {bindScopes} from "./runtime/defaults.js";']),
+      ...(ai
+        ? ['export {connectAiStrings} from "../runtime/ai-strings.js";']
+        : ['import {bindScopes} from "./runtime/defaults.js";']),
       ...entry.map((member) => `import { define${member.name} } from "${from(member)}";`),
       "",
       ...entry.map((member) => `export * from "${from(member)}";`),

@@ -4,6 +4,28 @@ import { AdaptiveSettings } from "../../../../../components/demos/AdaptiveSettin
 
 五个示例展示如何组合 WeiUI 的布局基础组件。先找到与应用结构最接近的示例，再根据实际内容调整区域尺寸、滚动方式与响应式布局。
 
+## 导出可运行的页面
+
+在已完成本地构建的 WeiUI 仓库中，选择页面、运行时和语言。以下命令会把登录页和当前组件包复制到新目录。导出中文版时，将 `--locale en` 改为 `--locale zh`。
+
+```sh
+node scripts/blocks/export.mjs --block login --framework vue --locale en --out ../login-vue
+cd ../login-vue
+pnpm install
+pnpm dev
+```
+
+`--framework` 支持 `react`、`vue`、`svelte` 和 `elements`。运行 `node scripts/blocks/export.mjs --list` 查看机器可读清单。内置数据只在当前页面生效，示例不会发送凭据或调用模型。
+
+| 页面 | 选项 | 在 main.js 中接入应用 |
+| --- | --- | --- |
+| 登录 | `login` | 向 `connect` 传入 `submit(data, signal)` 和 `recover()` |
+| 设置 | `settings` | 用 `submit` 保存资料，用 `onDirtyChange` 保护未保存的更改 |
+| 仪表盘 | `dashboard` | `load(period, signal)` 返回包含 `label` 和 `count` 的数组 |
+| 对话 | `conversation` | `respond(message, signal)` 返回逐段输出纯文本的异步迭代器 |
+
+对话使用预览版 AI 组件。仪表盘用文字和量表展示数据。图表和[数据表格](/docs/components/data)目前只提供 React 入口。
+
 ## 1. 侧边栏 + 主区域
 
 适用于有常驻导航的应用。起始侧放置导航，主区域展示页面内容。在窄视口下，可以将侧栏移入 Drawer。

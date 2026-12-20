@@ -1,12 +1,8 @@
 // Generated from packages/core/src/blueprint/components/ai/task-list.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 0940b32f01a751b0
-import {
-  AI_STRINGS,
-  createTaskListController,
-  type Task,
-  type TaskListAnnounce,
-} from "@weiui/core/ai";
+// @generated bb44006b881a4ebf
+import { createTaskListController, type Task, type TaskListAnnounce } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import {
   attr,
   type Dyn,
@@ -380,7 +376,7 @@ const family: Family = {
       tasks: () => x.p("tasks"),
       label: () => x.p("label"),
       announce: () => x.p("announce"),
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

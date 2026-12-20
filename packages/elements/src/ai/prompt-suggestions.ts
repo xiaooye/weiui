@@ -1,12 +1,9 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-suggestions.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9a43544a7399e53c
+// @generated 088892ff5b04b94a
 import type { CollectionItem } from "@weiui/core";
-import {
-  AI_STRINGS,
-  createPromptSuggestionsController,
-  type PromptSuggestionAction,
-} from "@weiui/core/ai";
+import { createPromptSuggestionsController, type PromptSuggestionAction } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import { checks } from "../runtime/checks.js";
 import { ctx } from "../runtime/context.js";
 import {
@@ -103,7 +100,7 @@ const family: Family = {
         return ls(x, "select") ? (d?: unknown) => x.emit("select", d) : undefined;
       },
       prompt: () => ctx(x, "wui-prompt-input"),
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

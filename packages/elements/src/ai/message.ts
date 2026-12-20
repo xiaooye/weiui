@@ -1,13 +1,9 @@
 // Generated from packages/core/src/blueprint/components/ai/message.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated cbd61db10b2f19af
-import {
-  AI_STRINGS,
-  createMessageController,
-  type MessageRole,
-  type MessageStatus,
-} from "@weiui/core/ai";
+// @generated 67ecd73816e9150b
+import { createMessageController, type MessageRole, type MessageStatus } from "@weiui/core/ai";
 import { defineStreamingText } from "../ai/streaming-text.js";
 import { announce, announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import { ctx } from "../runtime/context.js";
 import { effects } from "../runtime/effects.js";
 import {
@@ -228,7 +224,7 @@ const family: Family = {
       announce: () => x.p("announce") ?? announce(x),
       list: () => ctx(x, "wui-message-list"),
       index: () => x.p("index"),
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

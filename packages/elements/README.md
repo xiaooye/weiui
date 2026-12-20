@@ -104,6 +104,10 @@ its own element and the behaviors it uses.
   page cannot stand in every entry. Style each through its classes and `data-*` attributes.
 - **A slot given as nothing.** Where other runtimes take a slot given as `null` (an alert's icon),
   write an empty element for it, `<span slot="icon"></span>`: what holds the slot is left out.
+- **AI language.** Set the container's `lang` and call `connectAiStrings(container, zhCN.strings.ai)`
+  from `@weiui/elements/ai` with the pack from `@weiui/core/locales/zh-CN` before registration.
+  The nearest container's table wins. Omitted keys use Core's defaults. Call the returned
+  function to detach the table. A shadow tree needs a container of its own.
 - **Announcements.** The AI elements speak through the live regions (`data-wui-component=
   "announcer"`) of the nearest `<wui-message-list>` around them, which makes its own; where there
   is none, through one pair the page shares, made at the end of `<body>`.

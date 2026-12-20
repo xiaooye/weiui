@@ -4,6 +4,28 @@ import { AdaptiveSettings } from "../../../../../components/demos/AdaptiveSettin
 
 Five canonical app layouts composed entirely from WeiUI primitives. Copy the source, swap your content in, ship.
 
+## Export a working page
+
+From a built WeiUI checkout, choose the page, runtime and language. This command copies the English sign-in page and the local component package to a new directory.
+
+```sh
+node scripts/blocks/export.mjs --block login --framework vue --locale en --out ../login-vue
+cd ../login-vue
+pnpm install
+pnpm dev
+```
+
+Choose `react`, `vue`, `svelte` or `elements` with `--framework`. Run `node scripts/blocks/export.mjs --list` for the machine-readable catalog. Sample data lives in this page only. The examples never send credentials or call a model.
+
+| Page | Option | Connect your app in main.js |
+| --- | --- | --- |
+| Sign in | `login` | Pass `submit(data, signal)` and `recover()` to `connect` |
+| Settings | `settings` | Save with `submit` and guard navigation with `onDirtyChange` |
+| Dashboard | `dashboard` | Return an array of `label` and `count` records from `load(period, signal)` |
+| Conversation | `conversation` | Return an async iterable of plain text chunks from `respond(message, signal)` |
+
+The conversation page uses preview AI components. The dashboard shows counts with text and meters. Charts and [data tables](/docs/components/data) are currently available in React only.
+
 ## 1. Sidebar + Main
 
 The default app shell — persistent navigation on the start side, content on the end. On narrow viewports, move the sidebar into a Drawer (see below).

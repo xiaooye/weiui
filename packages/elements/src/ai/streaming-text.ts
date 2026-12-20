@@ -1,7 +1,6 @@
 // Generated from packages/core/src/blueprint/components/ai/streaming-text.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 401a4e10e5cc63fb
+// @generated 018417641e5e603b
 import {
-  AI_STRINGS,
   type CitationRef,
   createStreamingTextController,
   fenceCode,
@@ -10,6 +9,7 @@ import {
 } from "@weiui/core/ai";
 import { defineCodeBlock } from "../ai/code-block.js";
 import { announce, announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import { checks } from "../runtime/checks.js";
 import { ctx } from "../runtime/context.js";
 import { dispose } from "../runtime/dispose.js";
@@ -2972,7 +2972,7 @@ const family: Family = {
       announce: () => x.p("announce") ?? announce(x),
       announceInterval: x.p("announceInterval"),
       announcePause: x.p("announcePause"),
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

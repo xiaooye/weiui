@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/ai/message-feedback.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e36b7a4af1479693
+// @generated 0985367abe35d73a
 import type { CollectionItem } from "@weiui/core";
-import { AI_STRINGS, createMessageFeedbackController, type FeedbackValue } from "@weiui/core/ai";
+import { createMessageFeedbackController, type FeedbackValue } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import {
   type Dyn,
   define,
@@ -264,7 +265,7 @@ const family: Family = {
       askReasonFor: () => x.p("askReasonFor"),
       comment: () => x.p("comment"),
       onSubmit: (d?: unknown) => x.emit("submit", d),
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

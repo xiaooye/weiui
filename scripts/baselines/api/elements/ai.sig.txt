@@ -219,6 +219,7 @@ aiElementTags.TaskList	readonly TaskList: "wui-task-list"
 aiElementTags.ToolCall	readonly ToolCall: "wui-tool-call"
 aiElementTags.UsageMeter	readonly UsageMeter: "wui-usage-meter"
 aiElementTags.WorkingStatus	readonly WorkingStatus: "wui-working-status"
+connectAiStrings	function connectAiStrings(root: Element, strings: Partial<AiStrings>): () => void
 defineAllAi	function defineAllAi(): void
 defineCitations	function defineCitations(): void
 defineCodeBlock	function defineCodeBlock(): void
@@ -238,6 +239,7 @@ defineTaskList	function defineTaskList(): void
 defineToolCall	function defineToolCall(): void
 defineUsageMeter	function defineUsageMeter(): void
 defineWorkingStatus	function defineWorkingStatus(): void
+internal:AiStrings	as in core/ai.sig.txt
 internal:CaretMeasure	as in core/ai.sig.txt
 internal:CitationRef	as in core/ai.sig.txt
 internal:CollectionItem	as in core/index.sig.txt
