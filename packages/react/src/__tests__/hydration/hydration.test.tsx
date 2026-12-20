@@ -46,7 +46,7 @@ const hydratingAdapter: RuntimeAdapter = {
 };
 
 const driver = createDomDriver(hydratingAdapter);
-installScenarioClock();
+installScenarioClock(true);
 beforeEach(() => {
   problems = [];
   printed = vi.spyOn(console, "error").mockImplementation(() => {});

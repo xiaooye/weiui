@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
@@ -6,7 +7,8 @@ export default defineConfig({
   test: {
     // Registry and example workers each start a TypeScript program. Leave CPU for
     // the jsdom interactions and the other package sharing Turbo's test slot.
-    maxWorkers: "25%",
+    // Cap concurrent TypeScript programs even on hosts with many logical CPUs.
+    maxWorkers: Math.max(1, Math.min(2, Math.floor(availableParallelism() / 4))),
     projects: [
       {
         extends: true,
