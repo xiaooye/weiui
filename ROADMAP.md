@@ -2,7 +2,7 @@
 
 目标是让开发者与代理都能从同一份规格使用、组合和核实四端组件。公开产品为 `@wx-dev/ui` 及其子路径、`@wx-dev/ui-cli` 和 `@wx-dev/ui-mcp`。
 
-**当前 [Q8 / EVAL-02](docs/milestones/0.1.x/evaluation.md)**。[Q7](docs/milestones/0.1.x/quality.md) 本地复核完成，真实读屏待核。[Q6](docs/milestones/0.1.x/integrations.md) 8 项本地完成。[Q5](docs/milestones/0.1.x/blocks.md) 7 项完成。[Q4](docs/milestones/0.1.x/environment.md) 6 项完成。[Q3](docs/milestones/0.1.x/extension.md) 8 项完成。[Q2](docs/milestones/0.1.x/workflow.md) 4 项完成。[Q1](docs/milestones/0.1.x/measurement.md) 6 项完成。[Q0](docs/milestones/0.1.x/foundation.md) 6 项完成。M1 17d55bfe 已[冻结](docs/milestones/0.1.0/candidate.md)，86/89。verify 通过，用户授权跳过其余 P8 验收继续 M2，未作发布结论。
+**当前 [R0 / CTX-01](docs/milestones/m3/project.md)**。M2 本地成果已交接，[Q8 样本](docs/milestones/0.1.x/evaluation.md)待授权。[Q7](docs/milestones/0.1.x/quality.md) 本地复核完成，真实读屏待核。[Q6](docs/milestones/0.1.x/integrations.md) 8 项本地完成。[Q5](docs/milestones/0.1.x/blocks.md) 7 项完成。[Q4](docs/milestones/0.1.x/environment.md) 6 项完成。[Q3](docs/milestones/0.1.x/extension.md) 8 项完成。[Q2](docs/milestones/0.1.x/workflow.md) 4 项完成。[Q1](docs/milestones/0.1.x/measurement.md) 6 项完成。[Q0](docs/milestones/0.1.x/foundation.md) 6 项完成。M1 17d55bfe 已[冻结](docs/milestones/0.1.0/candidate.md)，86/89。verify 通过，用户授权跳过其余 P8 验收继续 M2，未作发布结论。
 
 - [范围复核与旧编号对照](docs/milestones/scope.md) · [人工与外部放行](docs/milestones/external.md) · [版本政策](VERSIONING.md) · [迁移](MIGRATION.md) · [发布](RELEASING.md)
 - 共享 Core、蓝图生成、四端原生渲染、GenUI、Composer、主题与双语站均已有实现。按当前候选核实差异。已完成记录和旧排期保存在[原路线图](ROADMAP.history.md)与[原工作包](SUBAGENT-PLAN.history.md)，旧指令不再执行。
@@ -40,6 +40,14 @@
 | Q6   | [文档、编辑器与设计工具](docs/milestones/0.1.x/integrations.md)    |      8 | 由同版元数据生成免费开放的本地示例、主题、组件图册与代码映射。 |
 | Q7   | [复核用户与代理的实际体验](docs/milestones/0.1.x/quality.md)       |      5 | 逐组件回看人工与代理证据、性能差和遗留风险。                   |
 | Q8   | [最后做模型评测](docs/milestones/0.1.x/evaluation.md)              |      4 | 先核算样本成本，再决定完整矩阵。                               |
+
+## 里程碑三
+
+让编码助手在真实工程里先识别环境，再按当前任务获取可用组件、交互限制和本地示例。独立于 M2 付费评测，沿用四端原生和既有公共包约束。没有模型胜率结论。
+
+- [R0 识别项目与组件能力](docs/milestones/m3/project.md)
+- [R1 按任务取用设计与代码资料](docs/milestones/m3/brief.md)
+- [R2 接入开发流程与交付](docs/milestones/m3/handoff.md)
 
 ## 任务交接规则
 
