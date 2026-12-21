@@ -1,6 +1,6 @@
 # Review responsibilities
 
-The following paths mirror the [ownership routing file](.github/CODEOWNERS). The repository owner has not confirmed individual maintainers, teams, a private conduct contact or an escalation delegate. The routing entries remain comments until that confirmation and a check of repository access. No automatic review assignment is claimed.
+The following paths mirror the [ownership routing file](CODEOWNERS). The repository owner has not confirmed individual maintainers, teams, a private conduct contact or an escalation delegate. The routing entries remain comments until that confirmation and a check of repository access. No automatic review assignment is claimed.
 
 | Area                        | Paths                                                                                        | Review focus                                              |
 | --------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------- |

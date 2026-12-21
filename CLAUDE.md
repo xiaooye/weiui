@@ -66,4 +66,4 @@ pnpm verify
 
 A `biome-ignore … baseline 2026-12-16` comment marks a finding that was in the code before the linter was: it is a debt, not a precedent. Settle it when you rework that code, and never add a new one with that reason.
 
-See `MULTI-RUNTIME-ARCHITECTURE.md`, `VERSIONING.md` and `MIGRATION.md`.
+See `docs/design/multi-runtime.md`, `VERSIONING.md` and `MIGRATION.md`.
