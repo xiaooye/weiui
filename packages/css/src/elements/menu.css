@@ -10,6 +10,10 @@
     border-radius: var(--wui-shape-radius-md);
     box-shadow: var(--wui-elevation-2);
   }
+  /* Keep both the anchored edge and the hit targets in place during the popover fade. */
+  [data-wui-component="menu"][data-part="content"][data-wui-layer="popover"] {
+    scale: none;
+  }
   .wui-menu__label {
     flex: 1;
   }

@@ -150,14 +150,17 @@ jobs:
         run: |
           set -euo pipefail
           after=$(jq -er .version packages/ui/package.json)
-          # The 0.2.0 public history starts at the verified release tree.
-          # Inspect the commit itself so a shallow checkout cannot look like a root.
-          if [[ "$(git cat-file commit HEAD | sed -n '2p')" == author* ]]; then
-            [[ "$after" == 0.2.0 ]]
+          parent=$(git rev-parse --verify HEAD^1)
+          # The 0.2.0 root never published. Only its direct, narrowly scoped
+          # follow-up may finish that release without a second version bump.
+          if [[ "$parent" == a7594a9756753f7a942f215af2d3d8e7b47322d5 && "$after" == 0.2.0 ]] &&
+            git diff --quiet "$parent" HEAD -- . ':(exclude).github/workflows/publish.yml' \
+              ':(exclude)packages/browser-tests/src/page/driver.ts' \
+              ':(exclude)packages/css/src/elements/menu.css' ':(exclude)packages/ui/CHANGELOG.md' &&
+            ! git diff --quiet "$parent" HEAD -- packages/browser-tests/src/page/driver.ts; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          parent=$(git rev-parse --verify HEAD^1)
           manifest=$(git ls-tree --name-only "$parent" -- packages/ui/package.json)
           if [[ -z "$manifest" ]]; then
             echo "First public assembly ($after). Publish the verified main archives manually." >> "$GITHUB_STEP_SUMMARY"
