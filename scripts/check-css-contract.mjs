@@ -41,7 +41,7 @@ const HOOK =
   "The part's class, written as a stable hook for a consumer's own stylesheet; @weiui/css styles the part through its [data-wui-component][data-part] attributes, or gives it no look of its own.";
 const REACT = "packages/react/src/components";
 export const EXCEPTIONS = [
-  // React's isolated integrations (CLAUDE.md, hard rules): hand-written on their own subpaths, no
+  // React's isolated integrations: hand-written on their own subpaths, no
   // blueprint. Each class of theirs is checked to be in the component's source.
   {
     prefix: "wui-chart",

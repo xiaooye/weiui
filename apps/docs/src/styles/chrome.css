@@ -713,7 +713,7 @@
   }
 }
 
-/* Languages and the page's own accessibility (src/i18n, SUBAGENT-PLAN.md I-3). */
+/* Languages and the page's own accessibility (src/i18n). */
 @layer wui-docs {
   /* The skip link: the first stop of the Tab key, shown only while it has the focus. */
   .wui-skip-link {

@@ -77,4 +77,4 @@ The 0.1.0 development toolchain uses pnpm 12.27.0, TypeScript 6.0.3 and Node 22.
 
 ## How a release is checked
 
-`pnpm verify` fails a change that alters a public entry point's exported names (snapshots in `scripts/baselines/api`), a component's parts, options or methods (the generated specification), the naming rules, an entry point's size, or the contents of the packed tarballs. A deliberate change goes in with the update command named in [CLAUDE.md](CLAUDE.md), so it shows in the diff and needs a changeset.
+`pnpm verify` fails a change that alters a public entry point's exported names (snapshots in `scripts/baselines/api`), a component's parts, options or methods (the generated specification), the naming rules, an entry point's size, or the contents of the packed tarballs. A deliberate change goes in with the update command reported by the corresponding check, so it shows in the diff and needs a changeset.

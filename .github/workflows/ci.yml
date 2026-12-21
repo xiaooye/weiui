@@ -422,7 +422,8 @@ jobs:
       # Through scripts/playwright-guard.mjs, which passes `--shard` on to Playwright.
       - name: Part ${{ matrix.shard }}/${{ matrix.total }} of every scenario, audit and matrix point in ${{ matrix.engine }}
         if: steps.blob.outputs.cache-hit != 'true'
-        run: pnpm --filter @weiui/browser-tests test:browser --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/${{ matrix.total }} --reporter=list,html,blob --max-failures=1
+        # WebKit runs the full audit with less contention on shared runners.
+        run: pnpm --filter @weiui/browser-tests test:browser --workers=${{ matrix.engine == 'webkit' && 2 || 4 }} --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/${{ matrix.total }} --reporter=list,html,blob --max-failures=1
         env:
           PLAYWRIGHT_HTML_OPEN: never
           PLAYWRIGHT_BLOB_OUTPUT_FILE: ${{ runner.temp }}/browser-blob/results-${{ matrix.engine }}-${{ matrix.shard }}.zip

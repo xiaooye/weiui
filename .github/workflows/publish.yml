@@ -149,9 +149,16 @@ jobs:
         id: version
         run: |
           set -euo pipefail
+          after=$(jq -er .version packages/ui/package.json)
+          # The 0.2.0 public history starts at the verified release tree.
+          # Inspect the commit itself so a shallow checkout cannot look like a root.
+          if [[ "$(git cat-file commit HEAD | sed -n '2p')" == author* ]]; then
+            [[ "$after" == 0.2.0 ]]
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           parent=$(git rev-parse --verify HEAD^1)
           manifest=$(git ls-tree --name-only "$parent" -- packages/ui/package.json)
-          after=$(jq -er .version packages/ui/package.json)
           if [[ -z "$manifest" ]]; then
             echo "First public assembly ($after). Publish the verified main archives manually." >> "$GITHUB_STEP_SUMMARY"
             echo "changed=false" >> "$GITHUB_OUTPUT"

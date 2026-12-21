@@ -151,7 +151,7 @@ In development, the components report what they cannot fix themselves: a missing
 
 ## Does the kit work? The evaluation set
 
-`evals/` holds 48 tasks an agent can be given ("add a confirm-before-delete dialog", "build a settings form with validation") and a grader that needs no model: it type-checks the answer (React and Vue), runs `check-usage` (React), looks for raw colors, physical-direction properties and non-public imports, plays the task's role-based scenario steps in jsdom, and fails any development diagnostic, then scores the share of checks that pass. The tasks run under four conditions: `bare`, `kit` (the agent files), `mcp` (the server) and `kit+mcp`. The set and the grader exist and are tested; **it has not yet been run with a model**, so the repository makes no claim about how much the kit helps. Running it is on the [roadmap](https://github.com/xiaooye/weiui/blob/main/ROADMAP.md).
+`evals/` holds 48 tasks an agent can be given ("add a confirm-before-delete dialog", "build a settings form with validation") and a grader that needs no model: it type-checks the answer (React and Vue), runs `check-usage` (React), looks for raw colors, physical-direction properties and non-public imports, plays the task's role-based scenario steps in jsdom, and fails any development diagnostic, then scores the share of checks that pass. The tasks run under four conditions: `bare`, `kit` (the agent files), `mcp` (the server) and `kit+mcp`. The set and the grader exist and are tested; **it has not yet been run with a model**, so the repository makes no claim about how much the kit helps.
 
 ## Further reading
 

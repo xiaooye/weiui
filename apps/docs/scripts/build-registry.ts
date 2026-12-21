@@ -18,6 +18,7 @@ import {
   componentNames,
   IMPORT_SUBPATHS,
 } from "../../../packages/mcp/src/component-facts";
+import ui from "../../../packages/ui/package.json" with { type: "json" };
 import type {
   RegistryComponentSchema,
   RegistryExampleSchema,
@@ -38,7 +39,7 @@ export interface BuildRegistryOptions {
 }
 
 /** Package version label recorded in `index.json`. */
-const REGISTRY_VERSION = "0.1.0";
+const REGISTRY_VERSION = ui.version;
 
 /** Relative to process.cwd() (which is `apps/docs` at runtime). */
 const REACT_COMPONENTS_DIR = join(

@@ -1,7 +1,7 @@
 /**
  * The site's languages and how a URL names one. Free of Node and React imports: `next.config.ts`,
  * the route handlers, the build scripts and the components share it. The design is in
- * `SUBAGENT-PLAN.md` (I-3) and, for what agents see, `docs/design/agent-readiness.md`.
+ * `docs/design/agent-readiness.md`.
  *
  * - English is the default language and keeps the addresses the site always had (`/`, `/docs/…`):
  *   an old link means what it meant. `/en/…` is accepted and redirects there for good.

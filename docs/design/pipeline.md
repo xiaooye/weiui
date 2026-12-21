@@ -6,13 +6,11 @@ The CLI and the local MCP server both call `filePlan` in `scripts/check-changed.
 
 For a read-only development server, launch `node packages/mcp/scripts/plan.mjs --worktree .` from the WeiUI checkout over stdio. It exposes only `plan_checks`. Supply `files`, an array of up to 100 repository-relative file names. The output retains selected steps, reasons, package names, lock impact, ignored outputs, global changes and relevance to browser and documentation checks. Cache probing, browser discovery, writes and command execution are outside this tool. A lock comparison reads Git at a fixed base (HEAD). The caller cannot choose a base or a command. The launcher requires the checkout that owns the running script. With no worktree configured it explains the missing setup. Absolute paths, parent traversal and symlinks are rejected. A removed source file can still be queried.
 
-The published design server has no checkout access. See [the CI comparison and decisions](pipeline-comparison.md) for the available upstream evidence.
+The published design server has no checkout access.
 
 ## Runtime packaging
 
 Core retains separate ESM files and declaration comments. Its post-emit step compacts only emitted JavaScript, chains TypeScript source maps and preserves pure annotations. Incremental state also depends on the transform and Terser version. MCP builds a single usage entry, lazily imports a syntax compiler when needed and shares declarations with its other entries. This avoids loading documentation renderers to list component parts. The package, size and single-import checks still measure the actual tarballs.
-
-Follow the [P0 pipeline tasks](../milestones/0.1.0/pipeline.md) before the [P1 dependency upgrade](../milestones/0.1.0/dependencies.md) for milestone 1. Follow-up work on browser focus, diagnostics, package size and CI is tracked in the [milestone task sheets](../../ROADMAP.md#里程碑一收尾). The timings below were measured on 2026-12-19 on the owner's Windows machine while another worktree ran `next dev` and Playwright. Individual timings varied substantially.
 
 ## What `pnpm check:changed` does (G-1, G-2, G-3, local part)
 

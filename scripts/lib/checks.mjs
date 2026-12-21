@@ -1,5 +1,5 @@
 // What each step of `pnpm verify` reads, and so which changed files can affect it: the table
-// `scripts/check-changed.mjs` plans from (CLAUDE.md, Required checks).
+// `scripts/check-changed.mjs` plans from.
 //
 // THREE KINDS OF STEP.
 //   - `build`, `typecheck`, `test` are turbo tasks of each package. What one package's task reads
@@ -113,8 +113,13 @@ export const CROSS_READS = {
     ),
   ),
   "@weiui/docs#build:registry": {
-    reads: ["tsconfig.base.json", "packages/mcp/src/**", "packages/react/src/**"],
-    why: "apps/docs/scripts/build-registry.ts writes public/registry, which @weiui/cli's build, @weiui/mcp's tests and @wx-dev/ui's build read (each depends on this task in turbo.json). It reads the component docs pages, its own two scripts, MCP's component-facts (and the three files it imports) by relative path, and React's component sources with ts-morph, whose type fallback follows their relative imports: React's whole src. Core's sources and build come in through its dependency on @weiui/core#build.",
+    reads: [
+      "tsconfig.base.json",
+      "packages/ui/package.json",
+      "packages/mcp/src/**",
+      "packages/react/src/**",
+    ],
+    why: "apps/docs/scripts/build-registry.ts writes public/registry, which @weiui/cli's build, @weiui/mcp's tests and @wx-dev/ui's build read (each depends on this task in turbo.json). It reads the UI package version, the component docs pages, its own two scripts, MCP's component-facts (and the three files it imports) by relative path, and React's component sources with ts-morph, whose type fallback follows their relative imports: React's whole src. Core's sources and build come in through its dependency on @weiui/core#build.",
   },
   ...Object.fromEntries(
     ["build", "typecheck", "test"].map((task) => [

@@ -2,6 +2,7 @@
 // sidebar links to nothing that does not exist.
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import ui from "../../../../../packages/ui/package.json" with { type: "json" };
 import { listRoutes } from "../routes";
 import { siteConfig } from "../site-config";
 
@@ -20,6 +21,6 @@ describe("sidebar", () => {
   });
 
   it("is at the release version", () => {
-    expect(siteConfig.version).toBe("0.1.0");
+    expect(siteConfig.version).toBe(ui.version);
   });
 });

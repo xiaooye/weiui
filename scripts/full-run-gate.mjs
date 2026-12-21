@@ -1,12 +1,5 @@
 #!/usr/bin/env node
-// Keeps AI coding agents from starting the full test suites.
-//
-// The whole `pnpm verify` (about 25 minutes) and the full browser run (ten projects, about 60
-// minutes) are a milestone gate: they run once, before the push to `main` (CLAUDE.md, Required
-// checks, "When to run what"). Agents kept running them before every commit and burned hours. A
-// rule in prose did not stop that, so this script is the mechanism: in an agent session, outside
-// CI, a full run is refused with exit code 3 and a message that says what to run instead.
-//
+// Reserve full verification for delivery. Use affected checks while developing.
 //   node scripts/full-run-gate.mjs <name>      e.g. verify, test:browser
 //   import { fullRunGate } from "./full-run-gate.mjs"
 //
@@ -89,7 +82,7 @@ export function fullRunGate(name, env = process.env) {
       "It runs the steps of `verify` your changed files reach (from caches when nothing they read",
       "changed), then the browser tests they affect. `pnpm check:changed --plan --json` says what",
       "would run and why, without running (`--files a,b`, `--base <ref>`, `--no-browser`).",
-      'See CLAUDE.md, Required checks, "When to run what". Say in your report what ran and what did not.',
+      "See RELEASING.md, Default delivery. Say in your report what ran and what did not.",
       "",
       `For an owner-authorized full run, including default delivery (RELEASING.md):`,
       `set ${OWNER_SWITCH}=owner for that one command. Do not set it on your own.`,

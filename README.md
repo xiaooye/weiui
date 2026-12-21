@@ -96,7 +96,7 @@ Connect [`@wx-dev/ui-mcp`](https://ui.wei-dev.com/docs/ai-guide) to your editor 
 ## Project guide
 
 - **Upgrading** · [Version policy](VERSIONING.md) · [Migration guide](MIGRATION.md) · [Releases](https://github.com/xiaooye/weiui/releases)
-- **Contributing** · [Local setup](CONTRIBUTING.md) · [Architecture](docs/design/multi-runtime.md) · [Roadmap](ROADMAP.md)
+- **Contributing** · [Local setup](CONTRIBUTING.md) · [Architecture](docs/design/multi-runtime.md)
 - **Reporting issues** · [Bug reports](https://github.com/xiaooye/weiui/issues/new/choose) · [Private security reports](.github/SECURITY.md)
 
 Form, AI components and GenUI are in preview. Their APIs may change in a minor release.

@@ -84,7 +84,7 @@ const WATCHED = ["core", "css", "scenarios", "browser-tests", "tokens", "a11y"];
 const OUTPUT =
   /(?:^|\/)(?:dist|node_modules|playwright-report|test-results|screenshots|\.findings|\.turbo)(?:\/|$)/;
 const CODE = /\.(?:[cm]?[jt]sx?|svelte|vue)$/;
-/** The full run, in minutes: what an estimate is a share of (SUBAGENT-PLAN.md, the last gate). */
+/** The full run, in minutes: what an estimate is a share of. */
 const FULL_MINUTES = 52;
 
 // ───────────────────────────── small pure helpers ─────────────────────────────
