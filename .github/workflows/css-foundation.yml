@@ -53,6 +53,7 @@ jobs:
           # This job uses direct pnpm commands, not Turbo. Only orchestration
           # and release tooling may differ, never the CSS checks themselves.
           git diff --quiet "$parent" HEAD^2 -- . ':(exclude)AGENTS.md' ':(exclude)turbo.json' \
+            ':(exclude)SUBAGENT-PLAN.md' ':(exclude)RELEASING.md' \
             ':(exclude).github/workflows/*.yml' ':(exclude)scripts/previous-browser-inputs.mjs' \
             ':(exclude)scripts/check-changed.mjs' ':(exclude)scripts/lib/checks.mjs' || exit 0
           definition() {

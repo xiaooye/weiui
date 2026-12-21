@@ -1,5 +1,5 @@
-// Only successful Chromium and WebKit shards can be carried across changes
-// to scheduling, Firefox setup or packaging. Never execute code from an old ref.
+// Firefox requires identical Firefox setup as well as common browser inputs.
+// Never execute code from an old ref.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,6 +8,7 @@ import { isDeepStrictEqual } from "node:util";
 import { parse } from "yaml";
 
 const workflow = ".github/workflows/ci.yml";
+const firefox = process.argv[2] === "--firefox";
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 
 function commonWorkflow(source) {
@@ -19,7 +20,7 @@ function commonWorkflow(source) {
   delete job.needs;
   delete job.if;
   delete job.strategy["fail-fast"];
-  job.steps = job.steps.filter((step) => step.if !== "matrix.engine == 'firefox'");
+  if (!firefox) job.steps = job.steps.filter((step) => step.if !== "matrix.engine == 'firefox'");
   for (const step of job.steps) {
     // This option only changes what happens after a failure. Failed shards
     // never enter the cache.
@@ -49,6 +50,8 @@ function previousFingerprint(before) {
   const allowed = new Set([
     workflow,
     "AGENTS.md",
+    "SUBAGENT-PLAN.md",
+    "RELEASING.md",
     "turbo.json",
     ".github/workflows/css-foundation.yml",
     ".github/workflows/publish.yml",
@@ -90,17 +93,29 @@ function previousFingerprint(before) {
 }
 
 try {
-  // A replay does not save another cache entry. Walk back through the
-  // equivalent revisions to the one that actually produced the reports.
+  // A replay does not save another cache entry. Among equivalent revisions,
+  // prefer the one with the most available shards, newest first on a tie.
+  const [available, ...refs] = process.argv.slice(firefox ? 3 : 2);
+  const keys = JSON.parse(available).filter(
+    (key) => key.startsWith("browser-v1-") && key.includes("-firefox-") === firefox,
+  );
   let origin;
-  for (const before of process.argv.slice(2)) {
+  let hits = 0;
+  for (const before of refs) {
     const fingerprint = previousFingerprint(before);
     if (!/^[a-f0-9]{64}$/.test(fingerprint)) break;
-    origin = fingerprint;
+    const count = keys.filter((key) => key.endsWith(`-${fingerprint}`)).length;
+    if (count > hits) {
+      origin = fingerprint;
+      hits = count;
+    }
   }
   if (origin) {
     console.log(`fingerprint=${origin}`);
-    console.error("Unchanged Chromium and WebKit inputs", origin);
+    console.error(
+      firefox ? "Unchanged Firefox inputs" : "Unchanged Chromium and WebKit inputs",
+      origin,
+    );
   }
 } catch {
   console.error("Could not prove equivalence. Using current inputs.");

@@ -16,32 +16,23 @@ The name is set in one place, `packages/ui/package.json`'s `"name"`. To rename: 
 
 The two initial minor changesets for the private assembly workspace combine into **one** change from 0.0.0 to 0.1.0. Keep internal unit versions private. From the original unversioned branch, run `pnpm run version` once on a local candidate branch. The script runs the installed `biome` executable directly after versioning. This replaces Changesets’ automatic formatter invocation, which asks pnpm for a missing executable named `@biomejs/biome`. Inspect the two consumed notes, the assembly version, the changelog and the lockfile diff. When the assembly already says 0.1.0, reuse that commit. A second versioning pass would consume unrelated pending work.
 
-Run the affected checks and use the three archives listed in `packages/ui/dist/tarballs/index.json`. Check the installed CLI version, MCP initialization, registry metadata, site version, and exact companion dependencies against the assembly version. Verify peers against [VERSIONING.md](VERSIONING.md). Reuse the same archives by checksum for the consumer matrix and [candidate gates](docs/milestones/0.1.0/candidate.md). Store reports outside the candidate tree. A local candidate creates no tag and authorizes no publication. Keep a versioned branch off main until the first publication is approved and coordinated. A push to main with no pending changesets is eligible for automated publishing.
+Run the affected checks and use the three archives listed in `packages/ui/dist/tarballs/index.json`. Check the installed CLI version, MCP initialization, registry metadata, site version, and exact companion dependencies against the assembly version. Verify peers against [VERSIONING.md](VERSIONING.md). Reuse the same archives by checksum for the consumer matrix and [candidate gates](docs/milestones/0.1.0/candidate.md). Store reports outside the candidate tree. A local candidate creates no tag and authorizes no publication. Keep a versioned branch off main until the first publication is approved and coordinated. Automated publishing starts with later version changes on main when no changesets remain.
 
 Before first publication, roll back by returning consumers to their prior lockfiles and archive checksums. Keep the candidate commit and evidence for comparison. Fixes require a new candidate identity.
 
 ## First publish (once, by hand)
 
-npm trusted publishing can only be set up for a package that exists, so the first version of each of the three names is published from your machine. Do it from the release pull request's branch, before merging it, so that the automated release finds everything already published.
+The first assembly on main needs a manual npm publish. The workflow detects an absent package manifest in the first parent and keeps automatic publishing off for this first version. The next version PR can be prepared independently.
 
-1. **Scope.** On npmjs.com, make sure the `wx-dev` scope is yours: a user named `wx-dev` or an organization `wx-dev` you can publish to (create the organization, free plan, if not). Check: `npm access list packages @wx-dev` works once you are logged in (step 4).
-2. **Release pull request.** For the unversioned workflow, merge the pull request that contains both initial minor changesets into `main`. The Publish workflow opens a pull request "chore: version packages" (branch `changeset-release/main`) that sets the version to `0.1.0` and writes `packages/ui/CHANGELOG.md`. Check: that pull request's diff shows only those two files and the consumed `.changeset/*.md` files. Do not merge it yet. If using the already versioned local branch, skip version generation and substitute that reviewed branch below. Reconcile the release PR against the verified candidate before publishing.
-3. **Build and check on that branch.**
-
-   ```bash
-   git fetch origin
-   git switch changeset-release/main
-   pnpm install --frozen-lockfile
-   pnpm verify
-   ```
-
-   Check: `pnpm verify` passes and prints `@wx-dev/ui@0.1.0: … files, … kB packed` (from `check:package`) for all three packages.
+1. **Confirm scope access.** Verify that your npm account can publish to the `wx-dev` organization.
+2. **Merge the reviewed release PR.** Verify the release commit, including the three package versions and passing browser report. Use a merge commit to preserve the reviewed head and tree. Wait for main CI and the production Worker check to pass. Leave any subsequent Changesets PR open for review.
+3. **Use the verified archives.** From the exact main merge commit, download the `verified-npm` artifact from its successful CI run into an empty `packages/ui/dist/tarballs` directory. Verify the artifact digest and the three SHA-256 hashes in `index.json`. Confirm all names and versions before publishing.
 4. **Log in.** `npm login` (the account with two-factor authentication). Check: `npm whoami` prints that account.
 5. **Dry run.** `node scripts/publish-assembled.mjs --dry-run`. Check: it lists `npm publish … wx-dev-ui-0.1.0.tgz`, then `-mcp-0.1.0`, then `-cli-0.1.0`, each with `--tag latest`, and ends with `Would tag @wx-dev/ui@0.1.0`.
 6. **Publish.** `node scripts/publish-assembled.mjs --otp=<code from your authenticator>` (if the code expires between packages, run it again: it skips what is already published). Check: `npm view @wx-dev/ui@0.1.0 version`, `npm view @wx-dev/ui-mcp@0.1.0 version`, `npm view @wx-dev/ui-cli@0.1.0 version` each print `0.1.0`, and `npm view @wx-dev/ui dist-tags` shows `latest: '0.1.0'`. These first versions carry no provenance (it needs CI); every later one does.
-7. **Tag.** `git push origin @wx-dev/ui@0.1.0` (the script created the tag). Check: the tag is on GitHub.
+7. **Tag and release.** Confirm the local tag points to the main merge commit. Push the version tag and run `scripts/github-release.mjs` with `GITHUB_REPOSITORY`, `GITHUB_SHA` and `RUNNER_TEMP` set for that revision. It checks npm integrity and dist-tags before creating a release and attaching the archives and checksums.
 8. **Trusted publishing.** On npmjs.com, for each of the three packages: Settings → Trusted publishing → GitHub Actions, organization or user `xiaooye`, repository `weiui`, workflow `publish.yml`, no environment. Then, under Publishing access, choose "Require two-factor authentication and disallow tokens". Check: each package's settings page lists the trusted publisher.
-9. **Merge the release pull request.** Check that CI verifies the published contents. If the next release already has changesets, Publish opens a new version PR for review. Leave it separate from the initial release.
+9. **Confirm the release.** Match the three GitHub release assets and SHA256SUMS against the verified main artifact.
 10. **Try it as a user**, in an empty folder: `npm init -y && npm install @wx-dev/ui react react-dom`, then `node -e "import('@wx-dev/ui/react').then(m => console.log(typeof m.Button))"` prints `object` or `function`; `npx @wx-dev/ui-cli --help` prints the commands.
 
 Verify public availability before directing consumers to migrate to registry installs. Local rehearsals can install the three matched archives.

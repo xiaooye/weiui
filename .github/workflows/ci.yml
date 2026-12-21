@@ -26,6 +26,7 @@ jobs:
       browsers: ${{ steps.scope.outputs.browsers }}
       fingerprint: ${{ steps.scope.outputs.fingerprint }}
       other-engines: ${{ steps.previous.outputs.fingerprint || steps.scope.outputs.fingerprint }}
+      firefox: ${{ steps.previous.outputs.firefox || steps.scope.outputs.fingerprint }}
       replay-keys: ${{ steps.previous.outputs.replay-keys || '[]' }}
       checked-base: ${{ steps.previous.outputs.checked-base }}
     steps:
@@ -83,7 +84,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Lint, format and import order (warnings fail)
         run: pnpm exec biome ci --error-on-warnings .
-      - name: Check whether the previous Chromium and WebKit inputs still match
+      - name: Check previous browser inputs and available report keys
         if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
         id: previous
         env:
@@ -95,15 +96,18 @@ jobs:
           parent=$(git rev-parse --verify --quiet HEAD^2^1) || exit 0
           api="repos/$GITHUB_REPOSITORY/actions"
           refs=$(git rev-list --first-parent --max-count=3 "$parent")
-          result=$(xargs node scripts/previous-browser-inputs.mjs <<< "$refs")
-          if [[ "$result" =~ ^fingerprint=([a-f0-9]{64})$ ]]; then
-            fingerprint=${BASH_REMATCH[1]}
-            echo "$result" >> "$GITHUB_OUTPUT"
-            keys=$(gh api -X GET "$api/caches" -f ref="refs/pull/$PR/merge" -F per_page=100 |
-              jq -c --arg suffix "-$fingerprint" '[.actions_caches[].key |
-                select(startswith("browser-v1-") and endswith($suffix)) | rtrimstr($suffix)]')
-            echo "replay-keys=$keys" >> "$GITHUB_OUTPUT"
-          fi
+          BROWSER_CACHE_KEYS=$(gh api -X GET "$api/caches" -f ref="refs/pull/$PR/merge" -F per_page=100 |
+            jq -c '[.actions_caches[].key | select(startswith("browser-v1-"))]')
+          common=$(xargs node scripts/previous-browser-inputs.mjs "$BROWSER_CACHE_KEYS" <<< "$refs")
+          firefox=$(xargs node scripts/previous-browser-inputs.mjs --firefox "$BROWSER_CACHE_KEYS" <<< "$refs")
+          common=${common#fingerprint=}
+          firefox=${firefox#fingerprint=}
+          echo "fingerprint=$common" >> "$GITHUB_OUTPUT"
+          echo "firefox=$firefox" >> "$GITHUB_OUTPUT"
+          keys=$(jq -c --arg common "-$common" --arg firefox "-$firefox" '[.[] |
+              (if contains("-firefox-") then $firefox else $common end) as $suffix |
+              select(endswith($suffix)) | rtrimstr($suffix)]' <<< "$BROWSER_CACHE_KEYS")
+          echo "replay-keys=$keys" >> "$GITHUB_OUTPUT"
           # Only use a previous incremental gate on this PR and the same base.
           # Both OS verification jobs still run against the actual merge tree.
           for ref in $refs; do
@@ -312,8 +316,8 @@ jobs:
           path: ${{ runner.temp }}/browser-blob
           # A proven, previously cached shard must not turn into a fresh
           # browser run if its cache is evicted after the scope check.
-          fail-on-cache-miss: ${{ matrix.engine != 'firefox' && contains(fromJSON(needs.lint.outputs.replay-keys), format('browser-v1-{0}-{1}-{2}-{3}-of-{4}', runner.os, runner.arch, matrix.engine, matrix.shard, matrix.total)) }}
-          key: browser-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.engine }}-${{ matrix.shard }}-of-${{ matrix.total }}-${{ matrix.engine == 'firefox' && needs.lint.outputs.fingerprint || needs.lint.outputs.other-engines }}
+          fail-on-cache-miss: ${{ contains(fromJSON(needs.lint.outputs.replay-keys), format('browser-v1-{0}-{1}-{2}-{3}-of-{4}', runner.os, runner.arch, matrix.engine, matrix.shard, matrix.total)) }}
+          key: browser-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.engine }}-${{ matrix.shard }}-of-${{ matrix.total }}-${{ matrix.engine == 'firefox' && needs.lint.outputs.firefox || needs.lint.outputs.other-engines }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.blob.outputs.cache-hit != 'true'
         with:

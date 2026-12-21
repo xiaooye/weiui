@@ -132,8 +132,16 @@ jobs:
       - name: Detect a version change relative to main's first parent
         id: version
         run: |
-          before=$(git show HEAD^1:packages/ui/package.json | jq -er .version)
+          set -euo pipefail
+          parent=$(git rev-parse --verify HEAD^1)
+          manifest=$(git ls-tree --name-only "$parent" -- packages/ui/package.json)
           after=$(jq -er .version packages/ui/package.json)
+          if [[ -z "$manifest" ]]; then
+            echo "First public assembly ($after). Publish the verified main archives manually." >> "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          before=$(git show "$parent:$manifest" | jq -er .version)
           if [[ "$before" != "$after" ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
