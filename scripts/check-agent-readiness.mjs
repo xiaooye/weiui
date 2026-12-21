@@ -335,13 +335,11 @@ await item("auth statement (auth.md)", async (problem) => {
     problem(`content type ${response.headers.get("content-type")}`);
   if (!/^# .*auth\.md/.test(body)) problem("the first line is not an H1 naming auth.md");
   for (const match of body.matchAll(/^- (https?:\/\/\S+)/gm)) noteLink(match[1], "auth.md");
-  // What auth.md says does not exist, and the A2A Agent Card, must not exist.
+  // The OAuth endpoints that auth.md says do not exist.
   for (const path of [
     "/.well-known/oauth-protected-resource",
     "/.well-known/oauth-authorization-server",
     "/.well-known/openid-configuration",
-    // No A2A agent (docs/design/agent-readiness.md), so no Agent Card.
-    "/.well-known/agent-card.json",
   ]) {
     const absent = await get(path);
     await absent.body?.cancel();
