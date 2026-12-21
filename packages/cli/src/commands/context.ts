@@ -1,9 +1,12 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { extname, join } from "node:path";
 import { getComponentMetadata } from "@weiui/core/registry";
 import { IMPORT_SUBPATHS } from "@weiui/mcp/component-facts";
-import { FRAMEWORKS, packageFor, parseFramework } from "../framework.js";
-import { packageName } from "../package-name.js";
+import type { RegistryIndex } from "@weiui/mcp/registry-loader";
+import { checkUsage, type UsageSyntax } from "@weiui/mcp/tools/check-usage";
+import { type CliFramework, FRAMEWORKS, packageFor, parseFramework } from "../framework.js";
+import { mcpPackageName, packageName } from "../package-name.js";
 
 function read(file: string) {
   if (!existsSync(file)) return {};
@@ -73,5 +76,56 @@ export function context(cwd: string, version: string, names: string[], override?
     candidates,
     styles,
     components,
+  };
+}
+
+// File review is strictly local. The ordinary registry loader can fall back to the docs site.
+export async function review(file: string, runtime: CliFramework, version: string) {
+  const syntax: UsageSyntax =
+    runtime === "react" ? "jsx" : runtime === "elements" ? "html" : runtime;
+  const extension = extname(file).toLowerCase();
+  if (
+    !(
+      syntax === "jsx" ? [".tsx", ".jsx"] : syntax === "html" ? [".html", ".htm"] : ["." + syntax]
+    ).includes(extension)
+  )
+    throw Error("Incompatible source file");
+  const root = new URL("../", import.meta.resolve(mcpPackageName + "/registry-loader"));
+  const load = (path: string) => JSON.parse(readFileSync(new URL(path, root), "utf8"));
+  const pkg = load("package.json");
+  if (pkg.name !== mcpPackageName || pkg.version !== version) throw Error("MCP version mismatch");
+  const index: RegistryIndex = load("registry/index.json");
+  const bytes = readFileSync(file);
+  const result = await checkUsage(
+    {
+      loadIndex: async () => index,
+      loadComponent(name) {
+        // Only registry names may select files. Missing bundled records must stop review.
+        if (!index.components.some((entry) => entry.name === name))
+          return Promise.reject(Error("Unknown component"));
+        return Promise.resolve(load("registry/" + name + ".json"));
+      },
+    },
+    { code: bytes.toString("utf8"), syntax },
+  );
+  return {
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    syntax,
+    warnings: result.warnings.map(({ code, line, message }) => ({
+      code,
+      line,
+      target:
+        code === "WUI014" && message.endsWith(": positive tabindex.") ? "tabindex" : undefined,
+    })),
+    unresolved: (result.limitations ?? []).map(({ line, message }) => ({
+      line,
+      reason: message.startsWith("Verify <")
+        ? "accessible-name"
+        : message.startsWith("Dynamic")
+          ? "dynamic"
+          : message.startsWith("Spread")
+            ? "spread"
+            : "manual",
+    })),
   };
 }

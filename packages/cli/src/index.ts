@@ -21,12 +21,28 @@ program
   .command("context [components...]")
   .description("Print project runtime, package version and supported imports as JSON (read only)")
   .option("--framework <framework>", "react | vue | svelte | elements")
-  .action(async (names: string[], opts: { framework?: string }) => {
+  .option("--file <path>", "Include offline usage findings for one file in a matching project")
+  .action(async (names: string[], opts: { framework?: string; file?: string }) => {
     try {
-      const { context } = await import("./commands/context.js");
-      console.log(JSON.stringify(context(process.cwd(), version, names, opts.framework)));
+      const { context, review } = await import("./commands/context.js");
+      const project = context(process.cwd(), version, names, opts.framework);
+      if (opts.file !== undefined) {
+        if (!project.runtime || project.installed !== version) {
+          console.error(
+            "Select one framework and install the matching UI version in this project.",
+          );
+          process.exitCode = 1;
+          return;
+        }
+        Object.assign(project, { review: await review(opts.file, project.runtime, version) });
+      }
+      console.log(JSON.stringify(project));
     } catch {
-      console.error("Check the framework option and local JSON manifests.");
+      console.error(
+        opts.file === undefined
+          ? "Check the framework option and local JSON manifests."
+          : "Check the source file, framework and matching local UI, CLI and MCP packages.",
+      );
       process.exitCode = 1;
     }
   });

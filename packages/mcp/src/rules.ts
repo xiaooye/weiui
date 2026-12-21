@@ -645,7 +645,7 @@ const rawStyle = {
 // WUI008 / WUI009
 // ---------------------------------------------------------------------------------------------
 const TAILWIND =
-  /\b(?:inline-flex\b|items-(?:center|start|end|baseline|stretch)\b|justify-(?:center|start|end|between|around|evenly)\b|h-(?:\d+|\[\w)|w-(?:\d+|\[\w|full|screen)|p[xytrbl]-\d+|m[xy]-\d+|gap-\d+|bg-\[var\(|text-(?:sm|base|lg|xl|\d+xl)\b|rounded-(?:\[|(?:sm|md|lg|xl|full)\b))/;
+  /\b(?<!wui-)(?:inline-flex\b|items-(?:center|start|end|baseline|stretch)\b|justify-(?:center|start|end|between|around|evenly)\b|h-(?:\d+|\[\w)|w-(?:\d+|\[\w|full|screen)|p[xytrbl]-\d+|m[xy]-\d+|gap-\d+|bg-\[var\(|text-(?:sm|base|lg|xl|\d+xl)\b|rounded-(?:\[|(?:sm|md|lg|xl|full)\b))/;
 
 const tailwindLeak = {
   code: "WUI008" as const,

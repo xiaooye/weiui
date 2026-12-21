@@ -24,10 +24,139 @@ const responsibilities = {
   ],
 };
 
+// Return only the literal to review. Never include the surrounding application code.
+function preview(source, warning, components, runtime, pkg) {
+  if (components.some((c) => !c.path)) return;
+  const { code, line, target } = warning;
+  function range(start, before, after) {
+    return { line, column: start + 1, endColumn: start + before.length + 1, before, after };
+  }
+  if (code === "WUI009" && runtime === "react") {
+    const match =
+      /^\s*import\s*\{\s*(\w+)(?:\s+as\s+[\w$]+)?\s*\}\s*from\s*(["'])([^"']+)\2\s*;?\s*$/d.exec(
+        source,
+      );
+    if (!match || match[3] !== pkg + "/react") return;
+    const owners = components.filter((c) => c.symbols.includes(match[1]));
+    if (owners.length === 1 && owners[0].path.startsWith(pkg + "/react/"))
+      return range(match.indices[3][0], match[3], owners[0].path);
+  }
+  if (code === "WUI014" && target === "tabindex") {
+    // Only a literal on a single simple opening tag. Exclude spreads and duplicate attributes.
+    const match =
+      /^\s*<([A-Za-z][\w-]*)\s+(?:tabIndex|tabindex)\s*=\s*(?:"(\+?\d+)"|'(\+?\d+)'|\{(\+?\d+)\}|(\+?\d+))\s*\/?>(?:[^<>]*<\/\1>)?\s*$/d.exec(
+        source,
+      );
+    if (!match || (match[5] && runtime !== "elements")) return;
+    const i = match.findIndex((value, index) => index > 1 && value !== undefined);
+    if (Number(match[i]) > 0) return range(match.indices[i][0], match[i], "0");
+  }
+}
+
+const guidance = {
+  "accessible-name": [
+    "Check whether a child renders the title in every state before adding a second name.",
+    "先看各个状态下子组件是否渲染了标题，避免重复命名。",
+  ],
+  dynamic: [
+    "Inspect the rendered value in the relevant states, including missing or empty data.",
+    "核对各状态渲染后的实际值，包括数据缺失或为空时。",
+  ],
+  spread: [
+    "Trace spread props and their override order at the call site.",
+    "回到调用位置核对展开属性的值和覆盖顺序。",
+  ],
+  manual: [
+    "Read the local check-usage message and inspect the rendered element.",
+    "查看本地 check-usage 详情并核对渲染后的元素。",
+  ],
+};
+
+function inspect(values, project, components, catalog) {
+  const { review, runtime, installed, version } = project;
+  const syntax = { react: "jsx", vue: "vue", svelte: "svelte", elements: "html" }[runtime];
+  if (!review || installed !== version || review.syntax !== syntax || !values.file)
+    throw Error(
+      "Run weiui context --file with matching packages and pass the same --file to brief.",
+    );
+  const file = readFileSync(values.file);
+  if (createHash("sha256").update(file).digest("hex") !== review.sha256)
+    throw Error("Source changed. Regenerate the context before reviewing edits.");
+  const lines = file.toString("utf8").split(/\r\n?|\n/);
+  const valid = (n) => Number.isSafeInteger(n) && n >= 1 && n <= lines.length;
+  const line = values.line === undefined ? undefined : Number(values.line);
+  if (line !== undefined && (!valid(line) || !/^\d+$/.test(values.line)))
+    throw Error("Choose a line in this file, starting at 1.");
+  const { warnings, unresolved } = review;
+  const lang = values.locale === "zh" ? 1 : 0;
+  if (
+    !Array.isArray(warnings) ||
+    !Array.isArray(unresolved) ||
+    warnings.some(
+      (w) =>
+        !valid(w?.line) ||
+        catalog.get(w.code)?.source !== "usage-rule" ||
+        (w.target !== undefined && (w.code !== "WUI014" || w.target !== "tabindex")),
+    ) ||
+    unresolved.some(
+      (u) => !valid(u?.line) || typeof u.reason !== "string" || !Object.hasOwn(guidance, u.reason),
+    )
+  )
+    throw Error("Invalid review. Regenerate the context.");
+  const focus = warnings.filter((w) => line === undefined || w.line === line);
+  const pending = unresolved.filter((u) => line === undefined || u.line === line);
+  // The JSX reader also flags a numeric tabIndex={...} literal as dynamic.
+  // Keep that limitation visible. The anchored match excludes any other expression.
+  const numericTab =
+    runtime === "react" &&
+    focus[0]?.target === "tabindex" &&
+    pending.length === 1 &&
+    pending[0].reason === "dynamic";
+  const replacement =
+    line && focus.length === 1 && (!pending.length || numericTab)
+      ? preview(lines[line - 1], focus[0], components, runtime, project.package)
+      : undefined;
+  return {
+    sha256: review.sha256,
+    line,
+    totals: { warnings: warnings.length, unresolved: unresolved.length },
+    warnings: focus.map(({ code, line }) => ({ code, line })),
+    diagnostics: Array.from(new Set(focus.map((w) => w.code)), (code) => catalog.get(code)),
+    unresolved: pending.map(({ line, reason }) => ({ line, reason })),
+    guidance: Object.fromEntries(
+      [...new Set(pending.map((u) => u.reason))].map((reason) => [reason, guidance[reason][lang]]),
+    ),
+    decision: replacement
+      ? "preview"
+      : pending.length
+        ? "verify-in-app"
+        : focus.length
+          ? "manual"
+          : line
+            ? "no-match"
+            : "no-findings",
+    replacement,
+    beforeApplying: replacement
+      ? focus[0].target === "tabindex"
+        ? [
+            "Check DOM order and keyboard navigation before changing focus order.",
+            "修改前核对 DOM 顺序与键盘导航。",
+          ][lang]
+        : [
+            "Confirm the public subpath and its optional dependencies.",
+            "确认公开子路径和所需的可选依赖。",
+          ][lang]
+      : undefined,
+  };
+}
+
 function main() {
   const { values } = parseArgs({
     options: {
       context: { type: "string" },
+      file: { type: "string" },
+      line: { type: "string" },
+      diagnostic: { type: "string" },
       block: { type: "string" },
       variant: { type: "string" },
       locale: { type: "string", default: "en" },
@@ -95,7 +224,16 @@ function main() {
     if (!selected) throw Error("Unknown variant ID.");
     names.add(id.split("/")[1]);
   }
-  if (!names.size)
+  const inspecting =
+    values.file !== undefined || values.line !== undefined || project.review !== undefined;
+  const lookup = values.diagnostic?.toUpperCase();
+  const catalog = new Map(
+    inspecting || lookup !== undefined
+      ? JSON.parse(bytes("diagnostics.json")).map((entry) => [entry.code, entry])
+      : [],
+  );
+  if (lookup !== undefined && !catalog.has(lookup)) throw Error("Unknown diagnostic code.");
+  if (!names.size && !inspecting && !lookup)
     throw Error("Choose components with weiui context or supply --block or --variant.");
   const components = Array.from(names, (name) => {
     const c = data.components.find((item) => item.name === name);
@@ -140,6 +278,8 @@ function main() {
     styles,
     workflow,
     variant: selected,
+    lookup: catalog.get(lookup),
+    review: inspecting ? inspect(values, project, components, catalog) : undefined,
     components,
   };
 }

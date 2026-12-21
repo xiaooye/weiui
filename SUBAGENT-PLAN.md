@@ -1,5 +1,9 @@
 # WeiUI 执行计划
 
+## M6 AI 辅助开发
+
+**EDIT-15 · 本地候选已交付，未发布。** [任务单](docs/milestones/m6/tasks.md)记录了候选包、只读分析、按行建议和未测范围。见[局部修改设计](docs/design/local-repairs.md)。M7 从 Dashboard 实际导航、分栏和键盘返回任务开始，先记录现有公开组件能完成什么。
+
 ## M5 应用基础
 
 **APP-15 · 本地候选已交付，未发布。** [任务单](docs/milestones/m5/tasks.md)记录了静态诊断变化、四端导出、交互和验证成本。[接入说明](docs/design/application-workflows.md)覆盖弹窗设置和仪表盘。M6 可从已有工程中的未决项开始，先按安装版本核对组件，再提出保留宿主修改的局部建议。

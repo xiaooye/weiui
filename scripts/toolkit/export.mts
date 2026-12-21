@@ -5,7 +5,9 @@ import { parseArgs } from "node:util";
 import ts from "typescript";
 import { blueprints, planBlueprints } from "../../packages/core/src/blueprint";
 import { coreTypes } from "../../packages/core/src/blueprint/core-types";
+import { publicText } from "../../packages/core/src/distribution";
 import { componentSpecs } from "../../packages/core/src/spec";
+import { diagnosticEntries } from "../../packages/mcp/src/diagnostics-table";
 import { componentRegistry } from "../../packages/ui/dist/ui/core/registry.js";
 import { blocks, frameworks, locales, project } from "../blocks/export.mjs";
 import { atlas } from "./atlas.mjs";
@@ -195,6 +197,14 @@ function emit(file: string, value: unknown) {
   );
 }
 emit("index.json", index);
+emit(
+  "diagnostics.json",
+  diagnosticEntries().map(({ meaning, fix, ...entry }) => ({
+    ...entry,
+    meaning: publicText(meaning),
+    fix: publicText(fix),
+  })),
+);
 emit(
   "brief.mjs",
   readFileSync(new URL("./brief.mjs", import.meta.url), "utf8").replaceAll("\r\n", "\n"),

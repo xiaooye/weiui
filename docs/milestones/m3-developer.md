@@ -14,6 +14,19 @@ pnpm exec weiui context | node ../weiui-kit/brief.mjs --block dashboard --locale
 
 在包含多个框架的仓库里，先进入目标应用目录。遇到 `ambiguous` 或 `unknown` 时，明确传入 `--framework vue` 等目标。若 `installed` 为空，先检查工作区提升与实际安装版本。上下文只报告当前目录的直接安装。不同构建可以使用相同版本号，合并资料前仍需核对包来源。
 
+## 审阅一处修改
+
+本节需要 [M6 候选](m6/tasks.md)及同批工具包。已发布的 0.1.0 可继续用 `check-usage` 查看本地详情。先用 `weiui context --help` 确认支持 `--file`。候选沿用开发中的版本号，安装时还需核对归档来源。
+
+```sh
+pnpm exec weiui context Dialog --file app/Family.tsx | node ../weiui-kit/brief.mjs --file app/Family.tsx --line 52 --locale zh
+pnpm exec weiui context Dialog | node ../weiui-kit/brief.mjs --diagnostic WUI102
+```
+
+从应用目录运行，用本次修改的实际文件和行号替换路径、位置。省略 `--line` 可看全文件。先在 `review.totals` 看警告和未决数量，再看选中位置。`no-match` 只说明该行没有发现。`verify-in-app` 需要检查实际界面，例如展开子组件的各个分支确认弹窗标题。`lookup` 只解释主动查询的编号，无法证明运行时已经触发该诊断。
+
+仅 `preview` 给出一段可审阅的替换。导入问题需传入相应组件名，如 `DataTable`。核实 `sha256` 与原值，对照当前差异，只改选定位置。行列从 1 开始，结束列不含在内。保存后重新运行命令，核实焦点顺序或可选依赖，保留其他改动。遇到 `manual` 时对照本地详细提示自行判断。详见[适用条件](../design/local-repairs.md)。
+
 ## 接入已有应用
 
 新版工具包的设置和仪表盘摘要会列出 `workflow.callbacks`、`behavior` 和 `cleanup`。旧资料没有这些字段时，先读 `workflow.host` 和示例目录里的 `behavior.js`，按本地实际接口接入。已复制的示例需要自行合并更改。

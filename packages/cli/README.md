@@ -19,6 +19,10 @@ Run `weiui context Button PromptInput DataTable` in the app directory before sel
 
 Check `runtime`, `installed`, and each component's `module` and `status`. A null module means the runtime is unresolved or the component is unavailable. A null installed version means the CLI could not verify a local UI manifest in this directory's node_modules. Hoisted dependencies may need separate verification. The command reads manifests without executing project code or sending data. It omits absolute paths, scripts, and dependency ranges.
 
+For a local review, run `weiui context Dialog --file src/Settings.tsx` with matching UI, CLI and MCP versions. Select a single JSX, TSX, Vue, Svelte or HTML file. The CLI reads its bundled registry offline and adds a `review` with the SHA-256 digest, syntax, warning codes and unresolved locations. It omits source text and filenames. Keep the report local.
+
+A successful command means the report was produced. Run `weiui check-usage` for detailed findings and a failing exit code on warnings. Inspect unresolved names, spreads and dynamic values in the running app. Regenerate the report after each edit.
+
 ### `weiui init`
 
 Creates `weiui.config.json`, prints the install snippet, and writes the agent kit (below). Skips what exists. `--no-agent-kit` leaves the kit out, `--agents agents,claude,cursor,copilot` picks files, `--dry-run` writes nothing.

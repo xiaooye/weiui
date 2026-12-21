@@ -154,4 +154,4 @@
 @wx-dev/ui-mcp/migration	2600
 @wx-dev/ui-mcp/component-facts	4200
 @wx-dev/ui-mcp/diagnostics	15100
-@wx-dev/ui-cli (tarball)	80600
+@wx-dev/ui-cli (tarball)	81100
