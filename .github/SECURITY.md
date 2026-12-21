@@ -8,7 +8,7 @@ Include the affected package and version, what an attacker can do, and the small
 
 ## Supported versions
 
-WeiUI is at 0.x (see [VERSIONING.md](VERSIONING.md)). Only the latest published release receives security fixes; fixes ship as a new patch or minor release, and older 0.x releases are not patched.
+WeiUI is at 0.x (see [VERSIONING.md](../VERSIONING.md)). Only the latest published release receives security fixes; fixes ship as a new patch or minor release, and older 0.x releases are not patched.
 
 | Version                  | Supported |
 | ------------------------ | --------- |

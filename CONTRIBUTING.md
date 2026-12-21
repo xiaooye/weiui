@@ -1,6 +1,6 @@
 # Contributing to WeiUI
 
-Please follow the [code of conduct](CODE_OF_CONDUCT.md). Identify the [review areas](MAINTAINERS.md), current [task](ROADMAP.md) and [architecture decision](docs/design/decisions.md). Older [design material](docs/historical-index.md) records context.
+Please follow the [code of conduct](.github/CODE_OF_CONDUCT.md). Identify the [review areas](.github/MAINTAINERS.md), current [task](ROADMAP.md) and [architecture decision](docs/design/decisions.md).
 
 ## Set up
 
@@ -33,7 +33,7 @@ apps/docs          the documentation site
 evals/             the agent evaluation task set and grader
 ```
 
-Read [MULTI-RUNTIME-ARCHITECTURE.md](MULTI-RUNTIME-ARCHITECTURE.md) first. The rules, enforced by `pnpm check:boundaries`:
+Read [the multi-runtime architecture](docs/design/multi-runtime.md) first. The rules, enforced by `pnpm check:boundaries`:
 
 - Core imports no UI framework; React, Vue, Svelte and Elements are peers and never depend on one another.
 - New reusable interactive semantics go to Core first. Rendering and lifecycle stay native to the runtime.
@@ -66,4 +66,4 @@ A public name follows the rules in [MIGRATION.md](MIGRATION.md) (`x` / `defaultX
 
 ## Reporting a security problem
 
-Privately, as in [SECURITY.md](SECURITY.md); not in an issue.
+Privately, as in [SECURITY.md](.github/SECURITY.md); not in an issue.

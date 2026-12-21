@@ -1,6 +1,6 @@
 # WeiUI Multi-Runtime Architecture
 
-This is the contract between the layers. The workspace's `@weiui/*` packages are internal build units; what is published is the one package `@wx-dev/ui`, in which each is a subpath (`@weiui/react` is `@wx-dev/ui/react`), and the command line and MCP server beside it. See `README.md` and `VERSIONING.md`.
+Applications import the runtime, tokens and styles from [@wx-dev/ui](../../README.md). The CLI and MCP server ship separately. Names under @weiui are private workspace packages. See the [version policy](../../VERSIONING.md) for compatibility guarantees.
 
 ## Governing principle
 

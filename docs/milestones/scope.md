@@ -1,8 +1,8 @@
 # 计划复核与范围对照
 
-[执行顺序](../../ROADMAP.md) · [原路线图](../../ROADMAP.history.md) · [原工作包](../../SUBAGENT-PLAN.history.md)
+[执行顺序](../../ROADMAP.md) · [原路线图](https://github.com/xiaooye/weiui/blob/bbb0699234cd27fe1d95f1ff765a30bbb90d7a43/ROADMAP.history.md) · [原工作包](https://github.com/xiaooye/weiui/blob/bbb0699234cd27fe1d95f1ff765a30bbb90d7a43/SUBAGENT-PLAN.history.md)
 
-基点为 `b5471ae3` 及其后未提交的工作区。此表用于解释归属，不承担进度记录。原 S1–S7、B、E–I 是历史编号，Composer 自己的 M1–M5 与两个发行里程碑分开。对照过路线图、原工作包、[架构](../../MULTI-RUNTIME-ARCHITECTURE.md)、版本和发布约定、七份专项设计与现有脚本入口。历史完成记录不替代当前候选验收。
+基点为 `b5471ae3` 及其后未提交的工作区。此表用于解释归属，不承担进度记录。原 S1–S7、B、E–I 是历史编号，Composer 自己的 M1–M5 与两个发行里程碑分开。对照过路线图、原工作包、[架构](../../docs/design/multi-runtime.md)、版本和发布约定、七份专项设计与现有脚本入口。历史完成记录不替代当前候选验收。
 
 ## 减少重复工作
 

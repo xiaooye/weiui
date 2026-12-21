@@ -17,8 +17,8 @@ E-3、F-6、H-8/9。在修改默认值、主题、布局之前保留可复用证
 
 ## 验收记录
 
-- OBS-01　d33e6aca 的[环境与分组](../0.1.x-observations.md)已固定，原始记录见 environment.json。
-- OBS-02、03　8f0e856a 上复用 d33e6aca 产物。[记录](../0.1.x-observations.md)含 180 对同输入截图和 5 组各 40 个样本，保留观察限制。
-- OBS-04　[指标历史](../0.1.x-history.md)首批 80 份，其中失败 25，明确关联提交 23 份。未识别同输入重试。
+- OBS-01　d33e6aca 的[环境与分组](https://github.com/xiaooye/weiui/blob/bbb0699234cd27fe1d95f1ff765a30bbb90d7a43/docs/milestones/0.1.x-observations.md)已固定，原始记录见 environment.json。
+- OBS-02、03　8f0e856a 上复用 d33e6aca 产物。[记录](https://github.com/xiaooye/weiui/blob/bbb0699234cd27fe1d95f1ff765a30bbb90d7a43/docs/milestones/0.1.x-observations.md)含 180 对同输入截图和 5 组各 40 个样本，保留观察限制。
+- OBS-04　[指标历史](https://github.com/xiaooye/weiui/blob/bbb0699234cd27fe1d95f1ff765a30bbb90d7a43/docs/milestones/0.1.x-history.md)首批 80 份，其中失败 25，明确关联提交 23 份。未识别同输入重试。
 - OBS-06　[评审底表](../0.1.x-accessibility.md)覆盖 93 组件、363 组合，35 行有 M1 资料，实际读屏记录留空。
-- OBS-05　6400de06 后补齐[按变更比较入口](../0.1.x-observations.md)，comparison/report.md 已本地生成。同产物仅用于判断自然波动，体积另附可比较的历史提交。
+- OBS-05　6400de06 后补齐[按变更比较入口](https://github.com/xiaooye/weiui/blob/bbb0699234cd27fe1d95f1ff765a30bbb90d7a43/docs/milestones/0.1.x-observations.md)，comparison/report.md 已本地生成。同产物仅用于判断自然波动，体积另附可比较的历史提交。

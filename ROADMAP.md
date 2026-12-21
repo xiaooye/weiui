@@ -2,12 +2,12 @@
 
 目标是让开发者与代理都能从同一份规格使用、组合和核实四端组件。公开产品为 `@wx-dev/ui` 及其子路径、`@wx-dev/ui-cli` 和 `@wx-dev/ui-mcp`。
 
-**当前为 [0.1.0 首发验收](https://github.com/xiaooye/weiui/pull/70)。** [M1](docs/milestones/0.1.0/candidate.md) 只在 3c6dc871 上签收 89/89。[M3](docs/milestones/m3/handoff.md) 已完成 9/9。整合分支包含 M2 的 51 项本地成果和 M3。首发验收同时覆盖三个公开包与交付流程。
+**[WeiUI 0.1.0](https://github.com/xiaooye/weiui/releases/tag/%40wx-dev/ui%400.1.0) 已发布。** [M1](docs/milestones/0.1.0/candidate.md) 完成 89 项候选验收。首发整合了 M2 的 51 项本地成果和 [M3](docs/milestones/m3/handoff.md) 的 9 项开发工具改进。三个 npm 包均来自 `be01dd89`。
 
 [Q8 样本](docs/milestones/0.1.x/evaluation.md)待授权。[Q7](docs/milestones/0.1.x/quality.md) 本地复核完成，真实读屏待核。[Q6](docs/milestones/0.1.x/integrations.md) 8 项本地完成。[Q5](docs/milestones/0.1.x/blocks.md) 7 项完成。[Q4](docs/milestones/0.1.x/environment.md) 6 项完成。[Q3](docs/milestones/0.1.x/extension.md) 8 项完成。[Q2](docs/milestones/0.1.x/workflow.md) 4 项完成。[Q1](docs/milestones/0.1.x/measurement.md) 6 项完成。[Q0](docs/milestones/0.1.x/foundation.md) 6 项完成。
 
 - [范围复核与旧编号对照](docs/milestones/scope.md) · [人工与外部放行](docs/milestones/external.md) · [版本政策](VERSIONING.md) · [迁移](MIGRATION.md) · [发布](RELEASING.md)
-- 共享 Core、蓝图生成、四端原生渲染、GenUI、Composer、主题与双语站均已有实现。按当前候选核实差异。已完成记录和旧排期保存在[原路线图](ROADMAP.history.md)与[原工作包](SUBAGENT-PLAN.history.md)，旧指令不再执行。
+- 共享 Core、蓝图生成、四端原生渲染、GenUI、Composer、主题与双语站均已有实现。按当前候选核实差异。已完成记录和旧排期保存在[原路线图](https://github.com/xiaooye/weiui/blob/bbb0699234cd27fe1d95f1ff765a30bbb90d7a43/ROADMAP.history.md)与[原工作包](https://github.com/xiaooye/weiui/blob/bbb0699234cd27fe1d95f1ff765a30bbb90d7a43/SUBAGENT-PLAN.history.md)，旧指令不再执行。
 
 ## 里程碑一收尾
 

@@ -52,7 +52,7 @@ A milestone groups work. It does not reserve a release date or promise that ever
 - **Patch candidates** preserve the existing calls, markup, defaults, CSS contracts and observable behavior. New opt-in capabilities need an explicit compatibility review. Keep the documented defaults when the consumer opts out.
 - **Hold for a minor or later** if a change breaks those contracts, removes a diagnostic code, reuses a prop for a different meaning, makes an optional peer mandatory, raises a minimum or requires a browser feature without a fallback. A diagnostic code retains its meaning permanently. Record replacement guidance even when retiring a code. The same patch boundary applies to preview APIs.
 - **Browser support** follows [feature requirements](apps/docs/src/app/(en)/docs/browser-support/page.mdx). An engine version recorded by CI describes an observation. A new hard browser minimum requires owner approval. The browser version floor, release cadence, maintenance duration and any long-term support line remain undecided.
-- **Security coverage** follows [SECURITY.md](SECURITY.md). During 0.x the latest published release receives fixes. There is no commitment to backport to earlier releases. A local candidate starts no support period.
+- **Security coverage** follows [SECURITY.md](.github/SECURITY.md). During 0.x the latest published release receives fixes. There is no commitment to backport to earlier releases. A local candidate starts no support period.
 
 ## Supported runtime versions
 
