@@ -277,8 +277,10 @@ export const CHECKS = [
       "packages/core/src/**",
       "packages/mcp/src/**",
     ],
-    builtFrom: [...RUNTIMES.map((runtime) => `@weiui/${runtime}`), "@weiui/mcp", "@weiui/docs"],
-    why: "The grader's self-test imports Core's and MCP's sources by relative path; the grader reads the runtimes' installed packages and the docs registry, so their builds count too (it runs after the build stage, never builds for itself).",
+    // The CLI build depends on docs#build:registry. Site-only edits do not affect the grader.
+    builtFrom: [...RUNTIMES.map((runtime) => `@weiui/${runtime}`), "@weiui/mcp", "@weiui/cli"],
+    build: true,
+    why: "The grader imports Core and MCP sources, reads the runtime packages and docs registry, and runs the built CLI to generate the agent kit.",
   },
   {
     name: "check:parity",

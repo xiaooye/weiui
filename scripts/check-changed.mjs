@@ -311,9 +311,13 @@ function cacheInputs(context) {
             : { kind: "files", files: outputFiles(byName.get(pkg), kind.outputs) };
       for (const pkg of turboNames) {
         const def = context.turbo.tasks[`${pkg}#build`] ?? context.turbo.tasks.build;
-        const outputs =
-          pkg === "@weiui/docs" && name === "evals:test" ? ["public/**"] : def.outputs;
-        builds[pkg].files = outputFiles(byName.get(pkg), outputs);
+        builds[pkg].files = outputFiles(byName.get(pkg), def.outputs);
+      }
+      if (name === "evals:test") {
+        const registry = context.turbo.tasks["@weiui/docs#build:registry"];
+        builds["@weiui/cli"].files.push(
+          ...outputFiles(byName.get("@weiui/docs"), registry.outputs),
+        );
       }
       const memo = new Map();
       return stepInputs(check, {
