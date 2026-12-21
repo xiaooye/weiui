@@ -11,46 +11,23 @@ on:
       - ".github/workflows/publish.yml"
       - ".changeset/**"
       - "packages/**"
+      - "apps/**"
+      - "pnpm-workspace.yaml"
       - "scripts/**"
       - "package.json"
       - "pnpm-lock.yaml"
       - "turbo.json"
-  push:
+  workflow_run:
+    workflows: [CI]
     branches: [main]
+    types: [completed]
 
-# No token is stored for npm: publishing authenticates with a short-lived OIDC identity (npm
-# trusted publishing), and the registry records provenance. A brand-new package name cannot be
-# published this way; its first version is published by hand (RELEASING.md).
 permissions:
   contents: read
 
-concurrency: ${{ github.workflow }}-${{ github.ref }}
+concurrency: publish-${{ github.ref }}
 
 jobs:
-  verify:
-    name: Verify before release
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24.23.0
-          package-manager-cache: false
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Everything CI runs
-        run: pnpm verify
-
   preflight:
     name: npm Package Preflight
     if: github.event_name == 'pull_request'
@@ -73,7 +50,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build and pack the published packages
-        run: pnpm build
+        run: pnpm exec turbo run build --filter=@wx-dev/ui
 
       - name: Check the tarballs
         run: pnpm check:package
@@ -82,7 +59,9 @@ jobs:
         run: pnpm exec changeset status --since HEAD
 
       - name: Verify the production Worker before merging to main
-        run: pnpm --filter @weiui/docs exec opennextjs-cloudflare build
+        run: |
+          pnpm --filter @weiui/docs run cf:build
+          jq -e --arg sha "$GITHUB_SHA" '.commit == $sha' apps/docs/.open-next/assets/weiui-build.json
 
       - name: What a release would publish
         run: |
@@ -92,18 +71,34 @@ jobs:
 
   version:
     name: Create or update release pull request
-    needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_sha == github.sha &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
     outputs:
       has-changesets: ${{ steps.changesets.outputs.has-changesets }}
+      version-changed: ${{ steps.version.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
+
+      - name: Detect a version change relative to main's first parent
+        id: version
+        run: |
+          before=$(git show HEAD^1:packages/ui/package.json | jq -er .version)
+          after=$(jq -er .version packages/ui/package.json)
+          if [[ "$before" != "$after" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
@@ -124,36 +119,44 @@ jobs:
           commit-message: "chore: version packages"
 
   release:
-    name: Release
-    # Only main can publish, after verification and when there are no pending changesets.
+    name: Publish verified archives to npm and GitHub
     needs: version
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.version.outputs.has-changesets == 'false'
+    if: needs.version.outputs.version-changed == 'true' && needs.version.outputs.has-changesets == 'false'
     runs-on: ubuntu-latest
     permissions:
-      contents: write # Push the release tag
-      id-token: write # npm trusted publishing (OIDC) and provenance
+      actions: read
+      contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.23.0
-          registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
-
-      # Trusted publishing needs npm 11.5.1 or newer.
-      - name: Use an npm that supports trusted publishing
-        run: npm install --global npm@12.2.3
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Publish the assembled packages with npm trusted publishing
-        run: pnpm release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          name: verified-npm
+          path: packages/ui/dist/tarballs
+      - name: Require the verified main revision and package version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
+          version=$(jq -er .version packages/ui/package.json)
+          jq -e --arg v "$version" '
+            (map(.name) | sort) == ["@wx-dev/ui","@wx-dev/ui-cli","@wx-dev/ui-mcp"]
+            and all(.[]; .version == $v)
+          ' packages/ui/dist/tarballs/index.json
+      - name: Publish the exact archives from CI with npm trusted publishing
         env:
           NPM_CONFIG_PROVENANCE: true
-
-      - name: Push the release tag
-        run: git push --tags
+        run: node scripts/publish-assembled.mjs
+      - name: Verify registry integrity and publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/github-release.mjs

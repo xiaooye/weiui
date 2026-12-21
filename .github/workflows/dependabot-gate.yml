@@ -14,8 +14,8 @@ concurrency:
 
 jobs:
   build:
-    if: github.actor == 'dependabot[bot]'
-    name: Workspace + Cloudflare Build
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    name: Verify workspace and Cloudflare build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,14 +26,40 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22.23.5
+          node-version: 24.23.0
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build workspace
-        run: pnpm build
+      - name: Verify the full workspace
+        run: pnpm verify
 
       - name: Verify Cloudflare production build
-        run: pnpm --filter @weiui/docs run cf:build
+        run: pnpm --filter @weiui/docs exec opennextjs-cloudflare build
+
+  metadata:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'dependabot/npm_and_yarn/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      update: ${{ steps.metadata.outputs.update-type }}
+    steps:
+      - id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+  eligible:
+    name: Eligible npm update on ${{ github.event.pull_request.base.sha }}
+    needs: [build, metadata]
+    if: >-
+      needs.metadata.outputs.update == 'version-update:semver-patch' ||
+      needs.metadata.outputs.update == 'version-update:semver-minor'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: echo "Signed Dependabot patch or minor update verified on this base."
