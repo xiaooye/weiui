@@ -1,0 +1,109 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { HeadingDemo } from "../../../../../components/demos/HeadingDemo";
+import { TextDemo } from "../../../../../components/demos/TextDemo";
+import { LabelDemo } from "../../../../../components/demos/LabelDemo";
+
+# 文本与排版
+
+用 Heading 建立内容层级，用 Text 呈现正文和辅助信息，用 Label 为表单控件提供名称。这些组件共享同一套字体样式。
+
+## 安装
+
+```tsx
+import { Heading, Text, Label } from "@weiui/react";
+```
+
+## 标题（Heading）
+
+<Runtimes name="Heading" />
+
+<RuntimeTabs component="Heading" />
+
+渲染语义化的标题元素（h1–h6），并统一标题字号样式。
+
+<Preview label="一级至六级标题">
+  <HeadingDemo />
+</Preview>
+
+```tsx
+import { Heading } from "@weiui/react";
+
+<Heading level={1}>Page title</Heading>
+<Heading level={2}>Section heading</Heading>
+<Heading level={3}>Subsection</Heading>
+<Heading level={4}>Card title</Heading>
+<Heading level={5}>Widget heading</Heading>
+<Heading level={6}>Caption heading</Heading>
+```
+
+### 标题级别
+
+| 级别 | 标签 | 类 | 字号和字重 |
+|-------|-----|-------|-----------------|
+| 1 | `<h1>` | `wui-heading--1` | `--wui-font-size-4xl`，bold |
+| 2 | `<h2>` | `wui-heading--2` | `--wui-font-size-3xl`，semibold（默认） |
+| 3 | `<h3>` | `wui-heading--3` | `--wui-font-size-2xl`，semibold |
+| 4 | `<h4>` | `wui-heading--4` | `--wui-font-size-xl`，semibold |
+| 5 | `<h5>` | `wui-heading--5` | `--wui-font-size-lg`，semibold |
+| 6 | `<h6>` | `wui-heading--6` | `--wui-font-size-base`，semibold |
+
+<ApiReference component="Heading" />
+
+---
+
+## 正文（Text）
+
+<Runtimes name="Text" />
+
+<RuntimeTabs component="Text" />
+
+将正文渲染为 `<p>`、`<span>` 或 `<div>`，支持字号、颜色和字重变体。
+
+<Preview label="字号、颜色与字重">
+  <TextDemo />
+</Preview>
+
+```tsx
+import { Text } from "@weiui/react";
+
+<Text>Default paragraph text</Text>
+<Text size="sm" color="muted">Small muted text</Text>
+<Text size="lg" color="primary" weight="semibold">Large primary text</Text>
+<Text as="span" color="destructive">Inline error text</Text>
+<Text color="success">Success message</Text>
+```
+
+<ApiReference component="Text" />
+
+---
+
+## 标签（Label）
+
+<Runtimes name="Label" />
+
+<RuntimeTabs component="Label" />
+
+用于呈现表单标签，渲染为 `<label>` 元素，并可显示必填标记。
+
+<Preview label="关联标签与表单控件">
+  <LabelDemo />
+</Preview>
+
+```tsx
+import { Label } from "@weiui/react";
+
+<Label htmlFor="email">Email address</Label>
+<Label htmlFor="name" required>Full name</Label>
+```
+
+可见的必填星号 `*` 带有 `aria-hidden="true"`。请在关联的输入框上设置 `aria-required`，便于辅助技术识别必填状态。
+
+<ApiReference component="Label" />
+
+---
+
+## 无障碍
+
+- `Heading` 渲染正确的语义元素——请按文档顺序使用各级标题。
+- `Text` 默认是用于块级文本的 `<p>`；行内请用 `as="span"`。
+- `Label.required` 的标记是 `aria-hidden` 的；请在输入框上配 `aria-required`。

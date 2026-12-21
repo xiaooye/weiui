@@ -1,0 +1,8 @@
+# One line ending in the repository and in every checkout, whatever the machine's own git settings:
+# the formatter writes LF, and a Windows checkout would otherwise turn every file back into CRLF.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

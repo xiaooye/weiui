@@ -1,0 +1,49 @@
+import { ColorSwatch } from "../../../../components/docs/ColorSwatch";
+
+# 颜色
+
+为界面设置颜色时，可以根据用途选择下列语义令牌。亮色和暗色主题会为同一令牌提供相应的颜色，均采用 OKLCH，由基础中性色及色相派生。点击色块可复制 CSS 变量。
+
+## 语义色
+
+<div className="wui-color-grid">
+  <ColorSwatch name="Primary" cssVar="--wui-color-primary" />
+  <ColorSwatch name="Primary foreground" cssVar="--wui-color-primary-foreground" />
+  <ColorSwatch name="Background" cssVar="--wui-color-background" />
+  <ColorSwatch name="Foreground" cssVar="--wui-color-foreground" />
+  <ColorSwatch name="Card" cssVar="--wui-color-card" />
+  <ColorSwatch name="Card foreground" cssVar="--wui-color-card-foreground" />
+  <ColorSwatch name="Muted" cssVar="--wui-color-muted" />
+  <ColorSwatch name="Muted foreground" cssVar="--wui-color-muted-foreground" />
+  <ColorSwatch name="Border" cssVar="--wui-color-border" />
+  <ColorSwatch name="Ring" cssVar="--wui-color-ring" />
+  <ColorSwatch name="Ring soft" cssVar="--wui-color-ring-soft" />
+</div>
+
+## 状态色
+
+<div className="wui-color-grid">
+  <ColorSwatch name="Destructive" cssVar="--wui-color-destructive" />
+  <ColorSwatch name="Success" cssVar="--wui-color-success" />
+  <ColorSwatch name="Warning" cssVar="--wui-color-warning" />
+</div>
+
+## 表面
+
+<div className="wui-color-grid">
+  <ColorSwatch name="Raised" cssVar="--wui-surface-raised" />
+  <ColorSwatch name="Overlay" cssVar="--wui-surface-overlay" />
+  <ColorSwatch name="Sunken" cssVar="--wui-surface-sunken" />
+</div>
+
+## 对比度
+
+为自定义按钮、状态文字或边框选色时，请按用途选用下列配对。WeiUI 的亮色和暗色样式表均会检查这些目标，任何一组不达标都会导致构建失败。在仓库中运行 `pnpm --filter @weiui/tokens validate` 可以查询各组实测比值。
+
+| 类别 | 令牌 | 目标 |
+|------|--------|--------|
+| 文字 | Foreground、Card foreground、Muted foreground，以及每种强调色的 `-text` 色阶，在每一种表面上 | 7:1 |
+| 强调色 | Primary、Destructive、Success、Warning 的填充色在各表面上，以及各自的 `-foreground` 在其填充色上 | 4.5:1 |
+| 非文字 | Border control 和 Ring 在各表面上 | 3:1 |
+
+主题生成器的配色规则见[主题定制](/docs/theming#contrast-by-construction)。

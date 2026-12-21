@@ -1,35 +1,55 @@
 "use client";
-import { forwardRef, useState, useRef, useMemo, useCallback, type ReactNode, type KeyboardEvent, type MouseEvent } from "react";
 import {
-  useReactTable,
+  type ColumnDef,
+  type ColumnFiltersState,
+  type ColumnPinningState,
+  type ColumnSizingState,
+  type ExpandedState,
+  flexRender,
   getCoreRowModel,
-  getSortedRowModel,
+  getExpandedRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
-  getExpandedRowModel,
-  flexRender,
-  type ColumnDef,
-  type SortingState,
-  type RowSelectionState,
-  type PaginationState,
-  type VisibilityState,
-  type ColumnPinningState,
-  type ColumnFiltersState,
-  type ExpandedState,
-  type ColumnSizingState,
+  getSortedRowModel,
   type OnChangeFn,
+  type PaginationState,
   type Row,
+  type RowSelectionState,
+  type SortingState,
+  useReactTable,
+  type VisibilityState,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { dataTableStrings } from "@weiui/core";
+import {
+  forwardRef,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  useCallback,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useFormat, useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
-export type DataTableSize = "comfortable" | "dense";
+export type DataTableDensity = "comfortable" | "dense";
+
+/**
+ * One column, of whatever value type: the columns `createColumnHelper` makes, each of the type of
+ * its own value, and plain `ColumnDef<TData>`. (`ColumnDef<TData, unknown>` alone takes only the
+ * columns whose value is `unknown`.)
+ */
+export type DataTableColumn<TData> = ColumnDef<TData, never> | ColumnDef<TData, unknown>;
 
 export interface DataTableProps<TData> {
   /** Array of row objects rendered into the table. */
   data: TData[];
   /** TanStack Table column definitions (with `accessorKey` / `header` / optional `cell`). */
-  columns: ColumnDef<TData, unknown>[];
+  columns: DataTableColumn<TData>[];
   /** Renders a global search input above the table. */
   searchable?: boolean;
   /** Placeholder for the global search input. @default "Search..." */
@@ -64,8 +84,8 @@ export interface DataTableProps<TData> {
   loading?: boolean;
   /** Label shown next to the spinner in the loading row. */
   loadingText?: string;
-  /** Size variant. `dense` uses reduced vertical padding. Default `comfortable`. */
-  size?: DataTableSize;
+  /** Row density. `dense` uses reduced vertical padding. Default `comfortable`. */
+  density?: DataTableDensity;
   /** Sticky table header on scroll. */
   stickyHeader?: boolean;
   /** Enable column resizing (drag handle on header). */
@@ -101,11 +121,11 @@ function DataTableInner<TData>(
     data,
     columns,
     searchable,
-    searchPlaceholder = "Search...",
+    searchPlaceholder: ownSearchPlaceholder,
     selectable,
     pageSize = 10,
     pageSizeOptions = [10, 20, 50, 100],
-    emptyText = "No results.",
+    emptyText: ownEmptyText,
     className,
     manualPagination = false,
     manualSorting = false,
@@ -116,8 +136,8 @@ function DataTableInner<TData>(
     onGlobalFilterChange,
     onRowSelectionChange,
     loading = false,
-    loadingText = "Loading...",
-    size = "comfortable",
+    loadingText: ownLoadingText,
+    density = "comfortable",
     stickyHeader = false,
     enableColumnResizing = false,
     enableColumnPinning = false,
@@ -135,6 +155,13 @@ function DataTableInner<TData>(
   }: DataTableProps<TData>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
+  const strings = useGroupStrings("dataTable", dataTableStrings);
+  // Its own on each table: two tables on a page do not share one ID.
+  const pageSizeId = useId();
+  const format = useFormat();
+  const searchPlaceholder = ownSearchPlaceholder ?? strings.searchPlaceholder;
+  const emptyText = ownEmptyText ?? strings.empty;
+  const loadingText = ownLoadingText ?? strings.loading;
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
@@ -144,6 +171,37 @@ function DataTableInner<TData>(
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const [columnSizing, setColumnSizing] = useState<ColumnSizingState>({});
+  // Capture on the separator, so cancellation and capture loss can roll back the live widths.
+  // Group headers resize their leaf columns in proportion to their starting widths.
+  const resizing = useRef<{
+    id: number;
+    start: number;
+    size: number;
+    direction: number;
+    before: ColumnSizingState;
+    columns: Array<[string, number]>;
+  } | null>(null);
+  const resize = (event: PointerEvent<HTMLHRElement>) => {
+    const drag = resizing.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    const delta = (event.clientX - drag.start) * drag.direction;
+    if (delta === 0) {
+      setColumnSizing(drag.before);
+      return;
+    }
+    const scale = Math.max(0, 1 + delta / drag.size);
+    const next = { ...drag.before };
+    for (const [key, width] of drag.columns) next[key] = Math.round(width * scale * 100) / 100;
+    setColumnSizing(next);
+  };
+  const stopResize = (event: PointerEvent<HTMLHRElement>) => {
+    const drag = resizing.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    if (event.type === "pointerup") resize(event);
+    else setColumnSizing(drag.before);
+    resizing.current = null;
+    event.currentTarget.removeAttribute("data-resizing");
+  };
   const [visibilityMenuOpen, setVisibilityMenuOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -156,25 +214,33 @@ function DataTableInner<TData>(
         size: 44,
         enableSorting: false,
         enableResizing: false,
+        // Each box sits in a label that is its hit area (a press on a label is a press on its
+        // control): --wui-size-target square, filling the cell's height (data-table.css).
         header: ({ table }) => (
-          <input
-            type="checkbox"
-            aria-label="Select all rows"
-            checked={table.getIsAllPageRowsSelected()}
-            ref={(el) => {
-              if (el) el.indeterminate = table.getIsSomePageRowsSelected();
-            }}
-            onChange={(e) => table.toggleAllPageRowsSelected(e.target.checked)}
-          />
+          <label className="wui-data-table__select">
+            <input
+              type="checkbox"
+              className="wui-data-table__checkbox"
+              aria-label={strings.selectAll}
+              checked={table.getIsAllPageRowsSelected()}
+              ref={(el) => {
+                if (el) el.indeterminate = table.getIsSomePageRowsSelected();
+              }}
+              onChange={(e) => table.toggleAllPageRowsSelected(e.target.checked)}
+            />
+          </label>
         ),
         cell: ({ row }) => (
-          <input
-            type="checkbox"
-            aria-label={`Select row ${row.id}`}
-            checked={row.getIsSelected()}
-            disabled={!row.getCanSelect()}
-            onChange={(e) => row.toggleSelected(e.target.checked)}
-          />
+          <label className="wui-data-table__select">
+            <input
+              type="checkbox"
+              className="wui-data-table__checkbox"
+              aria-label={strings.selectRow(row.id)}
+              checked={row.getIsSelected()}
+              disabled={!row.getCanSelect()}
+              onChange={(e) => row.toggleSelected(e.target.checked)}
+            />
+          </label>
         ),
       });
     }
@@ -202,9 +268,10 @@ function DataTableInner<TData>(
           ) : null,
       });
     }
-    cols.push(...columns);
+    // Whatever the type of a column's value, the table reads it as one it knows nothing of.
+    cols.push(...(columns as ColumnDef<TData, unknown>[]));
     return cols;
-  }, [columns, selectable, enableExpanding]);
+  }, [columns, selectable, enableExpanding, strings]);
 
   const table = useReactTable({
     data,
@@ -248,10 +315,7 @@ function DataTableInner<TData>(
     enableColumnResizing,
     enableColumnPinning,
     enableExpanding,
-    getRowCanExpand: enableExpanding
-      ? (getRowCanExpand ?? (() => true))
-      : undefined,
-    columnResizeMode: "onChange",
+    getRowCanExpand: enableExpanding ? (getRowCanExpand ?? (() => true)) : undefined,
     manualPagination,
     manualSorting,
     manualFiltering,
@@ -275,48 +339,79 @@ function DataTableInner<TData>(
     overscan: 8,
   });
   const virtualRows = rowVirtualizer.getVirtualItems();
-  const paddingTop = virtualize && virtualRows.length > 0 ? virtualRows[0]!.start : 0;
-  const paddingBottom =
-    virtualize && virtualRows.length > 0
-      ? rowVirtualizer.getTotalSize() - virtualRows[virtualRows.length - 1]!.end
-      : 0;
+  const firstVirtual = virtualize ? virtualRows[0] : undefined;
+  const lastVirtual = virtualize ? virtualRows[virtualRows.length - 1] : undefined;
+  const paddingTop = firstVirtual?.start ?? 0;
+  const paddingBottom = lastVirtual ? rowVirtualizer.getTotalSize() - lastVirtual.end : 0;
+  // The rows on the page: the virtualizer's window of them, or all of them.
+  const shownRows = virtualize
+    ? virtualRows.flatMap((virtual) => {
+        const row = rows[virtual.index];
+        return row === undefined ? [] : [row];
+      })
+    : rows;
+  // The room the rows outside the virtualizer's window take, kept by a row of that height in a
+  // body of its own that assistive technology skips: it is no row of the grid.
+  const spacer = (blockSize: number) =>
+    blockSize > 0 && (
+      <tbody aria-hidden="true">
+        <tr style={{ blockSize }}>
+          <td colSpan={totalColCount} style={{ padding: 0, border: 0 }} />
+        </tr>
+      </tbody>
+    );
 
-  const onGridKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLTableElement>) => {
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
-      const cell = target.closest<HTMLTableCellElement>("[data-wui-cell]");
-      if (!cell) return;
-      const tr = cell.parentElement as HTMLTableRowElement | null;
-      if (!tr) return;
-      const tbody = tr.parentElement;
-      if (!tbody) return;
-      const rowsNodes = Array.from(tbody.querySelectorAll<HTMLTableRowElement>(":scope > tr[data-wui-row]"));
-      const rowIdx = rowsNodes.indexOf(tr);
-      const cellsNodes = Array.from(tr.querySelectorAll<HTMLTableCellElement>(":scope > [data-wui-cell]"));
-      const colIdx = cellsNodes.indexOf(cell);
+  const onGridKeyDown = useCallback((e: KeyboardEvent<HTMLTableElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+    const cell = target.closest<HTMLTableCellElement>("[data-wui-cell]");
+    if (!cell) return;
+    const tr = cell.parentElement as HTMLTableRowElement | null;
+    if (!tr) return;
+    const tbody = tr.parentElement;
+    if (!tbody) return;
+    const rowsNodes = Array.from(
+      tbody.querySelectorAll<HTMLTableRowElement>(":scope > tr[data-wui-row]"),
+    );
+    const rowIdx = rowsNodes.indexOf(tr);
+    const cellsNodes = Array.from(
+      tr.querySelectorAll<HTMLTableCellElement>(":scope > [data-wui-cell]"),
+    );
+    const colIdx = cellsNodes.indexOf(cell);
 
-      const focusAt = (r: number, c: number) => {
-        const targetRow = rowsNodes[r];
-        if (!targetRow) return;
-        const targetCell = targetRow.querySelectorAll<HTMLTableCellElement>(":scope > [data-wui-cell]")[c];
-        if (targetCell) {
-          e.preventDefault();
-          targetCell.focus();
-        }
-      };
-
-      switch (e.key) {
-        case "ArrowDown": focusAt(rowIdx + 1, colIdx); break;
-        case "ArrowUp": focusAt(rowIdx - 1, colIdx); break;
-        case "ArrowRight": focusAt(rowIdx, colIdx + 1); break;
-        case "ArrowLeft": focusAt(rowIdx, colIdx - 1); break;
-        case "Home": focusAt(rowIdx, 0); break;
-        case "End": focusAt(rowIdx, cellsNodes.length - 1); break;
+    const focusAt = (r: number, c: number) => {
+      const targetRow = rowsNodes[r];
+      if (!targetRow) return;
+      const targetCell = targetRow.querySelectorAll<HTMLTableCellElement>(
+        ":scope > [data-wui-cell]",
+      )[c];
+      if (targetCell) {
+        e.preventDefault();
+        targetCell.focus();
       }
-    },
-    [],
-  );
+    };
+
+    switch (e.key) {
+      case "ArrowDown":
+        focusAt(rowIdx + 1, colIdx);
+        break;
+      case "ArrowUp":
+        focusAt(rowIdx - 1, colIdx);
+        break;
+      case "ArrowRight":
+        focusAt(rowIdx, colIdx + 1);
+        break;
+      case "ArrowLeft":
+        focusAt(rowIdx, colIdx - 1);
+        break;
+      case "Home":
+        focusAt(rowIdx, 0);
+        break;
+      case "End":
+        focusAt(rowIdx, cellsNodes.length - 1);
+        break;
+    }
+  }, []);
 
   const allLeafColumns = table.getAllLeafColumns().filter((c) => c.id !== "__wui_select__");
 
@@ -325,12 +420,13 @@ function DataTableInner<TData>(
       ref={ref}
       className={cn(
         "wui-data-table",
-        size === "dense" && "wui-data-table--dense",
+        density === "dense" && "wui-data-table--dense",
         stickyHeader && "wui-data-table--sticky",
         className,
       )}
-      data-loading={loading || undefined}
-      data-size={size}
+      data-wui-component="data-table"
+      data-loading={loading ? "" : undefined}
+      data-density={density}
       data-testid={dataTestId}
     >
       {(searchable || enableColumnVisibility) && (
@@ -344,7 +440,7 @@ function DataTableInner<TData>(
                 setGlobalFilter(e.target.value);
                 onGlobalFilterChange?.(e.target.value);
               }}
-              aria-label="Search table"
+              aria-label={strings.search}
             />
           )}
           {enableColumnVisibility && (
@@ -356,19 +452,25 @@ function DataTableInner<TData>(
                 aria-expanded={visibilityMenuOpen}
                 onClick={() => setVisibilityMenuOpen((s) => !s)}
               >
-                Columns
+                {strings.columns}
               </button>
               {visibilityMenuOpen && (
-                <div className="wui-data-table__visibility-menu" role="menu" aria-label="Toggle columns">
+                <div
+                  className="wui-data-table__visibility-menu"
+                  role="menu"
+                  aria-label={strings.toggleColumns}
+                >
                   {allLeafColumns.map((col) => (
                     <label key={col.id} className="wui-data-table__visibility-item">
                       <input
                         type="checkbox"
                         checked={col.getIsVisible()}
                         onChange={(e) => col.toggleVisibility(e.target.checked)}
-                        aria-label={`Toggle column ${col.id}`}
+                        aria-label={strings.toggleColumn(col.id)}
                       />
-                      <span>{typeof col.columnDef.header === "string" ? col.columnDef.header : col.id}</span>
+                      <span>
+                        {typeof col.columnDef.header === "string" ? col.columnDef.header : col.id}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -383,6 +485,7 @@ function DataTableInner<TData>(
         style={virtualize ? { overflowY: "auto", maxBlockSize: virtualHeight } : undefined}
       >
         <table
+          // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the APG data grid is a <table> given role="grid": the table keeps its native rows, cells and headers, and the arrow keys (onGridKeyDown) move among the cells as a grid's do.
           role="grid"
           aria-busy={loading || undefined}
           onKeyDown={onGridKeyDown}
@@ -400,8 +503,8 @@ function DataTableInner<TData>(
                   return (
                     <th
                       key={header.id}
-                      data-sortable={canSort || undefined}
-                      data-select-col={isSelectCol || undefined}
+                      data-sortable={canSort ? "" : undefined}
+                      data-select-col={isSelectCol ? "" : undefined}
                       data-pinned={pin || undefined}
                       aria-sort={
                         sorted === "asc"
@@ -410,32 +513,46 @@ function DataTableInner<TData>(
                             ? "descending"
                             : undefined
                       }
-                      onClick={canSort ? header.column.getToggleSortingHandler() : undefined}
-                      style={
-                        enableColumnResizing
-                          ? { inlineSize: header.getSize() }
+                      // A press anywhere in the cell sorts; the button inside is what the
+                      // keyboard reaches, and its click arrives here.
+                      onClick={
+                        canSort
+                          ? (event) => {
+                              if ((event.target as Element).closest(".wui-data-table__resizer"))
+                                return;
+                              header.column.getToggleSortingHandler()?.(event);
+                            }
                           : undefined
                       }
+                      style={enableColumnResizing ? { inlineSize: header.getSize() } : undefined}
                     >
                       <div className="wui-data-table__th-content">
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(header.column.columnDef.header, header.getContext())}
-                        {canSort && (
-                          <span
-                            className="wui-data-table__sort-icon"
-                            data-active={sorted || undefined}
-                            aria-hidden="true"
-                          >
-                            {sorted === "asc" ? "\u2191" : sorted === "desc" ? "\u2193" : "\u2195"}
-                          </span>
+                        {header.isPlaceholder ? null : canSort ? (
+                          // A button, so the keyboard sorts too; the header cell says how
+                          // (`aria-sort`), and the arrow is decoration.
+                          <button type="button" className="wui-data-table__sort">
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            <span
+                              className="wui-data-table__sort-icon"
+                              data-active={sorted ? "" : undefined}
+                              aria-hidden="true"
+                            >
+                              {sorted === "asc"
+                                ? "\u2191"
+                                : sorted === "desc"
+                                  ? "\u2193"
+                                  : "\u2195"}
+                            </span>
+                          </button>
+                        ) : (
+                          flexRender(header.column.columnDef.header, header.getContext())
                         )}
                         {enableColumnPinning && !isSelectCol && (
                           <span className="wui-data-table__pin-actions">
                             <button
                               type="button"
                               className="wui-data-table__pin-btn"
-                              aria-label={`Pin column ${header.column.id} left`}
+                              aria-label={strings.pinLeft(header.column.id)}
                               aria-pressed={pin === "left"}
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -447,7 +564,7 @@ function DataTableInner<TData>(
                             <button
                               type="button"
                               className="wui-data-table__pin-btn"
-                              aria-label={`Pin column ${header.column.id} right`}
+                              aria-label={strings.pinRight(header.column.id)}
                               aria-pressed={pin === "right"}
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -460,14 +577,37 @@ function DataTableInner<TData>(
                         )}
                       </div>
                       {canResize && (
-                        <span
+                        <hr
                           className="wui-data-table__resizer"
-                          role="separator"
                           aria-orientation="vertical"
-                          aria-label={`Resize column ${header.column.id}`}
-                          onMouseDown={header.getResizeHandler()}
-                          onTouchStart={header.getResizeHandler()}
-                          data-resizing={header.column.getIsResizing() || undefined}
+                          aria-label={strings.resizeColumn(header.column.id)}
+                          onPointerDown={(event) => {
+                            if (
+                              resizing.current ||
+                              event.button !== 0 ||
+                              !event.isPrimary ||
+                              !header.getSize()
+                            )
+                              return;
+                            const node = event.currentTarget;
+                            node.setPointerCapture(event.pointerId);
+                            resizing.current = {
+                              id: event.pointerId,
+                              start: event.clientX,
+                              size: header.getSize(),
+                              direction: getComputedStyle(node).direction === "rtl" ? -1 : 1,
+                              before: columnSizing,
+                              columns: header
+                                .getLeafHeaders()
+                                .filter((h) => !h.subHeaders.length)
+                                .map((h) => [h.column.id, h.column.getSize()]),
+                            };
+                            node.setAttribute("data-resizing", "");
+                          }}
+                          onPointerMove={resize}
+                          onPointerUp={stopResize}
+                          onPointerCancel={stopResize}
+                          onLostPointerCapture={stopResize}
                         />
                       )}
                     </th>
@@ -478,17 +618,23 @@ function DataTableInner<TData>(
             {enableColumnFilters && (
               <tr className="wui-data-table__filter-row">
                 {table.getHeaderGroups()[0]?.headers.map((header) => {
-                  const canFilter = header.column.getCanFilter() && header.column.id !== "__wui_select__";
+                  const canFilter =
+                    header.column.getCanFilter() && header.column.id !== "__wui_select__";
                   return (
-                    <th key={`f-${header.id}`} data-select-col={header.column.id === "__wui_select__" || undefined}>
+                    <th
+                      key={`f-${header.id}`}
+                      data-select-col={header.column.id === "__wui_select__" ? "" : undefined}
+                    >
                       {canFilter && (
                         <input
                           type="text"
                           className="wui-data-table__column-filter"
-                          aria-label={`Filter ${header.column.id}`}
+                          aria-label={strings.filter(header.column.id)}
                           value={(header.column.getFilterValue() as string | undefined) ?? ""}
-                          onChange={(e) => header.column.setFilterValue(e.target.value || undefined)}
-                          placeholder="Filter..."
+                          onChange={(e) =>
+                            header.column.setFilterValue(e.target.value || undefined)
+                          }
+                          placeholder={strings.filterPlaceholder}
                         />
                       )}
                     </th>
@@ -497,6 +643,7 @@ function DataTableInner<TData>(
               </tr>
             )}
           </thead>
+          {!loading && rows.length > 0 && spacer(paddingTop)}
           <tbody>
             {loading ? (
               <tr>
@@ -505,28 +652,16 @@ function DataTableInner<TData>(
                 </td>
               </tr>
             ) : rows.length > 0 ? (
-              <>
-                {paddingTop > 0 && (
-                  <tr aria-hidden="true" style={{ blockSize: paddingTop }}>
-                    <td colSpan={totalColCount} style={{ padding: 0, border: 0 }} />
-                  </tr>
-                )}
-                {(virtualize ? virtualRows.map((v) => rows[v.index]!) : rows).map((row) => (
-                  <RowFragment<TData>
-                    key={row.id}
-                    row={row}
-                    selectable={selectable ?? false}
-                    onRowClick={onRowClick}
-                    renderSubRow={renderSubRow}
-                    enableExpanding={enableExpanding}
-                  />
-                ))}
-                {paddingBottom > 0 && (
-                  <tr aria-hidden="true" style={{ blockSize: paddingBottom }}>
-                    <td colSpan={totalColCount} style={{ padding: 0, border: 0 }} />
-                  </tr>
-                )}
-              </>
+              shownRows.map((row) => (
+                <RowFragment<TData>
+                  key={row.id}
+                  row={row}
+                  selectable={selectable ?? false}
+                  onRowClick={onRowClick}
+                  renderSubRow={renderSubRow}
+                  enableExpanding={enableExpanding}
+                />
+              ))
             ) : (
               <tr>
                 <td colSpan={totalColCount} className="wui-data-table__empty">
@@ -535,13 +670,14 @@ function DataTableInner<TData>(
               </tr>
             )}
           </tbody>
+          {!loading && rows.length > 0 && spacer(paddingBottom)}
         </table>
       </div>
       <div className="wui-data-table__pagination">
         <div className="wui-data-table__page-size">
-          <label htmlFor="wui-data-table-page-size">Rows per page:</label>
+          <label htmlFor={pageSizeId}>{strings.rowsPerPage}</label>
           <select
-            id="wui-data-table-page-size"
+            id={pageSizeId}
             className="wui-data-table__page-size-select"
             value={table.getState().pagination.pageSize}
             onChange={(e) => {
@@ -556,7 +692,11 @@ function DataTableInner<TData>(
           </select>
         </div>
         <span>
-          Page {table.getState().pagination.pageIndex + 1} of {Math.max(1, pageCount)}
+          {strings.pageOf(
+            table.getState().pagination.pageIndex + 1,
+            Math.max(1, pageCount),
+            format,
+          )}
         </span>
         <div className="wui-data-table__page-btns">
           <button
@@ -564,8 +704,8 @@ function DataTableInner<TData>(
             className="wui-data-table__page-btn"
             onClick={() => table.firstPage()}
             disabled={!table.getCanPreviousPage()}
-            data-disabled={!table.getCanPreviousPage() || undefined}
-            aria-label="First page"
+            data-disabled={!table.getCanPreviousPage() ? "" : undefined}
+            aria-label={strings.firstPage}
           >
             {"\u00AB"}
           </button>
@@ -574,8 +714,8 @@ function DataTableInner<TData>(
             className="wui-data-table__page-btn"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
-            data-disabled={!table.getCanPreviousPage() || undefined}
-            aria-label="Previous page"
+            data-disabled={!table.getCanPreviousPage() ? "" : undefined}
+            aria-label={strings.previousPage}
           >
             &lsaquo;
           </button>
@@ -584,8 +724,8 @@ function DataTableInner<TData>(
             className="wui-data-table__page-btn"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
-            data-disabled={!table.getCanNextPage() || undefined}
-            aria-label="Next page"
+            data-disabled={!table.getCanNextPage() ? "" : undefined}
+            aria-label={strings.nextPage}
           >
             &rsaquo;
           </button>
@@ -594,8 +734,8 @@ function DataTableInner<TData>(
             className="wui-data-table__page-btn"
             onClick={() => table.lastPage()}
             disabled={!table.getCanNextPage()}
-            data-disabled={!table.getCanNextPage() || undefined}
-            aria-label="Last page"
+            data-disabled={!table.getCanNextPage() ? "" : undefined}
+            aria-label={strings.lastPage}
           >
             {"\u00BB"}
           </button>
@@ -613,17 +753,33 @@ interface RowFragmentProps<TData> {
   enableExpanding: boolean;
 }
 
-function RowFragment<TData>({ row, selectable, onRowClick, renderSubRow, enableExpanding }: RowFragmentProps<TData>) {
+function RowFragment<TData>({
+  row,
+  selectable,
+  onRowClick,
+  renderSubRow,
+  enableExpanding,
+}: RowFragmentProps<TData>) {
   const isExpanded = enableExpanding && row.getIsExpanded();
   const cells = row.getVisibleCells();
   return (
     <>
       <tr
         data-wui-row
-        data-selected={row.getIsSelected() || undefined}
+        data-selected={row.getIsSelected() ? "" : undefined}
         aria-selected={selectable ? row.getIsSelected() : undefined}
         data-clickable={onRowClick ? "" : undefined}
-        onClick={onRowClick ? (e) => onRowClick(row.original, e) : undefined}
+        onClick={
+          onRowClick
+            ? (e) => {
+                // Selecting is not a press on the row, as the expander's is not; and a press on the
+                // select label beside its box would reach the row twice (the label's click, then the
+                // one the label sends the box).
+                if ((e.target as Element).closest(".wui-data-table__select")) return;
+                onRowClick(row.original, e);
+              }
+            : undefined
+        }
       >
         {cells.map((cell) => {
           const isSelectCol = cell.column.id === "__wui_select__";
@@ -634,8 +790,8 @@ function RowFragment<TData>({ row, selectable, onRowClick, renderSubRow, enableE
               key={cell.id}
               data-wui-cell
               tabIndex={-1}
-              data-select-col={isSelectCol || undefined}
-              data-expander-col={isExpanderCol || undefined}
+              data-select-col={isSelectCol ? "" : undefined}
+              data-expander-col={isExpanderCol ? "" : undefined}
               data-pinned={pin || undefined}
             >
               {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -656,5 +812,8 @@ const DataTableForwarded = forwardRef(DataTableInner);
 DataTableForwarded.displayName = "DataTable";
 
 export const DataTable = DataTableForwarded as <TData>(
-  props: DataTableProps<TData> & { ref?: React.Ref<HTMLDivElement> },
+  props: DataTableProps<TData> & {
+    /** Reference to the outer table container element. */
+    ref?: React.Ref<HTMLDivElement>;
+  },
 ) => React.ReactElement;

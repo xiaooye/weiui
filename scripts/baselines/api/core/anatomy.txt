@@ -1,0 +1,4 @@
+ComponentAnatomy	type
+anatomy	value
+createAnatomy	value
+partIdentity	value

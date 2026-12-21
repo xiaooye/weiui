@@ -1,0 +1,3 @@
+WuiSelectElement	value
+WuiSelectEventMap	type
+defineSelect	value

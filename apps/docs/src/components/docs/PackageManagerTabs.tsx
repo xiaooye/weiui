@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { publicText } from "@weiui/core/distribution";
 import {
   Button,
   Code,
@@ -13,6 +13,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@weiui/react";
+import { useEffect, useRef, useState } from "react";
+import { useMessages } from "../../i18n/client";
+import { readStorage, writeStorage } from "../../lib/safe-storage";
+import { useScrollFocus } from "../../lib/use-scroll-focus";
 
 interface Props {
   command: string;
@@ -30,18 +34,22 @@ type ManagerId = (typeof MANAGERS)[number]["id"];
 export function PackageManagerTabs({ command }: Props) {
   const [active, setActive] = useState<ManagerId>("pnpm");
   const [copied, setCopied] = useState(false);
+  const messages = useMessages();
 
   useEffect(() => {
-    const stored = localStorage.getItem("wui-pm") as ManagerId | null;
-    if (stored && MANAGERS.some((m) => m.id === stored)) setActive(stored);
+    const stored = readStorage("wui-pm");
+    const known = MANAGERS.find((m) => m.id === stored);
+    if (known) setActive(known.id);
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("wui-pm", active);
+    writeStorage("wui-pm", active);
   }, [active]);
 
+  // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   const current = MANAGERS.find((m) => m.id === active)!;
-  const full = `${current.prefix} ${command}`;
+  // `command` names the internal unit (`@weiui/react`); the reader installs the published package.
+  const full = publicText(`${current.prefix} ${command}`);
 
   const onCopy = async () => {
     try {
@@ -54,13 +62,9 @@ export function PackageManagerTabs({ command }: Props) {
   };
 
   return (
-    <Tabs
-      value={active}
-      onValueChange={(v) => setActive(v as ManagerId)}
-      className="wui-pm-tabs"
-    >
+    <Tabs value={active} onValueChange={(v) => setActive(v as ManagerId)} className="wui-pm-tabs">
       <Stack direction="row" gap={2} className="wui-pm-tabs__row">
-        <TabsList className="wui-pm-tabs__list">
+        <TabsList className="wui-pm-tabs__list" aria-label={messages.code.packageManager}>
           {MANAGERS.map((m) => (
             <TabsTrigger key={m.id} value={m.id}>
               {m.label}
@@ -74,22 +78,32 @@ export function PackageManagerTabs({ command }: Props) {
               size="sm"
               iconOnly
               onClick={onCopy}
-              aria-label={copied ? "Copied" : "Copy command"}
+              aria-label={copied ? messages.code.copied : messages.code.copyCommand}
               className="wui-pm-tabs__copy"
             >
               <span aria-hidden="true">{copied ? "\u2713" : "\u29C9"}</span>
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{copied ? "Copied" : "Copy command"}</TooltipContent>
+          <TooltipContent>
+            {copied ? messages.code.copied : messages.code.copyCommand}
+          </TooltipContent>
         </Tooltip>
       </Stack>
       {MANAGERS.map((m) => (
         <TabsContent key={m.id} value={m.id} className="wui-pm-tabs__panel">
-          <pre className="wui-pm-tabs__cmd">
-            <Code>{`${m.prefix} ${command}`}</Code>
-          </pre>
+          <Command text={publicText(`${m.prefix} ${command}`)} />
         </TabsContent>
       ))}
     </Tabs>
+  );
+}
+
+/** One manager's command; focusable while it is wider than its panel, so a keyboard can scroll it. */
+function Command({ text }: { text: string }) {
+  const ref = useRef<HTMLPreElement>(null);
+  return (
+    <pre ref={ref} className="wui-pm-tabs__cmd" tabIndex={useScrollFocus(ref)}>
+      <Code>{text}</Code>
+    </pre>
   );
 }

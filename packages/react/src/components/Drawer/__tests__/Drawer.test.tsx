@@ -1,13 +1,13 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import {
   Drawer,
-  DrawerTrigger,
-  DrawerContent,
-  DrawerHeader,
-  DrawerFooter,
   DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTrigger,
 } from "../Drawer";
 
 function TestDrawer() {
@@ -59,6 +59,20 @@ describe("Drawer", () => {
     );
     await userEvent.setup().click(screen.getByText("Open"));
     expect(screen.getByRole("dialog")).toHaveClass("wui-drawer--left");
+  });
+
+  it.each(["start", "end"] as const)("accepts the logical side %s", async (side) => {
+    render(
+      <Drawer side={side}>
+        <DrawerTrigger>Open</DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>Head</DrawerHeader>
+        </DrawerContent>
+      </Drawer>,
+    );
+    await userEvent.setup().click(screen.getByText("Open"));
+    expect(screen.getByRole("dialog")).toHaveClass(`wui-drawer--${side}`);
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-side", side);
   });
 });
 

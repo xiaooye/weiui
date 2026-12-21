@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useRef, type RefObject } from "react";
+import { type RefObject, useCallback, useRef } from "react";
 
 export interface UseVirtualAnchorResult {
   /** Ref to attach to a <MenuTrigger>/<PopoverTrigger> invisible button. */

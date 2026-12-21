@@ -1,0 +1,33 @@
+{
+  "id": "migrate-rating-onchange",
+  "category": "migration",
+  "runtime": "react",
+  "prompt": "This rating widget uses an old WeiUI prop and fails to compile. Fix it for the current version without changing what it does.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "starter": {
+    "App.tsx": "\nimport { useState } from \"react\";\nimport { Rating } from \"@weiui/react\";\n\nexport default function App() {\n  const [score, setScore] = useState(3);\n  return (\n    <div>\n      <Rating aria-label=\"Your rating\" value={score} onChange={setScore} />\n      <p>Score: {score}</p>\n    </div>\n  );\n}\n"
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustMatch": [
+      {
+        "pattern": "onValueChange",
+        "why": "Rating reports through onValueChange"
+      }
+    ],
+    "mustNotMatch": [
+      {
+        "pattern": "onChange",
+        "why": "Rating has no onChange any more"
+      }
+    ],
+    "scenario": [
+      {
+        "expectText": "Score: 3"
+      }
+    ]
+  }
+}

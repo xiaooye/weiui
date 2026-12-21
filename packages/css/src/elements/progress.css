@@ -1,6 +1,7 @@
 @layer wui-elements {
   .wui-progress {
-    inline-size: 100%; block-size: 8px;
+    inline-size: 100%;
+    block-size: 8px;
     background-color: var(--wui-color-muted);
     border-radius: var(--wui-shape-radius-full);
     overflow: hidden;
@@ -12,8 +13,12 @@
     border-radius: var(--wui-shape-radius-full);
     box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.15);
   }
-  .wui-progress--sm { block-size: 4px; }
-  .wui-progress--lg { block-size: 12px; }
+  .wui-progress--sm {
+    block-size: 4px;
+  }
+  .wui-progress--lg {
+    block-size: 12px;
+  }
   .wui-progress--success .wui-progress__bar {
     background-color: var(--wui-color-success);
     box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-success-foreground) l c h / 0.15);
@@ -35,25 +40,34 @@
     }
   }
 
+  /* Essential progress: a third of the bar sweeps along the track at full motion; at reduced the
+     central segment pulses without moving (a11y/motion.css). The bar itself fills the track and is cut
+     to the part that shows, so that nothing of it lies outside the track's box. */
   .wui-progress--indeterminate .wui-progress__bar {
-    inline-size: 30%;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .wui-progress--indeterminate .wui-progress__bar {
-      animation: wui-progress-indeterminate 1.5s var(--wui-motion-easing-emphasized) infinite;
-    }
+    inline-size: 100%;
+    clip-path: inset(0 34% round var(--wui-shape-radius-full));
+    animation: wui-progress-indeterminate 1.5s var(--wui-motion-easing-emphasized) 3;
+    --wui-motion-reduced-animation: wui-motion-pulse;
   }
   @keyframes wui-progress-indeterminate {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(400%); }
+    0% {
+      clip-path: inset(0 100% 0 -30% round var(--wui-shape-radius-full));
+    }
+    100% {
+      clip-path: inset(0 -30% 0 100% round var(--wui-shape-radius-full));
+    }
   }
 
   .wui-progress--with-label {
     position: relative;
-    block-size: 18px;
+    block-size: 1.125rem;
   }
-  .wui-progress--with-label.wui-progress--sm { block-size: 14px; }
-  .wui-progress--with-label.wui-progress--lg { block-size: 22px; }
+  .wui-progress--with-label.wui-progress--sm {
+    block-size: 0.875rem;
+  }
+  .wui-progress--with-label.wui-progress--lg {
+    block-size: 1.375rem;
+  }
   .wui-progress__label {
     position: absolute;
     inset-inline: 0;
@@ -66,5 +80,16 @@
     color: var(--wui-color-foreground);
     pointer-events: none;
     mix-blend-mode: difference;
+  }
+
+  @media (forced-colors: active) {
+    /* The bar is a fill on a fill: the track gets a border, the bar the selection color. */
+    .wui-progress {
+      border: 1px solid CanvasText;
+    }
+    .wui-progress__bar {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
   }
 }

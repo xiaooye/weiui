@@ -1,8 +1,30 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "../../Tabs";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../Tabs";
 
 describe("Tabs (React re-export)", () => {
+  it("forwards a ref from each part to its element", () => {
+    const list = createRef<HTMLDivElement>();
+    const trigger = createRef<HTMLButtonElement>();
+    const content = createRef<HTMLDivElement>();
+    render(
+      <Tabs defaultValue="a">
+        <TabsList ref={list}>
+          <TabsTrigger ref={trigger} value="a">
+            A
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent ref={content} value="a">
+          content-a
+        </TabsContent>
+      </Tabs>,
+    );
+    expect(list.current).toBe(screen.getByRole("tablist"));
+    expect(trigger.current).toBe(screen.getByRole("tab", { name: "A" }));
+    expect(content.current).toBe(screen.getByRole("tabpanel"));
+  });
+
   it("renders tab triggers and content", () => {
     render(
       <Tabs defaultValue="a">
@@ -29,8 +51,9 @@ describe("Tabs (React re-export)", () => {
         <TabsContent value="b">content-b</TabsContent>
       </Tabs>,
     );
-    expect(screen.getByText("content-a")).toBeInTheDocument();
-    expect(screen.queryByText("content-b")).not.toBeInTheDocument();
+    // Every panel is rendered (its blueprint has no `when`); Core hides the inactive ones.
+    expect(screen.getByText("content-a")).toBeVisible();
+    expect(screen.getByText("content-b")).not.toBeVisible();
   });
 
   it("switches panels when a trigger is clicked (uncontrolled)", () => {
@@ -45,8 +68,8 @@ describe("Tabs (React re-export)", () => {
       </Tabs>,
     );
     fireEvent.click(screen.getByRole("tab", { name: "B" }));
-    expect(screen.queryByText("content-a")).not.toBeInTheDocument();
-    expect(screen.getByText("content-b")).toBeInTheDocument();
+    expect(screen.getByText("content-a")).not.toBeVisible();
+    expect(screen.getByText("content-b")).toBeVisible();
   });
 
   it("calls onValueChange when a trigger is clicked", () => {
@@ -116,9 +139,13 @@ describe("Tabs (React re-export)", () => {
     const { container } = render(
       <Tabs defaultValue="a" className="extra">
         <TabsList className="list-extra">
-          <TabsTrigger value="a" className="trig-extra">A</TabsTrigger>
+          <TabsTrigger value="a" className="trig-extra">
+            A
+          </TabsTrigger>
         </TabsList>
-        <TabsContent value="a" className="content-extra">x</TabsContent>
+        <TabsContent value="a" className="content-extra">
+          x
+        </TabsContent>
       </Tabs>,
     );
     expect(container.querySelector(".wui-tabs.extra")).toBeInTheDocument();

@@ -2,19 +2,19 @@
   "shape": {
     "radius": {
       "none": { "$value": "0px", "$type": "dimension" },
-      "sm":   { "$value": "4px", "$type": "dimension" },
+      "sm": { "$value": "4px", "$type": "dimension" },
       "base": { "$value": "6px", "$type": "dimension" },
-      "md":   { "$value": "8px", "$type": "dimension" },
-      "lg":   { "$value": "12px", "$type": "dimension" },
-      "xl":   { "$value": "16px", "$type": "dimension" },
-      "2xl":  { "$value": "24px", "$type": "dimension" },
+      "md": { "$value": "8px", "$type": "dimension" },
+      "lg": { "$value": "12px", "$type": "dimension" },
+      "xl": { "$value": "16px", "$type": "dimension" },
+      "2xl": { "$value": "24px", "$type": "dimension" },
       "full": { "$value": "9999px", "$type": "dimension" }
     },
     "border": {
       "width": {
-        "thin":   { "$value": "1px", "$type": "dimension" },
+        "thin": { "$value": "1px", "$type": "dimension" },
         "medium": { "$value": "2px", "$type": "dimension" },
-        "thick":  { "$value": "3px", "$type": "dimension" }
+        "thick": { "$value": "3px", "$type": "dimension" }
       }
     }
   }

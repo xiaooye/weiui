@@ -1,300 +1,299 @@
+// Generated from packages/core/src/blueprint/components/file-upload.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated c9f442407d51b29f
 "use client";
-import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
-import { useControllable } from "@weiui/headless";
+import {
+  announceFormValue,
+  type FileRejection,
+  type FileUploadController,
+  fieldValidityProps,
+  fileNames,
+  fileUploadStrings as fileUploadDefaults,
+  formFieldInvalid,
+  keyedEntries,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  Fragment,
+  forwardRef,
+  type ReactNode,
+  useContext,
+  useId,
+  useRef,
+} from "react";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
+import { useFileUpload } from "../../headless/components/FileUpload/use-file-upload";
+import {
+  FormValidationContext,
+  useFormValidationState,
+} from "../../headless/components/Form/form-context";
+import { useControlLabelRef } from "../../headless/hooks/use-diagnostics";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
+import { openFilePicker, setFiles, useFollowing } from "../../headless/hooks/use-page";
+import { domProps } from "../../headless/utils/dom-props";
+import { keepTyped } from "../../headless/utils/keep-typed";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
-export type FileUploadError = {
-  reason: "size" | "type" | "count";
-  file: File;
-  message: string;
-};
+/** What FileUpload gives its parts: a new object each render, so that each reads the controller afresh. */
+const FileUploadContext = /* @__PURE__ */ createContext<{
+  readonly controller: FileUploadController<File>;
+} | null>(null);
 
-export interface FileUploadProps {
-  /** Comma-separated list of accepted MIME types or file extensions. */
+export interface FileUploadProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "accept"
+    | "children"
+    | "disabled"
+    | "files"
+    | "form"
+    | "hint"
+    | "label"
+    | "maxFiles"
+    | "maxSize"
+    | "multiple"
+    | "name"
+    | "onError"
+    | "onFilesAdd"
+    | "onFilesChange"
+    | "progress"
+    | "required"
+    | "thumbnails"
+  > {
+  /** Comma-separated MIME types (`image/*`, `image/png`) or extensions (`.pdf`). */
   accept?: string;
-  /** Allows selecting multiple files. */
+  /**
+   * Several files may be selected; otherwise a new file replaces the one held, and the others given
+   * with it are turned away (`count`).
+   */
   multiple?: boolean;
-  /** Maximum size per file, in bytes. */
+  /** The largest a file may be, in bytes. */
   maxSize?: number;
-  /** Maximum total number of files that may be selected. */
+  /** The most files that may be held. */
   maxFiles?: number;
-  /** Disables interaction and applies the disabled styling. */
   disabled?: boolean;
-  /** Called when the accepted file list changes. */
-  onChange?: (files: File[]) => void;
-  /** Called when a file is rejected for size, type, or count. */
-  onError?: (error: FileUploadError) => void;
-  /** Additional CSS classes merged onto the root element. */
-  className?: string;
-  /** Accessible label shown above the dropzone. */
-  label?: string;
-  /** Helper text shown below the dropzone. */
-  hint?: string;
-  /** Controlled file list. Pair with `onFilesChange`. */
-  files?: File[];
-  /** Controlled-mode callback when files change. */
-  onFilesChange?: (files: File[]) => void;
-  /** Upload progress per file keyed by `file.name` (0–100). */
-  progress?: Record<string, number>;
-  /** Render image thumbnail previews for image-typed files. */
+  /**
+   * The owner's files, while it holds one: shown as given, and changes are only reported. With
+   * `onFilesChange`, the owner holds it.
+   */
+  files?: readonly File[];
+  /** Upload progress per file name, from 0 to 100. */
+  progress?: Readonly<Record<string, number>>;
+  /** Called with each file that was turned away. */
+  onError?: (rejection: FileRejection<File>) => void;
+  /**
+   * Called after each attempt to add files — picked, dropped or given to `addFiles` — with the
+   * files it took, and those it turned away in the details.
+   */
+  onFilesAdd?: (accepted: File[], details: { rejections: readonly FileRejection<File>[] }) => void;
+  /**
+   * Shows a thumbnail of each image file held: `getPreviewUrl` gives an object URL for it, kept
+   * while the file is held. (Added 2026-12-17.)
+   */
   thumbnails?: boolean;
+  /**
+   * The drop zone's accessible name (the strings table's `fileUpload.dropzone` by default). Without
+   * it, the `aria-label` written on the file upload.
+   */
+  label?: string;
+  /** Helper text shown under the drop zone's label. */
+  hint?: string;
+  /** The name the files are submitted under with a form, by the native input. */
+  name?: string;
+  /** The ID of the form the files are submitted with, when not the one it sits in. */
+  form?: string;
+  /** The form is invalid while no file is held. */
+  required?: boolean;
+  /** Called with the files an interaction asks for. */
+  onFilesChange?: (files: File[]) => void;
+  /** This part has no default content slot; children are not rendered. */
+  children?: ReactNode;
 }
 
-function matchesAccept(file: File, accept: string): boolean {
-  const patterns = accept.split(",").map((s) => s.trim()).filter(Boolean);
-  if (patterns.length === 0) return true;
-  return patterns.some((pattern) => {
-    if (pattern.startsWith(".")) {
-      return file.name.toLowerCase().endsWith(pattern.toLowerCase());
-    }
-    if (pattern.endsWith("/*")) {
-      const base = pattern.slice(0, -1);
-      return file.type.startsWith(base);
-    }
-    return file.type === pattern;
-  });
-}
-
-export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
-  (
+export const FileUpload = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, FileUploadProps>(function FileUpload(
     {
+      accept,
+      multiple = false,
+      maxSize,
+      maxFiles,
+      disabled = false,
+      files,
+      progress,
+      onError,
+      onFilesAdd,
+      thumbnails = false,
+      label,
+      hint,
+      name,
+      form,
+      required = false,
+      onFilesChange,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      ...rest
+    },
+    ref,
+  ) {
+    const partId = useId();
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const formContext = useContext(FormValidationContext);
+    useFormValidationState(formContext);
+    const fileUploadStrings = useGroupStrings("fileUpload", fileUploadDefaults);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const formAnchorRef = useRef<HTMLInputElement>(null);
+    const controller = useFileUpload({
       accept,
       multiple,
       maxSize,
       maxFiles,
       disabled,
-      onChange,
-      onError,
-      className,
-      label = "Click or drag files here",
-      hint,
-      files: controlledFiles,
+      label: label ?? attrAriaLabel,
+      labelledBy: attrAriaLabelledby,
+      describedBy: attrAriaDescribedby,
+      files,
       onFilesChange,
       progress,
+      onError,
+      onFilesAdd,
+      openPicker: () => openFilePicker(inputRef.current),
       thumbnails,
-    },
-    ref,
-  ) => {
-    const [files, setFiles] = useControllable<File[]>({
-      value: controlledFiles,
-      defaultValue: [],
-      onChange: onFilesChange,
     });
-    const [errors, setErrors] = useState<FileUploadError[]>([]);
-    const [isDragOver, setIsDragOver] = useState(false);
-    const inputRef = useRef<HTMLInputElement>(null);
-
-    // Object URLs keyed by file reference so we can revoke on unmount / replace.
-    const urlMapRef = useRef<Map<File, string>>(new Map());
-
-    const previewUrls = useMemo(() => {
-      if (!thumbnails) return new Map<File, string>();
-      const fresh = new Map<File, string>();
-      for (const file of files ?? []) {
-        if (!file.type.startsWith("image/")) continue;
-        const existing = urlMapRef.current.get(file);
-        if (existing) {
-          fresh.set(file, existing);
-        } else if (typeof URL !== "undefined" && URL.createObjectURL) {
-          try {
-            fresh.set(file, URL.createObjectURL(file));
-          } catch {
-            // ignore — some environments (SSR / old jsdom) lack support
-          }
-        }
-      }
-      // Revoke URLs no longer referenced.
-      for (const [file, url] of urlMapRef.current) {
-        if (!fresh.has(file) && typeof URL !== "undefined" && URL.revokeObjectURL) {
-          try {
-            URL.revokeObjectURL(url);
-          } catch {
-            /* ignore */
-          }
-        }
-      }
-      urlMapRef.current = fresh;
-      return fresh;
-    }, [files, thumbnails]);
-
-    useEffect(() => {
-      return () => {
-        for (const url of urlMapRef.current.values()) {
-          if (typeof URL !== "undefined" && URL.revokeObjectURL) {
-            try {
-              URL.revokeObjectURL(url);
-            } catch {
-              /* ignore */
-            }
-          }
-        }
-      };
-    }, []);
-
-    const handleFiles = (fileList: FileList | null) => {
-      if (!fileList) return;
-      const incoming = Array.from(fileList);
-      const accepted: File[] = [];
-      const rejections: FileUploadError[] = [];
-
-      for (const file of incoming) {
-        if (maxSize !== undefined && file.size > maxSize) {
-          rejections.push({
-            reason: "size",
-            file,
-            message: `${file.name} exceeds the maximum size of ${maxSize} bytes.`,
-          });
-          continue;
-        }
-        if (accept && !matchesAccept(file, accept)) {
-          rejections.push({
-            reason: "type",
-            file,
-            message: `${file.name} is not an accepted file type.`,
-          });
-          continue;
-        }
-        accepted.push(file);
-      }
-
-      const limit = maxFiles;
-      const current = files ?? [];
-      let final = multiple ? [...current, ...accepted] : accepted.slice(0, 1);
-      if (limit !== undefined && final.length > limit) {
-        const overflow = final.slice(limit);
-        final = final.slice(0, limit);
-        for (const file of overflow) {
-          rejections.push({
-            reason: "count",
-            file,
-            message: `${file.name} exceeds the maximum of ${limit} files.`,
-          });
-        }
-      }
-
-      for (const rejection of rejections) {
-        onError?.(rejection);
-      }
-
-      setErrors(rejections);
-      setFiles(final);
-      onChange?.(final);
-    };
-
-    const removeFile = (index: number) => {
-      const current = files ?? [];
-      const updated = current.filter((_, i) => i !== index);
-      setFiles(updated);
-      onChange?.(updated);
-    };
-
-    const currentFiles = files ?? [];
-
+    useFormReset(formAnchorRef, () => controller.reset());
+    const effect0 = controller.getFiles();
+    useFollowing(effect0, () => setFiles(inputRef.current, controller.getFiles()));
+    const effect1 = controller.getFiles();
+    useFollowing(effect1, () => controller.releasePreviews());
+    const effect2 = controller.getFiles();
+    useFollowing(effect2, () => announceFormValue(formAnchorRef.current));
+    const labelRef = useControlLabelRef<HTMLDivElement>("FileUpload", ref);
     return (
-      <div
-        ref={ref}
-        className={cn("wui-file-upload", className)}
-        data-disabled={disabled || undefined}
-        data-dragover={isDragOver || undefined}
-        role="button"
-        tabIndex={disabled ? -1 : 0}
-        aria-label={label}
-        onClick={() => !disabled && inputRef.current?.click()}
-        onKeyDown={(e) => {
-          if ((e.key === "Enter" || e.key === " ") && !disabled) {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
-        onDragOver={(e) => {
-          e.preventDefault();
-          if (!disabled) setIsDragOver(true);
-        }}
-        onDragLeave={() => setIsDragOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setIsDragOver(false);
-          if (!disabled) handleFiles(e.dataTransfer.files);
-        }}
-      >
-        <input
-          ref={inputRef}
-          type="file"
-          accept={accept}
-          multiple={multiple}
-          disabled={disabled}
-          aria-label="Upload file"
-          onChange={(e) => handleFiles(e.target.files)}
-          style={{ display: "none" }}
-          tabIndex={-1}
-        />
-        <span className="wui-file-upload__text">{label}</span>
-        {hint && <span className="wui-file-upload__hint">{hint}</span>}
-        {currentFiles.length > 0 && (
-          <div className="wui-file-upload__list" onClick={(e) => e.stopPropagation()}>
-            {currentFiles.map((file, i) => {
-              const pct = progress ? progress[file.name] : undefined;
-              const thumb = thumbnails ? previewUrls.get(file) : undefined;
-              return (
-                <div key={`${file.name}-${i}`} className="wui-file-upload__file">
-                  {thumb && (
-                    <img
-                      src={thumb}
-                      alt=""
-                      className="wui-file-upload__thumb"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <div className="wui-file-upload__file-body">
-                    <span className="wui-file-upload__file-name">{file.name}</span>
-                    {pct !== undefined && (
-                      <div
-                        className="wui-file-upload__progress"
-                        role="progressbar"
-                        aria-label={`${file.name} upload progress`}
-                        aria-valuenow={pct}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                      >
-                        <div
-                          className="wui-file-upload__progress-bar"
-                          style={{ inlineSize: `${Math.max(0, Math.min(100, pct))}%` }}
-                        />
-                      </div>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    className="wui-file-upload__file-remove"
-                    aria-label={`Remove ${file.name}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeFile(i);
-                    }}
-                  >
-                    &times;
-                  </button>
-                </div>
-              );
+      <FileUploadContext.Provider value={{ controller }}>
+        <div
+          ref={labelRef}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
+          className={cn("wui-file-upload", className)}
+        >
+          <input
+            ref={inputRef}
+            {...domProps<ComponentPropsWithoutRef<"input">>(controller.getInputProps(), {
+              name,
+              form,
             })}
-          </div>
-        )}
-        {errors.length > 0 && (
+          />
+          <input
+            ref={formAnchorRef}
+            data-wui-component="file-upload"
+            data-part="hiddenInput"
+            data-wui-name={name}
+            data-wui-control={partId}
+            data-required={required ? "" : undefined}
+            type={required ? "text" : "hidden"}
+            form={form}
+            tabIndex={-1}
+            aria-hidden="true"
+            autoComplete="off"
+            required={required}
+            disabled={disabled}
+            value={fileNames(controller.getFiles())}
+            onChange={keepTyped}
+            className={cn(required && "wui-sr-only") || undefined}
+          />
           <div
-            className="wui-file-upload__errors"
-            role="alert"
-            aria-live="polite"
-            onClick={(e) => e.stopPropagation()}
+            {...domProps<ComponentPropsWithoutRef<"div">>(
+              fieldValidityProps(
+                controller.getDropzoneProps(partId),
+                field,
+                formFieldInvalid(formContext, name),
+              ),
+            )}
+            className="wui-file-upload__dropzone"
           >
-            {errors.map((err, i) => (
-              <div key={i} className="wui-file-upload__error">
-                {err.message}
-              </div>
-            ))}
+            <span className="wui-file-upload__text">
+              {label ?? attrAriaLabel ?? fileUploadStrings.dropzone}
+            </span>
+            {hint != null ? <span className="wui-file-upload__hint">{hint}</span> : null}
           </div>
-        )}
-      </div>
+          {!(controller.getFiles().length === 0) ? (
+            <div
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getListProps())}
+              className="wui-file-upload__list"
+            >
+              {keyedEntries(controller.getFiles()).map((entry) => (
+                <Fragment key={entry.key}>
+                  <div
+                    {...domProps<ComponentPropsWithoutRef<"div">>(
+                      controller.getItemProps(entry.index),
+                    )}
+                    className="wui-file-upload__file"
+                  >
+                    {controller.getPreviewUrl(entry.index) != null ? (
+                      <img
+                        src={controller.getPreviewUrl(entry.index)}
+                        alt=""
+                        aria-hidden="true"
+                        className="wui-file-upload__thumb"
+                      />
+                    ) : null}
+                    <div className="wui-file-upload__file-body">
+                      <span className="wui-file-upload__file-name">{entry.item?.name}</span>
+                      {controller.getProgress(entry.index) != null ? (
+                        <div
+                          {...domProps<ComponentPropsWithoutRef<"div">>(
+                            controller.getProgressProps(
+                              entry.index,
+                              controller.getProgress(entry.index) ?? 0,
+                            ),
+                          )}
+                          className="wui-file-upload__progress"
+                        >
+                          <div
+                            {...domProps<ComponentPropsWithoutRef<"div">>(
+                              controller.getProgressBarProps(
+                                controller.getProgress(entry.index) ?? 0,
+                              ),
+                            )}
+                            className="wui-file-upload__progress-bar"
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                    <button
+                      {...domProps<ComponentPropsWithoutRef<"button">>(
+                        controller.getItemRemoveProps(entry.index),
+                      )}
+                      className="wui-file-upload__file-remove"
+                    >
+                      {"×"}
+                    </button>
+                  </div>
+                </Fragment>
+              ))}
+            </div>
+          ) : null}
+          {!(controller.getState().rejections.length === 0) ? (
+            <div
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getErrorsProps())}
+              className="wui-file-upload__errors"
+            >
+              {keyedEntries(controller.getState().rejections).map((entry) => (
+                <Fragment key={entry.key}>
+                  <div className="wui-file-upload__error">{entry.item?.message}</div>
+                </Fragment>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </FileUploadContext.Provider>
     );
-  },
+  }),
+  { displayName: "FileUpload" },
 );
-FileUpload.displayName = "FileUpload";

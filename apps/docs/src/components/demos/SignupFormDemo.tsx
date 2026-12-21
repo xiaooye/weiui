@@ -1,22 +1,22 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
 import {
-  Field,
-  FieldLabel,
-  FieldDescription,
-  Input,
-  Textarea,
   Button,
   Checkbox,
+  Field,
+  FieldDescription,
+  FieldLabel,
+  Input,
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
   Stack,
+  Textarea,
   toast,
 } from "@weiui/react";
+import { type FormEvent, useState, useTransition } from "react";
 
 type Values = {
   name: string;
@@ -37,7 +37,8 @@ async function isEmailAvailable(email: string): Promise<boolean> {
 function validate(values: Values): Errors {
   const errors: Errors = {};
   if (!values.name.trim()) errors.name = "Name is required.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = "Please enter a valid email.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
+    errors.email = "Please enter a valid email.";
   if (values.password.length < 8) errors.password = "Password must be at least 8 characters.";
   if (!values.role) errors.role = "Pick a role so we can tailor the dashboard.";
   if (!values.terms) errors.terms = "You must agree to continue.";
@@ -82,7 +83,9 @@ export function SignupFormDemo() {
     }
     startTransition(async () => {
       await toast.promise(
-        new Promise<{ name: string }>((resolve) => setTimeout(() => resolve({ name: values.name }), 900)),
+        new Promise<{ name: string }>((resolve) =>
+          setTimeout(() => resolve({ name: values.name }), 900),
+        ),
         {
           loading: "Creating your account…",
           success: (data) => `Welcome, ${data.name}!`,
@@ -116,7 +119,9 @@ export function SignupFormDemo() {
             onBlur={handleEmailBlur}
             clearable
           />
-          <FieldDescription>Try &apos;taken@example.com&apos; to see async validation.</FieldDescription>
+          <FieldDescription>
+            Try &apos;taken@example.com&apos; to see async validation.
+          </FieldDescription>
         </Field>
 
         <Field required error={errors.password}>
@@ -165,7 +170,10 @@ export function SignupFormDemo() {
           onChange={(e) => setField("terms", e.target.checked)}
         />
         {errors.terms && (
-          <div role="alert" style={{ color: "var(--wui-color-destructive)", fontSize: "var(--wui-font-size-sm)" }}>
+          <div
+            role="alert"
+            style={{ color: "var(--wui-color-destructive)", fontSize: "var(--wui-font-size-sm)" }}
+          >
             {errors.terms}
           </div>
         )}

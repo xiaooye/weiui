@@ -1,0 +1,20 @@
+WuiTransferElement	class WuiTransferElement extends WuiElement<WuiTransferEventMap>
+WuiTransferElement.family	static readonly family: Family
+WuiTransferElement.filter	filter: ListboxFilter<CollectionItem> | undefined
+WuiTransferElement.form	form: string | undefined
+WuiTransferElement.name	name: string | undefined
+WuiTransferElement.required	required: boolean
+WuiTransferElement.searchPlaceholder	searchPlaceholder: string | undefined
+WuiTransferElement.searchable	searchable: boolean
+WuiTransferElement.sourceItems	sourceItems: readonly CollectionItem[]
+WuiTransferElement.sourceTitle	sourceTitle: string | undefined
+WuiTransferElement.targetItems	targetItems: readonly CollectionItem[] | undefined
+WuiTransferElement.targetTitle	targetTitle: string | undefined
+WuiTransferElement.targetValues	targetValues: readonly string[]
+WuiTransferEventMap	interface WuiTransferEventMap extends HTMLElementEventMap
+WuiTransferEventMap."target-values-change"	"target-values-change": CustomEvent<readonly string[]>
+defineTransfer	function defineTransfer(): void
+internal:CollectionItem	as in core/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:ListboxFilter	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

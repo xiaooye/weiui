@@ -1,7 +1,7 @@
 "use client";
 
+import { type TreeNode, TreeView } from "@weiui/react";
 import { useState } from "react";
-import { TreeView, type TreeNode } from "@weiui/react";
 
 const NODES: TreeNode[] = [
   {
@@ -36,12 +36,20 @@ export function TreeViewDemo() {
   const [selected, setSelected] = useState<string>("src/index.ts");
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "var(--wui-spacing-3)", width: "100%", maxWidth: "320px" }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "var(--wui-spacing-3)",
+        width: "100%",
+        maxWidth: "320px",
+      }}
+    >
       <TreeView
         nodes={NODES}
         defaultExpanded={["src", "src/components"]}
         selected={selected}
-        onSelect={setSelected}
+        onSelectedChange={setSelected}
       />
       <p
         style={{

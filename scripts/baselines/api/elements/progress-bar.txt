@@ -1,0 +1,3 @@
+WuiProgressBarElement	value
+WuiProgressBarEventMap	type
+defineProgressBar	value

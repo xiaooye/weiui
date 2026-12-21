@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
-import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { Button } from "../Button";
 
 describe("Button", () => {
@@ -28,11 +28,19 @@ describe("Button", () => {
     expect(screen.getByRole("button")).toBeDisabled();
   });
 
-  it("is disabled when loading", () => {
-    render(<Button loading>Loading</Button>);
-    const btn = screen.getByRole("button");
-    expect(btn).toBeDisabled();
+  it("takes no press while loading, yet stays focusable and keeps its name", () => {
+    const onClick = vi.fn();
+    render(
+      <Button loading onClick={onClick}>
+        Upload
+      </Button>,
+    );
+    const btn = screen.getByRole("button", { name: "Upload" });
+    expect(btn).not.toBeDisabled();
+    expect(btn).toHaveAttribute("aria-disabled", "true");
     expect(btn).toHaveAttribute("aria-busy", "true");
+    btn.click();
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   it("applies variant classes", () => {
@@ -54,7 +62,10 @@ describe("Button", () => {
 
   it("renders startIcon and endIcon", () => {
     render(
-      <Button startIcon={<span data-testid="start">S</span>} endIcon={<span data-testid="end">E</span>}>
+      <Button
+        startIcon={<span data-testid="start">S</span>}
+        endIcon={<span data-testid="end">E</span>}
+      >
         Text
       </Button>,
     );
@@ -72,10 +83,10 @@ describe("Button", () => {
     expect(screen.getByRole("button")).toHaveAttribute("type", "submit");
   });
 
-  it("renders a spinner inside loading state", () => {
-    render(<Button loading>Loading</Button>);
-    // The spinner is a status element providing feedback while the button is busy.
-    expect(screen.getByRole("status")).toBeInTheDocument();
+  it("renders a spinner inside loading state, a picture only: the page's live region speaks", () => {
+    const { container } = render(<Button loading>Upload</Button>);
+    expect(container.querySelector(".wui-spinner")).toBeInTheDocument();
+    expect(container.querySelector(".wui-button-icon")).toHaveAttribute("aria-hidden", "true");
   });
 
   it("loading state hides startIcon but still shows label region", () => {
@@ -91,7 +102,9 @@ describe("Button", () => {
   it("renders as child element when asChild is true", () => {
     render(
       <Button asChild variant="outline">
-        <a href="/home" data-testid="link">Home</a>
+        <a href="/home" data-testid="link">
+          Home
+        </a>
       </Button>,
     );
     const link = screen.getByTestId("link");
@@ -104,7 +117,9 @@ describe("Button", () => {
   it("asChild preserves child's own className", () => {
     render(
       <Button asChild>
-        <a href="/home" className="my-link">Home</a>
+        <a href="/home" className="my-link">
+          Home
+        </a>
       </Button>,
     );
     const link = screen.getByText("Home");

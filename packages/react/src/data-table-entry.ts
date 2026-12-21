@@ -1,6 +1,6 @@
 export {
+  type ColumnDef,
+  createColumnHelper,
   DataTable,
   type DataTableProps,
-  createColumnHelper,
-  type ColumnDef,
 } from "./components/DataTable";

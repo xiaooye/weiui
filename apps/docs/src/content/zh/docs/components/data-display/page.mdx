@@ -1,0 +1,254 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { CardDemo } from "../../../../../components/demos/CardDemo";
+import { BadgeDemo } from "../../../../../components/demos/BadgeDemo";
+import { AvatarDemo } from "../../../../../components/demos/AvatarDemo";
+import { AvatarGroupDemo } from "../../../../../components/demos/AvatarGroupDemo";
+import { SkeletonDemo } from "../../../../../components/demos/SkeletonDemo";
+
+# 数据展示
+
+用 Card 整理一组信息，以 Badge 标记状态和数量，以 Avatar 识别身份。数据尚未加载时，可先用 Skeleton 保留布局。
+
+## 卡片（Card）
+
+<Runtimes name="Card" />
+
+<RuntimeTabs component="Card" />
+
+Card 适用于独立的信息单元，可按需组织头部、正文和底部。通过 `container-type: inline-size`，内部布局能根据卡片自身宽度适应空间。
+
+<Preview label="卡片标题、正文与操作区">
+  <CardDemo />
+</Preview>
+
+```tsx
+import { Card, CardHeader, CardContent, CardFooter, Button } from "@weiui/react";
+
+<Card>
+  <CardHeader>
+    <strong>Project update</strong>
+  </CardHeader>
+  <CardContent>
+    Your build finished in 3.2s. All 128 tests passed.
+  </CardContent>
+  <CardFooter>
+    <Button size="sm">Deploy</Button>
+    <Button variant="outline" size="sm">Dismiss</Button>
+  </CardFooter>
+</Card>
+```
+
+### 变体
+
+| variant     | 用于                                             |
+|-------------|-----------------------------------------------------|
+| `elevated`  | 默认——轻微的阴影，有抬起的感觉                |
+| `outlined`  | 只有边框，没有阴影——紧凑的布局              |
+| `filled`    | 下沉的表面——其他外壳内部的摘要面板 |
+
+### 可交互的卡片
+
+当整张卡片需要打开一个页面时，可以使用 `asChild` 包裹链接，让卡片保留链接语义：
+
+```tsx
+<Card variant="outlined" asChild>
+  <a href="/settings">
+    <CardHeader>Account</CardHeader>
+    <CardContent>Profile, password, and sessions</CardContent>
+  </a>
+</Card>
+```
+
+### Card 属性
+
+<ApiReference component="Card" />
+
+### 无障碍
+
+- Card 是样式基础组件——它不应该覆盖语义角色。`<Card>` 默认是一个 `<div>`。
+- `asChild` 包住链接或按钮时，焦点环和悬停抬升跟随那个可交互的子元素。
+- 不要在 Card 里嵌套地标——合适的时候优先用 `<section>` / `<article>` 包裹。
+
+## 徽标（Badge）
+
+<Runtimes name="Badge" />
+
+<RuntimeTabs component="Badge" />
+
+用于标记状态、计数或分类。支持三种变体和七种颜色，各组合均采用经过对比度验证的令牌。
+
+<Preview label="徽标样式与颜色">
+  <BadgeDemo />
+</Preview>
+
+```tsx
+import { Badge } from "@weiui/react";
+
+<Badge variant="solid">Solid</Badge>
+<Badge variant="soft" color="success">Active</Badge>
+<Badge variant="outline" color="warning">Pending</Badge>
+```
+
+### 圆点指示
+
+```tsx
+import { Badge } from "@weiui/react";
+
+<Badge color="success">
+  <span className="wui-badge__dot" aria-hidden /> Online
+</Badge>
+```
+
+### 带图标
+
+```tsx
+import { Badge } from "@weiui/react";
+import { CheckCircle } from "@weiui/icons/react";
+
+<Badge variant="soft" color="success">
+  <CheckCircle size={12} aria-hidden /> Verified
+</Badge>
+```
+
+### Badge 属性
+
+<ApiReference component="Badge" />
+
+### 无障碍
+
+- Badge 是装饰性的 span。表达状态信息时，请配上可见的文字或 `aria-label`。
+- 表示通知数量时，优先写成 `<span className="wui-badge"><VisuallyHidden>3 unread messages</VisuallyHidden>3</span>`，这样屏幕阅读器读出的是含义，而不只是数字。
+- 颜色绝不是唯一的区分手段——含义由标签文字承载。
+
+## 头像（Avatar）
+
+<Runtimes name="Avatar" />
+
+<RuntimeTabs component="Avatar" />
+
+用于展示用户或实体的身份。若图片无法使用，按顺序回退至 `AvatarFallback`、由 `name` 生成的首字母，以及根据名称派生的背景色（原始图片由 `src` 指定）。
+
+<Preview label="头像尺寸与图片加载失败时的替代内容">
+  <AvatarDemo />
+</Preview>
+
+```tsx
+import { Avatar, AvatarImage, AvatarFallback } from "@weiui/react";
+
+<Avatar size="lg">
+  <AvatarImage src="/u/jane.jpg" alt="Jane Doe" />
+  <AvatarFallback>JD</AvatarFallback>
+</Avatar>
+
+{/* With auto-initials and deterministic color */}
+<Avatar name="Jane Doe" />
+```
+
+### 头像组（AvatarGroup）
+
+在有限空间内展示多个用户时可使用 AvatarGroup，未能显示的头像数量以 `+N` 标记呈现。
+
+<Preview label="头像组与剩余人数">
+  <AvatarGroupDemo />
+</Preview>
+
+```tsx
+import { Avatar, AvatarGroup } from "@weiui/react";
+
+<AvatarGroup max={4}>
+  <Avatar name="Ana Lo" />
+  <Avatar name="Ben Yu" />
+  <Avatar name="Cai Park" />
+  <Avatar name="Diana Li" />
+  <Avatar name="Emil Gerova" />
+  <Avatar name="Fan Sung" />
+</AvatarGroup>
+```
+
+### Avatar 属性
+
+<ApiReference component="Avatar" />
+
+<RuntimeTabs component="AvatarGroup" />
+
+<ApiReference component="AvatarGroup" />
+
+### 无障碍
+
+- 一定要在 `<AvatarImage>` 上提供 `alt`，或者设置 `name`——否则请把首字母包在 `<VisuallyHidden>` 里。
+- 头像表示实时状态时，请配一个单独的状态圆点，并播报状态，而不是图片。
+- AvatarGroup 会把它的溢出标签（`+3`）播报给屏幕阅读器；请在分组本身上提供类似 `"5 project collaborators"` 的 `aria-label` 作为上下文。
+
+## 骨架屏（Skeleton）
+
+<Runtimes name="Skeleton" />
+
+<RuntimeTabs component="Skeleton" />
+
+Skeleton 适合数据加载期间，先用矩形、文字行和圆形占位，尽量保留最终布局。动画基于 `background-position`，并遵循 `prefers-reduced-motion` 设置。
+
+<Preview label="骨架屏加载状态">
+  <SkeletonDemo />
+</Preview>
+
+### 卡片骨架
+
+请求卡片内容期间，可参照实际 `<Card>` 的布局放置骨架：
+
+```tsx
+<Card>
+  <CardHeader><Skeleton variant="text" style={{ width: "40%" }} /></CardHeader>
+  <CardContent>
+    <Skeleton style={{ height: 120, width: "100%" }} />
+    <Skeleton variant="text" style={{ width: "90%" }} />
+    <Skeleton variant="text" style={{ width: "60%" }} />
+  </CardContent>
+</Card>
+```
+
+### 头像与文字骨架
+
+```tsx
+<div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+  <Skeleton variant="circle" style={{ width: 48, height: 48 }} />
+  <div style={{ flex: 1 }}>
+    <Skeleton variant="text" style={{ width: "70%" }} />
+    <Skeleton variant="text" style={{ width: "40%" }} />
+  </div>
+</div>
+```
+
+### 表格骨架
+
+```tsx
+{Array.from({ length: 5 }).map((_, i) => (
+  <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr", gap: 12 }}>
+    <Skeleton variant="text" />
+    <Skeleton variant="text" />
+    <Skeleton variant="text" style={{ width: "50%" }} />
+  </div>
+))}
+```
+
+### Skeleton 属性
+
+<ApiReference component="Skeleton" />
+
+### 无障碍
+
+- 会自动设置 `aria-hidden="true"`——骨架纯属装饰。
+- 把骨架区域包在带 `aria-busy="true"` 的父元素里，加载完成后换成真实内容；屏幕阅读器会跟踪这个变化。
+- 在 `prefers-reduced-motion: reduce` 下微光动画被禁用——骨架仍以静态矩形显示。
+
+## 使用场景
+
+| 需求                                 | 使用                              |
+|--------------------------------------|----------------------------------|
+| 在一个表面上把相关内容归成一组   | **Card**                         |
+| 显示计数、状态或分类    | **Badge**                        |
+| 标识一个人或实体          | **Avatar**（或 **AvatarGroup**）  |
+| 提示内容正在加载         | **Skeleton**                     |
+| 短暂的前景提醒         | 见[反馈](/docs/components/feedback) → Alert |
+| 带操作、可移除的小标签      | 见 [Chip](/docs/components/toast-chip-progress#chip) |
+
+项目列表或信息流需要以视觉单元分组时，使用 Card。页面结构中的普通分节建议直接使用带标题的语义化 `<section>`。

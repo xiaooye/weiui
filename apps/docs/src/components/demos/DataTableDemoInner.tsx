@@ -1,7 +1,7 @@
 "use client";
 
-import { DataTable, type ColumnDef } from "@weiui/react/data-table";
 import { Badge } from "@weiui/react";
+import { type ColumnDef, DataTable } from "@weiui/react/data-table";
 
 type User = {
   name: string;

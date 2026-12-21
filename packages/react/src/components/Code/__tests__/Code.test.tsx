@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
+import { createRef } from "react";
+import { describe, expect, it } from "vitest";
 import { Code } from "../Code";
 
 describe("Code (inline)", () => {
@@ -42,7 +42,11 @@ describe("Code (block)", () => {
 
   it("forwards ref to the inner <code> when block", () => {
     const ref = createRef<HTMLElement>();
-    render(<Code inline={false} ref={ref}>code</Code>);
+    render(
+      <Code inline={false} ref={ref}>
+        code
+      </Code>,
+    );
     expect(ref.current).toBeInstanceOf(HTMLElement);
     expect((ref.current as HTMLElement).tagName).toBe("CODE");
   });

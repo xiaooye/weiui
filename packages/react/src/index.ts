@@ -1,151 +1,334 @@
+import type {
+  CommandPaletteItem as CoreCommandPaletteItem,
+  TreeNode as CoreTreeNode,
+} from "@weiui/core";
+import type { ReactNode } from "react";
+
 // Provider
-export { WeiUIProvider, useWeiUI, type WeiUIProviderProps, type WeiUILocale } from "./provider/WeiUIProvider";
-
-// Typography
-export { Heading, type HeadingProps } from "./components/Heading";
-export { Text, type TextProps } from "./components/Text";
-export { Label, type LabelProps } from "./components/Label";
-
-// Utility
-export { VisuallyHidden } from "./components/VisuallyHidden";
-export { Portal, type PortalProps } from "./components/Portal";
-
-// Form
-export { Field, FieldLabel, FieldDescription, FieldControl, type FieldProps } from "./components/Field";
-
-// Utils
-export { cn } from "./utils/cn";
-
-// Variants
-export { buttonVariants, type ButtonVariants } from "./variants/button";
-
-// Components
-export { Button, type ButtonProps } from "./components/Button";
-export { Input, type InputProps, SearchInput, type SearchInputProps } from "./components/Input";
-export { Textarea, type TextareaProps } from "./components/Textarea";
-
-// Layout components
-export { Container, type ContainerProps } from "./components/Container";
-export { Stack, type StackProps } from "./components/Stack";
-export { Grid, type GridProps } from "./components/Grid";
-export { Divider, type DividerProps } from "./components/Divider";
-export { Spacer } from "./components/Spacer";
-export { AspectRatio, type AspectRatioProps } from "./components/AspectRatio";
-export { Card, CardHeader, CardContent, CardFooter, type CardProps } from "./components/Card";
-export { Badge, type BadgeProps } from "./components/Badge";
-export {
-  Avatar,
-  AvatarImage,
-  AvatarFallback,
-  AvatarGroup,
-  type AvatarProps,
-  type AvatarGroupProps,
-} from "./components/Avatar";
-export { Code, type CodeProps } from "./components/Code";
-export { Kbd } from "./components/Kbd";
-export { Skeleton, type SkeletonProps } from "./components/Skeleton";
-export { Alert, AlertTitle, AlertDescription, type AlertProps } from "./components/Alert";
-export { Spinner, type SpinnerProps } from "./components/Spinner";
-export { EmptyState, type EmptyStateProps } from "./components/EmptyState";
-
-// Overlay components (re-exported from headless)
-export {
-  Dialog, DialogTrigger, DialogContent, DialogOverlay, DialogTitle, DialogDescription, DialogClose,
-  type DialogProps, type DialogTriggerProps, type DialogContentProps, type DialogOverlayProps,
-  type DialogTitleProps, type DialogDescriptionProps, type DialogCloseProps, type DialogSize,
-} from "./components/Dialog";
-export {
-  Tooltip, TooltipTrigger, TooltipContent, TooltipArrow, TooltipProvider,
-  type TooltipProps, type TooltipTriggerProps, type TooltipContentProps,
-  type TooltipArrowProps, type TooltipProviderProps,
-} from "./components/Tooltip";
-export {
-  Popover, PopoverTrigger, PopoverContent, PopoverClose, PopoverArrow,
-  type PopoverProps, type PopoverTriggerProps, type PopoverContentProps,
-  type PopoverCloseProps, type PopoverArrowProps,
-} from "./components/Popover";
-
-// Form selection components
-export { Checkbox, type CheckboxProps } from "./components/Checkbox";
-export { Switch, type SwitchProps } from "./components/Switch";
-export { RadioGroup, RadioGroupItem, type RadioGroupProps, type RadioGroupItemProps } from "./components/RadioGroup";
-
-// Re-export headless Select for convenience
-export {
-  Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
-  type SelectProps, type SelectTriggerProps, type SelectValueProps,
-  type SelectContentProps, type SelectItemProps,
-} from "@weiui/headless";
-
-// Navigation
-export {
-  Tabs, TabsList, TabsTrigger, TabsContent,
-  type TabsProps, type TabsListProps, type TabsTriggerProps, type TabsContentProps,
-} from "./components/Tabs";
-export {
-  Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator,
-  MenuCheckboxItem, MenuRadioItem, MenuLabel,
-  type MenuProps, type MenuTriggerProps, type MenuContentProps,
-  type MenuItemProps, type MenuSeparatorProps,
-  type MenuCheckboxItemProps, type MenuRadioItemProps, type MenuLabelProps,
-} from "./components/Menu";
-export { Breadcrumb, BreadcrumbItem, BreadcrumbSeparator, BreadcrumbEllipsis, type BreadcrumbProps, type BreadcrumbItemProps, type BreadcrumbEllipsisProps } from "./components/Breadcrumb";
-export { Link, type LinkProps } from "./components/Link";
 
 // New components
-export { Toaster, toast, addToast, updateToast, removeToast, getToasts, subscribe, type ToasterProps, type ToasterPosition, type ToastAction } from "./components/Toast";
-export { Chip, type ChipProps } from "./components/Chip";
-export { ProgressBar, type ProgressBarProps } from "./components/ProgressBar";
-
-// Advanced input components
-export { Slider, type SliderProps } from "./components/Slider";
-export { Rating, type RatingProps } from "./components/Rating";
-export { InputNumber, type InputNumberProps } from "./components/InputNumber";
-export { InputOTP, type InputOTPProps } from "./components/InputOTP";
+export type { ToastPosition } from "@weiui/core";
+export { Alert, AlertDescription, type AlertProps, AlertTitle } from "./components/Alert";
+export { AspectRatio, type AspectRatioProps } from "./components/AspectRatio";
 export { AutoComplete, type AutoCompleteProps } from "./components/AutoComplete";
-export { MultiSelect, type MultiSelectProps } from "./components/MultiSelect";
-export { FileUpload, type FileUploadProps } from "./components/FileUpload";
-export { ColorPicker, type ColorPickerProps } from "./components/ColorPicker";
-
+export {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  type AvatarProps,
+} from "./components/Avatar";
+export { AvatarGroup, type AvatarGroupProps } from "./components/AvatarGroup";
+export { Badge, type BadgeProps } from "./components/Badge";
+export {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  type BreadcrumbEllipsisProps,
+  BreadcrumbItem,
+  type BreadcrumbItemProps,
+  type BreadcrumbProps,
+  BreadcrumbSeparator,
+} from "./components/Breadcrumb";
+// Components
+export { Button, type ButtonProps } from "./components/Button";
 // Date components
 export { Calendar, type CalendarProps } from "./components/Calendar";
+export { Card, CardContent, CardFooter, CardHeader, type CardProps } from "./components/Card";
+// Form selection components
+export { Checkbox, type CheckboxProps } from "./components/Checkbox";
+export { Chip, type ChipProps } from "./components/Chip";
+export { Code, type CodeProps } from "./components/Code";
+export { ColorPicker, type ColorPickerProps } from "./components/ColorPicker";
+export {
+  Combobox,
+  ComboboxContent,
+  type ComboboxContentProps,
+  ComboboxEmpty,
+  type ComboboxEmptyProps,
+  ComboboxInput,
+  type ComboboxInputProps,
+  ComboboxItem,
+  type ComboboxItemProps,
+  type ComboboxProps,
+} from "./components/Combobox";
+// Layout components
+export { Container, type ContainerProps } from "./components/Container";
 export { DatePicker, type DatePickerProps } from "./components/DatePicker";
-
+// Overlay components (re-exported from headless)
+export {
+  Dialog,
+  DialogClose,
+  type DialogCloseProps,
+  DialogContent,
+  type DialogContentProps,
+  DialogDescription,
+  type DialogDescriptionProps,
+  DialogOverlay,
+  type DialogOverlayProps,
+  type DialogProps,
+  type DialogSize,
+  DialogTitle,
+  type DialogTitleProps,
+  DialogTrigger,
+  type DialogTriggerProps,
+} from "./components/Dialog";
+export { Divider, type DividerProps } from "./components/Divider";
+export {
+  Drawer,
+  DrawerClose,
+  type DrawerCloseProps,
+  DrawerContent,
+  type DrawerContentProps,
+  DrawerFooter,
+  DrawerHeader,
+  type DrawerProps,
+  DrawerTrigger,
+  type DrawerTriggerProps,
+} from "./components/Drawer";
+export { EmptyState, type EmptyStateProps } from "./components/EmptyState";
+// Form
+export {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  type FieldProps,
+} from "./components/Field";
+export { FileUpload, type FileUploadProps } from "./components/FileUpload";
+export {
+  Form,
+  FormErrorSummary,
+  type FormErrorSummaryProps,
+  type FormProps,
+} from "./components/Form";
+export { Grid, type GridProps } from "./components/Grid";
+export { GridItem, type GridItemProps } from "./components/GridItem";
+// Typography
+export { Heading, type HeadingProps } from "./components/Heading";
+export { Input, type InputProps } from "./components/Input";
+export { InputNumber, type InputNumberProps } from "./components/InputNumber";
+export { InputOTP, type InputOTPProps } from "./components/InputOTP";
+export { Kbd, type KbdProps } from "./components/Kbd";
+export { Label, type LabelProps } from "./components/Label";
+export { Link, type LinkProps } from "./components/Link";
+export {
+  Menu,
+  MenuCheckboxItem,
+  type MenuCheckboxItemProps,
+  MenuContent,
+  type MenuContentProps,
+  MenuGroup,
+  type MenuGroupProps,
+  MenuItem,
+  type MenuItemProps,
+  MenuLabel,
+  type MenuLabelProps,
+  type MenuProps,
+  MenuRadioItem,
+  type MenuRadioItemProps,
+  MenuSeparator,
+  type MenuSeparatorProps,
+  MenuTrigger,
+  type MenuTriggerProps,
+} from "./components/Menu";
+export { MultiSelect, type MultiSelectProps } from "./components/MultiSelect";
+export {
+  Popover,
+  PopoverArrow,
+  type PopoverArrowProps,
+  PopoverClose,
+  type PopoverCloseProps,
+  PopoverContent,
+  type PopoverContentProps,
+  type PopoverProps,
+  PopoverTrigger,
+  type PopoverTriggerProps,
+} from "./components/Popover";
+export { Portal, type PortalProps } from "./components/Portal";
+export { ProgressBar, type ProgressBarProps } from "./components/ProgressBar";
+export {
+  RadioGroup,
+  RadioGroupItem,
+  type RadioGroupItemProps,
+  type RadioGroupProps,
+} from "./components/RadioGroup";
+export { Rating, type RatingProps } from "./components/Rating";
+export { SearchInput, type SearchInputProps } from "./components/SearchInput";
 // Layout components - Sidebar + Drawer
 export {
-  Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarItem,
-  SidebarTrigger, SidebarGroup, SidebarGroupLabel, SidebarSubMenu,
-  type SidebarProps, type SidebarItemProps, type SidebarTriggerProps,
-  type SidebarGroupProps, type SidebarGroupLabelProps, type SidebarSubMenuProps,
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  type SidebarGroupLabelProps,
+  type SidebarGroupProps,
+  SidebarHeader,
+  SidebarItem,
+  type SidebarItemProps,
+  type SidebarProps,
+  SidebarTrigger,
+  type SidebarTriggerProps,
 } from "./components/Sidebar";
-export {
-  Drawer, DrawerTrigger, DrawerContent, DrawerHeader, DrawerFooter, DrawerClose,
-  type DrawerProps, type DrawerTriggerProps, type DrawerContentProps, type DrawerCloseProps,
-} from "./components/Drawer";
-
+export { SidebarSubMenu, type SidebarSubMenuProps } from "./components/SidebarSubMenu";
+export { Skeleton, type SkeletonProps } from "./components/Skeleton";
+// Advanced input components
+export { Slider, SliderMark, type SliderMarkProps, type SliderProps } from "./components/Slider";
+export { Spacer } from "./components/Spacer";
+export { Spinner, type SpinnerProps } from "./components/Spinner";
+export { Stack, type StackProps } from "./components/Stack";
+export { StackItem, type StackItemProps } from "./components/StackItem";
 // Progress + display components
-export { Stepper, Step, StepSeparator, type StepperProps, type StepProps, type StepSeparatorProps } from "./components/Stepper";
-export { Timeline, TimelineItem, type TimelineProps, type TimelineItemProps } from "./components/Timeline";
-
+export {
+  Step,
+  type StepProps,
+  Stepper,
+  type StepperProps,
+  StepSeparator,
+  type StepSeparatorProps,
+} from "./components/Step";
+export { Switch, type SwitchProps } from "./components/Switch";
+// Navigation
+export {
+  Tabs,
+  TabsContent,
+  type TabsContentProps,
+  TabsList,
+  type TabsListProps,
+  type TabsProps,
+  TabsTrigger,
+  type TabsTriggerProps,
+} from "./components/Tabs";
+export { Text, type TextProps } from "./components/Text";
+export { Textarea, type TextareaProps } from "./components/Textarea";
+export {
+  Timeline,
+  TimelineItem,
+  type TimelineItemProps,
+  type TimelineProps,
+} from "./components/Timeline";
+export { Toast, type ToastProps } from "./components/Toast";
+export {
+  addToast,
+  getToasts,
+  removeToast,
+  subscribe,
+  type ToastAction,
+  toast,
+  updateToast,
+} from "./components/Toast/toast-store";
+export { Toaster, type ToasterProps } from "./components/Toaster";
+export {
+  Tooltip,
+  TooltipArrow,
+  type TooltipArrowProps,
+  TooltipContent,
+  type TooltipContentProps,
+  type TooltipProps,
+  TooltipTrigger,
+  type TooltipTriggerProps,
+} from "./components/Tooltip";
+export { TooltipProvider, type TooltipProviderProps } from "./components/TooltipProvider";
 // Data components
 // DataTable and Chart are exported from dedicated subpaths ("@weiui/react/data-table", "@weiui/react/chart")
 // to keep the main barrel free of heavy deps (@tanstack/react-table, recharts).
-export { TreeView, type TreeViewProps, type TreeNode } from "./components/TreeView";
+export { TreeView, type TreeViewProps } from "./components/TreeView";
+/** A node of `TreeView`'s `nodes`: Core's, with an `icon` React renders before its label. */
+export type TreeNode = CoreTreeNode<ReactNode>;
+/** A command of the palette; its `icon` is anything React renders. */
+export type CommandPaletteItem = CoreCommandPaletteItem<ReactNode>;
+// Utility
+export { VisuallyHidden } from "./components/VisuallyHidden";
+// Re-export headless Select for convenience
+export {
+  Select,
+  SelectContent,
+  type SelectContentProps,
+  SelectItem,
+  type SelectItemProps,
+  type SelectProps,
+  SelectTrigger,
+  type SelectTriggerProps,
+  SelectValue,
+  type SelectValueProps,
+} from "./headless";
+export { useEnvironment } from "./headless/hooks/use-environment";
+export {
+  useLocalizedOptions,
+  useStrings,
+  useWeiUI,
+  type WeiUIConfig,
+  WeiUIProvider,
+  type WeiUIProviderProps,
+} from "./provider/WeiUIProvider";
+// Utils
+export { cn } from "./utils/merge";
+// Variants
+export { type ButtonVariants, buttonVariants } from "./variants/button";
 
-// Editor is exported from "@weiui/react/editor" to keep Tiptap out of the main barrel.
+// Editor has an entry of its own, `@weiui/react/editor`, to keep Tiptap out of the main barrel.
 
 // Command Palette
-export { CommandPalette, type CommandPaletteProps, type CommandItem } from "./components/CommandPalette";
-
+export type {
+  CollectionItem as TransferItem,
+  SpeedDialDirection,
+  SpeedDialTriggerMode,
+} from "@weiui/core";
+// Diagnostics: what a component says when it is used wrongly. `configureDiagnostics({ silence })`
+// turns off one code, several, or all of them; `DIAGNOSTIC_CODES` lists every code.
+export {
+  configureDiagnostics,
+  DIAGNOSTIC_CODES,
+  type DiagnosticCode,
+  type DiagnosticsConfig,
+} from "@weiui/core";
 // Wave 2 components
-export { Accordion, AccordionItem, AccordionTrigger, AccordionContent, type AccordionProps, type AccordionItemProps, type AccordionTriggerProps, type AccordionContentProps } from "./components/Accordion";
-export { Pagination, type PaginationProps } from "./components/Pagination";
-export { Transfer, type TransferProps, type TransferItem } from "./components/Transfer";
-export { Splitter, SplitterPanel, type SplitterProps, type SplitterPanelProps, type SplitterSizes } from "./components/Splitter";
-
+export {
+  Accordion,
+  AccordionContent,
+  type AccordionContentProps,
+  AccordionItem,
+  type AccordionItemProps,
+  type AccordionProps,
+  AccordionTrigger,
+  type AccordionTriggerProps,
+} from "./components/Accordion";
 // Wave 3 components
-export { AppBar, AppBarBrand, AppBarNav, AppBarLink, AppBarActions, type AppBarProps, type AppBarLinkProps } from "./components/AppBar";
-export { BottomNav, BottomNavItem, type BottomNavProps, type BottomNavItemProps } from "./components/BottomNav";
-export { SpeedDial, type SpeedDialProps, type SpeedDialAction, type SpeedDialDirection, type SpeedDialTrigger } from "./components/SpeedDial";
-export { ToggleGroup, ToggleGroupItem, type ToggleGroupProps, type ToggleGroupItemProps } from "./components/ToggleGroup";
+export {
+  AppBar,
+  AppBarActions,
+  AppBarBrand,
+  AppBarLink,
+  type AppBarLinkProps,
+  AppBarNav,
+  type AppBarProps,
+} from "./components/AppBar";
+export {
+  BottomNav,
+  BottomNavItem,
+  type BottomNavItemProps,
+  type BottomNavProps,
+} from "./components/BottomNav";
 export { ButtonGroup, type ButtonGroupProps } from "./components/ButtonGroup";
+export { CommandPalette, type CommandPaletteProps } from "./components/CommandPalette";
+export { Pagination, type PaginationProps } from "./components/Pagination";
+export {
+  SpeedDial,
+  SpeedDialAction,
+  type SpeedDialActionProps,
+  SpeedDialMenu,
+  type SpeedDialMenuProps,
+  type SpeedDialProps,
+} from "./components/SpeedDial";
+export {
+  Splitter,
+  SplitterPanel,
+  type SplitterPanelProps,
+  type SplitterProps,
+} from "./components/Splitter";
+export {
+  ToggleGroup,
+  ToggleGroupItem,
+  type ToggleGroupItemProps,
+  type ToggleGroupProps,
+} from "./components/ToggleGroup";
+export { Transfer, type TransferProps } from "./components/Transfer";

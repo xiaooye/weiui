@@ -1,0 +1,77 @@
+Adapter	interface Adapter
+Adapter.collects	readonly collects?: readonly string[]
+Adapter.groups	readonly groups?: Readonly<Record<string, string>>
+Adapter.render	readonly render: ComponentType<AdapterProps>
+Adapter.submits	readonly submits?: true
+Adapter.uses	readonly uses: readonly string[]
+AdapterProps	interface AdapterProps
+AdapterProps.C	readonly C: Readonly<ComponentMap>
+AdapterProps.attrs	readonly attrs: NodeAttrs
+AdapterProps.checkForm	readonly checkForm: () => FormCheck
+AdapterProps.children	readonly children: ReactNode
+AdapterProps.container	readonly container: HTMLElement | null | undefined
+AdapterProps.contentOf	readonly contentOf: (item: CollectedItem) => ReactNode
+AdapterProps.fire	readonly fire: (event: GenEvent, values?: JsonObject) => void
+AdapterProps.fireItem	readonly fireItem: (item: CollectedItem, event: GenEvent) => void
+AdapterProps.firstValue	readonly firstValue: (part: string) => string | undefined
+AdapterProps.handed	readonly handed: Readonly<Record<string, unknown>> | undefined
+AdapterProps.items	readonly items: (part: string) => readonly CollectedItem[]
+AdapterProps.labelOf	readonly labelOf: (part: string, value: string) => string | undefined
+AdapterProps.locale	readonly locale: string
+AdapterProps.node	readonly node: GenNode
+AdapterProps.onlyChild	readonly onlyChild: ReactNode
+AdapterProps.props	readonly props: Readonly<Record<string, JsonValue>>
+AdapterProps.slots	readonly slots: Readonly<Record<string, ReactNode>>
+AdapterProps.state	readonly state: NodeState | undefined
+AnyComponent	type AnyComponent = ComponentType<never>
+ComponentMap	type ComponentMap = Record<string, AnyComponent>
+DEFAULT_GENUI_STRINGS	const DEFAULT_GENUI_STRINGS: GenUIStrings
+FormCheck	type FormCheck = { readonly values: JsonObject; } | { readonly errors: readonly { readonly name: string; readonly message: string; }[]; }
+GenUI	function GenUI(props: GenUIProps): import("react").JSX.Element
+GenUIProps	interface GenUIProps
+GenUIProps.actions	readonly actions?: Readonly<Record<string, ActionHandler>>
+GenUIProps.adapters	readonly adapters?: Readonly<Record<string, Adapter>>
+GenUIProps.catalog	readonly catalog: Catalog
+GenUIProps.className	readonly className?: string
+GenUIProps.components	readonly components: ReactComponents
+GenUIProps.contained	readonly contained?: boolean
+GenUIProps.document	readonly document?: GenDocumentInput | GenTree
+GenUIProps.label	readonly label?: string
+GenUIProps.locale	readonly locale?: string
+GenUIProps.onAction	readonly onAction?: (action: string, params: JsonObject, context: ActionContext) => unknown
+GenUIProps.onDataChange	readonly onDataChange?: (data: JsonObject) => void
+GenUIProps.onReject	readonly onReject?: (errors: readonly GenError[]) => void
+GenUIProps.politeness	readonly politeness?: "polite" | "assertive" | "off"
+GenUIProps.stream	readonly stream?: GenSource
+GenUIProps.strings	readonly strings?: Partial<GenUIStrings>
+GenUIProps.timeZone	readonly timeZone?: string
+GenUIStrings	interface GenUIStrings
+GenUIStrings.error	readonly error: string
+GenUIStrings.failed	readonly failed: string
+GenUIStrings.fieldInvalid	readonly fieldInvalid: string
+GenUIStrings.fieldRequired	readonly fieldRequired: string
+GenUIStrings.invalid	readonly invalid: string
+GenUIStrings.loading	readonly loading: string
+GenUIStrings.ready	readonly ready: string
+GenUIStrings.unavailable	readonly unavailable: string
+GenUIStrings.updating	readonly updating: string
+NodeState	interface NodeState
+NodeState.set	set(value: JsonValue): void
+NodeState.value	readonly value: JsonValue | undefined
+ReactComponents	type ReactComponents = Readonly<Record<string, AnyComponent | undefined>>
+adapters	const adapters: Readonly<Record<string, Adapter>>
+internal:ActionContext	as in genui/index.sig.txt
+internal:ActionHandler	as in genui/index.sig.txt
+internal:Catalog	as in genui/index.sig.txt
+internal:CollectedItem	as in genui/index.sig.txt
+internal:GenDocumentInput	as in genui/index.sig.txt
+internal:GenError	as in genui/index.sig.txt
+internal:GenEvent	as in genui/index.sig.txt
+internal:GenNode	as in genui/index.sig.txt
+internal:GenSource	as in genui/index.sig.txt
+internal:GenTree	as in genui/index.sig.txt
+internal:JsonObject	as in genui/index.sig.txt
+internal:JsonValue	as in genui/index.sig.txt
+internal:NodeAttrs	interface NodeAttrs
+internal:NodeAttrs.[`data-${string}` | `aria-${string}`]	readonly [attribute: `data-${string}` | `aria-${string}`]: string | undefined
+internal:NodeAttrs.style	readonly style?: CSSProperties

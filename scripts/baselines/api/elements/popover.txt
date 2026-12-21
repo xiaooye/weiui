@@ -1,0 +1,3 @@
+WuiPopoverElement	value
+WuiPopoverEventMap	type
+definePopover	value

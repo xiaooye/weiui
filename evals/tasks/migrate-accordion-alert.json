@@ -1,0 +1,48 @@
+{
+  "id": "migrate-accordion-alert",
+  "category": "migration",
+  "runtime": "react",
+  "prompt": "Bring this page up to date with the current WeiUI names (run `npx weiui migrate` or fix by hand). It must still open \"Shipping\" first and show the warning.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "starter": {
+    "App.tsx": "\nimport { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert } from \"@weiui/react\";\n\nexport default function App() {\n  return (\n    <div>\n      <Alert variant=\"warning\">Orders after 5pm ship tomorrow.</Alert>\n      <Accordion type=\"multiple\" defaultExpanded={[\"shipping\"]}>\n        <AccordionItem value=\"shipping\">\n          <AccordionTrigger>Shipping</AccordionTrigger>\n          <AccordionContent>Ships in two days.</AccordionContent>\n        </AccordionItem>\n        <AccordionItem value=\"returns\">\n          <AccordionTrigger>Returns</AccordionTrigger>\n          <AccordionContent>Free within 30 days.</AccordionContent>\n        </AccordionItem>\n      </Accordion>\n    </div>\n  );\n}\n"
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustMatch": [
+      {
+        "pattern": "defaultValue=\\{\\[\"shipping\"\\]\\}",
+        "why": "defaultExpanded became defaultValue"
+      },
+      {
+        "pattern": "color=\"warning\"",
+        "why": "Alert variant became color"
+      }
+    ],
+    "mustNotMatch": [
+      {
+        "pattern": "defaultExpanded|variant=\"warning\"",
+        "why": "the old names must be gone"
+      }
+    ],
+    "scenario": [
+      {
+        "expect": {
+          "role": "button",
+          "name": "Shipping",
+          "expanded": true
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "Returns",
+          "expanded": false
+        }
+      }
+    ]
+  }
+}

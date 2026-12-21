@@ -1,0 +1,17 @@
+WuiPromptAttachmentsElement	class WuiPromptAttachmentsElement extends WuiElement<WuiPromptAttachmentsEventMap>
+WuiPromptAttachmentsElement.accept	accept: string | undefined
+WuiPromptAttachmentsElement.attachments	attachments: readonly PromptAttachment[]
+WuiPromptAttachmentsElement.disabled	disabled: boolean
+WuiPromptAttachmentsElement.family	static readonly family: Family
+WuiPromptAttachmentsElement.maxFiles	maxFiles: number | undefined
+WuiPromptAttachmentsElement.maxSize	maxSize: number | undefined
+WuiPromptAttachmentsElement.multiple	multiple: boolean
+WuiPromptAttachmentsEventMap	interface WuiPromptAttachmentsEventMap extends HTMLElementEventMap
+WuiPromptAttachmentsEventMap."attachments-change"	"attachments-change": CustomEvent<readonly PromptAttachment[]>
+WuiPromptAttachmentsEventMap.filesAccepted	filesAccepted: CustomEvent<unknown>
+WuiPromptAttachmentsEventMap.reject	reject: CustomEvent<unknown>
+WuiPromptAttachmentsEventMap.retry	retry: CustomEvent<unknown>
+definePromptAttachments	function definePromptAttachments(): void
+internal:Family	as in elements/index.sig.txt
+internal:PromptAttachment	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

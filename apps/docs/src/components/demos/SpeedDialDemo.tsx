@@ -1,7 +1,7 @@
 "use client";
 
+import { SpeedDial, SpeedDialAction } from "@weiui/react";
 import { useState } from "react";
-import { SpeedDial } from "@weiui/react";
 
 export function SpeedDialDemo() {
   const [lastAction, setLastAction] = useState<string | null>(null);
@@ -29,20 +29,25 @@ export function SpeedDialDemo() {
       >
         {lastAction ? (
           <>
-            Last action: <strong style={{ color: "var(--wui-color-foreground)" }}>{lastAction}</strong>
+            Last action:{" "}
+            <strong style={{ color: "var(--wui-color-foreground)" }}>{lastAction}</strong>
           </>
         ) : (
           "Click the + button to expand actions."
         )}
       </p>
       <div className="speed-dial-demo-scope" style={{ position: "absolute", inset: 0 }}>
-        <SpeedDial
-          actions={[
-            { id: "add", icon: "+", label: "Add item", onClick: () => setLastAction("Add item") },
-            { id: "edit", icon: "\u270F", label: "Edit", onClick: () => setLastAction("Edit") },
-            { id: "share", icon: "\u2197", label: "Share", onClick: () => setLastAction("Share") },
-          ]}
-        />
+        <SpeedDial>
+          <SpeedDialAction label="Add item" onClick={() => setLastAction("Add item")}>
+            +
+          </SpeedDialAction>
+          <SpeedDialAction label="Edit" onClick={() => setLastAction("Edit")}>
+            {"\u270F"}
+          </SpeedDialAction>
+          <SpeedDialAction label="Share" onClick={() => setLastAction("Share")}>
+            {"\u2197"}
+          </SpeedDialAction>
+        </SpeedDial>
       </div>
     </div>
   );

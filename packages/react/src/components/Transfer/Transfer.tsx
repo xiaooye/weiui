@@ -1,346 +1,390 @@
+// Generated from packages/core/src/blueprint/components/transfer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated f455f76529980277
 "use client";
-import { forwardRef, useState, useMemo, type KeyboardEvent } from "react";
+import {
+  announceFormValue,
+  type CollectionItem,
+  fieldValidityProps,
+  formFieldInvalid,
+  type ListboxFilter,
+  type TransferChangeDetails,
+  type TransferController,
+  transferStrings as transferDefaults,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  Fragment,
+  forwardRef,
+  type InputEvent as ReactInputEvent,
+  type ReactNode,
+  useContext,
+  useRef,
+} from "react";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
+import {
+  FormValidationContext,
+  useFormValidationState,
+} from "../../headless/components/Form/form-context";
+import { useTransfer } from "../../headless/components/Transfer/use-transfer";
+import { useDomProperties, useFollowing } from "../../headless/hooks/use-page";
+import { domProps } from "../../headless/utils/dom-props";
+import { keepTyped } from "../../headless/utils/keep-typed";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
-export interface TransferItem {
-  value: string;
-  label: string;
-  disabled?: boolean;
-}
+/** What Transfer gives its parts: a new object each render, so that each reads the controller afresh. */
+const TransferContext = /* @__PURE__ */ createContext<{
+  readonly controller: TransferController<CollectionItem>;
+} | null>(null);
 
-export interface TransferProps {
-  /** Full item set (source + target). Items appearing in `targetValues` move to the target pane. */
-  sourceItems: TransferItem[];
-  /** Initial items on the target side (uncontrolled only). */
-  targetItems?: TransferItem[];
-  /** Controlled list of values currently on the target side. */
-  targetValues?: string[];
-  /** Called with the updated list of target values (both controlled + uncontrolled). */
-  onTargetValuesChange?: (values: string[]) => void;
-  /** Called with the current source/target item lists after any move. */
-  onChange?: (source: TransferItem[], target: TransferItem[]) => void;
-  /** Heading for the source pane. */
+export interface TransferProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "children"
+    | "defaultTargetValues"
+    | "filter"
+    | "form"
+    | "name"
+    | "onTargetValuesChange"
+    | "required"
+    | "searchPlaceholder"
+    | "searchable"
+    | "sourceItems"
+    | "sourceTitle"
+    | "targetItems"
+    | "targetTitle"
+    | "targetValues"
+  > {
+  /** Every item, on either side. An item is on the target side while its value is a target value. */
+  sourceItems: readonly CollectionItem[];
+  /**
+   * Items that may be on the target side without being among `sourceItems`. While the transfer
+   * holds its own target values and is given no `defaultTargetValues`, they start on the target
+   * side.
+   */
+  targetItems?: readonly CollectionItem[];
+  /**
+   * The owner's targetValues, while it holds one: shown as given, and changes are only reported.
+   * With `onTargetValuesChange`, the owner holds it.
+   */
+  targetValues?: readonly string[];
+  /** The target values at first, while the transfer holds its own. */
+  defaultTargetValues?: readonly string[];
+  /** Whether an item is among those a list's search asks for, read each time it is needed. */
+  filter?: ListboxFilter<CollectionItem>;
+  /** The source list's heading, which also names its select-all box and search. */
   sourceTitle?: string;
-  /** Heading for the target pane. */
+  /** The target list's heading. */
   targetTitle?: string;
-  /** Enable per-pane search input. */
+  /** The name each value is submitted under with a form: a hidden input carries each. */
+  name?: string;
+  /** The ID of the form the values are submitted with, when not the one it is in. */
+  form?: string;
+  /** The form is invalid while no value is chosen. */
+  required?: boolean;
+  /** Shows a search field above each list that narrows it by its items' labels. */
   searchable?: boolean;
-  /** Search placeholder shown in each pane's input. */
+  /** What each empty search field reads. Default: the strings table's. */
   searchPlaceholder?: string;
-  /** Additional CSS classes merged onto the root. */
-  className?: string;
+  /** Called with the targetValues an interaction asks for. */
+  onTargetValuesChange?: (values: string[], details: TransferChangeDetails<CollectionItem>) => void;
+  /** This part has no default content slot; children are not rendered. */
+  children?: ReactNode;
 }
 
-export const Transfer = forwardRef<HTMLDivElement, TransferProps>(
-  (
+export const Transfer = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, TransferProps>(function Transfer(
     {
       sourceItems,
-      targetItems: initialTarget = [],
+      targetItems,
       targetValues,
-      onTargetValuesChange,
-      onChange,
-      sourceTitle = "Available",
-      targetTitle = "Selected",
+      defaultTargetValues,
+      filter,
+      sourceTitle,
+      targetTitle,
+      name,
+      form,
+      required = false,
       searchable = false,
-      searchPlaceholder = "Search...",
+      searchPlaceholder,
+      onTargetValuesChange,
+      children,
       className,
+      ...rest
     },
     ref,
-  ) => {
-    const isControlled = targetValues !== undefined;
-    const [uncontrolledTargetValues, setUncontrolledTargetValues] = useState<string[]>(
-      initialTarget.map((i) => i.value),
-    );
-    const activeTargetValues = isControlled ? targetValues : uncontrolledTargetValues;
-
-    const itemPool = useMemo(() => {
-      const map = new Map<string, TransferItem>();
-      for (const i of sourceItems) map.set(i.value, i);
-      for (const i of initialTarget) if (!map.has(i.value)) map.set(i.value, i);
-      return map;
-    }, [sourceItems, initialTarget]);
-
-    const targetSet = useMemo(() => new Set(activeTargetValues), [activeTargetValues]);
-    const source = useMemo(
-      () => Array.from(itemPool.values()).filter((i) => !targetSet.has(i.value)),
-      [itemPool, targetSet],
-    );
-    const target = useMemo(
-      () =>
-        activeTargetValues
-          .map((v) => itemPool.get(v))
-          .filter((i): i is TransferItem => i !== undefined),
-      [itemPool, activeTargetValues],
-    );
-
-    const [sourceSelected, setSourceSelected] = useState<Set<string>>(new Set());
-    const [targetSelected, setTargetSelected] = useState<Set<string>>(new Set());
-    const [sourceSearch, setSourceSearch] = useState("");
-    const [targetSearch, setTargetSearch] = useState("");
-    const [sourceFocusedIdx, setSourceFocusedIdx] = useState(0);
-    const [targetFocusedIdx, setTargetFocusedIdx] = useState(0);
-
-    const filteredSource = useMemo(
-      () =>
-        source.filter((i) =>
-          sourceSearch ? i.label.toLowerCase().includes(sourceSearch.toLowerCase()) : true,
-        ),
-      [source, sourceSearch],
-    );
-    const filteredTarget = useMemo(
-      () =>
-        target.filter((i) =>
-          targetSearch ? i.label.toLowerCase().includes(targetSearch.toLowerCase()) : true,
-        ),
-      [target, targetSearch],
-    );
-
-    const updateTargetValues = (next: string[]) => {
-      if (!isControlled) setUncontrolledTargetValues(next);
-      onTargetValuesChange?.(next);
-      const nextTarget = next.map((v) => itemPool.get(v)).filter((i): i is TransferItem => i !== undefined);
-      const nextSource = Array.from(itemPool.values()).filter((i) => !next.includes(i.value));
-      onChange?.(nextSource, nextTarget);
-    };
-
-    const toggleSelection = (value: string, set: Set<string>, setter: (s: Set<string>) => void) => {
-      const next = new Set(set);
-      if (next.has(value)) next.delete(value);
-      else next.add(value);
-      setter(next);
-    };
-
-    const moveRight = () => {
-      const movingValues = source
-        .filter((i) => sourceSelected.has(i.value) && !i.disabled)
-        .map((i) => i.value);
-      if (movingValues.length === 0) return;
-      updateTargetValues([...activeTargetValues, ...movingValues]);
-      setSourceSelected(new Set());
-    };
-
-    const moveLeft = () => {
-      const movingValues = target
-        .filter((i) => targetSelected.has(i.value) && !i.disabled)
-        .map((i) => i.value);
-      if (movingValues.length === 0) return;
-      updateTargetValues(activeTargetValues.filter((v) => !movingValues.includes(v)));
-      setTargetSelected(new Set());
-    };
-
-    const moveAllRight = () => {
-      const movingValues = source.filter((i) => !i.disabled).map((i) => i.value);
-      if (movingValues.length === 0) return;
-      updateTargetValues([...activeTargetValues, ...movingValues]);
-      setSourceSelected(new Set());
-    };
-
-    const moveAllLeft = () => {
-      const stayingValues = target.filter((i) => i.disabled).map((i) => i.value);
-      updateTargetValues(stayingValues);
-      setTargetSelected(new Set());
-    };
-
-    const renderList = (
-      items: TransferItem[],
-      selected: Set<string>,
-      setter: (s: Set<string>) => void,
-      title: string,
-      listLabel: string,
-      isSource: boolean,
-      search: string,
-      setSearch: (s: string) => void,
-      focusedIdx: number,
-      setFocusedIdx: (i: number) => void,
-    ) => {
-      const allItems = isSource ? source : target;
-      const allEnabled = allItems.filter((i) => !i.disabled);
-      const allSelected =
-        allEnabled.length > 0 && allEnabled.every((i) => selected.has(i.value));
-      const someSelected = allEnabled.some((i) => selected.has(i.value));
-
-      const toggleAll = (checked: boolean) => {
-        const next = new Set(selected);
-        if (checked) {
-          for (const i of allEnabled) next.add(i.value);
-        } else {
-          for (const i of allEnabled) next.delete(i.value);
-        }
-        setter(next);
-      };
-
-      const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-        if (items.length === 0) return;
-        switch (e.key) {
-          case "ArrowDown":
-            e.preventDefault();
-            setFocusedIdx(Math.min(items.length - 1, focusedIdx + 1));
-            break;
-          case "ArrowUp":
-            e.preventDefault();
-            setFocusedIdx(Math.max(0, focusedIdx - 1));
-            break;
-          case "Home":
-            e.preventDefault();
-            setFocusedIdx(0);
-            break;
-          case "End":
-            e.preventDefault();
-            setFocusedIdx(items.length - 1);
-            break;
-          case " ":
-          case "Enter": {
-            e.preventDefault();
-            const item = items[focusedIdx];
-            if (item && !item.disabled) toggleSelection(item.value, selected, setter);
-            break;
-          }
-        }
-      };
-
-      return (
-        <div className="wui-transfer__list">
-          <div className="wui-transfer__header">
-            <label className="wui-transfer__header-label">
-              <input
-                type="checkbox"
-                className="wui-transfer__select-all"
-                aria-label={`Select all ${title.toLowerCase()}`}
-                checked={allSelected}
-                ref={(el) => {
-                  if (el) el.indeterminate = !allSelected && someSelected;
-                }}
-                onChange={(e) => toggleAll(e.target.checked)}
-                disabled={allEnabled.length === 0}
-              />
-              <span>{title}</span>
-            </label>
-            <span
-              style={{
-                fontSize: "var(--wui-font-size-xs)",
-                color: "var(--wui-color-muted-foreground)",
-              }}
-            >
-              {selected.size}/{items.length}
-            </span>
-          </div>
-          {searchable && (
-            <div className="wui-transfer__search-wrap">
-              <input
-                type="text"
-                className="wui-transfer__search"
-                placeholder={searchPlaceholder}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                aria-label={`Search ${title.toLowerCase()}`}
-              />
-            </div>
-          )}
-          <div
-            className="wui-transfer__items"
-            role="listbox"
-            aria-label={listLabel}
-            aria-multiselectable="true"
-            tabIndex={0}
-            onKeyDown={handleKeyDown}
-          >
-            {items.map((item, idx) => (
-              <div
-                key={item.value}
-                className="wui-transfer__item"
-                role="option"
-                aria-selected={selected.has(item.value)}
-                data-selected={selected.has(item.value) || undefined}
-                data-disabled={item.disabled || undefined}
-                data-focused={idx === focusedIdx || undefined}
-                onClick={() => !item.disabled && toggleSelection(item.value, selected, setter)}
-              >
-                <input
-                  type="checkbox"
-                  checked={selected.has(item.value)}
-                  disabled={item.disabled}
-                  onChange={() => toggleSelection(item.value, selected, setter)}
-                  tabIndex={-1}
-                  aria-hidden="true"
-                />
-                {item.label}
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    };
-
+  ) {
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const formContext = useContext(FormValidationContext);
+    useFormValidationState(formContext);
+    const transferStrings = useGroupStrings("transfer", transferDefaults);
+    const sourceSelectAllRef = useRef<HTMLInputElement>(null);
+    const targetSelectAllRef = useRef<HTMLInputElement>(null);
+    const formAnchorRef = useRef<HTMLInputElement>(null);
+    const controller = useTransfer({
+      id: rest.id,
+      sourceItems,
+      targetItems,
+      targetValues,
+      defaultTargetValues,
+      onTargetValuesChange,
+      filter,
+      sourceTitle,
+      targetTitle,
+    });
+    useDomProperties(sourceSelectAllRef, {
+      checked: controller.getCheckedState("source") === true,
+      indeterminate: controller.getCheckedState("source") === "mixed",
+    });
+    useDomProperties(targetSelectAllRef, {
+      checked: controller.getCheckedState("target") === true,
+      indeterminate: controller.getCheckedState("target") === "mixed",
+    });
+    const effect0 = targetValues ?? [...controller.getState().targetValues];
+    useFollowing(effect0, () => announceFormValue(formAnchorRef.current));
     return (
-      <div ref={ref} className={cn("wui-transfer", className)} role="group" aria-label="Transfer list">
-        {renderList(
-          filteredSource,
-          sourceSelected,
-          setSourceSelected,
-          sourceTitle,
-          "Available items",
-          true,
-          sourceSearch,
-          setSourceSearch,
-          sourceFocusedIdx,
-          setSourceFocusedIdx,
-        )}
-        <div className="wui-transfer__actions">
-          <button
-            type="button"
-            className="wui-transfer__move-btn"
-            onClick={moveAllRight}
-            disabled={source.filter((i) => !i.disabled).length === 0}
-            data-disabled={source.filter((i) => !i.disabled).length === 0 || undefined}
-            aria-label="Move all to target"
+      <TransferContext.Provider value={{ controller }}>
+        <div
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"div">>(
+            fieldValidityProps(
+              controller.getRootProps(),
+              field,
+              formFieldInvalid(formContext, name),
+            ),
+            rest,
+          )}
+          className={cn("wui-transfer", className)}
+        >
+          <div
+            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getPanelProps("source"))}
+            className="wui-transfer__list"
           >
-            {"\u00BB"}
-          </button>
-          <button
-            type="button"
-            className="wui-transfer__move-btn"
-            onClick={moveRight}
-            disabled={sourceSelected.size === 0}
-            data-disabled={sourceSelected.size === 0 || undefined}
-            aria-label="Move selected to target"
+            <div className="wui-transfer__header">
+              <label className="wui-transfer__header-label">
+                <input
+                  ref={sourceSelectAllRef}
+                  {...domProps<ComponentPropsWithoutRef<"input">>(
+                    controller.getSelectAllProps("source"),
+                  )}
+                  className="wui-transfer__select-all"
+                />
+                <span>{sourceTitle ?? transferStrings.sourceTitle}</span>
+              </label>
+              <span
+                style={{
+                  fontSize: "var(--wui-font-size-xs)",
+                  color: "var(--wui-color-muted-foreground)",
+                }}
+              >
+                {controller.getCount("source")?.checked === undefined ||
+                controller.getCount("source")?.shown === undefined
+                  ? undefined
+                  : `${controller.getCount("source")?.checked}/${controller.getCount("source")?.shown}`}
+              </span>
+            </div>
+            {searchable ? (
+              <div className="wui-transfer__search-wrap">
+                <input
+                  {...domProps<ComponentPropsWithoutRef<"input">>(
+                    controller.getSearchProps("source"),
+                    {
+                      placeholder: searchPlaceholder ?? transferStrings.searchPlaceholder,
+                      onInput: (event: ReactInputEvent<HTMLInputElement>) => {
+                        controller.setSearch(
+                          "source",
+                          (
+                            event.currentTarget as
+                              | HTMLInputElement
+                              | HTMLTextAreaElement
+                              | HTMLSelectElement
+                          ).value,
+                        );
+                      },
+                    },
+                  )}
+                  className="wui-transfer__search"
+                />
+              </div>
+            ) : null}
+            <div
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getListProps("source"))}
+              className="wui-transfer__items"
+            >
+              {controller.getItems("source").map((sourceItem, sourceIndex) => (
+                <Fragment key={sourceItem.value}>
+                  <div
+                    {...domProps<ComponentPropsWithoutRef<"div">>(
+                      controller.getItemProps("source", sourceIndex),
+                    )}
+                    className="wui-transfer__item"
+                  >
+                    <input
+                      {...domProps<ComponentPropsWithoutRef<"input">>(
+                        controller.getItemCheckboxProps("source", sourceIndex),
+                      )}
+                    />
+                    {sourceItem.label}
+                  </div>
+                </Fragment>
+              ))}
+            </div>
+          </div>
+          <div
+            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getControlsProps())}
+            className="wui-transfer__actions"
           >
-            &rsaquo;
-          </button>
-          <button
-            type="button"
-            className="wui-transfer__move-btn"
-            onClick={moveLeft}
-            disabled={targetSelected.size === 0}
-            data-disabled={targetSelected.size === 0 || undefined}
-            aria-label="Move selected to source"
+            <button
+              {...domProps<ComponentPropsWithoutRef<"button">>(
+                controller.getMoveTriggerProps("source", "all"),
+              )}
+              className="wui-transfer__move-btn"
+            >
+              {"»"}
+            </button>
+            <button
+              {...domProps<ComponentPropsWithoutRef<"button">>(
+                controller.getMoveTriggerProps("source", "checked"),
+              )}
+              className="wui-transfer__move-btn"
+            >
+              {"›"}
+            </button>
+            <button
+              {...domProps<ComponentPropsWithoutRef<"button">>(
+                controller.getMoveTriggerProps("target", "checked"),
+              )}
+              className="wui-transfer__move-btn"
+            >
+              {"‹"}
+            </button>
+            <button
+              {...domProps<ComponentPropsWithoutRef<"button">>(
+                controller.getMoveTriggerProps("target", "all"),
+              )}
+              className="wui-transfer__move-btn"
+            >
+              {"«"}
+            </button>
+          </div>
+          <div
+            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getPanelProps("target"))}
+            className="wui-transfer__list"
           >
-            &lsaquo;
-          </button>
-          <button
-            type="button"
-            className="wui-transfer__move-btn"
-            onClick={moveAllLeft}
-            disabled={target.filter((i) => !i.disabled).length === 0}
-            data-disabled={target.filter((i) => !i.disabled).length === 0 || undefined}
-            aria-label="Move all to source"
-          >
-            {"\u00AB"}
-          </button>
+            <div className="wui-transfer__header">
+              <label className="wui-transfer__header-label">
+                <input
+                  ref={targetSelectAllRef}
+                  {...domProps<ComponentPropsWithoutRef<"input">>(
+                    controller.getSelectAllProps("target"),
+                  )}
+                  className="wui-transfer__select-all"
+                />
+                <span>{targetTitle ?? transferStrings.targetTitle}</span>
+              </label>
+              <span
+                style={{
+                  fontSize: "var(--wui-font-size-xs)",
+                  color: "var(--wui-color-muted-foreground)",
+                }}
+              >
+                {controller.getCount("target")?.checked === undefined ||
+                controller.getCount("target")?.shown === undefined
+                  ? undefined
+                  : `${controller.getCount("target")?.checked}/${controller.getCount("target")?.shown}`}
+              </span>
+            </div>
+            {searchable ? (
+              <div className="wui-transfer__search-wrap">
+                <input
+                  {...domProps<ComponentPropsWithoutRef<"input">>(
+                    controller.getSearchProps("target"),
+                    {
+                      placeholder: searchPlaceholder ?? transferStrings.searchPlaceholder,
+                      onInput: (event: ReactInputEvent<HTMLInputElement>) => {
+                        controller.setSearch(
+                          "target",
+                          (
+                            event.currentTarget as
+                              | HTMLInputElement
+                              | HTMLTextAreaElement
+                              | HTMLSelectElement
+                          ).value,
+                        );
+                      },
+                    },
+                  )}
+                  className="wui-transfer__search"
+                />
+              </div>
+            ) : null}
+            <div
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getListProps("target"))}
+              className="wui-transfer__items"
+            >
+              {controller.getItems("target").map((targetItem, targetIndex) => (
+                <Fragment key={targetItem.value}>
+                  <div
+                    {...domProps<ComponentPropsWithoutRef<"div">>(
+                      controller.getItemProps("target", targetIndex),
+                    )}
+                    className="wui-transfer__item"
+                  >
+                    <input
+                      {...domProps<ComponentPropsWithoutRef<"input">>(
+                        controller.getItemCheckboxProps("target", targetIndex),
+                      )}
+                    />
+                    {targetItem.label}
+                  </div>
+                </Fragment>
+              ))}
+            </div>
+          </div>
+          {name != null
+            ? (targetValues ?? [...controller.getState().targetValues]).map((entry) => (
+                <Fragment key={entry}>
+                  <input
+                    data-wui-component="transfer"
+                    data-part="hiddenInput"
+                    type="hidden"
+                    name={name}
+                    form={form}
+                    value={entry}
+                    disabled={false}
+                    data-required={required ? "" : undefined}
+                    aria-hidden="true"
+                    onChange={keepTyped}
+                  />
+                </Fragment>
+              ))
+            : null}
+          <input
+            ref={formAnchorRef}
+            data-wui-component="transfer"
+            data-part="hiddenInput"
+            data-wui-name={name}
+            data-wui-control={controller.getRootProps()?.attributes?.id}
+            data-required={required ? "" : undefined}
+            type={required ? "text" : "hidden"}
+            form={form}
+            tabIndex={-1}
+            aria-hidden="true"
+            autoComplete="off"
+            required={required}
+            disabled={false}
+            value={targetValues ?? [...controller.getState().targetValues]}
+            onChange={keepTyped}
+            className={cn(required && "wui-sr-only") || undefined}
+          />
         </div>
-        {renderList(
-          filteredTarget,
-          targetSelected,
-          setTargetSelected,
-          targetTitle,
-          "Selected items",
-          false,
-          targetSearch,
-          setTargetSearch,
-          targetFocusedIdx,
-          setTargetFocusedIdx,
-        )}
-      </div>
+      </TransferContext.Provider>
     );
-  },
+  }),
+  { displayName: "Transfer" },
 );
-Transfer.displayName = "Transfer";

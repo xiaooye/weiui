@@ -1,5 +1,11 @@
 /* packages/css/src/elements/kbd.css */
 @layer wui-elements {
+  /* `<wui-kbd>` is its `<kbd>`'s box (a custom element is an inline box of itself, whose line
+     would be the page's text, not the key's): an inline flex box, its key stretched across it. */
+  wui-kbd {
+    display: inline-flex;
+    flex-direction: column;
+  }
   .wui-kbd {
     font-family: var(--wui-font-family-mono);
     font-size: var(--wui-font-size-xs);

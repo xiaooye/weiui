@@ -1,0 +1,3 @@
+WuiTooltipProviderElement	value
+WuiTooltipProviderEventMap	type
+defineTooltipProvider	value

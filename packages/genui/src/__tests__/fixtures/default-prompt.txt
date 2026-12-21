@@ -1,0 +1,122 @@
+Write the interface as JSON: {"version":"1.1","locale"?:"en","root":id,"nodes":[…],"data":{…}}.
+A node: {"id","component","slot"?,"when"?,"each"?,"props"?,"bind"?,"children"?,"on"?,"loading"?,"error"?,"live"?}, fields in this order. Ids start with a letter (letters, digits, _ -). children: a node's text, or the ids of its child nodes in order.
+Write root first and parents before their children. Values the user edits go in data; bind a prop to them with a reference: "bind":{"value":"/form/email"}. A (state) prop binds only to a reference.
+Events name a declared action: "on":{"press":{"action":"save","params":{…}}}; a param may be an expression. A node with on.submit is a form: its handler gets the values of the controls inside. Nothing else runs.
+Repeat a node per item of a list: "each":{"in":"/items","key":"/id","as":"item","empty":"no-items"}. Inside it, "0/name" (or "$item/name") reads the item, "0#" its index, "1/…" the item of the repeat around it. key: a pointer into each item that stays the same; empty: a node shown instead when there are no items.
+Compute with expressions, never code: {"ref":"/path"} reads data, {"op":name,"args":[…],"options":{…}} computes, {"literal":…} is a value as written; a string in args is text. Use them in bind, in when (shown while true), loading (a placeholder while true), error (text shown instead, or true), and in params.
+"live":"polite"|"assertive" reads a node's changes aloud.
+No HTML, no scripts, no styles: text is shown as text. Links: absolute https/http/mailto URLs only. Images are not shown.
+At most 500 nodes, 24 levels, 2000 characters per string, 200 items per repeat, 2000 nodes shown in all.
+
+Components:
+- Stack: Lays its children out in a column (default) or a row, spaced by tokens. props direction?: row|row-reverse|column|column-reverse, wrap?: wrap|nowrap|wrap-reverse, gap?: 0|1|2|3|4|5|6|8, rowGap?: 0|1|2|3|4|5|6|8, columnGap?: 0|1|2|3|4|5|6|8, justifyContent?: start|center|end|space-between|space-around|space-evenly, alignItems?: start|center|end|stretch|baseline, alignContent?: start|center|end|space-between|space-around|space-evenly|stretch, inline?: bool. children: ids of any component. events submit.
+- Grid: Equal columns. props columns?: int 1-12, rows?: int 1-12, autoFlow?: row|column|dense|row dense|column dense, gap?: 0|1|2|3|4|5|6|8, rowGap?: 0|1|2|3|4|5|6|8, columnGap?: 0|1|2|3|4|5|6|8, justifyItems?: start|center|end|stretch, alignItems?: start|center|end|stretch|baseline, justifyContent?: start|center|end|space-between|space-around|space-evenly|stretch, alignContent?: start|center|end|space-between|space-around|space-evenly|stretch, inline?: bool. children: ids of any component. events submit.
+- Container: Centres its content with a maximum inline size. props maxWidth?: text. children: ids of any component. events submit.
+- Card: A surface grouping related content: header, content, footer. props variant?: elevated|outlined|filled. children: ids of Card.footer, Card.content, Card.header, any component. events submit.
+- Card.header (in Card): The card's top: its title. children: ids of any component.
+- Card.content (in Card): The card's body. children: ids of any component.
+- Card.footer (in Card): The card's actions. children: ids of any component.
+- Divider: A separating rule. props orientation?: horizontal|vertical. no children.
+- Heading: A section heading. Keep levels in order. props level?: 1|2|3|4|5|6. children: text.
+- Text: A paragraph, or a run of inline text inside one. props size?: base|xs|sm|lg|xl, color?: foreground|muted|primary|destructive|success, weight?: regular|medium|semibold|bold, as?: div|p|span. children: text, or ids of Text, Code, Kbd, Link, Badge, Chip.
+- Code: Code: inline, or a block. props inline?: bool. children: text.
+- Kbd: A key or shortcut. props shortcut?: text. children: text.
+- Link: A link to another page. Only http, https and mailto URLs. props href?: url, external?: bool, underline?: none|always|hover, showExternalIcon?: bool. children: text.
+- Badge: A short status label. props variant?: solid|soft|outline, color?: primary|destructive|success|warning, size?: sm|lg|md. children: text.
+- Chip: A compact tag. props disabled?: bool, color?: primary|destructive|success|warning|default, size?: sm|lg|md, variant?: outlined|filled, icon?: text. children: text.
+- Alert: A message that needs attention, by severity. props color?: info|success|warning|destructive, dismissible?: bool, icon?: text. children: ids of Text, Code, Kbd, Link, Badge, Chip, Heading. slots action: Button.
+- ProgressBar: How far a task has got. props value?: number, max?: number, size?: sm|lg|md, color?: primary|destructive|success|warning, indeterminate?: bool, label?: text, showLabel?: bool. no children.
+- Spinner: Something is loading. props size?: sm|lg|md, label?: text, color?: primary|destructive|success|warning|default. no children.
+- Skeleton: A placeholder for content still loading. props variant?: circle|rect|text, visible?: bool, width?: text, height?: text, count?: int 1-20. no children.
+- EmptyState: There is nothing here yet, and what to do about it. props title: text, description?: text, size?: sm|lg|md, orientation?: horizontal|vertical, illustration?: text, icon?: text. no children. slots action: Button|ButtonGroup.
+- Avatar: A person, by picture or initials. props name?: text, colorFromName?: bool, src?: https image url, alt?: text, size?: sm|lg|xl|md. no children.
+- Button: Does something when pressed: give it an `on.press` action. props size?: sm|lg|xl|md|icon, disabled?: bool, loading?: bool, iconOnly?: bool, variant?: link|solid|soft|outline|ghost, color?: primary|destructive|success|warning, fullWidth?: bool, startIcon?: text, endIcon?: text, type?: button|submit|reset, name?: text. children: text. events press.
+- ButtonGroup: Related buttons together. props orientation?: horizontal|vertical, variant?: attached|spaced, size?: sm|lg|xl|md|icon. children: ids of Button.
+- Field: One form control with its label, description and error. props error?: text, validating?: bool, required?: bool, disabled?: bool, name?: text. children: ids of Field.description, Field.label, Input, Textarea, Checkbox, Switch, RadioGroup, Select, Slider, InputNumber, ToggleGroup, Combobox, AutoComplete, MultiSelect, Transfer, TreeView, ColorPicker, Rating, Calendar, DatePicker, Pagination.
+- Field.label (in Field): Names the control. children: text.
+- Field.description (in Field): Helps fill the control in. children: text.
+- Input: One line of text. props type?: text|email|password|search|tel|url|number, maxLength?: number, clearable?: bool, showCount?: bool, revealable?: bool, invalid?: bool, disabled?: bool, readOnly?: bool, size?: sm|lg|md, startAddon?: text, prefix?: text, suffix?: text, endAddon?: text, label?: text, name?: text, required?: bool, placeholder?: text, value?: text (state). no children. events change.
+- Textarea: Several lines of text. props maxLength?: number, autosize?: bool, minRows?: number, maxRows?: number, invalid?: bool, disabled?: bool, showCount?: bool, size?: sm|lg|md, label?: text, name?: text, required?: bool, placeholder?: text, readOnly?: bool, value?: text (state). no children. events change.
+- Checkbox: On or off, with its own label. props defaultIndeterminate?: bool, indeterminate?: bool, disabled?: bool, label?: text, invalid?: bool, description?: text, size?: sm|lg|md, color?: primary|destructive|success|warning, name?: text, required?: bool, checked?: bool (state). no children. events change.
+- Switch: A setting that takes effect at once, on or off. props disabled?: bool, invalid?: bool, label?: text, size?: sm|lg|md, onLabel?: text, offLabel?: text, name?: text, required?: bool, checked?: bool (state). no children. events change.
+- RadioGroup: One choice of a few, all visible. props name?: text, orientation?: horizontal|vertical, disabled?: bool, required?: bool, invalid?: bool, size?: sm|lg|md, label?: text, value?: text (state). children: ids of RadioGroup.item. events change.
+- RadioGroup.item (in RadioGroup): One choice. props value: text, label?: text, description?: text, disabled?: bool. no children.
+- Select: One choice of many, in a list that opens. props name?: text, required?: bool, disabled?: bool, label?: text, placeholder?: text, value?: text (state). children: ids of Select.item. events change.
+- Select.item (in Select): One option; its text is what shows. props value: text, disabled?: bool. children: text.
+- Slider: A number in a range: one value, or two for a range. props min?: number, max?: number, step?: number, disabled?: bool, orientation?: horizontal|vertical, label?: text, showTooltip?: bool, name?: text, value?: number[] (state). no children. events change.
+- InputNumber: A number, with step buttons. props min?: number, max?: number, step?: number, disabled?: bool, name?: text, required?: bool, prefix?: text, suffix?: text, label?: text, value?: number (state). no children. events change.
+- ToggleGroup: Pressed buttons: one (`single`) or several (`multiple`). props type?: single|multiple, disabled?: bool, orientation?: horizontal|vertical, label?: text, name?: text, required?: bool, size?: sm|lg|md, value?: text[] (state). children: ids of ToggleGroup.item. events change.
+- ToggleGroup.item (in ToggleGroup): One button. props value: text, disabled?: bool. children: text.
+- Tabs: Panels, one shown at a time, chosen by tabs. props orientation?: horizontal|vertical, loop?: bool, activationMode?: automatic|manual, value?: text (state). children: ids of Tabs.content, Tabs.list. events change.
+- Tabs.list (in Tabs): Holds the tabs. children: ids of Tabs.trigger.
+- Tabs.trigger (in Tabs.list): One tab; `value` names the panel it shows. props value: text, disabled?: bool. children: text.
+- Tabs.content (in Tabs): One panel; `value` matches its tab. props value: text. children: ids of any component.
+- Accordion: Sections that open and close. props type?: single|multiple, value?: text[] (state). children: ids of Accordion.item. events change.
+- Accordion.item (in Accordion): One section: a trigger and its content. props value: text, disabled?: bool, open?: bool. children: ids of Accordion.content, Accordion.trigger.
+- Accordion.trigger (in Accordion.item): The section's heading button. props disabled?: bool, headingLevel?: 1|2|3|4|5|6. children: text.
+- Accordion.content (in Accordion.item): The section's body. children: ids of any component.
+- Combobox: One choice of many, in a list that typing filters. props openOnFocus?: bool, autoHighlight?: bool, disabled?: bool, loading?: bool, loop?: bool, emptyText?: text, name?: text, required?: bool, label?: text, placeholder?: text, clearable?: bool, value?: text (state). children: ids of Combobox.item. events change.
+- Combobox.item (in Combobox): One choice: `label` shows, `value` is chosen. props value: text, label: text, disabled?: bool. no children.
+- AutoComplete: Free text, with suggestions that fill it. props openOnFocus?: bool, autoHighlight?: bool, disabled?: bool, loading?: bool, loop?: bool, emptyText?: text, name?: text, required?: bool, label?: text, placeholder?: text, clearable?: bool, inputValue?: text (state). children: ids of AutoComplete.item. events change.
+- AutoComplete.item (in AutoComplete): One suggestion: its `label` fills the text. props value: text, label: text, disabled?: bool. no children.
+- MultiSelect: Several choices of many, in a list that opens. props label?: text, max?: number, disabled?: bool, loading?: bool, loop?: bool, grouped?: bool, name?: text, required?: bool, placeholder?: text, selectAll?: bool, value?: text[] (state). children: ids of MultiSelect.item. events change.
+- MultiSelect.item (in MultiSelect): One choice; `group` gathers it under a heading when `grouped`. props group?: text, value: text, label: text, disabled?: bool. no children.
+- Transfer: Moves items from one list to another: the chosen ones are on the right. props sourceTitle?: text, targetTitle?: text, name?: text, required?: bool, searchable?: bool, searchPlaceholder?: text, label?: text, targetValues?: text[] (state). children: ids of Transfer.item. events change.
+- Transfer.item (in Transfer): One item. props value: text, label: text, disabled?: bool. no children.
+- TreeView: A tree of items that open and close, chosen one (`single`) or several at a time. props defaultExpanded?: text[], selectionMode?: single|multiple, checkboxes?: bool, label?: text, selectedIds?: text[] (state). children: ids of TreeView.item. events change.
+- TreeView.item (in TreeView): One item; its item children are its branch. props value: text, label: text, disabled?: bool. children: ids of TreeView.item.
+- ColorPicker: A colour, picked on an area or typed. props disabled?: bool, label?: text, showAlpha?: bool, defaultAlpha?: number, swatches?: text[], showFormatToggle?: bool, name?: text, variant?: popover|inline, value?: text (state). no children. events change.
+- Rating: A score out of `max` stars. props max?: number, disabled?: bool, readOnly?: bool, allowHalf?: bool, allowClear?: bool, label?: text, name?: text, required?: bool, value?: number (state). no children. events change.
+- Calendar: A month of days to pick a date, or a range of dates, from. props mode?: single|range, min?: date YYYY-MM-DD, max?: date YYYY-MM-DD, disabled?: bool, firstDayOfWeek?: 0|1|2|3|4|5|6, label?: text, monthChoice?: bool, value?: date, or {start,end} in range mode (state). no children. events change.
+- DatePicker: A date, or a range of dates, picked from a calendar that opens. props mode?: single|range, disabled?: bool, label?: text, placeholder?: text, clearable?: bool, min?: date YYYY-MM-DD, max?: date YYYY-MM-DD, variant?: input|trigger, firstDayOfWeek?: 0|1|2|3|4|5|6, monthChoice?: bool, name?: text, value?: date, or {start,end} in range mode (state). no children. events change.
+- Pagination: Which page of `totalPages` shows: bind `page` and fetch that page on `change`. props totalPages?: number, siblingCount?: number, pageSize?: number, defaultPageSize?: number, total?: number, size?: sm|md|lg, showFirstLast?: bool, showTotal?: bool, jumpInput?: bool, label?: text, page?: number (state). no children. events change.
+- Stepper: Where a process of steps has got to: steps before `activeStep` are done. props activeStep?: number, defaultActiveStep?: number, orientation?: horizontal|vertical. children: ids of Stepper.step.
+- Stepper.step (in Stepper): One step. props label?: text, description?: text, error?: bool. no children.
+- Timeline: Events in order, each with its time. props mode?: default|alternate|left|right. children: ids of Timeline.item.
+- Timeline.item (in Timeline): One event. props title?: text, description?: text, time?: text, color?: primary|destructive|success|warning|default|info. no children.
+- Splitter: Panels side by side (or stacked) that the person resizes. props orientation?: horizontal|vertical, sizes?: number[] (state). children: ids of Splitter.panel.
+- Splitter.panel (in Splitter): One panel. props minSize?: number, maxSize?: number, defaultSize?: number, collapsible?: bool, collapsedSize?: number, label?: text. children: ids of any component.
+
+Operators:
+- eq(2): the two values are equal
+- ne(2): the two values differ
+- lt(2): a < b (numbers, or texts)
+- lte(2): a ≤ b
+- gt(2): a > b
+- gte(2): a ≥ b
+- and(1-8): every argument is true
+- or(1-8): some argument is true
+- not(1): the argument is false
+- if(2-3): if the first is true, the second; else the third (or null)
+- coalesce(1-8): the first argument that is not null
+- empty(1): null, "", an empty list or an empty object
+- length(1): the characters of a text, or the items of a list (0 for null)
+- contains(2): a text holds the other, or a list holds the value
+- add(2-8): the sum of the numbers
+- sub(2): a − b
+- mul(2-8): the product of the numbers
+- div(2): a ÷ b (null when b is 0)
+- mod(2): the remainder of a ÷ b
+- min(1-8): the smallest number (of the arguments, or of one list)
+- max(1-8): the largest number (of the arguments, or of one list)
+- sum(1-2): the sum of a list's numbers, or of each item's number at a pointer (/price)
+- round(1-2): rounded, to a number of decimals (0 by default)
+- floor(1): rounded down
+- ceil(1): rounded up
+- abs(1): without its sign
+- concat(1-16): the arguments as one text (null as nothing)
+- string(1): the value as text
+- number(1): the text as a number (null when it is none)
+- lower(1): in lower case
+- upper(1): in upper case
+- trim(1): without spaces at either end
+- slice(2-3): part of a text or a list, from start to end (negative counts from the end)
+- join(1-2): a list's values as one text, between each a separator (", " by default)
+- at(2): a list's item at an index (negative counts from the end)
+- formatNumber(1) options {style, currency, currencyDisplay, unit, unitDisplay, notation, compactDisplay, signDisplay, useGrouping, minimumIntegerDigits, minimumFractionDigits, maximumFractionDigits, maximumSignificantDigits}: a number for people, in the document's locale
+- formatDate(1) options {dateStyle, timeStyle, weekday, era, year, month, day, hour, minute, second, hour12, timeZone, timeZoneName}: a date (ISO 8601 text, or milliseconds) for people, in the document's locale
+- formatRelative(1) options {unit, numeric, style}: a distance in time ("in 3 days", "2 hours ago"), in the given unit
+- formatList(1) options {type, style}: "a, b and c", in the document's locale
+- plural(1) options {zero, one, two, few, many, other}: the form of the count's plural category in the document's locale; "#" in it is the count
+
+No actions are declared: give no node an "on".

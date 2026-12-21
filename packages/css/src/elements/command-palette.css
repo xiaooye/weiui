@@ -9,7 +9,31 @@
     justify-content: center;
     padding-block-start: 15vh;
   }
+  /*
+   * The palette is a `<dialog>`. In the top layer it is placed by itself, under its own ::backdrop;
+   * on the fallback path the overlay beside it dims the page, and it is placed as in the top layer.
+   */
+  .wui-command::backdrop {
+    background-color: oklch(0 0 0 / 0.5);
+  }
+  .wui-command[data-wui-layer="modal"],
+  .wui-command[data-wui-layer="fallback"] {
+    position: fixed;
+    inset-block: 15vh auto;
+    inset-inline: 0;
+    margin-block: 0;
+    margin-inline: auto;
+    inline-size: calc(100% - 2rem);
+    max-block-size: calc(85dvh - 2rem - var(--wui-keyboard-inset, 0px));
+  }
+  .wui-command-overlay > .wui-command {
+    position: static;
+    margin: 0;
+  }
   .wui-command {
+    box-sizing: border-box;
+    padding: 0;
+    color: var(--wui-color-foreground);
     inline-size: 100%;
     max-inline-size: 640px;
     background-color: var(--wui-surface-overlay);
@@ -21,13 +45,15 @@
     overflow: hidden;
   }
   @supports not (backdrop-filter: blur(8px)) {
-    .wui-command { background-color: var(--wui-color-card); }
+    .wui-command {
+      background-color: var(--wui-color-card);
+    }
   }
   .wui-command__input-wrapper {
     display: flex;
     align-items: center;
     padding-inline: var(--wui-spacing-4);
-    border-block-end: 1px solid var(--wui-color-border);
+    border-block-end: 1px solid var(--wui-color-border-control);
   }
   .wui-command__icon {
     color: var(--wui-color-muted-foreground);
@@ -43,6 +69,12 @@
     color: var(--wui-color-foreground);
     outline: none;
   }
+  /* No frame of its own: the ring is drawn inside. */
+  .wui-command__input:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+    border-radius: var(--wui-shape-radius-sm);
+  }
   .wui-command__input::placeholder {
     color: var(--wui-color-muted-foreground);
   }
@@ -50,6 +82,10 @@
     max-block-size: 320px;
     overflow-block: auto;
     padding-block: var(--wui-spacing-2);
+  }
+  /* Loading, or nothing matching: the message beside it says so, and the empty list takes no room. */
+  .wui-command__list:not(:has(*)) {
+    padding-block: 0;
   }
   .wui-command__group-label {
     padding-block: var(--wui-spacing-1);
@@ -116,14 +152,22 @@
     font-size: var(--wui-font-size-sm);
     color: var(--wui-color-muted-foreground);
   }
-  .wui-command-palette__loading-label { min-inline-size: 0; }
+  .wui-command-palette__loading-label {
+    min-inline-size: 0;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .wui-command {
       animation: wui-command-in var(--wui-motion-duration-base) var(--wui-motion-easing-emphasized);
     }
   }
   @keyframes wui-command-in {
-    from { opacity: 0; transform: scale(0.96); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 }

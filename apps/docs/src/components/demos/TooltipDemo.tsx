@@ -1,14 +1,12 @@
 "use client";
 
-import { Button, Tooltip, TooltipTrigger, TooltipContent, TooltipArrow } from "@weiui/react";
+import { Button, Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "@weiui/react";
 
 export function TooltipDemo() {
   return (
-    <Tooltip delay={200}>
+    <Tooltip openDelay={200}>
       <TooltipTrigger>
-        <Button variant="ghost">
-          Hover or focus me
-        </Button>
+        <Button variant="ghost">Hover or focus me</Button>
       </TooltipTrigger>
       <TooltipContent
         style={{

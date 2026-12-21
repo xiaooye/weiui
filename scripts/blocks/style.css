@@ -1,0 +1,40 @@
+body {
+  margin: 0;
+  background: var(--wui-color-background);
+  color: var(--wui-color-foreground);
+  font-family: var(--wui-font-family-sans, system-ui);
+}
+main {
+  box-sizing: border-box;
+  max-inline-size: 52rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  overflow-wrap: anywhere;
+}
+#root {
+  min-inline-size: 0;
+}
+#problems,
+#block > [role="status"] {
+  margin-block: 1rem;
+}
+#problems {
+  padding: 1rem;
+  border: 2px solid var(--wui-color-destructive);
+}
+#problems button {
+  white-space: normal;
+  text-align: start;
+}
+#problems:focus {
+  outline: 3px solid var(--wui-color-ring);
+  outline-offset: 2px;
+}
+#block .wui-card__footer > :is(.wui-stack, wui-stack) {
+  inline-size: 100%;
+}
+#block .wui-input:invalid:not([aria-invalid="true"]):not(:user-invalid) {
+  border-style: solid;
+  border-color: var(--wui-color-border-control);
+  background-color: var(--wui-color-background);
+}

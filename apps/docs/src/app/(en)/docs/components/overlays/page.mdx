@@ -1,0 +1,240 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { DialogDemo } from "../../../../../components/demos/DialogDemo";
+import { DrawerDemo } from "../../../../../components/demos/DrawerDemo";
+import { PopoverDemo } from "../../../../../components/demos/PopoverDemo";
+import { TooltipDemo } from "../../../../../components/demos/TooltipDemo";
+import { MenuDemo } from "../../../../../components/demos/MenuDemo";
+
+# Overlay Components
+
+Modal dialogs, tooltips, and popovers with full accessibility. Overlays are shown in the browser's top layer where it has one, so they escape any `overflow: hidden` ancestor; where it has none they are portaled to `document.body` (set `to` for another target, or `inline` to keep them where they are written).
+
+## Dialog
+
+<Runtimes name="Dialog" />
+
+<RuntimeTabs component="Dialog" />
+
+A modal overlay that traps focus and blocks interaction with the page behind it. Content is shown in the top layer (portaled to `to`, default `body`, where there is none), and `<DialogContent>` emits its own backdrop automatically.
+
+<Preview
+  label="Dialog"
+  code={`import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogClose,
+} from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger className="wui-button wui-button--solid">Open</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Confirm Action</DialogTitle>
+    <p>Are you sure you want to proceed?</p>
+    <DialogClose className="wui-button wui-button--outline">Cancel</DialogClose>
+  </DialogContent>
+</Dialog>`}
+>
+  <DialogDemo />
+</Preview>
+
+```tsx
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogClose,
+} from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger className="wui-button wui-button--solid">Open</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Confirm Action</DialogTitle>
+    <p>Are you sure you want to proceed?</p>
+    <DialogClose className="wui-button wui-button--outline">Cancel</DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+`<DialogContent>` includes its own scrim, so you don't need to compose `<DialogOverlay>` yourself. `DialogOverlay` is still exported for consumers who want to restyle the backdrop via `className`; like every dialog part it must be inside a `<Dialog>`.
+
+### Props
+
+Open-state props live on the `<Dialog>` root.
+
+<ApiReference component="Dialog" />
+
+### Accessibility
+- Focus trapped inside dialog
+- Escape closes dialog
+- Focus returns to trigger on close
+- `aria-modal="true"`, `role="dialog"`
+- Body scroll locked when open
+- Shown in the top layer — no `z-index` wars with parent containers
+
+## Tooltip
+
+<Runtimes name="Tooltip" />
+
+<RuntimeTabs component="Tooltip" />
+
+Shows contextual information on hover or keyboard focus. The trigger gets `aria-describedby` auto-wired to the tooltip id, and the content is shown in the top layer (portaled to `body` where there is none) so it can escape overflow containers.
+
+<Preview label="Tooltip">
+  <TooltipDemo />
+</Preview>
+
+```tsx
+import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
+
+<Tooltip>
+  <TooltipTrigger>
+    <button className="wui-button wui-button--ghost">Hover me</button>
+  </TooltipTrigger>
+  <TooltipContent>Helpful information</TooltipContent>
+</Tooltip>
+
+// Delay open + close for less "hover flicker"
+<Tooltip openDelay={300} closeDelay={100}>
+  <TooltipTrigger>
+    <button className="wui-button wui-button--ghost">Hover me</button>
+  </TooltipTrigger>
+  <TooltipContent>Helpful information</TooltipContent>
+</Tooltip>
+```
+
+Tooltips open on both pointer hover and keyboard focus, so users navigating with a keyboard see the same hint.
+
+<ApiReference component="Tooltip" />
+
+`TooltipProvider` gives the tooltips inside it one open delay, and renders no element of its own:
+
+<RuntimeTabs component="TooltipProvider" />
+
+<ApiReference component="TooltipProvider" />
+
+### Accessibility
+- `role="tooltip"` on content
+- `aria-describedby` auto-links the trigger to the tooltip id
+- Shows on hover AND focus — keyboard users get the hint too
+- Hides on Escape and on blur/pointerleave
+- Shown in the top layer, portaled where there is none
+
+## Popover
+
+<Runtimes name="Popover" />
+
+<RuntimeTabs component="Popover" />
+
+An interactive overlay positioned relative to its trigger. Popover is fully controllable and accepts `side` / `align` props to tune placement.
+
+<Preview
+  label="Popover"
+  code={`import { Popover, PopoverTrigger, PopoverContent, PopoverClose } from "@weiui/react";
+
+<Popover side="bottom" align="end">
+  <PopoverTrigger className="wui-button wui-button--outline">Settings</PopoverTrigger>
+  <PopoverContent aria-label="Settings">
+    <p>Popover content here</p>
+    <PopoverClose className="wui-button wui-button--ghost">Close</PopoverClose>
+  </PopoverContent>
+</Popover>`}
+>
+  <PopoverDemo />
+</Preview>
+
+```tsx
+import { Popover, PopoverTrigger, PopoverContent, PopoverClose } from "@weiui/react";
+
+import { useState } from "react";
+
+const [isOpen, setIsOpen] = useState(false);
+
+// Uncontrolled
+<Popover side="bottom" align="end">
+  <PopoverTrigger className="wui-button wui-button--outline">Settings</PopoverTrigger>
+  <PopoverContent aria-label="Settings">
+    <p>Popover content here</p>
+    <PopoverClose className="wui-button wui-button--ghost">Close</PopoverClose>
+  </PopoverContent>
+</Popover>
+
+// Controlled
+<Popover open={isOpen} onOpenChange={setIsOpen}>
+  <PopoverTrigger>Open</PopoverTrigger>
+  <PopoverContent aria-label="Details">Controlled content</PopoverContent>
+</Popover>
+```
+
+### Props
+
+Placement (`side`, `align`) and open-state props live on the `<Popover>` root.
+
+<ApiReference component="Popover" />
+
+### Accessibility
+- Focus trapped inside popover
+- Escape closes
+- Outside click closes
+- `aria-haspopup`, `aria-expanded` on trigger
+- Shown in the top layer, portaled where there is none; placed by Core (`position: fixed`)
+
+## Menu
+
+<Runtimes name="Menu" />
+
+<RuntimeTabs component="Menu" />
+
+Dropdown menu with rich keyboard support including typeahead.
+
+<Preview label="Menu">
+  <MenuDemo />
+</Preview>
+
+```tsx
+import { Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from "@weiui/react";
+
+const newFile = () => console.log("new");
+const open = () => console.log("open");
+const save = () => console.log("save");
+const exit = () => console.log("exit");
+
+<Menu>
+  <MenuTrigger className="wui-button wui-button--outline">File</MenuTrigger>
+  <MenuContent>
+    <MenuItem onSelect={() => newFile()}>New file</MenuItem>
+    <MenuItem onSelect={() => open()}>Open…</MenuItem>
+    <MenuSeparator />
+    <MenuItem disabled onSelect={() => save()}>Save (disabled)</MenuItem>
+    <MenuItem onSelect={() => exit()}>Exit</MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+### Keyboard
+- ArrowUp / ArrowDown move focus between items
+- Typeahead: type any letter(s) and focus jumps to the next item starting with that string
+- Disabled items are skipped during navigation
+- Enter / Space activates the focused item
+- Escape closes
+
+### Placement
+The menu content is anchored to the trigger and placed by Core (`position: fixed`) — it flips when it would overflow the viewport, and it is shown in the top layer (portaled where there is none) so scrolling containers do not clip it.
+
+<ApiReference component="Menu" />
+
+## Toast
+
+<Runtimes name="Toast" />
+
+<RuntimeTabs component="Toast" />
+
+Toast is documented on [Toast, Chip & ProgressBar](/docs/components/toast-chip-progress). Highlights from Wave 5b:
+
+- Each toast accepts an `action={{ label, onClick }}` to render an inline action button
+- Toaster position is configurable (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`)
+- Toasts render through a Portal
+
+<ApiReference component="Toast" />

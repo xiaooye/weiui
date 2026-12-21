@@ -1,4 +1,5 @@
 ---
+
 name: Component Proposal
 about: Propose a new component
 title: "[Component] "
@@ -22,7 +23,7 @@ Can this be composed from existing WeiUI components?
 ## API Proposal
 
 ```tsx
-<NewComponent prop="value">Content</NewComponent>
+<NewComponent prop="value">Content</NewComponent>;
 ```
 
 ## Accessibility Requirements

@@ -1,10 +1,26 @@
-import { describe, it, expect, vi } from "vitest";
-import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Input, SearchInput } from "../";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { SearchInput } from "../../SearchInput";
+import { Input } from "../";
 
 describe("Input", () => {
+  // First in the file: React warns of a control given its value and its default together only
+  // once per page, so a later test could not see it.
+  it("renders uncontrolled and controlled without a React warning", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(<Input aria-label="Draft" defaultValue="Hello" />);
+      render(<Input aria-label="Sent" value="Bye" onValueChange={() => {}} />);
+      expect(screen.getByLabelText("Draft")).toHaveValue("Hello");
+      expect(screen.getByLabelText("Sent")).toHaveValue("Bye");
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it("renders correctly", () => {
     render(<Input placeholder="Enter text" />);
     expect(screen.getByPlaceholderText("Enter text")).toBeInTheDocument();
@@ -23,7 +39,7 @@ describe("Input", () => {
 
   it("applies data-invalid when invalid", () => {
     render(<Input invalid aria-label="test input" />);
-    expect(screen.getByRole("textbox")).toHaveAttribute("data-invalid", "true");
+    expect(screen.getByRole("textbox")).toHaveAttribute("data-invalid", "");
   });
 
   it("does not set aria-invalid when not invalid", () => {
@@ -119,10 +135,11 @@ describe("Input", () => {
 
       await user.click(toggle);
       expect(input).toHaveAttribute("type", "text");
-      const hideToggle = screen.getByRole("button", { name: "Hide password" });
-      expect(hideToggle).toHaveAttribute("aria-pressed", "true");
+      // The toggle keeps its name; its pressed state says the password shows.
+      expect(toggle).toHaveAccessibleName("Show password");
+      expect(toggle).toHaveAttribute("aria-pressed", "true");
 
-      await user.click(hideToggle);
+      await user.click(toggle);
       expect(input).toHaveAttribute("type", "password");
     });
 
@@ -159,5 +176,37 @@ describe("SearchInput", () => {
   it("allows opting out of clearable", () => {
     render(<SearchInput clearable={false} defaultValue="query" aria-label="Search" />);
     expect(screen.queryByLabelText("Clear input")).not.toBeInTheDocument();
+  });
+});
+
+describe("Input: what it tells the platform", () => {
+  it("sets the keyboard, autofill and correction its type implies, as React's own props", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Input type="email" aria-label="Email" />);
+    const input = screen.getByLabelText("Email");
+    expect(input).toHaveAttribute("inputmode", "email");
+    expect(input).toHaveAttribute("autocomplete", "email");
+    expect(input).toHaveAttribute("autocapitalize", "none");
+    expect(input).toHaveAttribute("autocorrect", "off");
+    expect(input).toHaveAttribute("spellcheck", "false");
+    // Every attribute reached React by its React name: no unknown-prop warning.
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("takes a purpose, and lets an attribute given directly win", () => {
+    render(
+      <Input
+        purpose="new-password"
+        type="password"
+        aria-label="Password"
+        autoComplete="new-password webauthn"
+        enterKeyHint="done"
+      />,
+    );
+    const input = screen.getByLabelText("Password");
+    expect(input).toHaveAttribute("autocomplete", "new-password webauthn");
+    expect(input).toHaveAttribute("enterkeyhint", "done");
+    expect(input).toHaveAttribute("spellcheck", "false");
   });
 });

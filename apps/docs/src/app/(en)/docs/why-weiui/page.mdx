@@ -1,0 +1,42 @@
+# Why WeiUI?
+
+**WeiUI is an AI-native component library built around WCAG 2.2 AA.** Start with a set of color variables or build a complete conversation with citations, tool calls and approval controls.
+
+## Compare component libraries
+
+WeiUI combines build-time theme checks, independent styling and behavior layers, and AI workflow components. Follow a link in the WeiUI column for the implementation details.
+
+<LibraryComparison />
+
+## Accessibility built into everyday controls
+
+Open the [dialog](/docs/components/overlays#dialog) with your keyboard. Focus moves inside, Tab stays within the dialog, and Escape closes it and returns focus to the trigger. With those defaults in place, you can focus on the title, the action and its consequences.
+
+The build checks 106 color pairs in each default theme, light and dark. WeiUI targets 7:1 for body text, 4.5:1 for text on filled controls and 3:1 for borders and focus rings.
+
+Check your brand colors in the [theme builder](/themes). The [accessibility statement](/docs/accessibility-statement) explains which behaviors we verified and what to check with keyboards and screen readers in your application.
+
+## Choose the layers your project needs
+
+| What you want to do | Where to start |
+| --- | --- |
+| Bring existing pages onto a shared palette, spacing scale and corner radius | [Design tokens](/docs/tokens) supply the same values to design tools and applications as JSON and CSS variables. |
+| Style static HTML | [Plain CSS](/docs/css) styles native elements without JavaScript. |
+| Keep your visual design and reuse keyboard and focus behavior | [React Headless](/docs/getting-started/react) provides unstyled hooks and compound components. |
+| Ship a complete interface | [Native components](/docs/components) combine behavior and styling for React, Vue, Svelte and custom elements. |
+
+Mix these layers on the same page. Keep your form layout and palette, use Headless to build a custom selector and open a styled dialog to confirm submission.
+
+## Give users control over AI actions
+
+People using a documentation assistant want to see where an answer came from and what the model intends to do next. [AI components](/docs/ai-components) make each step visible.
+
+1. Render the answer as it arrives with `StreamingText` and link to sources with `Citations`.
+2. Display the proposed tool and its arguments with `ToolCall`.
+3. Request approval with `Confirmation`. Your app checks permissions and runs the action only after approval.
+
+Your [coding assistant](/docs/ai-guide) can look up component props and examples over MCP. To prototype visually, arrange components in [Composer](/composer) and export native code or GenUI JSON.
+
+## Try a component
+
+Pick your framework in the [quick start](/docs/getting-started) or open the [Playground](/playground) to switch themes, compare runtimes and inspect the code.

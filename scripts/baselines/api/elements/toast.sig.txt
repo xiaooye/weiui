@@ -1,0 +1,16 @@
+WuiToastElement	class WuiToastElement extends WuiElement<WuiToastEventMap>
+WuiToastElement.actionLabel	actionLabel: string | undefined
+WuiToastElement.description	description: string | undefined
+WuiToastElement.duration	duration: number
+WuiToastElement.expanded	expanded: boolean
+WuiToastElement.family	static readonly family: Family
+WuiToastElement.index	index: number
+WuiToastElement.toastTitle	toastTitle: string | undefined
+WuiToastElement.total	total: number
+WuiToastElement.variant	variant: "default" | "success" | "destructive" | "warning" | "loading"
+WuiToastEventMap	interface WuiToastEventMap extends HTMLElementEventMap
+WuiToastEventMap.action	action: CustomEvent<unknown>
+WuiToastEventMap.dismiss	dismiss: CustomEvent<unknown>
+defineToast	function defineToast(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

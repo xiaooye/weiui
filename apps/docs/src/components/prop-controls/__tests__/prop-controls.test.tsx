@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ControlString, ControlNumber, ControlBool, ControlEnum } from "../";
+import { describe, expect, it, vi } from "vitest";
+import { ControlBool, ControlEnum, ControlNumber, ControlString } from "../";
 import { inferControl } from "../infer-control";
 
 describe("prop-controls", () => {
@@ -65,6 +65,8 @@ describe("inferControl", () => {
     expect(inferControl({ name: "c", type: "ReactNode", description: "" })).toBe("reactnode");
   });
   it("picks ControlObject for Record/object", () => {
-    expect(inferControl({ name: "o", type: "Record<string, unknown>", description: "" })).toBe("object");
+    expect(inferControl({ name: "o", type: "Record<string, unknown>", description: "" })).toBe(
+      "object",
+    );
   });
 });

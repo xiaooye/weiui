@@ -1,9 +1,9 @@
 "use client";
 
+import { Button, CommandPalette, type CommandPaletteItem, toast } from "@weiui/react";
 import { useState } from "react";
-import { Button, CommandPalette, toast, type CommandItem } from "@weiui/react";
 
-const items: CommandItem[] = [
+const items: CommandPaletteItem[] = [
   // File
   {
     id: "new-file",
@@ -139,10 +139,7 @@ export function CommandPaletteDemo() {
         gap: "var(--wui-spacing-2)",
       }}
     >
-      <Button
-        onClick={() => setOpen(true)}
-        style={{ inlineSize: "fit-content" }}
-      >
+      <Button onClick={() => setOpen(true)} style={{ inlineSize: "fit-content" }}>
         Open palette
       </Button>
       <p
@@ -152,8 +149,8 @@ export function CommandPaletteDemo() {
           margin: 0,
         }}
       >
-        Or press <kbd>⌘</kbd> + <kbd>K</kbd>. {items.length} actions across 5 groups.
-        Type to filter, arrow keys to navigate, Enter to select, Esc to close.
+        Or press <kbd>⌘</kbd> + <kbd>K</kbd>. {items.length} actions across 5 groups. Type to
+        filter, arrow keys to navigate, Enter to select, Esc to close.
       </p>
       <CommandPalette id="docs-demo" open={open} onOpenChange={setOpen} items={items} />
     </div>

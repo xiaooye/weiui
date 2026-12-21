@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Switch } from "@weiui/react";
+import { useState } from "react";
 
 export function SwitchDemo() {
   const [dark, setDark] = useState(true);

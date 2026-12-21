@@ -1,6 +1,6 @@
 "use client";
 
-import { AreaChart, PieChart, DonutChart, RadarChart } from "@weiui/react/chart";
+import { AreaChart, DonutChart, PieChart, RadarChart } from "@weiui/react/chart";
 
 const AREA_DATA = [
   { name: "Q1", users: 1200 },
@@ -36,7 +36,12 @@ export function ChartAreaPieRadarDemo() {
       <AreaChart data={AREA_DATA} dataKeys={["users"]} title="Users (Area)" height={220} />
       <PieChart data={PIE_DATA} title="Traffic (Pie)" height={220} />
       <DonutChart data={PIE_DATA} title="Traffic (Donut)" height={220} />
-      <RadarChart data={RADAR_DATA} dataKeys={["core", "plus"]} title="Capability (Radar)" height={220} />
+      <RadarChart
+        data={RADAR_DATA}
+        dataKeys={["core", "plus"]}
+        title="Capability (Radar)"
+        height={220}
+      />
     </div>
   );
 }

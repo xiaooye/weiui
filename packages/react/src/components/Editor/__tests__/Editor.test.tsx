@@ -1,11 +1,14 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act, render, screen } from "@testing-library/react";
 import { createRef } from "react";
-import { render, screen, act } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Editor, type EditorHandle } from "../Editor";
 
 // Ensure a window.prompt stub exists for link insertion tests in jsdom.
 beforeEach(() => {
-  vi.stubGlobal("prompt", vi.fn(() => "https://example.com"));
+  vi.stubGlobal(
+    "prompt",
+    vi.fn(() => "https://example.com"),
+  );
 });
 
 afterEach(() => {
@@ -21,6 +24,20 @@ describe("Editor", () => {
     expect(toolbars.length).toBeGreaterThanOrEqual(1);
   });
 
+  it("names the editable area itself, the textbox a person types in, and renames it with the label", () => {
+    const { rerender } = render(<Editor defaultValue="<p>hello</p>" label="Notes" />);
+    const area = screen.getByRole("textbox", { name: "Notes" });
+    expect(area).toHaveAttribute("contenteditable", "true");
+    expect(area).toHaveAttribute("aria-multiline", "true");
+    rerender(<Editor defaultValue="<p>hello</p>" label="Summary" />);
+    expect(screen.getByRole("textbox", { name: "Summary" })).toBe(area);
+  });
+
+  it("names the editable area 'Rich text editor' when no label is given", () => {
+    render(<Editor defaultValue="<p>hello</p>" />);
+    expect(screen.getByRole("textbox", { name: "Rich text editor" })).toBeInTheDocument();
+  });
+
   // Wave 5d P0: Link insertion button present in toolbar
   it("renders a Link toolbar button", () => {
     render(<Editor defaultValue="<p>hello</p>" />);
@@ -30,9 +47,7 @@ describe("Editor", () => {
   // Wave 5d P0: extensions prop is accepted and merged with StarterKit
   it("accepts extensions prop without throwing", () => {
     // An empty extensions array should be accepted (merged with StarterKit).
-    expect(() =>
-      render(<Editor defaultValue="<p>hi</p>" extensions={[]} />),
-    ).not.toThrow();
+    expect(() => render(<Editor defaultValue="<p>hi</p>" extensions={[]} />)).not.toThrow();
   });
 
   it("defaults aria-label to 'Rich text editor' when no label prop given", () => {
@@ -50,7 +65,14 @@ describe("Editor", () => {
   it("exposes the expected formatting toolbar buttons", () => {
     render(<Editor defaultValue="<p>x</p>" />);
     // A representative set of toolbar buttons that the Editor ships by default.
-    const expected = [/bold/i, /italic/i, /strikethrough/i, /heading 1/i, /bullet list/i, /inline code/i];
+    const expected = [
+      /bold/i,
+      /italic/i,
+      /strikethrough/i,
+      /heading 1/i,
+      /bullet list/i,
+      /inline code/i,
+    ];
     for (const name of expected) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
@@ -92,9 +114,7 @@ describe("Editor", () => {
     const { container } = render(
       <Editor ref={ref} defaultValue="<p>x</p>" onImageUpload={onImageUpload} />,
     );
-    const fileInput = container.querySelector<HTMLInputElement>(
-      "input.wui-editor__file-input",
-    );
+    const fileInput = container.querySelector<HTMLInputElement>("input.wui-editor__file-input");
     expect(fileInput).not.toBeNull();
     const file = new File(["x"], "img.png", { type: "image/png" });
     await act(async () => {
@@ -112,7 +132,7 @@ describe("Editor", () => {
   });
 
   // P1 group G: without onImageUpload, falls back to window.prompt
-  it("without onImageUpload, prompts for URL and inserts image", () => {
+  it("without onImageUpload, waits for activation before prompting and inserting an image", () => {
     vi.stubGlobal(
       "prompt",
       vi.fn(() => "https://cdn.example.com/fallback.png"),
@@ -122,8 +142,15 @@ describe("Editor", () => {
     const imgBtn = screen.getByRole("button", { name: /insert image/i });
     act(() => {
       imgBtn.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+      document.body.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
     });
-    expect(ref.current?.getHTML()).toMatch(/<img[^>]+src="https:\/\/cdn\.example\.com\/fallback\.png"/);
+    expect(window.prompt).not.toHaveBeenCalled();
+    expect(ref.current?.getHTML()).not.toContain("<img");
+    act(() => imgBtn.click());
+    expect(window.prompt).toHaveBeenCalledTimes(1);
+    expect(ref.current?.getHTML()).toMatch(
+      /<img[^>]+src="https:\/\/cdn\.example\.com\/fallback\.png"/,
+    );
   });
 
   // P1 group G: configurable toolbar via array
@@ -181,9 +208,7 @@ describe("Editor", () => {
   });
 
   it("accepts bubbleMenu prop without throwing", () => {
-    expect(() =>
-      render(<Editor defaultValue="<p>hello</p>" bubbleMenu />),
-    ).not.toThrow();
+    expect(() => render(<Editor defaultValue="<p>hello</p>" bubbleMenu />)).not.toThrow();
   });
 
   // P1 group G: markdown export via ref.getMarkdown
@@ -206,8 +231,8 @@ describe("Editor", () => {
       <Editor
         ref={ref}
         defaultValue="<p>x</p>"
-        onChange={onChange}
-        onChangeMarkdown={onChangeMarkdown}
+        onValueChange={onChange}
+        onMarkdownChange={onChangeMarkdown}
       />,
     );
     act(() => {
@@ -221,23 +246,19 @@ describe("Editor", () => {
 
   // P1 group G: codeHighlighting=false still allows code blocks but without lowlight
   it("accepts codeHighlighting prop without crashing", () => {
-    expect(() =>
-      render(<Editor defaultValue="<p>x</p>" codeHighlighting={false} />),
-    ).not.toThrow();
-    expect(() =>
-      render(<Editor defaultValue="<p>x</p>" codeHighlighting={true} />),
-    ).not.toThrow();
+    expect(() => render(<Editor defaultValue="<p>x</p>" codeHighlighting={false} />)).not.toThrow();
+    expect(() => render(<Editor defaultValue="<p>x</p>" codeHighlighting={true} />)).not.toThrow();
   });
 
   // P1 group G (task 9): setContent loop guard — does NOT trigger onChange feedback loop
   it("controlled value prop does not cause an infinite onChange loop", () => {
     const onChange = vi.fn();
-    const { rerender } = render(<Editor value="<p>a</p>" onChange={onChange} />);
+    const { rerender } = render(<Editor value="<p>a</p>" onValueChange={onChange} />);
     onChange.mockClear();
     // Re-render with the SAME value — the guard should prevent setContent.
-    rerender(<Editor value="<p>a</p>" onChange={onChange} />);
-    rerender(<Editor value="<p>a</p>" onChange={onChange} />);
-    rerender(<Editor value="<p>a</p>" onChange={onChange} />);
+    rerender(<Editor value="<p>a</p>" onValueChange={onChange} />);
+    rerender(<Editor value="<p>a</p>" onValueChange={onChange} />);
+    rerender(<Editor value="<p>a</p>" onValueChange={onChange} />);
     // Guard should prevent redundant setContent, hence zero onChange from the loop.
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -245,10 +266,8 @@ describe("Editor", () => {
   it("controlled value prop updates editor content on real change (no loop)", () => {
     const onChange = vi.fn();
     const ref = createRef<EditorHandle>();
-    const { rerender } = render(
-      <Editor ref={ref} value="<p>a</p>" onChange={onChange} />,
-    );
-    rerender(<Editor ref={ref} value="<p>b</p>" onChange={onChange} />);
+    const { rerender } = render(<Editor ref={ref} value="<p>a</p>" onValueChange={onChange} />);
+    rerender(<Editor ref={ref} value="<p>b</p>" onValueChange={onChange} />);
     expect(ref.current?.getHTML()).toMatch(/<p>b<\/p>/);
   });
 

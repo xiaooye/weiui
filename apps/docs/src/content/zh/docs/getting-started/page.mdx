@@ -1,0 +1,72 @@
+import { PackageManagerTabs } from "../../../../components/docs/PackageManagerTabs";
+
+# 快速上手
+
+安装 `@wx-dev/ui` 后，按项目使用的框架选择导入路径。四种运行时共用一套设计令牌和组件样式。
+
+| 运行时 | 导入路径 | 组件数量 | 接入指南 |
+|---------|-------------|------------|-------|
+| React 19 | `@weiui/react` | <RuntimeCoverage runtime="react" /> | [React 快速上手](/docs/getting-started/react) |
+| Vue 3.5 | `@weiui/vue` | <RuntimeCoverage runtime="vue" /> | [Vue 快速上手](/docs/getting-started/vue) |
+| Svelte 5 | `@weiui/svelte` | <RuntimeCoverage runtime="svelte" /> | [Svelte 快速上手](/docs/getting-started/svelte) |
+| Web Components | `@weiui/elements` | <RuntimeCoverage runtime="elements" /> | [Elements 快速上手](/docs/getting-started/elements) |
+
+在[组件总览](/docs/components)中查看各组件支持的运行时。
+
+## 安装与配置
+
+1. **安装 WeiUI。** 已有项目只需补齐当前框架所需的依赖。
+
+<PackageManagerTabs command="@weiui/react" />
+
+React 项目还需安装 `react@19`、`react-dom@19` 和 `@floating-ui/react@^0.27.20`。
+
+2. **引入全局样式。** 在应用入口依次导入设计令牌和组件样式，每个文件只需引入一次。
+
+```ts
+import "@weiui/tokens/tokens.css";
+import "@weiui/css";
+```
+
+使用 AI 组件时，另行引入 `@weiui/css/ai.css`。如果项目没有使用打包工具，可以直接加载本站提供的 `/tokens.css` 和 `/weiui.min.css`，详见 [CSS 分层](/docs/css)。
+
+3. **配置深色模式（可选）。** 默认使用浅色主题。在 `<html>` 上添加 `class="dark"` 可切换整个页面的配色，也可以只给局部容器添加该类。原生表单控件和滚动条会随主题切换。如需跟随系统设置，请根据 `prefers-color-scheme` 更新类名，详见[主题定制](/docs/theming)。
+
+4. **调整交互密度（可选）。** 默认点击区域至少为 44 × 44 CSS 像素。在父容器上设置 `data-wui-density="compact"` 后，只有在所有指针设备都支持精确定位时，点击区域才可缩小至 24 × 24 CSS 像素。
+
+## 仅使用 CSS
+
+在 HTML 中引入两份样式表，即可通过类名设置组件外观。
+
+```html
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/weiui.min.css">
+<button class="wui-button wui-button--solid">Hello WeiUI</button>
+```
+
+CSS 只控制外观。对话框的开关、选项卡的键盘导航等交互需要使用 Elements、框架组件或自行编写的脚本。
+
+## 按需导入与体积预算
+
+打包工具可以移除未使用的导出。下表列出持续集成中单独导入各项时的体积上限，单位为字节。测量结果包含第三方依赖，不含框架本身。预算见 `scripts/baselines/treeshake.txt`。
+
+| 导入 | 预算 |
+|--------|--------|
+| React `Button` | 6,100 |
+| React `Dialog` | 5,000 |
+| React `Select` | 12,000 |
+| React 无样式接口 `useDialog` | 4,500 |
+| Core `createAccordionController` | 3,500 |
+| React 图标 `Check` | 800 |
+| Vue `Button` | 6,700 |
+| Elements `defineButton` | 21,000 |
+
+实际体积取决于打包配置。多个组件可以复用共享代码，因此各项预算不能直接相加。
+
+## 下一步
+
+- 查阅[组件总览](/docs/components)，了解组件属性、键盘操作和运行时支持情况。
+- 通过[主题定制](/docs/theming)调整品牌色、间距、动效和深色模式。
+- 使用 [AI 组件](/docs/ai-components)构建对话界面，处理提示词输入和工具调用。
+- 阅读[与 AI 智能体协作](/docs/ai-guide)，了解 `weiui init`、MCP 服务器和 `llms.txt` 的用法。
+- 查看[无障碍声明](/docs/accessibility-statement)和[浏览器兼容性](/docs/browser-support)。

@@ -1,0 +1,140 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { CheckboxDemo } from "../../../../../components/demos/CheckboxDemo";
+import { SwitchDemo } from "../../../../../components/demos/SwitchDemo";
+import { RadioGroupDemo } from "../../../../../components/demos/RadioGroupDemo";
+import { SelectDemo } from "../../../../../components/demos/SelectDemo";
+import { ToggleGroupDemo } from "../../../../../components/demos/ToggleGroupDemo";
+
+# 表单控件的选择
+
+选择表单控件时，先确定两件事：用户可以选几项，以及操作何时生效。Checkbox、Switch、RadioGroup、Select 和 ToggleGroup 各自有对应的语义与键盘交互方式。
+
+## 快速选择
+
+| 情形                                                          | 使用             |
+|---------------------------------------------------------------------|-----------------|
+| 立即生效的开关设置 | **Switch** |
+| 随表单提交的布尔值 | **Checkbox** |
+| 选择零个或多个独立选项 | **Checkbox**（多个） |
+| 从 2–5 个可见的互斥选项中单选 | **RadioGroup** |
+| 从 2–5 个短选项中单选，使用分段控件样式 | **ToggleGroup type="single"** |
+| 从较多选项（≥ 6）中单选，或需要节省空间 | **Select** |
+| 从较多选项（≥ 6）中多选 | **MultiSelect** |
+| 在工具栏中独立切换多个选项，例如粗体、斜体和下划线 | **ToggleGroup type="multiple"** |
+
+## Checkbox
+
+<Preview label="复选框状态">
+  <CheckboxDemo />
+</Preview>
+
+Checkbox 适合表单中的独立选择，例如订阅邮件，或者确认是否同意条款。用户可以勾选零个或多个选项，选中状态随表单提交。
+
+立即生效的设置可以使用 Switch。必须从互斥选项中单选时，使用 RadioGroup。
+
+```tsx
+<Checkbox defaultChecked label="Send me a copy" name="cc" />
+<Checkbox label="I agree to the terms" name="terms" required />
+```
+
+## Switch
+
+<Preview label="开关状态">
+  <SwitchDemo />
+</Preview>
+
+Switch 适合立即生效的设置，例如开启深色模式、接收通知或启用自动保存。
+
+如果用户需要提交表单后才应用更改，请使用 Checkbox。
+
+```tsx
+import { useState } from "react";
+
+const [dark, setDark] = useState(false);
+
+<Switch checked={dark} onChange={(e) => setDark(e.target.checked)} label="Dark mode" />
+```
+
+## RadioGroup
+
+<Preview label="单选按钮组">
+  <RadioGroupDemo />
+</Preview>
+
+RadioGroup 适合 2–5 个互斥选项，例如订阅方案、支付方式或配送方式。所有选项同时可见，便于比较并选择其一。
+
+选项达到 6 个以上时，Select 可以节省纵向空间。标签较短且需要分段式外观时，可以使用 ToggleGroup。
+
+```tsx
+<RadioGroup defaultValue="monthly" name="plan">
+  <RadioGroupItem value="monthly" label="Monthly" />
+  <RadioGroupItem value="yearly" label="Yearly — save 20%" />
+  <RadioGroupItem value="forever" label="Lifetime" />
+</RadioGroup>
+```
+
+## Select
+
+<Preview label="下拉选择">
+  <SelectDemo />
+</Preview>
+
+Select 适合选项较多（≥ 6）或空间有限的场景，例如国家和时区选择。控件折叠后只占一行，适用于较长的表单。
+
+如果选项少而且需要同时比较，RadioGroup 或 ToggleGroup 会更方便。
+
+```tsx
+<Select defaultValue="us" name="country">
+  <SelectTrigger>
+    <SelectValue />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="us">United States</SelectItem>
+    <SelectItem value="ca">Canada</SelectItem>
+    <SelectItem value="mx">Mexico</SelectItem>
+  </SelectContent>
+</Select>
+```
+
+## ToggleGroup
+
+<Preview label="单选与多选切换">
+  <ToggleGroupDemo />
+</Preview>
+
+ToggleGroup 适合紧凑的分段控件，例如在视图模式、文字对齐方式或时间范围（24h / 7d / 30d）之间切换。多选模式也适合加粗、斜体、下划线等可独立开关的工具栏选项。
+
+分段控件最好使用短标签，避免长文本换行。标签需要详细说明时，可以选择纵向排列的表单控件。
+
+```tsx
+<ToggleGroup type="single" defaultValue="day">
+  <ToggleGroupItem value="day">Day</ToggleGroupItem>
+  <ToggleGroupItem value="week">Week</ToggleGroupItem>
+  <ToggleGroupItem value="month">Month</ToggleGroupItem>
+</ToggleGroup>
+```
+
+## 控件比较
+
+| 特性                                     | Checkbox | Switch | Radio    | Select   | ToggleGroup |
+|-------------------------------------------|----------|--------|----------|----------|-------------|
+| 选择数量 | 0 个或多个 | 1 | 1 | 1 | 1 个或多个 |
+| 立即生效                          | 否       | 是    | 视情况  | 视情况  | 视情况     |
+| 随表单提交                       | 是      | 是    | 是      | 是      | 是         |
+| 选项一眼可见               | 是      | —      | 是      | 否       | 是         |
+| N=2 时好用                               | 是      | 是    | 是      | 尚可       | 是         |
+| N=5 时好用                               | 是      | —      | 是      | 尚可       | 尚可          |
+| N=20 时好用                              | 否       | —      | 否       | 是      | 否          |
+| 纵向空间                            | 44 × N   | 44     | 44 × N   | 44       | 44          |
+| 典型用途 | 独立勾选 | 开关设置 | 方案选择 | 国家选择 | 视图切换 |
+| 对应的原生元素                 | `<input type=checkbox>` | `<input type=checkbox role=switch>` | `<input type=radio>` | `<select>` | 无（自定义） |
+
+## 无障碍与键盘交互
+
+- **Switch** 使用 `role="switch"` 和 `aria-checked`。屏幕阅读器会将状态读作“开”或“关”。
+- **Checkbox** 使用 `role="checkbox"`，屏幕阅读器会读出“已选中”或“未选中”。
+- **RadioGroup** 使用 `role="radiogroup"`，每项使用 `role="radio"`。按 Tab 进入单选组后，用方向键切换各项。
+- **Select** 的触发器使用 `role="combobox"`，控制包含 `role="option"` 的 `role="listbox"`。屏幕阅读器会播报选项位置（例如“第 2 项，共 12 项”）。
+- **ToggleGroup type="single"** 使用 `role="radiogroup"`、`role="radio"` 和 `aria-checked`。**type="multiple"** 使用 `role="group"`，各项使用 `role="button"` 和 `aria-pressed`。
+
+控件应该让用户预期到操作的结果。需要单独保存的设置放在表单中用 Checkbox 表达，立即生效的设置用 Switch 表达。

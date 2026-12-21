@@ -1,0 +1,36 @@
+# 浏览器支持与渐进增强
+
+WeiUI 优先使用浏览器提供的原生功能，并在缺少部分功能时采用回退实现。应用需要在目标浏览器上确认覆盖层、表单和滚动交互。支持范围根据浏览器实际提供的特性确定。
+
+## 规则
+
+需要确认没有原生顶层功能时的交互，可以在 `<html>` 上加 `data-wui-overlay="fallback"`，强制所有覆盖层使用回退实现。组件的 HTML 标记保持一致，焦点、键盘、ARIA、打开和关闭等行为统一由 Core 管理。`@weiui/core` 的 `layerSupport` 在覆盖层打开时检测一次平台特性，并据此选择原生或回退实现。
+
+## 检测哪些特性，缺少时怎样
+
+| 特性 | 用途 | 缺少时 |
+|---------|----------|------------|
+| `HTMLDialogElement.showModal()` | Dialog、Drawer 和命令面板使用原生模态 `<dialog>`，进入顶层并将外部标记为 `inert`，Escape 由浏览器处理 | 内容保留在原渲染位置，通过遮罩、Core 的焦点限制、`aria-modal`、滚动锁定和 Escape 提供模态交互。关闭后焦点仍返回触发器 |
+| Popover API（`showPopover()`） | Menu、Popover、Tooltip、Select、Combobox 的列表使用顶层中的 `manual` 弹出层，可避开祖先元素的 overflow 和层叠上下文裁剪 | 内容保留在原渲染位置，由库定位，可能被 `overflow: hidden` 的容器裁剪 |
+| CSS 锚点定位（`anchor-name`、`position-area`、`position-try-fallbacks`） | 相对触发器定位覆盖层，临近视口边缘时翻转方向 | JavaScript 测量触发器和视口后定位（`placement: "measured"`），滚动和缩放时重新测量 |
+| `ElementInternals` 与表单关联 | Elements 运行时里 Select 和 Combobox 的表单值、校验和重置 | 加上 Elements 指南里给出的隐藏 input；表单通过它拿到值 |
+| `ResizeObserver` | AI 消息列表自动跟随最新消息 | 列表按普通方式滚动，用户仍可通过“跳到最新”按钮返回末尾 |
+| `prefers-reduced-motion`、`prefers-contrast`、`forced-colors`、`prefers-reduced-transparency` | 根据用户系统设置调整动效、对比度和颜色等 | 继续使用默认外观（完整动效、普通对比度） |
+
+运行时通过 `typeof el.showPopover === "function"`、`CSS.supports(...)` 等 API 检测实际支持的功能，无需根据用户代理字符串推断。
+
+## 没有 JavaScript 时
+
+- **React、Vue、Svelte** 支持每个组件的服务端渲染。框架水合后才会启用组件交互，水合前链接、原生输入框和表单仍按原生 HTML 行为工作，组件按钮的运行时动作暂不可用。服务端与客户端使用稳定的 ID，渲染标记不依赖浏览器全局对象。
+- **Elements** 可以先提供原生 HTML，再由自定义元素增强。未加载脚本时，内容按文档顺序显示，面板保持可见，复选框采用原生控件，组合框可作为普通文本输入框使用。各元素的具体表现见 [Elements 指南](/docs/getting-started/elements)。
+- **仅使用 CSS**。静态页面可以使用 `@weiui/css` 提供 Button、Badge、Card、Divider、Skeleton、Spinner 和布局等组件的样式，无需加载运行时。
+
+## 必需的条件
+
+- **持续更新的现代浏览器**。需支持 CSS 级联层（`@layer`）、自定义属性、`:focus-visible`、逻辑属性和 `dvh` 单位。其中级联层没有样式回退，旧浏览器若不支持 `@layer`，将无法应用层内的规则。
+- **JavaScript**。使用运行时组件的交互功能时，需要启用脚本。
+- **Node 20.19 或更高版本**，用于工具链和服务端渲染。框架绑定分别要求 React 19、Vue 3.5 和 Svelte 5.29 或更高版本，具体范围以包内的对等依赖为准。
+
+## 测试了什么
+
+Chromium 覆盖完整的主题、文字方向、强制颜色、减弱动效、触控及重排组合，其中原生覆盖层和通过 `data-wui-overlay="fallback"` 强制启用的回退实现均经过验证。Firefox 和 WebKit 覆盖原生覆盖层的组件场景及 axe 检查。其余组合目前仅在 Chromium 中验证。若你的目标环境超出上述范围，请在相应的浏览器中确认实际表现。详见[无障碍声明](/docs/accessibility-statement#what-is-not-verified)。

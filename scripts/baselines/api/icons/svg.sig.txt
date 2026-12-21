@@ -1,0 +1,2 @@
+toSvg	function toSvg(data: IconData, attrs?: Record<string, string | number>): string
+internal:IconData	as in icons/index.sig.txt

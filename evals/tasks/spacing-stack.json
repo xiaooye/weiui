@@ -1,0 +1,33 @@
+{
+  "id": "spacing-stack",
+  "category": "theming",
+  "runtime": "react",
+  "prompt": "A vertical stack: a heading \"Report\", a paragraph, and a button \"Export\", with even spacing between them that matches the design system's spacing scale. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustMatch": [
+      {
+        "pattern": "var\\(--wui-spacing-",
+        "why": "spacing comes from --wui-spacing-* tokens (or Stack's gap)"
+      }
+    ],
+    "scenario": [
+      {
+        "expect": {
+          "role": "heading",
+          "name": "Report"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "Export"
+        }
+      }
+    ]
+  }
+}

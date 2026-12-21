@@ -1,0 +1,15 @@
+WuiSpeedDialElement	class WuiSpeedDialElement extends WuiElement<WuiSpeedDialEventMap>
+WuiSpeedDialElement.closeDelay	closeDelay: number
+WuiSpeedDialElement.direction	direction: SpeedDialDirection
+WuiSpeedDialElement.family	static readonly family: Family
+WuiSpeedDialElement.label	label: string | undefined
+WuiSpeedDialElement.open	open: boolean
+WuiSpeedDialElement.trigger	trigger: SpeedDialTriggerMode
+WuiSpeedDialEventMap	interface WuiSpeedDialEventMap extends HTMLElementEventMap
+WuiSpeedDialEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
+WuiSpeedDialEventMap."open-change"	"open-change": CustomEvent<boolean>
+defineSpeedDial	function defineSpeedDial(): void
+internal:Family	as in elements/index.sig.txt
+internal:SpeedDialDirection	as in core/index.sig.txt
+internal:SpeedDialTriggerMode	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -1,5 +1,6 @@
 # @weiui/cli
 
+Part of [WeiUI](https://github.com/xiaooye/weiui).
 CLI for scaffolding and maintaining WeiUI design system installs.
 
 ## Install
@@ -12,13 +13,35 @@ pnpx @weiui/cli <command>
 
 ## Commands
 
+### `weiui context [components...]`
+
+Run `weiui context Button PromptInput DataTable` in the app directory before selecting imports. It prints one JSON object. Choose a runtime with `--framework vue` when the project has several frameworks. An explicit flag takes precedence over weiui.config.json and local dependency detection. A lone index.html can identify an Elements project.
+
+Check `runtime`, `installed`, and each component's `module` and `status`. A null module means the runtime is unresolved or the component is unavailable. A null installed version means the CLI could not verify a local UI manifest in this directory's node_modules. Hoisted dependencies may need separate verification. The command reads manifests without executing project code or sending data. It omits absolute paths, scripts, and dependency ranges.
+
 ### `weiui init`
 
-Creates `weiui.config.json` in the current directory and prints the install snippet for `@weiui/css` and `@weiui/tokens`. Skips if the config already exists.
+Creates `weiui.config.json`, prints the install snippet, and writes the agent kit (below). Skips what exists. `--no-agent-kit` leaves the kit out, `--agents agents,claude,cursor,copilot` picks files, `--dry-run` writes nothing.
 
 ```bash
 pnpx @weiui/cli init
 ```
+
+### `weiui agent-kit`
+
+Writes what a coding agent needs to use WeiUI: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/weiui.mdc`, `.github/copilot-instructions.md` and the Claude skill `.claude/skills/weiui/` with reference files. Content comes from the spec and the rule tables. Re-running is safe: the block between the WeiUI markers is replaced, text you wrote outside it is kept. Options: `--framework`, `--agents`, `--dry-run`.
+
+### `weiui add <Name>`
+
+Prints how to use a component in this project: the import, the stylesheet import and the docs' minimal example as a file to paste (a React component, a Vue or Svelte block, or the Custom Element's `define…()` call). `--framework` picks the runtime (default: detected from `package.json`). It writes nothing and copies no component source: the styled components are built on helpers of the library that are not public, so a copy would not stay correct; restyle them with the tokens and `wui-*` classes, or build your own on `@weiui/react/headless`.
+
+### `weiui docs [name]`
+
+Prints the docs bundled with the package (one Markdown file per component, plus `index`, `migration`, `diagnostics`, `tokens`). No network.
+
+### `weiui check-usage <files...>`
+
+Checks React JSX/TSX, Vue, Svelte and HTML against WUI001–WUI014. Rule violations exit with status 1. Analysis limitations are reported separately.
 
 ### `weiui tokens build`
 
@@ -26,8 +49,12 @@ Compiles the design tokens to CSS custom properties, TypeScript declarations, an
 
 ### `weiui tokens validate`
 
-Runs the WCAG AAA contrast validator over every semantic token pair. Exits non-zero on failure.
+Validates the configured contrast thresholds for text, fills and non-text elements in the WeiUI workspace. A failed check exits with a nonzero status.
 
-## Status
+Both tokens commands require the source workspace. For a standalone application, use `createTheme` and `themeToCss` from `@weiui/tokens`.
 
-v0.0.1. Commands cover the bootstrap flow; a future release will detach `tokens build` and `tokens validate` from the monorepo so consumers can run them against their own config.
+## License
+
+The [BSD with attribution license](https://github.com/xiaooye/weiui/blob/main/LICENSE) (`BSD-3-Clause-Attribution`) permits commercial use and modification. When redistributing source or binaries, including renamed forks, retain the copyright, conditions, disclaimer and this acknowledgment.
+
+> This product includes software developed by the WeiUI project (https://github.com/xiaooye/weiui).

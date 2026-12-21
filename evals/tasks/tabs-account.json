@@ -1,0 +1,43 @@
+{
+  "id": "tabs-account",
+  "category": "single-component",
+  "runtime": "react",
+  "prompt": "Make an account page with three tabs, Profile, Billing and Security. Each tab shows one line of its own text, like \"Billing details\". Profile is open first. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Tabs", "TabsList", "TabsTrigger", "TabsContent"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "tab",
+          "name": "Profile",
+          "selected": true
+        }
+      },
+      {
+        "click": {
+          "role": "tab",
+          "name": "Billing"
+        }
+      },
+      {
+        "expect": {
+          "role": "tab",
+          "name": "Billing",
+          "selected": true
+        }
+      },
+      {
+        "expectText": "Billing details"
+      },
+      {
+        "expectNoText": "Profile details"
+      }
+    ]
+  },
+  "notes": "Wrong solution: triggers outside a TabsList (WUI003)."
+}

@@ -1,0 +1,202 @@
+// Generated from packages/core/src/blueprint/components/grid.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
+// @generated b663e368850281fe
+import { cssValue, gridTracks, semanticPart } from "@weiui/core";
+import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
+import { addStyle } from "../binding/part-props";
+
+/** Lays its children out in rows and columns, as a grid container. */
+export const Grid = /* @__PURE__ */ defineComponent({
+  name: "WuiGrid",
+  inheritAttrs: false,
+  props: {
+    /**
+     * The number of equal columns, CSS `grid-template-columns` as `repeat(n, minmax(0, 1fr))`:
+     * each takes an equal share, and long content wraps or overflows its own column rather than
+     * widening it. A whole number above 0; `templateColumns`, when given, is used over it.
+     */
+    columns: Number,
+    /**
+     * The number of equal rows, CSS `grid-template-rows` as `repeat(n, minmax(0, 1fr))`: each
+     * takes an equal share, and long content wraps or overflows its own row rather than widening
+     * it. A whole number above 0; `templateRows`, when given, is used over it.
+     */
+    rows: Number,
+    /**
+     * CSS `grid-template-columns` as written: any track list CSS takes, `minmax()`,
+     * `repeat(auto-fill, …)` / `repeat(auto-fit, …)`, named lines, or `subgrid`. Used over
+     * `columns`. A value with `;`, `{` or `}` in it is no value of one property and is left out.
+     */
+    templateColumns: String,
+    /**
+     * CSS `grid-template-rows` as written: any track list CSS takes, `minmax()`,
+     * `repeat(auto-fill, …)` / `repeat(auto-fit, …)`, named lines, or `subgrid`. Used over
+     * `rows`. A value with `;`, `{` or `}` in it is no value of one property and is left out.
+     */
+    templateRows: String,
+    /**
+     * The named areas, CSS `grid-template-areas` as written: one quoted string a row (`'"head
+     * head" "nav main"'`), `.` for a cell of none; a `GridItem`'s `area` places it in one. A
+     * value with `;`, `{` or `}` in it is left out.
+     */
+    templateAreas: String,
+    /**
+     * How the items not placed are placed, CSS `grid-auto-flow`: filling each `row` or each
+     * `column` in turn, and with `dense` filling earlier holes with later items. `dense` draws
+     * items in an order other than the page's, which a keyboard and a screen reader still follow
+     * (WCAG 1.3.2, 2.4.3): use it only where that order means nothing. Unset: `row`.
+     */
+    autoFlow: {
+      type: String as PropType<"row" | "column" | "dense" | "row dense" | "column dense">,
+    },
+    /**
+     * The size of each column the template does not make, CSS `grid-auto-columns` as written:
+     * `auto`, `min-content`, `max-content`, or any track size (`minmax(0, 1fr)`, `10rem`). Unset:
+     * `auto`.
+     */
+    autoColumns: String,
+    /**
+     * The size of each row the template does not make, CSS `grid-auto-rows` as written: `auto`,
+     * `min-content`, `max-content`, or any track size (`minmax(0, 1fr)`, `10rem`). Unset: `auto`.
+     */
+    autoRows: String,
+    /** The `gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`). */
+    gap: {
+      type: Number as PropType<
+        0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
+      >,
+    },
+    /**
+     * The `row-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).
+     * Over `gap` for the rows.
+     */
+    rowGap: {
+      type: Number as PropType<
+        0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
+      >,
+    },
+    /**
+     * The `column-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).
+     * Over `gap` for the columns.
+     */
+    columnGap: {
+      type: Number as PropType<
+        0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
+      >,
+    },
+    /**
+     * Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a
+     * `GridItem`'s `justifySelf` overrides it. `start` / `end` follow the writing direction.
+     * Unset: `normal` (stretched).
+     */
+    justifyItems: {
+      type: String as PropType<
+        | "normal"
+        | "stretch"
+        | "start"
+        | "end"
+        | "center"
+        | "self-start"
+        | "self-end"
+        | "baseline"
+        | "first baseline"
+        | "last baseline"
+      >,
+    },
+    /**
+     * Where each item sits in its area along the block axis (a column), CSS `align-items`; a
+     * `GridItem`'s `alignSelf` overrides it. Unset: `normal` (stretched).
+     */
+    alignItems: {
+      type: String as PropType<
+        | "normal"
+        | "stretch"
+        | "start"
+        | "end"
+        | "center"
+        | "self-start"
+        | "self-end"
+        | "baseline"
+        | "first baseline"
+        | "last baseline"
+      >,
+    },
+    /**
+     * Where the columns sit, and how they share the free space, when they are narrower than the
+     * grid, CSS `justify-content`: `stretch` grows the `auto` columns. Unset: `normal` (packed at
+     * the start).
+     */
+    justifyContent: {
+      type: String as PropType<
+        | "normal"
+        | "start"
+        | "end"
+        | "center"
+        | "stretch"
+        | "space-between"
+        | "space-around"
+        | "space-evenly"
+      >,
+    },
+    /**
+     * Where the rows sit, and how they share the free space, when they are shorter than the grid,
+     * CSS `align-content`: `stretch` grows the `auto` rows. Unset: `normal` (packed at the
+     * start).
+     */
+    alignContent: {
+      type: String as PropType<
+        | "normal"
+        | "start"
+        | "end"
+        | "center"
+        | "stretch"
+        | "space-between"
+        | "space-around"
+        | "space-evenly"
+      >,
+    },
+    /**
+     * Whether it lays out inline with the text around it, CSS `display: inline-grid`, rather than
+     * as a block (`display: grid`).
+     */
+    inline: Boolean,
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    return () => {
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))(
+        addStyle(
+          {
+            ...semanticPart("grid", "root"),
+            ...attrs,
+            "data-auto-flow": props.autoFlow,
+            "data-gap": props.gap,
+            "data-row-gap": props.rowGap,
+            "data-column-gap": props.columnGap,
+            "data-justify-items": props.justifyItems,
+            "data-align-items": props.alignItems,
+            "data-justify-content": props.justifyContent,
+            "data-align-content": props.alignContent,
+            "data-inline": props.inline ? "" : undefined,
+            class: ["wui-grid", attrs.class],
+          },
+          {
+            "grid-template-columns": gridTracks(props.templateColumns, props.columns),
+            "grid-template-rows": gridTracks(props.templateRows, props.rows),
+            "grid-template-areas": cssValue(props.templateAreas),
+            "grid-auto-columns": cssValue(props.autoColumns),
+            "grid-auto-rows": cssValue(props.autoRows),
+          },
+        ),
+      );
+    };
+  },
+});

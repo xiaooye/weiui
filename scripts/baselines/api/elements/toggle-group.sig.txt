@@ -1,0 +1,19 @@
+WuiToggleGroupElement	class WuiToggleGroupElement extends WuiElement<WuiToggleGroupEventMap>
+WuiToggleGroupElement.disabled	disabled: boolean
+WuiToggleGroupElement.family	static readonly family: Family
+WuiToggleGroupElement.form	form: string | undefined
+WuiToggleGroupElement.label	label: string | undefined
+WuiToggleGroupElement.name	name: string | undefined
+WuiToggleGroupElement.orientation	orientation: ToggleGroupOrientation
+WuiToggleGroupElement.required	required: boolean
+WuiToggleGroupElement.size	size: "sm" | "md" | "lg"
+WuiToggleGroupElement.type	type: ToggleGroupType
+WuiToggleGroupElement.value	value: ToggleGroupValue
+WuiToggleGroupEventMap	interface WuiToggleGroupEventMap extends HTMLElementEventMap
+WuiToggleGroupEventMap."value-change"	"value-change": CustomEvent<ToggleGroupValue>
+defineToggleGroup	function defineToggleGroup(): void
+internal:Family	as in elements/index.sig.txt
+internal:ToggleGroupOrientation	as in core/index.sig.txt
+internal:ToggleGroupType	as in core/index.sig.txt
+internal:ToggleGroupValue	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

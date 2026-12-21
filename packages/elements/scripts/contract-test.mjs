@@ -1,7 +1,65 @@
-import { readFile } from "node:fs/promises";
-const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
-const required = ["defineButton", "defineAccordion", "defineDialog", "defineMenu", "definePopover", "defineSelect", "defineTabs", "defineTooltip", "defineCombobox", "defineCheckbox", "defineSwitch", "defineAll"];
-for (const name of required) if (!source.includes(`export const ${name}`) && !source.includes(`export function ${name}`)) throw new Error(`missing Elements API: ${name}`);
-if (!source.includes('from "@weiui/core"')) throw new Error("Elements runtime must consume WeiUI Core");
-for (const banned of ["react", "react-dom", 'from "vue"', "solid-js", 'from "svelte"']) if (source.includes(banned)) throw new Error(`Elements runtime crosses framework boundary: ${banned}`);
-if (source.includes("Date.now") || source.includes("Math.random")) throw new Error("Elements runtime contains non-deterministic IDs");
+// The package's contract with its consumers, on the built `dist`: importing registers nothing and
+// touches no page global; every element family has its `define…()`; each subpath brings only its
+// own element; the source reads Core, no framework, and makes no time- or random-based IDs.
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const problems = [];
+
+const before = {
+  window: globalThis.window,
+  document: globalThis.document,
+  customElements: globalThis.customElements,
+};
+const all = await import("../dist/index.js");
+for (const [name, value] of Object.entries(before))
+  if (globalThis[name] !== value) problems.push(`importing the package changed globalThis.${name}`);
+
+// The families are the package's subpaths, as the generator wrote them.
+const exported = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).exports;
+const families = Object.keys(exported)
+  .filter((path) => path !== "." && path !== "./ai" && !path.endsWith(".json"))
+  .map((path) => path.slice(2));
+const ai = await import("../dist/ai/index.js");
+// Each family's subpath exports its one `define…()`; its entry (the main one, or `ai` for
+// `ai/…`) carries it too.
+const defines = new Map();
+for (const family of families) {
+  const own = Object.keys(await import(`../dist/${family}.js`)).filter((name) =>
+    name.startsWith("define"),
+  );
+  if (own.length !== 1) problems.push(`./${family} exports ${own.length} define functions`);
+  else defines.set(family, own[0]);
+}
+for (const [family, name] of defines) {
+  const entry = family.startsWith("ai/") ? ai : all;
+  if (typeof entry[name] !== "function") problems.push(`its entry does not carry ${name}`);
+}
+if (typeof all.defineAll !== "function") problems.push("missing defineAll");
+if (typeof ai.defineAllAi !== "function") problems.push("missing defineAllAi");
+
+function sources(folder) {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name === "__tests__") return [];
+    const path = join(folder, entry.name);
+    return entry.isDirectory() ? sources(path) : entry.name.endsWith(".ts") ? [path] : [];
+  });
+}
+let readsCore = false;
+for (const file of sources(join(root, "src"))) {
+  const source = readFileSync(file, "utf8");
+  if (/from "@weiui\/core(\/[a-z]+)?"/.test(source)) readsCore = true;
+  for (const banned of [/from "react/, /from "vue"/, /from "svelte"/, /@weiui\/(react|vue|svelte)/])
+    if (banned.test(source)) problems.push(`${file} crosses into a framework: ${banned}`);
+  if (/Date\.now|Math\.random|crypto\.randomUUID/.test(source))
+    problems.push(`${file} makes non-deterministic IDs`);
+}
+if (!readsCore) problems.push("the elements do not read WeiUI Core");
+
+if (problems.length > 0) {
+  console.error(`Elements contract:\n  ${problems.join("\n  ")}`);
+  process.exit(1);
+}
+console.log("Elements contract: OK");

@@ -1,175 +1,234 @@
+// Generated from packages/core/src/blueprint/components/rating.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated ca4a7f9123c1cd84
 "use client";
-import { forwardRef, useState, useRef, type ReactNode } from "react";
+import {
+  announceFormValue,
+  fieldValidityProps,
+  formFieldInvalid,
+  type RatingController,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  Fragment,
+  forwardRef,
+  type ReactNode,
+  useContext,
+  useRef,
+} from "react";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
+import {
+  FormValidationContext,
+  useFormValidationState,
+} from "../../headless/components/Form/form-context";
+import { useRating } from "../../headless/components/Rating/use-rating";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
+import { useFollowing } from "../../headless/hooks/use-page";
+import { domProps } from "../../headless/utils/dom-props";
+import { keepTyped } from "../../headless/utils/keep-typed";
 import { cn } from "../../utils/cn";
 
-export interface RatingProps {
-  /** Controlled value. Pair with onChange. */
-  value?: number;
-  /** Initial value for uncontrolled mode. @default 0 */
-  defaultValue?: number;
-  /** Maximum rating (number of stars). @default 5 */
+/** What Rating gives its parts: a new object each render, so that each reads the controller afresh. */
+const RatingContext = /* @__PURE__ */ createContext<{
+  readonly controller: RatingController;
+} | null>(null);
+
+export interface RatingProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "allowClear"
+    | "allowHalf"
+    | "children"
+    | "defaultValue"
+    | "disabled"
+    | "form"
+    | "icon"
+    | "label"
+    | "max"
+    | "name"
+    | "onValueChange"
+    | "readOnly"
+    | "required"
+    | "value"
+  > {
+  /** How many stars. */
   max?: number;
-  /** Called when the value changes. */
-  onChange?: (value: number) => void;
-  /** Disables interaction and applies the disabled styling. */
+  /**
+   * The owner's value, while it holds one: shown as given, and changes are only reported. With
+   * `onValueChange`, the owner holds it.
+   */
+  value?: number;
+  /** The rating at first, when the control holds it itself. */
+  defaultValue?: number;
   disabled?: boolean;
-  /** Renders as read-only and disables user input. */
+  /** Shown, and not to be changed. */
   readOnly?: boolean;
-  /** Accessible label for the rating control. */
-  label?: string;
-  /** When true, clicking the left half of a star sets value to N - 0.5. */
+  /** Half stars: a press on a star's first half, and each arrow key, count half a star. */
   allowHalf?: boolean;
-  /** Custom icon replacing the default ★/☆ glyphs. */
-  icon?: ReactNode;
-  /** Clicking the currently-selected rating clears it to 0. */
+  /** Picking the current rating again clears it to 0. */
   allowClear?: boolean;
-  /** Additional CSS classes merged onto the root element. */
-  className?: string;
+  label?: string;
+  /** The name the value is submitted under with a form: a hidden input carries it. */
+  name?: string;
+  /** The form is invalid while no value is chosen. */
+  required?: boolean;
+  /** The ID of the form the value is submitted with, when not the one it is in. */
+  form?: string;
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (value: number) => void;
+  /** The content of its `icon` slot, or a function of what it gives that content. */
+  icon?:
+    | ReactNode
+    | ((scope: {
+        star: NonNullable<ReturnType<RatingController["getItems"]>> extends readonly (infer Each)[]
+          ? Each
+          : unknown;
+        filled: NonNullable<ReturnType<RatingController["getItemState"]>> extends infer Each
+          ? Each extends unknown
+            ? "filled" extends keyof Each
+              ? Each["filled"]
+              : undefined
+            : never
+          : never;
+        half: NonNullable<ReturnType<RatingController["getItemState"]>> extends infer Each
+          ? Each extends unknown
+            ? "half" extends keyof Each
+              ? Each["half"]
+              : undefined
+            : never
+          : never;
+        hovered: NonNullable<ReturnType<RatingController["getItemState"]>> extends infer Each
+          ? Each extends unknown
+            ? "hovered" extends keyof Each
+              ? Each["hovered"]
+              : undefined
+            : never
+          : never;
+      }) => ReactNode);
+  /** This part has no default content slot; children are not rendered. */
+  children?: ReactNode;
 }
 
-export const Rating = forwardRef<HTMLDivElement, RatingProps>(
-  (
+export const Rating = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, RatingProps>(function Rating(
     {
-      value: controlled,
-      defaultValue = 0,
       max = 5,
-      onChange,
-      disabled,
-      readOnly,
-      label,
+      value,
+      defaultValue = 0,
+      disabled = false,
+      readOnly = false,
       allowHalf = false,
+      allowClear = false,
+      label,
+      name,
+      required = false,
+      form,
+      onValueChange,
       icon,
-      allowClear,
+      children,
       className,
+      ...rest
     },
     ref,
-  ) => {
-    const [internal, setInternal] = useState(defaultValue);
-    const value = controlled ?? internal;
-    const [hoverValue, setHoverValue] = useState<number | null>(null);
-    const starsRef = useRef<(HTMLButtonElement | null)[]>([]);
-
-    const isInteractive = !disabled && !readOnly;
-
-    const setValue = (v: number) => {
-      if (disabled || readOnly) return;
-      if (controlled === undefined) setInternal(v);
-      onChange?.(v);
-    };
-
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>, index: number) => {
-      if (disabled || readOnly) return;
-      const full = index + 1;
-      if (!allowHalf) {
-        if (allowClear && value === full) {
-          setValue(0);
-          return;
-        }
-        setValue(full);
-        return;
-      }
-      const rect = e.currentTarget.getBoundingClientRect();
-      // Use inline-start half → N - 0.5; inline-end half → full N.
-      // getBoundingClientRect is viewport-origin, so left is physical; for
-      // RTL documents the "first half" in the reading order is still index 0..N/2,
-      // but the visible left half matches that because we reverse layout via flex.
-      const localX = e.clientX - rect.left;
-      const isLeftHalf = localX < rect.width / 2;
-      const next = isLeftHalf ? full - 0.5 : full;
-      if (allowClear && value === next) {
-        setValue(0);
-        return;
-      }
-      setValue(next);
-    };
-
-    const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
-      if (disabled || readOnly) return;
-      const step = allowHalf ? 0.5 : 1;
-      const isIncrease = e.key === "ArrowRight" || e.key === "ArrowDown";
-      const isDecrease = e.key === "ArrowLeft" || e.key === "ArrowUp";
-
-      if (isIncrease || isDecrease) {
-        e.preventDefault();
-        const next = isIncrease
-          ? Math.min(value + step, max)
-          : Math.max(value - step, 0);
-        setValue(next);
-        const focusIndex = Math.max(0, Math.ceil(next) - 1);
-        starsRef.current[focusIndex]?.focus();
-        return;
-      }
-
-      if (e.key === "Home") {
-        e.preventDefault();
-        setValue(allowHalf ? 0.5 : 1);
-        starsRef.current[0]?.focus();
-        return;
-      }
-      if (e.key === "End") {
-        e.preventDefault();
-        setValue(max);
-        starsRef.current[max - 1]?.focus();
-        return;
-      }
-      // Unused index parameter kept for signature stability when roving focus is needed.
-      void index;
-    };
-
-    // Focusable index: the star that represents the current value.
-    const activeIdx = value === 0 ? 0 : Math.max(0, Math.ceil(value) - 1);
-
+  ) {
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const formContext = useContext(FormValidationContext);
+    useFormValidationState(formContext);
+    const formAnchorRef = useRef<HTMLInputElement>(null);
+    const controller = useRating({
+      id: rest.id,
+      max,
+      value,
+      defaultValue,
+      onValueChange,
+      disabled,
+      readOnly,
+      allowHalf,
+      allowClear,
+      label,
+    });
+    useFormReset(formAnchorRef, () => controller.syncValue(defaultValue ?? 0));
+    const effect0 = controller.getValue();
+    useFollowing(effect0, () => announceFormValue(formAnchorRef.current));
     return (
-      <div
-        ref={ref}
-        className={cn("wui-rating", className)}
-        role="radiogroup"
-        aria-label={label || "Rating"}
-        data-disabled={disabled || undefined}
-        data-readonly={readOnly || undefined}
-      >
-        {Array.from({ length: max }, (_, i) => {
-          const full = i + 1;
-          const isFilled = i < Math.floor(value);
-          const isHalf = allowHalf && value - i === 0.5;
-          // Hover preview overrides the visual fill while the pointer is over
-          // an interactive rating. Keyboard and real value are unaffected.
-          const isHovered = hoverValue !== null && i < hoverValue;
-          return (
-            <button
-              key={i}
-              ref={(el) => {
-                starsRef.current[i] = el;
-              }}
-              type="button"
-              className="wui-rating__star"
-              data-filled={isFilled || undefined}
-              data-half={isHalf || undefined}
-              data-hover={isHovered || undefined}
-              role="radio"
-              aria-checked={full === value}
-              aria-label={
-                allowHalf && isHalf
-                  ? `${value} stars`
-                  : `${full} star${i === 0 ? "" : "s"}`
-              }
-              onClick={(e) => handleClick(e, i)}
-              onKeyDown={(e) => handleKeyDown(e, i)}
-              onPointerEnter={() => {
-                if (isInteractive) setHoverValue(full);
-              }}
-              onPointerLeave={() => {
-                if (isInteractive) setHoverValue(null);
-              }}
-              tabIndex={i === activeIdx ? 0 : -1}
+      <RatingContext.Provider value={{ controller }}>
+        <div
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"div">>(
+            fieldValidityProps(
+              controller.getRootProps(),
+              field,
+              formFieldInvalid(formContext, name),
+            ),
+            rest,
+          )}
+          className={cn("wui-rating", className)}
+        >
+          {controller.getItems().map((star) => (
+            <Fragment key={star}>
+              <button
+                {...domProps<ComponentPropsWithoutRef<"button">>(controller.getItemProps(star))}
+                className="wui-rating__star"
+              >
+                {(typeof icon === "function"
+                  ? icon({
+                      star: star,
+                      filled: controller.getItemState(star)?.filled,
+                      half: controller.getItemState(star)?.half,
+                      hovered: controller.getItemState(star)?.hovered,
+                    })
+                  : icon) ??
+                  (controller.getItemState(star)?.filled ||
+                  controller.getItemState(star)?.half ||
+                  controller.getItemState(star)?.hovered
+                    ? "★"
+                    : "☆")}
+              </button>
+            </Fragment>
+          ))}
+          {name != null ? (
+            <input
+              data-wui-component="rating"
+              data-part="hiddenInput"
+              type="hidden"
+              name={name}
+              form={form}
+              value={controller.getValue() === undefined ? undefined : `${controller.getValue()}`}
               disabled={disabled}
-            >
-              {icon !== undefined ? icon : isFilled || isHalf || isHovered ? "\u2605" : "\u2606"}
-            </button>
-          );
-        })}
-      </div>
+              onChange={keepTyped}
+            />
+          ) : null}
+          <input
+            ref={formAnchorRef}
+            data-wui-component="rating"
+            data-part="hiddenInput"
+            data-wui-name={name}
+            data-wui-control={controller.getRootProps()?.attributes?.id}
+            data-required={required ? "" : undefined}
+            type={required ? "text" : "hidden"}
+            form={form}
+            tabIndex={-1}
+            aria-hidden="true"
+            autoComplete="off"
+            required={required}
+            disabled={disabled}
+            value={
+              controller.getValue() === 0
+                ? ""
+                : controller.getValue() === undefined
+                  ? undefined
+                  : `${controller.getValue()}`
+            }
+            onChange={keepTyped}
+            className={cn(required && "wui-sr-only") || undefined}
+          />
+        </div>
+      </RatingContext.Provider>
     );
-  },
+  }),
+  { displayName: "Rating" },
 );
-Rating.displayName = "Rating";

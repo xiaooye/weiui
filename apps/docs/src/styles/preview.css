@@ -1,10 +1,13 @@
-@layer wui-base {
+@layer wui-docs {
   .wui-preview {
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-lg);
     overflow: hidden;
     margin-block: var(--wui-spacing-4);
     background-color: var(--wui-surface-raised);
+  }
+  .wui-preview > .wui-tabs {
+    gap: 0;
   }
   .wui-preview__header {
     align-items: center;
@@ -45,23 +48,58 @@
     padding: var(--wui-spacing-6);
     align-items: center;
     min-block-size: 96px;
+    background-color: var(--wui-surface-raised);
+    color: var(--wui-color-foreground);
+  }
+  .wui-preview__stage > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
   .wui-preview__stage--frame {
-    padding: var(--wui-spacing-2);
+    padding: 0;
     background-color: var(--wui-surface-sunken);
-    display: flex;
     justify-content: center;
   }
   .wui-preview__frame {
-    background-color: var(--wui-color-background);
-    border-radius: var(--wui-shape-radius-md);
+    display: block;
+    block-size: 96px;
+    border: 0;
+    box-shadow: 0 0 0 1px var(--wui-color-border);
+    background-color: var(--wui-surface-raised);
+  }
+  .wui-preview__code-demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 100%;
+    gap: var(--wui-spacing-4);
+    font-size: var(--wui-font-size-sm);
+    overflow-wrap: anywhere;
+  }
+  .wui-preview__code-demo :is(p, pre) {
+    margin: 0;
+  }
+  .wui-preview__code-demo .wui-code-block {
+    margin-block: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    direction: ltr;
+    text-align: start;
+  }
+  .wui-preview__code-demo code {
+    unicode-bidi: isolate;
+    direction: ltr;
+  }
+  .wui-preview__code-demo strong {
+    display: block;
+    margin-block-end: var(--wui-spacing-2);
   }
   .wui-preview__code-wrap {
     padding: 0;
   }
-  .wui-preview__code {
+  .wui-preview .wui-preview__code {
+    block-size: 100%;
+    overflow: auto;
     padding: var(--wui-spacing-4);
-    overflow-x: auto;
     font-family: var(--wui-font-family-mono);
     font-size: var(--wui-font-size-sm);
     line-height: 1.6;
@@ -76,7 +114,7 @@
   }
 }
 
-@layer wui-base {
+@layer wui-docs {
   .wui-color-swatch {
     inline-size: 100%;
     padding: var(--wui-spacing-3);
@@ -112,7 +150,7 @@
   }
 }
 
-@layer wui-base {
+@layer wui-docs {
   .wui-pm-tabs {
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-md);

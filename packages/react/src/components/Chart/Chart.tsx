@@ -1,31 +1,34 @@
 "use client";
-import { forwardRef, useEffect, useState, type ReactNode } from "react";
+import { chartStrings } from "@weiui/core";
+import { forwardRef, type ReactNode } from "react";
 import {
-  ResponsiveContainer,
-  BarChart as ReBarChart,
-  Bar,
-  LineChart as ReLineChart,
-  Line,
-  AreaChart as ReAreaChart,
   Area,
-  PieChart as RePieChart,
-  Pie,
+  Bar,
+  Brush,
+  CartesianGrid,
   Cell,
-  RadarChart as ReRadarChart,
-  Radar,
-  PolarGrid,
+  Legend,
+  Line,
+  Pie,
   PolarAngleAxis,
+  PolarGrid,
   PolarRadiusAxis,
+  Radar,
+  AreaChart as ReAreaChart,
+  BarChart as ReBarChart,
+  LineChart as ReLineChart,
+  PieChart as RePieChart,
+  RadarChart as ReRadarChart,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  Brush,
 } from "recharts";
+import { useEnvironment } from "../../headless/hooks/use-environment";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
-import { VisuallyHidden } from "../VisuallyHidden";
 import { EmptyState } from "../EmptyState";
+import { VisuallyHidden } from "../VisuallyHidden";
 
 const COLORS = [
   "var(--wui-color-primary)",
@@ -43,24 +46,71 @@ const AXIS_TICK_STYLE = { fill: "var(--wui-color-muted-foreground)", fontSize: 1
 const GRID_STROKE = "var(--wui-color-border)";
 const BRUSH_STROKE = "var(--wui-color-primary)";
 
-/** SSR-safe matchMedia hook for prefers-reduced-motion. */
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener?.("change", update);
-    return () => mq.removeEventListener?.("change", update);
-  }, []);
-  return reduced;
+/**
+ * A brush handle: Recharts' own drawing (an 8px bar with two grip lines), and around it a
+ * transparent square that is its hit area. The handle is a slider (`role="slider"`, the element
+ * Recharts renders around this), so it is a target like any other control: the square is
+ * --wui-size-target either way, centred across the bar and standing on its foot: it reaches up over
+ * the axis labels, never down onto the legend the chart draws right under the brush (chart.css;
+ * the 44 the attributes give is the default target, for an engine that does not size a rect from
+ * CSS — still placed so, as the move is a share of the square's own box).
+ */
+function BrushHandle({
+  x,
+  y,
+  width,
+  height,
+  stroke,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  stroke?: string | undefined;
+}) {
+  const lineY = Math.floor(y + height / 2) - 1;
+  return (
+    <>
+      <rect
+        className="wui-chart__brush-hit"
+        x={x + width / 2}
+        y={y + height}
+        width={44}
+        height={44}
+        fill="transparent"
+      />
+      <rect x={x} y={y} width={width} height={height} fill={stroke} stroke="none" />
+      <line x1={x + 1} y1={lineY} x2={x + width - 1} y2={lineY} fill="none" stroke="#fff" />
+      <line x1={x + 1} y1={lineY + 2} x2={x + width - 1} y2={lineY + 2} fill="none" stroke="#fff" />
+    </>
+  );
 }
+
+/** Whether the reader asked for less motion: `false` on the server and until hydrated. */
+const usePrefersReducedMotion = () => useEnvironment("reducedMotion");
 
 interface DataTableProps {
   columns: string[];
   rows: (string | number)[][];
   caption?: string;
+}
+
+/**
+ * Each item with a key from its name: the name, numbered by how many items of that name came
+ * before it, so that two points of one name stay apart and a point keeps its key as others are
+ * added or removed around it.
+ */
+function keyedByName<Item>(
+  items: readonly Item[],
+  nameOf: (item: Item) => unknown,
+): { key: string; item: Item }[] {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const name = String(nameOf(item));
+    const count = (seen.get(name) ?? 0) + 1;
+    seen.set(name, count);
+    return { key: `${count}:${name}`, item };
+  });
 }
 
 function ChartDataTable({ columns, rows, caption }: DataTableProps) {
@@ -78,10 +128,10 @@ function ChartDataTable({ columns, rows, caption }: DataTableProps) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, i) => (
-            <tr key={i}>
-              {row.map((cell, j) => (
-                <td key={j}>{cell}</td>
+          {keyedByName(rows, (row) => row[0]).map(({ key, item: row }) => (
+            <tr key={key}>
+              {columns.map((column, j) => (
+                <td key={column}>{row[j]}</td>
               ))}
             </tr>
           ))}
@@ -102,7 +152,7 @@ interface ChartWrapperProps {
 
 const ChartWrapper = forwardRef<HTMLDivElement, ChartWrapperProps>(
   ({ title, description, className, children, height = 300, dataTable }, ref) => (
-    <div ref={ref} className={cn("wui-chart", className)}>
+    <div ref={ref} className={cn("wui-chart", className)} data-wui-component="chart">
       {title && <div className="wui-chart__title">{title}</div>}
       {description && <div className="wui-chart__description">{description}</div>}
       <ResponsiveContainer width="100%" height={height}>
@@ -159,7 +209,7 @@ export interface ChartProps {
   yAxisFormatter?: AxisFormatter;
   /** Render a Recharts Brush under the plot for zoom / pan. */
   showBrush?: boolean;
-  /** Node rendered when `data` is empty. Defaults to `<EmptyState title="No data" ... />`. */
+  /** Node rendered when `data` is empty. Defaults to an `EmptyState` with the strings table's `chart` text. */
   emptyState?: ReactNode;
   /** Replace the default tooltip. Pass `null` to remove it. */
   tooltip?: ReactNode;
@@ -184,6 +234,13 @@ function buildTable(
   };
 }
 
+/**
+ * The role of the plot's `svg`. A plot is one image, and what is inside an image is not offered to
+ * assistive technology; a brush's two handles are sliders a keyboard reaches, so a plot with a
+ * brush is a named group instead, in which they are found and operated.
+ */
+const plotRole = (showBrush: boolean | undefined) => (showBrush ? "group" : "img");
+
 /** Coerce `stacked` prop to a concrete stackId string, or undefined when disabled. */
 function resolveStackId(stacked: boolean | string | undefined): string | undefined {
   if (!stacked) return undefined;
@@ -195,18 +252,19 @@ interface EmptyShellProps {
   description?: ReactNode;
   className?: string;
   emptyState?: ReactNode;
-  defaultTitle: string;
-  defaultDescription: string;
 }
 
 const EmptyShell = forwardRef<HTMLDivElement, EmptyShellProps>(
-  ({ title, description, className, emptyState, defaultTitle, defaultDescription }, ref) => (
-    <div ref={ref} className={cn("wui-chart", className)}>
-      {title && <div className="wui-chart__title">{title}</div>}
-      {description && <div className="wui-chart__description">{description}</div>}
-      {emptyState ?? <EmptyState title={defaultTitle} description={defaultDescription} />}
-    </div>
-  ),
+  ({ title, description, className, emptyState }, ref) => {
+    const strings = useGroupStrings("chart", chartStrings);
+    return (
+      <div ref={ref} className={cn("wui-chart", className)} data-wui-component="chart">
+        {title && <div className="wui-chart__title">{title}</div>}
+        {description && <div className="wui-chart__description">{description}</div>}
+        {emptyState ?? <EmptyState title={strings.empty} description={strings.emptyDescription} />}
+      </div>
+    );
+  },
 );
 EmptyShell.displayName = "ChartEmptyShell";
 
@@ -250,21 +308,22 @@ export const BarChart = forwardRef<HTMLDivElement, ChartProps>(
     const animated = !reduced;
     const stackId = resolveStackId(stacked);
     if (!data || data.length === 0) {
-      return (
-        <EmptyShell
-          ref={ref}
-          {...rest}
-          emptyState={emptyState}
-          defaultTitle="No data"
-          defaultDescription="There is nothing to display in this chart yet."
-        />
-      );
+      return <EmptyShell ref={ref} {...rest} emptyState={emptyState} />;
     }
     return (
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, xKey)}>
-        <ReBarChart data={data} role="img" aria-label={typeof rest.title === "string" ? rest.title : "Bar chart"}>
+        <ReBarChart
+          data={data}
+          role={plotRole(showBrush)}
+          aria-label={typeof rest.title === "string" ? rest.title : "Bar chart"}
+        >
           <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
-          <XAxis dataKey={xKey} tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} tickFormatter={xAxisFormatter} />
+          <XAxis
+            dataKey={xKey}
+            tick={AXIS_TICK_STYLE}
+            stroke={GRID_STROKE}
+            tickFormatter={xAxisFormatter}
+          />
           <YAxis tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} tickFormatter={yAxisFormatter} />
           {resolveTooltip(tooltip, yAxisFormatter)}
           {resolveLegend(legend)}
@@ -278,7 +337,15 @@ export const BarChart = forwardRef<HTMLDivElement, ChartProps>(
               stackId={stackId}
             />
           ))}
-          {showBrush && <Brush dataKey={xKey} height={24} stroke={BRUSH_STROKE} travellerWidth={8} />}
+          {showBrush && (
+            <Brush
+              dataKey={xKey}
+              height={24}
+              stroke={BRUSH_STROKE}
+              travellerWidth={8}
+              traveller={BrushHandle}
+            />
+          )}
         </ReBarChart>
       </ChartWrapper>
     );
@@ -311,21 +378,22 @@ export const LineChart = forwardRef<HTMLDivElement, ChartProps>(
     const reduced = usePrefersReducedMotion();
     const animated = !reduced;
     if (!data || data.length === 0) {
-      return (
-        <EmptyShell
-          ref={ref}
-          {...rest}
-          emptyState={emptyState}
-          defaultTitle="No data"
-          defaultDescription="There is nothing to display in this chart yet."
-        />
-      );
+      return <EmptyShell ref={ref} {...rest} emptyState={emptyState} />;
     }
     return (
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, xKey)}>
-        <ReLineChart data={data} role="img" aria-label={typeof rest.title === "string" ? rest.title : "Line chart"}>
+        <ReLineChart
+          data={data}
+          role={plotRole(showBrush)}
+          aria-label={typeof rest.title === "string" ? rest.title : "Line chart"}
+        >
           <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
-          <XAxis dataKey={xKey} tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} tickFormatter={xAxisFormatter} />
+          <XAxis
+            dataKey={xKey}
+            tick={AXIS_TICK_STYLE}
+            stroke={GRID_STROKE}
+            tickFormatter={xAxisFormatter}
+          />
           <YAxis tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} tickFormatter={yAxisFormatter} />
           {resolveTooltip(tooltip, yAxisFormatter)}
           {resolveLegend(legend)}
@@ -340,7 +408,15 @@ export const LineChart = forwardRef<HTMLDivElement, ChartProps>(
               isAnimationActive={animated}
             />
           ))}
-          {showBrush && <Brush dataKey={xKey} height={24} stroke={BRUSH_STROKE} travellerWidth={8} />}
+          {showBrush && (
+            <Brush
+              dataKey={xKey}
+              height={24}
+              stroke={BRUSH_STROKE}
+              travellerWidth={8}
+              traveller={BrushHandle}
+            />
+          )}
         </ReLineChart>
       </ChartWrapper>
     );
@@ -375,21 +451,22 @@ export const AreaChart = forwardRef<HTMLDivElement, ChartProps>(
     const animated = !reduced;
     const stackId = resolveStackId(stacked);
     if (!data || data.length === 0) {
-      return (
-        <EmptyShell
-          ref={ref}
-          {...rest}
-          emptyState={emptyState}
-          defaultTitle="No data"
-          defaultDescription="There is nothing to display in this chart yet."
-        />
-      );
+      return <EmptyShell ref={ref} {...rest} emptyState={emptyState} />;
     }
     return (
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, xKey)}>
-        <ReAreaChart data={data} role="img" aria-label={typeof rest.title === "string" ? rest.title : "Area chart"}>
+        <ReAreaChart
+          data={data}
+          role={plotRole(showBrush)}
+          aria-label={typeof rest.title === "string" ? rest.title : "Area chart"}
+        >
           <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
-          <XAxis dataKey={xKey} tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} tickFormatter={xAxisFormatter} />
+          <XAxis
+            dataKey={xKey}
+            tick={AXIS_TICK_STYLE}
+            stroke={GRID_STROKE}
+            tickFormatter={xAxisFormatter}
+          />
           <YAxis tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} tickFormatter={yAxisFormatter} />
           {resolveTooltip(tooltip, yAxisFormatter)}
           {resolveLegend(legend)}
@@ -405,7 +482,15 @@ export const AreaChart = forwardRef<HTMLDivElement, ChartProps>(
               stackId={stackId}
             />
           ))}
-          {showBrush && <Brush dataKey={xKey} height={24} stroke={BRUSH_STROKE} travellerWidth={8} />}
+          {showBrush && (
+            <Brush
+              dataKey={xKey}
+              height={24}
+              stroke={BRUSH_STROKE}
+              travellerWidth={8}
+              traveller={BrushHandle}
+            />
+          )}
         </ReAreaChart>
       </ChartWrapper>
     );
@@ -448,15 +533,7 @@ export const PieChart = forwardRef<HTMLDivElement, PieChartProps>(
     const reduced = usePrefersReducedMotion();
     const animated = !reduced;
     if (!data || data.length === 0) {
-      return (
-        <EmptyShell
-          ref={ref}
-          {...rest}
-          emptyState={emptyState}
-          defaultTitle="No data"
-          defaultDescription="There is nothing to display in this chart yet."
-        />
-      );
+      return <EmptyShell ref={ref} {...rest} emptyState={emptyState} />;
     }
     return (
       <ChartWrapper
@@ -467,7 +544,10 @@ export const PieChart = forwardRef<HTMLDivElement, PieChartProps>(
           rows: data.map((d) => [d.name, d.value]),
         }}
       >
-        <RePieChart role="img" aria-label={typeof rest.title === "string" ? rest.title : "Pie chart"}>
+        <RePieChart
+          role="img"
+          aria-label={typeof rest.title === "string" ? rest.title : "Pie chart"}
+        >
           <Pie
             data={data}
             dataKey="value"
@@ -479,8 +559,8 @@ export const PieChart = forwardRef<HTMLDivElement, PieChartProps>(
             label
             isAnimationActive={animated}
           >
-            {data.map((_, i) => (
-              <Cell key={i} fill={colors[i % colors.length]} />
+            {keyedByName(data, (point) => point.name).map(({ key }, i) => (
+              <Cell key={key} fill={colors[i % colors.length]} />
             ))}
           </Pie>
           {resolveTooltip(tooltip, valueFormatter)}
@@ -492,9 +572,9 @@ export const PieChart = forwardRef<HTMLDivElement, PieChartProps>(
 );
 PieChart.displayName = "PieChart";
 
-export const DonutChart = forwardRef<HTMLDivElement, Omit<PieChartProps, "donut">>(
-  (props, ref) => <PieChart ref={ref} {...props} donut />,
-);
+export const DonutChart = forwardRef<HTMLDivElement, Omit<PieChartProps, "donut">>((props, ref) => (
+  <PieChart ref={ref} {...props} donut />
+));
 DonutChart.displayName = "DonutChart";
 
 export interface RadarChartProps {
@@ -535,24 +615,30 @@ export const RadarChart = forwardRef<HTMLDivElement, RadarChartProps>(
     const reduced = usePrefersReducedMotion();
     const animated = !reduced;
     if (!data || data.length === 0) {
-      return (
-        <EmptyShell
-          ref={ref}
-          {...rest}
-          emptyState={emptyState}
-          defaultTitle="No data"
-          defaultDescription="There is nothing to display in this chart yet."
-        />
-      );
+      return <EmptyShell ref={ref} {...rest} emptyState={emptyState} />;
     }
     return (
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, angleKey)}>
-        <ReRadarChart data={data} cx="50%" cy="50%" outerRadius="80%" role="img" aria-label={typeof rest.title === "string" ? rest.title : "Radar chart"}>
+        <ReRadarChart
+          data={data}
+          cx="50%"
+          cy="50%"
+          outerRadius="80%"
+          role="img"
+          aria-label={typeof rest.title === "string" ? rest.title : "Radar chart"}
+        >
           <PolarGrid stroke={GRID_STROKE} />
           <PolarAngleAxis dataKey={angleKey} tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} />
           <PolarRadiusAxis tick={{ ...AXIS_TICK_STYLE, fontSize: 10 }} stroke={GRID_STROKE} />
           {dataKeys.map((key, i) => (
-            <Radar key={key} dataKey={key} stroke={colors[i % colors.length]} fill={colors[i % colors.length]} fillOpacity={0.2} isAnimationActive={animated} />
+            <Radar
+              key={key}
+              dataKey={key}
+              stroke={colors[i % colors.length]}
+              fill={colors[i % colors.length]}
+              fillOpacity={0.2}
+              isAnimationActive={animated}
+            />
           ))}
           {resolveTooltip(tooltip)}
           {resolveLegend(legend)}

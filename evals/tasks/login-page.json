@@ -1,0 +1,40 @@
+{
+  "id": "login-page",
+  "category": "composition",
+  "runtime": "react",
+  "prompt": "A centered login card: email, password, a \"Sign in\" button and a \"Forgot password?\" link to /reset. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Card", "Field", "Button"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "textbox",
+          "name": "Email"
+        }
+      },
+      {
+        "expect": {
+          "role": "textbox",
+          "name": "Password"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "Sign in"
+        }
+      },
+      {
+        "expect": {
+          "role": "link",
+          "name": "Forgot password?"
+        }
+      }
+    ]
+  }
+}

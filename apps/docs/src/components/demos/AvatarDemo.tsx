@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, AvatarImage, AvatarFallback } from "@weiui/react";
+import { Avatar, AvatarFallback, AvatarImage } from "@weiui/react";
 
 export function AvatarDemo() {
   return (
@@ -22,11 +22,7 @@ export function AvatarDemo() {
         <AvatarFallback>LG</AvatarFallback>
       </Avatar>
       <Avatar size="xl">
-        <AvatarImage
-          src="https://i.pravatar.cc/96?img=12"
-          alt="Avatar photo"
-          loading="lazy"
-        />
+        <AvatarImage src="https://i.pravatar.cc/96?img=12" alt="Avatar photo" loading="lazy" />
         <AvatarFallback>XL</AvatarFallback>
       </Avatar>
     </div>

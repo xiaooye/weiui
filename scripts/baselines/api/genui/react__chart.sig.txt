@@ -1,0 +1,4 @@
+chartAdapters	const chartAdapters: Readonly<Record<string, Adapter>>
+chartComponents	const chartComponents: ReactComponents
+internal:Adapter	as in genui/react.sig.txt
+internal:ReactComponents	as in genui/react.sig.txt

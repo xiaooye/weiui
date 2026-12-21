@@ -1,108 +1,71 @@
-import {
-  Children,
-  cloneElement,
-  forwardRef,
-  isValidElement,
-  type AnchorHTMLAttributes,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+// Generated from packages/core/src/blueprint/components/link.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 724647767255e127
+"use client";
+import { isExternalHref, semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
+import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
-export type LinkUnderline = "always" | "hover" | "none";
-
-export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
-  /**
-   * Force-mark the link as external. When undefined, the component auto-detects
-   * external links based on `href` — any link starting with `http://`, `https://`,
-   * `//`, or `mailto:` / `tel:` is treated as external.
-   */
+export interface LinkProps
+  extends Omit<
+    ComponentPropsWithoutRef<"a">,
+    "asChild" | "children" | "external" | "href" | "showExternalIcon" | "underline"
+  > {
+  /** Where it leads. */
+  href?: string;
+  /** Whether it leads off the site. Default: told from `href`. */
   external?: boolean;
-  /**
-   * Underline behaviour. `always` (default) uses a permanent underline, `hover`
-   * only on hover/focus, `none` never shows one.
-   */
-  underline?: LinkUnderline;
-  /** Render an external-link icon after the text when the link is external. */
+  /** When its text is underlined. */
+  underline?: "always" | "hover" | "none";
+  /** Whether an external link draws its icon. */
   showExternalIcon?: boolean;
-  /** When true, clone the single child (e.g. a router Link) and forward link props/class. */
-  asChild?: boolean;
-  /** Link content. */
+  /** Visible text, icon or other content of the link. */
   children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-function isExternalHref(href: string | undefined): boolean {
-  if (!href) return false;
-  return (
-    href.startsWith("http://") ||
-    href.startsWith("https://") ||
-    href.startsWith("//") ||
-    href.startsWith("mailto:") ||
-    href.startsWith("tel:")
-  );
-}
-
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  (
+export const Link = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLAnchorElement, LinkProps>(function Link(
     {
-      external,
       href,
+      external,
       underline = "always",
       showExternalIcon = true,
       asChild = false,
-      className,
       children,
-      ...props
+      className,
+      ...rest
     },
     ref,
-  ) => {
-    const isExt = external ?? isExternalHref(href);
-    const externalAttrs = isExt ? { target: "_blank", rel: "noopener noreferrer" } : {};
-
-    if (asChild && isValidElement(children)) {
-      const child = Children.only(children) as ReactElement<Record<string, unknown>>;
-      const childProps = (child.props ?? {}) as { className?: string; children?: ReactNode; href?: string };
-      const resolvedHref = href ?? childProps.href;
-      const resolvedIsExt = external ?? isExternalHref(resolvedHref);
-      const resolvedExternalAttrs = resolvedIsExt ? { target: "_blank", rel: "noopener noreferrer" } : {};
-      return cloneElement(child, {
-        ...props,
-        ...resolvedExternalAttrs,
-        ref,
-        className: cn("wui-link", childProps.className, className),
-        "data-external": resolvedIsExt || undefined,
-        "data-underline": underline,
-        children: (
-          <>
-            {childProps.children}
-            {resolvedIsExt && showExternalIcon && (
-              <span className="wui-link__external-icon" aria-hidden="true">
-                {"\u2197"}
-              </span>
-            )}
-          </>
-        ),
-      } as Record<string, unknown>);
-    }
-
-    return (
-      <a
-        ref={ref}
-        href={href}
-        className={cn("wui-link", className)}
-        data-external={isExt || undefined}
-        data-underline={underline}
-        {...externalAttrs}
-        {...props}
-      >
+  ) {
+    const elementProps = {
+      ...semanticPart("link", "root"),
+      ...rest,
+      href,
+      "data-external": (external ?? isExternalHref(href)) ? "" : undefined,
+      "data-underline": underline,
+      target: (external ?? isExternalHref(href)) ? "_blank" : undefined,
+      rel: (external ?? isExternalHref(href)) ? "noopener noreferrer" : undefined,
+      className: cn("wui-link", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
         {children}
-        {isExt && showExternalIcon && (
-          <span className="wui-link__external-icon" aria-hidden="true">
-            {"\u2197"}
+      </Slot>
+    ) : (
+      <a ref={ref} {...elementProps}>
+        {children}
+        {(external ?? isExternalHref(href)) && showExternalIcon ? (
+          <span aria-hidden="true" className="wui-link__external-icon">
+            {"↗"}
           </span>
-        )}
+        ) : null}
       </a>
     );
-  },
+  }),
+  { displayName: "Link" },
 );
-Link.displayName = "Link";

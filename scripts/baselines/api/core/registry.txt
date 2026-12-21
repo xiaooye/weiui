@@ -1,0 +1,6 @@
+ComponentRegistryEntry	type
+PortabilityClass	type
+WeiFramework	type
+componentRegistry	value
+getComponentMetadata	value
+listComponentsForFramework	value

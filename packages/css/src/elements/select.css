@@ -5,14 +5,14 @@
     justify-content: space-between;
     gap: var(--wui-spacing-2);
     inline-size: 100%;
-    min-block-size: 44px;
+    min-block-size: var(--wui-size-target);
     padding-inline: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-2);
     font-family: inherit;
     font-size: var(--wui-font-size-sm);
     color: var(--wui-color-foreground);
     background-color: var(--wui-color-background);
-    border: 1px solid var(--wui-color-border);
+    border: 1px solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
     cursor: pointer;
     text-align: start;
@@ -31,7 +31,11 @@
   .wui-select__value--placeholder {
     color: var(--wui-color-muted-foreground);
   }
-  .wui-select__content {
+  /* The list's surface: every runtime's, the unstyled React parts' included (it is in the top layer). */
+  .wui-select__content,
+  [data-wui-component="select"][data-part="content"] {
+    box-sizing: border-box;
+    color: var(--wui-color-foreground);
     margin-block-start: var(--wui-spacing-1);
     padding: var(--wui-spacing-1);
     background-color: var(--wui-color-background);
@@ -47,7 +51,7 @@
   .wui-select__item {
     padding-inline: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-2);
-    min-block-size: 36px;
+    min-block-size: var(--wui-size-target);
     display: flex;
     align-items: center;
     font-size: var(--wui-font-size-sm);
@@ -61,8 +65,10 @@
     outline: none;
   }
   .wui-select__item[data-selected] {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.15em;
     background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
     font-weight: var(--wui-font-weight-semibold);
   }
 

@@ -1,0 +1,3 @@
+WuiSourceCardElement	value
+WuiSourceCardEventMap	type
+defineSourceCard	value

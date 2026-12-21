@@ -1,0 +1,279 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { ToastDemo } from "../../../../../components/demos/ToastDemo";
+import { ChipDemo } from "../../../../../components/demos/ChipDemo";
+import { ProgressBarDemo } from "../../../../../components/demos/ProgressBarDemo";
+
+# 通知、交互标签与进度条
+
+保存结果、可移除的筛选条件和上传进度，需要不同的反馈方式。这里介绍通知、交互标签及进度条的选用和配置。
+
+## 轻提示（Toast）
+
+<Runtimes name="Toast" />
+
+<RuntimeTabs component="Toast" />
+
+需要短暂提示操作结果时，可以在应用中挂载一个 `<Toaster />`，再调用 `toast()` 发送通知。支持四种变体、六个显示位置、自动消失、悬停时暂停计时、堆叠展开和操作按钮。通过 `toast.promise()` 还可连续反馈异步任务状态。
+
+<Preview
+  label="消息提示样式"
+  code={`import { toast, Button } from "@weiui/react";
+
+<Button onClick={() => toast("Default toast")}>Default</Button>
+<Button onClick={() => toast.success("Saved!")}>Success</Button>
+<Button onClick={() => toast.destructive("Something failed")}>Error</Button>
+<Button onClick={() => toast.warning("Heads up")}>Warning</Button>
+<Button
+  onClick={() =>
+    toast("Undo?", {
+      duration: 0,
+      action: { label: "Undo", onClick: () => toast.success("Undone") },
+    })
+  }
+>
+  With action
+</Button>`}
+>
+  <ToastDemo />
+</Preview>
+
+### 设置
+
+在应用根部附近挂载一次 `<Toaster />`，然后在任何地方调用 `toast()`：
+
+```tsx
+// Root layout
+import { Toaster } from "@weiui/react";
+
+import type { ReactNode } from "react";
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html>
+      <body>
+        {children}
+        <Toaster />
+      </body>
+    </html>
+  );
+}
+```
+
+```tsx
+// Anywhere
+import { toast } from "@weiui/react";
+
+toast("File saved successfully");
+toast.success("Payment received");
+toast.destructive("Something went wrong", { description: "Please try again later." });
+toast.warning("Session expiring soon");
+const restoreMessage = () => console.log("restored");
+
+toast("Message archived", {
+  duration: 0,
+  action: { label: "Undo", onClick: () => restoreMessage() },
+});
+```
+
+### 异步通知（`toast.promise`）
+
+使用 `toast.promise()` 可以让同一条通知从加载状态更新为成功或失败，减少同一操作产生的重复通知和闪烁。
+
+```tsx
+import { toast } from "@weiui/react";
+
+const email = "ada@example.com";
+const api = {
+  subscribe: async (address: string): Promise<{ name: string }> => ({ name: address }),
+};
+
+async function handleSubscribe() {
+  await toast.promise(api.subscribe(email), {
+    loading: "Subscribing…",
+    success: (data) => `Welcome, ${data.name}!`,
+    error: (err) => (err instanceof Error ? err.message : "Could not subscribe"),
+  });
+}
+```
+
+Promise 未完成时，`loading` 通知始终保留。任务结束后更新为对应结果，并开始自动消失计时。
+
+### 堆叠与悬停展开
+
+同时最多堆叠显示 3 条通知，其余通知排队等待。指针悬停后，堆叠会展开，便于逐条阅读，期间暂停消失计时。
+
+堆叠的具体交互：
+- 最前方通知完整显示，其后两条露出部分边缘。
+- 指针悬停或 `focus-within` 时展开，每条通知显示完整内容。
+- 指针或焦点在堆叠内时设置 `data-paused` 并暂停全部消失计时。
+- 指针和焦点均离开后恢复计时。
+
+### 位置
+
+```tsx
+<Toaster position="top-right" />
+<Toaster position="bottom-center" />
+```
+
+六个位置：`top-left`、`top-center`、`top-right`、`bottom-left`、`bottom-center`、`bottom-right`（默认）。
+
+### `toast()` 选项
+
+<ApiReference component="toast" />
+
+变体辅助函数：`toast.success(...)`、`toast.destructive(...)`、`toast.warning(...)`。它们接受相同的选项。
+
+### `toast.promise(promise, messages)`
+
+```ts
+toast.promise<T>(
+  promise: Promise<T>,
+  messages: {
+    loading: string;
+    success: string | ((value: T) => string);
+    error: string | ((err: unknown) => string);
+  },
+): Promise<T>
+```
+
+返回值为传入的原始 Promise，可使用 `await` 或链式处理。Promise 被拒绝时，会先显示错误通知，再抛出异常。
+
+### Toaster 属性
+
+<RuntimeTabs component="Toaster" />
+
+<ApiReference component="Toaster" />
+
+### Toast 无障碍
+
+- `<Toaster>` 通过 `role="region"` 和 `aria-label="Notifications"` 提供可供辅助技术导航的区域。
+- 普通通知通过 `role="status"`（`aria-live="polite"`）在适当时机播报，错误或警告通过 `role="alert"` 在出现时立即播报。
+- 悬停或焦点位于通知内时暂停计时，让键盘用户有足够时间阅读并操作通知。
+- 关闭按钮带 `aria-label="Close notification"`。
+- 操作按钮是普通的 `<button>`；Enter / Space 激活。
+- 堆叠动画写在 `@media (prefers-reduced-motion: no-preference)` 里；减弱动效的用户看到的是即时切换。
+
+---
+
+<ApiReference component="Toast" />
+
+## 交互标签（Chip）
+
+<Runtimes name="Chip" />
+
+<RuntimeTabs component="Chip" />
+
+用于筛选条件、已选值和可移除的列表条目，支持选中、移除以及显示图标。
+
+<Preview label="可移除的标签">
+  <ChipDemo />
+</Preview>
+
+```tsx
+import { Chip } from "@weiui/react";
+import { Zap } from "@weiui/icons/react";
+
+const handleRemove = (tag: string) => console.log("remove", tag);
+const toggleFilter = (tag: string) => console.log("toggle", tag);
+
+{/* Static */}
+<Chip>Default</Chip>
+<Chip color="primary">Primary</Chip>
+<Chip color="success">Active</Chip>
+<Chip color="destructive">Error</Chip>
+
+{/* Pressable: onClick, ref and the rest go to the inner button */}
+<Chip onClick={() => toggleFilter("typescript")}>TypeScript</Chip>
+
+{/* Dismissible */}
+<Chip onRemove={() => handleRemove("typescript")}>TypeScript</Chip>
+
+{/* With icon */}
+<Chip icon={<Zap size={14} aria-hidden />} color="warning">Beta</Chip>
+```
+
+### 筛选标签
+
+```tsx
+import { useState } from "react";
+import { Chip } from "@weiui/react";
+
+const [filters, setFilters] = useState<string[]>(["typescript", "react"]);
+
+<div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+  {filters.map((f) => (
+    <Chip key={f} onRemove={() => setFilters((xs) => xs.filter((x) => x !== f))}>
+      {f}
+    </Chip>
+  ))}
+</div>
+```
+
+### Chip 属性
+
+<ApiReference component="Chip" />
+
+### Chip 无障碍
+
+- 静态 Chip 渲染为 `<span>`。
+- 提供 `onClick` 后，外层仍为 `<span class="wui-chip wui-chip--clickable">`，内部操作控件为 `<button class="wui-chip__action">`。`onClick`、`ref` 等属性应用在该按钮上，移除按钮与其并列，两个按钮相互独立。
+- 设置了 `onRemove` 时，移除按钮是内部的 `<button aria-label="Remove ${label}">`。
+- 请给可移除的 chip 配一个 `aria-live="polite"` 区域，在状态更新时播报 `"${label} removed"`。
+- 始终通过可见标签文字传达含义，颜色只作辅助提示。
+
+---
+
+## 进度条（ProgressBar）
+
+<Runtimes name="ProgressBar" />
+
+<RuntimeTabs component="ProgressBar" />
+
+用于展示确定进度（0–100）或不确定进度，可在进度条内显示标签。
+
+<Preview label="进度条尺寸与颜色">
+  <ProgressBarDemo />
+</Preview>
+
+```tsx
+import { ProgressBar } from "@weiui/react";
+
+<ProgressBar value={60} />
+<ProgressBar value={80} color="success" />
+<ProgressBar value={40} color="warning" size="sm" label="Upload progress" />
+<ProgressBar value={25} color="destructive" size="lg" />
+
+{/* Indeterminate */}
+<ProgressBar indeterminate label="Loading data" />
+
+{/* Overlay the label on the bar */}
+<ProgressBar value={45} showLabel label="Syncing files" size="lg" />
+```
+
+### ProgressBar 属性
+
+<ApiReference component="ProgressBar" />
+
+### ProgressBar 无障碍
+
+- `role="progressbar"`，带 `aria-valuenow` / `aria-valuemin` / `aria-valuemax`。
+- 不确定进度按 ARIA 规范省略 `aria-valuenow`，辅助技术可以识别任务正在加载。
+- 开启 `showLabel` 后，可见标签及百分比使用已通过对比度验证的前景色令牌。
+- 在 `prefers-reduced-motion: reduce` 下，不确定进度条不再扫动：它填满轨道并在原地脉动。
+
+---
+
+## 使用场景
+
+| 情形                                        | 组件           |
+|--------------------------------------------------|---------------------|
+| 短暂的确认（“已保存”“已撤销”）       | **Toast**           |
+| 带加载状态的异步操作（登录、请求）| **`toast.promise`** |
+| 破坏性操作的确认                         | Dialog              |
+| 可移除的标签 / 筛选 chip                      | **Chip**            |
+| 静态的状态标签                              | Badge               |
+| 可度量的上传 / 同步进度                | **ProgressBar**     |
+| 短的、无法度量的操作                       | Spinner             |
+| 空列表 / 没有数据                             | EmptyState          |
+
+需要保留多条消息供用户回看时，建议使用常驻收件箱或活动日志，避免堆叠过多临时通知。

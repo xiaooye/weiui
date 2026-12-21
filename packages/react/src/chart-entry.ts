@@ -1,11 +1,11 @@
 export {
-  BarChart,
-  LineChart,
   AreaChart,
-  PieChart,
-  DonutChart,
-  RadarChart,
+  BarChart,
   type ChartProps,
+  DonutChart,
+  LineChart,
+  PieChart,
   type PieChartProps,
+  RadarChart,
   type RadarChartProps,
 } from "./components/Chart";

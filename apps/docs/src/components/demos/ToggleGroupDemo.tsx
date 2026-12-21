@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@weiui/react";
+import { useState } from "react";
 
 export function ToggleGroupDemo() {
   const [alignment, setAlignment] = useState<string>("left");
@@ -34,7 +34,7 @@ export function ToggleGroupDemo() {
           type="single"
           label="Text alignment"
           value={alignment}
-          onChange={(v) => setAlignment(v as string)}
+          onValueChange={(v) => setAlignment(v as string)}
         >
           <ToggleGroupItem value="left">Left</ToggleGroupItem>
           <ToggleGroupItem value="center">Center</ToggleGroupItem>
@@ -61,7 +61,7 @@ export function ToggleGroupDemo() {
           type="multiple"
           label="Text formatting"
           value={formatting}
-          onChange={(v) => setFormatting(v as string[])}
+          onValueChange={(v) => setFormatting(v as string[])}
         >
           <ToggleGroupItem value="bold">Bold</ToggleGroupItem>
           <ToggleGroupItem value="italic">Italic</ToggleGroupItem>

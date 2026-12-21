@@ -1,0 +1,66 @@
+# CLI
+
+The `weiui` command line sets a project up, answers questions about the components offline, checks your code against the usage rules and runs the rename codemod. It is published as `@wx-dev/ui-cli`; the same data is behind the [MCP server](/docs/ai-guide).
+
+## Install
+
+```bash
+pnpm add -D @weiui/cli
+# or run ad hoc
+pnpm dlx @weiui/cli --help
+```
+
+## Commands
+
+### `init`
+
+Detects your runtime (React, Vue, Svelte, or Elements for plain HTML), writes `weiui.config.json` and the files coding agents read (`AGENTS.md`, `CLAUDE.md`, Cursor rules, Copilot instructions, a Claude skill). Safe to re-run.
+
+```bash
+pnpm dlx @weiui/cli init
+pnpm dlx @weiui/cli init --framework vue --agents agents,claude --dry-run
+```
+
+`--no-agent-kit` writes only the config; `weiui agent-kit` writes only the kit. See [Building with AI agents](/docs/ai-guide).
+
+### `list`, `describe`, `docs`, `examples`
+
+Offline answers, from the data bundled with the CLI.
+
+```bash
+pnpm dlx @weiui/cli list --category overlay   # the components, with runtimes
+pnpm dlx @weiui/cli describe Dialog           # import, parts, options, accessibility notes, example
+pnpm dlx @weiui/cli docs Dialog               # the component's Markdown page; `docs` alone is the index
+pnpm dlx @weiui/cli examples Dialog           # a canonical code sample
+```
+
+`docs` also serves `migration`, `diagnostics` and `tokens`.
+
+### `add`
+
+Prints how to use a component in this project: the import, the stylesheet import and a minimal example. It **writes nothing**, and does not copy source into your project: a styled component is a thin layer over helpers of the library that are not public, so a copy would freeze a private version that no longer gets fixes. To change how a component looks, override [tokens](/docs/theming) or the `wui-*` classes; to build a different one, start from the headless layer.
+
+```bash
+pnpm dlx @weiui/cli add Dialog --framework svelte
+```
+
+### `check-usage`
+
+Checks React JSX/TSX, Vue, Svelte and HTML files against the usage rules (`WUI001` to `WUI014`). It reports analysis limitations separately and exits with code 1 when it finds a rule violation, so it can run in CI.
+
+```bash
+pnpm dlx @weiui/cli check-usage src/app/page.tsx
+```
+
+### `migrate`
+
+The rename codemod. Dry run by default; `--write` applies, `--package-names` also moves <code>{"@weiui/*"}</code> imports to the published package. See [Upgrading](/docs/migration/upgrading).
+
+### `tokens build` and `tokens validate`
+
+```bash
+pnpm dlx @weiui/cli tokens build --brand "#155dfc" --density compact --out theme.css --dtcg theme.dtcg.json
+pnpm dlx @weiui/cli tokens validate
+```
+
+With `--brand`, `tokens build` generates a contrast-safe theme ([Theming](/docs/theming)). Both commands run the scripts of WeiUI's own tokens package through `pnpm --filter`, so today they work inside the WeiUI repository, not in a project that only installs the package; from a project, call `createTheme` from `@weiui/tokens` yourself.

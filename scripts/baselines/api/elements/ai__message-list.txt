@@ -1,0 +1,3 @@
+WuiMessageListElement	value
+WuiMessageListEventMap	type
+defineMessageList	value

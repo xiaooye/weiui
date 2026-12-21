@@ -1,0 +1,14 @@
+WuiStackElement	class WuiStackElement extends WuiVisualElement
+WuiStackElement.alignContent	alignContent: "normal" | "start" | "end" | "center" | "flex-start" | "flex-end" | "stretch" | "space-between" | "space-around" | "space-evenly" | undefined
+WuiStackElement.alignItems	alignItems: "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "flex-start" | "flex-end" | "baseline" | "first baseline" | "last baseline" | undefined
+WuiStackElement.columnGap	columnGap: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
+WuiStackElement.direction	direction: "row" | "row-reverse" | "column" | "column-reverse"
+WuiStackElement.family	static readonly family: VisualFamily
+WuiStackElement.gap	gap: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
+WuiStackElement.inline	inline: boolean | undefined
+WuiStackElement.justifyContent	justifyContent: "normal" | "start" | "end" | "center" | "flex-start" | "flex-end" | "space-between" | "space-around" | "space-evenly" | undefined
+WuiStackElement.rowGap	rowGap: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
+WuiStackElement.wrap	wrap: "nowrap" | "wrap" | "wrap-reverse"
+defineStack	function defineStack(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

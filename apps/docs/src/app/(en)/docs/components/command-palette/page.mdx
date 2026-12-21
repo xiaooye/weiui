@@ -1,0 +1,76 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { CommandPaletteDemo } from "../../../../../components/demos/CommandPaletteDemo";
+
+# Command Palette
+
+A `Cmd+K` fuzzy search dialog for quick navigation and actions.
+
+<Preview label="CommandPalette">
+  <CommandPaletteDemo />
+</Preview>
+
+---
+
+## CommandPalette
+
+<Runtimes name="CommandPalette" />
+
+<RuntimeTabs component="CommandPalette" />
+
+```tsx
+import { useState } from "react";
+import { CommandPalette, type CommandPaletteItem } from "@weiui/react";
+
+const router = { push: (path: string) => window.location.assign(path) };
+const toggleTheme = () => document.documentElement.classList.toggle("dark");
+const signOut = () => fetch("/api/sign-out", { method: "POST" });
+const [isOpen, setIsOpen] = useState(false);
+
+const items: CommandPaletteItem[] = [
+  { id: "home", label: "Go to Home", group: "Navigation", shortcut: "Ctrl+H", icon: "🏠", onSelect: () => router.push("/") },
+  { id: "settings", label: "Open Settings", group: "Navigation", shortcut: "Ctrl+,", icon: "⚙", onSelect: () => router.push("/settings") },
+  { id: "theme", label: "Toggle Dark Mode", group: "Actions", icon: "🌓", onSelect: () => toggleTheme() },
+  { id: "logout", label: "Sign Out", group: "Actions", icon: "↪", onSelect: () => signOut() },
+];
+
+// Uncontrolled — opens/closes with Cmd+K automatically
+<CommandPalette items={items} />
+
+// Controlled
+<CommandPalette items={items} open={isOpen} onOpenChange={setIsOpen} />
+```
+
+### Per-item icons
+
+Each `CommandPaletteItem` accepts an optional `icon` (`ReactNode`) rendered before the label. Use it to give users a visual anchor when scanning long lists.
+
+<ApiReference component="CommandPalette" />
+
+### CommandPaletteItem
+
+<ApiReference component="CommandPaletteItem" />
+
+### Accessibility
+
+- `role="dialog"` with `aria-modal="true"`
+- Input uses `role="combobox"` with `aria-activedescendant`
+- Results use `role="listbox"` with `role="option"` items
+- Keyboard: ArrowDown/Up to navigate, Enter to select, Escape to close
+- Global `Cmd+K` / `Ctrl+K` hotkey
+- Items grouped with `role="group"` and `aria-label`
+- Disabled items skip during keyboard navigation
+- Focus is trapped inside the palette while open — Tab/Shift+Tab stay within the dialog, and focus returns to the previously-focused element on close
+- Shown in the top layer, so the dialog overlays all page chrome regardless of DOM nesting
+
+### CSS Classes
+
+| Class | Description |
+|-------|-------------|
+| `.wui-command-overlay` | Full-screen backdrop |
+| `.wui-command` | Dialog container |
+| `.wui-command__input` | Search input |
+| `.wui-command__list` | Scrollable results list |
+| `.wui-command__item` | Individual result item |
+| `.wui-command__item[data-highlighted]` | Keyboard-focused item |
+| `.wui-command__group-label` | Group heading |
+| `.wui-command__item-shortcut` | Shortcut badge |

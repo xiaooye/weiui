@@ -19,9 +19,8 @@ function resolveValue(
   seen: Set<string>,
 ): string | number {
   if (typeof value !== "string") return value;
-  const match = value.match(REF_PATTERN);
-  if (!match) return value;
-  const refPath = match[1];
+  const refPath = value.match(REF_PATTERN)?.[1];
+  if (refPath === undefined) return value;
   if (seen.has(refPath)) throw new Error(`Circular reference detected: ${refPath}`);
   const target = lookup.get(refPath);
   if (!target) throw new Error(`Unresolved reference: ${value}`);

@@ -1,8 +1,10 @@
 "use client";
 
 import { Input } from "@weiui/react";
+import { useMessages } from "../../i18n/client";
 
 export function InputAddonsDemo() {
+  const t = useMessages().inputDemo;
   return (
     <div
       style={{
@@ -12,22 +14,22 @@ export function InputAddonsDemo() {
       }}
     >
       <Input
-        aria-label="Amount in USD"
+        aria-label={t.amount}
         startAddon="$"
         endAddon="USD"
         placeholder="0.00"
         style={{ maxWidth: "280px" }}
       />
       <Input
-        aria-label="Website URL"
+        aria-label={t.url}
         startAddon="https://"
         placeholder="example.com"
         style={{ maxWidth: "280px" }}
       />
       <Input
-        aria-label="Search"
+        aria-label={t.search}
         endAddon="⌕"
-        placeholder="Search"
+        placeholder={t.search}
         style={{ maxWidth: "280px" }}
       />
     </div>

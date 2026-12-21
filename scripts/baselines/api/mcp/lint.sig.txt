@@ -1,0 +1,49 @@
+LINT_RULES	const LINT_RULES: readonly LintRule[]
+LintContext	interface LintContext
+LintContext.childrenIn	childrenIn?: (tag: string) => readonly string[] | undefined
+LintContext.exports	exports?: readonly string[]
+LintContext.props	props?: (component: string) => readonly string[] | undefined
+LintRule	interface LintRule
+LintRule.check	check(input: RuleInput): LintWarning[]
+LintRule.code	code: string
+LintRule.title	title: string
+LintWarning	interface LintWarning
+LintWarning.code	code: string
+LintWarning.line	line: number
+LintWarning.message	message: string
+LintWarning.suggestion	suggestion?: string
+lintCode	function lintCode(code: string, context?: LintContext): LintWarning[]
+internal:RuleInput	interface RuleInput
+internal:RuleInput.code	readonly code: string
+internal:RuleInput.context	readonly context: LintContext
+internal:RuleInput.file	readonly file: JsxFile
+internal:RuleInput.knownTags	readonly knownTags: ReadonlySet<string>
+internal:RuleInput.lines	readonly lines: readonly string[]
+internal:RuleInput.resolve	resolve(tag: string): ResolvedTag | undefined
+internal:JsxFile	interface JsxFile
+internal:JsxFile.elements	readonly elements: JsxElement[]
+internal:JsxFile.imports	readonly imports: JsxImport[]
+internal:JsxFile.limitations	limitations?: Array<{ line: number; message: string; }>
+internal:JsxFile.syntax	syntax?: UsageSyntax
+internal:ResolvedTag	interface ResolvedTag
+internal:ResolvedTag.component	component: string
+internal:ResolvedTag.part	part: string | undefined
+internal:JsxElement	interface JsxElement
+internal:JsxElement.attributes	readonly attributes: JsxAttribute[]
+internal:JsxElement.children	readonly children: JsxChild[]
+internal:JsxElement.hasSpread	hasSpread: boolean
+internal:JsxElement.line	readonly line: number
+internal:JsxElement.parent	readonly parent: JsxElement | undefined
+internal:JsxElement.sourceTag	readonly sourceTag?: string
+internal:JsxElement.tag	readonly tag: string
+internal:JsxImport	interface JsxImport
+internal:JsxImport.imported	readonly imported: string
+internal:JsxImport.local	readonly local: string
+internal:JsxImport.source	readonly source: string
+internal:UsageSyntax	as in mcp/tools__check-usage.sig.txt
+internal:JsxAttribute	interface JsxAttribute
+internal:JsxAttribute.kind	readonly kind: "string" | "expression" | "none"
+internal:JsxAttribute.line	readonly line: number
+internal:JsxAttribute.name	readonly name: string
+internal:JsxAttribute.value	readonly value: string
+internal:JsxChild	type internal:JsxChild = { readonly kind: "element"; readonly element: JsxElement; } | { readonly kind: "text"; readonly text: string; } | { readonly kind: "expression"; readonly text: string; }

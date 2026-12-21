@@ -1,7 +1,7 @@
 "use client";
 
+import { AppBar, AppBarActions, AppBarBrand, AppBarLink, AppBarNav, Button } from "@weiui/react";
 import { useState } from "react";
-import { AppBar, AppBarBrand, AppBarNav, AppBarLink, AppBarActions, Button } from "@weiui/react";
 
 const NAV_ITEMS = ["Dashboard", "Projects", "Team", "Settings"];
 
@@ -16,11 +16,7 @@ export function AppBarDemo() {
         </AppBarBrand>
         <AppBarNav aria-label="Primary">
           {NAV_ITEMS.map((item) => (
-            <AppBarLink
-              key={item}
-              active={active === item}
-              onClick={() => setActive(item)}
-            >
+            <AppBarLink key={item} active={active === item} onClick={() => setActive(item)}>
               {item}
             </AppBarLink>
           ))}

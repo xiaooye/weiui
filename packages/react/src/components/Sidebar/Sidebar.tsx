@@ -1,256 +1,379 @@
+// Generated from packages/core/src/blueprint/components/sidebar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 6ec97b4992577e4c
 "use client";
 import {
+  type SidebarController,
+  sidebarStrings as sidebarDefaults,
+  textContentOf,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
   createContext,
-  useContext,
   forwardRef,
-  isValidElement,
-  cloneElement,
-  Children,
-  useState,
-  type HTMLAttributes,
   type ReactNode,
-  type ReactElement,
-  type ButtonHTMLAttributes,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
 } from "react";
-import { useDisclosure, type UseDisclosureProps } from "@weiui/headless";
+import { useSidebar } from "../../headless/components/Sidebar/use-sidebar";
+import { useAccessibleNameRef } from "../../headless/hooks/use-diagnostics";
+import { requireRoot } from "../../headless/utils/diagnostics";
+import { domProps } from "../../headless/utils/dom-props";
+import { Slot } from "../../headless/utils/slot";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
-interface SidebarContextValue {
-  isCollapsed: boolean;
-  onToggle: () => void;
+/** What Sidebar gives its parts: a new object each render, so that each reads the controller afresh. */
+const SidebarContext = /* @__PURE__ */ createContext<{
+  readonly controller: SidebarController;
+} | null>(null);
+
+/** What SidebarGroup gives the parts inside it. */
+const SidebarGroupContext = /* @__PURE__ */ createContext<{ readonly key: string } | null>(null);
+
+export interface SidebarProps
+  extends Omit<
+    ComponentPropsWithoutRef<"aside">,
+    "asChild" | "children" | "collapsed" | "defaultCollapsed" | "onCollapsedChange"
+  > {
+  /**
+   * The owner's collapsed, while it holds one: shown as given, and changes are only reported. With
+   * `onCollapsedChange`, the owner holds it.
+   */
+  collapsed?: boolean;
+  /** The collapsed at first, while it holds its own state. */
+  defaultCollapsed?: boolean;
+  /** Called with the collapsed an interaction asks for. */
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /** Sidebar header, content and footer regions. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-const SidebarContext = createContext<SidebarContextValue | null>(null);
-
-function useSidebarContext(): SidebarContextValue {
-  const ctx = useContext(SidebarContext);
-  if (!ctx) throw new Error("Sidebar compound components must be used within <Sidebar>");
-  return ctx;
-}
-
-export interface SidebarProps extends HTMLAttributes<HTMLElement>, UseDisclosureProps {
-  /** Sidebar content — typically SidebarHeader, SidebarContent, and SidebarFooter. */
-  children: ReactNode;
-}
-
-export const Sidebar = forwardRef<HTMLElement, SidebarProps>(
-  ({ children, className, defaultOpen, open, onOpenChange, ...props }, ref) => {
-    const { isOpen: isCollapsed, onToggle } = useDisclosure({ defaultOpen, open, onOpenChange });
-
+export const Sidebar = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLElement, SidebarProps>(function Sidebar(
+    {
+      collapsed,
+      defaultCollapsed = false,
+      onCollapsedChange,
+      asChild = false,
+      children,
+      className,
+      ...rest
+    },
+    ref,
+  ) {
+    const controller = useSidebar({ id: rest.id, collapsed, defaultCollapsed, onCollapsedChange });
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"aside">>(controller.getRootProps(), rest),
+      className: cn("wui-sidebar", className),
+    } as const;
     return (
-      <SidebarContext.Provider value={{ isCollapsed, onToggle }}>
-        <aside
-          ref={ref}
-          className={cn("wui-sidebar", className)}
-          data-collapsed={isCollapsed ? "" : undefined}
-          {...props}
-        >
-          {children}
-        </aside>
+      <SidebarContext.Provider value={{ controller }}>
+        {asChild ? (
+          <Slot ref={ref} {...elementProps}>
+            {children}
+          </Slot>
+        ) : (
+          <aside ref={ref} {...elementProps}>
+            {children}
+          </aside>
+        )}
       </SidebarContext.Provider>
     );
-  },
+  }),
+  { displayName: "Sidebar" },
 );
-Sidebar.displayName = "Sidebar";
 
-export const SidebarHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("wui-sidebar__header", className)} {...props} />
-  ),
-);
-SidebarHeader.displayName = "SidebarHeader";
-
-export const SidebarContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("wui-sidebar__content", className)} {...props} />
-  ),
-);
-SidebarContent.displayName = "SidebarContent";
-
-export const SidebarFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("wui-sidebar__footer", className)} {...props} />
-  ),
-);
-SidebarFooter.displayName = "SidebarFooter";
-
-export interface SidebarItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Marks the item as the current page. Applies active styling and sets aria-current. */
-  active?: boolean;
-  /** Optional icon node — rendered before the label; always visible even in collapsed mode. */
-  icon?: ReactNode;
-  /** Tooltip text shown when sidebar is collapsed (icon-only mode). Falls back to `children` string. */
-  tooltip?: string;
-  /** When true, clone the single child element (e.g. a router Link) and forward sidebar item props. */
+export interface SidebarHeaderProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Content at the top of the sidebar. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
   asChild?: boolean;
-  /** Item content — typically the label text. */
-  children: ReactNode;
 }
 
-export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(
-  ({ active, icon, tooltip, asChild = false, className, children, ...props }, ref) => {
-    const ctx = useContext(SidebarContext);
-    const isCollapsed = ctx?.isCollapsed ?? false;
-    const tipText = tooltip ?? (typeof children === "string" ? children : undefined);
-
-    const content = (
-      <>
-        {icon && (
-          <span className="wui-sidebar__icon" aria-hidden="true">
-            {icon}
-          </span>
-        )}
-        <span className="wui-sidebar__label">
-          {asChild && isValidElement(children)
-            ? (children as ReactElement<{ children?: ReactNode }>).props.children
-            : children}
-        </span>
-      </>
+export const SidebarHeader = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarHeaderProps>(function SidebarHeader(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarHeader");
+    const controller = root.controller;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getHeaderProps(), rest),
+      className: cn("wui-sidebar__header", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
+      </div>
     );
-
-    if (asChild && isValidElement(children)) {
-      const child = Children.only(children) as ReactElement<Record<string, unknown>>;
-      const childProps = (child.props ?? {}) as { className?: string };
-      return cloneElement(child, {
-        ...props,
-        ref,
-        className: cn("wui-sidebar__item", childProps.className, className),
-        "data-active": active ? "" : undefined,
-        "aria-current": active ? "page" : undefined,
-        title: isCollapsed && tipText ? tipText : undefined,
-        children: content,
-      } as Record<string, unknown>);
-    }
-
-    return (
-      <button
-        ref={ref}
-        type="button"
-        className={cn("wui-sidebar__item", className)}
-        data-active={active ? "" : undefined}
-        aria-current={active ? "page" : undefined}
-        title={isCollapsed && tipText ? tipText : undefined}
-        {...props}
-      >
-        {content}
-      </button>
-    );
-  },
+  }),
+  { displayName: "SidebarHeader" },
 );
-SidebarItem.displayName = "SidebarItem";
 
-export interface SidebarTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Accessible name for the toggle button. Default: "Toggle sidebar". */
-  "aria-label"?: string;
+export interface SidebarContentProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Navigation groups and other scrollable sidebar content. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export const SidebarTrigger = forwardRef<HTMLButtonElement, SidebarTriggerProps>(
-  ({ className, onClick, "aria-label": ariaLabel = "Toggle sidebar", children, ...props }, ref) => {
-    const ctx = useSidebarContext();
+export const SidebarContent = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarContentProps>(function SidebarContent(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarContent");
+    const controller = root.controller;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getContentProps(), rest),
+      className: cn("wui-sidebar__content", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
+      </div>
+    );
+  }),
+  { displayName: "SidebarContent" },
+);
+
+export interface SidebarFooterProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Content at the bottom of the sidebar. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+export const SidebarFooter = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarFooterProps>(function SidebarFooter(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarFooter");
+    const controller = root.controller;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getFooterProps(), rest),
+      className: cn("wui-sidebar__footer", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
+      </div>
+    );
+  }),
+  { displayName: "SidebarFooter" },
+);
+
+/** The button that narrows and widens the sidebar: named "Toggle sidebar". */
+export interface SidebarTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** Custom sidebar toggle control content. */
+  children?: ReactNode;
+}
+
+/** The button that narrows and widens the sidebar: named "Toggle sidebar". */
+export const SidebarTrigger = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, SidebarTriggerProps>(function SidebarTrigger(
+    { children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarTrigger");
+    const controller = root.controller;
+    const sidebarStrings = useGroupStrings("sidebar", sidebarDefaults);
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("SidebarTrigger", false, ref);
     return (
       <button
-        ref={ref}
-        type="button"
+        ref={nameRef}
+        {...domProps<ComponentPropsWithoutRef<"button">>(controller.getTriggerProps(), {
+          "aria-label": sidebarStrings?.toggle,
+          ...rest,
+        })}
         className={cn("wui-sidebar__trigger", className)}
-        aria-label={ariaLabel}
-        aria-expanded={!ctx.isCollapsed}
-        aria-controls="wui-sidebar-content"
-        onClick={(e) => {
-          ctx.onToggle();
-          onClick?.(e);
-        }}
-        {...props}
       >
         {children ?? (
           <span aria-hidden="true" className="wui-sidebar__trigger-icon">
-            {ctx.isCollapsed ? "\u2630" : "\u2190"}
+            {controller.isCollapsed() ? "☰" : "←"}
           </span>
         )}
       </button>
     );
-  },
+  }),
+  { displayName: "SidebarTrigger" },
 );
-SidebarTrigger.displayName = "SidebarTrigger";
 
-export interface SidebarGroupProps extends HTMLAttributes<HTMLDivElement> {
-  /** Group content — typically a SidebarGroupLabel followed by SidebarItem(s). */
-  children: ReactNode;
-}
-
-export const SidebarGroup = forwardRef<HTMLDivElement, SidebarGroupProps>(
-  ({ className, children, ...props }, ref) => (
-    <div ref={ref} role="group" className={cn("wui-sidebar__group", className)} {...props}>
-      {children}
-    </div>
-  ),
-);
-SidebarGroup.displayName = "SidebarGroup";
-
-export interface SidebarGroupLabelProps extends HTMLAttributes<HTMLDivElement> {}
-
-export const SidebarGroupLabel = forwardRef<HTMLDivElement, SidebarGroupLabelProps>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("wui-sidebar__group-label", className)} {...props} />
-  ),
-);
-SidebarGroupLabel.displayName = "SidebarGroupLabel";
-
-export interface SidebarSubMenuProps extends HTMLAttributes<HTMLDivElement> {
-  /** Label rendered as the parent trigger. */
-  label: ReactNode;
-  /** Optional icon for the trigger. */
+/** An item: a button named by its label, which stays its name while collapsed. */
+export interface SidebarItemProps
+  extends Omit<
+    ComponentPropsWithoutRef<"button">,
+    "active" | "asChild" | "children" | "icon" | "tooltip"
+  > {
+  /** The current page's item: `aria-current`. */
+  active?: boolean;
+  /** Its name while the sidebar is collapsed. Default: its label's text. */
+  tooltip?: string;
+  /** The content of its `icon` slot. */
   icon?: ReactNode;
-  /** When true, submenu is open by default (uncontrolled). */
-  defaultOpen?: boolean;
-  /** Controlled open state. */
-  open?: boolean;
-  /** Called when the trigger toggles. */
-  onOpenChange?: (open: boolean) => void;
-  /** Submenu items — typically nested SidebarItem(s). */
-  children: ReactNode;
+  /** Visible content of the sidebar navigation item. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export const SidebarSubMenu = forwardRef<HTMLDivElement, SidebarSubMenuProps>(
-  (
-    { label, icon, defaultOpen, open, onOpenChange, className, children, ...props },
+/** An item: a button named by its label, which stays its name while collapsed. */
+export const SidebarItem = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, SidebarItemProps>(function SidebarItem(
+    { active = false, tooltip, icon, asChild = false, children, className, ...rest },
     ref,
-  ) => {
-    const isControlled = open !== undefined;
-    const [uncontrolled, setUncontrolled] = useState(defaultOpen ?? false);
-    const isOpen = isControlled ? open : uncontrolled;
-    const toggle = () => {
-      const next = !isOpen;
-      if (!isControlled) setUncontrolled(next);
-      onOpenChange?.(next);
-    };
-    return (
-      <div ref={ref} className={cn("wui-sidebar__submenu", className)} {...props}>
-        <button
-          type="button"
-          className="wui-sidebar__item wui-sidebar__submenu-trigger"
-          aria-expanded={isOpen}
-          data-open={isOpen || undefined}
-          onClick={toggle}
-        >
-          {icon && (
-            <span className="wui-sidebar__icon" aria-hidden="true">
-              {icon}
-            </span>
-          )}
-          <span className="wui-sidebar__label">{label}</span>
-          <span className="wui-sidebar__submenu-chevron" aria-hidden="true" data-open={isOpen || undefined}>
-            {"\u25B8"}
+  ) {
+    const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarItem");
+    const controller = root.controller;
+    const [localLabel, setLocalLabel] = useState("");
+    const labelRef = useRef<HTMLSpanElement>(null);
+    useEffect(() => {
+      setLocalLabel(textContentOf(labelRef.current));
+    });
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("SidebarItem", asChild, ref);
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"button">>(
+        controller.getItemProps({ active: active, label: tooltip ?? localLabel }),
+        { type: asChild ? undefined : "button", ...rest },
+      ),
+      className: cn("wui-sidebar__item", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={nameRef} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <button ref={nameRef} {...elementProps}>
+        {icon != null ? (
+          <span aria-hidden="true" className="wui-sidebar__icon">
+            {icon}
           </span>
-        </button>
-        {isOpen && (
-          <div className="wui-sidebar__submenu-children" role="group">
+        ) : null}
+        <span ref={labelRef} className="wui-sidebar__label">
+          {children}
+        </span>
+      </button>
+    );
+  }),
+  { displayName: "SidebarItem" },
+);
+
+/** A group of items, labelled by the SidebarGroupLabel inside it. */
+export interface SidebarGroupProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Related navigation items and their optional group label. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+/** A group of items, labelled by the SidebarGroupLabel inside it. */
+export const SidebarGroup = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarGroupProps>(function SidebarGroup(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarGroup");
+    const controller = root.controller;
+    const partId = useId();
+    const [localKey] = useState(partId);
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getGroupProps(localKey), rest),
+      className: cn("wui-sidebar__group", className),
+    } as const;
+    return (
+      <SidebarGroupContext.Provider value={{ key: localKey }}>
+        {asChild ? (
+          <Slot ref={ref} {...elementProps}>
+            {children}
+          </Slot>
+        ) : (
+          <div ref={ref} {...elementProps}>
             {children}
           </div>
         )}
+      </SidebarGroupContext.Provider>
+    );
+  }),
+  { displayName: "SidebarGroup" },
+);
+
+/** A heading over a group of items. Inside a SidebarGroup, it names the group. */
+export interface SidebarGroupLabelProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** Visible label for a sidebar navigation group. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+/** A heading over a group of items. Inside a SidebarGroup, it names the group. */
+export const SidebarGroupLabel = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarGroupLabelProps>(function SidebarGroupLabel(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarGroupLabel");
+    const controller = root.controller;
+    const sidebarGroup = useContext(SidebarGroupContext);
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(
+        controller.getGroupLabelProps(sidebarGroup?.key),
+        rest,
+      ),
+      className: cn("wui-sidebar__group-label", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
       </div>
     );
-  },
+  }),
+  { displayName: "SidebarGroupLabel" },
 );
-SidebarSubMenu.displayName = "SidebarSubMenu";
-
-export { useSidebarContext };

@@ -1,0 +1,25 @@
+# Review map in MAINTAINERS.md. Owners and repository access await confirmation.
+# Uncomment a path only when its approved GitHub user or team can be appended.
+# /*
+# /packages/a11y/
+# /packages/browser-tests/
+# /packages/cli/
+# /packages/composer-engine/
+# /packages/core/
+# /packages/css/
+# /packages/elements/
+# /packages/genui/
+# /packages/icons/
+# /packages/mcp/
+# /packages/react/
+# /packages/scenarios/
+# /packages/svelte/
+# /packages/tokens/
+# /packages/ui/
+# /packages/vue/
+# /apps/docs/
+# /docs/
+# /evals/
+# /scripts/
+# /.github/
+# /.changeset/

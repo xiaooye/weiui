@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { Transfer } from "../Transfer";
 
 const sourceItems = [
@@ -34,7 +34,7 @@ describe("Transfer", () => {
   it("moves selected items to target on move-right click", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Transfer sourceItems={sourceItems} onChange={onChange} />);
+    render(<Transfer sourceItems={sourceItems} onTargetValuesChange={onChange} />);
 
     const itemA = screen.getByText("Item A").closest("[role='option']")!;
     await user.click(itemA);
@@ -58,7 +58,7 @@ describe("Transfer", () => {
       <Transfer
         sourceItems={[{ value: "a", label: "Item A" }]}
         targetItems={[{ value: "b", label: "Item B" }]}
-        onChange={onChange}
+        onTargetValuesChange={onChange}
       />,
     );
 
@@ -80,10 +80,10 @@ describe("Transfer", () => {
     expect(screen.getByRole("button", { name: "Move selected to source" })).toBeDisabled();
   });
 
-  it("calls onChange with updated source and target arrays", async () => {
+  it("calls onTargetValuesChange with the values and both updated arrays", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Transfer sourceItems={sourceItems} onChange={onChange} />);
+    render(<Transfer sourceItems={sourceItems} onTargetValuesChange={onChange} />);
 
     const itemA = screen.getByText("Item A").closest("[role='option']")!;
     await user.click(itemA);
@@ -91,10 +91,10 @@ describe("Transfer", () => {
     const moveRight = screen.getByRole("button", { name: "Move selected to target" });
     await user.click(moveRight);
 
-    expect(onChange).toHaveBeenCalledWith(
-      [{ value: "b", label: "Item B" }],
-      [{ value: "a", label: "Item A" }],
-    );
+    expect(onChange).toHaveBeenCalledWith(["a"], {
+      source: [{ value: "b", label: "Item B" }],
+      target: [{ value: "a", label: "Item A" }],
+    });
   });
 
   describe("controlled targetValues (P0)", () => {
@@ -122,7 +122,7 @@ describe("Transfer", () => {
       await user.click(itemA);
       await user.click(screen.getByRole("button", { name: "Move selected to target" }));
 
-      expect(onTargetValuesChange).toHaveBeenCalledWith(["a"]);
+      expect(onTargetValuesChange).toHaveBeenCalledWith(["a"], expect.anything());
     });
 
     it("does NOT mutate internal state when controlled (consumer must update prop)", async () => {
@@ -177,7 +177,7 @@ describe("Transfer", () => {
     it("Move-all-right transfers every enabled source item", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<Transfer sourceItems={sourceItems} onChange={onChange} />);
+      render(<Transfer sourceItems={sourceItems} onTargetValuesChange={onChange} />);
       await user.click(screen.getByRole("button", { name: /move all to target/i }));
       expect(onChange).toHaveBeenCalled();
       const targetList = screen.getByRole("listbox", { name: "Selected items" });

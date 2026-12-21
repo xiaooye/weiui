@@ -1,0 +1,139 @@
+/*
+ * PromptAttachments (group B, docs/design/ai-components.md §7.2): the attachment list, its
+ * buttons, the drop overlay and the rejections, inside the composer. Rules on
+ * [data-wui-component="prompt-attachments"] and Core's state attributes only (D19).
+ */
+@layer wui-elements {
+  [data-wui-component="prompt-attachments"][data-part="list"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-wui-component="prompt-attachments"][data-part="item"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: var(--wui-spacing-1);
+    max-inline-size: 20rem;
+    padding-block: var(--wui-spacing-1);
+    padding-inline: var(--wui-spacing-3) var(--wui-spacing-1);
+    font-size: var(--wui-font-size-sm);
+    background: var(--wui-color-muted);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+  }
+
+  [data-wui-component="prompt-attachments"][data-part="item"][data-status="error"] {
+    border-color: var(--wui-color-destructive);
+  }
+
+  [data-wui-component="prompt-attachments"][data-part="itemName"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The bar fills from the inline start to the percentage Core writes. */
+  [data-wui-component="prompt-attachments"][data-part="itemProgress"] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    block-size: 4px;
+    overflow: hidden;
+    background: var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-full);
+  }
+
+  [data-wui-component="prompt-attachments"][data-part="itemProgress"]::before {
+    content: "";
+    display: block;
+    inline-size: var(--wui-prompt-attachment-progress, 0%);
+    block-size: 100%;
+    background: var(--wui-color-primary);
+    transition: inline-size var(--wui-motion-duration-base) var(--wui-motion-easing-standard);
+  }
+
+  [data-wui-component="prompt-attachments"][data-part="itemError"] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    color: var(--wui-color-destructive-text);
+  }
+
+  [data-wui-component="prompt-attachments"]:is(
+    [data-part="pick"],
+    [data-part="itemRetry"],
+    [data-part="itemRemove"]
+  ) {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    color: var(--wui-color-foreground);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--wui-shape-radius-full);
+    cursor: pointer;
+  }
+
+  [data-wui-component="prompt-attachments"]:is(
+    [data-part="pick"],
+    [data-part="itemRetry"],
+    [data-part="itemRemove"]
+  ):hover {
+    background: color-mix(in oklch, var(--wui-color-foreground) 8%, transparent);
+  }
+
+  [data-wui-component="prompt-attachments"][data-part="pick"][data-disabled] {
+    color: var(--wui-color-muted-foreground);
+    cursor: not-allowed;
+  }
+
+  [data-wui-component="prompt-attachments"][data-part="rejections"] {
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-destructive-text);
+  }
+
+  [data-wui-component="prompt-attachments"][data-part="rejections"] > p {
+    margin: 0;
+  }
+
+  /* Over the composer while files are dragged onto it (the root carries data-drag-over). */
+  [data-wui-component="prompt-attachments"][data-part="dropOverlay"] {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--wui-color-primary-text);
+    background: color-mix(in oklch, var(--wui-color-background) 92%, var(--wui-color-primary));
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  [data-wui-component="prompt-attachments"][data-part="dropOverlay"][hidden] {
+    display: none;
+  }
+
+  [data-wui-component="prompt-input"][data-part="root"][data-drag-over] {
+    outline: 3px dashed var(--wui-color-primary);
+    outline-offset: 2px;
+    transition: outline-color var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+  }
+
+  @media (forced-colors: active) {
+    [data-wui-component="prompt-attachments"][data-part="itemProgress"]::before {
+      background: Highlight;
+    }
+
+    [data-wui-component="prompt-attachments"]:is(
+      [data-part="pick"],
+      [data-part="itemRetry"],
+      [data-part="itemRemove"]
+    ) {
+      border-color: ButtonText;
+    }
+  }
+}

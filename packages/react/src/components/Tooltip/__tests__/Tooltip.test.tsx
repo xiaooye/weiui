@@ -1,12 +1,13 @@
-import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipArrow, TooltipProvider } from "../Tooltip";
+import { describe, expect, it } from "vitest";
+import { TooltipProvider } from "../../TooltipProvider";
+import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "../Tooltip";
 
 describe("Tooltip", () => {
   it("opens on pointer enter and closes on pointer leave", () => {
     render(
-      <Tooltip>
+      <Tooltip closeDelay={0}>
         <TooltipTrigger>
           <button>Hover</button>
         </TooltipTrigger>
@@ -23,7 +24,7 @@ describe("Tooltip", () => {
 
   it("opens on focus and closes on blur", () => {
     render(
-      <Tooltip>
+      <Tooltip closeDelay={0}>
         <TooltipTrigger>
           <button>Focus</button>
         </TooltipTrigger>
@@ -39,7 +40,7 @@ describe("Tooltip", () => {
 
   it("wires aria-describedby on trigger when open, clears on close", () => {
     render(
-      <Tooltip>
+      <Tooltip closeDelay={0}>
         <TooltipTrigger>
           <button>Describe</button>
         </TooltipTrigger>
@@ -96,7 +97,7 @@ describe("Tooltip", () => {
 describe("Tooltip P1 additions", () => {
   it("TooltipProvider sets global delay that child tooltips consume", async () => {
     render(
-      <TooltipProvider delayDuration={0}>
+      <TooltipProvider openDelay={0}>
         <Tooltip>
           <TooltipTrigger>
             <button>Trigger</button>
@@ -107,6 +108,33 @@ describe("Tooltip P1 additions", () => {
     );
     fireEvent.focus(screen.getByText("Trigger"));
     expect(await screen.findByText("Hi")).toBeInTheDocument();
+  });
+
+  it("TooltipProvider's skipDelayDuration opens the next tooltip at once after one closed", async () => {
+    render(
+      <TooltipProvider openDelay={200} skipDelayDuration={5000}>
+        <Tooltip closeDelay={0}>
+          <TooltipTrigger>
+            <button>One</button>
+          </TooltipTrigger>
+          <TooltipContent>First tip</TooltipContent>
+        </Tooltip>
+        <Tooltip closeDelay={0}>
+          <TooltipTrigger>
+            <button>Two</button>
+          </TooltipTrigger>
+          <TooltipContent>Second tip</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+    fireEvent.focus(screen.getByText("One"));
+    // The delay is real the first time.
+    expect(screen.queryByText("First tip")).not.toBeInTheDocument();
+    expect(await screen.findByText("First tip")).toBeInTheDocument();
+    fireEvent.blur(screen.getByText("One"));
+    expect(screen.queryByText("First tip")).not.toBeInTheDocument();
+    fireEvent.focus(screen.getByText("Two"));
+    expect(screen.getByText("Second tip")).toBeInTheDocument();
   });
 
   it("side prop changes placement", async () => {

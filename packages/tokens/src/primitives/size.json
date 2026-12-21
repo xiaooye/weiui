@@ -1,0 +1,14 @@
+{
+  "size": {
+    "target": {
+      "$value": "44px",
+      "$type": "dimension",
+      "$description": "The smallest hit area of an interactive control, either way (WCAG 2.5.5, AAA), on every pointer."
+    },
+    "target-compact": {
+      "$value": "24px",
+      "$type": "dimension",
+      "$description": "The hit area under the opt-in compact density (data-wui-density=\"compact\"), which applies only where every pointer is fine (WCAG 2.5.8, AA)."
+    }
+  }
+}

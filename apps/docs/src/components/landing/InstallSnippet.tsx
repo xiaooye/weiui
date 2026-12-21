@@ -1,26 +1,23 @@
 "use client";
-import { Badge, Card, Container, Heading, Stack, Text } from "@weiui/react";
+import { ArrowRight } from "@weiui/icons/react";
+import NextLink from "next/link";
+import { useLocalizedHref, useMessages } from "../../i18n/client";
 import { PackageManagerTabs } from "../docs/PackageManagerTabs";
 
 export function InstallSnippet() {
+  const t = useMessages().home.install;
+  const localized = useLocalizedHref();
   return (
-    <Container maxWidth="72rem" className="wui-home-section wui-home-install">
-      <Stack direction="column" gap={6}>
-        <Stack direction="column" gap={3} className="wui-home-section__header">
-          <Badge variant="soft" size="sm" className="wui-home-section__eyebrow">
-            Get started
-          </Badge>
-          <Heading level={2} className="wui-home-section__title">
-            One command.
-          </Heading>
-          <Text size="lg" color="muted" className="wui-home-section__sub">
-            All you need is the React package {"\u2014"} tokens and CSS primitives come along for free.
-          </Text>
-        </Stack>
-        <Card variant="outlined" className="wui-home-install__wrap">
-          <PackageManagerTabs command="@weiui/react" />
-        </Card>
-      </Stack>
-    </Container>
+    <section className="wei-wrap wei-install">
+      <div>
+        <h2>{t.title}</h2>
+        <p>{t.sub}</p>
+        <NextLink href={localized("/docs/getting-started")}>
+          {t.link}
+          <ArrowRight size={16} aria-hidden="true" />
+        </NextLink>
+      </div>
+      <PackageManagerTabs command="@weiui/react" />
+    </section>
   );
 }

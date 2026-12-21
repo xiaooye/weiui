@@ -1,0 +1,7 @@
+WuiCodeElement	class WuiCodeElement extends WuiElement<WuiCodeEventMap>
+WuiCodeElement.family	static readonly family: Family
+WuiCodeElement.inline	inline: boolean
+WuiCodeEventMap	interface WuiCodeEventMap extends HTMLElementEventMap
+defineCode	function defineCode(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

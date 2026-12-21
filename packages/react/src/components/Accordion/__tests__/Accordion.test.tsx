@@ -1,7 +1,26 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "../Accordion";
+import { describe, expect, it, vi } from "vitest";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../Accordion";
+
+function ThreeItems() {
+  return (
+    <Accordion type="single">
+      <AccordionItem value="a">
+        <AccordionTrigger>Trigger A</AccordionTrigger>
+        <AccordionContent>Content A</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="b">
+        <AccordionTrigger>Trigger B</AccordionTrigger>
+        <AccordionContent>Content B</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="c">
+        <AccordionTrigger>Trigger C</AccordionTrigger>
+        <AccordionContent>Content C</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
 
 describe("Accordion", () => {
   it("renders triggers", () => {
@@ -14,6 +33,27 @@ describe("Accordion", () => {
       </Accordion>,
     );
     expect(screen.getByRole("button", { name: /Title 1/i })).toBeInTheDocument();
+  });
+
+  it("wraps each trigger in a heading, level 3 unless told otherwise", () => {
+    render(
+      <Accordion type="single">
+        <AccordionItem value="a">
+          <AccordionTrigger>Title A</AccordionTrigger>
+          <AccordionContent>Content A</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionTrigger headingLevel={4}>Title B</AccordionTrigger>
+          <AccordionContent>Content B</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    expect(screen.getByRole("heading", { level: 3, name: /Title A/ })).toContainElement(
+      screen.getByRole("button", { name: /Title A/ }),
+    );
+    expect(screen.getByRole("heading", { level: 4, name: /Title B/ })).toBeInTheDocument();
+    // The stylesheet's class stays on the button.
+    expect(screen.getByRole("button", { name: /Title A/ })).toHaveClass("wui-accordion__trigger");
   });
 
   it("content panel is rendered but marked closed by default", () => {
@@ -107,7 +147,7 @@ describe("Accordion", () => {
 
   it("defaultExpanded opens items on mount", () => {
     render(
-      <Accordion type="single" defaultExpanded={["item1"]}>
+      <Accordion type="single" defaultValue={["item1"]}>
         <AccordionItem value="item1">
           <AccordionTrigger>Title 1</AccordionTrigger>
           <AccordionContent>Content 1</AccordionContent>
@@ -267,25 +307,6 @@ describe("Accordion", () => {
   });
 
   describe("arrow key navigation (P0)", () => {
-    function ThreeItems() {
-      return (
-        <Accordion type="single">
-          <AccordionItem value="a">
-            <AccordionTrigger>Trigger A</AccordionTrigger>
-            <AccordionContent>Content A</AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="b">
-            <AccordionTrigger>Trigger B</AccordionTrigger>
-            <AccordionContent>Content B</AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="c">
-            <AccordionTrigger>Trigger C</AccordionTrigger>
-            <AccordionContent>Content C</AccordionContent>
-          </AccordionItem>
-        </Accordion>
-      );
-    }
-
     it("ArrowDown moves focus to next trigger", async () => {
       const user = userEvent.setup();
       render(<ThreeItems />);
@@ -381,5 +402,32 @@ describe("Accordion", () => {
       );
       expect(screen.getByTestId("item-b")).toHaveAttribute("data-disabled");
     });
+  });
+});
+
+describe("AccordionItem open", () => {
+  it("opens and closes the item as its open prop says, the rest left alone", () => {
+    const items = (open: boolean | undefined) => (
+      <Accordion type="multiple" defaultValue={["b"]}>
+        <AccordionItem value="a" open={open}>
+          <AccordionTrigger>Trigger A</AccordionTrigger>
+          <AccordionContent>Content A</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionTrigger>Trigger B</AccordionTrigger>
+          <AccordionContent>Content B</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    );
+    const view = render(items(true));
+    const a = screen.getByRole("button", { name: "Trigger A" });
+    const b = screen.getByRole("button", { name: "Trigger B" });
+    expect(a).toHaveAttribute("aria-expanded", "true");
+    expect(b).toHaveAttribute("aria-expanded", "true");
+    view.rerender(items(false));
+    expect(a).toHaveAttribute("aria-expanded", "false");
+    expect(b).toHaveAttribute("aria-expanded", "true");
+    view.rerender(items(undefined));
+    expect(a).toHaveAttribute("aria-expanded", "false");
   });
 });

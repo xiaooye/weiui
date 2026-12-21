@@ -1,0 +1,12 @@
+import { createStepperController, createTooltipController } from "@weiui/core";
+import { useColorPicker, useInputOTP, useTooltip } from "@weiui/react/headless";
+
+const tooltip = createTooltipController({ id: "t", openDelay: 300, closeDelay: 0 });
+const stepper = createStepperController({ id: "s", onActiveStepChange: (index: number) => index });
+
+export function usePieces(onChange: (color: string) => void, options: object) {
+  const picker = useColorPicker({ onValueChange: onChange });
+  const otp = useInputOTP(options);
+  const hint = useTooltip({ ...options, openDelay: 100 });
+  return { tooltip, stepper, picker, otp, hint };
+}

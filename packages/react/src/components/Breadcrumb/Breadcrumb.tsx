@@ -1,133 +1,172 @@
+// Generated from packages/core/src/blueprint/components/breadcrumb.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated a0ff5298c3babd91
+"use client";
 import {
-  Children,
-  Fragment,
+  breadcrumbStrings as breadcrumbDefaults,
+  semanticPart,
+  trailEllipsisAfter,
+  trailShows,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
   forwardRef,
-  isValidElement,
-  type HTMLAttributes,
-  type ReactElement,
   type ReactNode,
+  useContext,
+  useMemo,
+  useRef,
 } from "react";
+import { mergeRefs } from "../../headless/utils/merge-refs";
+import { createRegistryContext, useRegistration, useRegistry } from "../../headless/utils/registry";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
-export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
-  /** Breadcrumb items and separators — typically Breadcrumb.Item and Breadcrumb.Separator. */
-  children: ReactNode;
-  /**
-   * Maximum number of items to display. When exceeded, middle items are collapsed
-   * and replaced with a single `BreadcrumbEllipsis`. Always shows the first item
-   * and the last `maxItems - 1` items. Set to 0 or omit to disable truncation.
-   */
+/** What Breadcrumb gives the parts inside it. */
+const BreadcrumbContext = /* @__PURE__ */ createContext<{
+  readonly maxItems: number | undefined;
+} | null>(null);
+
+/** The parts registered with Breadcrumb, in page order. */
+export const BreadcrumbRegistry = /* @__PURE__ */ createRegistryContext("Breadcrumb registry");
+
+export interface BreadcrumbProps
+  extends Omit<ComponentPropsWithoutRef<"nav">, "children" | "maxItems"> {
+  /** At most how many items it shows; the rest are put in one item. */
   maxItems?: number;
+  /** BreadcrumbItem and separator parts forming the navigation trail. */
+  children?: ReactNode;
 }
 
-interface InternalItem {
-  node: ReactElement;
-  isSeparator: boolean;
-}
-
-export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
-  ({ children, maxItems, className, ...props }, ref) => {
-    const items: InternalItem[] = [];
-    Children.forEach(children, (child) => {
-      if (!isValidElement(child)) return;
-      const type = child.type as { __wuiBcSep?: boolean };
-      items.push({ node: child, isSeparator: type?.__wuiBcSep === true });
-    });
-
-    const nonSep = items.filter((i) => !i.isSeparator);
-    const shouldTruncate = maxItems !== undefined && maxItems > 0 && nonSep.length > maxItems;
-
-    let rendered: ReactNode;
-    if (!shouldTruncate) {
-      rendered = items.map((i, idx) => <Fragment key={idx}>{i.node}</Fragment>);
-    } else {
-      // Keep first item + last (maxItems - 1) items; replace middle non-separators with ellipsis.
-      const keepLast = maxItems! - 1;
-      const firstItem = nonSep[0]!;
-      const lastItems = nonSep.slice(nonSep.length - keepLast);
-      const parts: ReactNode[] = [];
-      let sepCount = 0;
-      // First item + separator (if present in children).
-      parts.push(<Fragment key="first">{firstItem.node}</Fragment>);
-      const firstSep = items[items.indexOf(firstItem) + 1];
-      if (firstSep?.isSeparator) {
-        parts.push(<Fragment key="sep-first">{firstSep.node}</Fragment>);
-        sepCount += 1;
-      }
-      // Ellipsis.
-      parts.push(<BreadcrumbEllipsis key="ellipsis" />);
-      // Separator after ellipsis (from last's preceding sibling if available).
-      const firstKeptIdx = items.indexOf(lastItems[0]!);
-      const sepBeforeLast = items[firstKeptIdx - 1];
-      if (sepBeforeLast?.isSeparator) {
-        parts.push(<Fragment key={`sep-ellipsis-${sepCount}`}>{sepBeforeLast.node}</Fragment>);
-      }
-      // Append last kept items (with their intervening separators).
-      const startIdx = items.indexOf(lastItems[0]!);
-      for (let i = startIdx; i < items.length; i++) {
-        const it = items[i]!;
-        parts.push(<Fragment key={`k-${i}`}>{it.node}</Fragment>);
-      }
-      rendered = parts;
-    }
-
+export const Breadcrumb = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLElement, BreadcrumbProps>(function Breadcrumb(
+    { maxItems, children, className, ...rest },
+    ref,
+  ) {
+    const registry = useRegistry();
+    const breadcrumbStrings = useGroupStrings("breadcrumb", breadcrumbDefaults);
     return (
-      <nav ref={ref} aria-label="Breadcrumb" className={cn("wui-breadcrumb", className)} {...props}>
-        <ol className="wui-breadcrumb__list">{rendered}</ol>
-      </nav>
+      <BreadcrumbRegistry.Provider value={registry}>
+        <BreadcrumbContext.Provider value={{ maxItems }}>
+          <nav
+            ref={ref}
+            {...semanticPart("breadcrumb", "root")}
+            aria-label={breadcrumbStrings?.label}
+            {...rest}
+            className={cn("wui-breadcrumb", className)}
+          >
+            <ol className="wui-breadcrumb__list">{children}</ol>
+          </nav>
+        </BreadcrumbContext.Provider>
+      </BreadcrumbRegistry.Provider>
     );
-  },
+  }),
+  { displayName: "Breadcrumb" },
 );
-Breadcrumb.displayName = "Breadcrumb";
 
-export interface BreadcrumbItemProps extends HTMLAttributes<HTMLLIElement> {
-  /** Item content — typically text or a link. */
-  children: ReactNode;
-  /** Marks the item as the current page. Applies active styling and sets aria-current. */
+/** A page of the trail: a link to it, or, for the current page, its name. */
+export interface BreadcrumbItemProps
+  extends Omit<ComponentPropsWithoutRef<"li">, "active" | "children"> {
+  /** Whether it is the current page. */
   active?: boolean;
+  /** Link or label for a location in the navigation trail. */
+  children?: ReactNode;
 }
 
-export const BreadcrumbItem = forwardRef<HTMLLIElement, BreadcrumbItemProps>(
-  ({ children, active, className, ...props }, ref) => (
-    <li
-      ref={ref}
-      className={cn("wui-breadcrumb__item", className)}
-      aria-current={active ? "page" : undefined}
-      {...props}
-    >
-      {children}
-    </li>
-  ),
+/** A page of the trail: a link to it, or, for the current page, its name. */
+export const BreadcrumbItem = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLLIElement, BreadcrumbItemProps>(function BreadcrumbItem(
+    { active = false, children, className, ...rest },
+    ref,
+  ) {
+    const breadcrumb = useContext(BreadcrumbContext);
+    const itemRef = useRef<HTMLLIElement>(null);
+    const registration = useRegistration(useContext(BreadcrumbRegistry), "item", itemRef);
+    const setRef = useMemo(() => mergeRefs<HTMLLIElement>(ref, itemRef), [ref]);
+    return (
+      <>
+        {trailShows(registration.kinds, registration.index, breadcrumb?.maxItems) ? (
+          <li
+            ref={setRef}
+            {...rest}
+            aria-current={active ? "page" : undefined}
+            className={cn("wui-breadcrumb__item", className)}
+          >
+            {children}
+          </li>
+        ) : null}
+        {trailEllipsisAfter(registration.kinds, registration.index, breadcrumb?.maxItems) ? (
+          <BreadcrumbEllipsis />
+        ) : null}
+      </>
+    );
+  }),
+  { displayName: "BreadcrumbItem" },
 );
-BreadcrumbItem.displayName = "BreadcrumbItem";
 
-type BreadcrumbSeparatorComponent = ReturnType<
-  typeof forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>
-> & { __wuiBcSep?: boolean };
+/** What is drawn between two items: left out of the accessibility tree. */
+export interface BreadcrumbSeparatorProps
+  extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
+  /** Custom separator between breadcrumb items; a slash is used when omitted. */
+  children?: ReactNode;
+}
 
-export const BreadcrumbSeparator: BreadcrumbSeparatorComponent = forwardRef<
-  HTMLSpanElement,
-  HTMLAttributes<HTMLSpanElement>
->(({ children = "/", className, ...props }, ref) => (
-  <span ref={ref} aria-hidden="true" className={cn("wui-breadcrumb__separator", className)} {...props}>
-    {children}
-  </span>
-));
-BreadcrumbSeparator.displayName = "BreadcrumbSeparator";
-BreadcrumbSeparator.__wuiBcSep = true;
-
-export interface BreadcrumbEllipsisProps extends HTMLAttributes<HTMLLIElement> {}
-
-export const BreadcrumbEllipsis = forwardRef<HTMLLIElement, BreadcrumbEllipsisProps>(
-  ({ className, ...props }, ref) => (
-    <li
-      ref={ref}
-      className={cn("wui-breadcrumb__ellipsis", className)}
-      aria-label="More items"
-      {...props}
-    >
-      <span aria-hidden="true">{"\u2026"}</span>
-    </li>
+/** What is drawn between two items: left out of the accessibility tree. */
+export const BreadcrumbSeparator = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, BreadcrumbSeparatorProps>(
+    function BreadcrumbSeparator({ children, className, ...rest }, ref) {
+      const breadcrumb = useContext(BreadcrumbContext);
+      const separatorRef = useRef<HTMLSpanElement>(null);
+      const registration = useRegistration(
+        useContext(BreadcrumbRegistry),
+        "separator",
+        separatorRef,
+      );
+      const setRef = useMemo(() => mergeRefs<HTMLSpanElement>(ref, separatorRef), [ref]);
+      return (
+        <>
+          {trailShows(registration.kinds, registration.index, breadcrumb?.maxItems) ? (
+            <span
+              ref={setRef}
+              {...rest}
+              aria-hidden="true"
+              className={cn("wui-breadcrumb__separator", className)}
+            >
+              {children ?? "/"}
+            </span>
+          ) : null}
+          {trailEllipsisAfter(registration.kinds, registration.index, breadcrumb?.maxItems) ? (
+            <BreadcrumbEllipsis />
+          ) : null}
+        </>
+      );
+    },
   ),
+  { displayName: "BreadcrumbSeparator" },
 );
-BreadcrumbEllipsis.displayName = "BreadcrumbEllipsis";
+
+/** The item in place of those left out. */
+export interface BreadcrumbEllipsisProps extends Omit<ComponentPropsWithoutRef<"li">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
+  children?: ReactNode;
+}
+
+/** The item in place of those left out. */
+export const BreadcrumbEllipsis = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLLIElement, BreadcrumbEllipsisProps>(function BreadcrumbEllipsis(
+    { children, className, ...rest },
+    ref,
+  ) {
+    const breadcrumbStrings = useGroupStrings("breadcrumb", breadcrumbDefaults);
+    return (
+      <li
+        ref={ref}
+        aria-label={breadcrumbStrings?.more}
+        {...rest}
+        className={cn("wui-breadcrumb__ellipsis", className)}
+      >
+        <span aria-hidden="true">{"…"}</span>
+      </li>
+    );
+  }),
+  { displayName: "BreadcrumbEllipsis" },
+);

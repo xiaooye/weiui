@@ -1,0 +1,3 @@
+WuiTransferElement	value
+WuiTransferEventMap	type
+defineTransfer	value

@@ -1,8 +1,8 @@
-import { describe, it, expect, vi } from "vitest";
+import type { ColumnDef } from "@tanstack/react-table";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { DataTable } from "../DataTable";
-import type { ColumnDef } from "@tanstack/react-table";
 
 interface Row {
   id: number;
@@ -104,7 +104,13 @@ describe("DataTable — server-side mode (P0)", () => {
 
   it("manualPagination reports total pages from rowCount", () => {
     render(
-      <DataTable data={makeRows(10)} columns={columns} manualPagination rowCount={100} pageSize={10} />,
+      <DataTable
+        data={makeRows(10)}
+        columns={columns}
+        manualPagination
+        rowCount={100}
+        pageSize={10}
+      />,
     );
     expect(screen.getByText(/page 1 of 10/i)).toBeInTheDocument();
   });
@@ -191,13 +197,13 @@ describe("DataTable — first/last page buttons (P1)", () => {
 describe("DataTable — size variants (P1)", () => {
   it("defaults to comfortable size", () => {
     render(<DataTable data={makeRows(1)} columns={columns} data-testid="dt" />);
-    expect(screen.getByTestId("dt")).toHaveAttribute("data-size", "comfortable");
+    expect(screen.getByTestId("dt")).toHaveAttribute("data-density", "comfortable");
   });
 
   it("applies dense class when size=dense", () => {
-    render(<DataTable data={makeRows(1)} columns={columns} size="dense" data-testid="dt" />);
+    render(<DataTable data={makeRows(1)} columns={columns} density="dense" data-testid="dt" />);
     const el = screen.getByTestId("dt");
-    expect(el).toHaveAttribute("data-size", "dense");
+    expect(el).toHaveAttribute("data-density", "dense");
     expect(el.className).toMatch(/wui-data-table--dense/);
   });
 });
@@ -219,6 +225,21 @@ describe("DataTable — row click handler (P1)", () => {
     await user.click(rowsList[1]!);
     expect(onRowClick).toHaveBeenCalledTimes(1);
     expect(onRowClick.mock.calls[0]![0]).toEqual({ id: 1, name: "Row 1" });
+  });
+
+  it("selecting a row, on its box or on the label round it, is not a row click", async () => {
+    const user = userEvent.setup();
+    const onRowClick = vi.fn();
+    const { container } = render(
+      <DataTable data={makeRows(2)} columns={columns} selectable onRowClick={onRowClick} />,
+    );
+    const boxes = screen.getAllByRole("checkbox");
+    await user.click(boxes[1]!);
+    expect(boxes[1]).toBeChecked();
+    const label = container.querySelectorAll("tbody .wui-data-table__select")[1] as HTMLElement;
+    await user.click(label);
+    expect(boxes[2]).toBeChecked();
+    expect(onRowClick).not.toHaveBeenCalled();
   });
 
   it("marks clickable rows with data-clickable", () => {
@@ -243,17 +264,13 @@ describe("DataTable — empty state as ReactNode (P1)", () => {
 
 describe("DataTable — column visibility (P1)", () => {
   it("shows Columns trigger when enableColumnVisibility", () => {
-    render(
-      <DataTable data={makeRows(1)} columns={columns} enableColumnVisibility />,
-    );
+    render(<DataTable data={makeRows(1)} columns={columns} enableColumnVisibility />);
     expect(screen.getByRole("button", { name: /columns/i })).toBeInTheDocument();
   });
 
   it("toggles a column visibility when checkbox clicked", async () => {
     const user = userEvent.setup();
-    render(
-      <DataTable data={makeRows(1)} columns={columns} enableColumnVisibility />,
-    );
+    render(<DataTable data={makeRows(1)} columns={columns} enableColumnVisibility />);
     await user.click(screen.getByRole("button", { name: /columns/i }));
     const toggle = screen.getByRole("checkbox", { name: /toggle column name/i });
     await user.click(toggle);
@@ -264,17 +281,13 @@ describe("DataTable — column visibility (P1)", () => {
 
 describe("DataTable — column pinning (P1)", () => {
   it("renders pin buttons when enableColumnPinning", () => {
-    render(
-      <DataTable data={makeRows(1)} columns={columns} enableColumnPinning />,
-    );
+    render(<DataTable data={makeRows(1)} columns={columns} enableColumnPinning />);
     expect(screen.getByRole("button", { name: /pin column id left/i })).toBeInTheDocument();
   });
 
   it("toggles data-pinned on th when pinning", async () => {
     const user = userEvent.setup();
-    render(
-      <DataTable data={makeRows(1)} columns={columns} enableColumnPinning />,
-    );
+    render(<DataTable data={makeRows(1)} columns={columns} enableColumnPinning />);
     await user.click(screen.getByRole("button", { name: /pin column id left/i }));
     const idHeader = screen.getByRole("columnheader", { name: /id/i });
     expect(idHeader).toHaveAttribute("data-pinned", "left");
@@ -283,18 +296,14 @@ describe("DataTable — column pinning (P1)", () => {
 
 describe("DataTable — column filters (P1)", () => {
   it("renders a filter row when enableColumnFilters", () => {
-    render(
-      <DataTable data={makeRows(3)} columns={columns} enableColumnFilters />,
-    );
+    render(<DataTable data={makeRows(3)} columns={columns} enableColumnFilters />);
     expect(screen.getByRole("textbox", { name: /filter id/i })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: /filter name/i })).toBeInTheDocument();
   });
 
   it("filtering a column reduces visible rows", async () => {
     const user = userEvent.setup();
-    render(
-      <DataTable data={makeRows(5)} columns={columns} enableColumnFilters />,
-    );
+    render(<DataTable data={makeRows(5)} columns={columns} enableColumnFilters />);
     const filter = screen.getByRole("textbox", { name: /filter name/i });
     await user.type(filter, "Row 3");
     const dataRows = screen.getAllByRole("row").slice(2); // minus header + filter row
@@ -304,9 +313,7 @@ describe("DataTable — column filters (P1)", () => {
 
 describe("DataTable — column resizing (P1)", () => {
   it("renders a resizer on headers when enableColumnResizing", () => {
-    render(
-      <DataTable data={makeRows(1)} columns={columns} enableColumnResizing />,
-    );
+    render(<DataTable data={makeRows(1)} columns={columns} enableColumnResizing />);
     const resizers = screen.getAllByRole("separator");
     expect(resizers.length).toBeGreaterThan(0);
   });

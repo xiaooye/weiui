@@ -1,13 +1,12 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen, act } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { addToast, removeToast, getToasts, subscribe } from "../toast-store";
-import { toast } from "../toast-store";
-import { Toaster } from "../Toaster";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Toaster } from "../../Toaster";
+import { addToast, getToasts, removeToast, subscribe, toast } from "../toast-store";
 
 // Reset store state between tests
 function clearToasts() {
-  getToasts().forEach((t) => removeToast(t.id));
+  for (const t of getToasts()) removeToast(t.id);
 }
 
 describe("toast-store", () => {
@@ -49,8 +48,8 @@ describe("toast-store", () => {
     expect(toasts[toasts.length - 1]!.variant).toBe("success");
   });
 
-  it("toast.error sets variant to destructive", () => {
-    toast.error("Failed");
+  it("toast.destructive sets variant to destructive", () => {
+    toast.destructive("Failed");
     const toasts = getToasts();
     expect(toasts[toasts.length - 1]!.variant).toBe("destructive");
   });
@@ -99,13 +98,29 @@ describe("Toaster", () => {
     clearToasts();
   });
 
-  it("renders toast items with role=alert", () => {
+  it("renders toast items with role=status, said politely through the toaster's announcer", async () => {
+    render(<Toaster />);
+    const announcer = document.querySelector('[data-wui-component="toast"][data-part="announcer"]');
+    expect(announcer).toHaveAttribute("aria-live", "polite");
+    // On the page before the toast: added with its words, a toast would not be read.
+    await waitFor(() => expect(announcer).toHaveTextContent(""));
     act(() => {
-      addToast({ title: "Test toast", variant: "default" });
+      addToast({ title: "Test toast", description: "Details", variant: "default" });
+    });
+    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "off");
+    expect(screen.getByRole("status")).toHaveTextContent("Test toast");
+    await waitFor(() => expect(announcer).toHaveTextContent("Test toast Details"));
+  });
+
+  it("renders error and warning toasts with role=alert", () => {
+    act(() => {
+      addToast({ title: "Failed", variant: "destructive" });
+      addToast({ title: "Careful", variant: "warning" });
+      addToast({ title: "Saved", variant: "success" });
     });
     render(<Toaster />);
-    expect(screen.getByRole("alert")).toBeInTheDocument();
-    expect(screen.getByText("Test toast")).toBeInTheDocument();
+    expect(screen.getAllByRole("alert")).toHaveLength(2);
+    expect(screen.getByRole("status")).toHaveTextContent("Saved");
   });
 
   it("renders description when provided", () => {
@@ -130,7 +145,8 @@ describe("Toaster", () => {
       addToast({ title: "Auto dismiss", variant: "default", duration: 1000 });
     });
     render(<Toaster />);
-    expect(screen.getByText("Auto dismiss")).toBeInTheDocument();
+    // The toast's title, besides the announcer that says it.
+    expect(screen.getByText("Auto dismiss", { selector: ".wui-toast__title" })).toBeInTheDocument();
     act(() => {
       vi.advanceTimersByTime(1000);
     });
@@ -183,7 +199,7 @@ describe("Toaster swipe-to-dismiss (P1)", () => {
       addToast({ title: "Swipe me", variant: "default" });
     });
     render(<Toaster />);
-    const t = screen.getByRole("alert");
+    const t = screen.getByRole("status");
     await user.pointer([
       { keys: "[TouchA>]", target: t, coords: { clientX: 100, clientY: 100 } },
       { pointerName: "TouchA", target: t, coords: { clientX: 180, clientY: 100 } },
@@ -198,13 +214,13 @@ describe("Toaster swipe-to-dismiss (P1)", () => {
       addToast({ title: "Stay", variant: "default" });
     });
     render(<Toaster />);
-    const t = screen.getByRole("alert");
+    const t = screen.getByRole("status");
     await user.pointer([
       { keys: "[TouchA>]", target: t, coords: { clientX: 100, clientY: 100 } },
       { pointerName: "TouchA", target: t, coords: { clientX: 103, clientY: 100 } },
       { keys: "[/TouchA]", target: t, coords: { clientX: 103, clientY: 100 } },
     ]);
-    expect(screen.getByText("Stay")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Stay");
   });
 
   it("dismisses on vertical swipe too", async () => {
@@ -213,7 +229,7 @@ describe("Toaster swipe-to-dismiss (P1)", () => {
       addToast({ title: "Vertical", variant: "default" });
     });
     render(<Toaster />);
-    const t = screen.getByRole("alert");
+    const t = screen.getByRole("status");
     await user.pointer([
       { keys: "[TouchA>]", target: t, coords: { clientX: 100, clientY: 100 } },
       { pointerName: "TouchA", target: t, coords: { clientX: 100, clientY: 180 } },

@@ -1,0 +1,16 @@
+WuiResponseErrorElement	class WuiResponseErrorElement extends WuiElement<WuiResponseErrorEventMap>
+WuiResponseErrorElement.announce	announce: boolean
+WuiResponseErrorElement.details	details: string | undefined
+WuiResponseErrorElement.family	static readonly family: Family
+WuiResponseErrorElement.headingLevel	headingLevel: 2 | 3 | 4 | 5 | 6
+WuiResponseErrorElement.message	message: string | undefined
+WuiResponseErrorElement.open	open: boolean
+WuiResponseErrorElement.responseErrorTitle	responseErrorTitle: string | undefined
+WuiResponseErrorElement.retryable	retryable: boolean
+WuiResponseErrorElement.retrying	retrying: boolean
+WuiResponseErrorEventMap	interface WuiResponseErrorEventMap extends HTMLElementEventMap
+WuiResponseErrorEventMap."open-change"	"open-change": CustomEvent<boolean>
+WuiResponseErrorEventMap.retry	retry: CustomEvent<unknown>
+defineResponseError	function defineResponseError(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

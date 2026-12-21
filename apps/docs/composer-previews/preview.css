@@ -1,0 +1,7 @@
+@import "@weiui/tokens/tokens.css";
+@import "@weiui/css";
+
+#preview {
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}

@@ -1,6 +1,6 @@
 "use client";
-import { useId } from "react";
 import { Input } from "@weiui/react";
+import { useId } from "react";
 
 export interface ControlStringProps {
   label: string;
@@ -10,7 +10,13 @@ export interface ControlStringProps {
   placeholder?: string;
 }
 
-export function ControlString({ label, value, onChange, description, placeholder }: ControlStringProps) {
+export function ControlString({
+  label,
+  value,
+  onChange,
+  description,
+  placeholder,
+}: ControlStringProps) {
   const id = useId();
   return (
     <div className="wui-field">

@@ -1,7 +1,7 @@
 "use client";
 
+import { Button, Chip } from "@weiui/react";
 import { useState } from "react";
-import { Chip, Button } from "@weiui/react";
 
 const initialChips = ["React", "TypeScript", "CSS", "A11y", "Design"];
 
@@ -39,9 +39,7 @@ export function ChipDemo() {
           <Chip
             key={chip}
             color={i === 0 ? "primary" : i === 1 ? "success" : "default"}
-            onRemove={() =>
-              setChips((current) => current.filter((c) => c !== chip))
-            }
+            onRemove={() => setChips((current) => current.filter((c) => c !== chip))}
           >
             {chip}
           </Chip>

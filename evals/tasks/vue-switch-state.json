@@ -1,0 +1,28 @@
+{
+  "id": "vue-switch-state",
+  "category": "runtime",
+  "runtime": "vue",
+  "prompt": "In Vue 3: a switch labelled \"Airplane mode\" and a line under it that says \"Airplane mode is on\" or \"Airplane mode is off\". Write it as App.ts with defineComponent and an inline template, default export.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.ts",
+  "acceptance": {
+    "mustUse": ["Switch"],
+    "scenario": [
+      {
+        "expectText": "Airplane mode is off"
+      },
+      {
+        "click": {
+          "role": "switch",
+          "name": "Airplane mode"
+        }
+      },
+      {
+        "expectText": "Airplane mode is on"
+      }
+    ]
+  }
+}

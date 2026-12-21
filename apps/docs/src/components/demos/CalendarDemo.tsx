@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Calendar } from "@weiui/react";
+import { useState } from "react";
 
 export function CalendarDemo() {
   const [date, setDate] = useState<Date>(new Date());
@@ -14,7 +14,7 @@ export function CalendarDemo() {
         gap: "var(--wui-spacing-3)",
       }}
     >
-      <Calendar value={date} onChange={setDate} />
+      <Calendar value={date} onValueChange={setDate} />
       <p
         style={{
           margin: 0,

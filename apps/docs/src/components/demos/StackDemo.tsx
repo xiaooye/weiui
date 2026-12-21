@@ -65,8 +65,9 @@ export function StackDemo() {
         >
           Wrapping row (gap=2):
         </p>
-        <Stack direction="row" gap={2} wrap>
+        <Stack direction="row" gap={2} wrap="wrap">
           {Array.from({ length: 8 }, (_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
             <Box key={i}>Tag {i + 1}</Box>
           ))}
         </Stack>

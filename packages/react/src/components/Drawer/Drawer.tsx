@@ -1,388 +1,352 @@
+// Generated from packages/core/src/blueprint/components/drawer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated e27414ec48295ca2
 "use client";
+import type { DrawerController, DrawerSide } from "@weiui/core";
 import {
+  type ComponentPropsWithoutRef,
   createContext,
-  useContext,
   forwardRef,
-  useRef,
-  useEffect,
-  useState,
-  useCallback,
   type ReactNode,
-  type HTMLAttributes,
-  type ButtonHTMLAttributes,
-  type PointerEvent as ReactPointerEvent,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
 } from "react";
-import { useDisclosure, useFocusTrap, getFirstFocusable, type UseDisclosureProps } from "@weiui/headless";
-import { Portal } from "../Portal";
+import { useDrawer } from "../../headless/components/Drawer/use-drawer";
+import { useAccessibleNameRef, useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
+import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
+import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
+import { useUnanchoredLayer } from "../../headless/hooks/use-overlay-layer";
+import { useFocusMoves } from "../../headless/hooks/use-page";
+import { askOnEscape } from "../../headless/utils/ask-on-escape";
+import { requireRoot } from "../../headless/utils/diagnostics";
+import { domProps } from "../../headless/utils/dom-props";
+import { mergeRefs } from "../../headless/utils/merge-refs";
+import { PopupPortal, usePortalTarget } from "../../headless/utils/popup-portal";
+import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
-type DrawerSide = "left" | "right" | "top" | "bottom";
+/** What Drawer gives its parts: a new object each render, so that each reads the controller afresh. */
+const DrawerContext = /* @__PURE__ */ createContext<{
+  readonly controller: DrawerController;
+} | null>(null);
 
-interface DrawerContextValue {
-  isOpen: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-  side: DrawerSide;
-}
-
-const DrawerContext = createContext<DrawerContextValue | null>(null);
-
-function useDrawerContext(): DrawerContextValue {
-  const ctx = useContext(DrawerContext);
-  if (!ctx) throw new Error("Drawer compound components must be used within <Drawer>");
-  return ctx;
-}
-
-export interface DrawerProps extends UseDisclosureProps {
-  /** DrawerTrigger / DrawerContent / DrawerClose sub-components. */
-  children: ReactNode;
-  /** Edge the drawer slides in from. @default "right" */
+export interface DrawerProps {
+  /** The ID its parts' IDs are derived from. Generated when absent. */
+  id?: string;
   side?: DrawerSide;
+  /**
+   * The owner's open, while it holds one: shown as given, and changes are only reported. With
+   * `onOpenChange`, the owner holds it.
+   */
+  open?: boolean;
+  /** The open at first, while it holds its own state. */
+  defaultOpen?: boolean;
+  /**
+   * Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus
+   * in it.
+   */
+  modal?: boolean;
+  /** Called with the open an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
+  /** Its content, or a function of what it gives its content. */
+  children?:
+    | ReactNode
+    | ((scope: {
+        open: ReturnType<DrawerController["isOpen"]>;
+        close: DrawerController["close"];
+      }) => ReactNode);
 }
 
-export function Drawer({ children, side = "right", ...disclosureProps }: DrawerProps) {
-  const { isOpen, onOpen, onClose } = useDisclosure(disclosureProps);
+export const Drawer = /* @__PURE__ */ Object.assign(
+  function Drawer({
+    side = "right",
+    open,
+    defaultOpen = false,
+    modal = true,
+    onOpenChange,
+    children,
+    ...rest
+  }: DrawerProps) {
+    const controller = useDrawer({ side, id: rest.id, open, defaultOpen, onOpenChange, modal });
+    const content =
+      typeof children === "function"
+        ? children({ open: controller.isOpen(), close: controller.close })
+        : children;
+    return <DrawerContext.Provider value={{ controller }}>{content}</DrawerContext.Provider>;
+  },
+  { displayName: "Drawer" },
+);
 
-  return (
-    <DrawerContext.Provider value={{ isOpen, onOpen, onClose, side }}>
-      {children}
-    </DrawerContext.Provider>
-  );
+export interface DrawerTriggerProps
+  extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  /** Visible label or control that opens the drawer. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export interface DrawerTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Trigger content (typically a `<Button>`). */
-  children: ReactNode;
-}
-
-export const DrawerTrigger = forwardRef<HTMLButtonElement, DrawerTriggerProps>(
-  ({ children, onClick, ...props }, ref) => {
-    const { onOpen, isOpen } = useDrawerContext();
-
-    return (
-      <button
-        ref={ref}
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        onClick={(e) => {
-          onOpen();
-          onClick?.(e);
-        }}
-        {...props}
-      >
+export const DrawerTrigger = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, DrawerTriggerProps>(function DrawerTrigger(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(DrawerContext), "Drawer", "DrawerTrigger");
+    const controller = root.controller;
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("DrawerTrigger", asChild, ref);
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"button">>(controller.getTriggerProps(), {
+        type: asChild ? undefined : "button",
+        ...rest,
+      }),
+      className,
+    } as const;
+    return asChild ? (
+      <Slot ref={nameRef} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <button ref={nameRef} {...elementProps}>
         {children}
       </button>
     );
-  },
+  }),
+  { displayName: "DrawerTrigger" },
 );
-DrawerTrigger.displayName = "DrawerTrigger";
 
-/**
- * Pointer-drag-to-dismiss hook. Tracks pointer from drag start, translates
- * the element toward the close edge (capped so the user cannot drag past
- * the open position), and fires `onDismiss` when the release exceeds
- * 50px translation OR 0.3+ px/ms velocity.
- *
- * Disabled automatically when `prefers-reduced-motion: reduce`.
- */
-export function useSwipeToDismiss({
-  side,
-  onDismiss,
-  enabled = true,
-}: {
-  side: DrawerSide;
-  onDismiss: () => void;
-  enabled?: boolean;
-}) {
-  const stateRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    startTime: number;
-    lastX: number;
-    lastY: number;
-    lastTime: number;
-    element: HTMLElement;
-  } | null>(null);
-  const [dragOffset, setDragOffset] = useState(0);
-
-  const axis: "x" | "y" = side === "left" || side === "right" ? "x" : "y";
-  const closeDirection: 1 | -1 = side === "right" || side === "bottom" ? 1 : -1;
-
-  const prefersReducedMotion = (): boolean => {
-    if (typeof window === "undefined") return false;
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    return Boolean(mq && mq.matches);
-  };
-
-  const onPointerDown = useCallback(
-    (e: ReactPointerEvent<HTMLElement>) => {
-      if (!enabled || prefersReducedMotion()) return;
-      // Only primary button / touch / pen
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      const target = e.currentTarget;
-      stateRef.current = {
-        pointerId: e.pointerId,
-        startX: e.clientX,
-        startY: e.clientY,
-        startTime: performance.now(),
-        lastX: e.clientX,
-        lastY: e.clientY,
-        lastTime: performance.now(),
-        element: target,
-      };
-      try {
-        target.setPointerCapture(e.pointerId);
-      } catch {
-        // Some test envs don't support pointer capture; not critical.
-      }
-    },
-    [enabled],
-  );
-
-  const onPointerMove = useCallback(
-    (e: ReactPointerEvent<HTMLElement>) => {
-      const s = stateRef.current;
-      if (!s || s.pointerId !== e.pointerId) return;
-      s.lastX = e.clientX;
-      s.lastY = e.clientY;
-      s.lastTime = performance.now();
-      const delta = axis === "x" ? e.clientX - s.startX : e.clientY - s.startY;
-      // Cap so the user cannot drag past the open position
-      const toward = closeDirection === 1 ? Math.max(0, delta) : Math.min(0, delta);
-      setDragOffset(toward);
-    },
-    [axis, closeDirection],
-  );
-
-  const endDrag = useCallback(
-    (e: ReactPointerEvent<HTMLElement>) => {
-      const s = stateRef.current;
-      if (!s || s.pointerId !== e.pointerId) return;
-      const deltaRaw = axis === "x" ? s.lastX - s.startX : s.lastY - s.startY;
-      const delta = closeDirection === 1 ? Math.max(0, deltaRaw) : Math.min(0, deltaRaw);
-      const duration = Math.max(1, s.lastTime - s.startTime);
-      const velocity = Math.abs(delta) / duration; // px/ms
-      stateRef.current = null;
-      setDragOffset(0);
-      try {
-        s.element.releasePointerCapture(e.pointerId);
-      } catch {
-        // ignore
-      }
-      // Fire dismiss on: (a) clear distance threshold, OR (b) a flick —
-      // fast velocity paired with at least some travel so stray taps in
-      // low-resolution test environments don't register.
-      const isFlick = velocity >= 0.3 && Math.abs(delta) >= 10;
-      if (Math.abs(delta) >= 50 || isFlick) {
-        onDismiss();
-      }
-    },
-    [axis, closeDirection, onDismiss],
-  );
-
-  const handlers = enabled
-    ? {
-        onPointerDown,
-        onPointerMove,
-        onPointerUp: endDrag,
-        onPointerCancel: endDrag,
-      }
-    : {};
-
-  // Inline transform only during drag so we don't fight the enter animation.
-  const style =
-    dragOffset !== 0
-      ? axis === "x"
-        ? { transform: `translateX(${dragOffset}px)` }
-        : { transform: `translateY(${dragOffset}px)` }
-      : undefined;
-
-  return { handlers, style, isDragging: dragOffset !== 0 };
-}
-
-export interface DrawerContentProps extends HTMLAttributes<HTMLDivElement> {
-  /** Drawer body content. */
-  children: ReactNode;
-  /** Called when a pointerdown fires outside the drawer content. Call `event.preventDefault()` to keep it open. */
+/** The drawer itself: name it with `aria-label` or `aria-labelledby`. */
+export interface DrawerContentProps
+  extends Omit<
+    ComponentPropsWithoutRef<"dialog">,
+    "asChild" | "children" | "inline" | "onEscapeKeyDown" | "onInteractOutside" | "to"
+  > {
+  /**
+   * Called when a press lands outside the drawer content. Call `event.preventDefault()` to keep it
+   * open.
+   */
   onInteractOutside?: (event: MouseEvent) => void;
   /** Called when Escape is pressed. Call `event.preventDefault()` to keep the drawer open. */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  /**
+   * Where the open content is rendered (a CSS selector) where the browser has no top layer for it.
+   * In the top layer it is rendered where it is written.
+   */
+  to?: string;
+  /** Render the open content where it is written instead of moving it to `to`. */
+  inline?: boolean;
+  /** Drawer body, including headings, actions and the close control. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export function DrawerContent({
-  children,
-  className,
-  onKeyDown,
-  onInteractOutside,
-  onEscapeKeyDown,
-  style,
-  ...props
-}: DrawerContentProps) {
-  const { isOpen, onClose, side } = useDrawerContext();
-  const contentRef = useRef<HTMLDivElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  // Tracks whether the drawer DOM is present. Stays mounted during the
-  // exit animation; set to `false` on `animationend` when state is "closed".
-  const [mounted, setMounted] = useState(isOpen);
-  const [dataState, setDataState] = useState<"open" | "closed">(isOpen ? "open" : "closed");
+/** The drawer itself: name it with `aria-label` or `aria-labelledby`. */
+export const DrawerContent = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDialogElement, DrawerContentProps>(function DrawerContent(
+    {
+      onInteractOutside,
+      onEscapeKeyDown,
+      to = "body",
+      inline = false,
+      asChild = false,
+      children,
+      className,
+      style,
+      ...rest
+    },
+    ref,
+  ) {
+    const root = requireRoot(useContext(DrawerContext), "Drawer", "DrawerContent");
+    const controller = root.controller;
+    const [localOpened, setLocalOpened] = useState(controller.isOpen());
+    const contentRef = useRef<HTMLDialogElement>(null);
+    const portalTarget = usePortalTarget(to, inline);
+    const shown = controller.isOpen() && portalTarget !== undefined;
+    const overlay = useOutsidePress([contentRef], controller, shown, onInteractOutside, "release");
+    useFocusMoves(shown, contentRef);
+    const overlayRef = useRef<HTMLDivElement>(null);
+    const { native } = useUnanchoredLayer(contentRef, shown, {
+      modal: controller.isModal(),
+      lockScroll: controller.isModal(),
+      onDismiss: () => controller.close(),
+      backdrop: overlayRef,
+    });
+    useFocusTrap(contentRef, shown && controller.isModal());
+    const effect0 = Boolean(controller.isOpen());
+    const effect0Was = useRef(effect0);
+    useEffect(() => {
+      const was = effect0Was.current;
+      effect0Was.current = effect0;
+      if (!effect0 || was) return;
+      setLocalOpened(true);
+    }, [effect0]);
+    const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, contentRef), [ref]);
+    const overlayNameRef = useOverlayNameRef<HTMLDialogElement>("Drawer", undefined, setRef);
+    const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
+    if (!(controller.isOpen() || localOpened)) return null;
+    const transitionStyle = controller.getState().dragOffset === 0 ? undefined : "none";
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"dialog">>(
+        controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),
+        {
+          tabIndex: -1,
+          ...rest,
+          style: {
+            ...style,
+            ...(transitionStyle === undefined ? {} : { transition: transitionStyle }),
+          },
+        },
+      ),
+      className: cn(
+        "wui-drawer",
+        controller.getSide() === "left" && "wui-drawer--left",
+        controller.getSide() === "right" && "wui-drawer--right",
+        controller.getSide() === "top" && "wui-drawer--top",
+        controller.getSide() === "bottom" && "wui-drawer--bottom",
+        controller.getSide() === "start" && "wui-drawer--start",
+        controller.getSide() === "end" && "wui-drawer--end",
+        className,
+      ),
+    } as const;
+    return (
+      <PopupPortal layer={{ native: native || portalTarget === null, container: portalTarget }}>
+        {native || !controller.isModal() ? null : (
+          <div
+            ref={overlayRef}
+            {...domProps(controller.getOverlayProps())}
+            className="wui-drawer-overlay"
+          />
+        )}
+        {asChild ? (
+          <Slot ref={overlayNameRef} {...elementProps}>
+            {content}
+          </Slot>
+        ) : (
+          <dialog ref={overlayNameRef} {...elementProps}>
+            {content}
+          </dialog>
+        )}
+      </PopupPortal>
+    );
+  }),
+  { displayName: "DrawerContent" },
+);
 
-  useEffect(() => {
-    if (isOpen) {
-      setMounted(true);
-      // Defer to next tick so the element is present and the "open"
-      // animation can start from scratch.
-      requestAnimationFrame(() => setDataState("open"));
-      return;
-    }
-    if (!mounted) return;
-    setDataState("closed");
-    // If the runtime has no active CSS animation (jsdom, reduced motion,
-    // animations disabled), unmount immediately so consumers don't see
-    // a stale dialog. Otherwise rely on onAnimationEnd, with a 300ms
-    // fallback matching `--wui-motion-duration-base`.
-    const el = contentRef.current;
-    const hasAnim =
-      el && typeof window !== "undefined"
-        ? (() => {
-            const name = window.getComputedStyle(el).animationName;
-            return Boolean(name) && name !== "none";
-          })()
-        : false;
-    if (!hasAnim) {
-      setMounted(false);
-      return;
-    }
-    const t = setTimeout(() => setMounted(false), 300);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
+export interface DrawerHeaderProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
 
-  useFocusTrap(contentRef, isOpen);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    function handler(e: MouseEvent) {
-      if (!contentRef.current) return;
-      if (contentRef.current.contains(e.target as Node)) return;
-      const ev = new Event("interactoutside", { cancelable: true });
-      Object.defineProperty(ev, "target", { value: e.target });
-      onInteractOutside?.(ev as unknown as MouseEvent);
-      if (!ev.defaultPrevented) onClose();
-    }
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [isOpen, onClose, onInteractOutside]);
-
-  useEffect(() => {
-    if (isOpen && mounted) {
-      // Only capture the previous activeElement once when the drawer
-      // first becomes open.
-      if (!previousFocusRef.current) {
-        previousFocusRef.current = document.activeElement as HTMLElement;
-      }
-      const firstFocusable = contentRef.current && getFirstFocusable(contentRef.current);
-      if (firstFocusable) {
-        firstFocusable.focus();
-      } else if (contentRef.current) {
-        contentRef.current.focus();
-      }
-    } else if (!isOpen && previousFocusRef.current) {
-      previousFocusRef.current.focus();
-      previousFocusRef.current = null;
-    }
-  }, [isOpen, mounted]);
-
-  useEffect(() => {
-    if (isOpen) {
-      const original = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = original;
-      };
-    }
-  }, [isOpen]);
-
-  const swipe = useSwipeToDismiss({ side, onDismiss: onClose, enabled: isOpen });
-
-  const handleAnimationEnd = () => {
-    if (dataState === "closed") setMounted(false);
-  };
-
-  if (!mounted) return null;
-
-  // Merge user-provided style with swipe drag transform (drag wins for clarity).
-  const mergedStyle = swipe.style ? { ...style, ...swipe.style } : style;
-
-  return (
-    <Portal>
-      {isOpen && <div className="wui-drawer-overlay" onClick={onClose} aria-hidden="true" />}
-      <div
-        ref={contentRef}
-        role="dialog"
-        aria-modal="true"
-        tabIndex={-1}
-        data-state={dataState}
-        className={cn("wui-drawer", `wui-drawer--${side}`, className)}
-        style={mergedStyle}
-        onAnimationEnd={handleAnimationEnd}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            const ev = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
-            onEscapeKeyDown?.(ev);
-            if (!ev.defaultPrevented) {
-              e.stopPropagation();
-              onClose();
-            }
-          }
-          onKeyDown?.(e);
-        }}
-        {...swipe.handlers}
-        {...props}
-      >
+export const DrawerHeader = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerHeaderProps>(function DrawerHeader(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const elementProps = { ...rest, className: cn("wui-drawer__header", className) } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
         {children}
       </div>
-    </Portal>
-  );
+    );
+  }),
+  { displayName: "DrawerHeader" },
+);
+
+export interface DrawerFooterProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export const DrawerHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("wui-drawer__header", className)} {...props} />
-  ),
-);
-DrawerHeader.displayName = "DrawerHeader";
-
-export const DrawerFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("wui-drawer__footer", className)} {...props} />
-  ),
-);
-DrawerFooter.displayName = "DrawerFooter";
-
-export interface DrawerCloseProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Button content (text or icon). */
-  children: ReactNode;
-}
-
-export const DrawerClose = forwardRef<HTMLButtonElement, DrawerCloseProps>(
-  ({ children, onClick, ...props }, ref) => {
-    const { onClose } = useDrawerContext();
-
-    return (
-      <button
-        ref={ref}
-        type="button"
-        onClick={(e) => {
-          onClose();
-          onClick?.(e);
-        }}
-        {...props}
-      >
+export const DrawerFooter = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerFooterProps>(function DrawerFooter(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const elementProps = { ...rest, className: cn("wui-drawer__footer", className) } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
         {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
+      </div>
+    );
+  }),
+  { displayName: "DrawerFooter" },
+);
+
+export interface DrawerCloseProps
+  extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  /** Custom close-button content; defaults to the standard close icon. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+export const DrawerClose = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, DrawerCloseProps>(function DrawerClose(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(DrawerContext), "Drawer", "DrawerClose");
+    const controller = root.controller;
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("DrawerClose", asChild, ref);
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"button">>(
+        controller.getCloseProps({ label: children != null ? null : undefined }),
+        rest,
+      ),
+      className,
+    } as const;
+    return asChild ? (
+      <Slot ref={nameRef} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <button ref={nameRef} {...elementProps}>
+        {children ?? (
+          <svg
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        )}
       </button>
     );
-  },
+  }),
+  { displayName: "DrawerClose" },
 );
-DrawerClose.displayName = "DrawerClose";

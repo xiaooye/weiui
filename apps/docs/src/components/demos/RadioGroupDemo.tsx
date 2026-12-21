@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { RadioGroup, RadioGroupItem } from "@weiui/react";
+import { useState } from "react";
 
 export function RadioGroupDemo() {
   const [value, setValue] = useState("apple");
@@ -14,11 +14,7 @@ export function RadioGroupDemo() {
         gap: "var(--wui-spacing-3)",
       }}
     >
-      <RadioGroup
-        aria-label="Favorite fruit"
-        value={value}
-        onValueChange={setValue}
-      >
+      <RadioGroup aria-label="Favorite fruit" value={value} onValueChange={setValue}>
         <RadioGroupItem value="apple" label="Apple" />
         <RadioGroupItem value="banana" label="Banana" />
         <RadioGroupItem value="cherry" label="Cherry" />

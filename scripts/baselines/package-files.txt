@@ -1,0 +1,41 @@
+# Every file a published tarball may hold, by package (`[main]` is the UI package; the others are
+# its companions by unit). A file outside these patterns, or a pattern that matches nothing, fails
+# `pnpm check:package`: a change here is a change to what users download, so it shows in the diff.
+# `*` stays within a folder, `**/` spans folders, `{a,b}` is either.
+
+[main]
+package.json
+README.md
+LICENSE
+a11y/*.{js,d.ts}
+core/**/*.{js,d.ts}
+css/**/*.css
+css/style.d.ts
+css/bundle-manifest.json
+css/{config,config-cli}.mjs
+elements/**/*.{js,d.ts}
+elements/custom-elements.json
+genui/**/*.{js,d.ts}
+icons/**/*.{js,d.ts,svelte}
+react/**/*.{js,d.ts}
+svelte/**/*.{js,d.ts,svelte}
+tokens/**/*.{js,d.ts}
+tokens/tokens.css
+tokens/tokens{,.dtcg,.dtcg.dark}.json
+tokens/WeiTokens.{swift,kt,xaml}
+vue/**/*.{js,d.ts}
+
+[mcp]
+package.json
+README.md
+LICENSE
+dist/**/*.{js,d.ts}
+registry/*.json
+data/*.json
+
+[cli]
+package.json
+README.md
+LICENSE
+dist/*.js
+docs/**/*.md

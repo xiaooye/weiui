@@ -1,266 +1,236 @@
+// Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated b9d23a606f6704c9
 "use client";
 import {
-  forwardRef,
-  useRef,
-  useState,
-  useEffect,
-  useCallback,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-} from "react";
-import { cn } from "../../utils/cn";
+  type SpeedDialController,
+  type SpeedDialDirection,
+  type SpeedDialTriggerMode,
+  speedDialMenuSide,
+} from "@weiui/core";
 import {
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-  TooltipProvider,
-} from "../Tooltip";
+  type ComponentPropsWithoutRef,
+  createContext,
+  forwardRef,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
+import { useSpeedDial } from "../../headless/components/SpeedDial/use-speed-dial";
+import { useAccessibleNameRef, useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
+import { useOutsidePress } from "../../headless/hooks/use-outside-press";
+import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
+import { requireRoot } from "../../headless/utils/diagnostics";
+import { domProps } from "../../headless/utils/dom-props";
+import { createItemIndex } from "../../headless/utils/items";
+import { mergeRefs } from "../../headless/utils/merge-refs";
+import { Slot } from "../../headless/utils/slot";
+import { cn } from "../../utils/cn";
 
-export interface SpeedDialAction {
-  id: string;
-  icon: ReactNode;
-  label: string;
-  onClick?: () => void;
-}
+/** What SpeedDial gives its parts: a new object each render, so that each reads the controller afresh. */
+const SpeedDialContext = /* @__PURE__ */ createContext<{
+  readonly controller: SpeedDialController;
+  readonly trigger: RefObject<HTMLButtonElement | null>;
+  readonly direction: SpeedDialDirection;
+} | null>(null);
 
-export type SpeedDialDirection = "up" | "down" | "left" | "right";
-export type SpeedDialTrigger = "click" | "hover";
+/** A SpeedDialAction's place among SpeedDialMenu's SpeedDialAction parts. */
+const SpeedDialActionPlaces = /* @__PURE__ */ createItemIndex("SpeedDialMenu");
 
-export interface SpeedDialProps {
-  /** Action items revealed when the speed dial is opened. */
-  actions: SpeedDialAction[];
-  /** Icon shown on the trigger button. @default "+" */
-  icon?: ReactNode;
-  /** Additional CSS classes merged onto the root element. */
-  className?: string;
-  /** Accessible label for the trigger. @default "Speed dial" */
+/** The dial: its trigger, then its menu of the actions in its default slot. */
+export interface SpeedDialProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "children"
+    | "closeDelay"
+    | "defaultOpen"
+    | "direction"
+    | "icon"
+    | "label"
+    | "onInteractOutside"
+    | "onOpenChange"
+    | "open"
+    | "trigger"
+  > {
+  /**
+   * The owner's open, while it holds one: shown as given, and changes are only reported. With
+   * `onOpenChange`, the owner holds it.
+   */
+  open?: boolean;
+  /** The open at first, while it holds its own state. */
+  defaultOpen?: boolean;
+  /** The accessible name of the dial and of its menu of actions. */
   label?: string;
-  /** Side that actions fly out. @default "up" */
   direction?: SpeedDialDirection;
-  /** Whether to open on click or hover. @default "click" */
-  trigger?: SpeedDialTrigger;
+  trigger?: SpeedDialTriggerMode;
+  /**
+   * Milliseconds the dial stays open after the pointer leaves it, when it opens on hover: a grace
+   * period for a pointer that strays and comes back.
+   */
+  closeDelay?: number;
+  /**
+   * Called when a press lands outside the dial (its trigger and its menu). Call
+   * `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
+  /** Called with the open an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
+  /** The content of its `icon` slot. */
+  icon?: ReactNode;
+  /** The SpeedDialMenu and associated action parts. */
+  children?: ReactNode;
 }
 
-const HOVER_CLOSE_DELAY_MS = 200;
-
-const OPPOSITE_SIDE: Record<SpeedDialDirection, "top" | "right" | "bottom" | "left"> = {
-  up: "left",
-  down: "left",
-  left: "top",
-  right: "top",
-};
-
-export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
-  (
+/** The dial: its trigger, then its menu of the actions in its default slot. */
+export const SpeedDial = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SpeedDialProps>(function SpeedDial(
     {
-      actions,
-      icon = "+",
-      className,
-      label = "Speed dial",
+      open,
+      defaultOpen = false,
+      label,
       direction = "up",
       trigger = "click",
+      closeDelay = 200,
+      onInteractOutside,
+      onOpenChange,
+      icon,
+      children,
+      className,
+      ...rest
     },
     ref,
-  ) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const rootRef = useRef<HTMLDivElement | null>(null);
+  ) {
     const triggerRef = useRef<HTMLButtonElement>(null);
-    const actionRefs = useRef<Array<HTMLButtonElement | null>>([]);
-    // Track whether we should move focus into the menu after opening via keyboard.
-    const focusFirstRef = useRef(false);
-    const hoverCloseTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-    const setRootRef = useCallback(
-      (node: HTMLDivElement | null) => {
-        rootRef.current = node;
-        if (typeof ref === "function") ref(node);
-        else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
-      },
-      [ref],
-    );
-
-    const focusAction = (i: number) => {
-      const n = actions.length;
-      if (n === 0) return;
-      const idx = ((i % n) + n) % n;
-      actionRefs.current[idx]?.focus();
-    };
-
-    useEffect(() => {
-      if (isOpen && focusFirstRef.current) {
-        focusFirstRef.current = false;
-        // The action elements have mounted after this render; focus the first.
-        actionRefs.current[0]?.focus();
-      }
-    }, [isOpen]);
-
-    // Outside-click close: while open, a pointerdown outside the root closes the dial.
-    useEffect(() => {
-      if (!isOpen) return;
-      function onPointerDown(e: Event) {
-        const target = e.target as Node | null;
-        if (target && rootRef.current && !rootRef.current.contains(target)) {
-          setIsOpen(false);
-        }
-      }
-      document.addEventListener("pointerdown", onPointerDown);
-      document.addEventListener("mousedown", onPointerDown);
-      return () => {
-        document.removeEventListener("pointerdown", onPointerDown);
-        document.removeEventListener("mousedown", onPointerDown);
-      };
-    }, [isOpen]);
-
-    // Clean up hover-close timer on unmount.
-    useEffect(() => {
-      return () => {
-        if (hoverCloseTimerRef.current) clearTimeout(hoverCloseTimerRef.current);
-      };
-    }, []);
-
-    const clearHoverCloseTimer = () => {
-      if (hoverCloseTimerRef.current) {
-        clearTimeout(hoverCloseTimerRef.current);
-        hoverCloseTimerRef.current = undefined;
-      }
-    };
-
-    const handleTriggerKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-      if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown" || e.key === "ArrowUp") {
-        e.preventDefault();
-        if (!isOpen) {
-          focusFirstRef.current = true;
-          setIsOpen(true);
-        } else {
-          focusAction(0);
-        }
-      } else if (e.key === "Escape" && isOpen) {
-        e.preventDefault();
-        setIsOpen(false);
-      }
-    };
-
-    const handleActionKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
-      switch (e.key) {
-        case "ArrowDown":
-          e.preventDefault();
-          focusAction(idx + 1);
-          break;
-        case "ArrowUp":
-          e.preventDefault();
-          focusAction(idx - 1);
-          break;
-        case "Home":
-          e.preventDefault();
-          focusAction(0);
-          break;
-        case "End":
-          e.preventDefault();
-          focusAction(actions.length - 1);
-          break;
-        case "Escape":
-          e.preventDefault();
-          setIsOpen(false);
-          triggerRef.current?.focus();
-          break;
-      }
-    };
-
-    const handleRootPointerEnter = (_e: PointerEvent<HTMLDivElement>) => {
-      if (trigger !== "hover") return;
-      clearHoverCloseTimer();
-      if (!isOpen) setIsOpen(true);
-    };
-
-    const handleRootPointerLeave = (_e: PointerEvent<HTMLDivElement>) => {
-      if (trigger !== "hover") return;
-      clearHoverCloseTimer();
-      hoverCloseTimerRef.current = setTimeout(() => {
-        setIsOpen(false);
-      }, HOVER_CLOSE_DELAY_MS);
-    };
-
-    const tooltipSide = OPPOSITE_SIDE[direction];
-
+    const rootRef = useRef<HTMLDivElement>(null);
+    const controller = useSpeedDial({
+      id: rest.id,
+      open,
+      defaultOpen,
+      onOpenChange,
+      label,
+      direction,
+      trigger,
+      closeDelay,
+    });
+    useOutsidePress([rootRef], controller, controller.isOpen(), onInteractOutside, "release");
+    const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, rootRef), [ref]);
     return (
-      <TooltipProvider delayDuration={0}>
+      <SpeedDialContext.Provider value={{ controller, trigger: triggerRef, direction: direction }}>
         <div
-          ref={setRootRef}
+          ref={setRef}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
           className={cn(
             "wui-speed-dial",
-            `wui-speed-dial--${direction}`,
+            direction !== undefined && `wui-speed-dial--${direction}`,
             className,
           )}
-          data-direction={direction}
-          data-trigger={trigger}
-          data-state={isOpen ? "open" : "closed"}
-          role="group"
-          aria-label={label}
-          onPointerEnter={handleRootPointerEnter}
-          onPointerLeave={handleRootPointerLeave}
         >
           <button
             ref={triggerRef}
-            type="button"
+            {...domProps<ComponentPropsWithoutRef<"button">>(controller.getTriggerProps())}
             className="wui-speed-dial__trigger"
-            data-open={isOpen || undefined}
-            aria-haspopup="menu"
-            aria-expanded={isOpen}
-            aria-label={isOpen ? "Close actions" : "Open actions"}
-            onClick={() => {
-              if (trigger === "click") setIsOpen((o) => !o);
-            }}
-            onKeyDown={handleTriggerKeyDown}
           >
-            {icon}
+            {icon ?? "+"}
           </button>
-          {isOpen && (
-            <div role="menu" aria-label={label} className="wui-speed-dial__menu">
-              {actions.map((action, i) => (
-                <Tooltip key={action.id} side={tooltipSide}>
-                  {/* Wrap the button in a span so TooltipTrigger's cloneElement
-                   * takes the span's ref (not the button's). This preserves our
-                   * button ref for keyboard focus management while still giving
-                   * the Tooltip a valid reference element. */}
-                  <TooltipTrigger>
-                    <span className="wui-speed-dial__action-wrap">
-                      <button
-                        ref={(el) => {
-                          actionRefs.current[i] = el;
-                        }}
-                        type="button"
-                        role="menuitem"
-                        className="wui-speed-dial__action"
-                        aria-label={action.label}
-                        data-tooltip={action.label}
-                        data-index={i}
-                        style={
-                          {
-                            "--wui-speed-dial-index": i,
-                          } as React.CSSProperties
-                        }
-                        onClick={() => {
-                          action.onClick?.();
-                          setIsOpen(false);
-                          triggerRef.current?.focus();
-                        }}
-                        onKeyDown={(e) => handleActionKeyDown(e, i)}
-                      >
-                        {action.icon}
-                      </button>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent className="wui-speed-dial__tooltip">
-                    {action.label}
-                  </TooltipContent>
-                </Tooltip>
-              ))}
-            </div>
-          )}
+          <SpeedDialMenu>{children}</SpeedDialMenu>
         </div>
-      </TooltipProvider>
+      </SpeedDialContext.Provider>
     );
-  },
+  }),
+  { displayName: "SpeedDial" },
 );
-SpeedDial.displayName = "SpeedDial";
+
+/** The menu of actions, shown while the dial is open; the dial renders it. */
+export interface SpeedDialMenuProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** SpeedDialAction parts displayed when the dial is expanded. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+/** The menu of actions, shown while the dial is open; the dial renders it. */
+export const SpeedDialMenu = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SpeedDialMenuProps>(function SpeedDialMenu(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(SpeedDialContext), "SpeedDial", "SpeedDialMenu");
+    const controller = root.controller;
+    const menuRef = useRef<HTMLDivElement>(null);
+    const triggerRef = root.trigger;
+    useOverlayLayer(menuRef, controller.isOpen(), {
+      anchor: triggerRef,
+      measure: true,
+      side: speedDialMenuSide(root.direction),
+      align: "center",
+    });
+    const effect0 = controller.isOpen();
+    useEffect(() => {
+      if (!effect0) return undefined;
+      const release: unknown = controller.menuShown(menuRef.current);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [controller, effect0]);
+    const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, menuRef), [ref]);
+    const overlayNameRef = useOverlayNameRef<HTMLDivElement>("SpeedDial", undefined, setRef);
+    const content = children;
+    const { nodes: numbered } = SpeedDialActionPlaces.number(content, [SpeedDialAction]);
+    if (!controller.isOpen()) return null;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getMenuProps(), rest),
+      className: cn("wui-speed-dial__menu", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={overlayNameRef} {...elementProps}>
+        {numbered}
+      </Slot>
+    ) : (
+      <div ref={overlayNameRef} {...elementProps}>
+        {numbered}
+      </div>
+    );
+  }),
+  { displayName: "SpeedDialMenu" },
+);
+
+/** An action: a menu item named by its label, its icon in its default slot. */
+export interface SpeedDialActionProps
+  extends Omit<ComponentPropsWithoutRef<"button">, "children" | "label"> {
+  /** Its name. */
+  label: string;
+  /** Custom visible content of the dial action. */
+  children?: ReactNode;
+}
+
+/** An action: a menu item named by its label, its icon in its default slot. */
+export const SpeedDialAction = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, SpeedDialActionProps>(function SpeedDialAction(
+    { label, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(SpeedDialContext), "SpeedDial", "SpeedDialAction");
+    const controller = root.controller;
+    const index = SpeedDialActionPlaces.useIndex("SpeedDialAction");
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("SpeedDialAction", false, ref);
+    return (
+      <span className="wui-speed-dial__action-wrap">
+        <button
+          ref={nameRef}
+          {...domProps<ComponentPropsWithoutRef<"button">>(
+            controller.getActionProps(index, label),
+            { title: label, ...rest },
+          )}
+          className={cn("wui-speed-dial__action", className)}
+        >
+          {children}
+        </button>
+      </span>
+    );
+  }),
+  { displayName: "SpeedDialAction" },
+);

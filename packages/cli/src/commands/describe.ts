@@ -1,8 +1,7 @@
-import { getComponent } from "@weiui/mcp/tools/get-component";
 import { defaultLoadComponent } from "@weiui/mcp/registry-loader";
+import { getComponent } from "@weiui/mcp/tools/get-component";
 
+/** The same compact description the MCP `get_component` tool returns. */
 export async function describeCommand(name: string): Promise<string> {
-  const loadComponent = defaultLoadComponent();
-  const result = await getComponent({ loadComponent }, { name });
-  return JSON.stringify(result, null, 2);
+  return getComponent({ loadComponent: defaultLoadComponent() }, { name });
 }

@@ -1,0 +1,4 @@
+GetMigrationInput	interface GetMigrationInput
+GetMigrationInput.component	component?: string
+GetMigrationInput.old	old: string
+getMigration	function getMigration(input: GetMigrationInput): string

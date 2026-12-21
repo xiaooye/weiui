@@ -1,27 +1,29 @@
 "use client";
+import CharacterCount from "@tiptap/extension-character-count";
+import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
+import Image from "@tiptap/extension-image";
+import Placeholder from "@tiptap/extension-placeholder";
+import {
+  EditorContent,
+  type Extensions,
+  type Editor as TipTapEditor,
+  useEditor,
+} from "@tiptap/react";
+import { BubbleMenu } from "@tiptap/react/menus";
+import StarterKit from "@tiptap/starter-kit";
+import { editorStrings } from "@weiui/core";
+import { common, createLowlight } from "lowlight";
 import {
   forwardRef,
+  type ReactNode,
   useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
-import {
-  useEditor,
-  EditorContent,
-  type Editor as TipTapEditor,
-  type Extensions,
-} from "@tiptap/react";
-import { BubbleMenu } from "@tiptap/react/menus";
-import StarterKit from "@tiptap/starter-kit";
-import Placeholder from "@tiptap/extension-placeholder";
-import Image from "@tiptap/extension-image";
-import CharacterCount from "@tiptap/extension-character-count";
-import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
-import { createLowlight, common } from "lowlight";
 import { Markdown } from "tiptap-markdown";
+import { useFormat, useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 export type ToolbarItem =
@@ -76,21 +78,21 @@ export interface EditorHandle {
 }
 
 export interface EditorProps {
-  /** Controlled HTML content. Pair with `onChange`. */
+  /** Controlled HTML content. Pair with `onValueChange`. */
   value?: string;
   /** Uncontrolled initial HTML content. */
   defaultValue?: string;
   /** Called when the document changes with the serialized HTML. */
-  onChange?: (html: string) => void;
+  onValueChange?: (html: string) => void;
   /** Called when the document changes with the serialized markdown. */
-  onChangeMarkdown?: (markdown: string) => void;
+  onMarkdownChange?: (markdown: string) => void;
   /** Text shown when the editor is empty. */
   placeholder?: string;
   /** Disables editing and dims the editor. */
   disabled?: boolean;
   /** Additional CSS classes merged onto the editor root. */
   className?: string;
-  /** Accessible label for the editor surface. */
+  /** The editor's accessible name: of the group around it and of the editable area itself. */
   label?: string;
   /** Additional Tiptap extensions to merge with the built-ins. */
   extensions?: Extensions;
@@ -107,7 +109,8 @@ export interface EditorProps {
 }
 
 interface ToolbarBtnProps {
-  action: () => boolean | void;
+  /** What the button does. What it returns (a command's success, say) is not read. */
+  action: () => unknown;
   isActive?: boolean;
   label: string;
   shortcut?: string;
@@ -115,30 +118,22 @@ interface ToolbarBtnProps {
   children: ReactNode;
 }
 
-function ToolbarBtn({
-  action,
-  isActive,
-  label,
-  shortcut,
-  disabled,
-  children,
-}: ToolbarBtnProps) {
+function ToolbarBtn({ action, isActive, label, shortcut, disabled, children }: ToolbarBtnProps) {
   const fullLabel = shortcut ? `${label} (${shortcut})` : label;
   return (
     <button
       type="button"
       className="wui-editor__toolbar-btn"
-      data-active={isActive || undefined}
+      data-active={isActive ? "" : undefined}
       aria-label={fullLabel}
       aria-pressed={isActive}
       title={fullLabel}
       disabled={disabled}
-      onMouseDown={(e) => {
-        e.preventDefault();
-        if (!disabled) action();
-      }}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => action()}
     >
-      {children}
+      {/* The label includes visible abbreviations before the localized action and shortcut. */}
+      <span aria-hidden="true">{children}</span>
     </button>
   );
 }
@@ -157,22 +152,27 @@ function getMarkdownStorage(e: TipTapEditor): MarkdownStorageShape | undefined {
   return md && typeof md.getMarkdown === "function" ? md : undefined;
 }
 
-function resolveToolbar(
-  toolbar: ToolbarItem[] | "default" | "minimal" | undefined,
-): ToolbarItem[] {
+function resolveToolbar(toolbar: ToolbarItem[] | "default" | "minimal" | undefined): ToolbarItem[] {
   if (toolbar === undefined || toolbar === "default") return DEFAULT_TOOLBAR;
   if (toolbar === "minimal") return MINIMAL_TOOLBAR;
   return toolbar;
 }
+
+/** What the editable area says of itself: a multi-line textbox with the editor's name. */
+const editableAttributes = (name: string) => ({
+  role: "textbox",
+  "aria-multiline": "true",
+  "aria-label": name,
+});
 
 export const Editor = forwardRef<EditorHandle, EditorProps>(
   (
     {
       value,
       defaultValue,
-      onChange,
-      onChangeMarkdown,
-      placeholder = "Write something...",
+      onValueChange,
+      onMarkdownChange,
+      placeholder: ownPlaceholder,
       disabled,
       className,
       label,
@@ -185,6 +185,9 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
     },
     ref,
   ) => {
+    const strings = useGroupStrings("editor", editorStrings);
+    const format = useFormat();
+    const placeholder = ownPlaceholder ?? strings.placeholder;
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const rootRef = useRef<HTMLDivElement | null>(null);
     const [, forceRender] = useState(0);
@@ -205,14 +208,18 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
       ];
     }, [codeHighlighting, placeholder, showCount]);
 
+    // The editable area is the textbox a person types in: the name goes on it, not only on the
+    // group around it and its toolbar.
+    const name = label || "Rich text editor";
     const editor = useEditor({
       extensions: [...builtInExtensions, ...(extensions ?? [])],
       content: value ?? defaultValue ?? "",
       editable: !disabled,
+      editorProps: { attributes: editableAttributes(name) },
       onUpdate: ({ editor: e }) => {
-        onChange?.(e.getHTML());
-        if (onChangeMarkdown) {
-          onChangeMarkdown(getMarkdownStorage(e)?.getMarkdown() ?? "");
+        onValueChange?.(e.getHTML());
+        if (onMarkdownChange) {
+          onMarkdownChange(getMarkdownStorage(e)?.getMarkdown() ?? "");
         }
       },
     });
@@ -228,6 +235,11 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
         editor.setEditable(!disabled);
       }
     }, [editor, disabled]);
+
+    // A label that changes renames the editable area.
+    useEffect(() => {
+      editor?.setOptions({ editorProps: { attributes: editableAttributes(name) } });
+    }, [editor, name]);
 
     // Force re-render on selection / state change so toolbar active states update.
     useEffect(() => {
@@ -245,8 +257,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
       ref,
       () => ({
         editor,
-        getMarkdown: () =>
-          editor ? (getMarkdownStorage(editor)?.getMarkdown() ?? "") : "",
+        getMarkdown: () => (editor ? (getMarkdownStorage(editor)?.getMarkdown() ?? "") : ""),
         getHTML: () => editor?.getHTML() ?? "",
       }),
       [editor],
@@ -257,20 +268,13 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
     const handleInsertLink = () => {
       const current = editor.getAttributes("link").href as string | undefined;
       const url =
-        typeof window !== "undefined"
-          ? window.prompt("Enter URL", current ?? "https://")
-          : null;
+        typeof window !== "undefined" ? window.prompt("Enter URL", current ?? "https://") : null;
       if (url === null) return;
       if (url === "") {
         editor.chain().focus().extendMarkRange("link").unsetLink().run();
         return;
       }
-      editor
-        .chain()
-        .focus()
-        .extendMarkRange("link")
-        .setLink({ href: url })
-        .run();
+      editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
     };
 
     const handleInsertImage = () => {
@@ -279,9 +283,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
         return;
       }
       const url =
-        typeof window !== "undefined"
-          ? window.prompt("Enter image URL", "https://")
-          : null;
+        typeof window !== "undefined" ? window.prompt("Enter image URL", "https://") : null;
       if (!url) return;
       editor.chain().focus().setImage({ src: url }).run();
     };
@@ -299,28 +301,20 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
     };
 
     const items = resolveToolbar(toolbar);
-    const chars = showCount
-      ? (editor.storage.characterCount?.characters?.() ?? 0)
-      : 0;
+    const chars = showCount ? (editor.storage.characterCount?.characters?.() ?? 0) : 0;
     const words = showCount ? (editor.storage.characterCount?.words?.() ?? 0) : 0;
 
     const renderToolbarItem = (item: ToolbarItem, idx: number): ReactNode => {
       switch (item) {
         case "separator":
-          return (
-            <div
-              key={`sep-${idx}`}
-              className="wui-editor__toolbar-sep"
-              aria-hidden="true"
-            />
-          );
+          return <div key={`sep-${idx}`} className="wui-editor__toolbar-sep" aria-hidden="true" />;
         case "bold":
           return (
             <ToolbarBtn
               key="bold"
               action={() => editor.chain().focus().toggleBold().run()}
               isActive={editor.isActive("bold")}
-              label="Bold"
+              label={strings.bold}
               shortcut="Ctrl/Cmd+B"
             >
               <strong>B</strong>
@@ -332,7 +326,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               key="italic"
               action={() => editor.chain().focus().toggleItalic().run()}
               isActive={editor.isActive("italic")}
-              label="Italic"
+              label={strings.italic}
               shortcut="Ctrl/Cmd+I"
             >
               <em>I</em>
@@ -344,7 +338,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               key="strike"
               action={() => editor.chain().focus().toggleStrike().run()}
               isActive={editor.isActive("strike")}
-              label="Strikethrough"
+              label={strings.strike}
               shortcut="Ctrl/Cmd+Shift+X"
             >
               <s>S</s>
@@ -354,11 +348,9 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
           return (
             <ToolbarBtn
               key="h1"
-              action={() =>
-                editor.chain().focus().toggleHeading({ level: 1 }).run()
-              }
+              action={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
               isActive={editor.isActive("heading", { level: 1 })}
-              label="Heading 1"
+              label={`H1 ${strings.heading(1, format)}`}
               shortcut="Ctrl/Cmd+Alt+1"
             >
               H1
@@ -368,11 +360,9 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
           return (
             <ToolbarBtn
               key="h2"
-              action={() =>
-                editor.chain().focus().toggleHeading({ level: 2 }).run()
-              }
+              action={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
               isActive={editor.isActive("heading", { level: 2 })}
-              label="Heading 2"
+              label={`H2 ${strings.heading(2, format)}`}
               shortcut="Ctrl/Cmd+Alt+2"
             >
               H2
@@ -382,11 +372,9 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
           return (
             <ToolbarBtn
               key="h3"
-              action={() =>
-                editor.chain().focus().toggleHeading({ level: 3 }).run()
-              }
+              action={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
               isActive={editor.isActive("heading", { level: 3 })}
-              label="Heading 3"
+              label={`H3 ${strings.heading(3, format)}`}
               shortcut="Ctrl/Cmd+Alt+3"
             >
               H3
@@ -398,7 +386,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               key="bulletList"
               action={() => editor.chain().focus().toggleBulletList().run()}
               isActive={editor.isActive("bulletList")}
-              label="Bullet list"
+              label={strings.bulletList}
               shortcut="Ctrl/Cmd+Shift+8"
             >
               &bull;
@@ -410,7 +398,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               key="orderedList"
               action={() => editor.chain().focus().toggleOrderedList().run()}
               isActive={editor.isActive("orderedList")}
-              label="Numbered list"
+              label={`1. ${strings.orderedList}`}
               shortcut="Ctrl/Cmd+Shift+7"
             >
               1.
@@ -422,7 +410,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               key="blockquote"
               action={() => editor.chain().focus().toggleBlockquote().run()}
               isActive={editor.isActive("blockquote")}
-              label="Blockquote"
+              label={strings.blockquote}
               shortcut="Ctrl/Cmd+Shift+B"
             >
               &ldquo;
@@ -434,7 +422,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               key="code"
               action={() => editor.chain().focus().toggleCode().run()}
               isActive={editor.isActive("code")}
-              label="Inline code"
+              label={strings.code}
               shortcut="Ctrl/Cmd+E"
             >
               {"</>"}
@@ -446,7 +434,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               key="codeBlock"
               action={() => editor.chain().focus().toggleCodeBlock().run()}
               isActive={editor.isActive("codeBlock")}
-              label="Code block"
+              label={strings.codeBlock}
               shortcut="Ctrl/Cmd+Alt+C"
             >
               {"{ }"}
@@ -458,7 +446,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               key="link"
               action={handleInsertLink}
               isActive={editor.isActive("link")}
-              label="Link"
+              label={strings.link}
               shortcut="Ctrl/Cmd+K"
             >
               <span aria-hidden="true">&#128279;</span>
@@ -466,11 +454,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
           );
         case "image":
           return (
-            <ToolbarBtn
-              key="image"
-              action={handleInsertImage}
-              label="Insert image"
-            >
+            <ToolbarBtn key="image" action={handleInsertImage} label={strings.image}>
               <span aria-hidden="true">&#128247;</span>
             </ToolbarBtn>
           );
@@ -479,7 +463,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
             <ToolbarBtn
               key="undo"
               action={() => editor.chain().focus().undo().run()}
-              label="Undo"
+              label={strings.undo}
               shortcut="Ctrl/Cmd+Z"
               disabled={!editor.can().undo()}
             >
@@ -491,7 +475,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
             <ToolbarBtn
               key="redo"
               action={() => editor.chain().focus().redo().run()}
-              label="Redo"
+              label={strings.redo}
               shortcut="Ctrl/Cmd+Shift+Z"
               disabled={!editor.can().redo()}
             >
@@ -504,18 +488,16 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
     };
 
     return (
+      // biome-ignore lint/a11y/useSemanticElements: the element Biome offers for role="group" is <fieldset>, which groups form controls and joins `form.elements`; this groups a toolbar and a contenteditable document under one name, which the ARIA group on a div does without that.
       <div
         ref={rootRef}
         className={cn("wui-editor", className)}
-        data-disabled={disabled || undefined}
+        data-wui-component="editor"
+        data-disabled={disabled ? "" : undefined}
         role="group"
-        aria-label={label || "Rich text editor"}
+        aria-label={name}
       >
-        <div
-          className="wui-editor__toolbar"
-          role="toolbar"
-          aria-label="Formatting options"
-        >
+        <div className="wui-editor__toolbar" role="toolbar" aria-label={strings.toolbar}>
           {items.map((item, idx) => renderToolbarItem(item, idx))}
         </div>
         {onImageUpload ? (
@@ -533,20 +515,16 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
           <EditorContent editor={editor} />
         </div>
         {bubbleMenu ? (
-          <BubbleMenu
-            editor={editor}
-            className="wui-editor__bubble"
-            options={{ placement: "top" }}
-          >
+          <BubbleMenu editor={editor} className="wui-editor__bubble" options={{ placement: "top" }}>
             <div
               className="wui-editor__bubble-inner"
               role="toolbar"
-              aria-label="Selection formatting"
+              aria-label={strings.selectionToolbar}
             >
               <ToolbarBtn
                 action={() => editor.chain().focus().toggleBold().run()}
                 isActive={editor.isActive("bold")}
-                label="Bold"
+                label={strings.bold}
                 shortcut="Ctrl/Cmd+B"
               >
                 <strong>B</strong>
@@ -554,7 +532,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               <ToolbarBtn
                 action={() => editor.chain().focus().toggleItalic().run()}
                 isActive={editor.isActive("italic")}
-                label="Italic"
+                label={strings.italic}
                 shortcut="Ctrl/Cmd+I"
               >
                 <em>I</em>
@@ -562,7 +540,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               <ToolbarBtn
                 action={handleInsertLink}
                 isActive={editor.isActive("link")}
-                label="Link"
+                label={strings.link}
                 shortcut="Ctrl/Cmd+K"
               >
                 <span aria-hidden="true">&#128279;</span>
@@ -571,12 +549,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
           </BubbleMenu>
         ) : null}
         {showCount ? (
-          <div
-            className="wui-editor__count"
-            aria-live="polite"
-            data-testid="editor-count"
-          >
-            {chars} characters &middot; {words} words
+          <div className="wui-editor__count" aria-live="polite" data-testid="editor-count">
+            {strings.count(chars, words, format)}
           </div>
         ) : null}
       </div>

@@ -1,6 +1,6 @@
 # @weiui/react
 
-Styled React components built on `@weiui/headless` and `@weiui/css`. The top layer of the WeiUI stack — drop it in, get an accessible, theme-aware UI.
+Styled React components built on their own unstyled layer (`@weiui/react/headless`) and `@weiui/css`. The top layer of the WeiUI stack — drop it in, get an accessible, theme-aware UI.
 
 ## Install
 
@@ -24,7 +24,7 @@ import { Button, Dialog, DialogContent, DialogTrigger } from "@weiui/react";
     <Button variant="solid">Open</Button>
   </DialogTrigger>
   <DialogContent>Hello from WeiUI</DialogContent>
-</Dialog>
+</Dialog>;
 ```
 
 ## Entry points
@@ -32,10 +32,10 @@ import { Button, Dialog, DialogContent, DialogTrigger } from "@weiui/react";
 Heavy dependencies live on dedicated subpaths so the main barrel stays light:
 
 ```tsx
-import { Button } from "@weiui/react";            // main barrel, no TipTap/Recharts
-import { Editor } from "@weiui/react/editor";     // TipTap
+import { Button } from "@weiui/react"; // main barrel, no TipTap/Recharts
+import { Editor } from "@weiui/react/editor"; // TipTap
 import { DataTable } from "@weiui/react/data-table"; // TanStack Table
-import { BarChart } from "@weiui/react/chart";    // Recharts
+import { BarChart } from "@weiui/react/chart"; // Recharts
 ```
 
 ## Features

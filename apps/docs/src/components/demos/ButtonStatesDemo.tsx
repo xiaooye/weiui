@@ -1,8 +1,10 @@
 "use client";
 
 import { Button } from "@weiui/react";
+import { useMessages } from "../../i18n/client";
 
 export function ButtonStatesDemo() {
+  const labels = useMessages().buttonDemo;
   return (
     <div
       style={{
@@ -12,8 +14,8 @@ export function ButtonStatesDemo() {
         alignItems: "center",
       }}
     >
-      <Button>Default</Button>
-      <Button disabled>Disabled</Button>
+      <Button>{labels.normal}</Button>
+      <Button disabled>{labels.disabled}</Button>
     </div>
   );
 }

@@ -9,21 +9,37 @@
   @media (prefers-reduced-motion: no-preference) {
     .wui-skeleton::after {
       content: "";
-      position: absolute; inset: 0;
+      position: absolute;
+      inset: 0;
       background-image: linear-gradient(
         90deg,
         transparent 0%,
         color-mix(in oklch, var(--wui-color-background) 50%, transparent) 50%,
         transparent 100%
       );
-      animation: wui-skeleton-shimmer 1.6s var(--wui-motion-easing-standard) infinite;
+      animation: wui-skeleton-shimmer 1.6s var(--wui-motion-easing-standard) 3;
     }
   }
   @keyframes wui-skeleton-shimmer {
-    0%   { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
   }
-  .wui-skeleton--circle { border-radius: var(--wui-shape-radius-full); }
-  .wui-skeleton--line   { block-size: 1em; }
-  .wui-skeleton--text   { block-size: 1em; border-radius: var(--wui-shape-radius-sm); }
+  .wui-skeleton--circle {
+    border-radius: var(--wui-shape-radius-full);
+  }
+  .wui-skeleton--text {
+    block-size: 1em;
+    border-radius: var(--wui-shape-radius-sm);
+  }
+
+  @media (forced-colors: active) {
+    /* A placeholder is a fill: it gets a border to keep its shape. */
+    .wui-skeleton {
+      border: 1px solid GrayText;
+    }
+  }
 }

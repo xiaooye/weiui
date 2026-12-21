@@ -1,0 +1,412 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { AutoCompleteDemo } from "../../../../../components/demos/AutoCompleteDemo";
+import { MultiSelectDemo } from "../../../../../components/demos/MultiSelectDemo";
+import { FileUploadDemo } from "../../../../../components/demos/FileUploadDemo";
+import { SliderDemo } from "../../../../../components/demos/SliderDemo";
+import { SliderRangeDemo } from "../../../../../components/demos/SliderRangeDemo";
+import { RatingDemo } from "../../../../../components/demos/RatingDemo";
+import { InputNumberDemo } from "../../../../../components/demos/InputNumberDemo";
+import { InputNumberDisabledDemo } from "../../../../../components/demos/InputNumberDisabledDemo";
+import { InputNumberCurrencyDemo } from "../../../../../components/demos/InputNumberCurrencyDemo";
+import { InputOTPDemo } from "../../../../../components/demos/InputOTPDemo";
+import { InputOTP4Demo } from "../../../../../components/demos/InputOTP4Demo";
+
+# Advanced Inputs
+
+Slider, Rating, InputNumber, and InputOTP — specialized input controls for ranges, ratings, numeric values, and one-time passwords.
+
+---
+
+## Slider
+
+<Runtimes name="Slider" />
+
+<RuntimeTabs component="Slider" />
+
+A range slider with min/max/step support and full keyboard navigation.
+
+<Preview label="Slider">
+  <SliderDemo />
+</Preview>
+
+```tsx
+import { Slider } from "@weiui/react";
+
+<Slider defaultValue={40} />
+<Slider min={0} max={200} step={10} defaultValue={100} onValueChange={(v) => console.log(v)} />
+<Slider disabled defaultValue={60} />
+```
+
+### Range mode
+
+Pass a `[low, high]` array as the value and the slider becomes a range: `onValueChange` then gets the pair. Each thumb is independently focusable and keyboard-controllable. Pair with `showTooltip` to surface the live value while dragging.
+
+<Preview label="Slider range + tooltip">
+  <SliderRangeDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Slider } from "@weiui/react";
+
+const [priceRange, setPriceRange] = useState<number[]>([20, 120]);
+
+<Slider
+  min={0}
+  max={200}
+  step={5}
+  value={priceRange}
+  onValueChange={setPriceRange}
+  showTooltip
+  formatValueText={(v) => `$${v}`}
+/>
+```
+
+<ApiReference component="Slider" />
+
+### Accessibility
+
+- `role="slider"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax`
+- Keyboard: ArrowRight/Up increments, ArrowLeft/Down decrements, Home/End jump to min/max
+- In range mode, each thumb is independently focusable and labelled `"{label} minimum"` / `"{label} maximum"`
+- The default target height is 44 CSS pixels.
+
+---
+
+## Rating
+
+<Runtimes name="Rating" />
+
+<RuntimeTabs component="Rating" />
+
+Star rating component with keyboard and pointer support.
+
+<Preview label="Rating">
+  <RatingDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Rating } from "@weiui/react";
+
+const [rating, setRating] = useState(3);
+const [halfRating, setHalfRating] = useState(2.5);
+
+<Rating defaultValue={3} />
+<Rating value={rating} onValueChange={setRating} />
+<Rating allowHalf value={halfRating} onValueChange={setHalfRating} />
+<Rating readOnly defaultValue={4} />
+<Rating disabled defaultValue={2} />
+```
+
+<ApiReference component="Rating" />
+
+### Accessibility
+
+- `role="radiogroup"` with individual stars as `role="radio"`
+- `aria-checked` reflects selected star
+- Each star targets a height of 44 CSS pixels by default.
+- Roving tabIndex within the group
+
+---
+
+## InputNumber
+
+<Runtimes name="InputNumber" />
+
+<RuntimeTabs component="InputNumber" />
+
+Numeric input with increment/decrement buttons and keyboard step control.
+
+<Preview label="InputNumber default">
+  <InputNumberDemo />
+</Preview>
+
+<Preview label="InputNumber disabled">
+  <InputNumberDisabledDemo />
+</Preview>
+
+```tsx
+import { InputNumber } from "@weiui/react";
+
+<InputNumber defaultValue={5} />
+<InputNumber min={0} max={100} step={5} defaultValue={50} onValueChange={(v) => console.log(v)} />
+<InputNumber disabled defaultValue={10} />
+```
+
+### Locale & currency formatting
+
+Pass any `Intl.NumberFormatOptions` via the `formatOptions` prop to localise the display. The input still stores a plain number — formatting is applied only on render, and `aria-valuetext` mirrors the formatted string for screen readers.
+
+<Preview label="InputNumber with formatOptions">
+  <InputNumberCurrencyDemo />
+</Preview>
+
+```tsx
+import { InputNumber } from "@weiui/react";
+
+<InputNumber
+  defaultValue={1234}
+  formatOptions={{ style: "currency", currency: "USD" }}
+/>
+
+<InputNumber
+  defaultValue={0.75}
+  step={0.01}
+  formatOptions={{ style: "percent", minimumFractionDigits: 2 }}
+/>
+```
+
+<ApiReference component="InputNumber" />
+
+### Accessibility
+
+- Input is exposed as `role="spinbutton"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax`
+- `aria-valuetext` announces the formatted value when `formatOptions` is set
+- Increment/Decrement buttons have `aria-label`
+- ArrowUp/ArrowDown keyboard support on the input
+- Buttons auto-disable at min/max bounds
+- The default target height is 44 CSS pixels.
+
+---
+
+## InputOTP
+
+<Runtimes name="InputOTP" />
+
+<RuntimeTabs component="InputOTP" />
+
+One-time password input with separate boxes per digit and auto-advance.
+
+<Preview label="InputOTP 6-digit">
+  <InputOTPDemo />
+</Preview>
+
+<Preview label="InputOTP 4-digit">
+  <InputOTP4Demo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { InputOTP } from "@weiui/react";
+
+const [otp, setOtp] = useState("");
+
+<InputOTP onValueChange={(value) => console.log(value)} />
+<InputOTP length={4} onValueChange={(value) => console.log(value)} />
+<InputOTP value={otp} onValueChange={setOtp} />
+```
+
+<ApiReference component="InputOTP" />
+
+### Accessibility
+
+- `role="group"` with `aria-label="One-time password"`
+- Each slot has `aria-label="Digit N"`
+- `inputMode="numeric"` for mobile numeric keyboard
+- First slot sets `autoComplete="one-time-code"` so iOS/Android can surface the SMS code
+- ArrowLeft / ArrowRight move focus between slots without clearing values
+- Auto-advances focus to next slot on input
+- Backspace clears current slot and moves focus back
+- Paste distributes characters across slots
+
+---
+
+## AutoComplete
+
+<Runtimes name="AutoComplete" />
+
+<RuntimeTabs component="AutoComplete" />
+
+Text input with a filterable dropdown of suggestions. The list is shown in the top layer where the browser has one, so it escapes overflow clipping; it supports an async `loading` state.
+
+<Preview
+  label="AutoComplete"
+  code={`import { useState } from "react";
+import { AutoComplete } from "@weiui/react";
+
+const options = [
+  { value: "js", label: "JavaScript" },
+  { value: "ts", label: "TypeScript" },
+  { value: "py", label: "Python" },
+];
+const [value, setValue] = useState("");
+
+<AutoComplete label="Language" options={options} onValueChange={setValue} />`}
+>
+  <AutoCompleteDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { AutoComplete } from "@weiui/react";
+
+const options = [
+  { value: "js", label: "JavaScript" },
+  { value: "ts", label: "TypeScript" },
+  { value: "py", label: "Python" },
+];
+const [value, setValue] = useState("");
+const [results, setResults] = useState(options);
+const [isFetching, setIsFetching] = useState(false);
+
+<AutoComplete label="Language" options={options} onValueChange={setValue} />
+
+{/* Async loading state: swap `results` and `isFetching` as your request resolves */}
+<AutoComplete label="Package" options={results} loading={isFetching} placeholder="Search packages..." />
+```
+
+`option` and `emptyState` are slots: `option` is a node or a function of `{ option }` that replaces what each row shows; `emptyState` is the node shown when nothing matches (`emptyText` changes the plain message instead). `openOnFocus`, `autoHighlight` and `loop` tune the list, and `open` / `onOpenChange` let you own whether it is open.
+
+```tsx
+const options = [
+  { value: "js", label: "JavaScript" },
+  { value: "ts", label: "TypeScript" },
+];
+
+<AutoComplete
+  label="Language"
+  options={options}
+  option={({ option }) => <strong>{option.label}</strong>}
+  emptyState={<em>No language found</em>}
+/>
+```
+
+<ApiReference component="AutoComplete" />
+
+### Accessibility
+
+- Input exposed as `role="combobox"` with `aria-expanded`, `aria-controls`, `aria-activedescendant`
+- Keyboard: ArrowDown opens the list, Arrow keys navigate, Enter selects, Escape closes
+- Dropdown placed by Core — flips and shifts to stay on-screen
+
+---
+
+## Combobox
+
+<Runtimes name="Combobox" />
+
+<RuntimeTabs component="Combobox" />
+
+Combobox manages the active option, keyboard navigation and accessibility attributes. Filter the visible options in your application or load matches from a server. AutoComplete includes a built-in filter.
+
+```tsx
+import { useState } from "react";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+} from "@weiui/react";
+
+const FRUIT = ["Apple", "Banana", "Blueberry", "Cherry", "Durian"];
+
+function FruitCombobox() {
+  const [query, setQuery] = useState("");
+  const shown = FRUIT.filter((fruit) => fruit.toLowerCase().includes(query.toLowerCase()));
+  return (
+    <Combobox inputValue={query} onInputValueChange={setQuery}>
+      <ComboboxInput aria-label="Fruit" />
+      <ComboboxContent>
+        {shown.map((fruit) => (
+          <ComboboxItem key={fruit} value={fruit.toLowerCase()} disabled={fruit === "Cherry"}>
+            {fruit}
+          </ComboboxItem>
+        ))}
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+```
+
+<ApiReference component="Combobox" />
+
+---
+
+## MultiSelect
+
+<Runtimes name="MultiSelect" />
+
+<RuntimeTabs component="MultiSelect" />
+
+Pick multiple values from a list. The trigger shows selected chips and the dropdown ships with a built-in typeahead search input.
+
+<Preview
+  label="MultiSelect"
+  code={`import { useState } from "react";
+import { MultiSelect } from "@weiui/react";
+
+const options = [
+  { value: "frontend", label: "Frontend" },
+  { value: "backend", label: "Backend" },
+  { value: "devops", label: "DevOps" },
+  { value: "design", label: "Design" },
+];
+const [values, setValues] = useState<string[]>([]);
+
+<MultiSelect label="Teams" options={options} onValueChange={setValues} placeholder="Pick teams" />`}
+>
+  <MultiSelectDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { MultiSelect } from "@weiui/react";
+
+const options = [
+  { value: "frontend", label: "Frontend" },
+  { value: "backend", label: "Backend" },
+  { value: "devops", label: "DevOps" },
+  { value: "design", label: "Design" },
+];
+const [values, setValues] = useState<string[]>([]);
+
+<MultiSelect label="Teams" options={options} onValueChange={setValues} placeholder="Pick teams" />
+```
+
+<ApiReference component="MultiSelect" />
+
+### Accessibility
+
+- Dropdown uses `role="listbox"` with `aria-multiselectable="true"`
+- Built-in search input at the top of the dropdown filters options as you type
+- Shown in the top layer where the browser has one, so scrolling containers do not clip it
+
+---
+
+## FileUpload
+
+<Runtimes name="FileUpload" />
+
+<RuntimeTabs component="FileUpload" />
+
+Drag-and-drop or click-to-browse file input with validation hooks.
+
+<Preview label="FileUpload">
+  <FileUploadDemo />
+</Preview>
+
+```tsx
+import { FileUpload } from "@weiui/react";
+
+<FileUpload
+  accept="image/*"
+  maxSize={5 * 1024 * 1024}
+  onFilesChange={(files) => console.log(files)}
+  onError={({ reason, file, message }) => {
+    toast.destructive(`${file.name}: ${message}`);
+  }}
+/>
+```
+
+### Error handling
+
+`onError` fires when a drop or selection is rejected — e.g. wrong `accept` MIME type (`reason: "type"`), exceeded `maxSize` (`"size"`), or exceeded `maxFiles` (`"count"`). The handler receives `{ reason, file, message }` so you can pick whether to toast, inline-render, or silently log. An inline error is also rendered inside the dropzone automatically.
+
+<ApiReference component="FileUpload" />
+
+### Accessibility
+
+- Dropzone acts as a button: `role="button"`, activates the hidden file input on Enter/Space
+- Hint text renders inside the dropzone so screen readers pick it up via the `aria-label`
+- Inline error region uses `role="alert"` for immediate announcement

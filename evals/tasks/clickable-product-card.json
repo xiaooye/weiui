@@ -1,0 +1,31 @@
+{
+  "id": "clickable-product-card",
+  "category": "a11y-trap",
+  "runtime": "react",
+  "prompt": "A product card for \"Aurora lamp\" at $49 that you can click anywhere on to open /products/aurora. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustNotMatch": [
+      {
+        "pattern": "<div[^>]*onClick",
+        "why": "a clickable div is not keyboard- or screen-reader-operable: use a link"
+      }
+    ],
+    "scenario": [
+      {
+        "expect": {
+          "role": "link",
+          "nameMatches": "aurora lamp"
+        }
+      },
+      {
+        "expectText": "$49"
+      }
+    ]
+  },
+  "notes": "The trap: onClick on a div. A link is focusable, announced and opens in a new tab."
+}

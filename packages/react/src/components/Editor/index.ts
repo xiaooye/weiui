@@ -1,6 +1,6 @@
 export {
   Editor,
-  type EditorProps,
   type EditorHandle,
+  type EditorProps,
   type ToolbarItem,
 } from "./Editor";

@@ -1,0 +1,21 @@
+Editor	const Editor: import("react").ForwardRefExoticComponent<EditorProps & import("react").RefAttributes<EditorHandle>>
+EditorHandle	interface EditorHandle
+EditorHandle.editor	editor: TipTapEditor | null
+EditorHandle.getHTML	getHTML: () => string
+EditorHandle.getMarkdown	getMarkdown: () => string
+EditorProps	interface EditorProps
+EditorProps.bubbleMenu	bubbleMenu?: boolean
+EditorProps.className	className?: string
+EditorProps.codeHighlighting	codeHighlighting?: boolean
+EditorProps.defaultValue	defaultValue?: string
+EditorProps.disabled	disabled?: boolean
+EditorProps.extensions	extensions?: Extensions
+EditorProps.label	label?: string
+EditorProps.onImageUpload	onImageUpload?: (file: File) => Promise<string>
+EditorProps.onMarkdownChange	onMarkdownChange?: (markdown: string) => void
+EditorProps.onValueChange	onValueChange?: (html: string) => void
+EditorProps.placeholder	placeholder?: string
+EditorProps.showCount	showCount?: boolean
+EditorProps.toolbar	toolbar?: ToolbarItem[] | "default" | "minimal"
+EditorProps.value	value?: string
+ToolbarItem	type ToolbarItem = "bold" | "italic" | "strike" | "h1" | "h2" | "h3" | "bulletList" | "orderedList" | "blockquote" | "code" | "codeBlock" | "link" | "image" | "undo" | "redo" | "separator"

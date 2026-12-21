@@ -1,30 +1,54 @@
 @layer wui-elements {
-  .wui-stepper { display: flex; align-items: center; gap: var(--wui-spacing-2); }
-  .wui-stepper--vertical { flex-direction: column; align-items: flex-start; }
+  .wui-stepper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+  }
+  .wui-stepper--vertical {
+    flex-flow: column nowrap;
+    align-items: flex-start;
+  }
   .wui-step {
-    display: flex; align-items: center; gap: var(--wui-spacing-2);
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
     font-size: var(--wui-font-size-sm);
   }
   .wui-step__indicator {
-    display: flex; align-items: center; justify-content: center;
-    inline-size: 32px; block-size: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
     border-radius: var(--wui-shape-radius-full);
     border: 2px solid var(--wui-color-border);
-    font-size: var(--wui-font-size-sm); font-weight: var(--wui-font-weight-medium);
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-medium);
     color: var(--wui-color-muted-foreground);
     flex-shrink: 0;
   }
-  .wui-step[data-active] .wui-step__indicator { border-color: var(--wui-color-primary); color: var(--wui-color-primary); }
+  .wui-step[data-active] .wui-step__indicator {
+    border-color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
+  }
   .wui-step[data-completed] .wui-step__indicator {
     background-color: var(--wui-color-primary);
     border-color: var(--wui-color-primary);
     color: var(--wui-color-primary-foreground);
     box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.12);
   }
-  .wui-step__label { font-weight: var(--wui-font-weight-medium); }
-  .wui-step__description { color: var(--wui-color-muted-foreground); font-size: var(--wui-font-size-xs); }
+  .wui-step__label {
+    font-weight: var(--wui-font-weight-medium);
+  }
+  .wui-step__description {
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+  }
   .wui-step__separator {
-    flex: 1; block-size: 2px; min-inline-size: var(--wui-spacing-8);
+    flex: 1;
+    block-size: 2px;
+    min-inline-size: var(--wui-spacing-8);
     background-color: var(--wui-color-border);
   }
   .wui-step__separator {
@@ -39,7 +63,9 @@
     inline-size: 0;
     background-color: var(--wui-color-primary);
   }
-  .wui-step__separator[data-completed]::before { inline-size: 100%; }
+  .wui-step__separator[data-completed]::before {
+    inline-size: 100%;
+  }
   .wui-step[data-error] .wui-step__indicator {
     border-color: var(--wui-color-danger);
     background-color: var(--wui-color-danger);
@@ -56,8 +82,10 @@
     outline: 3px solid var(--wui-color-ring);
     outline-offset: 2px;
   }
-  .wui-step[data-clickable]:hover .wui-step__indicator {
-    border-color: var(--wui-color-primary);
+  @media (hover: hover) {
+    .wui-step[data-clickable]:hover .wui-step__indicator {
+      border-color: var(--wui-color-primary);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -70,6 +98,28 @@
       transition-property: inline-size;
       transition-duration: var(--wui-motion-duration-moderate);
       transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* Completed is a fill: the selection colors; active keeps its border, made thicker. */
+    .wui-step[data-completed] .wui-step__indicator {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
+    .wui-step[data-active] .wui-step__indicator {
+      border-width: 3px;
+    }
+    .wui-step__separator[data-completed]::before {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+    /* A step that can be pressed is a button: an outline gives it a button's shape. */
+    .wui-step[data-clickable]:not(:focus-visible) {
+      outline: 1px solid ButtonText;
+      outline-offset: 2px;
     }
   }
 }

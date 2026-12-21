@@ -1,10 +1,13 @@
 {
   "name": "@weiui/tokens",
   "version": "0.1.0",
+  "private": true,
   "description": "WeiUI design tokens — W3C Design Tokens Community Group JSON source-of-truth exported as CSS custom properties and TypeScript.",
   "author": "WeiUI Contributors",
-  "license": "MIT",
-  "publishConfig": { "access": "public" },
+  "license": "BSD-3-Clause-Attribution",
+  "publishConfig": {
+    "access": "public"
+  },
   "homepage": "https://ui.wei-dev.com/",
   "repository": {
     "type": "git",
@@ -25,8 +28,16 @@
   ],
   "type": "module",
   "exports": {
-    "./tokens.css": "./dist/tokens.css",
+    "./tokens.css": {
+      "types": "./dist/style.d.ts",
+      "default": "./dist/tokens.css"
+    },
     "./tokens.json": "./dist/tokens.json",
+    "./tokens.dtcg.json": "./dist/tokens.dtcg.json",
+    "./tokens.dtcg.dark.json": "./dist/tokens.dtcg.dark.json",
+    "./WeiTokens.swift": "./dist/WeiTokens.swift",
+    "./WeiTokens.kt": "./dist/WeiTokens.kt",
+    "./WeiTokens.xaml": "./dist/WeiTokens.xaml",
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
@@ -39,13 +50,16 @@
   "scripts": {
     "build": "tsx scripts/build.ts",
     "validate": "tsx scripts/validate.ts",
-    "test": "vitest run"
+    "theme": "tsx scripts/theme.ts",
+    "test": "node ../../scripts/vitest-guard.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@weiui/a11y": "workspace:*"
   },
   "devDependencies": {
-    "tsx": "^4.19",
-    "vitest": "^4.1"
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "vitest": "5.1.2"
   }
 }

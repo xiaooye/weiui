@@ -1,0 +1,53 @@
+{
+  "id": "drawer-filters",
+  "category": "a11y-trap",
+  "runtime": "react",
+  "prompt": "A \"Filters\" button that slides a panel in from the right. The panel has two checkboxes, \"In stock\" and \"On sale\", and a \"Done\" button that closes it. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Drawer", "DrawerTrigger", "DrawerContent"],
+    "scenario": [
+      {
+        "click": {
+          "role": "button",
+          "name": "Filters"
+        }
+      },
+      {
+        "expect": {
+          "role": "dialog",
+          "name": "Filters"
+        }
+      },
+      {
+        "click": {
+          "role": "checkbox",
+          "name": "In stock"
+        }
+      },
+      {
+        "expect": {
+          "role": "checkbox",
+          "name": "In stock",
+          "checked": true
+        }
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Done"
+        }
+      },
+      {
+        "expectNone": {
+          "role": "dialog"
+        }
+      }
+    ]
+  },
+  "notes": "A drawer has no title part: it takes aria-label (WUI005)."
+}

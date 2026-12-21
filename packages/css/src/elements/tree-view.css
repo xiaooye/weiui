@@ -24,7 +24,7 @@
     display: flex;
     align-items: center;
     gap: var(--wui-spacing-1);
-    min-block-size: 44px;
+    min-block-size: var(--wui-size-target);
     padding-inline: var(--wui-spacing-2);
     padding-block: var(--wui-spacing-1);
     border-radius: var(--wui-shape-radius-md);
@@ -36,16 +36,22 @@
     font-size: inherit;
     color: inherit;
   }
-  .wui-tree__node:hover {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 4%, transparent);
+  @media (hover: hover) {
+    .wui-tree__node:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 4%, transparent);
+    }
   }
-  .wui-tree__node:focus-visible {
+  /* The treeitem takes focus; its own row shows it. */
+  .wui-tree__item:focus {
+    outline: none;
+  }
+  .wui-tree__item:focus-visible > .wui-tree__node {
     outline: 3px solid var(--wui-color-ring);
     outline-offset: -3px;
   }
   .wui-tree__node[data-selected] {
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-tree__toggle {
     display: inline-flex;
@@ -79,12 +85,86 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* The checkbox is its own hit area (it has no label), so the input itself is a
+     --wui-size-target square; the 16px box and its mark are drawn inside it, as checkbox.css draws
+     its mark, so the drawn control is the size it always was. */
   .wui-tree__checkbox {
+    appearance: none;
+    -webkit-appearance: none;
     flex-shrink: 0;
+    display: inline-grid;
+    place-content: center;
+    inline-size: var(--wui-size-target);
+    block-size: var(--wui-size-target);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    color: var(--wui-color-primary-foreground);
+  }
+  .wui-tree__checkbox::before,
+  .wui-tree__checkbox::after {
+    content: "";
+    grid-area: 1 / 1;
+  }
+  .wui-tree__checkbox::before {
+    box-sizing: border-box;
     inline-size: 16px;
     block-size: 16px;
-    cursor: pointer;
-    accent-color: var(--wui-color-primary);
+    border: 1.5px solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-sm);
+    background-color: var(--wui-color-background);
+  }
+  .wui-tree__checkbox::after {
+    place-self: center;
+    inline-size: 10px;
+    block-size: 10px;
+    transform: scale(0);
+    background-color: currentColor;
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  }
+  .wui-tree__checkbox:checked::before,
+  .wui-tree__checkbox:indeterminate::before {
+    background-color: var(--wui-color-primary);
+    border-color: var(--wui-color-primary);
+  }
+  .wui-tree__checkbox:checked::after,
+  .wui-tree__checkbox:indeterminate::after {
+    transform: scale(1);
+  }
+  .wui-tree__checkbox:indeterminate::after {
+    clip-path: polygon(10% 40%, 90% 40%, 90% 60%, 10% 60%);
+  }
+  .wui-tree__checkbox:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+    border-radius: var(--wui-shape-radius-md);
+  }
+  .wui-tree__checkbox:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  @media (forced-colors: active) {
+    /* The input itself carries the boundary; the mark is the selection colors. */
+    .wui-tree__checkbox {
+      border: 1px solid ButtonText;
+      border-radius: var(--wui-shape-radius-md);
+    }
+    .wui-tree__checkbox::before {
+      border-color: ButtonText;
+    }
+    .wui-tree__checkbox:checked::before,
+    .wui-tree__checkbox:indeterminate::before {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      border-color: Highlight;
+    }
+    .wui-tree__checkbox:checked::after,
+    .wui-tree__checkbox:indeterminate::after {
+      forced-color-adjust: none;
+      background-color: HighlightText;
+    }
   }
   .wui-tree__icon {
     display: inline-flex;
@@ -100,8 +180,17 @@
     color: var(--wui-color-muted-foreground);
     margin-inline-start: var(--wui-spacing-1);
   }
-  .wui-tree__node[disabled] {
+  .wui-tree__node[data-disabled] {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    /* The selected node is a tint: it gets the system's selection colors. */
+    .wui-tree__node[data-selected] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
   }
 }

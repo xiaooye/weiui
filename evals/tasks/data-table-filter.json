@@ -1,0 +1,49 @@
+{
+  "id": "data-table-filter",
+  "category": "composition",
+  "runtime": "react",
+  "prompt": "Show a table of four users (name, email, role) that I can search by typing. Use WeiUI's data table. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["DataTable"],
+    "mustMatch": [
+      {
+        "pattern": "@weiui/react/data-table",
+        "why": "DataTable is imported from its subpath"
+      }
+    ],
+    "scenario": [
+      {
+        "expect": {
+          "role": "grid"
+        }
+      },
+      {
+        "expectText": "Email"
+      },
+      {
+        "expectText": "Grace Hopper"
+      },
+      {
+        "fill": {
+          "target": {
+            "role": "textbox",
+            "name": "Search table"
+          },
+          "text": "grace"
+        }
+      },
+      {
+        "expectText": "Grace Hopper"
+      },
+      {
+        "expectNoText": "Ada Lovelace"
+      }
+    ]
+  },
+  "notes": "Heavy components come from their subpath (WUI009)."
+}

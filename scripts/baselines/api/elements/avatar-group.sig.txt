@@ -1,0 +1,7 @@
+WuiAvatarGroupElement	class WuiAvatarGroupElement extends WuiElement<WuiAvatarGroupEventMap>
+WuiAvatarGroupElement.family	static readonly family: Family
+WuiAvatarGroupElement.max	max: number
+WuiAvatarGroupEventMap	interface WuiAvatarGroupEventMap extends HTMLElementEventMap
+defineAvatarGroup	function defineAvatarGroup(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

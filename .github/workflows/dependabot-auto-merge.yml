@@ -1,98 +1,125 @@
 name: Dependabot Auto Merge
 
 on:
+  # Owner-only credential check. Manual runs cannot merge a PR.
+  workflow_dispatch:
   workflow_run:
-    workflows:
-      - Dependabot Gate
-    types:
-      - completed
+    workflows: [Dependabot Gate]
+    types: [completed]
 
+# This privileged workflow never checks out or executes PR content.
 permissions:
+  actions: read
+  checks: read
   contents: read
   pull-requests: read
+  statuses: read
 
 jobs:
   merge:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.repository == 'xiaooye/weiui' &&
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/')))
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Resolve eligible Dependabot pull request
-        id: pr
+      - name: Confirm the tested revision and allowed dependency files
+        id: candidate
+        if: github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
-          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          PR_NUMBER="$RUN_PR_NUMBER"
-
-          if [ -z "$PR_NUMBER" ]; then
-            PR_NUMBER=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
-              -f state=open \
-              -f head="$GITHUB_REPOSITORY_OWNER:$HEAD_BRANCH" \
-              --jq '.[0].number // empty')
-          fi
-
-          if [ -z "$PR_NUMBER" ]; then
-            echo "No pull request associated with this workflow run."
-            echo "eligible=false" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          number=$(gh api -X GET "$repo/pulls" -f state=open -f base=main \
+            -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" |
+            jq -r --arg repo "$GITHUB_REPOSITORY" --arg sha "$HEAD_SHA" '
+              .[] | select(.user.login == "dependabot[bot]" and .draft == false and
+              .head.repo.full_name == $repo and .head.sha == $sha) | .number')
+          [[ "$number" =~ ^[0-9]+$ ]] || exit 0
+          commits=$(gh api --paginate --slurp "$repo/pulls/$number/commits?per_page=100")
+          jq -e --arg sha "$HEAD_SHA" '
+            add | length > 0 and last.sha == $sha and
+            all(.[]; .author.login == "dependabot[bot]" and .commit.verification.verified == true)
+          ' <<< "$commits" >/dev/null || {
+            echo "Manual review required. The PR contains an unverified or non-Dependabot commit."
+            exit 0
+          }
+          base=$(gh api "$repo/commits/main" --jq .sha)
+          jobs=$(gh api "$repo/actions/runs/$RUN_ID/jobs")
+          if ! jq -e --arg gate "Eligible npm update on $base" \
+            'any(.jobs[]; .name == $gate and .conclusion == "success")' <<< "$jobs" >/dev/null; then
+            echo "Manual review or a fresh run against current main is required."
             exit 0
           fi
+          files=$(gh api --paginate --slurp "$repo/pulls/$number/files?per_page=100")
+          count=$(gh api "$repo/pulls/$number" --jq .changed_files)
+          jq -e --argjson count "$count" '
+            add | length == $count and length > 0 and
+            all(.[]; .status == "modified" and
+            (.filename | test("^(pnpm-lock[.]yaml|((apps|packages)/[a-zA-Z0-9._-]+/)?package[.]json)$")))
+          ' <<< "$files" >/dev/null || exit 0
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
 
-          PR=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
-          AUTHOR=$(echo "$PR" | jq -r '.user.login')
-          CURRENT_HEAD_SHA=$(echo "$PR" | jq -r '.head.sha')
-          STATE=$(echo "$PR" | jq -r '.state')
-          DRAFT=$(echo "$PR" | jq -r '.draft')
-
-          if [ "$AUTHOR" != "dependabot[bot]" ]; then
-            echo "PR #$PR_NUMBER was opened by $AUTHOR, not Dependabot."
-            echo "eligible=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [ "$STATE" != "open" ] || [ "$DRAFT" = "true" ]; then
-            echo "PR #$PR_NUMBER is not an open, ready pull request."
-            echo "eligible=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [ "$CURRENT_HEAD_SHA" != "$HEAD_SHA" ]; then
-            echo "PR head moved after the successful gate; refusing stale merge."
-            echo "eligible=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          echo "eligible=true" >> "$GITHUB_OUTPUT"
-          echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
-
-      - name: Validate owner merge token
-        if: steps.pr.outputs.eligible == 'true'
+      - name: Require successful package preflight and no failing or pending checks
+        if: steps.candidate.outputs.number
         env:
-          GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          if [ -z "${GH_TOKEN:-}" ]; then
-            echo "DEPENDABOT_MERGE_TOKEN is missing."
-            exit 1
-          fi
+          set -euo pipefail
+          commit="repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA"
+          for attempt in {1..30}; do
+            checks=$(gh api "$commit/check-runs?per_page=100")
+            statuses=$(gh api "$commit/status")
+            if jq -e '
+              .total_count == (.check_runs|length) and
+              any(.check_runs[]; .app.slug == "github-actions" and
+                .name == "npm Package Preflight" and .conclusion == "success") and
+              all(.check_runs[]; .conclusion == "success" or .conclusion == "skipped")
+            ' <<< "$checks" >/dev/null &&
+              jq -e '.total_count == 0 or .state == "success"' <<< "$statuses" >/dev/null; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Required checks did not finish successfully."
+          exit 1
 
-          LOGIN=$(gh api user --jq '.login')
-          if [ "$LOGIN" != "$GITHUB_REPOSITORY_OWNER" ]; then
-            echo "DEPENDABOT_MERGE_TOKEN authenticates as '$LOGIN', expected '$GITHUB_REPOSITORY_OWNER'."
-            exit 1
-          fi
-
-          CAN_PUSH=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.permissions.push')
-          if [ "$CAN_PUSH" != "true" ]; then
-            echo "DEPENDABOT_MERGE_TOKEN does not have push access to $GITHUB_REPOSITORY."
-            exit 1
-          fi
-
-          echo "Owner merge token is valid for $GITHUB_REPOSITORY."
-
-      - name: Squash merge Dependabot pull request
-        if: steps.pr.outputs.eligible == 'true'
+      - name: Verify owner access and merge only eligible workflow runs
+        if: github.event_name == 'workflow_dispatch' || steps.candidate.outputs.number
         env:
           GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN }}
-          PR_NUMBER: ${{ steps.pr.outputs.number }}
-        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+          NUMBER: ${{ steps.candidate.outputs.number }}
+          BASE: ${{ steps.candidate.outputs.base }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?Missing DEPENDABOT_MERGE_TOKEN}"
+          [[ "$(gh api user --jq .login)" == "$GITHUB_REPOSITORY_OWNER" ]]
+          repo="repos/$GITHUB_REPOSITORY"
+          [[ "$(gh api "$repo" --jq .permissions.push)" == true ]]
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "Owner access verified. Manual runs do not merge pull requests." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ "$GITHUB_EVENT_NAME" == workflow_run && "$NUMBER" =~ ^[0-9]+$ ]]
+          pr=$(gh api "$repo/pulls/$NUMBER")
+          jq -e --arg base "$BASE" --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" '
+            .state == "open" and .draft == false and .user.login == "dependabot[bot]" and
+            .base.ref == "main" and .base.sha == $base and .head.sha == $sha and
+            .head.repo.full_name == $repo and .mergeable == true
+          ' <<< "$pr" >/dev/null || { echo 'PR or base changed, waiting for a fresh gate.'; exit 0; }
+          # The owner credential is evaluated by GitHub against main's ruleset.
+          # Requiring this SHA also rejects updates between the final read and the write.
+          gh api --method PUT "$repo/pulls/$NUMBER/merge" -f sha="$HEAD_SHA" \
+            -f merge_method=squash | jq -e '.merged == true'

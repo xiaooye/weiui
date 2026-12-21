@@ -1,9 +1,34 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { RadioGroup, RadioGroupItem } from "../RadioGroup";
 
 describe("RadioGroup", () => {
+  // First in the file: React warns of a control given its value and its default together only
+  // once per page, so a later test could not see it.
+  it("renders uncontrolled and controlled without a React warning", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <RadioGroup aria-label="Own" defaultValue="a">
+          <RadioGroupItem value="a" label="Own A" />
+          <RadioGroupItem value="b" label="Own B" />
+        </RadioGroup>,
+      );
+      render(
+        <RadioGroup aria-label="Held" value="b" onValueChange={() => {}}>
+          <RadioGroupItem value="a" label="Held A" />
+          <RadioGroupItem value="b" label="Held B" />
+        </RadioGroup>,
+      );
+      expect(screen.getByLabelText("Own A")).toBeChecked();
+      expect(screen.getByLabelText("Held B")).toBeChecked();
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it("has role='radiogroup'", () => {
     render(
       <RadioGroup aria-label="options">
@@ -208,27 +233,30 @@ describe("RadioGroup", () => {
     expect(screen.getByLabelText("B")).not.toBeDisabled();
   });
 
-  it("group-level required forwards aria-required to every item", () => {
+  it("group-level required is aria-required on the radiogroup, not on the radios", () => {
     render(
       <RadioGroup aria-label="g" required>
         <RadioGroupItem value="a" label="A" />
         <RadioGroupItem value="b" label="B" />
       </RadioGroup>,
     );
+    expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-required", "true");
     for (const r of screen.getAllByRole("radio")) {
-      expect(r).toHaveAttribute("aria-required", "true");
+      expect(r).not.toHaveAttribute("aria-required");
     }
   });
 
-  it("group-level invalid forwards aria-invalid to every item", () => {
+  it("group-level invalid is aria-invalid on the radiogroup, and a styling hook on the radios", () => {
     render(
       <RadioGroup aria-label="g" invalid>
         <RadioGroupItem value="a" label="A" />
         <RadioGroupItem value="b" label="B" />
       </RadioGroup>,
     );
+    expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-invalid", "true");
     for (const r of screen.getAllByRole("radio")) {
-      expect(r).toHaveAttribute("aria-invalid", "true");
+      expect(r).not.toHaveAttribute("aria-invalid");
+      expect(r).toHaveAttribute("data-invalid");
     }
   });
 });

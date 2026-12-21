@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Transfer, type TransferItem } from "@weiui/react";
+import { useState } from "react";
 
 const SOURCE: TransferItem[] = [
   { value: "react", label: "React" },
@@ -16,7 +16,14 @@ export function TransferDemo() {
   const [selected, setSelected] = useState<string[]>(["react"]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "var(--wui-spacing-3)", width: "100%" }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "var(--wui-spacing-3)",
+        width: "100%",
+      }}
+    >
       <Transfer
         sourceItems={SOURCE}
         targetValues={selected}

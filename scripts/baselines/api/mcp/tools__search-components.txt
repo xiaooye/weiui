@@ -1,0 +1,6 @@
+SearchComponentsDeps	type
+SearchComponentsInput	type
+SearchComponentsOutput	type
+SearchResultEntry	type
+renderSearchResults	value
+searchComponents	value

@@ -1,0 +1,3 @@
+WuiKbdElement	value
+WuiKbdEventMap	type
+defineKbd	value

@@ -1,0 +1,44 @@
+// Generated from packages/core/src/blueprint/components/heading.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
+// @generated f12af81df6f902a4
+import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
+
+/** Heading's plan, compiled: what the element writes on its root and its parts. */
+const family: VisualFamily = {
+  t: "heading",
+  k: [],
+  p: { level: [4, 2] },
+  o: ["h(1|2|3|4|5|6)", "level"],
+  r: (node: HTMLElement, host: WuiHeadingElement) => {
+    put(
+      node,
+      ["wui-heading", host.level === undefined ? undefined : `wui-heading--${host.level}`],
+      { "data-wui-component": "heading", "data-part": "root" },
+    );
+  },
+};
+
+/**
+ * `<wui-heading>`: Heading. Its root is the `<h1>`, `<h2>`, `<h3>`, `<h4>`, `<h5>`, `<h6>` the
+ * consumer writes in the element; the element writes the component's classes and attributes on
+ * it, and makes no node of its own.
+ */
+export class WuiHeadingElement extends WuiVisualElement {
+  static override readonly family: VisualFamily = family;
+
+  /**
+   * Its level in the page's outline. The `level` attribute; while absent, what the root's tag
+   * says. Default: 2.
+   */
+  declare level: 1 | 2 | 3 | 4 | 5 | 6;
+}
+
+/** Registers `<wui-heading>`; safe to call more than once. */
+export function defineHeading(): void {
+  defineVisual("wui-heading", WuiHeadingElement);
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "wui-heading": WuiHeadingElement;
+  }
+}

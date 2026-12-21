@@ -1,5 +1,152 @@
-import { access, readFile } from "node:fs/promises";import { join } from "node:path";import { pathToFileURL } from "node:url";
-const root=new URL("..",import.meta.url).pathname;const {componentRegistry}=await import(pathToFileURL(join(root,"packages/core/dist/registry.js")));const required=["Button","Accordion","Dialog","Menu","Popover","Select","Tabs","Tooltip","Combobox","Checkbox","Switch"],frameworks=["react","vue","solid","svelte","elements"];
-for(const name of required){const entry=componentRegistry.find(item=>item.name===name);if(!entry)throw new Error(`registry missing ${name}`);for(const framework of frameworks)if(!entry.frameworks[framework])throw new Error(`${name} missing ${framework} support`)}
-for(const framework of ["vue","solid","svelte","elements"]){await access(join(root,`packages/${framework}/dist/index.js`));const pkg=JSON.parse(await readFile(join(root,`packages/${framework}/package.json`),"utf8"));for(const other of frameworks)if(other!==framework&&pkg.dependencies?.[`@weiui/${other}`])throw new Error(`${framework} runtime depends on ${other}`)}
-console.log("WeiUI required runtime parity: OK");
+// Which runtime has which component is read from what the runtimes export, never written by hand:
+//
+//   node scripts/check-runtime-parity.mjs           compare (after a build)
+//   node scripts/check-runtime-parity.mjs --write   rewrite packages/core/src/registry-frameworks.generated.ts
+//
+// For every component in Core's registry: React, Vue and Svelte have it when one of the package's
+// entry points exports a value of that name; Elements has it when one exports `define<Name>`. The
+// result is `registry-frameworks.generated.ts`, which the registry (and so the CLI, the MCP server
+// and the docs) reads. The check fails when that file is not what the built packages say, when a
+// component is not in all four runtimes (but the React-only integrations listed below), and when
+// a runtime depends on another.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import ts from "typescript";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const write = process.argv.includes("--write");
+const frameworks = ["react", "vue", "svelte", "elements"];
+const generated = join(root, "packages/core/src/registry-frameworks.generated.ts");
+
+/**
+ * The components only React has, by design: each an integration of a React ecosystem library on a
+ * subpath of its own (`status: "ecosystem"` in the registry). Every other component of the
+ * registry is in all four runtimes. This list may only shrink: a name comes out when the other
+ * runtimes get the component, and none goes in.
+ */
+const reactOnly = ["Chart", "DataTable", "Editor"];
+
+function typesOf(entry) {
+  if (typeof entry === "string") return entry.endsWith(".d.ts") ? entry : undefined;
+  if (entry === null || typeof entry !== "object") return undefined;
+  if (typeof entry.types === "string") return entry.types;
+  for (const value of Object.values(entry)) {
+    const found = typesOf(value);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
+/** The names of the values every entry point of a runtime package exports. */
+function valuesOf(framework) {
+  const dir = join(root, "packages", framework);
+  const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  const files = Object.values(manifest.exports ?? {})
+    .map(typesOf)
+    .filter((file) => file !== undefined)
+    .map((file) => join(dir, file).replace(/\\/g, "/"));
+  const missing = files.filter((file) => !existsSync(file));
+  if (missing.length > 0)
+    throw new Error(`packages/${framework} is not built (${missing[0]} is missing)`);
+  const program = ts.createProgram(files, {
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    skipLibCheck: true,
+    types: [],
+  });
+  const checker = program.getTypeChecker();
+  const names = new Set();
+  for (const file of files) {
+    const source = program.getSourceFile(file);
+    const module = source && checker.getSymbolAtLocation(source);
+    if (!module) continue;
+    for (const symbol of checker.getExportsOfModule(module)) {
+      const target =
+        symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+      // What is only a type is not a component; an alias TypeScript cannot follow (a `.svelte`
+      // module's default) is.
+      const onlyType = target.flags & ts.SymbolFlags.Type && !(target.flags & ts.SymbolFlags.Value);
+      if (!onlyType) names.add(symbol.getName());
+    }
+  }
+  return names;
+}
+
+const { componentRegistry } = await import(
+  pathToFileURL(join(root, "packages/core/dist/registry.js")).href
+);
+const exported = Object.fromEntries(frameworks.map((name) => [name, valuesOf(name)]));
+/** A registry name that is a family without an export of its own name: one member stands for it. */
+const standsFor = { Chart: "BarChart" };
+/** An Elements family is named after its parts' common prefix: Stepper's is `Step`. */
+const elementFamily = { Stepper: "Step" };
+const has = (framework, name) => {
+  const exportName =
+    (framework === "elements" ? elementFamily[name] : undefined) ?? standsFor[name] ?? name;
+  return exported[framework].has(framework === "elements" ? `define${exportName}` : exportName);
+};
+
+const lines = componentRegistry.map(({ name }) => {
+  const flags = frameworks.map((framework) => `${framework}: ${has(framework, name)}`);
+  return `  ${name}: { ${flags.join(", ")} },`;
+});
+const text = `// @generated by scripts/check-runtime-parity.mjs --write, from what each runtime's build exports.
+// Do not edit: build, then \`pnpm parity:update\`.
+
+/** Which runtime has which component (Elements: a \`define<Name>\`). */
+export const componentFrameworks: Readonly<
+  Record<string, Readonly<Record<"react" | "vue" | "svelte" | "elements", boolean>>>
+> = {
+${lines.join("\n")}
+};
+`;
+
+const problems = [];
+if (write) {
+  writeFileSync(generated, text);
+  console.log(
+    `wrote packages/core/src/registry-frameworks.generated.ts (${lines.length} components)`,
+  );
+} else {
+  const current = existsSync(generated) ? readFileSync(generated, "utf8") : "";
+  if (current.replace(/\r\n/g, "\n") !== text)
+    problems.push(
+      "packages/core/src/registry-frameworks.generated.ts is not what the built runtimes export: run `pnpm parity:update`, then build",
+    );
+}
+
+for (const { name, status } of componentRegistry) {
+  const missing = frameworks.filter((framework) => !has(framework, name));
+  if (!reactOnly.includes(name)) {
+    for (const framework of missing) problems.push(`${name} is missing from ${framework}`);
+    if (status === "ecosystem")
+      problems.push(`${name} is an ecosystem integration in the registry, and not React-only here`);
+  } else if (missing.length === 0)
+    problems.push(`${name} is in every runtime: take it out of the React-only list`);
+  else if (missing.includes("react") || status !== "ecosystem")
+    problems.push(
+      `${name} is React-only: React must have it, and the registry must say \`status: "ecosystem"\``,
+    );
+}
+for (const name of reactOnly)
+  if (!componentRegistry.some((entry) => entry.name === name))
+    problems.push(`${name} is React-only here and not in the registry: take it out of the list`);
+
+for (const framework of ["vue", "svelte", "elements"]) {
+  const manifest = JSON.parse(
+    readFileSync(join(root, `packages/${framework}/package.json`), "utf8"),
+  );
+  for (const other of frameworks)
+    if (other !== framework && manifest.dependencies?.[`@weiui/${other}`])
+      problems.push(`${framework} runtime depends on ${other}`);
+}
+
+if (problems.length > 0) {
+  console.error(JSON.stringify({ check: "parity", result: "failed", problems }, null, 2));
+  process.exit(1);
+}
+const count = (framework) => componentRegistry.filter(({ name }) => has(framework, name)).length;
+console.log(
+  `WeiUI runtime parity: OK (${componentRegistry.length} components; ${frameworks.map((framework) => `${framework} ${count(framework)}`).join(", ")}; React only: ${reactOnly.join(", ")})`,
+);

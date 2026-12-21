@@ -1,10 +1,25 @@
-import { describe, it, expect } from "vitest";
-import { createRef } from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { Textarea } from "../Textarea";
 
 describe("Textarea", () => {
+  // First in the file: React warns of a control given its value and its default together only
+  // once per page, so a later test could not see it.
+  it("renders uncontrolled and controlled without a React warning", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(<Textarea aria-label="Draft" defaultValue="Hello" />);
+      render(<Textarea aria-label="Sent" value="Bye" onValueChange={() => {}} />);
+      expect(screen.getByLabelText("Draft")).toHaveValue("Hello");
+      expect(screen.getByLabelText("Sent")).toHaveValue("Bye");
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it("renders correctly", () => {
     render(<Textarea placeholder="Enter text" />);
     expect(screen.getByPlaceholderText("Enter text")).toBeInTheDocument();
@@ -23,7 +38,7 @@ describe("Textarea", () => {
 
   it("applies data-invalid when invalid", () => {
     render(<Textarea invalid aria-label="test textarea" />);
-    expect(screen.getByRole("textbox")).toHaveAttribute("data-invalid", "true");
+    expect(screen.getByRole("textbox")).toHaveAttribute("data-invalid", "");
   });
 
   it("does not set aria-invalid when not invalid", () => {

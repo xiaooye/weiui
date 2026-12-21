@@ -6,7 +6,8 @@
         135deg,
         color-mix(in oklch, var(--wui-color-primary) 20%, var(--wui-color-border)),
         var(--wui-color-border)
-      ) border-box;
+      )
+      border-box;
     border: 1px solid transparent;
     border-radius: var(--wui-shape-radius-lg);
     overflow: hidden;
@@ -41,5 +42,20 @@
   html.dark code[data-theme*=" "] span {
     color: var(--shiki-dark);
     background-color: var(--shiki-dark-bg);
+  }
+  /*
+   * The themes' own colors go down to 2.1:1 on the code surface (comments, strings, names). Each
+   * keeps its hue and chroma and is held to a lightness that reads at 4.5:1 or better there
+   * (WCAG 1.4.3): no lighter than 0.5 on the light surface, no darker than 0.74 on the dark one.
+   */
+  @supports (color: oklch(from red min(l, 0.5) c h)) {
+    code[data-theme*=" "],
+    code[data-theme*=" "] span {
+      color: oklch(from var(--shiki-light) min(l, 0.5) c h);
+    }
+    html.dark code[data-theme*=" "],
+    html.dark code[data-theme*=" "] span {
+      color: oklch(from var(--shiki-dark) max(l, 0.74) c h);
+    }
   }
 }

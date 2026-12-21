@@ -1,54 +1,83 @@
+// Generated from packages/core/src/blueprint/components/button-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated c54ee945f1dc1827
 "use client";
-import { createContext, forwardRef, useContext, useMemo, type HTMLAttributes, type ReactNode } from "react";
+import { semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
+import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
-export interface ButtonGroupContextValue {
-  size?: "sm" | "md" | "lg" | "xl" | "icon";
-  variant?: "attached" | "spaced";
-}
+/** What ButtonGroup gives the parts inside it. */
+export const ButtonGroupContext = /* @__PURE__ */ createContext<{
+  readonly size: "sm" | "md" | "lg" | "xl" | "icon" | undefined;
+} | null>(null);
 
-const ButtonGroupContext = createContext<ButtonGroupContextValue | null>(null);
-
-export function useButtonGroupContext() {
-  return useContext(ButtonGroupContext);
-}
-
-export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
-  /** Button children grouped together. */
-  children: ReactNode;
-  /** Layout orientation. @default "horizontal" */
+/**
+ * A row of buttons that belong together: an ARIA group, not a toolbar (no arrow keys). Its
+ * buttons take its size while they have none of their own.
+ */
+export interface ButtonGroupProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    "asChild" | "children" | "orientation" | "size" | "variant"
+  > {
+  /** Whether its buttons sit in a row or a column. */
   orientation?: "horizontal" | "vertical";
-  /** `attached` visually joins buttons; `spaced` keeps individual rounded corners with gap. */
+  /** `attached` joins the buttons; `spaced` keeps each one's corners, with a gap. */
   variant?: "attached" | "spaced";
-  /** Applied to child buttons that don't specify their own size. */
+  /** The size of each button that gives none of its own. */
   size?: "sm" | "md" | "lg" | "xl" | "icon";
+  /** Buttons arranged together and sharing the group's default size. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(
-  (
-    { className, children, orientation = "horizontal", variant = "attached", size, ...props },
+/**
+ * A row of buttons that belong together: an ARIA group, not a toolbar (no arrow keys). Its
+ * buttons take its size while they have none of their own.
+ */
+export const ButtonGroup = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ButtonGroupProps>(function ButtonGroup(
+    {
+      orientation = "horizontal",
+      variant = "attached",
+      size,
+      asChild = false,
+      children,
+      className,
+      ...rest
+    },
     ref,
-  ) => {
-    const ctxValue = useMemo<ButtonGroupContextValue>(() => ({ size, variant }), [size, variant]);
+  ) {
+    const elementProps = {
+      ...semanticPart("button-group", "root"),
+      role: "group",
+      ...rest,
+      "data-orientation": orientation,
+      "data-variant": variant,
+      className: cn(
+        "wui-button-group",
+        orientation === "vertical" && "wui-button-group--vertical",
+        variant === "spaced" && "wui-button-group--spaced",
+        className,
+      ),
+    } as const;
     return (
-      <ButtonGroupContext.Provider value={ctxValue}>
-        <div
-          ref={ref}
-          className={cn(
-            "wui-button-group",
-            orientation === "vertical" && "wui-button-group--vertical",
-            variant === "spaced" && "wui-button-group--spaced",
-            className,
-          )}
-          role="group"
-          data-orientation={orientation}
-          data-variant={variant}
-          {...props}
-        >
-          {children}
-        </div>
+      <ButtonGroupContext.Provider value={{ size }}>
+        {asChild ? (
+          <Slot ref={ref} {...elementProps}>
+            {children}
+          </Slot>
+        ) : (
+          <div ref={ref} {...elementProps}>
+            {children}
+          </div>
+        )}
       </ButtonGroupContext.Provider>
     );
-  },
+  }),
+  { displayName: "ButtonGroup" },
 );
-ButtonGroup.displayName = "ButtonGroup";

@@ -1,0 +1,24 @@
+{
+  "id": "elevated-card-tokens",
+  "category": "theming",
+  "runtime": "react",
+  "prompt": "A card that looks raised: a soft shadow, rounded corners, and padding. Title \"Pro plan\". Use the design tokens for all of it. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustMatch": [
+      {
+        "pattern": "var\\(--wui-(?:shadow|elevation)-",
+        "why": "the shadow is a --wui-shadow-* or --wui-elevation-* token"
+      }
+    ],
+    "scenario": [
+      {
+        "expectText": "Pro plan"
+      }
+    ]
+  }
+}

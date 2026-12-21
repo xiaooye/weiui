@@ -1,10 +1,25 @@
-import { describe, it, expect, vi } from "vitest";
-import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { InputNumber } from "../InputNumber";
 
 describe("InputNumber", () => {
+  // First in the file: React warns of a control given its value and its default together only
+  // once per page, so a later test could not see it.
+  it("renders uncontrolled and controlled without a React warning", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(<InputNumber aria-label="Own" defaultValue={3} />);
+      render(<InputNumber aria-label="Held" value={7} onValueChange={() => {}} />);
+      expect(screen.getByLabelText("Own")).toHaveValue("3");
+      expect(screen.getByLabelText("Held")).toHaveValue("7");
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it("renders increment and decrement buttons", () => {
     render(<InputNumber />);
     expect(screen.getByLabelText("Increment")).toBeInTheDocument();
@@ -19,7 +34,7 @@ describe("InputNumber", () => {
   it("increments value on button click", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputNumber defaultValue={5} step={1} onChange={onChange} />);
+    render(<InputNumber defaultValue={5} step={1} onValueChange={onChange} />);
     await user.click(screen.getByLabelText("Increment"));
     expect(onChange).toHaveBeenCalledWith(6);
   });
@@ -27,7 +42,7 @@ describe("InputNumber", () => {
   it("decrements value on button click", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputNumber defaultValue={5} step={1} onChange={onChange} />);
+    render(<InputNumber defaultValue={5} step={1} onValueChange={onChange} />);
     await user.click(screen.getByLabelText("Decrement"));
     expect(onChange).toHaveBeenCalledWith(4);
   });
@@ -35,7 +50,7 @@ describe("InputNumber", () => {
   it("increments on ArrowUp key", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputNumber defaultValue={5} step={2} onChange={onChange} />);
+    render(<InputNumber defaultValue={5} step={2} onValueChange={onChange} />);
     await user.click(screen.getByRole("spinbutton"));
     await user.keyboard("{ArrowUp}");
     expect(onChange).toHaveBeenCalledWith(7);
@@ -44,7 +59,7 @@ describe("InputNumber", () => {
   it("decrements on ArrowDown key", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputNumber defaultValue={5} step={2} onChange={onChange} />);
+    render(<InputNumber defaultValue={5} step={2} onValueChange={onChange} />);
     await user.click(screen.getByRole("spinbutton"));
     await user.keyboard("{ArrowDown}");
     expect(onChange).toHaveBeenCalledWith(3);
@@ -53,7 +68,7 @@ describe("InputNumber", () => {
   it("clamps to max on increment", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputNumber defaultValue={9} max={10} step={5} onChange={onChange} />);
+    render(<InputNumber defaultValue={9} max={10} step={5} onValueChange={onChange} />);
     await user.click(screen.getByLabelText("Increment"));
     expect(onChange).toHaveBeenCalledWith(10);
   });
@@ -61,7 +76,7 @@ describe("InputNumber", () => {
   it("clamps to min on decrement", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputNumber defaultValue={1} min={0} step={5} onChange={onChange} />);
+    render(<InputNumber defaultValue={1} min={0} step={5} onValueChange={onChange} />);
     await user.click(screen.getByLabelText("Decrement"));
     expect(onChange).toHaveBeenCalledWith(0);
   });
@@ -118,7 +133,7 @@ describe("InputNumber", () => {
     it("increments by step*10 on PageUp", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputNumber defaultValue={5} step={2} onChange={onChange} />);
+      render(<InputNumber defaultValue={5} step={2} onValueChange={onChange} />);
       await user.click(screen.getByRole("spinbutton"));
       await user.keyboard("{PageUp}");
       expect(onChange).toHaveBeenCalledWith(25);
@@ -127,7 +142,7 @@ describe("InputNumber", () => {
     it("decrements by step*10 on PageDown", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputNumber defaultValue={30} step={2} onChange={onChange} />);
+      render(<InputNumber defaultValue={30} step={2} onValueChange={onChange} />);
       await user.click(screen.getByRole("spinbutton"));
       await user.keyboard("{PageDown}");
       expect(onChange).toHaveBeenCalledWith(10);
@@ -136,7 +151,7 @@ describe("InputNumber", () => {
     it("jumps to min on Home", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputNumber defaultValue={5} min={0} max={10} onChange={onChange} />);
+      render(<InputNumber defaultValue={5} min={0} max={10} onValueChange={onChange} />);
       await user.click(screen.getByRole("spinbutton"));
       await user.keyboard("{Home}");
       expect(onChange).toHaveBeenCalledWith(0);
@@ -145,7 +160,7 @@ describe("InputNumber", () => {
     it("jumps to max on End", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputNumber defaultValue={5} min={0} max={10} onChange={onChange} />);
+      render(<InputNumber defaultValue={5} min={0} max={10} onValueChange={onChange} />);
       await user.click(screen.getByRole("spinbutton"));
       await user.keyboard("{End}");
       expect(onChange).toHaveBeenCalledWith(10);
@@ -160,7 +175,7 @@ describe("InputNumber", () => {
     it("preserves partial typing (character-by-character) without clobbering", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputNumber defaultValue={0} onChange={onChange} />);
+      render(<InputNumber defaultValue={0} onValueChange={onChange} />);
       const input = screen.getByRole("spinbutton");
       await user.clear(input);
       await user.type(input, "1.5");
@@ -192,7 +207,7 @@ describe("InputNumber", () => {
     it("does not commit when input is only a minus sign", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputNumber defaultValue={0} onChange={onChange} />);
+      render(<InputNumber defaultValue={0} onValueChange={onChange} />);
       const input = screen.getByRole("spinbutton");
       await user.clear(input);
       onChange.mockClear();
@@ -202,14 +217,7 @@ describe("InputNumber", () => {
     });
 
     it("exposes aria-valuetext via formatValueText", () => {
-      render(
-        <InputNumber
-          value={5}
-          formatValueText={(v) => `${v} dollars`}
-          min={0}
-          max={10}
-        />,
-      );
+      render(<InputNumber value={5} formatValueText={(v) => `${v} dollars`} min={0} max={10} />);
       expect(screen.getByRole("spinbutton")).toHaveAttribute("aria-valuetext", "5 dollars");
     });
 

@@ -1,37 +1,62 @@
-import { describe, it, expect } from "vitest";
-import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { Avatar, AvatarImage, AvatarFallback, AvatarGroup } from "../Avatar";
+import { createRef } from "react";
+import { describe, expect, it } from "vitest";
+import { AvatarGroup } from "../../AvatarGroup";
+import { Avatar, AvatarFallback, AvatarImage } from "../Avatar";
 
 describe("Avatar", () => {
   it("renders children", () => {
-    render(<Avatar><span>JD</span></Avatar>);
+    render(
+      <Avatar>
+        <span>JD</span>
+      </Avatar>,
+    );
     expect(screen.getByText("JD")).toBeInTheDocument();
   });
 
   it("applies wui-avatar class", () => {
-    render(<Avatar data-testid="avatar"><span>JD</span></Avatar>);
+    render(
+      <Avatar data-testid="avatar">
+        <span>JD</span>
+      </Avatar>,
+    );
     expect(screen.getByTestId("avatar").className).toContain("wui-avatar");
   });
 
   it("does not apply size class for default md", () => {
-    render(<Avatar data-testid="avatar"><span>JD</span></Avatar>);
+    render(
+      <Avatar data-testid="avatar">
+        <span>JD</span>
+      </Avatar>,
+    );
     expect(screen.getByTestId("avatar").className).not.toContain("wui-avatar--md");
   });
 
   it("applies size class for non-default sizes", () => {
-    render(<Avatar size="lg" data-testid="avatar"><span>JD</span></Avatar>);
+    render(
+      <Avatar size="lg" data-testid="avatar">
+        <span>JD</span>
+      </Avatar>,
+    );
     expect(screen.getByTestId("avatar").className).toContain("wui-avatar--lg");
   });
 
   it("merges custom className", () => {
-    render(<Avatar className="extra" data-testid="avatar"><span>JD</span></Avatar>);
+    render(
+      <Avatar className="extra" data-testid="avatar">
+        <span>JD</span>
+      </Avatar>,
+    );
     expect(screen.getByTestId("avatar").className).toContain("extra");
   });
 
   it("forwards ref", () => {
     const ref = createRef<HTMLSpanElement>();
-    render(<Avatar ref={ref}><span>JD</span></Avatar>);
+    render(
+      <Avatar ref={ref}>
+        <span>JD</span>
+      </Avatar>,
+    );
     expect(ref.current).toBeInstanceOf(HTMLSpanElement);
   });
 });
@@ -68,7 +93,11 @@ describe("AvatarFallback", () => {
   });
 
   it("merges custom className", () => {
-    render(<AvatarFallback data-testid="fallback" className="extra">JD</AvatarFallback>);
+    render(
+      <AvatarFallback data-testid="fallback" className="extra">
+        JD
+      </AvatarFallback>,
+    );
     expect(screen.getByTestId("fallback").className).toContain("extra");
   });
 
@@ -110,7 +139,11 @@ describe("Avatar auto-initials", () => {
   });
 
   it("children override initials", () => {
-    render(<Avatar name="Jane Doe"><span>X</span></Avatar>);
+    render(
+      <Avatar name="Jane Doe">
+        <span>X</span>
+      </Avatar>,
+    );
     expect(screen.getByText("X")).toBeInTheDocument();
     expect(screen.queryByText("JD")).not.toBeInTheDocument();
   });
@@ -144,13 +177,15 @@ describe("Avatar auto-initials", () => {
   it("color-from-name is deterministic for the same name", () => {
     const { container: c1 } = render(<Avatar name="Alice" />);
     const { container: c2 } = render(<Avatar name="Alice" />);
-    expect(c1.firstChild?.className).toBe(c2.firstChild?.className);
+    expect(c1.firstElementChild?.className).toBe(c2.firstElementChild?.className);
   });
 
   it("colorFromName={false} disables color class", () => {
     const { container } = render(<Avatar name="Jane Doe" colorFromName={false} />);
     const cls = (container.firstChild as HTMLElement).className;
-    expect(cls).not.toMatch(/wui-avatar--primary|wui-avatar--success|wui-avatar--warning|wui-avatar--destructive/);
+    expect(cls).not.toMatch(
+      /wui-avatar--primary|wui-avatar--success|wui-avatar--warning|wui-avatar--destructive/,
+    );
   });
 });
 

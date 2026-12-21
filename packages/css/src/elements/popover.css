@@ -1,4 +1,97 @@
 @layer wui-elements {
+  /*
+   * Every overlay Core's `openLayer` shows. `data-wui-layer` says where it went: `modal` (a
+   * `<dialog>` shown with showModal), `popover` (a manual popover in the top layer), `fallback`
+   * (where the runtime rendered it, stacked by z-index). `data-wui-position` says how it is placed:
+   * `anchor` (CSS anchor positioning, written inline), `measured` (a fixed position, written
+   * inline). These rules have no specificity: a component's own rules win over them.
+   */
+
+  /*
+   * The browser's own popover box is centered in the viewport, padded, bordered and painted
+   * Canvas: the placement decides instead, and the component's own surface.
+   */
+  :where([data-wui-layer="popover"]) {
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background-color: transparent;
+  }
+
+  /* Out of the top layer, a placed overlay is stacked above the page. */
+  :where([data-wui-layer="fallback"][data-wui-position]) {
+    z-index: var(--wui-zIndex-popover);
+  }
+
+  /* Never wider than the viewport, nor taller than its dynamic height. */
+  :where([data-wui-position]) {
+    box-sizing: border-box;
+    max-inline-size: calc(100vw - 2 * var(--wui-spacing-2));
+    max-block-size: calc(100dvh - 2 * var(--wui-spacing-2));
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  /*
+   * In and out without timers: from `@starting-style` as it opens, back to it as it closes, while
+   * `display` and `overlay` hold it on the page and in the top layer until the fade is done.
+   * Content that a runtime unmounts as it closes leaves at once: there is nothing left to fade.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-wui-layer="popover"]) {
+      transition-property: opacity, scale, display, overlay;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+      transition-behavior: allow-discrete;
+    }
+    :where([data-wui-layer="popover"]:not(:popover-open)) {
+      opacity: 0;
+      scale: 0.98;
+    }
+    @starting-style {
+      :where([data-wui-layer="popover"]:popover-open) {
+        opacity: 0;
+        scale: 0.98;
+      }
+    }
+  }
+  /* Less motion: a short fade, nothing that moves. */
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-wui-layer="popover"]) {
+      transition-property: opacity, display, overlay;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: linear;
+      transition-behavior: allow-discrete;
+    }
+    :where([data-wui-layer="popover"]:not(:popover-open)) {
+      opacity: 0;
+    }
+    @starting-style {
+      :where([data-wui-layer="popover"]:popover-open) {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* The popover's surface: in the top layer it can no longer borrow the page's. */
+  [data-wui-component="popover"][data-part="content"] {
+    box-sizing: border-box;
+    max-inline-size: calc(100vw - 2 * var(--wui-spacing-2));
+    padding: var(--wui-spacing-4);
+    color: var(--wui-color-foreground);
+    background-color: var(--wui-surface-overlay);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    box-shadow: var(--wui-elevation-3);
+  }
+  /* A field in a narrow popover narrows with it instead of sticking out. */
+  [data-wui-component="popover"][data-part="content"] :where(input, select, textarea) {
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+
   .wui-popover__arrow {
     /* Intrinsic box styled via inline styles (position from floating-ui).
        Border radius makes the rotated square look softer. */

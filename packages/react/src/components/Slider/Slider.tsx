@@ -1,286 +1,275 @@
+// Generated from packages/core/src/blueprint/components/slider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 92b094ff4df1f5e7
 "use client";
 import {
+  announceFormValue,
+  fieldValidityProps,
+  formFieldInvalid,
+  formValueText,
+  type SliderController,
+  type SliderOrientation,
+  type SliderValue,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
   forwardRef,
-  useState,
+  type ReactElement,
+  type ReactNode,
+  type RefAttributes,
+  useContext,
   useRef,
-  useCallback,
-  type HTMLAttributes,
 } from "react";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
+import {
+  FormValidationContext,
+  useFormValidationState,
+} from "../../headless/components/Form/form-context";
+import { useSlider } from "../../headless/components/Slider/use-slider";
+import { useControlLabelRef } from "../../headless/hooks/use-diagnostics";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
+import { useFollowing } from "../../headless/hooks/use-page";
+import { requireRoot } from "../../headless/utils/diagnostics";
+import { domProps } from "../../headless/utils/dom-props";
+import { keepTyped } from "../../headless/utils/keep-typed";
 import { cn } from "../../utils/cn";
 
-type SliderValue = number | [number, number];
+/** What Slider gives its parts: a new object each render, so that each reads the controller afresh. */
+const SliderContext = /* @__PURE__ */ createContext<{
+  readonly controller: SliderController<SliderValue>;
+} | null>(null);
 
-export interface SliderMark {
-  value: number;
-  label?: string;
-}
-
-export interface SliderProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
-  /** Minimum value. @default 0 */
+export interface SliderProps<Value extends SliderValue = number>
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "children"
+    | "defaultValue"
+    | "disabled"
+    | "form"
+    | "formatValueText"
+    | "label"
+    | "max"
+    | "min"
+    | "name"
+    | "onValueChange"
+    | "orientation"
+    | "showTooltip"
+    | "step"
+    | "value"
+  > {
+  /** The lowest value. */
   min?: number;
-  /** Maximum value. @default 100 */
+  /** The highest value. */
   max?: number;
-  /** Step increment between values. @default 1 */
+  /** How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`. */
   step?: number;
-  /** Single-value or range-selection mode. @default "single" */
-  mode?: "single" | "range";
   /**
-   * Single-mode: a `number`. Range-mode: a `[number, number]` tuple.
-   * Use `onChange` for single-mode; use `onRangeChange` for range-mode.
+   * The owner's value, while it holds one: shown as given, and changes are only reported. With
+   * `onValueChange`, the owner holds it.
    */
-  value?: SliderValue;
-  /** Initial value for uncontrolled mode. */
-  defaultValue?: SliderValue;
-  /** Called in single-mode when the value changes. */
-  onChange?: (value: number) => void;
-  /** Called in range-mode when either thumb moves. */
-  onRangeChange?: (value: [number, number]) => void;
-  /** Disables interaction and applies the disabled styling. */
+  value?: Value;
+  /**
+   * The value at first, when the slider holds it itself: a number for one thumb, a list for one
+   * thumb per value. Its shape is the shape `onValueChange` reports in.
+   */
+  defaultValue?: Value;
   disabled?: boolean;
-  /** Accessible label for the slider. */
+  orientation?: SliderOrientation;
+  /** The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone. */
+  formatValueText?: (value: number) => string;
+  /**
+   * Names the slider; a slider of two thumbs names them its minimum and maximum. Without it, the
+   * `aria-label` written on the slider.
+   */
   label?: string;
-  /** Shows a tooltip with the current value on the active thumb. */
+  /** Shows the value above a thumb while it is focused or dragged. */
   showTooltip?: boolean;
-  /** Formats the tooltip value as a string. */
-  formatTooltip?: (value: number) => string;
-  /** Layout axis. Defaults to `horizontal`. */
-  orientation?: "horizontal" | "vertical";
-  /** Discrete tick marks rendered along the track. */
-  marks?: SliderMark[];
-  /** Form field name. Renders a hidden input so the value submits with a <form>. */
+  /**
+   * The name the values are submitted under with a form, joined with commas: a hidden input carries
+   * them.
+   */
   name?: string;
+  /** The ID of the form the values are submitted with, when not the one it sits in. */
+  form?: string;
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (value: Value) => void;
+  /** SliderMark parts and other custom content associated with the slider track. */
+  children?: ReactNode;
 }
 
-const isRange = (v: SliderValue): v is [number, number] => Array.isArray(v);
-
-export const Slider = forwardRef<HTMLDivElement, SliderProps>(
-  (
+export const Slider = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SliderProps<SliderValue>>(function Slider(
     {
       min = 0,
       max = 100,
       step = 1,
-      mode = "single",
-      value: controlledValue,
+      value,
       defaultValue,
-      onChange,
-      onRangeChange,
-      disabled,
+      disabled = false,
+      orientation = "horizontal",
+      formatValueText,
       label,
       showTooltip = false,
-      formatTooltip,
-      orientation = "horizontal",
-      marks,
       name,
+      form,
+      onValueChange,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
+      children,
       className,
-      ...props
+      ...rest
     },
     ref,
-  ) => {
-    const initial: SliderValue =
-      defaultValue ?? (mode === "range" ? [min, max] : 0);
-    const [internalValue, setInternalValue] = useState<SliderValue>(initial);
-    const value = controlledValue ?? internalValue;
-    const trackRef = useRef<HTMLDivElement>(null);
-    const activeThumbRef = useRef<0 | 1>(0);
-    const [hoveredThumb, setHoveredThumb] = useState<0 | 1 | null>(null);
-    const [draggingThumb, setDraggingThumb] = useState<0 | 1 | null>(null);
-
-    const isVertical = orientation === "vertical";
-
-    const clamp = (n: number) => {
-      const stepped = Math.round(n / step) * step;
-      return Math.max(min, Math.min(max, stepped));
-    };
-    const percent = (n: number) => ((n - min) / (max - min)) * 100;
-
-    const commit = useCallback(
-      (next: SliderValue) => {
-        if (controlledValue === undefined) setInternalValue(next);
-        if (isRange(next)) {
-          onRangeChange?.(next);
-        } else {
-          onChange?.(next);
-        }
-      },
-      [controlledValue, onChange, onRangeChange],
-    );
-
-    const valueFromPointer = useCallback(
-      (clientX: number, clientY: number) => {
-        if (!trackRef.current) return min;
-        const rect = trackRef.current.getBoundingClientRect();
-        const ratio = isVertical
-          ? Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height))
-          : Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-        return clamp(min + ratio * (max - min));
-      },
-      [isVertical, min, max, step],
-    );
-
-    const updateFromPointer = useCallback(
-      (clientX: number, clientY: number, thumb?: 0 | 1) => {
-        if (disabled) return;
-        const next = valueFromPointer(clientX, clientY);
-        if (isRange(value)) {
-          const idx =
-            thumb ??
-            (Math.abs(next - value[0]) <= Math.abs(next - value[1]) ? 0 : 1);
-          activeThumbRef.current = idx;
-          const pair: [number, number] = [...value];
-          pair[idx] = next;
-          if (pair[0] > pair[1]) pair.reverse();
-          commit(pair);
-        } else {
-          commit(next);
-        }
-      },
-      [disabled, valueFromPointer, value, commit],
-    );
-
-    const handleKeyDown = (thumb: 0 | 1) => (e: React.KeyboardEvent) => {
-      if (disabled) return;
-      const current = isRange(value) ? value[thumb] : (value as number);
-      let next = current;
-      switch (e.key) {
-        case "ArrowRight":
-        case "ArrowUp":
-          next = Math.min(max, current + step);
-          break;
-        case "ArrowLeft":
-        case "ArrowDown":
-          next = Math.max(min, current - step);
-          break;
-        case "PageUp":
-          next = Math.min(max, current + step * 10);
-          break;
-        case "PageDown":
-          next = Math.max(min, current - step * 10);
-          break;
-        case "Home":
-          next = min;
-          break;
-        case "End":
-          next = max;
-          break;
-        default:
-          return;
-      }
-      e.preventDefault();
-      if (isRange(value)) {
-        const pair: [number, number] = [...value];
-        pair[thumb] = next;
-        if (pair[0] > pair[1]) pair.reverse();
-        commit(pair);
-      } else {
-        commit(next);
-      }
-    };
-
-    const renderThumb = (thumb: 0 | 1) => {
-      const v = isRange(value) ? value[thumb] : (value as number);
-      const pct = percent(v);
-      const showTip =
-        showTooltip && (hoveredThumb === thumb || draggingThumb === thumb);
-      const tipText = formatTooltip ? formatTooltip(v) : String(v);
-      const positionStyle = isVertical
-        ? { insetBlockEnd: `${pct}%` }
-        : { insetInlineStart: `${pct}%` };
-      return (
+  ) {
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const formContext = useContext(FormValidationContext);
+    useFormValidationState(formContext);
+    const formAnchorRef = useRef<HTMLInputElement>(null);
+    const controller = useSlider({
+      id: rest.id,
+      min,
+      max,
+      step,
+      value,
+      defaultValue,
+      onValueChange,
+      disabled,
+      orientation,
+      label: label ?? attrAriaLabel,
+      labelledBy: attrAriaLabelledby,
+      describedBy: attrAriaDescribedby,
+      formatValueText,
+    });
+    useFormReset(formAnchorRef, () => controller.syncValue(defaultValue ?? min ?? 0));
+    const effect0 = controller.getValues();
+    useFollowing(effect0, () => announceFormValue(formAnchorRef.current));
+    const labelRef = useControlLabelRef<HTMLDivElement>("Slider", ref);
+    return (
+      <SliderContext.Provider value={{ controller }}>
         <div
-          key={thumb}
-          className="wui-slider__thumb"
-          role="slider"
-          tabIndex={disabled ? -1 : 0}
-          aria-valuenow={v}
-          aria-valuemin={min}
-          aria-valuemax={max}
-          aria-valuetext={formatTooltip ? formatTooltip(v) : undefined}
-          aria-orientation={orientation}
-          aria-label={
-            label
-              ? isRange(value)
-                ? `${label} ${thumb === 0 ? "minimum" : "maximum"}`
-                : label
-              : "Slider"
-          }
-          aria-disabled={disabled || undefined}
-          data-thumb={thumb}
-          style={positionStyle}
-          onKeyDown={handleKeyDown(thumb)}
-          onPointerEnter={() => setHoveredThumb(thumb)}
-          onPointerLeave={() => setHoveredThumb((h) => (h === thumb ? null : h))}
-          onFocus={() => setHoveredThumb(thumb)}
-          onBlur={() => setHoveredThumb((h) => (h === thumb ? null : h))}
+          ref={labelRef}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
+          className={cn(
+            "wui-slider",
+            orientation === "vertical" && "wui-slider--vertical",
+            className,
+          )}
         >
-          {showTip ? (
-            <span className="wui-slider__tooltip" role="tooltip" aria-hidden>
-              {tipText}
-            </span>
+          <div
+            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getTrackProps())}
+            className="wui-slider__track"
+          >
+            <div
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRangeProps())}
+              className="wui-slider__fill"
+            />
+            {children}
+            {controller.getValues()?.[0] != null ? (
+              <div
+                {...domProps<ComponentPropsWithoutRef<"div">>(
+                  fieldValidityProps(
+                    controller.getThumbProps(0),
+                    field,
+                    formFieldInvalid(formContext, name),
+                  ),
+                )}
+                className="wui-slider__thumb"
+              >
+                {showTooltip && controller.isThumbActive(0) ? (
+                  <span
+                    {...domProps<ComponentPropsWithoutRef<"span">>(controller.getTooltipProps())}
+                    className="wui-slider__tooltip"
+                  >
+                    {controller.formatValue(controller.getValues()?.[0] ?? 0)}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+            {controller.getValues()?.[1] != null ? (
+              <div
+                {...domProps<ComponentPropsWithoutRef<"div">>(
+                  fieldValidityProps(
+                    controller.getThumbProps(1),
+                    field,
+                    formFieldInvalid(formContext, name),
+                  ),
+                )}
+                className="wui-slider__thumb"
+              >
+                {showTooltip && controller.isThumbActive(1) ? (
+                  <span
+                    {...domProps<ComponentPropsWithoutRef<"span">>(controller.getTooltipProps())}
+                    className="wui-slider__tooltip"
+                  >
+                    {controller.formatValue(controller.getValues()?.[1] ?? 0)}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+          {name != null ? (
+            <input
+              {...domProps<ComponentPropsWithoutRef<"input">>(
+                controller.getHiddenInputProps(name),
+                { form, disabled },
+              )}
+            />
           ) : null}
+          <input
+            ref={formAnchorRef}
+            data-wui-component="slider"
+            data-part="hiddenInput"
+            data-wui-name={name}
+            data-wui-control={controller.getRootProps()?.attributes?.id}
+            type="hidden"
+            form={form}
+            tabIndex={-1}
+            aria-hidden="true"
+            autoComplete="off"
+            disabled={disabled}
+            value={formValueText(controller.getValues())}
+            onChange={keepTyped}
+          />
         </div>
-      );
-    };
+      </SliderContext.Provider>
+    );
+  }),
+  { displayName: "Slider" },
+) as unknown as (<Value extends SliderValue = number>(
+  props: SliderProps<Value> & RefAttributes<HTMLDivElement>,
+) => ReactElement | null) & { displayName: string };
 
-    const fillStart = isRange(value) ? percent(value[0]) : 0;
-    const fillEnd = isRange(value) ? percent(value[1]) : percent(value as number);
-    const fillStyle = isVertical
-      ? { insetBlockEnd: `${fillStart}%`, blockSize: `${fillEnd - fillStart}%` }
-      : { insetInlineStart: `${fillStart}%`, inlineSize: `${fillEnd - fillStart}%` };
+/** A mark on the track at `value`; its content, if any, is its label. */
+export interface SliderMarkProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "children" | "value"> {
+  /** Where on the track it stands. */
+  value: number;
+  /** Visible label at the marked slider value. */
+  children?: ReactNode;
+}
 
-    const hiddenValue = isRange(value) ? `${value[0]},${value[1]}` : String(value);
-
+/** A mark on the track at `value`; its content, if any, is its label. */
+export const SliderMark = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SliderMarkProps>(function SliderMark(
+    { value, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(SliderContext), "Slider", "SliderMark");
+    const controller = root.controller;
     return (
       <div
         ref={ref}
-        className={cn("wui-slider", isVertical && "wui-slider--vertical", className)}
-        data-disabled={disabled || undefined}
-        data-mode={mode}
-        data-orientation={orientation}
-        onPointerDown={(e) => {
-          if (disabled) return;
-          if (isRange(value)) {
-            updateFromPointer(e.clientX, e.clientY);
-            setDraggingThumb(activeThumbRef.current);
-            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-          } else {
-            updateFromPointer(e.clientX, e.clientY);
-            setDraggingThumb(0);
-            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-          }
-        }}
-        onPointerMove={(e) => {
-          if (disabled || e.buttons === 0 || draggingThumb === null) return;
-          updateFromPointer(e.clientX, e.clientY, draggingThumb);
-        }}
-        onPointerUp={() => setDraggingThumb(null)}
-        onPointerCancel={() => setDraggingThumb(null)}
-        {...props}
+        {...domProps<ComponentPropsWithoutRef<"div">>(controller.getMarkProps(value), rest)}
+        className={cn("wui-slider__mark", className)}
       >
-        <div ref={trackRef} className="wui-slider__track">
-          <div className="wui-slider__fill" style={fillStyle} />
-          {marks?.map((mark) => {
-            const pct = percent(mark.value);
-            const markStyle = isVertical
-              ? { insetBlockEnd: `${pct}%` }
-              : { insetInlineStart: `${pct}%` };
-            return (
-              <div
-                key={mark.value}
-                className="wui-slider__mark"
-                style={markStyle}
-                aria-hidden="true"
-              >
-                {mark.label && <span className="wui-slider__mark-label">{mark.label}</span>}
-              </div>
-            );
-          })}
-          {renderThumb(0)}
-          {isRange(value) ? renderThumb(1) : null}
-        </div>
-        {name && <input type="hidden" name={name} value={hiddenValue} readOnly />}
+        {children != null ? <span className="wui-slider__mark-label">{children}</span> : null}
       </div>
     );
-  },
+  }),
+  { displayName: "SliderMark" },
 );
-Slider.displayName = "Slider";

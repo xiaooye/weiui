@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { FileUpload } from "@weiui/react";
+import { useState } from "react";
 
 export function FileUploadDemo() {
   const [files, setFiles] = useState<File[]>([]);
@@ -19,7 +19,7 @@ export function FileUploadDemo() {
         accept="image/*"
         multiple
         maxSize={5 * 1024 * 1024}
-        onChange={setFiles}
+        onFilesChange={setFiles}
         label="Click or drag images here"
         hint="PNG, JPG up to 5MB"
       />

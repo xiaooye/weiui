@@ -13,7 +13,8 @@ export function createStore<T>(initialState: T): WeiStore<T> {
   return {
     getState: () => state,
     setState(next) {
-      const resolved = typeof next === "function" ? (next as (value: Readonly<T>) => T)(state) : next;
+      const resolved =
+        typeof next === "function" ? (next as (value: Readonly<T>) => T)(state) : next;
       if (Object.is(resolved, state)) return;
       state = resolved;
       for (const listener of listeners) listener(state);

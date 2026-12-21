@@ -1,0 +1,262 @@
+WuiCitationsElement	class WuiCitationsElement extends WuiElement<WuiCitationsEventMap>
+WuiCitationsElement.allowedProtocols	allowedProtocols: readonly string[] | undefined
+WuiCitationsElement.family	static readonly family: Family
+WuiCitationsElement.linkTarget	linkTarget: "_blank" | "_self"
+WuiCitationsElement.numbers	numbers: ReadonlyMap<string, number> | undefined
+WuiCitationsElement.sources	sources: readonly SourcePart[]
+WuiCitationsEventMap	interface WuiCitationsEventMap extends HTMLElementEventMap
+WuiCodeBlockElement	class WuiCodeBlockElement extends WuiElement<WuiCodeBlockEventMap>
+WuiCodeBlockElement.code	code: string
+WuiCodeBlockElement.copiedDuration	copiedDuration: number
+WuiCodeBlockElement.copyText	copyText: ((text: string) => Promise<void> | void) | undefined
+WuiCodeBlockElement.family	static readonly family: Family
+WuiCodeBlockElement.highlight	highlight: ((code: string, language: string | undefined) => readonly (readonly HighlightToken[])[]) | undefined
+WuiCodeBlockElement.language	language: string | undefined
+WuiCodeBlockElement.streaming	streaming: boolean
+WuiCodeBlockElement.wrap	wrap: boolean
+WuiCodeBlockEventMap	interface WuiCodeBlockEventMap extends Omit<HTMLElementEventMap, "copy">
+WuiCodeBlockEventMap."wrap-change"	"wrap-change": CustomEvent<boolean>
+WuiCodeBlockEventMap.copy	copy: CustomEvent<unknown>
+WuiConfirmationElement	class WuiConfirmationElement extends WuiElement<WuiConfirmationEventMap>
+WuiConfirmationElement.announce	announce: boolean
+WuiConfirmationElement.approveLabel	approveLabel: string | undefined
+WuiConfirmationElement.confirmationTitle	confirmationTitle: string
+WuiConfirmationElement.denyLabel	denyLabel: string | undefined
+WuiConfirmationElement.description	description: string | undefined
+WuiConfirmationElement.destructive	destructive: boolean
+WuiConfirmationElement.editLabel	editLabel: string | undefined
+WuiConfirmationElement.family	static readonly family: Family
+WuiConfirmationElement.focusOnAppear	focusOnAppear: boolean
+WuiConfirmationElement.initialFocus	initialFocus: "deny" | "approve"
+WuiConfirmationElement.presentation	presentation: "inline" | "dialog"
+WuiConfirmationElement.status	status: ConfirmationStatus
+WuiConfirmationElement.streaming	streaming: boolean
+WuiConfirmationEventMap	interface WuiConfirmationEventMap extends HTMLElementEventMap
+WuiConfirmationEventMap.approve	approve: CustomEvent<unknown>
+WuiConfirmationEventMap.deny	deny: CustomEvent<unknown>
+WuiConfirmationEventMap.edit	edit: CustomEvent<unknown>
+WuiMessageElement	class WuiMessageElement extends WuiElement<WuiMessageEventMap>
+WuiMessageElement.announce	announce: "status" | "sentences" | "complete" | undefined
+WuiMessageElement.authorName	authorName: string | undefined
+WuiMessageElement.error	error: { message: string; } | undefined
+WuiMessageElement.family	static readonly family: Family
+WuiMessageElement.index	index: number | undefined
+WuiMessageElement.messageRole	messageRole: MessageRole
+WuiMessageElement.status	status: MessageStatus
+WuiMessageEventMap	interface WuiMessageEventMap extends HTMLElementEventMap
+WuiMessageFeedbackElement	class WuiMessageFeedbackElement extends WuiElement<WuiMessageFeedbackEventMap>
+WuiMessageFeedbackElement.askReasonFor	askReasonFor: "down" | "both" | "none"
+WuiMessageFeedbackElement.comment	comment: boolean
+WuiMessageFeedbackElement.family	static readonly family: Family
+WuiMessageFeedbackElement.reasons	reasons: readonly CollectionItem[] | undefined
+WuiMessageFeedbackElement.value	value: FeedbackValue
+WuiMessageFeedbackEventMap	interface WuiMessageFeedbackEventMap extends Omit<HTMLElementEventMap, "submit">
+WuiMessageFeedbackEventMap."value-change"	"value-change": CustomEvent<FeedbackValue>
+WuiMessageFeedbackEventMap.submit	submit: CustomEvent<unknown>
+WuiMessageListElement	class WuiMessageListElement extends WuiElement<WuiMessageListEventMap>
+WuiMessageListElement.announce	announce: "status" | "sentences" | "complete" | undefined
+WuiMessageListElement.count	count: number
+WuiMessageListElement.family	static readonly family: Family
+WuiMessageListElement.historyThreshold	historyThreshold: number
+WuiMessageListElement.label	label: string | undefined
+WuiMessageListElement.labelledBy	labelledBy: string | undefined
+WuiMessageListElement.loadingHistory	loadingHistory: boolean
+WuiMessageListElement.moreHistory	moreHistory: boolean
+WuiMessageListElement.stickThreshold	stickThreshold: number
+WuiMessageListElement.total	total: number | undefined
+WuiMessageListEventMap	interface WuiMessageListEventMap extends HTMLElementEventMap
+WuiMessageListEventMap.leave	leave: CustomEvent<unknown>
+WuiMessageListEventMap.loadHistory	loadHistory: CustomEvent<unknown>
+WuiMessageListEventMap.requestVisible	requestVisible: CustomEvent<unknown>
+WuiMessageListEventMap.stuckChange	stuckChange: CustomEvent<unknown>
+WuiPromptAttachmentsElement	class WuiPromptAttachmentsElement extends WuiElement<WuiPromptAttachmentsEventMap>
+WuiPromptAttachmentsElement.accept	accept: string | undefined
+WuiPromptAttachmentsElement.attachments	attachments: readonly PromptAttachment[]
+WuiPromptAttachmentsElement.disabled	disabled: boolean
+WuiPromptAttachmentsElement.family	static readonly family: Family
+WuiPromptAttachmentsElement.maxFiles	maxFiles: number | undefined
+WuiPromptAttachmentsElement.maxSize	maxSize: number | undefined
+WuiPromptAttachmentsElement.multiple	multiple: boolean
+WuiPromptAttachmentsEventMap	interface WuiPromptAttachmentsEventMap extends HTMLElementEventMap
+WuiPromptAttachmentsEventMap."attachments-change"	"attachments-change": CustomEvent<readonly PromptAttachment[]>
+WuiPromptAttachmentsEventMap.filesAccepted	filesAccepted: CustomEvent<unknown>
+WuiPromptAttachmentsEventMap.reject	reject: CustomEvent<unknown>
+WuiPromptAttachmentsEventMap.retry	retry: CustomEvent<unknown>
+WuiPromptInputElement	class WuiPromptInputElement extends WuiElement<WuiPromptInputEventMap>
+WuiPromptInputElement.attached	attached: boolean | undefined
+WuiPromptInputElement.attachmentsPending	attachmentsPending: boolean | undefined
+WuiPromptInputElement.clearOnSubmit	clearOnSubmit: boolean
+WuiPromptInputElement.disabled	disabled: boolean
+WuiPromptInputElement.family	static readonly family: Family
+WuiPromptInputElement.label	label: string | undefined
+WuiPromptInputElement.maxLength	maxLength: number | undefined
+WuiPromptInputElement.maxRows	maxRows: number
+WuiPromptInputElement.minRows	minRows: number
+WuiPromptInputElement.onSubmit	onSubmit: ((value: string, details: PromptSubmitDetails) => unknown) | undefined
+WuiPromptInputElement.streaming	streaming: boolean
+WuiPromptInputElement.submitKey	submitKey: "enter" | "mod-enter"
+WuiPromptInputElement.submitWhileStreaming	submitWhileStreaming: boolean
+WuiPromptInputElement.value	value: string
+WuiPromptInputEventMap	interface WuiPromptInputEventMap extends HTMLElementEventMap
+WuiPromptInputEventMap."prompt-submit"	"prompt-submit": CustomEvent<{ value: string; } & PromptSubmitDetails>
+WuiPromptInputEventMap."value-change"	"value-change": CustomEvent<string>
+WuiPromptInputEventMap.stop	stop: CustomEvent<unknown>
+WuiPromptSuggestionsElement	class WuiPromptSuggestionsElement extends WuiElement<WuiPromptSuggestionsEventMap>
+WuiPromptSuggestionsElement.action	action: PromptSuggestionAction
+WuiPromptSuggestionsElement.family	static readonly family: Family
+WuiPromptSuggestionsElement.items	items: readonly CollectionItem[]
+WuiPromptSuggestionsElement.label	label: string | undefined
+WuiPromptSuggestionsEventMap	interface WuiPromptSuggestionsEventMap extends Omit<HTMLElementEventMap, "select">
+WuiPromptSuggestionsEventMap.select	select: CustomEvent<unknown>
+WuiPromptTriggerElement	class WuiPromptTriggerElement extends WuiElement<WuiPromptTriggerEventMap>
+WuiPromptTriggerElement.family	static readonly family: Family
+WuiPromptTriggerElement.loop	loop: boolean
+WuiPromptTriggerElement.measureCaret	measureCaret: CaretMeasure | undefined
+WuiPromptTriggerElement.onSelect	onSelect: ((kind: string, item: PromptTriggerItem) => unknown) | undefined
+WuiPromptTriggerElement.triggers	triggers: readonly PromptTriggerDefinition[]
+WuiPromptTriggerEventMap	interface WuiPromptTriggerEventMap extends HTMLElementEventMap
+WuiPromptTriggerEventMap.queryChange	queryChange: CustomEvent<unknown>
+WuiReasoningElement	class WuiReasoningElement extends WuiElement<WuiReasoningEventMap>
+WuiReasoningElement.duration	duration: number | undefined
+WuiReasoningElement.family	static readonly family: Family
+WuiReasoningElement.open	open: boolean
+WuiReasoningElement.redacted	redacted: boolean
+WuiReasoningElement.startedAt	startedAt: number | undefined
+WuiReasoningElement.streaming	streaming: boolean
+WuiReasoningEventMap	interface WuiReasoningEventMap extends HTMLElementEventMap
+WuiReasoningEventMap."open-change"	"open-change": CustomEvent<boolean>
+WuiResponseErrorElement	class WuiResponseErrorElement extends WuiElement<WuiResponseErrorEventMap>
+WuiResponseErrorElement.announce	announce: boolean
+WuiResponseErrorElement.details	details: string | undefined
+WuiResponseErrorElement.family	static readonly family: Family
+WuiResponseErrorElement.headingLevel	headingLevel: 2 | 3 | 4 | 5 | 6
+WuiResponseErrorElement.message	message: string | undefined
+WuiResponseErrorElement.open	open: boolean
+WuiResponseErrorElement.responseErrorTitle	responseErrorTitle: string | undefined
+WuiResponseErrorElement.retryable	retryable: boolean
+WuiResponseErrorElement.retrying	retrying: boolean
+WuiResponseErrorEventMap	interface WuiResponseErrorEventMap extends HTMLElementEventMap
+WuiResponseErrorEventMap."open-change"	"open-change": CustomEvent<boolean>
+WuiResponseErrorEventMap.retry	retry: CustomEvent<unknown>
+WuiSourceCardElement	class WuiSourceCardElement extends WuiElement<WuiSourceCardEventMap>
+WuiSourceCardElement.allowedProtocols	allowedProtocols: readonly string[] | undefined
+WuiSourceCardElement.family	static readonly family: Family
+WuiSourceCardElement.linkTarget	linkTarget: "_blank" | "_self"
+WuiSourceCardElement.source	source: SourcePart
+WuiSourceCardEventMap	interface WuiSourceCardEventMap extends HTMLElementEventMap
+WuiSourceCardEventMap.open	open: CustomEvent<unknown>
+WuiStreamingTextElement	class WuiStreamingTextElement extends WuiElement<WuiStreamingTextEventMap>
+WuiStreamingTextElement.allowImage	allowImage: ((url: URL) => boolean) | undefined
+WuiStreamingTextElement.allowedProtocols	allowedProtocols: readonly string[] | undefined
+WuiStreamingTextElement.announce	announce: "status" | "sentences" | "complete" | "off" | undefined
+WuiStreamingTextElement.announceInterval	announceInterval: number
+WuiStreamingTextElement.announcePause	announcePause: number
+WuiStreamingTextElement.citations	citations: readonly CitationRef[] | undefined
+WuiStreamingTextElement.family	static readonly family: Family
+WuiStreamingTextElement.headingOffset	headingOffset: number
+WuiStreamingTextElement.linkHost	linkHost: "mismatch" | "always" | "never"
+WuiStreamingTextElement.linkTarget	linkTarget: "_blank" | "_self"
+WuiStreamingTextElement.markdown	markdown: boolean
+WuiStreamingTextElement.sourceNumbers	sourceNumbers: ReadonlyMap<string, number> | undefined
+WuiStreamingTextElement.streaming	streaming: boolean
+WuiStreamingTextElement.text	text: string | undefined
+WuiStreamingTextEventMap	interface WuiStreamingTextEventMap extends HTMLElementEventMap
+WuiTaskListElement	class WuiTaskListElement extends WuiElement<WuiTaskListEventMap>
+WuiTaskListElement.announce	announce: TaskListAnnounce
+WuiTaskListElement.family	static readonly family: Family
+WuiTaskListElement.headingLevel	headingLevel: 2 | 3 | 4 | 5 | 6
+WuiTaskListElement.label	label: string | undefined
+WuiTaskListElement.tasks	tasks: readonly Task[]
+WuiTaskListEventMap	interface WuiTaskListEventMap extends HTMLElementEventMap
+WuiToolCallElement	class WuiToolCallElement extends WuiElement<WuiToolCallEventMap>
+WuiToolCallElement.error	error: string | undefined
+WuiToolCallElement.family	static readonly family: Family
+WuiToolCallElement.formatValue	formatValue: ((value: unknown) => string) | undefined
+WuiToolCallElement.input	input: unknown | undefined
+WuiToolCallElement.inputSummary	inputSummary: string | undefined
+WuiToolCallElement.maxChars	maxChars: number
+WuiToolCallElement.name	name: string
+WuiToolCallElement.open	open: boolean
+WuiToolCallElement.output	output: unknown | undefined
+WuiToolCallElement.status	status: ToolCallStatus
+WuiToolCallElement.toolCallTitle	toolCallTitle: string | undefined
+WuiToolCallEventMap	interface WuiToolCallEventMap extends HTMLElementEventMap
+WuiToolCallEventMap."open-change"	"open-change": CustomEvent<boolean>
+WuiUsageMeterElement	class WuiUsageMeterElement extends WuiElement<WuiUsageMeterEventMap>
+WuiUsageMeterElement.compact	compact: boolean
+WuiUsageMeterElement.family	static readonly family: Family
+WuiUsageMeterElement.label	label: string | undefined
+WuiUsageMeterElement.max	max: number
+WuiUsageMeterElement.thresholds	thresholds: UsageThresholds | undefined
+WuiUsageMeterElement.used	used: number
+WuiUsageMeterElement.valueText	valueText: string | undefined
+WuiUsageMeterEventMap	interface WuiUsageMeterEventMap extends HTMLElementEventMap
+WuiWorkingStatusElement	class WuiWorkingStatusElement extends WuiElement<WuiWorkingStatusEventMap>
+WuiWorkingStatusElement.active	active: boolean
+WuiWorkingStatusElement.family	static readonly family: Family
+WuiWorkingStatusElement.label	label: string | undefined
+WuiWorkingStatusElement.minLabelInterval	minLabelInterval: number
+WuiWorkingStatusElement.remindEvery	remindEvery: number
+WuiWorkingStatusElement.showElapsed	showElapsed: boolean
+WuiWorkingStatusElement.startedAt	startedAt: number | undefined
+WuiWorkingStatusEventMap	interface WuiWorkingStatusEventMap extends HTMLElementEventMap
+aiElementTags	const aiElementTags: {…}
+aiElementTags.Citations	readonly Citations: "wui-citations"
+aiElementTags.CodeBlock	readonly CodeBlock: "wui-code-block"
+aiElementTags.Confirmation	readonly Confirmation: "wui-confirmation"
+aiElementTags.Message	readonly Message: "wui-message"
+aiElementTags.MessageFeedback	readonly MessageFeedback: "wui-message-feedback"
+aiElementTags.MessageList	readonly MessageList: "wui-message-list"
+aiElementTags.PromptAttachments	readonly PromptAttachments: "wui-prompt-attachments"
+aiElementTags.PromptInput	readonly PromptInput: "wui-prompt-input"
+aiElementTags.PromptSuggestions	readonly PromptSuggestions: "wui-prompt-suggestions"
+aiElementTags.PromptTrigger	readonly PromptTrigger: "wui-prompt-trigger"
+aiElementTags.Reasoning	readonly Reasoning: "wui-reasoning"
+aiElementTags.ResponseError	readonly ResponseError: "wui-response-error"
+aiElementTags.SourceCard	readonly SourceCard: "wui-source-card"
+aiElementTags.StreamingText	readonly StreamingText: "wui-streaming-text"
+aiElementTags.TaskList	readonly TaskList: "wui-task-list"
+aiElementTags.ToolCall	readonly ToolCall: "wui-tool-call"
+aiElementTags.UsageMeter	readonly UsageMeter: "wui-usage-meter"
+aiElementTags.WorkingStatus	readonly WorkingStatus: "wui-working-status"
+connectAiStrings	function connectAiStrings(root: Element, strings: Partial<AiStrings>): () => void
+defineAllAi	function defineAllAi(): void
+defineCitations	function defineCitations(): void
+defineCodeBlock	function defineCodeBlock(): void
+defineConfirmation	function defineConfirmation(): void
+defineMessage	function defineMessage(): void
+defineMessageFeedback	function defineMessageFeedback(): void
+defineMessageList	function defineMessageList(): void
+definePromptAttachments	function definePromptAttachments(): void
+definePromptInput	function definePromptInput(): void
+definePromptSuggestions	function definePromptSuggestions(): void
+definePromptTrigger	function definePromptTrigger(): void
+defineReasoning	function defineReasoning(): void
+defineResponseError	function defineResponseError(): void
+defineSourceCard	function defineSourceCard(): void
+defineStreamingText	function defineStreamingText(): void
+defineTaskList	function defineTaskList(): void
+defineToolCall	function defineToolCall(): void
+defineUsageMeter	function defineUsageMeter(): void
+defineWorkingStatus	function defineWorkingStatus(): void
+internal:AiStrings	as in core/ai.sig.txt
+internal:CaretMeasure	as in core/ai.sig.txt
+internal:CitationRef	as in core/ai.sig.txt
+internal:CollectionItem	as in core/index.sig.txt
+internal:ConfirmationStatus	as in core/ai.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:FeedbackValue	as in core/ai.sig.txt
+internal:HighlightToken	as in core/ai.sig.txt
+internal:MessageRole	as in core/ai.sig.txt
+internal:MessageStatus	as in core/ai.sig.txt
+internal:PromptAttachment	as in core/ai.sig.txt
+internal:PromptSubmitDetails	as in core/ai.sig.txt
+internal:PromptSuggestionAction	as in core/ai.sig.txt
+internal:PromptTriggerDefinition	as in core/ai.sig.txt
+internal:PromptTriggerItem	as in core/ai.sig.txt
+internal:SourcePart	as in core/ai.sig.txt
+internal:Task	as in core/ai.sig.txt
+internal:TaskListAnnounce	as in core/ai.sig.txt
+internal:ToolCallStatus	as in core/ai.sig.txt
+internal:UsageThresholds	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

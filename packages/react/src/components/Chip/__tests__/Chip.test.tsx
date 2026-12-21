@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
-import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { Chip } from "../Chip";
 
 describe("Chip", () => {
@@ -17,19 +17,23 @@ describe("Chip", () => {
 
   it("does not show remove button when onRemove is not provided", () => {
     render(<Chip>label</Chip>);
-    expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
   });
 
-  it("shows remove button when onRemove is provided", () => {
-    render(<Chip onRemove={() => {}}>label</Chip>);
-    expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
+  it("shows remove button when onRemove is provided, named by the chip it removes", () => {
+    render(
+      <Chip onRemove={() => {}}>
+        <strong>Design</strong>
+      </Chip>,
+    );
+    expect(screen.getByRole("button", { name: "Remove Design" })).toBeInTheDocument();
   });
 
   it("calls onRemove when remove button is clicked", async () => {
     const user = userEvent.setup();
     const onRemove = vi.fn();
     render(<Chip onRemove={onRemove}>label</Chip>);
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: /^Remove/ }));
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
 
@@ -49,6 +53,12 @@ describe("Chip", () => {
     render(<Chip color="success">label</Chip>);
     const el = screen.getByText("label").closest(".wui-chip") as HTMLElement;
     expect(el.className).toContain("wui-chip--success");
+  });
+
+  it("applies warning color class", () => {
+    render(<Chip color="warning">label</Chip>);
+    const el = screen.getByText("label").closest(".wui-chip") as HTMLElement;
+    expect(el.className).toContain("wui-chip--warning");
   });
 
   it("applies destructive color class", () => {
@@ -95,7 +105,8 @@ describe("Chip", () => {
 
   it("applies wui-chip--clickable when onClick provided", () => {
     render(<Chip onClick={() => {}}>Tap</Chip>);
-    const el = screen.getByRole("button", { name: /tap/i });
+    // The chip holds its button: the remove button can be the button's sibling, never inside it.
+    const el = screen.getByRole("button", { name: /tap/i }).closest(".wui-chip") as HTMLElement;
     expect(el.className).toContain("wui-chip--clickable");
   });
 
@@ -124,7 +135,11 @@ describe("Chip", () => {
   });
 
   it("disables button chip", () => {
-    render(<Chip disabled onClick={() => {}}>L</Chip>);
+    render(
+      <Chip disabled onClick={() => {}}>
+        L
+      </Chip>,
+    );
     expect(screen.getByRole("button", { name: /l/i })).toBeDisabled();
   });
 
@@ -136,7 +151,11 @@ describe("Chip", () => {
   });
 
   it("disabled chip hides remove button", () => {
-    render(<Chip disabled onRemove={() => {}}>L</Chip>);
-    expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+    render(
+      <Chip disabled onRemove={() => {}}>
+        L
+      </Chip>,
+    );
+    expect(screen.queryByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
   });
 });

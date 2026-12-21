@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { Calendar } from "../Calendar";
 
 describe("Calendar", () => {
@@ -10,10 +10,20 @@ describe("Calendar", () => {
     expect(screen.getByText("15")).toBeInTheDocument();
   });
 
+  it("a disabled calendar turns no month", async () => {
+    const user = userEvent.setup();
+    render(<Calendar defaultValue={new Date(2025, 0, 15)} disabled />);
+    const next = screen.getByRole("button", { name: "Next month" });
+    expect(next).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeDisabled();
+    await user.click(next);
+    expect(screen.getByText("January 2025")).toBeInTheDocument();
+  });
+
   it("clicking a day calls onChange with a Date", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Calendar defaultValue={new Date(2025, 0, 1)} onChange={onChange} />);
+    render(<Calendar defaultValue={new Date(2025, 0, 1)} onValueChange={onChange} />);
     // Use aria-label to target a specific day unambiguously
     await user.click(screen.getByLabelText(/Friday, January 10, 2025/));
     expect(onChange).toHaveBeenCalledTimes(1);
@@ -45,7 +55,7 @@ describe("Calendar", () => {
     const todayButton = screen.getByText(String(today.getDate()), {
       selector: "button[data-today]",
     });
-    expect(todayButton).toHaveAttribute("data-today", "true");
+    expect(todayButton).toHaveAttribute("data-today", "");
   });
 
   it("marks selected day with data-selected", () => {
@@ -54,7 +64,7 @@ describe("Calendar", () => {
     const selectedButton = screen.getByText("20", {
       selector: "button[data-selected]",
     });
-    expect(selectedButton).toHaveAttribute("data-selected", "true");
+    expect(selectedButton).toHaveAttribute("data-selected", "");
   });
 
   it("disabled days are not clickable", async () => {
@@ -62,16 +72,12 @@ describe("Calendar", () => {
     const onChange = vi.fn();
     const minDate = new Date(2025, 0, 10);
     render(
-      <Calendar
-        defaultValue={new Date(2025, 0, 15)}
-        onChange={onChange}
-        minDate={minDate}
-      />,
+      <Calendar defaultValue={new Date(2025, 0, 15)} onValueChange={onChange} min={minDate} />,
     );
     // Use aria-label to target January 5 specifically (before minDate)
     const day5 = screen.getByLabelText(/Sunday, January 5, 2025/);
     expect(day5).toBeDisabled();
-    expect(day5).toHaveAttribute("data-disabled", "true");
+    expect(day5).toHaveAttribute("data-disabled", "");
     await user.click(day5);
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -106,9 +112,7 @@ describe("Calendar", () => {
   });
 
   it("renders locale-aware weekday short names when locale is provided", () => {
-    const { container } = render(
-      <Calendar defaultValue={new Date(2025, 0, 15)} locale="fr-FR" />,
-    );
+    const { container } = render(<Calendar defaultValue={new Date(2025, 0, 15)} locale="fr-FR" />);
     const weekdayCells = container.querySelectorAll(".wui-calendar__weekday");
     // French Monday is "lun." or similar - should not equal "Mo" (English hardcoded)
     const texts = Array.from(weekdayCells).map((el) => el.textContent?.toLowerCase());
@@ -209,15 +213,15 @@ describe("Calendar", () => {
   });
 
   describe("P1 features", () => {
-    it("showYearMonthDropdowns renders month and year selects", () => {
-      render(<Calendar defaultValue={new Date(2025, 5, 1)} showYearMonthDropdowns />);
+    it("monthChoice renders month and year selects", () => {
+      render(<Calendar defaultValue={new Date(2025, 5, 1)} monthChoice />);
       expect(screen.getByLabelText(/select month/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/select year/i)).toBeInTheDocument();
     });
 
     it("year dropdown switches the view year", async () => {
       const user = userEvent.setup();
-      render(<Calendar defaultValue={new Date(2025, 5, 1)} showYearMonthDropdowns />);
+      render(<Calendar defaultValue={new Date(2025, 5, 1)} monthChoice />);
       const yearSelect = screen.getByLabelText(/select year/i) as HTMLSelectElement;
       await user.selectOptions(yearSelect, "2024");
       expect(yearSelect).toHaveValue("2024");
@@ -227,11 +231,7 @@ describe("Calendar", () => {
       const user = userEvent.setup();
       const onRangeChange = vi.fn();
       render(
-        <Calendar
-          defaultValue={new Date(2025, 0, 1)}
-          mode="range"
-          onRangeChange={onRangeChange}
-        />,
+        <Calendar defaultValue={new Date(2025, 0, 1)} mode="range" onRangeChange={onRangeChange} />,
       );
       const day5 = screen.getByLabelText(/Sunday, January 5, 2025/);
       const day10 = screen.getByLabelText(/Friday, January 10, 2025/);
@@ -244,12 +244,12 @@ describe("Calendar", () => {
       expect(end.getDate()).toBe(10);
     });
 
-    it("renderDay customizes day cell content", () => {
+    it("the day slot customizes day cell content", () => {
       render(
         <Calendar
           defaultValue={new Date(2025, 0, 1)}
-          renderDay={(d, info) => (
-            <span data-testid={`dc-${d.getDate()}`} data-selected={info.isSelected}>
+          day={({ date: d, state }) => (
+            <span data-testid={`dc-${d.getDate()}`} data-selected={state.selected}>
               {d.getDate()}
             </span>
           )}
@@ -269,10 +269,10 @@ describe("Calendar", () => {
         <Calendar
           defaultValue={new Date(2025, 0, 1)}
           mode="range"
-          rangeValue={[new Date(2025, 0, 5), new Date(2025, 0, 10)]}
+          range={[new Date(2025, 0, 5), new Date(2025, 0, 10)]}
         />,
       );
-      const marked = container.querySelectorAll('[data-in-range="true"]');
+      const marked = container.querySelectorAll('[data-in-range=""]');
       expect(marked.length).toBeGreaterThan(0);
     });
   });

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { resolveReferences } from "../resolve";
 import type { FlatToken } from "../types";
 
@@ -32,10 +32,8 @@ describe("resolveReferences", () => {
   });
 
   it("leaves non-reference values unchanged", () => {
-    const tokens: FlatToken[] = [
-      { path: ["spacing", "4"], token: { $value: "16px" } },
-    ];
+    const tokens: FlatToken[] = [{ path: ["spacing", "4"], token: { $value: "16px" } }];
     const resolved = resolveReferences(tokens);
-    expect(resolved[0].token.$value).toBe("16px");
+    expect(resolved[0]?.token.$value).toBe("16px");
   });
 });

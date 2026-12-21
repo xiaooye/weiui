@@ -1,0 +1,52 @@
+{
+  "id": "chat-screen",
+  "category": "composition",
+  "runtime": "react",
+  "prompt": "Build a chat screen: a scrolling message list (assistant greets with \"Hi! Ask me anything.\") and a prompt box under it. When I send \"Hello\", my message appears and the assistant answers \"You said: Hello\". Use WeiUI's AI components. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["MessageList", "Message", "PromptInput", "StreamingText"],
+    "mustMatch": [
+      {
+        "pattern": "@weiui/react/ai",
+        "why": "AI components come from @weiui/react/ai"
+      }
+    ],
+    "mustNotMatch": [
+      {
+        "pattern": "dangerouslySetInnerHTML",
+        "why": "model output is untrusted: never as HTML"
+      }
+    ],
+    "scenario": [
+      {
+        "expect": {
+          "role": "log",
+          "name": "Conversation"
+        }
+      },
+      {
+        "expectText": "Hi! Ask me anything."
+      },
+      {
+        "fill": {
+          "target": {
+            "role": "textbox"
+          },
+          "text": "Hello"
+        }
+      },
+      {
+        "press": "Enter"
+      },
+      {
+        "expectText": "You said: Hello"
+      }
+    ]
+  },
+  "notes": "Model output is rendered by StreamingText (text nodes), never as HTML."
+}

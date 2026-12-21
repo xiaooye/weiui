@@ -1,0 +1,42 @@
+{
+  "id": "input-with-label",
+  "category": "single-component",
+  "runtime": "react",
+  "prompt": "I need an email field for a newsletter signup. Label it \"Email address\", type email, and show a short hint under it: \"We never share it.\" App.tsx, default export.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Field", "FieldLabel", "Input"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "textbox",
+          "name": "Email address"
+        }
+      },
+      {
+        "fill": {
+          "target": {
+            "role": "textbox",
+            "name": "Email address"
+          },
+          "text": "ada@example.com"
+        }
+      },
+      {
+        "expect": {
+          "role": "textbox",
+          "name": "Email address",
+          "value": "ada@example.com"
+        }
+      },
+      {
+        "expectText": "We never share it."
+      }
+    ]
+  },
+  "notes": "Field wires label, description and control: no manual ids."
+}

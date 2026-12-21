@@ -1,8 +1,8 @@
-import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Field, FieldLabel, FieldDescription, FieldControl } from "../Field";
+import { describe, expect, it } from "vitest";
 import { Input } from "../../Input";
 import { Textarea } from "../../Textarea";
+import { Field, FieldControl, FieldDescription, FieldLabel } from "../Field";
 
 describe("Field", () => {
   it("renders children", () => {

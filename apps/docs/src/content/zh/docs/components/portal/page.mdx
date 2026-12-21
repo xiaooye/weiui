@@ -1,0 +1,61 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { PortalDemo } from "../../../../../components/demos/PortalDemo";
+
+# 传送门（Portal）
+
+<Runtimes name="Portal" />
+
+<RuntimeTabs component="Portal" />
+
+需要让浮层超出原有布局容器时，可使用 Portal 将子内容渲染至 DOM 的指定位置，默认为 `document.body`，以避开滚动容器或 `overflow: hidden` 造成的裁剪。
+
+<Preview label="在容器外渲染内容，避免裁切">
+  <PortalDemo />
+</Preview>
+
+---
+
+```tsx
+import { Portal } from "@weiui/react";
+
+function ExamplePopup({ open }: { open: boolean }) {
+  if (!open) return null;
+  return (
+    <Portal>
+      <div role="dialog" aria-label="Portal example" className="wui-dialog">
+        Portal content lives at the end of document.body
+      </div>
+    </Portal>
+  );
+}
+```
+
+### 自定义容器
+
+通过 `container` 指定一个 DOM 节点，可将子内容渲染至该节点。例如，将浮层限制在某个布局容器或 Shadow Root 内，或渲染至 `document.body` 以外的其他区域。
+
+```tsx
+import { useState } from "react";
+import { Portal } from "@weiui/react";
+
+const [target, setTarget] = useState<HTMLDivElement | null>(null);
+
+<>
+  <div ref={setTarget} id="overlay-root" />
+  <Portal container={target}>
+    <p>Rendered inside #overlay-root</p>
+  </Portal>
+</>
+```
+
+<ApiReference component="Portal" />
+
+### SSR
+
+`Portal` 支持服务端渲染：`document` 不可用时返回 `null`，在客户端水合后渲染实际 DOM。若自定义 `container` 依赖客户端 ref，请在 effect 中获取该节点。
+
+### 无障碍
+
+- Portal 纯粹是搬动 DOM 位置的基础组件——它自己不添加任何 ARIA，所以你渲染在里面的内容要对自己的语义负责（例如，对话框仍然必须设置 `role="dialog"` 和 `aria-modal`）。
+- Tab 顺序跟随 DOM 顺序，而不是视觉顺序。传送覆盖层时，请配上焦点陷阱库（或 WeiUI 的 `Dialog` / `Popover`），让键盘用户在覆盖层打开期间留在其中。
+- 因为被传送的内容位于 `document.body` 的末尾，它不受 `overflow: hidden` 祖先的限制——对于本来会被裁剪的 tooltip、弹出层和下拉层很有用。

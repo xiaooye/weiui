@@ -1,15 +1,16 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import {
   Menu,
-  MenuTrigger,
-  MenuContent,
-  MenuItem,
-  MenuSeparator,
   MenuCheckboxItem,
-  MenuRadioItem,
+  MenuContent,
+  MenuGroup,
+  MenuItem,
   MenuLabel,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
 } from "../Menu";
 
 function TestMenu({ onSelect }: { onSelect?: (value: string) => void } = {}) {
@@ -18,7 +19,9 @@ function TestMenu({ onSelect }: { onSelect?: (value: string) => void } = {}) {
       <MenuTrigger>Actions</MenuTrigger>
       <MenuContent>
         <MenuItem onSelect={() => onSelect?.("edit")}>Edit</MenuItem>
-        <MenuItem disabled onSelect={() => onSelect?.("copy")}>Copy</MenuItem>
+        <MenuItem disabled onSelect={() => onSelect?.("copy")}>
+          Copy
+        </MenuItem>
         <MenuSeparator />
         <MenuItem onSelect={() => onSelect?.("delete")}>Delete</MenuItem>
         <MenuItem onSelect={() => onSelect?.("export")}>Export</MenuItem>
@@ -36,10 +39,36 @@ describe("Menu", () => {
     expect(document.body.contains(menu)).toBe(true);
   });
 
-  it("applies floating styles (position: absolute) on MenuContent", async () => {
+  it("places MenuContent where Core measures it (position: fixed) with no anchor positioning", async () => {
     render(<TestMenu />);
     await userEvent.setup().click(screen.getByText("Actions"));
-    expect(screen.getByRole("menu").style.position).toBe("absolute");
+    expect(screen.getByRole("menu").style.position).toBe("fixed");
+  });
+
+  it("labels a group by the MenuLabel inside it, and walks the group's items with the rest", async () => {
+    render(
+      <Menu>
+        <MenuTrigger>Edit</MenuTrigger>
+        <MenuContent>
+          <MenuItem>Undo</MenuItem>
+          <MenuGroup>
+            <MenuLabel>Clipboard</MenuLabel>
+            <MenuItem>Copy</MenuItem>
+            <MenuItem>Paste</MenuItem>
+          </MenuGroup>
+          <MenuLabel>Loose</MenuLabel>
+        </MenuContent>
+      </Menu>,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByText("Edit"));
+    expect(screen.getByRole("group", { name: "Clipboard" })).toBeInTheDocument();
+    expect(screen.getByText("Loose")).not.toHaveAttribute("id");
+    expect(screen.getByText("Undo")).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByText("Copy")).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByText("Paste")).toHaveFocus();
   });
 
   it("skips disabled items during ArrowDown navigation", async () => {
@@ -155,9 +184,53 @@ describe("Menu P1 additions", () => {
     );
     await user.click(screen.getByText("Open"));
     const label = await screen.findByText("Appearance");
-    expect(label).toHaveAttribute("role", "presentation");
+    expect(label).not.toHaveAttribute("role");
     // Focused index should skip past the label to the first MenuItem
     expect(screen.getByText("Light")).toHaveFocus();
+  });
+
+  it("MenuGroup is a group labelled by its MenuLabel, and its items are still walked", async () => {
+    const user = userEvent.setup();
+    render(
+      <Menu>
+        <MenuTrigger>Open</MenuTrigger>
+        <MenuContent>
+          <MenuGroup>
+            <MenuLabel>Appearance</MenuLabel>
+            <MenuItem>Light</MenuItem>
+            <MenuItem>Dark</MenuItem>
+          </MenuGroup>
+        </MenuContent>
+      </Menu>,
+    );
+    await user.click(screen.getByText("Open"));
+    const group = await screen.findByRole("group", { name: "Appearance" });
+    expect(group).toContainElement(screen.getByText("Light"));
+    expect(screen.getByText("Light")).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByText("Dark")).toHaveFocus();
+  });
+
+  it("Tab closes the open menu and leaves focus on the trigger, so that it moves on from there", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Menu>
+          <MenuTrigger>Open</MenuTrigger>
+          <MenuContent>
+            <MenuItem>Light</MenuItem>
+          </MenuContent>
+        </Menu>
+        <button type="button">After</button>
+      </>,
+    );
+    await user.click(screen.getByText("Open"));
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+    // The key is not prevented, so the browser carries on from the focused trigger to what follows.
+    const notPrevented = fireEvent.keyDown(screen.getByText("Light"), { key: "Tab" });
+    expect(notPrevented).toBe(true);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.getByText("Open")).toHaveFocus();
   });
 
   it("MenuItem shortcut renders inside item", async () => {

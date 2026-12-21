@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Recharts' `ResponsiveContainer` depends on `ResizeObserver` + element
 // measurement which jsdom does not provide, so the chart body never renders.
@@ -13,25 +13,22 @@ vi.mock("recharts", async (importOriginal) => {
     width: _w,
     height,
   }: {
-    children: React.ReactElement;
+    children: React.ReactElement<{ width?: number; height?: number }>;
     width?: number | string;
     height?: number | string;
   }) =>
     React.createElement(
       "div",
       { style: { width: 600, height: typeof height === "number" ? height : 300 } },
-      React.cloneElement(children, { width: 600, height: typeof height === "number" ? height : 300 }),
+      React.cloneElement(children, {
+        width: 600,
+        height: typeof height === "number" ? height : 300,
+      }),
     );
   return { ...actual, ResponsiveContainer };
 });
 
-import {
-  BarChart,
-  LineChart,
-  AreaChart,
-  PieChart,
-  RadarChart,
-} from "../Chart";
+import { AreaChart, BarChart, LineChart, PieChart, RadarChart } from "../Chart";
 
 const data = [
   { name: "Jan", sales: 120, profit: 30 },
@@ -54,15 +51,9 @@ describe("Chart", () => {
     const table = screen.getByRole("table", { hidden: false });
     expect(table).toBeInTheDocument();
     // Headers should include the xKey + each dataKey
-    expect(
-      screen.getByRole("columnheader", { name: /name/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("columnheader", { name: /sales/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("columnheader", { name: /profit/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: /name/i })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: /sales/i })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: /profit/i })).toBeInTheDocument();
     // Each data row should have the x value as a row header or cell.
     // (The same text also renders inside the SVG as a tick label — query the
     // data-table cells specifically so we match the hidden row.)
@@ -111,9 +102,7 @@ describe("Chart", () => {
         removeListener: vi.fn(),
       })) as unknown as typeof window.matchMedia;
 
-      const { container } = render(
-        <BarChart data={data} dataKeys={["sales"]} title="Test" />,
-      );
+      const { container } = render(<BarChart data={data} dataKeys={["sales"]} title="Test" />);
       // When reduced motion is requested, Recharts should not apply the
       // recharts-animation class to bars/lines. Verify at least that the
       // chart renders at all — the animation-disabled flag is an internal
@@ -164,12 +153,7 @@ describe("Chart", () => {
 
     it("preserves title / description above the empty slot", () => {
       render(
-        <BarChart
-          data={[]}
-          dataKeys={["sales"]}
-          title="Revenue"
-          description="Q1 breakdown"
-        />,
+        <BarChart data={[]} dataKeys={["sales"]} title="Revenue" description="Q1 breakdown" />,
       );
       expect(screen.getByText("Revenue")).toBeInTheDocument();
       expect(screen.getByText("Q1 breakdown")).toBeInTheDocument();
@@ -179,9 +163,7 @@ describe("Chart", () => {
 
   describe("stacked variants", () => {
     it("BarChart applies a shared stackId when stacked is true", () => {
-      const { container } = render(
-        <BarChart data={data} dataKeys={["sales", "profit"]} stacked />,
-      );
+      const { container } = render(<BarChart data={data} dataKeys={["sales", "profit"]} stacked />);
       // Recharts renders <Bar> layers — when stacked each shares the stackId
       // which shows up as overlapping rectangles with matching internal props.
       // We cannot read React props from the DOM, but we can assert the chart
@@ -203,44 +185,50 @@ describe("Chart", () => {
   describe("axis formatters", () => {
     it("applies yAxisFormatter to y-axis ticks", () => {
       const yFmt = vi.fn((v: unknown) => `$${v}`);
-      render(
-        <LineChart data={data} dataKeys={["sales"]} yAxisFormatter={yFmt} />,
-      );
+      render(<LineChart data={data} dataKeys={["sales"]} yAxisFormatter={yFmt} />);
       // Recharts invokes the formatter for each tick — assert at least one call.
       expect(yFmt).toHaveBeenCalled();
     });
 
     it("applies xAxisFormatter to x-axis ticks", () => {
       const xFmt = vi.fn((v: unknown) => `Month: ${v}`);
-      render(
-        <BarChart data={data} dataKeys={["sales"]} xAxisFormatter={xFmt} />,
-      );
+      render(<BarChart data={data} dataKeys={["sales"]} xAxisFormatter={xFmt} />);
       expect(xFmt).toHaveBeenCalled();
     });
   });
 
   describe("Brush / zoom slot", () => {
     it("renders a Brush under the plot when showBrush is true", () => {
-      const { container } = render(
-        <LineChart data={data} dataKeys={["sales"]} showBrush />,
-      );
+      const { container } = render(<LineChart data={data} dataKeys={["sales"]} showBrush />);
       // Recharts renders the Brush as a <g class="recharts-brush">
       expect(container.querySelector(".recharts-brush")).toBeInTheDocument();
     });
 
-    it("does not render a Brush by default", () => {
+    it("a plot with a brush is a named group, so its focusable handles are not inside an image", () => {
       const { container } = render(
-        <LineChart data={data} dataKeys={["sales"]} />,
+        <LineChart data={data} dataKeys={["sales"]} title="Sales" showBrush />,
       );
+      const plot = container.querySelector('svg[aria-label="Sales"]');
+      expect(plot).toHaveAttribute("role", "group");
+      const handles = container.querySelectorAll('.recharts-brush [role="slider"]');
+      expect(handles.length).toBe(2);
+      for (const handle of handles) expect(handle.closest('[role="img"]')).toBeNull();
+    });
+
+    it("a plot without a brush stays one image", () => {
+      const { container } = render(<LineChart data={data} dataKeys={["sales"]} title="Sales" />);
+      expect(container.querySelector('svg[aria-label="Sales"]')).toHaveAttribute("role", "img");
+    });
+
+    it("does not render a Brush by default", () => {
+      const { container } = render(<LineChart data={data} dataKeys={["sales"]} />);
       expect(container.querySelector(".recharts-brush")).not.toBeInTheDocument();
     });
   });
 
   describe("token-themed axes / grid", () => {
     it("grid stroke uses the border token", () => {
-      const { container } = render(
-        <BarChart data={data} dataKeys={["sales"]} />,
-      );
+      const { container } = render(<BarChart data={data} dataKeys={["sales"]} />);
       const grid = container.querySelector(".recharts-cartesian-grid");
       expect(grid).toBeInTheDocument();
       // Inspect one of the grid lines — stroke should match the token var.
@@ -251,9 +239,7 @@ describe("Chart", () => {
 
   describe("custom legend / tooltip slots", () => {
     it("omits the legend when legend={null}", () => {
-      const { container } = render(
-        <BarChart data={data} dataKeys={["sales"]} legend={null} />,
-      );
+      const { container } = render(<BarChart data={data} dataKeys={["sales"]} legend={null} />);
       expect(container.querySelector(".recharts-legend-wrapper")).not.toBeInTheDocument();
     });
   });

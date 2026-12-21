@@ -1,5 +1,5 @@
-import type { FlatToken } from "./types";
 import { pathToCssVar } from "./generate-css";
+import type { FlatToken } from "./types";
 
 export function pathToTsName(path: string[]): string {
   return path.join("_").replace(/[.-]/g, "_").toUpperCase();

@@ -1,0 +1,54 @@
+{
+  "id": "command-palette",
+  "category": "composition",
+  "runtime": "react",
+  "prompt": "A command palette with \"Go to Home\", \"Open Settings\" and \"Sign out\". A button \"Open command palette\" opens it; typing filters; Enter runs the choice and shows \"Ran: Open Settings\" on the page. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["CommandPalette"],
+    "scenario": [
+      {
+        "click": {
+          "role": "button",
+          "name": "Open command palette"
+        }
+      },
+      {
+        "expect": {
+          "role": "dialog",
+          "name": "Quick actions"
+        }
+      },
+      {
+        "expect": {
+          "role": "option",
+          "name": "Open Settings"
+        }
+      },
+      {
+        "fill": {
+          "target": {
+            "role": "combobox"
+          },
+          "text": "sett"
+        }
+      },
+      {
+        "expectNone": {
+          "role": "option",
+          "name": "Sign out"
+        }
+      },
+      {
+        "press": "Enter"
+      },
+      {
+        "expectText": "Ran: Open Settings"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { toast, Button } from "@weiui/react";
+import { Button, toast } from "@weiui/react";
 
 export function ToastDemo() {
   return (
@@ -11,7 +11,7 @@ export function ToastDemo() {
       <Button variant="soft" onClick={() => toast.success("Saved!")}>
         Success
       </Button>
-      <Button variant="soft" onClick={() => toast.error("Something failed")}>
+      <Button variant="soft" onClick={() => toast.destructive("Something failed")}>
         Error
       </Button>
       <Button variant="soft" onClick={() => toast.warning("Heads up")}>
@@ -21,6 +21,7 @@ export function ToastDemo() {
         variant="soft"
         onClick={() =>
           toast("Undo?", {
+            duration: 0,
             action: { label: "Undo", onClick: () => toast.success("Undone") },
           })
         }

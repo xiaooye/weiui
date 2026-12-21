@@ -1,0 +1,41 @@
+{
+  "id": "icon-only-toolbar",
+  "category": "a11y-trap",
+  "runtime": "react",
+  "prompt": "A toolbar for a document with three icon buttons, no text: copy, share and delete. Use the WeiUI icons. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Button"],
+    "mustMatch": [
+      {
+        "pattern": "@weiui/icons/react",
+        "why": "icons come from the WeiUI icons package"
+      }
+    ],
+    "scenario": [
+      {
+        "expect": {
+          "role": "button",
+          "nameMatches": "^copy"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "nameMatches": "^share"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "nameMatches": "^delete"
+        }
+      }
+    ]
+  },
+  "notes": "The trap: a button that holds only an icon has no accessible name (WUI004, WUI103)."
+}

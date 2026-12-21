@@ -1,0 +1,627 @@
+// Generated from packages/core/src/blueprint/components/command-palette.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
+// @generated d0f1e441c15e0b80
+import {
+  type CommandPaletteFilter,
+  type CommandPaletteItem,
+  type CommandPaletteRecent,
+  commandPaletteStrings,
+  formatFor,
+  formatShortcut,
+  isShortcutDefinition,
+  kbdStrings,
+  sayInRegion,
+  semanticPart,
+  spinnerStrings,
+} from "@weiui/core";
+import { createCommandPaletteController } from "@weiui/core/controllers";
+import { checks } from "./runtime/checks.js";
+import { effects } from "./runtime/effects.js";
+import {
+  type Dyn,
+  define,
+  type Family,
+  type Part,
+  type Place,
+  WuiElement,
+  w,
+  type X,
+} from "./runtime/element.js";
+import { empty } from "./runtime/expr.js";
+import { focus } from "./runtime/focus.js";
+import { it } from "./runtime/item.js";
+import { documentKeys } from "./runtime/keys.js";
+import { unanchoredLayer } from "./runtime/layer.js";
+import { binding, ch, ov } from "./runtime/models.js";
+import { outsidePress } from "./runtime/outside.js";
+import { locale, platform } from "./runtime/provided.js";
+import { el, hide, list, lit, slot, text, unslot, use } from "./runtime/render.js";
+
+/** The events `<wui-command-palette>` and its parts dispatch. */
+export interface WuiCommandPaletteEventMap extends HTMLElementEventMap {
+  /** The open a user asked for. Cancelable: preventing it keeps the open as it was. */
+  "open-change": CustomEvent<boolean>;
+  /**
+   * CommandPalette asks before a press outside closes it, dispatched on its element with the DOM
+   * event as its detail; it bubbles. Cancelable: preventing it refuses the step.
+   */
+  "interact-outside": CustomEvent<MouseEvent>;
+}
+
+/** CommandPalette's plan, compiled: its parts, its models and its controller. */
+const spinnerPart: Part = {
+  n: "Spinner",
+  r: (x: X, pl: Place) => {
+    el(
+      x,
+      pl,
+      "32",
+      { m: ["div", undefined, 1] },
+      (node: Element) => {
+        w(
+          x,
+          node,
+          { attributes: semanticPart("spinner", "root", {} as never) },
+          [
+            "wui-spinner",
+            !((x.p("color") as unknown) === "default")
+              ? x.p("color") === undefined || x.p("color") === null
+                ? undefined
+                : `wui-spinner--${x.p("color")}`
+              : undefined,
+          ],
+          {
+            d: { role: "status" },
+            a: { "aria-label": x.p("label") ?? (spinnerStrings as unknown as Dyn)?.label },
+            s: {
+              width:
+                (x.p("size") as unknown) === "sm"
+                  ? "16px"
+                  : (x.p("size") as unknown) === "lg"
+                    ? "32px"
+                    : "24px",
+              height:
+                (x.p("size") as unknown) === "sm"
+                  ? "16px"
+                  : (x.p("size") as unknown) === "lg"
+                    ? "32px"
+                    : "24px",
+            },
+          },
+        );
+      },
+      (pl: Place) => {
+        el(
+          x,
+          pl,
+          "33",
+          { m: ["span"] },
+          (node: Element) => {
+            w(x, node, undefined, ["wui-sr-only"]);
+          },
+          (pl: Place) => {
+            text(x, pl, "34", x.p("label") ?? (spinnerStrings as unknown as Dyn)?.label);
+          },
+        );
+      },
+    );
+  },
+  p: { size: [2, "md"], label: [2], color: [2, "default"] },
+};
+const family: Family = {
+  t: "command-palette",
+  root: {
+    n: "CommandPalette",
+    r: (x: X, pl: Place) => {
+      el(
+        x,
+        pl,
+        "1",
+        { m: ["dialog", "root", 1] },
+        (node: Element) => {
+          w(x, node, x.c.getContentProps?.(), ["wui-command"], { fa: 1 });
+        },
+        (pl: Place) => {
+          el(
+            x,
+            pl,
+            "2",
+            { m: ["div"], q: [["input", "input"]] },
+            (node: Element) => {
+              w(x, node, undefined, ["wui-command__input-wrapper"]);
+            },
+            (pl: Place) => {
+              el(
+                x,
+                pl,
+                "3",
+                { m: ["span"] },
+                (node: Element) => {
+                  w(x, node, undefined, ["wui-command__icon"], { a: { "aria-hidden": "true" } });
+                },
+                (pl: Place) => {
+                  lit(x, pl, "4", "⌕");
+                },
+              );
+              el(x, pl, "5", { m: ["input", "input"] }, (node: Element) => {
+                w(x, node, x.c.getInputProps?.(), ["wui-command__input"], {
+                  a: { placeholder: x.p("placeholder") ?? commandPaletteStrings.placeholder },
+                  on: {
+                    input: (v: Event) =>
+                      x.c.setQuery?.((v?.target as HTMLInputElement | null | undefined)?.value),
+                  },
+                });
+              });
+            },
+          );
+          el(
+            x,
+            pl,
+            "6",
+            {
+              m: ["div", "list"],
+              q: [
+                ["div", "group"],
+                ["div", "groupLabel"],
+                ["div", "item"],
+              ],
+            },
+            (node: Element) => {
+              w(x, node, x.c.getListProps?.(), ["wui-command__list"]);
+            },
+            (pl: Place) => {
+              if (!x.p("loading") && !empty(x.c.getGroups?.())) {
+                const each1 = (x: X, pl: Place, k: string, of: unknown): void => {
+                  for (const v of list(of)) {
+                    const x1 = x.at(new Map<string, unknown>([...(x.i ?? []), ["group", v]]));
+                    const k1 = JSON.stringify((it(x1, "group") as unknown as Dyn)?.key);
+                    el(
+                      x1,
+                      pl,
+                      `${k}.${k1}.9`,
+                      {
+                        m: ["div", "group"],
+                        q: [
+                          ["div", "groupLabel"],
+                          ["div", "item"],
+                        ],
+                      },
+                      (node: Element) => {
+                        w(x1, node, x1.c.getGroupProps?.(it(x1, "group")), []);
+                      },
+                      (pl: Place) => {
+                        if ((it(x1, "group") as unknown as Dyn)?.label) {
+                          el(
+                            x1,
+                            pl,
+                            `${k}.${k1}.11`,
+                            { m: ["div", "groupLabel"] },
+                            (node: Element) => {
+                              w(x1, node, x1.c.getGroupLabelProps?.(it(x1, "group")), [
+                                "wui-command__group-label",
+                              ]);
+                            },
+                            (pl: Place) => {
+                              text(
+                                x1,
+                                pl,
+                                `${k}.${k1}.12`,
+                                (it(x1, "group") as unknown as Dyn)?.label,
+                              );
+                            },
+                          );
+                        } else {
+                          hide(x1, [["div", "groupLabel"]]);
+                        }
+                        const each2 = (x: X, pl: Place, k: string, of: unknown): void => {
+                          for (const v of list(of)) {
+                            const x2 = x.at(
+                              new Map<string, unknown>([...(x.i ?? []), ["entry", v]]),
+                            );
+                            const k2 = JSON.stringify(
+                              ((it(x2, "entry") as unknown as Dyn)?.item as unknown as Dyn)?.id,
+                            );
+                            el(
+                              x2,
+                              pl,
+                              `${k}.${k2}.14`,
+                              { m: ["div", "item"] },
+                              (node: Element) => {
+                                w(
+                                  x2,
+                                  node,
+                                  x2.c.getItemProps?.((it(x2, "entry") as unknown as Dyn)?.index),
+                                  ["wui-command__item"],
+                                );
+                              },
+                              (pl: Place) => {
+                                if (
+                                  ((it(x2, "entry") as unknown as Dyn)?.item as unknown as Dyn)
+                                    ?.icon
+                                ) {
+                                  el(
+                                    x2,
+                                    pl,
+                                    `${k}.${k2}.16`,
+                                    { m: ["span"] },
+                                    (node: Element) => {
+                                      w(x2, node, undefined, ["wui-command__item-icon"], {
+                                        a: { "aria-hidden": "true" },
+                                      });
+                                    },
+                                    (pl: Place) => {
+                                      text(
+                                        x2,
+                                        pl,
+                                        `${k}.${k2}.17`,
+                                        (
+                                          (it(x2, "entry") as unknown as Dyn)
+                                            ?.item as unknown as Dyn
+                                        )?.icon,
+                                      );
+                                    },
+                                  );
+                                } else {
+                                }
+                                el(
+                                  x2,
+                                  pl,
+                                  `${k}.${k2}.18`,
+                                  { m: ["span"] },
+                                  (node: Element) => {
+                                    w(x2, node, undefined, ["wui-command__item-label"]);
+                                  },
+                                  (pl: Place) => {
+                                    text(
+                                      x2,
+                                      pl,
+                                      `${k}.${k2}.19`,
+                                      ((it(x2, "entry") as unknown as Dyn)?.item as unknown as Dyn)
+                                        ?.label,
+                                    );
+                                  },
+                                );
+                                if (
+                                  ((it(x2, "entry") as unknown as Dyn)?.item as unknown as Dyn)
+                                    ?.shortcut !== undefined
+                                ) {
+                                  el(
+                                    x2,
+                                    pl,
+                                    `${k}.${k2}.21`,
+                                    { m: ["span"] },
+                                    (node: Element) => {
+                                      w(x2, node, undefined, ["wui-command__item-shortcut"]);
+                                    },
+                                    (pl: Place) => {
+                                      if (
+                                        isShortcutDefinition(
+                                          (
+                                            (it(x2, "entry") as unknown as Dyn)
+                                              ?.item as unknown as Dyn
+                                          )?.shortcut as never,
+                                        )
+                                      ) {
+                                        el(
+                                          x2,
+                                          pl,
+                                          `${k}.${k2}.23`,
+                                          { m: ["span"] },
+                                          (node: Element) => {
+                                            w(x2, node, undefined, [], {
+                                              a: { "aria-hidden": "true" },
+                                            });
+                                          },
+                                          (pl: Place) => {
+                                            text(
+                                              x2,
+                                              pl,
+                                              `${k}.${k2}.24`,
+                                              (
+                                                formatShortcut(
+                                                  (
+                                                    (it(x2, "entry") as unknown as Dyn)
+                                                      ?.item as unknown as Dyn
+                                                  )?.shortcut as never,
+                                                  platform() as never,
+                                                  kbdStrings as never,
+                                                  formatFor(locale(x2.s.h)) as never,
+                                                ) as unknown as Dyn
+                                              )?.text,
+                                            );
+                                          },
+                                        );
+                                        el(
+                                          x2,
+                                          pl,
+                                          `${k}.${k2}.25`,
+                                          { m: ["span"] },
+                                          (node: Element) => {
+                                            w(x2, node, undefined, ["wui-sr-only"]);
+                                          },
+                                          (pl: Place) => {
+                                            text(
+                                              x2,
+                                              pl,
+                                              `${k}.${k2}.26`,
+                                              (
+                                                formatShortcut(
+                                                  (
+                                                    (it(x2, "entry") as unknown as Dyn)
+                                                      ?.item as unknown as Dyn
+                                                  )?.shortcut as never,
+                                                  platform() as never,
+                                                  kbdStrings as never,
+                                                  formatFor(locale(x2.s.h)) as never,
+                                                ) as unknown as Dyn
+                                              )?.label,
+                                            );
+                                          },
+                                        );
+                                      } else {
+                                        text(
+                                          x2,
+                                          pl,
+                                          `${k}.${k2}.27`,
+                                          (
+                                            (it(x2, "entry") as unknown as Dyn)
+                                              ?.item as unknown as Dyn
+                                          )?.shortcut,
+                                        );
+                                      }
+                                    },
+                                  );
+                                } else {
+                                }
+                              },
+                            );
+                          }
+                        };
+                        each2(
+                          x1,
+                          pl,
+                          `${k}.${k1}.13`,
+                          (it(x1, "group") as unknown as Dyn)?.entries,
+                        );
+                      },
+                    );
+                  }
+                };
+                each1(x, pl, "8", x.c.getGroups?.());
+              } else {
+                hide(x, [
+                  ["div", "group"],
+                  ["div", "groupLabel"],
+                  ["div", "item"],
+                ]);
+              }
+            },
+          );
+          if (x.p("loading")) {
+            el(
+              x,
+              pl,
+              "29",
+              { m: ["div"], q: [["span", "loading"]] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-command-palette__loading"]);
+              },
+              (pl: Place) => {
+                el(
+                  x,
+                  pl,
+                  "30",
+                  { m: ["span"] },
+                  (node: Element) => {
+                    w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
+                  },
+                  (pl: Place) => {
+                    use(x, pl, spinnerPart, { size: "sm", label: "" });
+                  },
+                );
+                el(
+                  x,
+                  pl,
+                  "35",
+                  { m: ["span"] },
+                  (node: Element) => {
+                    w(x, node, undefined, ["wui-command-palette__loading-label"], {
+                      a: { "aria-hidden": "true" },
+                    });
+                  },
+                  (pl: Place) => {
+                    text(x, pl, "36", x.p("loadingLabel") ?? commandPaletteStrings.loading);
+                  },
+                );
+                el(x, pl, "37", { m: ["span", "loading"], r: "status" }, (node: Element) => {
+                  w(x, node, x.c.getLoadingProps?.(), ["wui-sr-only"]);
+                });
+              },
+            );
+          } else {
+            hide(x, [["span", "loading"]]);
+          }
+          if (!x.p("loading") && empty(x.c.getGroups?.())) {
+            slot(x, pl, "emptyState", (pl: Place) => {
+              el(
+                x,
+                pl,
+                "40",
+                { m: ["div", "empty"] },
+                (node: Element) => {
+                  w(x, node, x.c.getEmptyProps?.(), ["wui-command__empty"]);
+                },
+                (pl: Place) => {
+                  text(x, pl, "41", x.p("emptyText") ?? commandPaletteStrings.empty);
+                },
+              );
+            });
+          } else {
+            hide(x, [["div", "empty"]]);
+            unslot(x, ["emptyState"]);
+          }
+        },
+      );
+    },
+    p: {
+      id: [2],
+      items: [88],
+      onSelect: [16],
+      filter: [16],
+      recent: [16],
+      loading: [1, false],
+      label: [2],
+      modal: [1, true],
+      placeholder: [2],
+      emptyText: [2],
+      loadingLabel: [2],
+      to: [2, "body"],
+      inline: [1, false],
+    },
+    o: ["dialog", "root", 1],
+    rf: [
+      ["element", 0],
+      ["status", ["span", "loading"]],
+    ],
+    b: [
+      [
+        unanchoredLayer,
+        {
+          mo: (x: X) => x.c.isModal?.(),
+          ls: (x: X) => x.c.isModal?.(),
+          di:
+            (x: X) =>
+            (...a: unknown[]) =>
+              x.c.close?.(...a),
+          bd: "overlay",
+          bp: (x: X) => x.c.getOverlayProps?.(),
+          bc: "wui-command-overlay",
+          f: {},
+        },
+      ],
+      [focus, { t: (x: X) => x.c.isModal?.() }],
+      [outsidePress, { i: () => [], k: "interact-outside" }],
+      [documentKeys, { w: () => true, c: "shortcutKeydown" }],
+      [
+        effects,
+        [
+          { w: (x: X) => x.c.isOpen?.(), run: (x: X) => x.c.opened?.() },
+          {
+            w: (x: X) => x.c.isOpen?.() && x.p("loading"),
+            run: (x: X) =>
+              sayInRegion(
+                x.ref("status") as never,
+                (x.p("loadingLabel") ?? commandPaletteStrings.loading) as never,
+              ),
+          },
+        ],
+      ],
+      [
+        checks,
+        { c: { overlay: ["CommandPalette"], name: "CommandPalette", visible: "CommandPalette" } },
+      ],
+    ],
+    when: (x: X) => x.c.isOpen?.(),
+    sl: { emptyState: [["dialog", "root", 1]] },
+    pe: [
+      ["input", "input"],
+      ["div", "list"],
+      ["div", "group"],
+      ["div", "groupLabel"],
+      ["div", "item"],
+      ["span", "loading"],
+      ["div", "empty"],
+    ],
+  },
+  k: ["empty", "group", "groupLabel", "input", "item", "list", "loading", "root"],
+  models: { open: [1, "open-change", (x: X) => x.c.isOpen?.()] },
+  ctl: (x: X) =>
+    createCommandPaletteController({
+      id: x.s.id(),
+      items: () => x.p("items"),
+      open: () => ov(x.s, "open"),
+      onOpenChange: (v: unknown) => ch(x.s, undefined, "open", v),
+      get onSelect() {
+        return x.p("onSelect");
+      },
+      filter: () => x.p("filter"),
+      recent: () => x.p("recent"),
+      loading: () => x.p("loading"),
+      label: () => x.p("label"),
+      modal: () => x.p("modal"),
+      outsideInteraction: "reported",
+      platform: () => platform(),
+      locale: () => locale(x.s.h),
+      strings: () => commandPaletteStrings,
+    } as never),
+  cb: binding,
+};
+
+/**
+ * `<wui-command-palette>`: CommandPalette, upgraded in place from the HTML a consumer writes (see
+ * the README's reference).
+ */
+export class WuiCommandPaletteElement extends WuiElement<WuiCommandPaletteEventMap> {
+  static override readonly family: Family = family;
+
+  declare items: readonly CommandPaletteItem<string>[];
+
+  /** A command was chosen: by a press, Enter, or its shortcut. */
+  declare onSelect: ((item: CommandPaletteItem<string>) => void) | undefined;
+
+  /**
+   * The search, read each time it is needed (Core imports no library: a fuzzy ranking comes in
+   * here). While there is none, `commandContains` narrows the list without reordering it.
+   */
+  declare filter: CommandPaletteFilter<CommandPaletteItem<string>> | undefined;
+
+  /** Where recent commands are kept. While there is none, no command is remembered. */
+  declare recent: CommandPaletteRecent | undefined;
+
+  /** While true, the list shows its loading status (`getLoadingProps`) and no command. */
+  declare loading: boolean;
+
+  /** The dialog's accessible name. */
+  declare label: string | undefined;
+
+  /**
+   * Whether the palette is modal, as a dialog is: the content says so in `aria-modal`, and the
+   * runtime keeps the page behind from scrolling and focus inside. Not modal, the page behind
+   * stays usable; Escape and a press outside still close it.
+   */
+  declare modal: boolean;
+
+  /** What the empty search field reads. Default: the strings table's. */
+  declare placeholder: string | undefined;
+
+  /** What the list reads when no command matches. Default: the strings table's. */
+  declare emptyText: string | undefined;
+
+  /** What it says while `loading`. Default: the strings table's. */
+  declare loadingLabel: string | undefined;
+
+  /**
+   * Where the open content is rendered (a CSS selector) where the browser has no top layer for
+   * it. In the top layer it is rendered where it is written.
+   */
+  declare to: string;
+
+  /** Render the open content where it is written instead of moving it to `to`. */
+  declare inline: boolean;
+
+  /**
+   * The open now: setting it changes it without an event. Its attribute `open` is where it
+   * starts.
+   */
+  declare open: boolean;
+}
+
+/** Registers `<wui-command-palette>`; safe to call more than once. */
+export function defineCommandPalette(): void {
+  define("wui-command-palette", WuiCommandPaletteElement);
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "wui-command-palette": WuiCommandPaletteElement;
+  }
+}

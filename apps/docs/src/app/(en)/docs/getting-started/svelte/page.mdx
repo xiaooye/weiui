@@ -1,0 +1,106 @@
+import { PackageManagerTabs } from "../../../../../components/docs/PackageManagerTabs";
+
+# Getting started with Svelte
+
+WeiUI for Svelte 5. The framework-neutral core owns behavior (state, keyboard, ARIA) and the CSS package the look; this package binds the core to Svelte with runes and renders it with the same classes. It passes the same behavior scenarios as React. <RuntimeCoverage runtime="svelte" /> components are in Svelte so far (the [components overview](/docs/components) shows which); the rest are React-only for now. The AI components are in `@weiui/svelte/ai`.
+
+## 1. Install
+
+Svelte 5.29 or later (runes, snippets, `$props.id()`, attachments).
+
+<PackageManagerTabs command="@weiui/svelte svelte" />
+
+The package ships its components as `.svelte` sources (TypeScript in `<script lang="ts">`) under the `svelte` export condition, as Svelte libraries do: your Svelte compiles them with the rest of your app. SvelteKit and `@sveltejs/vite-plugin-svelte` pick that condition up by themselves.
+
+## 2. Import the tokens and the styles
+
+In your root layout, once:
+
+```svelte
+<script lang="ts">
+  import "@weiui/tokens/tokens.css";
+  import "@weiui/css";
+</script>
+```
+
+## 3. Your first component
+
+```svelte
+<script lang="ts">
+  import { Button } from "@weiui/svelte";
+</script>
+
+<Button variant="solid">Save</Button>
+```
+
+## 4. State you hold: `bind:`
+
+State you may own is `x` / `defaultX` / `onXChange`, as in the core: bind `x` to hold it, give `defaultX` to let the component hold it, listen with `onXChange` either way.
+
+```svelte
+<script lang="ts">
+  import { Checkbox, Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/svelte";
+
+  let tab = $state("profile");
+  let agreed = $state(false);
+</script>
+
+<Tabs bind:value={tab} onValueChange={(value) => console.log(value)}>
+  <TabsList aria-label="Account">
+    <TabsTrigger value="profile">Profile</TabsTrigger>
+    <TabsTrigger value="billing">Billing</TabsTrigger>
+  </TabsList>
+  <TabsContent value="profile">…</TabsContent>
+  <TabsContent value="billing">…</TabsContent>
+</Tabs>
+
+<Checkbox bind:checked={agreed} label="Accept the terms" />
+```
+
+`bind:value` works on Accordion (`string[]`), Tabs, Select and Combobox (and `bind:inputValue`, the text in its field); `bind:open` on Dialog and Popover; `bind:checked` on Checkbox, Switch and MenuCheckboxItem; `bind:indeterminate` on Checkbox.
+
+## 5. Compound parts and snippets
+
+Each part is a component of its own, as in React; the root shares its controller with its parts through Svelte context. Content is a snippet: the children between the tags.
+
+```svelte
+<script lang="ts">
+  import {
+    Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
+  } from "@weiui/svelte";
+
+  let open = $state(false);
+</script>
+
+<Dialog bind:open>
+  <DialogTrigger>Edit profile</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Edit profile</DialogTitle>
+    <DialogDescription>Change your name, then save.</DialogDescription>
+    <label>Name <input type="text" /></label>
+    <DialogClose>Cancel</DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+A trigger renders its own `<button>`. To render another element in its place, pass a `child` snippet and spread the props it is given:
+
+```svelte
+<TooltipTrigger>
+  {#snippet child({ props })}
+    <a href="/help" {...props}>Help</a>
+  {/snippet}
+</TooltipTrigger>
+```
+
+Every part passes the attributes and handlers you give it to its element. Yours win over the core's, except that one left `undefined` keeps the core's; for the same event yours runs first, and `event.preventDefault()` in it keeps the core's from running.
+
+## Server rendering
+
+Every component renders with `svelte/server`'s `render` and reads no browser global while it does: IDs come from `$props.id()` (the same on the server and in the hydrated page), and everything that needs the page (focus, presses outside, a select's options as the page orders them) runs in effects. Dialog, Popover and Tooltip content is rendered only while open; a closed Select, Combobox or Menu list is rendered `hidden`. One difference from the browser: on the server `SelectValue` sits before the options it would read its text from, so a select rendered with a chosen value shows the placeholder until it hydrates (its options and the submitted value are right from the start).
+
+## Next
+
+- [Theming](/docs/theming), [Accessibility statement](/docs/accessibility-statement) and [Browser support](/docs/browser-support).
+- Your own parts on the core's controllers: `bindController` and `partProps` are exported from `@weiui/svelte`.
+- The repository's own type check does not yet run `svelte-check`: the components are compiled and behavior-tested in CI, but their prop types are not checked there by the Svelte language tools. Report a prop type that is wrong in your editor.

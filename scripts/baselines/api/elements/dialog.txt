@@ -1,0 +1,3 @@
+WuiDialogElement	value
+WuiDialogEventMap	type
+defineDialog	value

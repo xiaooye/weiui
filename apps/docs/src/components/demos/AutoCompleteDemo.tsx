@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { AutoComplete } from "@weiui/react";
+import { useState } from "react";
 
 const options = [
   { value: "js", label: "JavaScript" },
@@ -28,7 +28,7 @@ export function AutoCompleteDemo() {
       <AutoComplete
         options={options}
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
         placeholder="Pick a language"
         label="Programming language"
       />

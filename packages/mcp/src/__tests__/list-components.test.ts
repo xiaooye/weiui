@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { listComponents } from "../tools/list-components.js";
+import { describe, expect, it } from "vitest";
 import type { RegistryIndex } from "../registry-loader.js";
+import { listComponents } from "../tools/list-components.js";
 
 const mockIndex: RegistryIndex = {
   components: [
@@ -19,10 +19,7 @@ describe("listComponents tool", () => {
   });
 
   it("filters by category", async () => {
-    const result = await listComponents(
-      { loadIndex: async () => mockIndex },
-      { category: "form" },
-    );
+    const result = await listComponents({ loadIndex: async () => mockIndex }, { category: "form" });
     expect(result.components).toHaveLength(2);
     expect(result.components.every((c) => c.category === "form")).toBe(true);
   });

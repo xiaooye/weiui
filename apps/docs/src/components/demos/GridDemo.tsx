@@ -51,7 +51,7 @@ export function GridDemo() {
         >
           Custom template &quot;1fr 2fr&quot;:
         </p>
-        <Grid columns="1fr 2fr" gap={4}>
+        <Grid templateColumns="1fr 2fr" gap={4}>
           <Cell>Narrow</Cell>
           <Cell>Wide (2x)</Cell>
         </Grid>

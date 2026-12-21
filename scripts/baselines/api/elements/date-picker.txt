@@ -1,0 +1,3 @@
+WuiDatePickerElement	value
+WuiDatePickerEventMap	type
+defineDatePicker	value

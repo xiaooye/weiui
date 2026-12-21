@@ -1,23 +1,57 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs";
 import { program } from "commander";
-import { initCommand } from "./commands/init";
 import { addCommand } from "./commands/add";
+import { agentKitCommand } from "./commands/agent-kit";
+import { initCommand } from "./commands/init";
 import { tokensBuildCommand } from "./commands/tokens-build";
 import { tokensValidateCommand } from "./commands/tokens-validate";
+import { packageName } from "./package-name";
 
-program.name("weiui").description("WeiUI Design System CLI").version("0.0.1");
+const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+program.name("weiui").description("WeiUI Design System CLI").version(version);
 program.addCommand(initCommand);
 program.addCommand(addCommand);
+program.addCommand(agentKitCommand);
 const tokens = program.command("tokens").description("Manage design tokens");
 tokens.addCommand(tokensBuildCommand);
 tokens.addCommand(tokensValidateCommand);
 
 program
+  .command("context [components...]")
+  .description("Print project runtime, package version and supported imports as JSON (read only)")
+  .option("--framework <framework>", "react | vue | svelte | elements")
+  .action(async (names: string[], opts: { framework?: string }) => {
+    try {
+      const { context } = await import("./commands/context.js");
+      console.log(JSON.stringify(context(process.cwd(), version, names, opts.framework)));
+    } catch {
+      console.error("Check the framework option and local JSON manifests.");
+      process.exitCode = 1;
+    }
+  });
+
+program
   .command("describe <component>")
-  .description("Print JSON schema for a WeiUI component")
+  .description("Describe a WeiUI component: import, parts, options, a11y notes, example")
   .action(async (name: string) => {
     const { describeCommand } = await import("./commands/describe.js");
     console.log(await describeCommand(name));
+  });
+
+program
+  .command("docs [name]")
+  .description(
+    "Print a page of the bundled offline docs: a component name, index (default), migration, diagnostics or tokens",
+  )
+  .action(async (name?: string) => {
+    try {
+      const { docsCommand } = await import("./commands/docs.js");
+      console.log(docsCommand(name));
+    } catch (error) {
+      console.error((error as Error).message);
+      process.exitCode = 1;
+    }
   });
 
 program
@@ -39,11 +73,26 @@ program
   });
 
 program
-  .command("check-usage <file>")
-  .description("Lint a .tsx file for WeiUI-usage mistakes")
-  .action(async (file: string) => {
-    const { checkUsageCommand } = await import("./commands/check-usage.js");
-    console.log(await checkUsageCommand(file));
+  .command("check-usage <files...>")
+  .description("Check JSX, TSX, Vue, Svelte or Elements HTML. Exit 1 for WUI findings.")
+  .action(async (files: string[]) => {
+    const { checkUsageReport, CLEAN } = await import("./commands/check-usage.js");
+    const outputs = await Promise.all(files.map((file) => checkUsageReport(file)));
+    const findings = outputs.map((output) => output.text).filter((text) => text !== CLEAN);
+    console.log(findings.length > 0 ? findings.join("\n") : CLEAN);
+    if (outputs.some((output) => output.failed)) process.exitCode = 1;
+  });
+
+program
+  .command("migrate [paths...]")
+  .description(
+    "Rename the props, options and imports this release renames (dry run; --write applies)",
+  )
+  .option("-w, --write", "Write the rewrites instead of listing them")
+  .option("--package-names", `Also move @weiui/<pkg> imports to ${packageName}/<pkg>`)
+  .action(async (paths: string[], opts: { write?: boolean; packageNames?: boolean }) => {
+    const { migrateCommand } = await import("./commands/migrate.js");
+    console.log(migrateCommand(paths, opts));
   });
 
 program.parse();

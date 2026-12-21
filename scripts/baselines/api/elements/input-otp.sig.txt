@@ -1,0 +1,17 @@
+WuiInputOTPElement	class WuiInputOTPElement extends WuiElement<WuiInputOTPEventMap>
+WuiInputOTPElement.disabled	disabled: boolean
+WuiInputOTPElement.family	static readonly family: Family
+WuiInputOTPElement.form	form: string | undefined
+WuiInputOTPElement.groups	groups: readonly number[] | undefined
+WuiInputOTPElement.length	length: number
+WuiInputOTPElement.name	name: string | undefined
+WuiInputOTPElement.onComplete	onComplete: ((value: string) => void) | undefined
+WuiInputOTPElement.pattern	pattern: OtpPattern | undefined
+WuiInputOTPElement.required	required: boolean
+WuiInputOTPElement.value	value: string
+WuiInputOTPEventMap	interface WuiInputOTPEventMap extends HTMLElementEventMap
+WuiInputOTPEventMap."value-change"	"value-change": CustomEvent<string>
+defineInputOTP	function defineInputOTP(): void
+internal:Family	as in elements/index.sig.txt
+internal:OtpPattern	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

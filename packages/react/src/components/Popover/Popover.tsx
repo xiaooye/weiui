@@ -1,325 +1,331 @@
+// Generated from packages/core/src/blueprint/components/popover.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 490ebe0ff1ae9b1e
 "use client";
+import type { PopoverController } from "@weiui/core";
 import {
+  type ComponentPropsWithoutRef,
   createContext,
-  useContext,
-  useRef,
-  useEffect,
   forwardRef,
   type ReactNode,
-  type HTMLAttributes,
-  type ButtonHTMLAttributes,
-  type CSSProperties,
-  type MutableRefObject,
+  useContext,
+  useMemo,
+  useRef,
 } from "react";
-import {
-  useDisclosure,
-  useFocusTrap,
-  getFirstFocusable,
-  useId,
-  useFloatingMenu,
-  type UseDisclosureProps,
-} from "@weiui/headless";
-import { Portal } from "../Portal";
+import { usePopover } from "../../headless/components/Popover/use-popover";
+import { useAccessibleNameRef, useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
+import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
+import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
+import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
+import { useFocusMoves, useScrollOutside } from "../../headless/hooks/use-page";
+import { askOnEscape } from "../../headless/utils/ask-on-escape";
+import { requireRoot } from "../../headless/utils/diagnostics";
+import { domProps } from "../../headless/utils/dom-props";
+import { mergeRefs } from "../../headless/utils/merge-refs";
+import { Slot } from "../../headless/utils/slot";
+import { cn } from "../../utils/cn";
 
-type PopoverSide = "top" | "right" | "bottom" | "left";
-type PopoverAlign = "start" | "center" | "end";
+/** What Popover gives its parts: a new object each render, so that each reads the controller afresh. */
+const PopoverContext = /* @__PURE__ */ createContext<{
+  readonly controller: PopoverController;
+  readonly side: "top" | "bottom" | "start" | "end" | "left" | "right";
+  readonly align: "start" | "center" | "end";
+  readonly offset: number;
+  readonly collisionPadding: number;
+} | null>(null);
 
-type FloatingPlacement =
-  | "top" | "right" | "bottom" | "left"
-  | "top-start" | "top-end"
-  | "right-start" | "right-end"
-  | "bottom-start" | "bottom-end"
-  | "left-start" | "left-end";
-
-function toPlacement(side: PopoverSide, align: PopoverAlign): FloatingPlacement {
-  if (align === "center") return side;
-  return `${side}-${align}` as FloatingPlacement;
-}
-
-interface PopoverContextValue {
-  isOpen: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-  onToggle: () => void;
-  popoverId: string;
-  triggerId: string;
-  refs: ReturnType<typeof useFloatingMenu>["refs"];
-  floatingStyles: CSSProperties;
-  modal: boolean;
-  arrowRef: MutableRefObject<HTMLElement | null>;
-  arrowData: { x?: number; y?: number } | undefined;
-  placement: string;
-  stickyOnScroll: boolean;
-}
-
-const PopoverContext = createContext<PopoverContextValue | null>(null);
-
-function usePopoverContext(): PopoverContextValue {
-  const ctx = useContext(PopoverContext);
-  if (!ctx) throw new Error("Popover components must be used within <Popover>");
-  return ctx;
-}
-
-export interface PopoverProps extends UseDisclosureProps {
-  /** PopoverTrigger / PopoverContent / PopoverArrow sub-components. */
-  children: ReactNode;
-  /** Preferred side of the trigger to position the popover on. @default "bottom" */
-  side?: PopoverSide;
-  /** Alignment along the chosen side. @default "start" */
-  align?: PopoverAlign;
-  /** Distance in pixels between trigger and content. @default 8 */
-  offset?: number;
-  /** Viewport padding (px) used by collision detection when flipping/shifting. @default 8 */
-  collisionPadding?: number;
-  /** When true, traps focus inside the popover while open. @default false */
+export interface PopoverProps {
+  /** The ID its parts' IDs are derived from. Generated when absent. */
+  id?: string;
+  /** Whether the popover is modal: the runtime traps focus in its content while it is open. */
   modal?: boolean;
   /**
-   * When true, popover stays open while ancestors scroll. Default: false
-   * (popover closes on scroll to avoid stale anchor positions).
-   * Opt in when the consumer keeps the anchor rect in sync with scroll
-   * (e.g. via ResizeObserver on a live target).
+   * Whether the popover stays open while something it is not in scrolls. Off by default: such a
+   * scroll moves the trigger, so the content would float in a stale place, and closes it instead.
+   * For an owner that keeps the anchor in sync itself.
    */
   stickyOnScroll?: boolean;
+  /**
+   * The owner's open, while it holds one: shown as given, and changes are only reported. With
+   * `onOpenChange`, the owner holds it.
+   */
+  open?: boolean;
+  /** The open at first, while it holds its own state. */
+  defaultOpen?: boolean;
+  /** The side of its trigger it opens on; `start` and `end` follow the writing direction. */
+  side?: "top" | "bottom" | "start" | "end" | "left" | "right";
+  /** Where it lines up along that side. */
+  align?: "start" | "center" | "end";
+  /** The gap between the trigger and it, in pixels. */
+  offset?: number;
+  /** How close to the viewport's edges it may come where it is placed by measuring, in pixels. */
+  collisionPadding?: number;
+  /** Called with the open an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
+  /** Its content, or a function of what it gives its content. */
+  children?:
+    | ReactNode
+    | ((scope: {
+        open: ReturnType<PopoverController["isOpen"]>;
+        close: PopoverController["close"];
+      }) => ReactNode);
 }
 
-export function Popover({
-  children,
-  side = "bottom",
-  align = "start",
-  offset = 8,
-  collisionPadding = 8,
-  modal = false,
-  stickyOnScroll = false,
-  ...disclosureProps
-}: PopoverProps) {
-  const { isOpen, onOpen, onClose, onToggle } = useDisclosure(disclosureProps);
-  const baseId = useId("popover");
-  const popoverId = `${baseId}-content`;
-  const triggerId = `${baseId}-trigger`;
-  const arrowRef = useRef<HTMLElement | null>(null);
-
-  const { refs, floatingStyles, middlewareData, placement } = useFloatingMenu({
-    open: isOpen,
-    placement: toPlacement(side, align),
-    offsetPx: offset,
-    collisionPadding,
-    arrowRef,
-  });
-
-  return (
-    <PopoverContext.Provider
-      value={{
-        isOpen, onOpen, onClose, onToggle, popoverId, triggerId, refs, floatingStyles,
-        modal, arrowRef, arrowData: middlewareData.arrow, placement, stickyOnScroll,
-      }}
-    >
-      {children}
-    </PopoverContext.Provider>
-  );
-}
-Popover.displayName = "Popover";
-
-export interface PopoverTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Trigger content (typically a `<Button>`). */
-  children: ReactNode;
-}
-
-export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(
-  ({ children, onClick, ...props }, ref) => {
-    const { onToggle, isOpen, popoverId, triggerId, refs } = usePopoverContext();
-    const setRef = (el: HTMLButtonElement | null) => {
-      refs.setReference(el);
-      if (typeof ref === "function") ref(el);
-      else if (ref) (ref as MutableRefObject<HTMLButtonElement | null>).current = el;
-    };
+export const Popover = /* @__PURE__ */ Object.assign(
+  function Popover({
+    modal = false,
+    stickyOnScroll = false,
+    open,
+    defaultOpen = false,
+    side = "bottom",
+    align = "start",
+    offset = 8,
+    collisionPadding = 8,
+    onOpenChange,
+    children,
+    ...rest
+  }: PopoverProps) {
+    const controller = usePopover({
+      modal,
+      stickyOnScroll,
+      id: rest.id,
+      open,
+      defaultOpen,
+      onOpenChange,
+    });
+    const content =
+      typeof children === "function"
+        ? children({ open: controller.isOpen(), close: controller.close })
+        : children;
     return (
-      <button
-        id={triggerId}
-        ref={setRef}
-        type="button"
-        aria-haspopup="true"
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? popoverId : undefined}
-        onClick={(e) => {
-          onToggle();
-          onClick?.(e);
+      <PopoverContext.Provider
+        value={{
+          controller,
+          side: side,
+          align: align,
+          offset: offset,
+          collisionPadding: collisionPadding,
         }}
-        {...props}
       >
+        {content}
+      </PopoverContext.Provider>
+    );
+  },
+  { displayName: "Popover" },
+);
+
+export interface PopoverTriggerProps
+  extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  /** Visible label or control that opens the popover. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+export const PopoverTrigger = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, PopoverTriggerProps>(function PopoverTrigger(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(PopoverContext), "Popover", "PopoverTrigger");
+    const controller = root.controller;
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("PopoverTrigger", asChild, ref);
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"button">>(controller.getTriggerProps(), {
+        type: asChild ? undefined : "button",
+        ...rest,
+      }),
+      className: cn("wui-popover__trigger", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={nameRef} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <button ref={nameRef} {...elementProps}>
         {children}
       </button>
     );
-  },
+  }),
+  { displayName: "PopoverTrigger" },
 );
-PopoverTrigger.displayName = "PopoverTrigger";
 
-export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
-  /** Popover body content. */
-  children: ReactNode;
-  /** Called when a pointerdown fires outside the popover. Call `event.preventDefault()` to keep it open. */
+/** The popover's content, a dialog: name it with `aria-label` or `aria-labelledby`. */
+export interface PopoverContentProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "asChild"
+    | "children"
+    | "onCloseAutoFocus"
+    | "onEscapeKeyDown"
+    | "onInteractOutside"
+    | "onOpenAutoFocus"
+  > {
+  /** Called when a press lands outside the content. Call `event.preventDefault()` to keep it open. */
   onInteractOutside?: (event: MouseEvent) => void;
-  /** Called when Escape is pressed. Call `event.preventDefault()` to keep the popover open. */
+  /** Called when Escape is pressed. Call `event.preventDefault()` to keep it open. */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
-  /** Called after open before initial auto-focus. Call `event.preventDefault()` to skip focusing. */
+  /**
+   * Called as focus moves into the content on open. Call `event.preventDefault()` to keep focus
+   * where it is.
+   */
   onOpenAutoFocus?: (event: Event) => void;
-  /** Called before focus returns to the trigger on close. Call `event.preventDefault()` to skip restore. */
+  /** Called as focus returns on close. Call `event.preventDefault()` to leave focus alone. */
   onCloseAutoFocus?: (event: Event) => void;
+  /** Content displayed inside the popover. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export function PopoverContent({
-  children,
-  style,
-  onKeyDown,
-  onInteractOutside,
-  onEscapeKeyDown,
-  onOpenAutoFocus,
-  onCloseAutoFocus,
-  ...props
-}: PopoverContentProps) {
-  const { isOpen, onClose, popoverId, refs, floatingStyles, modal, stickyOnScroll } =
-    usePopoverContext();
-  const contentRef = useRef<HTMLDivElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-
-  const setRefs = (el: HTMLDivElement | null) => {
-    (contentRef as MutableRefObject<HTMLDivElement | null>).current = el;
-    refs.setFloating(el);
-  };
-
-  useFocusTrap(contentRef, isOpen && modal);
-
-  // Custom outside-click that respects onInteractOutside preventDefault
-  useEffect(() => {
-    if (!isOpen) return;
-    function handleClick(e: MouseEvent) {
-      if (!contentRef.current) return;
-      if (contentRef.current.contains(e.target as Node)) return;
-      const preventable = new Event("interactoutside", { cancelable: true });
-      Object.defineProperty(preventable, "target", { value: e.target });
-      onInteractOutside?.(preventable as unknown as MouseEvent);
-      if (!preventable.defaultPrevented) onClose();
-    }
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [isOpen, onClose, onInteractOutside]);
-
-  // Close on ancestor scroll — floating-ui position goes stale once the
-  // anchor's scroll container moves. Consumers that track the anchor live
-  // (e.g. via ResizeObserver) opt out with `stickyOnScroll`.
-  useEffect(() => {
-    if (!isOpen) return;
-    if (stickyOnScroll) return;
-    function onScroll(e: Event) {
-      const content = contentRef.current;
-      if (content && content.contains(e.target as Node)) return;
-      onClose();
-    }
-    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
-    return () => document.removeEventListener("scroll", onScroll, { capture: true });
-  }, [isOpen, stickyOnScroll, onClose]);
-
-  useEffect(() => {
-    if (isOpen) {
-      previousFocusRef.current = document.activeElement as HTMLElement;
-      const openEvent = new Event("openautofocus", { cancelable: true });
-      onOpenAutoFocus?.(openEvent);
-      if (!openEvent.defaultPrevented) {
-        const firstFocusable = contentRef.current && getFirstFocusable(contentRef.current);
-        if (firstFocusable) firstFocusable.focus();
-      }
-    } else if (previousFocusRef.current) {
-      const closeEvent = new Event("closeautofocus", { cancelable: true });
-      onCloseAutoFocus?.(closeEvent);
-      if (!closeEvent.defaultPrevented) {
-        previousFocusRef.current.focus();
-      }
-      previousFocusRef.current = null;
-    }
-  }, [isOpen, onOpenAutoFocus, onCloseAutoFocus]);
-
-  if (!isOpen) return null;
-
-  return (
-    <Portal>
-      <div
-        ref={setRefs}
-        id={popoverId}
-        style={{ ...floatingStyles, ...style }}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            const escEvent = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
-            onEscapeKeyDown?.(escEvent);
-            if (!escEvent.defaultPrevented) {
-              e.stopPropagation();
-              onClose();
-            }
-          }
-          onKeyDown?.(e);
-        }}
-        {...props}
-      >
-        {children}
+/** The popover's content, a dialog: name it with `aria-label` or `aria-labelledby`. */
+export const PopoverContent = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, PopoverContentProps>(function PopoverContent(
+    {
+      onInteractOutside,
+      onEscapeKeyDown,
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      asChild = false,
+      children,
+      className,
+      ...rest
+    },
+    ref,
+  ) {
+    const root = requireRoot(useContext(PopoverContext), "Popover", "PopoverContent");
+    const controller = root.controller;
+    const contentRef = useRef<HTMLDivElement>(null);
+    const overlay = useOutsidePress(
+      [contentRef],
+      controller,
+      controller.isOpen(),
+      onInteractOutside,
+      "release",
+    );
+    useScrollOutside(contentRef, () => controller.scrollOutside(), controller.isOpen());
+    useFocusMoves(controller.isOpen(), contentRef, {
+      askEnter: onOpenAutoFocus,
+      askBack: onCloseAutoFocus,
+    });
+    useOverlayLayer(contentRef, controller.isOpen(), {
+      anchored: true,
+      measure: true,
+      side: root.side,
+      align: root.align,
+      offset: root.offset,
+      padding: root.collisionPadding,
+    });
+    useFocusTrap(contentRef, controller.isOpen() && controller.isModal());
+    const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
+    const overlayNameRef = useOverlayNameRef<HTMLDivElement>("Popover", undefined, setRef);
+    const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
+    if (!controller.isOpen()) return null;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(
+        controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),
+        rest,
+      ),
+      className: cn("wui-popover__content", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={overlayNameRef} {...elementProps}>
+        {content}
+      </Slot>
+    ) : (
+      <div ref={overlayNameRef} {...elementProps}>
+        {content}
       </div>
-    </Portal>
-  );
-}
-PopoverContent.displayName = "PopoverContent";
+    );
+  }),
+  { displayName: "PopoverContent" },
+);
 
-export interface PopoverCloseProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Button content (text or icon). */
-  children: ReactNode;
+export interface PopoverCloseProps
+  extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  /** Custom close-button content; defaults to the standard close icon. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export const PopoverClose = forwardRef<HTMLButtonElement, PopoverCloseProps>(
-  ({ children, onClick, ...props }, ref) => {
-    const { onClose } = usePopoverContext();
-    return (
-      <button
-        ref={ref}
-        type="button"
-        onClick={(e) => {
-          onClose();
-          onClick?.(e);
-        }}
-        {...props}
-      >
+export const PopoverClose = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, PopoverCloseProps>(function PopoverClose(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(PopoverContext), "Popover", "PopoverClose");
+    const controller = root.controller;
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("PopoverClose", asChild, ref);
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"button">>(
+        controller.getCloseProps({ label: children != null ? null : undefined }),
+        rest,
+      ),
+      className: cn("wui-popover__close", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={nameRef} {...elementProps}>
         {children}
+      </Slot>
+    ) : (
+      <button ref={nameRef} {...elementProps}>
+        {children ?? (
+          <svg
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        )}
       </button>
     );
-  },
+  }),
+  { displayName: "PopoverClose" },
 );
-PopoverClose.displayName = "PopoverClose";
 
-export interface PopoverArrowProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Arrow size in pixels. @default 8 */
+/** An arrow on the edge that faces the trigger, pointing at its middle. */
+export interface PopoverArrowProps
+  extends Omit<ComponentPropsWithoutRef<"span">, "children" | "size"> {
+  /** Its size, in pixels. */
   size?: number;
+  /** This part has no default content slot; children are not rendered. */
+  children?: ReactNode;
 }
 
-export function PopoverArrow({ size = 8, style, ...props }: PopoverArrowProps) {
-  const { arrowRef, arrowData, placement } = usePopoverContext();
-  const side = placement.split("-")[0] as PopoverSide;
-  const staticSide: PopoverSide = (
-    { top: "bottom", right: "left", bottom: "top", left: "right" } as const
-  )[side];
-
-  return (
-    <span
-      ref={(el) => { arrowRef.current = el; }}
-      aria-hidden="true"
-      className="wui-popover__arrow"
-      style={{
-        position: "absolute",
-        width: size,
-        height: size,
-        background: "inherit",
-        left: arrowData?.x != null ? `${arrowData.x}px` : undefined,
-        top: arrowData?.y != null ? `${arrowData.y}px` : undefined,
-        [staticSide]: `-${size / 2}px`,
-        transform: "rotate(45deg)",
-        ...style,
-      }}
-      {...props}
-    />
-  );
-}
-PopoverArrow.displayName = "PopoverArrow";
+/** An arrow on the edge that faces the trigger, pointing at its middle. */
+export const PopoverArrow = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, PopoverArrowProps>(function PopoverArrow(
+    { size = 8, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(PopoverContext), "Popover", "PopoverArrow");
+    const controller = root.controller;
+    return (
+      <span
+        ref={ref}
+        {...domProps<
+          ComponentPropsWithoutRef<"span"> & Record<`data-${string}`, string | number | undefined>
+        >(controller.getArrowProps(), { ...rest, "data-arrow-size": size })}
+        className={cn("wui-popover__arrow", className)}
+      />
+    );
+  }),
+  { displayName: "PopoverArrow" },
+);

@@ -6,6 +6,23 @@
     font-size: var(--wui-font-size-xs);
     color: var(--wui-color-foreground);
   }
+  /* An axis label at the plot's edge is drawn past it rather than cut off, as when a reader's
+     own text spacing makes it wider (WCAG 1.4.12). */
+  .wui-chart .recharts-surface {
+    overflow: visible;
+  }
+  /* A brush handle's hit area (Chart.tsx `BrushHandle`): a transparent --wui-size-target square
+     centred across the 8px bar and standing on its foot, so the slider is a full target while it
+     draws as Recharts draws it. Upward only: the legend lies right under the brush, and a square
+     reaching down would be under it, not pressable. The surface shows what overflows it, so the
+     square is pressable past the plot's edge too. */
+  .wui-chart__brush-hit {
+    width: var(--wui-size-target);
+    height: var(--wui-size-target);
+    transform-box: fill-box;
+    transform: translate(-50%, -100%);
+    cursor: ew-resize;
+  }
   .wui-chart__title {
     font-size: var(--wui-font-size-base);
     font-weight: var(--wui-font-weight-semibold);
@@ -16,6 +33,14 @@
     font-size: var(--wui-font-size-sm);
     color: var(--wui-color-muted-foreground);
     margin-block-end: var(--wui-spacing-4);
+  }
+
+  @media (forced-colors: active) {
+    /* Keep the brush target visible when the system replaces the SVG fills.
+       The shared focus ring takes over during keyboard navigation. */
+    .wui-chart .recharts-brush-traveller:not(:focus-visible) {
+      outline: 1px solid ButtonText;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

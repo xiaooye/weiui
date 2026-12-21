@@ -1,6 +1,23 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
+import { publicPackage, publicText } from "@weiui/core/distribution";
 import { Project, SyntaxKind } from "ts-morph";
+import { type Node as BlueprintNode, blueprints } from "../../../packages/core/src/blueprint";
+import { reactExport } from "../../../packages/mcp/src/component-export";
+import {
+  componentFacts,
+  componentNames,
+  IMPORT_SUBPATHS,
+} from "../../../packages/mcp/src/component-facts";
 import type {
   RegistryComponentSchema,
   RegistryExampleSchema,
@@ -21,26 +38,19 @@ export interface BuildRegistryOptions {
 }
 
 /** Package version label recorded in `index.json`. */
-const REGISTRY_VERSION = "0.0.1";
+const REGISTRY_VERSION = "0.1.0";
 
 /** Relative to process.cwd() (which is `apps/docs` at runtime). */
-const REACT_COMPONENTS_DIR = join(process.cwd(), "..", "..", "packages", "react", "src", "components");
-const DOCS_COMPONENTS_DIR = join(process.cwd(), "src", "app", "docs", "components");
-
-/**
- * Heavy components live on subpaths so apps don't pay their cost unless used.
- * The values here are the exact import specifiers agents should emit.
- */
-const HEAVY_SUBPATHS: Record<string, string> = {
-  Editor: "@weiui/react/editor",
-  DataTable: "@weiui/react/data-table",
-  BarChart: "@weiui/react/chart",
-  LineChart: "@weiui/react/chart",
-  AreaChart: "@weiui/react/chart",
-  PieChart: "@weiui/react/chart",
-  DonutChart: "@weiui/react/chart",
-  RadarChart: "@weiui/react/chart",
-};
+const REACT_COMPONENTS_DIR = join(
+  process.cwd(),
+  "..",
+  "..",
+  "packages",
+  "react",
+  "src",
+  "components",
+);
+const DOCS_COMPONENTS_DIR = join(process.cwd(), "src", "app", "(en)", "docs", "components");
 
 /**
  * Component -> category bucket. Keeps registry consumers (CLI `list --category`,
@@ -55,6 +65,7 @@ const CATEGORY_MAP: Record<string, string> = {
   Input: "form",
   Label: "form",
   RadioGroup: "form",
+  Select: "form",
   Switch: "form",
   Textarea: "form",
   ToggleGroup: "form",
@@ -113,6 +124,7 @@ const CATEGORY_MAP: Record<string, string> = {
   VisuallyHidden: "utility",
   // advanced-input
   AutoComplete: "advanced-input",
+  Combobox: "advanced-input",
   ColorPicker: "advanced-input",
   FileUpload: "advanced-input",
   InputNumber: "advanced-input",
@@ -126,14 +138,33 @@ const CATEGORY_MAP: Record<string, string> = {
   Editor: "interactive",
 };
 
-function listComponentDirs(): string[] {
-  if (!existsSync(REACT_COMPONENTS_DIR)) return [];
-  return readdirSync(REACT_COMPONENTS_DIR)
-    .filter((name) => {
-      const full = join(REACT_COMPONENTS_DIR, name);
-      return statSync(full).isDirectory();
-    })
-    .sort();
+/**
+ * Every component with a record, and its React folder: each component folder, and each component
+ * Core's registry knows. A generated folder is named for its blueprint, the prefix the parts share,
+ * which may not be the component's name (Stepper's is `Step`): a folder named for no component of
+ * the registry whose `index.ts` exports one is that component's.
+ */
+function componentFolders(): Map<string, string> {
+  const folders = existsSync(REACT_COMPONENTS_DIR)
+    ? readdirSync(REACT_COMPONENTS_DIR).filter((name) =>
+        statSync(join(REACT_COMPONENTS_DIR, name)).isDirectory(),
+      )
+    : [];
+  const known = new Set(componentNames());
+  const out = new Map<string, string>();
+  for (const folder of folders) {
+    const index = join(REACT_COMPONENTS_DIR, folder, "index.ts");
+    const exported =
+      known.has(folder) || !existsSync(index)
+        ? []
+        : [...readFileSync(index, "utf8").matchAll(/export\s*\{([^}]*)\}/g)].flatMap((match) =>
+            (match[1] ?? "").split(",").map((item) => item.trim()),
+          );
+    const owner = exported.find((name) => known.has(name) && !folders.includes(name));
+    out.set(owner ?? folder, folder);
+  }
+  for (const name of known) if (!out.has(name)) out.set(name, name);
+  return new Map([...out].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
 /** Strip `import("..../foo").Bar` noise from a ts-morph-rendered type string. */
@@ -151,9 +182,8 @@ function extractDescription(docText: string): string {
   let body = docText.trim();
   if (body.startsWith("/**")) body = body.slice(3);
   if (body.endsWith("*/")) body = body.slice(0, -2);
-  // We only want the leading summary text -- drop everything from the
-  // first JSDoc tag onward.
-  const beforeTag = body.split(/^\s*@/m)[0] ?? "";
+  // A standalone TSDoc remarks block is also readable API prose.
+  const beforeTag = body.replace(/^\s*(?:\*\s*)?@remarks\s+/, "").split(/^\s*@/m)[0] ?? "";
   return beforeTag
     .split(/\r?\n/)
     .map((l) => l.replace(/^\s*\*\s?/, "").trim())
@@ -167,7 +197,12 @@ function extractDefaultTag(docText: string): string | undefined {
   if (!match) return undefined;
   const raw = match[1];
   if (!raw) return undefined;
-  return raw.replace(/^\s+|\s+$/g, "").replace(/\*\/\s*$/, "").trim() || undefined;
+  return (
+    raw
+      .replace(/^\s+|\s+$/g, "")
+      .replace(/\*\/\s*$/, "")
+      .trim() || undefined
+  );
 }
 
 /**
@@ -254,15 +289,13 @@ function readFileIfExists(path: string): string | null {
  * Locate the MDX doc page that covers this component. Grouped pages
  * (overlays, data, form, etc.) win when no dedicated slug exists.
  */
-function findMdxSource(name: string): { source: string; section: string } | null {
+function findMdxSource(
+  name: string,
+): { source: string; section: string; page: string; anchor: string } | null {
   const slug = toKebab(name);
-  const dedicated = [
-    join(DOCS_COMPONENTS_DIR, slug, "page.mdx"),
-    join(DOCS_COMPONENTS_DIR, name.toLowerCase(), "page.mdx"),
-  ];
-  for (const path of dedicated) {
-    const source = readFileIfExists(path);
-    if (source) return { source, section: source };
+  for (const folder of [slug, name.toLowerCase()]) {
+    const source = readFileIfExists(join(DOCS_COMPONENTS_DIR, folder, "page.mdx"));
+    if (source) return { source, section: source, page: folder, anchor: "" };
   }
 
   // Scan grouped pages for a `## <Name>` heading.
@@ -279,10 +312,11 @@ function findMdxSource(name: string): { source: string; section: string } | null
     const start = match.index;
     const rest = source.slice(start + match[0].length);
     const nextHeading = rest.search(/\n##\s+/);
-    const section = nextHeading === -1
-      ? source.slice(start)
-      : source.slice(start, start + match[0].length + nextHeading);
-    return { source, section };
+    const section =
+      nextHeading === -1
+        ? source.slice(start)
+        : source.slice(start, start + match[0].length + nextHeading);
+    return { source, section, page: entry, anchor: `#${name.toLowerCase()}` };
   }
   return null;
 }
@@ -296,6 +330,7 @@ function extractExamples(section: string, name: string, limit = 4): RegistryExam
   const fence = /```tsx\s*\n([\s\S]*?)```/g;
   const refTag = new RegExp(`<${name}[\\s/>]|${name}\\(`);
   let match: RegExpExecArray | null;
+  // biome-ignore lint/suspicious/noAssignInExpressions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   while ((match = fence.exec(section)) !== null) {
     const code = match[1]?.trim() ?? "";
     if (!code) continue;
@@ -307,28 +342,31 @@ function extractExamples(section: string, name: string, limit = 4): RegistryExam
   return examples;
 }
 
-/** Pull bullets from the `## Accessibility` / `### Accessibility` section. */
+/**
+ * Bullets from the sections about keyboard and accessibility: any `##`/`###` heading with
+ * "accessibility", "a11y" or "keyboard" in it (`### Tabs keyboard + accessibility`).
+ */
 function extractAccessibility(section: string, limit = 10): string[] {
-  const headingRe = /^(#{2,3})\s+Accessibility\s*$/m;
-  const match = headingRe.exec(section);
-  if (!match) return [];
-  const level = match[1]?.length ?? 2;
-  const start = match.index + match[0].length;
-  const stopRe = new RegExp(`\\n#{2,${level}}\\s+`);
-  const rest = section.slice(start);
-  const stop = rest.search(stopRe);
-  const body = stop === -1 ? rest : rest.slice(0, stop);
+  const headingRe = /^(#{2,3})\s+(?=[^\n]*\b(?:accessibility|a11y|keyboard)\b)[^\n]*$/gim;
   const bullets: string[] = [];
-  for (const line of body.split(/\r?\n/)) {
-    const bullet = /^-\s+(.+)$/.exec(line.trim());
-    if (!bullet) continue;
-    bullets.push(bullet[1]!.trim());
-    if (bullets.length >= limit) break;
+  for (const match of section.matchAll(headingRe)) {
+    const level = match[1]?.length ?? 2;
+    const rest = section.slice((match.index ?? 0) + match[0].length);
+    const stop = rest.search(new RegExp(`\\n#{2,${level}}\\s+`));
+    const body = stop === -1 ? rest : rest.slice(0, stop);
+    for (const line of body.split(/\r?\n/)) {
+      const bullet = /^-\s+(.+)$/.exec(line.trim());
+      const text = bullet?.[1]?.trim();
+      if (text && !bullets.includes(text)) bullets.push(text);
+    }
   }
-  return bullets;
+  return bullets.slice(0, limit);
 }
 
-/** First prose paragraph after the `# Title` line -- the summary description. */
+/**
+ * First prose paragraph after the `# Title` line of a page, or the `## Name` line of a section:
+ * the component's purpose. Empty when the page has none before its first code block.
+ */
 function extractDescriptionFromMdx(source: string): string {
   const withoutFrontmatter = source.replace(/^---[\s\S]*?---\n/, "");
   const lines = withoutFrontmatter.split(/\r?\n/);
@@ -336,7 +374,7 @@ function extractDescriptionFromMdx(source: string): string {
   const buffer: string[] = [];
   for (const line of lines) {
     if (!sawH1) {
-      if (/^#\s+/.test(line)) sawH1 = true;
+      if (/^#{1,2}\s+/.test(line)) sawH1 = true;
       continue;
     }
     const trimmed = line.trim();
@@ -345,44 +383,159 @@ function extractDescriptionFromMdx(source: string): string {
       continue;
     }
     if (trimmed.startsWith("#")) break;
-    if (/^<[A-Z]/.test(trimmed)) continue;
+    if (/^<\/?[A-Z]/.test(trimmed)) continue;
     if (/^```/.test(trimmed)) break;
     if (/^import\s/.test(trimmed)) continue;
     buffer.push(trimmed);
   }
-  return buffer.join(" ").replace(/\s+/g, " ").replace(/`([^`]+)`/g, "$1").trim();
+  return buffer
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .replace(/`([^`]+)`/g, "$1")
+    .trim();
 }
 
-/** Find exported compound sub-components named `<Name>Foo`. */
-function extractCompound(project: Project, tsxPath: string, name: string): string[] {
+/**
+ * The parts each part renders around the consumer's content, outermost first, read off Core's
+ * blueprints: the `use`s that enclose its default slot (SpeedDial renders its children inside
+ * its own `SpeedDialMenu`). By part name; only the parts that render any.
+ */
+const childrenInParts: ReadonlyMap<string, readonly string[]> = (() => {
+  const out = new Map<string, readonly string[]>();
+  const find = (
+    nodes: readonly BlueprintNode[],
+    around: readonly string[],
+  ): string[] | undefined => {
+    for (const node of nodes) {
+      if (typeof node === "string") continue;
+      let found: string[] | undefined;
+      if (node.$ === "slot")
+        found = node.name === undefined || node.name === "default" ? [...around] : undefined;
+      else if (node.$ === "use") found = find(node.children ?? [], [...around, node.part]);
+      else if (node.$ === "el" || node.$ === "each") found = find(node.children ?? [], around);
+      else if (node.$ === "when")
+        found = find(node.show, around) ?? find(node.otherwise ?? [], around);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
+  for (const blueprint of blueprints)
+    for (const [name, part] of Object.entries(blueprint.parts)) {
+      const around = find(part.render ?? part.children ?? [], []);
+      if (around !== undefined && around.length > 0) out.set(name, around);
+    }
+  return out;
+})();
+
+/**
+ * Find exported compound sub-components: named `<Prefix>Foo`, the prefix the folder is named for
+ * (the component's name, or its blueprint's: Stepper's parts are `Step` and `StepSeparator`).
+ */
+function extractCompound(
+  project: Project,
+  tsxPath: string,
+  prefix: string,
+  name: string,
+): string[] {
   if (!existsSync(tsxPath)) return [];
   const source = project.getSourceFile(tsxPath) ?? project.addSourceFileAtPath(tsxPath);
   const found = new Set<string>();
   for (const decl of source.getVariableDeclarations()) {
     const declName = decl.getName();
-    if (declName.startsWith(name) && declName !== name && decl.isExported()) {
+    if (declName.startsWith(prefix) && declName !== name && decl.isExported()) {
       found.add(declName);
     }
   }
   for (const fn of source.getFunctions()) {
     const fnName = fn.getName();
-    if (fnName && fnName.startsWith(name) && fnName !== name && fn.isExported()) {
+    if (fnName?.startsWith(prefix) && fnName !== name && fn.isExported()) {
       found.add(fnName);
     }
   }
   return Array.from(found).sort();
 }
 
-function buildComponent(project: Project, name: string): RegistryComponentSchema {
-  const tsxPath = join(REACT_COMPONENTS_DIR, name, `${name}.tsx`);
-  const props = extractProps(project, tsxPath, `${name}Props`);
-  const mdx = findMdxSource(name);
-  const description = mdx ? extractDescriptionFromMdx(mdx.source) : "";
-  const examples = mdx ? extractExamples(mdx.section, name) : [];
-  const accessibility = mdx ? extractAccessibility(mdx.section) : [];
-  const compound = extractCompound(project, tsxPath, name);
+/** Every capitalised name the component's source file exports. */
+function extractExports(project: Project, tsxPath: string): string[] {
+  if (!existsSync(tsxPath)) return [];
+  const source = project.getSourceFile(tsxPath) ?? project.addSourceFileAtPath(tsxPath);
+  const names = [
+    ...source.getVariableDeclarations().filter((decl) => decl.isExported()),
+    ...source.getFunctions().filter((fn) => fn.isExported()),
+  ].map((decl) => decl.getName() ?? "");
+  return names.filter((name) => /^[A-Z]/.test(name)).sort();
+}
 
-  const subpath = HEAVY_SUBPATHS[name] ?? null;
+/** For a component whose React source has no compound exports to read: the parts its examples import. */
+function importedParts(examples: RegistryExampleSchema[], name: string): string[] {
+  const found = new Set<string>();
+  for (const example of examples)
+    for (const match of example.code.matchAll(
+      /import\s*\{([^}]*)\}\s*from\s*["']@weiui\/react["']/g,
+    ))
+      for (const item of (match[1] ?? "").split(",")) {
+        const imported = item.trim().split(/\s+as\s+/)[0] ?? "";
+        if (imported.startsWith(name) && imported !== name) found.add(imported);
+      }
+  return [...found].sort();
+}
+
+function buildComponent(
+  project: Project,
+  name: string,
+  folder: string,
+  published: ReadonlySet<string>,
+): RegistryComponentSchema {
+  const source =
+    blueprints.find((b) => b.name === folder)?.entry === "ai"
+      ? join(REACT_COMPONENTS_DIR, "..", "ai", "components")
+      : REACT_COMPONENTS_DIR;
+  const tsxPath = join(source, folder, `${folder}.tsx`);
+  const mdx = findMdxSource(name);
+  const description = mdx ? extractDescriptionFromMdx(mdx.section) : "";
+  const examples = mdx ? extractExamples(mdx.section, name) : [];
+  if (name === "Chart" && !examples.length) {
+    examples.push({
+      label: "Basic",
+      code: 'import { BarChart } from "@weiui/react/chart";\n\n<BarChart title="Sales" data={[{ name: "May", sales: 12 }]} dataKeys={["sales"]} />',
+    });
+  }
+  const accessibility = mdx ? extractAccessibility(mdx.section) : [];
+  // Some previews show only markup. Supply the imports for the public JSX
+  // elements it actually uses, without treating neighbouring components as parts.
+  for (const example of examples) {
+    if (/from\s*["']@weiui\/react/.test(example.code)) continue;
+    const tags = new Set(
+      [...example.code.matchAll(/<([A-Z]\w*)\b/g)]
+        .map((match) => match[1])
+        .filter((tag): tag is string => !!tag && published.has(tag)),
+    );
+    if (tags.size)
+      example.code = `import { ${[...tags].join(", ")} } from "@weiui/react";\n\n${example.code}`;
+  }
+  const compound = extractCompound(project, tsxPath, folder, name).filter((part) =>
+    published.has(part),
+  );
+  if (compound.length === 0)
+    compound.push(...importedParts(examples, name).filter((part) => published.has(part)));
+
+  // The specification's options say what Core takes; the React types add only what it does not.
+  const specified = new Set(componentFacts(name)?.options.map((option) => option.name));
+  const props = extractProps(project, tsxPath, `${name}Props`).filter(
+    (prop) => !specified.has(prop.name),
+  );
+
+  const exports = [...new Set([...extractExports(project, tsxPath), ...compound])]
+    .filter((part) => published.has(part))
+    .sort();
+  const childrenIn = Object.fromEntries(
+    exports.flatMap((part) => {
+      const around = childrenInParts.get(part);
+      return around === undefined ? [] : [[part, [...around]]];
+    }),
+  );
+
+  const subpath = IMPORT_SUBPATHS[reactExport(name)] ?? null;
   const importPath = subpath ?? "@weiui/react";
 
   return {
@@ -394,48 +547,107 @@ function buildComponent(project: Project, name: string): RegistryComponentSchema
     dependencies: ["@weiui/react", "@weiui/css", "@weiui/tokens"],
     props,
     compound,
+    exports,
+    ...(Object.keys(childrenIn).length > 0 ? { childrenIn } : {}),
     examples,
     accessibility,
+    ...(mdx ? { docs: `/docs/components/${mdx.page}${mdx.anchor}` } : {}),
   };
 }
 
-export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
-  const { outDir } = opts;
-  mkdirSync(outDir, { recursive: true });
+let recordCache: RegistryComponentSchema[] | undefined;
 
+/** Every component's record, built once per process. */
+export function buildRegistryRecords(): RegistryComponentSchema[] {
+  if (recordCache) return recordCache;
   // Shared ts-morph Project -- cheaper than spinning one per component.
   const project = new Project({
     useInMemoryFileSystem: false,
     skipAddingFilesFromTsConfig: true,
     compilerOptions: { allowJs: false, jsx: 4 /* ReactJSX */ },
   });
+  // A source module may also export internal contexts and helpers. Only the
+  // corresponding public entry can tell a consumer which parts they may import.
+  const entries = new Map<string, Set<string>>();
+  recordCache = [...componentFolders()].map(([name, folder]) => {
+    const path = IMPORT_SUBPATHS[reactExport(name)];
+    const file = path ? `${path.split("/").at(-1)}-entry.ts` : "index.ts";
+    let published = entries.get(file);
+    if (!published) {
+      const entry = project.addSourceFileAtPath(join(REACT_COMPONENTS_DIR, "..", file));
+      published = new Set(entry.getExportedDeclarations().keys());
+      entries.set(file, published);
+    }
+    return buildComponent(project, name, folder, published);
+  });
+  return recordCache;
+}
 
-  const names = listComponentDirs();
+export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
+  const { outDir } = opts;
+  mkdirSync(outDir, { recursive: true });
+
   const indexEntries: RegistryIndex["components"] = [];
-
-  for (const name of names) {
-    const component = buildComponent(project, name);
-    writeFileSync(
-      join(outDir, `${name}.json`),
-      JSON.stringify(component, null, 2) + "\n",
-      "utf-8",
-    );
+  // `generatedAt` identifies the content, not the moment: a hash of every published file. The
+  // same inputs write the same bytes, so a rebuild changes nothing that reads the registry (the
+  // MCP companion tarball and the checks cached on it). No reader uses the value as a date.
+  const content = createHash("sha256");
+  for (const component of buildRegistryRecords()) {
+    // The records name the internal units; the published files name what a reader installs and
+    // imports (`@weiui/react` → the public subpath, dependencies → the public package).
+    const published = {
+      ...component,
+      // Convert real lines before JSON escaping: an installation hint inside a
+      // snippet must not strip the module subpath from its import on another line.
+      examples: component.examples.map((example) => ({
+        ...example,
+        code: publicText(example.code),
+      })),
+      dependencies: [...new Set(component.dependencies.map((name) => publicPackage(name) ?? name))],
+    };
+    // Compact the records shared by the site and MCP tarball. Convert each
+    // string separately so a command cannot change a neighbouring import.
+    const text = `${JSON.stringify(published, (_, value) =>
+      typeof value === "string" ? publicText(value) : value,
+    )}\n`;
+    content.update(`${component.name}.json\0${text}\0`);
+    writeIfChanged(join(outDir, `${component.name}.json`), text);
     indexEntries.push({
-      name,
+      name: component.name,
       category: component.category,
-      description: component.description,
-      url: `https://weiui.dev/registry/${name}.json`,
+      description: publicText(component.description),
+      url: `https://ui.wei-dev.com/registry/${component.name}.json`,
+      exports: [
+        ...new Set([
+          reactExport(component.name),
+          ...component.compound,
+          ...(component.exports ?? []),
+        ]),
+      ],
     });
   }
 
+  content.update(`index.json\0${JSON.stringify(indexEntries)}\0${REGISTRY_VERSION}`);
   const index: RegistryIndex = {
     components: indexEntries,
-    generatedAt: new Date().toISOString(),
+    generatedAt: `sha256-${content.digest("hex").slice(0, 16)}`,
     version: REGISTRY_VERSION,
   };
-  writeFileSync(join(outDir, "index.json"), JSON.stringify(index, null, 2) + "\n", "utf-8");
+  writeIfChanged(join(outDir, "index.json"), `${JSON.stringify(index)}\n`);
 
   return index;
+}
+
+/**
+ * Writes `text` only when the file does not already hold it, and then through a temporary file
+ * renamed into place: the docs build reruns this script after the `build:registry` task, and a
+ * reader running beside it (MCP's tests) must never meet a half-written file.
+ */
+function writeIfChanged(path: string, text: string): void {
+  if (existsSync(path) && readFileSync(path, "utf-8") === text) return;
+  const temporary = `${path}.${process.pid}.tmp`;
+  writeFileSync(temporary, text, "utf-8");
+  renameSync(temporary, path);
 }
 
 // CLI entry -- invoked by the docs build pipeline.

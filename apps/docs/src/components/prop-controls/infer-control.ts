@@ -1,13 +1,6 @@
 import type { PropSchema } from "../../lib/component-schema-loader";
 
-export type ControlKind =
-  | "string"
-  | "number"
-  | "bool"
-  | "enum"
-  | "color"
-  | "object"
-  | "reactnode";
+export type ControlKind = "string" | "number" | "bool" | "enum" | "color" | "object" | "reactnode";
 
 const ENUM_REGEX = /^("[^"]+"(\s*\|\s*"[^"]+")+)$/;
 const COLOR_PATTERNS = [/^Color$/i, /ColorToken/i, /HexColor/i];

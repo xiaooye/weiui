@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["svelte"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@weiui/core": ["../core/src/index.ts"],
+      "@weiui/core/ai": ["../core/src/ai/index.ts"],
+      "@weiui/core/environment": ["../core/src/environment.ts"],
+      "@weiui/core/spec": ["../core/src/spec/index.ts"],
+      "@weiui/scenarios": ["../scenarios/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "vitest.config.ts"]
+}

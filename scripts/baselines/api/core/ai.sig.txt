@@ -1,0 +1,1068 @@
+AI_STRINGS	const AI_STRINGS: {…}
+AI_STRINGS."announce.complete"	readonly "announce.complete": "Response complete"
+AI_STRINGS."announce.error"	readonly "announce.error": "Response failed"
+AI_STRINGS."announce.errorWithReason"	readonly "announce.errorWithReason": "Response failed: {reason}"
+AI_STRINGS."announce.responding"	readonly "announce.responding": "Responding"
+AI_STRINGS."announce.stopped"	readonly "announce.stopped": "Response stopped"
+AI_STRINGS."attachments.added_one"	readonly "attachments.added_one": "{name} attached"
+AI_STRINGS."attachments.added_other"	readonly "attachments.added_other": "{count} files attached"
+AI_STRINGS."attachments.drop"	readonly "attachments.drop": "Drop files to attach"
+AI_STRINGS."attachments.errorUnknown"	readonly "attachments.errorUnknown": "Upload failed"
+AI_STRINGS."attachments.failed"	readonly "attachments.failed": "{name} failed to upload"
+AI_STRINGS."attachments.failedWithReason"	readonly "attachments.failedWithReason": "{name} failed to upload: {reason}"
+AI_STRINGS."attachments.list"	readonly "attachments.list": "Attachments"
+AI_STRINGS."attachments.pick"	readonly "attachments.pick": "Attach files"
+AI_STRINGS."attachments.rejected.count_one"	readonly "attachments.rejected.count_one": "Only {count} file can be attached"
+AI_STRINGS."attachments.rejected.count_other"	readonly "attachments.rejected.count_other": "Only {count} files can be attached"
+AI_STRINGS."attachments.rejected.size"	readonly "attachments.rejected.size": "{name} is larger than {max}"
+AI_STRINGS."attachments.rejected.type"	readonly "attachments.rejected.type": "{name} is not a supported file type"
+AI_STRINGS."attachments.remove"	readonly "attachments.remove": "Remove {name}"
+AI_STRINGS."attachments.removed"	readonly "attachments.removed": "{name} removed"
+AI_STRINGS."attachments.retry"	readonly "attachments.retry": "Retry {name}"
+AI_STRINGS."attachments.uploading"	readonly "attachments.uploading": "Uploading {name}, {percent}%"
+AI_STRINGS."attachments.uploadingUnknown"	readonly "attachments.uploadingUnknown": "Uploading {name}"
+AI_STRINGS."citation.marker"	readonly "citation.marker": "Source {index}"
+AI_STRINGS."citation.sources"	readonly "citation.sources": "Sources"
+AI_STRINGS."codeBlock.copied"	readonly "codeBlock.copied": "Copied"
+AI_STRINGS."codeBlock.copy"	readonly "codeBlock.copy": "Copy code"
+AI_STRINGS."codeBlock.copyFailed"	readonly "codeBlock.copyFailed": "Couldn't copy"
+AI_STRINGS."codeBlock.region"	readonly "codeBlock.region": "{language} code"
+AI_STRINGS."codeBlock.regionPlain"	readonly "codeBlock.regionPlain": "Code"
+AI_STRINGS."codeBlock.wrap"	readonly "codeBlock.wrap": "Wrap lines"
+AI_STRINGS."confirmation.announce"	readonly "confirmation.announce": "Approval needed: {title}"
+AI_STRINGS."confirmation.approve"	readonly "confirmation.approve": "Approve"
+AI_STRINGS."confirmation.approved"	readonly "confirmation.approved": "Approved"
+AI_STRINGS."confirmation.denied"	readonly "confirmation.denied": "Denied"
+AI_STRINGS."confirmation.deny"	readonly "confirmation.deny": "Deny"
+AI_STRINGS."confirmation.edit"	readonly "confirmation.edit": "Edit"
+AI_STRINGS."confirmation.edited"	readonly "confirmation.edited": "Edited"
+AI_STRINGS."confirmation.irreversible"	readonly "confirmation.irreversible": "This can't be undone."
+AI_STRINGS."feedback.comment"	readonly "feedback.comment": "Comment"
+AI_STRINGS."feedback.down"	readonly "feedback.down": "Bad response"
+AI_STRINGS."feedback.label"	readonly "feedback.label": "Rate this response"
+AI_STRINGS."feedback.reasonLabel"	readonly "feedback.reasonLabel": "What could be better?"
+AI_STRINGS."feedback.submit"	readonly "feedback.submit": "Send feedback"
+AI_STRINGS."feedback.thanks"	readonly "feedback.thanks": "Thanks for your feedback"
+AI_STRINGS."feedback.up"	readonly "feedback.up": "Good response"
+AI_STRINGS."message.actions"	readonly "message.actions": "Message actions"
+AI_STRINGS."message.author.assistant"	readonly "message.author.assistant": "Assistant"
+AI_STRINGS."message.author.system"	readonly "message.author.system": "System"
+AI_STRINGS."message.author.tool"	readonly "message.author.tool": "Tool"
+AI_STRINGS."message.author.user"	readonly "message.author.user": "You"
+AI_STRINGS."message.status.error"	readonly "message.status.error": "Response failed"
+AI_STRINGS."message.status.pending"	readonly "message.status.pending": "Sending"
+AI_STRINGS."message.status.stopped"	readonly "message.status.stopped": "Stopped"
+AI_STRINGS."messageList.historyLoaded_one"	readonly "messageList.historyLoaded_one": "{count} earlier message loaded"
+AI_STRINGS."messageList.historyLoaded_other"	readonly "messageList.historyLoaded_other": "{count} earlier messages loaded"
+AI_STRINGS."messageList.historyStart"	readonly "messageList.historyStart": "Start of conversation"
+AI_STRINGS."messageList.jumpToLatest"	readonly "messageList.jumpToLatest": "Jump to latest"
+AI_STRINGS."messageList.jumpToLatestUnseen_one"	readonly "messageList.jumpToLatestUnseen_one": "Jump to latest, {count} new message"
+AI_STRINGS."messageList.jumpToLatestUnseen_other"	readonly "messageList.jumpToLatestUnseen_other": "Jump to latest, {count} new messages"
+AI_STRINGS."messageList.label"	readonly "messageList.label": "Conversation"
+AI_STRINGS."messageList.loadingHistory"	readonly "messageList.loadingHistory": "Loading earlier messages"
+AI_STRINGS."prompt.busy"	readonly "prompt.busy": "A response is in progress. Wait for it, or stop it"
+AI_STRINGS."prompt.form"	readonly "prompt.form": "Send a message"
+AI_STRINGS."prompt.hint"	readonly "prompt.hint": "Enter to send, Shift+Enter for a new line"
+AI_STRINGS."prompt.hintModEnter"	readonly "prompt.hintModEnter": "Control+Enter or Command+Enter to send"
+AI_STRINGS."prompt.label"	readonly "prompt.label": "Message"
+AI_STRINGS."prompt.send"	readonly "prompt.send": "Send message"
+AI_STRINGS."prompt.stop"	readonly "prompt.stop": "Stop response"
+AI_STRINGS."reasoning.doneNoTime"	readonly "reasoning.doneNoTime": "Thoughts"
+AI_STRINGS."reasoning.done_one"	readonly "reasoning.done_one": "Thought for {count} second"
+AI_STRINGS."reasoning.done_other"	readonly "reasoning.done_other": "Thought for {count} seconds"
+AI_STRINGS."reasoning.elapsed"	readonly "reasoning.elapsed": "{seconds} s"
+AI_STRINGS."reasoning.redacted"	readonly "reasoning.redacted": "Some reasoning is hidden"
+AI_STRINGS."reasoning.streaming"	readonly "reasoning.streaming": "Thinking"
+AI_STRINGS."responseError.details"	readonly "responseError.details": "Details"
+AI_STRINGS."responseError.retry"	readonly "responseError.retry": "Retry"
+AI_STRINGS."responseError.retrying"	readonly "responseError.retrying": "Retrying"
+AI_STRINGS."responseError.title"	readonly "responseError.title": "Something went wrong"
+AI_STRINGS."sourceCard.kind.artifact"	readonly "sourceCard.kind.artifact": "Artifact"
+AI_STRINGS."sourceCard.kind.file"	readonly "sourceCard.kind.file": "File"
+AI_STRINGS."sourceCard.kind.web"	readonly "sourceCard.kind.web": "Web page"
+AI_STRINGS."streamingText.codeSummaryPlain_one"	readonly "streamingText.codeSummaryPlain_one": "Code, {count} line"
+AI_STRINGS."streamingText.codeSummaryPlain_other"	readonly "streamingText.codeSummaryPlain_other": "Code, {count} lines"
+AI_STRINGS."streamingText.codeSummary_one"	readonly "streamingText.codeSummary_one": "Code, {language}, {count} line"
+AI_STRINGS."streamingText.codeSummary_other"	readonly "streamingText.codeSummary_other": "Code, {language}, {count} lines"
+AI_STRINGS."streamingText.image"	readonly "streamingText.image": "Image: {alt}"
+AI_STRINGS."streamingText.newTab"	readonly "streamingText.newTab": "(opens in a new tab)"
+AI_STRINGS."streamingText.tableSummary"	readonly "streamingText.tableSummary": "Table, {columns} columns, {rows} rows"
+AI_STRINGS."suggestions.label"	readonly "suggestions.label": "Suggestions"
+AI_STRINGS."taskList.announce.done"	readonly "taskList.announce.done": "{title} done"
+AI_STRINGS."taskList.announce.failed"	readonly "taskList.announce.failed": "{title} failed"
+AI_STRINGS."taskList.finished"	readonly "taskList.finished": "Plan finished: {done} of {total} done"
+AI_STRINGS."taskList.label"	readonly "taskList.label": "Plan"
+AI_STRINGS."taskList.progress"	readonly "taskList.progress": "{done} of {total} done"
+AI_STRINGS."taskList.status.done"	readonly "taskList.status.done": "Done"
+AI_STRINGS."taskList.status.failed"	readonly "taskList.status.failed": "Failed"
+AI_STRINGS."taskList.status.in-progress"	readonly "taskList.status.in-progress": "In progress"
+AI_STRINGS."taskList.status.pending"	readonly "taskList.status.pending": "Not started"
+AI_STRINGS."toolCall.announce.failed"	readonly "toolCall.announce.failed": "{name} failed"
+AI_STRINGS."toolCall.error"	readonly "toolCall.error": "Error"
+AI_STRINGS."toolCall.input"	readonly "toolCall.input": "Input"
+AI_STRINGS."toolCall.output"	readonly "toolCall.output": "Output"
+AI_STRINGS."toolCall.showAll"	readonly "toolCall.showAll": "Show all"
+AI_STRINGS."toolCall.status.awaiting-approval"	readonly "toolCall.status.awaiting-approval": "Needs approval"
+AI_STRINGS."toolCall.status.denied"	readonly "toolCall.status.denied": "Denied"
+AI_STRINGS."toolCall.status.failed"	readonly "toolCall.status.failed": "Failed"
+AI_STRINGS."toolCall.status.pending"	readonly "toolCall.status.pending": "Preparing"
+AI_STRINGS."toolCall.status.running"	readonly "toolCall.status.running": "Running"
+AI_STRINGS."toolCall.status.succeeded"	readonly "toolCall.status.succeeded": "Done"
+AI_STRINGS."toolCall.truncated"	readonly "toolCall.truncated": "Shortened to {count} characters"
+AI_STRINGS."trigger.empty"	readonly "trigger.empty": "No matches"
+AI_STRINGS."trigger.loading"	readonly "trigger.loading": "Loading"
+AI_STRINGS."trigger.results_one"	readonly "trigger.results_one": "{count} result"
+AI_STRINGS."trigger.results_other"	readonly "trigger.results_other": "{count} results"
+AI_STRINGS."usage.announce.critical"	readonly "usage.announce.critical": "Context nearly full"
+AI_STRINGS."usage.announce.warn"	readonly "usage.announce.warn": "Context almost full"
+AI_STRINGS."usage.label"	readonly "usage.label": "Context used"
+AI_STRINGS."usage.level.critical"	readonly "usage.level.critical": "Nearly full"
+AI_STRINGS."usage.level.warn"	readonly "usage.level.warn": "Almost full"
+AI_STRINGS."usage.valueText"	readonly "usage.valueText": "{used} of {max} tokens used, {percent}"
+AI_STRINGS."working.elapsed"	readonly "working.elapsed": "{seconds} s"
+AI_STRINGS."working.label"	readonly "working.label": "Working"
+AI_STRINGS."working.still"	readonly "working.still": "Still working"
+ANNOUNCE_DELAY	const ANNOUNCE_DELAY
+AiControllerOptions	interface AiControllerOptions
+AiControllerOptions.announcer	announcer?: Announcer
+AiControllerOptions.locale	locale?: Live<string>
+AiControllerOptions.reducedMotion	reducedMotion?: () => boolean
+AiControllerOptions.scheduler	scheduler?: Scheduler
+AiControllerOptions.strings	strings?: Live<Partial<AiStrings> | undefined>
+AiPluralCategory	type AiPluralCategory = "zero" | "one" | "two" | "few" | "many" | "other"
+AiStringKey	type AiStringKey = keyof AiStrings
+AiStrings	type AiStrings = { readonly [Key in DefaultKey]: string; } & { readonly [Key in `${PluralBase}_${AiPluralCategory}`]?: string; }
+AiTextKey	type AiTextKey = BaseOf<DefaultKey>
+AiTextValues	type AiTextValues = Readonly<Record<string, string | number>>
+AnnounceMode	type AnnounceMode = "status" | "sentences" | "complete"
+AnnounceOptions	interface AnnounceOptions
+AnnounceOptions.kind	kind?: "content" | "status"
+AnnounceOptions.priority	priority?: AnnouncePriority
+AnnouncePriority	type AnnouncePriority = "polite" | "assertive"
+Announcer	interface Announcer extends Controller<AnnouncerState>
+Announcer.announce	announce(text: string, options?: AnnounceOptions): void
+Announcer.clear	clear(): void
+Announcer.getAssertiveProps	getAssertiveProps(): WeiDOMProps
+Announcer.getPoliteProps	getPoliteProps(): WeiDOMProps
+AnnouncerOptions	interface AnnouncerOptions
+AnnouncerOptions.clearAfter	clearAfter?: number
+AnnouncerOptions.scheduler	scheduler?: Scheduler
+AnnouncerState	interface AnnouncerState
+AnnouncerState.assertive	assertive: string
+AnnouncerState.polite	polite: string
+AttachmentStatus	type AttachmentStatus = "pending" | "uploading" | "done" | "error"
+Block	type Block = ParagraphBlock | HeadingBlock | CodeFenceBlock | BlockquoteBlock | ListBlock | TableBlock | ThematicBreakBlock
+BlockKind	type BlockKind = Block["kind"]
+BlockquoteBlock	interface BlockquoteBlock extends BlockBase
+BlockquoteBlock.blocks	readonly blocks: readonly Block[]
+BlockquoteBlock.kind	readonly kind: "blockquote"
+BreakNode	interface BreakNode extends InlineBase
+BreakNode.type	readonly type: "break"
+CaretMeasure	type CaretMeasure = (textarea: unknown) => Rect | undefined
+CheckedLink	interface CheckedLink
+CheckedLink.external	readonly external: boolean
+CheckedLink.host	readonly host: string
+CheckedLink.href	readonly href: string
+CheckedLink.protocol	readonly protocol: string
+CitationJump	interface CitationJump
+CitationJump.behavior	readonly behavior: "smooth" | "auto"
+CitationJump.id	readonly id: string
+CitationNode	interface CitationNode extends InlineBase
+CitationNode.numbers	readonly numbers: readonly number[]
+CitationNode.sourceIds	readonly sourceIds: readonly string[]
+CitationNode.type	readonly type: "citation"
+CitationRef	interface CitationRef
+CitationRef.end	end?: number
+CitationRef.sourceId	sourceId: string
+CitationSourceView	interface CitationSourceView
+CitationSourceView.host	readonly host: string
+CitationSourceView.kind	readonly kind: string
+CitationSourceView.known	readonly known: boolean
+CitationSourceView.link	readonly link: CheckedLink | undefined
+CitationSourceView.newTab	readonly newTab: boolean
+CitationSourceView.number	readonly number: number | undefined
+CitationSourceView.snippet	readonly snippet: string
+CitationSourceView.sourceId	readonly sourceId: string
+CitationSourceView.title	readonly title: string
+CitationsController	interface CitationsController extends Controller<CitationsState>
+CitationsController.activate	activate(sourceId: string): CitationJump | undefined
+CitationsController.documentKeyDown	documentKeyDown(event: WeiUIEvent): void
+CitationsController.getAnchorProps	getAnchorProps(): WeiDOMProps
+CitationsController.getMarkerProps	getMarkerProps(sourceId: string): WeiDOMProps
+CitationsController.getMarkerText	getMarkerText(sourceId: string): string
+CitationsController.getNewTabProps	getNewTabProps(): WeiDOMProps
+CitationsController.getNewTabText	getNewTabText(): string
+CitationsController.getPreviewHostProps	getPreviewHostProps(): WeiDOMProps
+CitationsController.getPreviewProps	getPreviewProps(sourceId: string): WeiDOMProps
+CitationsController.getPreviewSnippetProps	getPreviewSnippetProps(): WeiDOMProps
+CitationsController.getPreviewTitleProps	getPreviewTitleProps(): WeiDOMProps
+CitationsController.getSource	getSource(sourceId: string): CitationSourceView
+CitationsController.getSourceHostProps	getSourceHostProps(): WeiDOMProps
+CitationsController.getSourceKindProps	getSourceKindProps(): WeiDOMProps
+CitationsController.getSourceLinkProps	getSourceLinkProps(sourceId: string): WeiDOMProps
+CitationsController.getSourceProps	getSourceProps(sourceId: string): WeiDOMProps
+CitationsController.getSources	getSources(): readonly CitationSourceView[]
+CitationsController.getSourcesHeadingProps	getSourcesHeadingProps(): WeiDOMProps
+CitationsController.getSourcesLabel	getSourcesLabel(): string
+CitationsController.getSourcesListProps	getSourcesListProps(): WeiDOMProps
+CitationsController.getSourcesProps	getSourcesProps(): WeiDOMProps
+CitationsController.preview	preview(sourceId: string): TooltipController
+CitationsOptions	interface CitationsOptions extends AiControllerOptions
+CitationsOptions.allowedProtocols	allowedProtocols?: readonly string[]
+CitationsOptions.id	id: string
+CitationsOptions.linkTarget	linkTarget?: "_blank" | "_self"
+CitationsOptions.numbers	numbers?: Live<ReadonlyMap<string, number> | undefined>
+CitationsOptions.sources	sources: Live<readonly SourcePart[]>
+CitationsState	interface CitationsState
+CitationsState.preview	preview: string | undefined
+CodeBlockController	interface CodeBlockController extends Controller<CodeBlockState>
+CodeBlockController.copy	copy(): Promise<void>
+CodeBlockController.dispose	dispose(): void
+CodeBlockController.getCodeProps	getCodeProps(named?: boolean): WeiDOMProps
+CodeBlockController.getCopyLabel	getCopyLabel(): string
+CodeBlockController.getCopyProps	getCopyProps(): WeiDOMProps
+CodeBlockController.getHeaderProps	getHeaderProps(): WeiDOMProps
+CodeBlockController.getLanguage	getLanguage(): string | undefined
+CodeBlockController.getLanguageProps	getLanguageProps(): WeiDOMProps
+CodeBlockController.getLineProps	getLineProps(index: number): WeiDOMProps
+CodeBlockController.getLines	getLines(): readonly CodeLine[]
+CodeBlockController.getRootProps	getRootProps(): WeiDOMProps
+CodeBlockController.getTokenProps	getTokenProps(token: HighlightToken): WeiDOMProps
+CodeBlockController.getWrapProps	getWrapProps(): WeiDOMProps
+CodeBlockController.measured	measured(metrics: CodeBlockMetrics): void
+CodeBlockController.toggleWrap	toggleWrap(): void
+CodeBlockCopyState	type CodeBlockCopyState = "idle" | "copied" | "failed"
+CodeBlockMetrics	interface CodeBlockMetrics
+CodeBlockMetrics.clientWidth	clientWidth: number
+CodeBlockMetrics.scrollWidth	scrollWidth: number
+CodeBlockOptions	interface CodeBlockOptions extends AiControllerOptions
+CodeBlockOptions.code	code: Live<string>
+CodeBlockOptions.copiedDuration	copiedDuration?: number
+CodeBlockOptions.copyText	copyText?: (text: string) => Promise<void> | void
+CodeBlockOptions.defaultWrap	defaultWrap?: boolean
+CodeBlockOptions.highlight	highlight?: (code: string, language: string | undefined) => readonly (readonly HighlightToken[])[] | undefined
+CodeBlockOptions.id	id: string
+CodeBlockOptions.language	language?: Live<string | undefined>
+CodeBlockOptions.onCopy	onCopy?: (text: string) => void
+CodeBlockOptions.onWrapChange	onWrapChange?: (wrap: boolean) => void
+CodeBlockOptions.streaming	streaming?: Live<boolean>
+CodeBlockOptions.wrap	wrap?: () => boolean | undefined
+CodeBlockState	interface CodeBlockState
+CodeBlockState.copied	copied: CodeBlockCopyState
+CodeBlockState.overflowing	overflowing: boolean
+CodeBlockState.wrap	wrap: boolean
+CodeFenceBlock	interface CodeFenceBlock extends BlockBase
+CodeFenceBlock.closed	readonly closed: boolean
+CodeFenceBlock.kind	readonly kind: "code"
+CodeFenceBlock.language	readonly language: string | undefined
+CodeFenceBlock.lines	readonly lines: readonly string[]
+CodeLine	interface CodeLine
+CodeLine.key	readonly key: string
+CodeLine.text	readonly text: string
+CodeLine.tokens	readonly tokens: readonly CodeToken[] | undefined
+CodeNode	interface CodeNode extends InlineBase
+CodeNode.text	readonly text: string
+CodeNode.type	readonly type: "code"
+CodeToken	interface CodeToken extends HighlightToken
+CodeToken.key	readonly key: string
+ConfirmationController	interface ConfirmationController extends Controller<ConfirmationState>
+ConfirmationController.appear	appear(): void
+ConfirmationController.approve	approve(): void
+ConfirmationController.canEdit	canEdit(): boolean
+ConfirmationController.deny	deny(): void
+ConfirmationController.edit	edit(): void
+ConfirmationController.getActionsProps	getActionsProps(): WeiDOMProps
+ConfirmationController.getApproveProps	getApproveProps(): WeiDOMProps
+ConfirmationController.getDenyProps	getDenyProps(): WeiDOMProps
+ConfirmationController.getDescriptionProps	getDescriptionProps(): WeiDOMProps
+ConfirmationController.getDetailsProps	getDetailsProps(): WeiDOMProps
+ConfirmationController.getEditProps	getEditProps(): WeiDOMProps
+ConfirmationController.getEditorProps	getEditorProps(): WeiDOMProps
+ConfirmationController.getInitialFocus	getInitialFocus(): "deny" | "approve"
+ConfirmationController.getLabels	getLabels(): { approve: string; deny: string; edit: string; }
+ConfirmationController.getResultProps	getResultProps(): WeiDOMProps
+ConfirmationController.getResultText	getResultText(): string
+ConfirmationController.getRootProps	getRootProps(): WeiDOMProps
+ConfirmationController.getTitleProps	getTitleProps(): WeiDOMProps
+ConfirmationController.getWarningProps	getWarningProps(): WeiDOMProps
+ConfirmationController.getWarningText	getWarningText(): string
+ConfirmationController.isDialog	isDialog(): boolean
+ConfirmationController.isPending	isPending(): boolean
+ConfirmationController.shouldFocusOnAppear	shouldFocusOnAppear(): boolean
+ConfirmationController.syncStatus	syncStatus(status: ConfirmationStatus): ConfirmationFocus
+ConfirmationFocus	type ConfirmationFocus = "result" | undefined
+ConfirmationOptions	interface ConfirmationOptions extends AiControllerOptions
+ConfirmationOptions.announce	announce?: Live<boolean>
+ConfirmationOptions.approveLabel	approveLabel?: Live<string | undefined>
+ConfirmationOptions.denyLabel	denyLabel?: Live<string | undefined>
+ConfirmationOptions.description	description?: Live<string | undefined>
+ConfirmationOptions.destructive	destructive?: Live<boolean>
+ConfirmationOptions.editLabel	editLabel?: Live<string | undefined>
+ConfirmationOptions.focusOnAppear	focusOnAppear?: Live<boolean>
+ConfirmationOptions.id	id: string
+ConfirmationOptions.initialFocus	initialFocus?: Live<"deny" | "approve">
+ConfirmationOptions.onApprove	onApprove: () => void
+ConfirmationOptions.onDeny	onDeny: () => void
+ConfirmationOptions.onEdit	onEdit?: () => void
+ConfirmationOptions.presentation	presentation?: Live<"inline" | "dialog">
+ConfirmationOptions.status	status: Live<ConfirmationStatus>
+ConfirmationOptions.streaming	streaming?: Live<boolean>
+ConfirmationOptions.title	title: Live<string>
+ConfirmationState	interface ConfirmationState
+ConfirmationState.editing	editing: boolean
+ConfirmationState.resolving	resolving: boolean
+ConfirmationState.status	status: ConfirmationStatus
+ConfirmationStatus	type ConfirmationStatus = "pending" | "approved" | "denied" | "edited"
+Controller	interface Controller<State>
+Controller.getState	getState(): Readonly<State>
+Controller.subscribe	subscribe(listener: (state: Readonly<State>) => void): () => void
+DEFAULT_ALLOWED_PROTOCOLS	const DEFAULT_ALLOWED_PROTOCOLS: readonly string[]
+DataPart	interface DataPart
+DataPart.data	data: unknown
+DataPart.id	id?: string
+DataPart.name	name: string
+DataPart.type	type: "data"
+EmphasisNode	interface EmphasisNode extends InlineBase
+EmphasisNode.children	readonly children: readonly InlineNode[]
+EmphasisNode.type	readonly type: "emphasis"
+FeedbackValue	type FeedbackValue = "up" | "down" | null
+FilePart	interface FilePart
+FilePart.mediaType	mediaType: string
+FilePart.name	name?: string
+FilePart.size	size?: number
+FilePart.type	type: "file"
+FilePart.url	url?: string
+HeadingBlock	interface HeadingBlock extends BlockBase
+HeadingBlock.inlines	readonly inlines: readonly InlineNode[]
+HeadingBlock.kind	readonly kind: "heading"
+HeadingBlock.level	readonly level: number
+HighlightToken	interface HighlightToken
+HighlightToken.className	className?: string
+HighlightToken.style	style?: { color?: string; fontStyle?: string; fontWeight?: string; textDecoration?: string; }
+HighlightToken.text	text: string
+ImageNode	interface ImageNode extends InlineBase
+ImageNode.alt	readonly alt: string
+ImageNode.src	readonly src: string
+ImageNode.type	readonly type: "image"
+ImageTextNode	interface ImageTextNode extends InlineBase
+ImageTextNode.alt	readonly alt: string
+ImageTextNode.type	readonly type: "imageText"
+InlineBase	interface InlineBase
+InlineBase.key	readonly key: string
+InlineNode	type InlineNode = TextNode | StrongNode | EmphasisNode | StrikeNode | CodeNode | LinkNode | CitationNode | BreakNode | ImageTextNode | ImageNode
+LINK_REL	const LINK_REL
+LinkNode	interface LinkNode extends InlineBase
+LinkNode.children	readonly children: readonly InlineNode[]
+LinkNode.external	readonly external: boolean
+LinkNode.host	readonly host: string | null
+LinkNode.href	readonly href: string | null
+LinkNode.newTab	readonly newTab: boolean
+LinkNode.pending	readonly pending: boolean
+LinkNode.type	readonly type: "link"
+LinkPolicy	interface LinkPolicy
+LinkPolicy.allowedProtocols	allowedProtocols?: readonly string[]
+ListBlock	interface ListBlock extends BlockBase
+ListBlock.items	readonly items: readonly ListItem[]
+ListBlock.kind	readonly kind: "list"
+ListBlock.ordered	readonly ordered: boolean
+ListBlock.start	readonly start: number
+ListBlock.tight	readonly tight: boolean
+ListItem	interface ListItem
+ListItem.blocks	readonly blocks: readonly Block[]
+ListItem.key	readonly key: string
+Live	type Live<Value> = Value | (() => Value)
+MarkdownSettings	interface MarkdownSettings
+MarkdownSettings.allowImage	allowImage?: (url: URL) => boolean
+MarkdownSettings.allowedProtocols	allowedProtocols?: readonly string[]
+MarkdownSettings.citation	citation?: (index: number) => Omit<CitationNode, "key"> | undefined
+MarkdownSettings.headingOffset	headingOffset?: number
+MarkdownSettings.linkHost	linkHost?: "mismatch" | "always" | "never"
+MarkdownSettings.linkTarget	linkTarget?: "_blank" | "_self"
+MarkdownSettings.markdown	markdown?: boolean
+Message	interface Message
+Message.author	author?: { name?: string; avatarUrl?: string; }
+Message.createdAt	createdAt?: string
+Message.error	error?: { message: string; retryable?: boolean; }
+Message.id	id: string
+Message.metadata	metadata?: Readonly<Record<string, unknown>>
+Message.parts	parts: readonly MessagePart[]
+Message.role	role: MessageRole
+Message.status	status?: MessageStatus
+MessageController	interface MessageController extends Controller<MessageState>
+MessageController.arrived	arrived(): void
+MessageController.getActionsProps	getActionsProps(): WeiDOMProps
+MessageController.getAuthorName	getAuthorName(): string
+MessageController.getAuthorProps	getAuthorProps(): WeiDOMProps
+MessageController.getAvatarProps	getAvatarProps(image?: boolean): WeiDOMProps
+MessageController.getBodyProps	getBodyProps(): WeiDOMProps
+MessageController.getRootProps	getRootProps(): WeiDOMProps
+MessageController.getStatusProps	getStatusProps(): WeiDOMProps
+MessageController.getStatusText	getStatusText(): string | undefined
+MessageController.getTimeProps	getTimeProps(dateTime?: string): WeiDOMProps
+MessageController.placed	placed(): () => void
+MessageController.syncStatus	syncStatus(status: MessageStatus): void
+MessageController.whenArrived	whenArrived(listener: () => void): () => void
+MessageFeedbackController	interface MessageFeedbackController extends Controller<MessageFeedbackState>
+MessageFeedbackController.getCommentProps	getCommentProps(): WeiDOMProps
+MessageFeedbackController.getDownProps	getDownProps(): WeiDOMProps
+MessageFeedbackController.getFormProps	getFormProps(): WeiDOMProps
+MessageFeedbackController.getReasonLabelProps	getReasonLabelProps(): WeiDOMProps
+MessageFeedbackController.getReasonProps	getReasonProps(reason: string): WeiDOMProps
+MessageFeedbackController.getReasons	getReasons(): readonly CollectionItem[]
+MessageFeedbackController.getReasonsProps	getReasonsProps(): WeiDOMProps
+MessageFeedbackController.getRootProps	getRootProps(): WeiDOMProps
+MessageFeedbackController.getSubmitProps	getSubmitProps(): WeiDOMProps
+MessageFeedbackController.getTexts	getTexts(): { up: string; down: string; reasonLabel: string; comment: string; submit: string; thanks: string; }
+MessageFeedbackController.getThanksProps	getThanksProps(): WeiDOMProps
+MessageFeedbackController.getUpProps	getUpProps(): WeiDOMProps
+MessageFeedbackController.getValue	getValue(): FeedbackValue
+MessageFeedbackController.isFormShown	isFormShown(): boolean
+MessageFeedbackController.press	press(value: "up" | "down"): void
+MessageFeedbackController.setComment	setComment(comment: string): void
+MessageFeedbackController.submit	submit(): void
+MessageFeedbackController.toggleReason	toggleReason(reason: string): void
+MessageFeedbackOptions	interface MessageFeedbackOptions extends AiControllerOptions
+MessageFeedbackOptions.askReasonFor	askReasonFor?: Live<"down" | "both" | "none">
+MessageFeedbackOptions.comment	comment?: Live<boolean>
+MessageFeedbackOptions.defaultValue	defaultValue?: FeedbackValue
+MessageFeedbackOptions.id	id: string
+MessageFeedbackOptions.onSubmit	onSubmit?: (submission: MessageFeedbackSubmission) => void
+MessageFeedbackOptions.onValueChange	onValueChange?: (value: FeedbackValue) => void
+MessageFeedbackOptions.reasons	reasons?: Live<readonly CollectionItem[] | undefined>
+MessageFeedbackOptions.value	value?: () => FeedbackValue | undefined
+MessageFeedbackState	interface MessageFeedbackState
+MessageFeedbackState.comment	comment: string
+MessageFeedbackState.reasons	reasons: readonly string[]
+MessageFeedbackState.submitted	submitted: boolean
+MessageFeedbackState.value	value: FeedbackValue
+MessageFeedbackSubmission	interface MessageFeedbackSubmission
+MessageFeedbackSubmission.comment	comment: string
+MessageFeedbackSubmission.reasons	reasons: readonly string[]
+MessageFeedbackSubmission.value	value: "up" | "down"
+MessageListController	interface MessageListController extends Controller<MessageListState>
+MessageListController.arrival	arrival(index: number): boolean
+MessageListController.focusMessage	focusMessage(index: number, from?: unknown): void
+MessageListController.getContentProps	getContentProps(): WeiDOMProps
+MessageListController.getHistoryStatusProps	getHistoryStatusProps(): WeiDOMProps
+MessageListController.getHistoryStatusText	getHistoryStatusText(): string
+MessageListController.getItemProps	getItemProps(index: number): WeiDOMProps
+MessageListController.getJumpToLatestLabel	getJumpToLatestLabel(): string
+MessageListController.getJumpToLatestProps	getJumpToLatestProps(): WeiDOMProps
+MessageListController.getRootProps	getRootProps(): WeiDOMProps
+MessageListController.getScrollerProps	getScrollerProps(): WeiDOMProps
+MessageListController.intent	intent(direction: "toward-start" | "toward-end"): void
+MessageListController.jumpToLatest	jumpToLatest(): ScrollInstruction
+MessageListController.messageAppended	messageAppended(role: MessageRole): void
+MessageListController.move	move(delta: number, from?: unknown): void
+MessageListController.observe	observe(scroller: unknown, content?: unknown): () => void
+MessageListController.prepending	prepending(): void
+MessageListController.register	register(id: string): () => void
+MessageListController.resized	resized(metrics: ScrollMetrics): ScrollInstruction | null
+MessageListController.scrolled	scrolled(metrics: ScrollMetrics): void
+MessageListController.sync	sync(): void
+MessageListOptions	interface MessageListOptions extends AiControllerOptions
+MessageListOptions.announce	announce?: Live<AnnounceMode>
+MessageListOptions.count	count: Live<number>
+MessageListOptions.historyThreshold	historyThreshold?: number
+MessageListOptions.id	id: string
+MessageListOptions.label	label?: Live<string | undefined>
+MessageListOptions.labelledBy	labelledBy?: Live<string | undefined>
+MessageListOptions.loadingHistory	loadingHistory?: Live<boolean>
+MessageListOptions.moreHistory	moreHistory?: Live<boolean>
+MessageListOptions.onLeave	onLeave?: (direction: "before" | "after") => void
+MessageListOptions.onLoadHistory	onLoadHistory?: () => void
+MessageListOptions.onRequestVisible	onRequestVisible?: (index: number) => void
+MessageListOptions.onStuckChange	onStuckChange?: (stuck: boolean) => void
+MessageListOptions.stickThreshold	stickThreshold?: number
+MessageListOptions.total	total?: Live<number | undefined>
+MessageListState	interface MessageListState
+MessageListState.activeIndex	activeIndex: number
+MessageListState.stuck	stuck: boolean
+MessageListState.unseen	unseen: number
+MessageOptions	interface MessageOptions extends AiControllerOptions
+MessageOptions.announce	announce?: Live<AnnounceMode>
+MessageOptions.authorName	authorName?: Live<string | undefined>
+MessageOptions.error	error?: Live<{ message: string; } | undefined>
+MessageOptions.id	id: string
+MessageOptions.index	index?: Live<number | undefined>
+MessageOptions.list	list?: Live<MessageListController | undefined>
+MessageOptions.role	role: Live<MessageRole>
+MessageOptions.status	status?: Live<MessageStatus>
+MessagePart	type MessagePart = TextPart | ReasoningPart | ToolCallPart | ToolResultPart | FilePart | SourcePart | DataPart
+MessageRole	type MessageRole = "user" | "assistant" | "system" | "tool"
+MessageState	interface MessageState
+MessageState.status	status: MessageStatus
+MessageStatus	type MessageStatus = "pending" | "streaming" | "complete" | "error" | "stopped"
+ParagraphBlock	interface ParagraphBlock extends BlockBase
+ParagraphBlock.inlines	readonly inlines: readonly InlineNode[]
+ParagraphBlock.kind	readonly kind: "paragraph"
+PartState	type PartState = "streaming" | "complete"
+PromptAttachment	interface PromptAttachment
+PromptAttachment.error	error?: string
+PromptAttachment.file	file?: unknown
+PromptAttachment.id	id: string
+PromptAttachment.mediaType	mediaType: string
+PromptAttachment.name	name: string
+PromptAttachment.progress	progress?: number
+PromptAttachment.size	size: number
+PromptAttachment.status	status: AttachmentStatus
+PromptAttachmentsController	interface PromptAttachmentsController extends Controller<PromptAttachmentsState>
+PromptAttachmentsController.addFiles	addFiles(files: readonly FileInfo[]): void
+PromptAttachmentsController.clear	clear(): void
+PromptAttachmentsController.clearRejections	clearRejections(): void
+PromptAttachmentsController.focusAfterRemove	focusAfterRemove(id: string): string | undefined
+PromptAttachmentsController.getAttachments	getAttachments(): readonly PromptAttachment[]
+PromptAttachmentsController.getDropOverlayProps	getDropOverlayProps(): WeiDOMProps
+PromptAttachmentsController.getDropTargetProps	getDropTargetProps(): WeiDOMProps
+PromptAttachmentsController.getDropText	getDropText(): string
+PromptAttachmentsController.getErrorText	getErrorText(id: string): string
+PromptAttachmentsController.getInputProps	getInputProps(): WeiDOMProps
+PromptAttachmentsController.getItemErrorProps	getItemErrorProps(id: string): WeiDOMProps
+PromptAttachmentsController.getItemNameProps	getItemNameProps(id: string): WeiDOMProps
+PromptAttachmentsController.getItemProgressProps	getItemProgressProps(id: string): WeiDOMProps
+PromptAttachmentsController.getItemProps	getItemProps(id: string): WeiDOMProps
+PromptAttachmentsController.getItemRemoveProps	getItemRemoveProps(id: string): WeiDOMProps
+PromptAttachmentsController.getItemRetryProps	getItemRetryProps(id: string): WeiDOMProps
+PromptAttachmentsController.getListProps	getListProps(): WeiDOMProps
+PromptAttachmentsController.getPasteTargetProps	getPasteTargetProps(): WeiDOMProps
+PromptAttachmentsController.getPickProps	getPickProps(): WeiDOMProps
+PromptAttachmentsController.getProgressText	getProgressText(id: string): string
+PromptAttachmentsController.getRejectionMessages	getRejectionMessages(): readonly string[]
+PromptAttachmentsController.getRejectionsProps	getRejectionsProps(): WeiDOMProps
+PromptAttachmentsController.isPending	isPending(): boolean
+PromptAttachmentsController.remove	remove(id: string): void
+PromptAttachmentsController.removeButtonId	removeButtonId(id: string): string
+PromptAttachmentsController.retry	retry(id: string): void
+PromptAttachmentsController.syncAttachments	syncAttachments(attachments: readonly PromptAttachment[]): void
+PromptAttachmentsController.update	update(id: string, patch: Partial<Omit<PromptAttachment, "id">>): void
+PromptAttachmentsOptions	interface PromptAttachmentsOptions extends AiControllerOptions
+PromptAttachmentsOptions.accept	accept?: Live<string | undefined>
+PromptAttachmentsOptions.attachments	attachments?: () => readonly PromptAttachment[] | undefined
+PromptAttachmentsOptions.defaultAttachments	defaultAttachments?: readonly PromptAttachment[]
+PromptAttachmentsOptions.disabled	disabled?: Live<boolean>
+PromptAttachmentsOptions.id	id: string
+PromptAttachmentsOptions.maxFiles	maxFiles?: Live<number | undefined>
+PromptAttachmentsOptions.maxSize	maxSize?: Live<number | undefined>
+PromptAttachmentsOptions.multiple	multiple?: Live<boolean>
+PromptAttachmentsOptions.onAttachmentsChange	onAttachmentsChange?: (attachments: readonly PromptAttachment[]) => void
+PromptAttachmentsOptions.onFilesAccepted	onFilesAccepted?: (added: readonly PromptAttachment[]) => void
+PromptAttachmentsOptions.onReject	onReject?: (rejection: FileRejection) => void
+PromptAttachmentsOptions.onRetry	onRetry?: (id: string) => void
+PromptAttachmentsOptions.openPicker	openPicker?: () => void
+PromptAttachmentsState	interface PromptAttachmentsState
+PromptAttachmentsState.attachments	attachments: readonly PromptAttachment[]
+PromptAttachmentsState.dragOver	dragOver: boolean
+PromptAttachmentsState.rejections	rejections: readonly FileRejection[]
+PromptEdit	interface PromptEdit
+PromptEdit.caret	caret: number
+PromptEdit.end	end: number
+PromptEdit.start	start: number
+PromptEdit.text	text: string
+PromptEdit.value	value: string
+PromptInputController	interface PromptInputController extends Controller<PromptInputState>
+PromptInputController.applyEdit	applyEdit(edit: PromptEdit, from?: unknown): void
+PromptInputController.fit	fit(metrics: TextareaMetrics): TextareaFit
+PromptInputController.getHintProps	getHintProps(): WeiDOMProps
+PromptInputController.getHintText	getHintText(): string
+PromptInputController.getRootProps	getRootProps(): WeiDOMProps
+PromptInputController.getSubmitProps	getSubmitProps(): WeiDOMProps
+PromptInputController.getSubmitState	getSubmitState(): PromptSubmitState
+PromptInputController.getTextareaProps	getTextareaProps(): WeiDOMProps
+PromptInputController.getToolbarProps	getToolbarProps(): WeiDOMProps
+PromptInputController.getValue	getValue(): string
+PromptInputController.insertText	insertText(text: string, selection?: PromptSelection): PromptEdit
+PromptInputController.setValue	setValue(value: string): void
+PromptInputController.stop	stop(): void
+PromptInputController.submit	submit(value?: string): boolean
+PromptInputOptions	interface PromptInputOptions extends AiControllerOptions
+PromptInputOptions.attached	attached?: Live<boolean | undefined>
+PromptInputOptions.attachments	attachments?: Live<PromptAttachmentsController | undefined>
+PromptInputOptions.attachmentsPending	attachmentsPending?: Live<boolean | undefined>
+PromptInputOptions.clearOnSubmit	clearOnSubmit?: Live<boolean>
+PromptInputOptions.defaultValue	defaultValue?: string
+PromptInputOptions.disabled	disabled?: Live<boolean>
+PromptInputOptions.id	id: string
+PromptInputOptions.label	label?: Live<string | undefined>
+PromptInputOptions.maxLength	maxLength?: Live<number | undefined>
+PromptInputOptions.maxRows	maxRows?: Live<number>
+PromptInputOptions.minRows	minRows?: Live<number>
+PromptInputOptions.onStop	onStop?: () => void
+PromptInputOptions.onSubmit	onSubmit?: (value: string, details: PromptSubmitDetails) => unknown
+PromptInputOptions.onValueChange	onValueChange?: (value: string) => void
+PromptInputOptions.streaming	streaming?: Live<boolean>
+PromptInputOptions.submitKey	submitKey?: Live<"enter" | "mod-enter">
+PromptInputOptions.submitWhileStreaming	submitWhileStreaming?: Live<boolean>
+PromptInputOptions.trigger	trigger?: Live<PromptTriggerController | undefined>
+PromptInputOptions.value	value?: () => string | undefined
+PromptInputState	interface PromptInputState
+PromptInputState.composing	composing: boolean
+PromptInputState.submitState	submitState: PromptSubmitState
+PromptInputState.value	value: string
+PromptSelection	interface PromptSelection
+PromptSelection.end	end: number
+PromptSelection.start	start: number
+PromptSubmitDetails	interface PromptSubmitDetails
+PromptSubmitDetails.attachments	attachments: readonly PromptAttachment[]
+PromptSubmitState	type PromptSubmitState = "empty" | "ready" | "streaming" | "blocked"
+PromptSuggestionAction	type PromptSuggestionAction = "fill" | "send"
+PromptSuggestionsController	interface PromptSuggestionsController extends Controller<PromptSuggestionsState>
+PromptSuggestionsController.getAction	getAction(): PromptSuggestionAction
+PromptSuggestionsController.getItem	getItem(index: number): CollectionItem | undefined
+PromptSuggestionsController.getItemProps	getItemProps(index: number): WeiDOMProps
+PromptSuggestionsController.getItems	getItems(): readonly CollectionItem[]
+PromptSuggestionsController.getRootProps	getRootProps(): WeiDOMProps
+PromptSuggestionsController.select	select(index: number): { item: CollectionItem; action: PromptSuggestionAction; } | undefined
+PromptSuggestionsOptions	interface PromptSuggestionsOptions extends AiControllerOptions
+PromptSuggestionsOptions.action	action?: Live<PromptSuggestionAction>
+PromptSuggestionsOptions.id	id: string
+PromptSuggestionsOptions.items	items: Live<readonly CollectionItem[]>
+PromptSuggestionsOptions.label	label?: Live<string | undefined>
+PromptSuggestionsOptions.onSelect	onSelect?: (item: CollectionItem, action: PromptSuggestionAction) => void
+PromptSuggestionsOptions.prompt	prompt?: Live<PromptInputController | undefined>
+PromptSuggestionsState	type PromptSuggestionsState = Record<string, never>
+PromptTriggerController	interface PromptTriggerController extends Controller<PromptTriggerState>
+PromptTriggerController.choose	choose(index: number): PromptEdit | undefined
+PromptTriggerController.close	close(): void
+PromptTriggerController.detect	detect(value: string, caret: number): void
+PromptTriggerController.getDefinition	getDefinition(): PromptTriggerDefinition | undefined
+PromptTriggerController.getItem	getItem(index: number): PromptTriggerItem | undefined
+PromptTriggerController.getItemDescriptionProps	getItemDescriptionProps(index: number): WeiDOMProps
+PromptTriggerController.getItemLabelProps	getItemLabelProps(index: number): WeiDOMProps
+PromptTriggerController.getItemProps	getItemProps(index: number): WeiDOMProps
+PromptTriggerController.getItems	getItems(): readonly PromptTriggerItem[]
+PromptTriggerController.getListboxProps	getListboxProps(): WeiDOMProps
+PromptTriggerController.getPopupProps	getPopupProps(): WeiDOMProps
+PromptTriggerController.getStatusProps	getStatusProps(): WeiDOMProps
+PromptTriggerController.getStatusText	getStatusText(): string
+PromptTriggerController.getTextareaProps	getTextareaProps(): WeiDOMProps
+PromptTriggerController.highlight	highlight(index: number): void
+PromptTriggerController.place	place(caret: Rect, popup: SizeLike, viewport: SizeLike): void
+PromptTriggerController.placeAt	placeAt(popup: unknown): void
+PromptTriggerController.syncResults	syncResults(): void
+PromptTriggerDefinition	interface PromptTriggerDefinition
+PromptTriggerDefinition.allowSpaces	allowSpaces?: boolean
+PromptTriggerDefinition.char	char: string
+PromptTriggerDefinition.filter	filter?: ListboxFilter<PromptTriggerItem>
+PromptTriggerDefinition.items	items: Live<readonly PromptTriggerItem[]>
+PromptTriggerDefinition.kind	kind: string
+PromptTriggerDefinition.label	label: string
+PromptTriggerDefinition.loading	loading?: Live<boolean>
+PromptTriggerDefinition.startOfInput	startOfInput?: boolean
+PromptTriggerItem	interface PromptTriggerItem extends CollectionItem
+PromptTriggerItem.description	description?: string
+PromptTriggerItem.insert	insert?: string
+PromptTriggerOptions	interface PromptTriggerOptions extends AiControllerOptions
+PromptTriggerOptions.closedContent	closedContent?: "unmounted" | "hidden"
+PromptTriggerOptions.id	id: string
+PromptTriggerOptions.loop	loop?: Live<boolean>
+PromptTriggerOptions.measureCaret	measureCaret?: CaretMeasure
+PromptTriggerOptions.onQueryChange	onQueryChange?: (kind: string, query: string) => void
+PromptTriggerOptions.onSelect	onSelect?: (kind: string, item: PromptTriggerItem) => unknown
+PromptTriggerOptions.triggers	triggers: Live<readonly PromptTriggerDefinition[]>
+PromptTriggerOptions.write	write?: (edit: PromptEdit) => void
+PromptTriggerState	interface PromptTriggerState
+PromptTriggerState.highlightedIndex	highlightedIndex: number
+PromptTriggerState.kind	kind: string | undefined
+PromptTriggerState.open	open: boolean
+PromptTriggerState.position	position: FloatingPosition | undefined
+PromptTriggerState.query	query: string
+PromptTriggerState.start	start: number
+ReasoningController	interface ReasoningController extends Controller<ReasoningState>
+ReasoningController.close	close(): void
+ReasoningController.getContentProps	getContentProps(): WeiDOMProps
+ReasoningController.getElapsedProps	getElapsedProps(): WeiDOMProps
+ReasoningController.getElapsedText	getElapsedText(): string
+ReasoningController.getLabel	getLabel(): string
+ReasoningController.getRedactedProps	getRedactedProps(): WeiDOMProps
+ReasoningController.getRedactedText	getRedactedText(): string
+ReasoningController.getRootProps	getRootProps(): WeiDOMProps
+ReasoningController.getTriggerProps	getTriggerProps(): WeiDOMProps
+ReasoningController.isOpen	isOpen(): boolean
+ReasoningController.open	open(): void
+ReasoningController.start	start(): void
+ReasoningController.stop	stop(): void
+ReasoningController.toggle	toggle(): void
+ReasoningOptions	interface ReasoningOptions extends AiControllerOptions
+ReasoningOptions.closedContent	closedContent?: DisclosureClosedContent
+ReasoningOptions.defaultOpen	defaultOpen?: boolean
+ReasoningOptions.duration	duration?: Live<number | undefined>
+ReasoningOptions.id	id: string
+ReasoningOptions.now	now?: () => number
+ReasoningOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+ReasoningOptions.open	open?: () => boolean | undefined
+ReasoningOptions.redacted	redacted?: Live<boolean>
+ReasoningOptions.startedAt	startedAt?: Live<number | undefined>
+ReasoningOptions.streaming	streaming?: Live<boolean>
+ReasoningPart	interface ReasoningPart
+ReasoningPart.durationMs	durationMs?: number
+ReasoningPart.redacted	redacted?: boolean
+ReasoningPart.startedAt	startedAt?: number
+ReasoningPart.state	state?: PartState
+ReasoningPart.text	text: string
+ReasoningPart.type	type: "reasoning"
+ReasoningState	interface ReasoningState extends DisclosureState
+ReasoningState.elapsedSeconds	elapsedSeconds: number
+ResponseErrorController	interface ResponseErrorController extends Controller<ResponseErrorState>
+ResponseErrorController.appear	appear(): void
+ResponseErrorController.canRetry	canRetry(): boolean
+ResponseErrorController.close	close(): void
+ResponseErrorController.getDetailsLabel	getDetailsLabel(): string
+ResponseErrorController.getDetailsProps	getDetailsProps(): WeiDOMProps
+ResponseErrorController.getDetailsTriggerProps	getDetailsTriggerProps(): WeiDOMProps
+ResponseErrorController.getMessageProps	getMessageProps(): WeiDOMProps
+ResponseErrorController.getRetryLabel	getRetryLabel(): string
+ResponseErrorController.getRetryProps	getRetryProps(): WeiDOMProps
+ResponseErrorController.getRootProps	getRootProps(): WeiDOMProps
+ResponseErrorController.getTitle	getTitle(): string
+ResponseErrorController.getTitleProps	getTitleProps(): WeiDOMProps
+ResponseErrorController.hasDetails	hasDetails(): boolean
+ResponseErrorController.isOpen	isOpen(): boolean
+ResponseErrorController.open	open(): void
+ResponseErrorController.retry	retry(): void
+ResponseErrorController.syncRetrying	syncRetrying(retrying: boolean): void
+ResponseErrorController.toggle	toggle(): void
+ResponseErrorOptions	interface ResponseErrorOptions extends AiControllerOptions
+ResponseErrorOptions.announce	announce?: Live<boolean>
+ResponseErrorOptions.closedContent	closedContent?: DisclosureClosedContent
+ResponseErrorOptions.defaultOpen	defaultOpen?: boolean
+ResponseErrorOptions.details	details?: Live<string | undefined>
+ResponseErrorOptions.id	id: string
+ResponseErrorOptions.message	message?: Live<string | undefined>
+ResponseErrorOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+ResponseErrorOptions.onRetry	onRetry?: () => void
+ResponseErrorOptions.open	open?: () => boolean | undefined
+ResponseErrorOptions.retryable	retryable?: Live<boolean>
+ResponseErrorOptions.retrying	retrying?: Live<boolean>
+ResponseErrorOptions.title	title?: Live<string | undefined>
+ResponseErrorState	interface ResponseErrorState extends DisclosureState
+ResponseErrorState.retrying	retrying: boolean
+SNIPPET_LENGTH	const SNIPPET_LENGTH
+SUMMARY_LENGTH	const SUMMARY_LENGTH
+Scheduler	type Scheduler = (callback: () => void, ms: number) => () => void
+ScrollInstruction	interface ScrollInstruction
+ScrollInstruction.behavior	behavior?: "auto" | "smooth"
+ScrollInstruction.distanceFromEnd	distanceFromEnd: number
+ScrollMetrics	interface ScrollMetrics
+ScrollMetrics.clientHeight	clientHeight: number
+ScrollMetrics.distanceFromEnd	distanceFromEnd: number
+ScrollMetrics.scrollHeight	scrollHeight: number
+SourceCardController	interface SourceCardController
+SourceCardController.getElement	getElement(): SourceCardElement
+SourceCardController.getHost	getHost(): string
+SourceCardController.getHostProps	getHostProps(): WeiDOMProps
+SourceCardController.getIconProps	getIconProps(): WeiDOMProps
+SourceCardController.getKindProps	getKindProps(): WeiDOMProps
+SourceCardController.getKindText	getKindText(): string
+SourceCardController.getLink	getLink(): CheckedLink | undefined
+SourceCardController.getNewTabProps	getNewTabProps(): WeiDOMProps
+SourceCardController.getNewTabText	getNewTabText(): string
+SourceCardController.getRootProps	getRootProps(): WeiDOMProps
+SourceCardController.getTitle	getTitle(): string
+SourceCardController.getTitleProps	getTitleProps(): WeiDOMProps
+SourceCardElement	type SourceCardElement = "a" | "button" | "div"
+SourceCardOptions	interface SourceCardOptions extends AiControllerOptions
+SourceCardOptions.allowedProtocols	allowedProtocols?: readonly string[]
+SourceCardOptions.id	id: string
+SourceCardOptions.linkTarget	linkTarget?: "_blank" | "_self"
+SourceCardOptions.onOpen	onOpen?: () => void
+SourceCardOptions.source	source: Live<SourcePart>
+SourcePart	interface SourcePart
+SourcePart.kind	kind?: "web" | "file" | "artifact"
+SourcePart.mediaType	mediaType?: string
+SourcePart.snippet	snippet?: string
+SourcePart.sourceId	sourceId: string
+SourcePart.title	title?: string
+SourcePart.type	type: "source"
+SourcePart.url	url?: string
+StreamingTextController	interface StreamingTextController extends Controller<StreamingTextState>
+StreamingTextController.append	append(delta: string): void
+StreamingTextController.arrived	arrived(): void
+StreamingTextController.dispose	dispose(): void
+StreamingTextController.getBlockProps	getBlockProps(block: Block): WeiDOMProps
+StreamingTextController.getBlocks	getBlocks(): readonly Block[]
+StreamingTextController.getCaretBlock	getCaretBlock(): Block | undefined
+StreamingTextController.getCaretProps	getCaretProps(): WeiDOMProps
+StreamingTextController.getCitationText	getCitationText(node: CitationNode): string
+StreamingTextController.getHostProps	getHostProps(): WeiDOMProps
+StreamingTextController.getImageProps	getImageProps(node: ImageNode): WeiDOMProps
+StreamingTextController.getImageText	getImageText(alt: string): string
+StreamingTextController.getLinkProps	getLinkProps(node: LinkNode): WeiDOMProps
+StreamingTextController.getNewTabProps	getNewTabProps(): WeiDOMProps
+StreamingTextController.getNewTabText	getNewTabText(): string
+StreamingTextController.getPlainText	getPlainText(): string
+StreamingTextController.getRootProps	getRootProps(): WeiDOMProps
+StreamingTextController.getSource	getSource(): string
+StreamingTextController.reset	reset(text?: string): void
+StreamingTextController.setText	setText(text: string): void
+StreamingTextController.syncStreaming	syncStreaming(streaming: boolean): void
+StreamingTextOptions	interface StreamingTextOptions extends AiControllerOptions
+StreamingTextOptions.allowImage	allowImage?: (url: URL) => boolean
+StreamingTextOptions.allowedProtocols	allowedProtocols?: readonly string[]
+StreamingTextOptions.announce	announce?: Live<AnnounceMode | "off">
+StreamingTextOptions.announceInterval	announceInterval?: number
+StreamingTextOptions.announcePause	announcePause?: number
+StreamingTextOptions.citations	citations?: Live<readonly CitationRef[] | undefined>
+StreamingTextOptions.frame	frame?: (callback: () => void) => () => void
+StreamingTextOptions.headingOffset	headingOffset?: number
+StreamingTextOptions.id	id: string
+StreamingTextOptions.initialText	initialText?: string
+StreamingTextOptions.linkHost	linkHost?: "mismatch" | "always" | "never"
+StreamingTextOptions.linkTarget	linkTarget?: "_blank" | "_self"
+StreamingTextOptions.markdown	markdown?: Live<boolean>
+StreamingTextOptions.sourceNumbers	sourceNumbers?: Live<ReadonlyMap<string, number> | undefined>
+StreamingTextOptions.streaming	streaming?: Live<boolean>
+StreamingTextState	interface StreamingTextState
+StreamingTextState.blocks	blocks: readonly Block[]
+StreamingTextState.streaming	streaming: boolean
+StrikeNode	interface StrikeNode extends InlineBase
+StrikeNode.children	readonly children: readonly InlineNode[]
+StrikeNode.type	readonly type: "strike"
+StrongNode	interface StrongNode extends InlineBase
+StrongNode.children	readonly children: readonly InlineNode[]
+StrongNode.type	readonly type: "strong"
+TRIGGER_ANNOUNCE_DELAY	const TRIGGER_ANNOUNCE_DELAY
+TableAlign	type TableAlign = "start" | "center" | "end" | undefined
+TableBlock	interface TableBlock extends BlockBase
+TableBlock.align	readonly align: readonly TableAlign[]
+TableBlock.closed	readonly closed: boolean
+TableBlock.head	readonly head: readonly TableCell[]
+TableBlock.kind	readonly kind: "table"
+TableBlock.rows	readonly rows: readonly TableRow[]
+TableCell	interface TableCell
+TableCell.inlines	readonly inlines: readonly InlineNode[]
+TableCell.key	readonly key: string
+TableRow	interface TableRow
+TableRow.cells	readonly cells: readonly TableCell[]
+TableRow.key	readonly key: string
+Task	interface Task
+Task.children	children?: readonly Task[]
+Task.detail	detail?: string
+Task.id	id: string
+Task.status	status: TaskStatus
+Task.title	title: string
+TaskListAnnounce	type TaskListAnnounce = "failures" | "all" | "none"
+TaskListController	interface TaskListController extends Controller<TaskListState>
+TaskListController.getHeaderProps	getHeaderProps(): WeiDOMProps
+TaskListController.getHeadingProps	getHeadingProps(): WeiDOMProps
+TaskListController.getItemDetailProps	getItemDetailProps(): WeiDOMProps
+TaskListController.getItemIconProps	getItemIconProps(task: Task): WeiDOMProps
+TaskListController.getItemProps	getItemProps(task: Task): WeiDOMProps
+TaskListController.getItemStatusProps	getItemStatusProps(task: Task): WeiDOMProps
+TaskListController.getItemTitleProps	getItemTitleProps(): WeiDOMProps
+TaskListController.getLabel	getLabel(): string
+TaskListController.getListProps	getListProps(named?: boolean): WeiDOMProps
+TaskListController.getProgressProps	getProgressProps(): WeiDOMProps
+TaskListController.getProgressText	getProgressText(): string
+TaskListController.getRootProps	getRootProps(): WeiDOMProps
+TaskListController.getStatusText	getStatusText(status: TaskStatus): string
+TaskListController.getSublistProps	getSublistProps(): WeiDOMProps
+TaskListController.syncTasks	syncTasks(tasks: readonly Task[]): void
+TaskListOptions	interface TaskListOptions extends AiControllerOptions
+TaskListOptions.announce	announce?: Live<TaskListAnnounce>
+TaskListOptions.id	id: string
+TaskListOptions.label	label?: Live<string | undefined>
+TaskListOptions.tasks	tasks: Live<readonly Task[]>
+TaskListState	interface TaskListState
+TaskListState.done	done: number
+TaskListState.failed	failed: number
+TaskListState.inProgress	inProgress: number
+TaskListState.total	total: number
+TaskStatus	type TaskStatus = "pending" | "in-progress" | "done" | "failed"
+TextNode	interface TextNode extends InlineBase
+TextNode.text	readonly text: string
+TextNode.type	readonly type: "text"
+TextPart	interface TextPart
+TextPart.citations	citations?: readonly CitationRef[]
+TextPart.state	state?: PartState
+TextPart.text	text: string
+TextPart.type	type: "text"
+ThematicBreakBlock	interface ThematicBreakBlock extends BlockBase
+ThematicBreakBlock.kind	readonly kind: "thematicBreak"
+ToolCallController	interface ToolCallController extends Controller<ToolCallState>
+ToolCallController.close	close(): void
+ToolCallController.getApprovalProps	getApprovalProps(): WeiDOMProps
+ToolCallController.getContentProps	getContentProps(): WeiDOMProps
+ToolCallController.getInputLabel	getInputLabel(): string
+ToolCallController.getInputLabelProps	getInputLabelProps(): WeiDOMProps
+ToolCallController.getInputProps	getInputProps(): WeiDOMProps
+ToolCallController.getInputText	getInputText(): ToolCallText | undefined
+ToolCallController.getInputValueProps	getInputValueProps(): WeiDOMProps
+ToolCallController.getName	getName(): string
+ToolCallController.getNameProps	getNameProps(): WeiDOMProps
+ToolCallController.getOutputLabel	getOutputLabel(): string
+ToolCallController.getOutputLabelProps	getOutputLabelProps(): WeiDOMProps
+ToolCallController.getOutputProps	getOutputProps(): WeiDOMProps
+ToolCallController.getOutputText	getOutputText(): ToolCallText | undefined
+ToolCallController.getOutputValueProps	getOutputValueProps(): WeiDOMProps
+ToolCallController.getRootProps	getRootProps(): WeiDOMProps
+ToolCallController.getShowAllLabel	getShowAllLabel(): string
+ToolCallController.getShowAllProps	getShowAllProps(): WeiDOMProps
+ToolCallController.getStatusIconProps	getStatusIconProps(): WeiDOMProps
+ToolCallController.getStatusProps	getStatusProps(): WeiDOMProps
+ToolCallController.getStatusText	getStatusText(): string
+ToolCallController.getSummary	getSummary(): string
+ToolCallController.getSummaryProps	getSummaryProps(): WeiDOMProps
+ToolCallController.getTriggerProps	getTriggerProps(): WeiDOMProps
+ToolCallController.getTruncatedProps	getTruncatedProps(): WeiDOMProps
+ToolCallController.getTruncatedText	getTruncatedText(): string
+ToolCallController.isOpen	isOpen(): boolean
+ToolCallController.needsApproval	needsApproval(): boolean
+ToolCallController.open	open(): void
+ToolCallController.showAll	showAll(): void
+ToolCallController.syncStatus	syncStatus(status: ToolCallStatus): void
+ToolCallController.toggle	toggle(): void
+ToolCallOptions	interface ToolCallOptions extends AiControllerOptions
+ToolCallOptions.closedContent	closedContent?: DisclosureClosedContent
+ToolCallOptions.defaultOpen	defaultOpen?: boolean
+ToolCallOptions.error	error?: Live<string | undefined>
+ToolCallOptions.formatValue	formatValue?: (value: unknown) => string
+ToolCallOptions.id	id: string
+ToolCallOptions.input	input?: Live<unknown>
+ToolCallOptions.inputSummary	inputSummary?: Live<string | undefined>
+ToolCallOptions.maxChars	maxChars?: Live<number>
+ToolCallOptions.name	name: Live<string>
+ToolCallOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+ToolCallOptions.open	open?: () => boolean | undefined
+ToolCallOptions.output	output?: Live<unknown>
+ToolCallOptions.status	status: Live<ToolCallStatus>
+ToolCallOptions.title	title?: Live<string | undefined>
+ToolCallPart	interface ToolCallPart
+ToolCallPart.error	error?: string
+ToolCallPart.input	input?: unknown
+ToolCallPart.inputSummary	inputSummary?: string
+ToolCallPart.name	name: string
+ToolCallPart.output	output?: unknown
+ToolCallPart.status	status: ToolCallStatus
+ToolCallPart.title	title?: string
+ToolCallPart.toolCallId	toolCallId: string
+ToolCallPart.type	type: "tool-call"
+ToolCallState	interface ToolCallState extends DisclosureState
+ToolCallState.showAll	showAll: boolean
+ToolCallState.status	status: ToolCallStatus
+ToolCallStatus	type ToolCallStatus = "pending" | "running" | "awaiting-approval" | "succeeded" | "failed" | "denied"
+ToolCallText	interface ToolCallText
+ToolCallText.text	readonly text: string
+ToolCallText.truncated	readonly truncated: boolean
+ToolResultPart	interface ToolResultPart
+ToolResultPart.error	error?: string
+ToolResultPart.output	output?: unknown
+ToolResultPart.toolCallId	toolCallId: string
+ToolResultPart.type	type: "tool-result"
+UsageLevel	type UsageLevel = "ok" | "warn" | "critical"
+UsageMeterController	interface UsageMeterController extends Controller<UsageMeterState>
+UsageMeterController.getBarProps	getBarProps(): WeiDOMProps
+UsageMeterController.getLabel	getLabel(): string
+UsageMeterController.getLabelProps	getLabelProps(): WeiDOMProps
+UsageMeterController.getLevelProps	getLevelProps(): WeiDOMProps
+UsageMeterController.getLevelText	getLevelText(): string
+UsageMeterController.getRootProps	getRootProps(): WeiDOMProps
+UsageMeterController.getTrackProps	getTrackProps(): WeiDOMProps
+UsageMeterController.getValueProps	getValueProps(): WeiDOMProps
+UsageMeterController.getValueText	getValueText(): string
+UsageMeterController.syncUsage	syncUsage(used: number, max: number): void
+UsageMeterOptions	interface UsageMeterOptions extends AiControllerOptions
+UsageMeterOptions.compact	compact?: Live<boolean>
+UsageMeterOptions.id	id: string
+UsageMeterOptions.label	label?: Live<string | undefined>
+UsageMeterOptions.max	max: Live<number>
+UsageMeterOptions.thresholds	thresholds?: Live<UsageThresholds | undefined>
+UsageMeterOptions.used	used: Live<number>
+UsageMeterOptions.valueText	valueText?: Live<string | undefined>
+UsageMeterState	interface UsageMeterState
+UsageMeterState.level	level: UsageLevel
+UsageMeterState.percent	percent: number
+UsageThresholds	interface UsageThresholds
+UsageThresholds.critical	critical: number
+UsageThresholds.warn	warn: number
+WorkingStatusController	interface WorkingStatusController extends Controller<WorkingStatusState>
+WorkingStatusController.getElapsedProps	getElapsedProps(): WeiDOMProps
+WorkingStatusController.getElapsedText	getElapsedText(): string
+WorkingStatusController.getIndicatorProps	getIndicatorProps(): WeiDOMProps
+WorkingStatusController.getRootProps	getRootProps(): WeiDOMProps
+WorkingStatusController.getStatusProps	getStatusProps(): WeiDOMProps
+WorkingStatusController.isActive	isActive(): boolean
+WorkingStatusController.start	start(): void
+WorkingStatusController.stop	stop(): void
+WorkingStatusController.syncLabel	syncLabel(label: string | undefined): void
+WorkingStatusOptions	interface WorkingStatusOptions extends AiControllerOptions
+WorkingStatusOptions.active	active?: Live<boolean>
+WorkingStatusOptions.label	label?: Live<string | undefined>
+WorkingStatusOptions.minLabelInterval	minLabelInterval?: number
+WorkingStatusOptions.now	now?: () => number
+WorkingStatusOptions.remindEvery	remindEvery?: Live<number>
+WorkingStatusOptions.showElapsed	showElapsed?: Live<boolean>
+WorkingStatusOptions.startedAt	startedAt?: Live<number | undefined>
+WorkingStatusState	interface WorkingStatusState
+WorkingStatusState.elapsedSeconds	elapsedSeconds: number
+WorkingStatusState.label	label: string
+aiText	function aiText(key: AiTextKey, values?: AiTextValues, overrides?: Partial<AiStrings>, locale?: string): string
+aiTextFor	function aiTextFor(options: Pick<AiControllerOptions, "strings" | "locale">): (key: AiTextKey, values?: AiTextValues) => string
+announceThrough	function announceThrough(announcer: Announcer | undefined, component: string, text: string, options?: AnnounceOptions): void
+applyScrollInstruction	function applyScrollInstruction(element: { scrollTop: number; scrollTo?: (options: { top: number; behavior?: "auto" | "smooth"; }) => void; }, instruction: ScrollInstruction): void
+caretRect	function caretRect(textarea: unknown, position?: number): Rect | undefined
+checkLink	function checkLink(raw: string, policy?: LinkPolicy): CheckedLink | undefined
+createAnnouncer	function createAnnouncer(options?: AnnouncerOptions): Announcer
+createCitationsController	function createCitationsController(options: CitationsOptions): CitationsController
+createCodeBlockController	function createCodeBlockController(options: CodeBlockOptions): CodeBlockController
+createConfirmationController	function createConfirmationController(options: ConfirmationOptions): ConfirmationController
+createMessageController	function createMessageController(options: MessageOptions): MessageController
+createMessageFeedbackController	function createMessageFeedbackController(options: MessageFeedbackOptions): MessageFeedbackController
+createMessageListController	function createMessageListController(options: MessageListOptions): MessageListController
+createPromptAttachmentsController	function createPromptAttachmentsController(options: PromptAttachmentsOptions): PromptAttachmentsController
+createPromptInputController	function createPromptInputController(options: PromptInputOptions): PromptInputController
+createPromptSuggestionsController	function createPromptSuggestionsController(options: PromptSuggestionsOptions): PromptSuggestionsController
+createPromptTriggerController	function createPromptTriggerController(options: PromptTriggerOptions): PromptTriggerController
+createReasoningController	function createReasoningController(options: ReasoningOptions): ReasoningController
+createResponseErrorController	function createResponseErrorController(options: ResponseErrorOptions): ResponseErrorController
+createSourceCardController	function createSourceCardController(options: SourceCardOptions): SourceCardController
+createStreamingTextController	function createStreamingTextController(options: StreamingTextOptions): StreamingTextController
+createTaskListController	function createTaskListController(options: TaskListOptions): TaskListController
+createToolCallController	function createToolCallController(options: ToolCallOptions): ToolCallController
+createUsageMeterController	function createUsageMeterController(options: UsageMeterOptions): UsageMeterController
+createWorkingStatusController	function createWorkingStatusController(options?: WorkingStatusOptions): WorkingStatusController
+cutText	function cutText(text: string, max: number): { text: string; truncated: boolean; }
+editText	function editText(value: string, selection: PromptSelection, text: string): PromptEdit
+fenceCode	function fenceCode(block: CodeFenceBlock): string
+filesOf	function filesOf(transfer: TransferLike | null | undefined): FileInfo[]
+findTriggerToken	function findTriggerToken(definitions: readonly PromptTriggerDefinition[], value: string, caret: number): { definition: PromptTriggerDefinition; start: number; query: string; } | undefined
+formatFileSize	function formatFileSize(bytes: number, locale?: string): string
+formatValue	function formatValue(value: unknown): string
+isComposingKey	function isComposingKey(event: WeiUIEvent): boolean
+isTextWithImages	function isTextWithImages(transfer: TransferLike | null | undefined): boolean
+linkAttributes	function linkAttributes(link: CheckedLink, target?: "_blank" | "_self"): Record<string, WeiAttributeValue>
+messagePartKeys	function messagePartKeys(parts: readonly MessagePart[]): string[]
+numberSources	function numberSources(message: Message): ReadonlyMap<string, number>
+pairToolResults	function pairToolResults(parts: readonly MessagePart[]): readonly MessagePart[]
+parseMarkdown	function parseMarkdown(text: string, settings?: MarkdownSettings): readonly Block[]
+scrollMetricsOf	function scrollMetricsOf(element: { scrollTop: number; scrollHeight: number; clientHeight: number; }): ScrollMetrics
+summarizeInput	function summarizeInput(input: unknown): string
+supportsFieldSizing	function supportsFieldSizing(): boolean
+tableCellAlign	function tableCellAlign(table: TableBlock, column: number): TableAlign
+tightItemInlines	function tightItemInlines(list: ListBlock, item: ListItem): readonly InlineNode[] | undefined
+writeEdit	function writeEdit(field: unknown, edit: PromptEdit): boolean
+internal:BaseOf	type internal:BaseOf<Key> = Key extends `${infer Base}_${AiPluralCategory}` ? Base : Key
+internal:BlockBase	interface BlockBase
+internal:BlockBase.key	readonly key: string
+internal:BlockBase.stable	readonly stable: boolean
+internal:CollectionItem	as in core/index.sig.txt
+internal:DefaultKey	type internal:DefaultKey = keyof typeof AI_STRINGS
+internal:DisclosureClosedContent	as in core/index.sig.txt
+internal:DisclosureState	as in core/index.sig.txt
+internal:FileInfo	as in core/index.sig.txt
+internal:FileRejection	as in core/index.sig.txt
+internal:FloatingPosition	as in core/index.sig.txt
+internal:ListboxFilter	as in core/index.sig.txt
+internal:PluralBase	type internal:PluralBase = DefaultKey extends infer Key ? Key extends `${infer Base}_${AiPluralCategory}` ? Base : never : never
+internal:Rect	as in core/index.sig.txt
+internal:SizeLike	as in core/index.sig.txt
+internal:TextareaFit	as in core/index.sig.txt
+internal:TextareaMetrics	as in core/index.sig.txt
+internal:TooltipController	as in core/index.sig.txt
+internal:TransferLike	interface TransferLike
+internal:TransferLike.files	files?: unknown
+internal:TransferLike.getData	getData?: (type: string) => string
+internal:TransferLike.items	items?: unknown
+internal:TransferLike.types	types?: unknown
+internal:WeiAttributeValue	as in core/index.sig.txt
+internal:WeiDOMProps	as in core/index.sig.txt
+internal:WeiUIEvent	as in core/index.sig.txt

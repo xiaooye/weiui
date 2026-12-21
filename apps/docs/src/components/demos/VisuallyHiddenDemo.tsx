@@ -11,10 +11,7 @@ export function VisuallyHiddenDemo() {
         gap: "var(--wui-spacing-3)",
       }}
     >
-      <Button
-        variant="outline"
-        style={{ inlineSize: "fit-content" }}
-      >
+      <Button variant="outline" style={{ inlineSize: "fit-content" }}>
         <span aria-hidden="true" style={{ fontSize: "1.2em" }}>
           🗑
         </span>

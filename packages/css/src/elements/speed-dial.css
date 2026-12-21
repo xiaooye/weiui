@@ -24,9 +24,15 @@
     flex-direction: row;
   }
 
+  /*
+   * The actions: an overlay Core's `openLayer` shows and places beside the trigger, on the side
+   * they fly out to — in the top layer and anchored where the browser can, measured where it
+   * cannot. It is laid out here, and has no surface of its own.
+   */
   .wui-speed-dial__menu {
     display: flex;
     gap: var(--wui-spacing-2);
+    overflow: visible;
   }
   .wui-speed-dial--up .wui-speed-dial__menu {
     flex-direction: column-reverse;
@@ -99,16 +105,6 @@
 
   /* Tooltip styling (reuses the Tooltip primitive; content is already positioned
    * via floating-ui, we just supply the visual chrome). */
-  .wui-speed-dial__tooltip {
-    background-color: var(--wui-color-foreground);
-    color: var(--wui-color-background);
-    padding-block: var(--wui-spacing-1);
-    padding-inline: var(--wui-spacing-2);
-    border-radius: var(--wui-shape-radius-sm);
-    font-size: var(--wui-font-size-sm);
-    box-shadow: var(--wui-elevation-1);
-    pointer-events: none;
-  }
 
   @media (prefers-reduced-motion: no-preference) {
     .wui-speed-dial__trigger {
@@ -143,6 +139,48 @@
     to {
       opacity: 1;
       transform: scale(1);
+    }
+  }
+
+  /*
+   * In and out as every overlay Core's `openLayer` shows (see popover.css), in the top layer or
+   * not: from `@starting-style` as it opens; back to it as a popover closes, while `display` and
+   * `overlay` hold it on the page and in the top layer until the fade is done. Content that a
+   * runtime unmounts as it closes leaves at once: there is nothing left to fade.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-speed-dial__menu {
+      transition-property: opacity, scale, display, overlay;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+      transition-behavior: allow-discrete;
+    }
+    .wui-speed-dial__menu[data-wui-layer="popover"]:not(:popover-open) {
+      opacity: 0;
+      scale: 0.98;
+    }
+    @starting-style {
+      .wui-speed-dial__menu {
+        opacity: 0;
+        scale: 0.98;
+      }
+    }
+  }
+  /* Less motion: a short fade, nothing that moves. */
+  @media (prefers-reduced-motion: reduce) {
+    .wui-speed-dial__menu {
+      transition-property: opacity, display, overlay;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: linear;
+      transition-behavior: allow-discrete;
+    }
+    .wui-speed-dial__menu[data-wui-layer="popover"]:not(:popover-open) {
+      opacity: 0;
+    }
+    @starting-style {
+      .wui-speed-dial__menu {
+        opacity: 0;
+      }
     }
   }
 }

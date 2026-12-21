@@ -1,0 +1,339 @@
+import { DIAGNOSTIC_CODES } from "@weiui/core";
+
+# 诊断信息
+
+如果开发环境的控制台显示 `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx`，可以按代码查找下文中的原因和修复方式。AI 组件使用 `WUI2xx`。每个问题只提示一次，已分配的错误代码含义保持稳定。生产构建会移除诊断消息，只有根组件之外的复合组件部件（`WUI101`）仍会抛出包含错误代码的异常。
+
+不同运行时的诊断范围如下。
+
+- `WUI102`、`WUI103`、`WUI104`、`WUI107`、`WUI108`、`WUI109`、`WUI110` 和 `WUI111` 由四个运行时共用 Core 的检查。
+- `WUI101` 适用于 React、Vue 和 Svelte。Elements 的部件放在根元素之外时会保留为普通 HTML，无法抛出该异常。
+- `WUI105` 和 `WUI106` 由 React、Vue 报告。这两个运行时要求受控值的持有方同时监听变更，Vue 的 `v-model` 已包含两项操作。Svelte 与 Elements 只接收值时也可以正常运行。
+
+下面的示例使用 React。Elements 通过打包器替换 `process.env.NODE_ENV` 来识别开发环境，直接在页面中加载 Elements 时不会输出诊断消息。
+
+按控制台中的代码查找问题，点击代码查看修复方法。展开英文原文可对照控制台输出。
+
+export const summaries = {
+  "WUI101": "部件缺少对应的根组件",
+  "WUI102": "对话框、抽屉、弹出面板或命令面板缺少标题或 aria-label",
+  "WUI103": "纯图标控件或选项缺少可访问名称",
+  "WUI104": "表单控件缺少标签",
+  "WUI105": "受控组件缺少值变化回调",
+  "WUI106": "组件在受控与非受控模式之间切换",
+  "WUI107": "选项的值重复",
+  "WUI108": "提示的触发元素无法获得焦点",
+  "WUI109": "图片缺少替代文本，也未标记为装饰图",
+  "WUI110": "含操作或长文本的通知自动消失",
+  "WUI111": "可访问名称未包含控件上的可见文字",
+  "WUI112": "自定义元素缺少必要的原生 HTML 结构",
+  "WUI201": "消息列表缺少可访问名称",
+  "WUI202": "消息列表中存在重复的 ID",
+  "WUI203": "流式输出结束后仍在追加内容",
+  "WUI204": "消息类型没有对应的渲染器",
+  "WUI205": "危险操作应默认聚焦拒绝按钮",
+  "WUI206": "允许模型输出图片或自定义内容，但未设置允许列表",
+  "WUI207": "引用的来源不在当前消息中",
+  "WUI208": "组件请求播报，但未配置播报器",
+  "WUI209": "用量超出范围或上限无效",
+  "WUI210": "触发字符重复或长度不为一"
+}
+
+<table>
+  <thead>
+    <tr>
+      <th>代码</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    {Object.entries(DIAGNOSTIC_CODES).map(([code, summary]) => (
+      <tr key={code}>
+        <td>
+          <a href={`#${code.toLowerCase()}`}>{code}</a>
+        </td>
+        <td>{summaries[code]}<details><summary>英文原文</summary><span lang="en">{summary}</span></details></td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+## 关闭诊断
+
+对于已经确认无需提示的诊断，可在应用启动时按代码关闭，也可以统一关闭或恢复。设置仅控制开发环境的诊断消息，渲染结果保持一致。
+
+```ts
+import { configureDiagnostics } from "@weiui/react";
+
+configureDiagnostics({ silence: ["WUI104"] }); // one or more codes
+configureDiagnostics({ silence: true }); // all of them
+configureDiagnostics({ silence: false }); // back on
+```
+
+开发工具如需展示诊断代码及消息，可以读取 `DIAGNOSTIC_CODES` 对象。`@weiui/react` 同样导出该对象。
+
+<h2 id="wui101">WUI101</h2>
+
+**部件缺少对应的根组件。** 检查 `DialogContent` 是否放在 `Dialog` 内，`TabsTrigger` 是否放在 `Tabs` 内。复合组件的部件需要通过根组件读取状态，缺少对应根组件时会抛出错误。
+
+```tsx
+// Bad: DialogContent is not inside a Dialog
+<DialogContent>Hello</DialogContent>
+```
+
+```tsx
+import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger>Open</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Hello</DialogTitle>
+  </DialogContent>
+</Dialog>
+```
+
+修正部件结构后仍出现错误时，请检查项目是否安装了多份 `@weiui/react`。该异常无法通过诊断配置关闭。
+
+<h2 id="wui102">WUI102</h2>
+
+**对话框、抽屉、弹出面板或命令面板缺少标题或 aria-label。** 为对话框添加标题部件，也可以使用 `aria-label` 或 `aria-labelledby`。抽屉没有标题部件，请传入对应属性。命令面板使用 `label`。有了名称，屏幕阅读器才能告知用户进入了哪个对话框。
+
+```tsx
+// Bad: no title and no aria-label
+<Dialog open onOpenChange={setOpen}>
+  <DialogContent>Are you sure?</DialogContent>
+</Dialog>
+```
+
+```tsx
+import { useState } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@weiui/react";
+
+const [open, setOpen] = useState(false);
+
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogContent>
+    <DialogTitle>Are you sure?</DialogTitle>
+  </DialogContent>
+</Dialog>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI102"] });
+```
+
+<h2 id="wui103">WUI103</h2>
+
+**纯图标控件或选项缺少可访问名称。** 仅包含图标的按钮需要可被辅助技术读取的名称。设置 `aria-label` 或添加视觉隐藏的文本即可。
+
+```tsx
+// Bad: an icon and nothing else
+<Button><Copy aria-hidden="true" /></Button>
+```
+
+```tsx
+import { Button } from "@weiui/react";
+import { Copy } from "@weiui/icons/react";
+
+<Button aria-label="Copy link">
+  <Copy aria-hidden="true" />
+</Button>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI103"] });
+```
+
+<h2 id="wui104">WUI104</h2>
+
+**表单控件缺少标签。** 给输入控件添加标签。可以使用带 `FieldLabel` 的 `Field`、`aria-label`、`aria-labelledby`，或直接用 `<label>` 包裹控件。即使输入框已有占位文本，也需要独立的名称。
+
+```tsx
+// Bad: only a placeholder
+<Input placeholder="Email" />
+```
+
+```tsx
+import { Field, FieldLabel, FieldControl, Input } from "@weiui/react";
+
+<Field>
+  <FieldLabel>Email</FieldLabel>
+  <FieldControl>
+    <Input type="email" />
+  </FieldControl>
+</Field>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI104"] });
+```
+
+<h2 id="wui105">WUI105</h2>
+
+**受控组件缺少值变化回调。** 如果应用传入 `value`、`open` 或 `checked`，请同时提供 `onValueChange`、`onOpenChange` 或 `onCheckedChange`（原生复选框或开关使用 `onChange`）来更新受控状态。只需指定初始值时，也可以使用 `defaultValue`、`defaultOpen` 或 `defaultChecked`，由组件管理后续状态。`readOnly` 或 `disabled` 的组件无需提供变更处理函数。
+
+```tsx
+// Bad: value without onValueChange
+<Tabs value="a">…</Tabs>
+```
+
+```tsx
+import { useState } from "react";
+import { Tabs, TabsList, TabsTrigger } from "@weiui/react";
+
+const [tab, setTab] = useState("a");
+
+<Tabs value={tab} onValueChange={setTab}>
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+    <TabsTrigger value="b">B</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI105"] });
+```
+
+<h2 id="wui106">WUI106</h2>
+
+**组件在受控与非受控模式之间切换。** 在组件整个生命周期内保持同一种受控或非受控模式。若数据尚未加载，也要为受控组件提供类型匹配的空值，例如 `""`、`[]` 或 `false`。`value` 从 `undefined` 切换到实际值，或从实际值变成 `undefined`，可能导致状态丢失。
+
+```tsx
+// Bad: value is undefined until the data loads
+<Tabs value={selected} onValueChange={setSelected}>…</Tabs>
+```
+
+```tsx
+import { useState } from "react";
+import { Tabs, TabsList, TabsTrigger } from "@weiui/react";
+
+const [selected, setSelected] = useState<string | undefined>(undefined);
+
+<Tabs value={selected ?? ""} onValueChange={setSelected}>
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI106"] });
+```
+
+<h2 id="wui107">WUI107</h2>
+
+**选项的值重复。** 为容器内的标签页、手风琴项、选择项、单选项和切换按钮设置唯一的 `value`，为树节点设置唯一的 `id`。相同值会使组件无法区分两个项，并可能将它们同时选中。
+
+```tsx
+// Bad: two tabs named "a"
+<TabsTrigger value="a">One</TabsTrigger>
+<TabsTrigger value="a">Two</TabsTrigger>
+```
+
+```tsx
+import { Tabs, TabsList, TabsTrigger } from "@weiui/react";
+
+<Tabs defaultValue="a">
+  <TabsList>
+    <TabsTrigger value="a">One</TabsTrigger>
+    <TabsTrigger value="b">Two</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI107"] });
+```
+
+<h2 id="wui108">WUI108</h2>
+
+**提示的触发元素无法获得焦点。** `TooltipTrigger` 应包含一个可聚焦的子元素，例如按钮、链接或设置了 `tabIndex={0}` 的元素。组件会在该元素上应用 props 和 ref。这样，鼠标悬停和键盘聚焦都能打开 Tooltip。禁用按钮无法通过键盘聚焦，纯文本子节点会导致错误。
+
+```tsx
+// Bad: a text child throws, and text is not focusable
+<TooltipTrigger>Hover me</TooltipTrigger>
+```
+
+```tsx
+import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
+
+<Tooltip>
+  <TooltipTrigger>
+    <button>Hover me</button>
+  </TooltipTrigger>
+  <TooltipContent>Helpful information</TooltipContent>
+</Tooltip>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI108"] });
+```
+
+<h2 id="wui109">WUI109</h2>
+
+**图片缺少替代文本，也未标记为装饰图。** 为有信息含义的图片添加简短的 `alt` 文本，例如 Avatar 可以填写人物姓名。纯装饰图片应显式设置 `alt=""`，空格不能作为图片描述。
+
+<h2 id="wui110">WUI110</h2>
+
+**含操作或长文本的通知自动消失。** Toast 包含操作按钮或较长的内容时，可以设置 `duration={0}`，给用户足够时间阅读和操作。当自动关闭的 Toast 包含操作或标题、描述合计至少 80 个 Unicode 码点时，组件会输出此提示。该长度仅用于辅助判断。
+
+<h2 id="wui111">WUI111</h2>
+
+**可访问名称未包含控件上的可见文字。** 为可见文本和无障碍名称保留相同的关键文字，方便用户通过语音说出按钮或链接的名称。例如按钮显示“保存”，无障碍名称可设置为“保存更改”。遇到此提示时，先核对 `aria-labelledby` 引用的文本，再核对 `aria-label`。
+
+<h2 id="wui112">WUI112</h2>
+
+**自定义元素缺少必要的原生 HTML 结构。** Elements 组件需要完整的原生 HTML 结构。例如在 `wui-breadcrumb` 中用 `ol` 包裹所有 `li`，自定义元素升级时会保留已有条目的位置。此提示仅适用于 Elements。
+
+## 复核已渲染的页面
+
+页面渲染后，可以调用 `@wx-dev/ui/core/inspect` 的 `inspectPage(document)`，定位标题层级跳跃或同类地标名称需要检查的元素。按照实际页面的区域用途选择标题和地标名称，确认阅读顺序，并为用户提供跳过重复导航的入口。框架内文档和影子树需分别调用检查。
+
+在每种主题下，将指定面板的 `getComputedStyle(panel)` 传给 `@wx-dev/ui/tokens` 的 `inspectTheme`，比较返回的 `ratio` 和 `target`。缺失值、透明色和无法解析的语法返回 `null`。如果页面使用渐变和叠层，还需在实际背景上核对对比度。
+
+MCP 的检查器会通过 WUI014 提示正数 `tabindex` 以及移除焦点指示的代码，覆盖字面量属性和简单的内嵌选择器。对于外部样式、动态属性值及其他焦点提示，可用 Tab 走过页面控件，检查导航顺序与焦点对比度。
+
+## AI 组件
+
+从 WUI201 开始的代码属于 AI 界面组件（`@weiui/core/ai`、`@weiui/react/ai`）。
+
+<h2 id="wui201">WUI201</h2>
+
+**消息列表缺少可访问名称。** 为消息列表设置 `label`（默认值为 "Conversation"）或 `labelledBy`，给 `log` 区域提供描述其用途的名称。
+
+<h2 id="wui202">WUI202</h2>
+
+**消息列表中存在重复的 ID。** 为每条消息分配在列表中唯一的 `id`。消息的位置、焦点和渲染均以此区分。
+
+<h2 id="wui203">WUI203</h2>
+
+**流式输出结束后仍在追加内容。** 如果已通过 `syncStreaming(false)` 关闭所有流式块，后续追加的文本无法继续流式显示。请调用 `reset` 开始新的流，也可以用完整文本调用 `setText`。
+
+<h2 id="wui204">WUI204</h2>
+
+**消息类型没有对应的渲染器。** 在消息渲染器的 `render` 映射中为该片段的 `type` 配置组件，或在渲染前移除不支持的片段。无渲染器的片段不会显示。此提示来自 `@weiui/react/ai/headless` 的无样式 `MessageBody`，带样式的 `MessageBody` 使用 `part` 属性，不会输出此提示。
+
+<h2 id="wui205">WUI205</h2>
+
+**危险操作应默认聚焦拒绝按钮。** 审批不可撤销的操作时，让 `initialFocus` 保持默认值。设置 `destructive` 后，组件会忽略 `initialFocus: "approve"`，将焦点放在拒绝按钮上，以免误按 Enter 批准操作。
+
+<h2 id="wui206">WUI206</h2>
+
+**允许模型输出图片或自定义内容，但未设置允许列表。** 用 `allowImage` 根据允许列表检查模型输出中的图片 URL，避免无条件放行（例如 `() => true`）。模型输出可能包含用于泄露数据的图片地址，自定义渲染器应对其输出内容执行相应检查。
+
+<h2 id="wui207">WUI207</h2>
+
+**引用的来源不在当前消息中。** 为消息添加与引用 `sourceId` 对应的来源片段，或移除这条引用。找不到来源的引用标记无法跳转，只会显示为文本。
+
+<h2 id="wui208">WUI208</h2>
+
+**组件请求播报，但未配置播报器。** 将需要播报状态的组件渲染在 `AiProvider` 内，以便向屏幕阅读器提供实时区域。`MessageList` 在没有上层 Provider 时会自行创建一个。
+
+<h2 id="wui209">WUI209</h2>
+
+**用量超出范围或上限无效。** 将 `used` 限制在 0 至 `max` 的范围内，并确保 `max` 大于 0，使计量条能正确显示当前使用量。
+
+<h2 id="wui210">WUI210</h2>
+
+**触发字符重复或长度不为一。** 为每个触发器设置唯一的单字符 `char`，确保输入该字符时只打开对应的列表。

@@ -1,0 +1,3 @@
+WuiSplitterElement	value
+WuiSplitterEventMap	type
+defineSplitter	value

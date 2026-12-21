@@ -1,13 +1,19 @@
 "use client";
 
-import { Avatar, AvatarFallback, Popover, PopoverTrigger, PopoverContent, PopoverClose, PopoverArrow } from "@weiui/react";
+import {
+  Avatar,
+  AvatarFallback,
+  Popover,
+  PopoverArrow,
+  PopoverClose,
+  PopoverContent,
+  PopoverTrigger,
+} from "@weiui/react";
 
 export function PopoverDemo() {
   return (
     <Popover side="bottom" align="start">
-      <PopoverTrigger className="wui-button wui-button--outline">
-        Account
-      </PopoverTrigger>
+      <PopoverTrigger className="wui-button wui-button--outline">Account</PopoverTrigger>
       <PopoverContent
         style={{
           background: "var(--wui-surface-overlay)",

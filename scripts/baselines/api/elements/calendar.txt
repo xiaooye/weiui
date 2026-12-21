@@ -1,0 +1,3 @@
+WuiCalendarElement	value
+WuiCalendarEventMap	type
+defineCalendar	value

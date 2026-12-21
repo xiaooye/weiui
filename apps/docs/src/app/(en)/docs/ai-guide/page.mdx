@@ -1,0 +1,135 @@
+# Building with AI agents
+
+WeiUI is made to be used by coding agents as well as by people. An agent that guesses prop names from memory writes code that looks right and is not; WeiUI gives it the facts instead: a machine-readable description of every component, a server it can ask, a file of rules in its own format, a checker for what it wrote, and diagnostics that name the fix. Everything here comes from one source, the same registry and specification that the components are tested against, so what an agent reads cannot drift from what the code does.
+
+(Looking for the components that build AI interfaces, such as a streaming chat or a tool-call approval? That is [AI components](/docs/ai-components).)
+
+## Start: `weiui init`
+
+In your project, with the package installed:
+
+```bash
+npx weiui init
+```
+
+It detects your runtime from `package.json` (React, Vue, Svelte or, for plain HTML, Elements; or pass `--framework`) and writes:
+
+| File | For |
+|------|-----|
+| `weiui.config.json` | the runtime and where generated token files go; its `$schema` is [`/schema.json`](/schema.json) |
+| `AGENTS.md` | the rules for any agent (a marked block: your own text around it stays) |
+| `CLAUDE.md` | the short form for Claude Code |
+| `.cursor/rules/weiui.mdc` | the rule file for Cursor, scoped to the file types of your runtime |
+| `.github/copilot-instructions.md` | instructions for GitHub Copilot |
+| `.claude/skills/weiui/` | a Claude skill: the rules, a per-component reference, the AI components and how to verify |
+
+Re-running it is safe: it replaces its own marked block and its own files, leaves everything else, and prints what it did. `--dry-run` prints without writing; `--agents agents,claude` writes only some; `--no-agent-kit` writes only the config; `weiui agent-kit` writes only the kit.
+
+The files carry the rules that matter most: import from the one package and its subpaths; style through the component's props and the `--wui-*` tokens, never utility classes on a component; label everything (an icon-only button needs a name; a dialog needs a title); a controlled value needs its change handler; check a component's real props before using it. They tell the agent to ask the tools below rather than to remember.
+
+## The MCP server
+
+The Model Context Protocol server lets an agent ask while it works. Add it to your agent's configuration (Claude Desktop, Claude Code, Cursor, Windsurf, Copilot and others):
+
+```json
+{
+  "mcpServers": {
+    "weiui": {
+      "command": "npx",
+      "args": ["-y", "@weiui/mcp"]
+    }
+  }
+}
+```
+
+Fourteen tools:
+
+| Tool | The agent calls it when |
+|------|-------------------------|
+| `list_components` | it needs the names; filters by `category`, `runtime` or `stability` |
+| `search_components` | it knows the need, not the name |
+| `get_component` | before using a component: import path, parts, options, accessibility notes, an example |
+| `get_example` | it wants a canonical code sample |
+| `check_usage` | after writing code: one `code` string or several `files`; findings with line and fix |
+| `get_diagnostic` | a `WUI` code appeared (a usage rule or a development diagnostic): its meaning and fix |
+| `get_migration` | an old name or prop no longer type-checks: the current one |
+| `get_tokens` | it needs a color, a spacing, a radius or a shadow: the `--wui-*` variable |
+| `start_design` | it begins a Composer design: blank, from a template (sign in, settings), or from a Composer link a person gave it |
+| `describe_design` | before editing a Composer design: its components, fields and commands |
+| `read_design` | it needs a design, or one node of it, and the revision an edit must name; also from a Composer link (`link`) |
+| `edit_design` | it changes a design: a batch of commands, all or nothing, with what changed |
+| `export_design` | the design is ready: React, Vue, Svelte, custom elements, or its JSON |
+| `open_in_composer` | a person should see the design: a link that opens it in the Composer |
+
+A design goes between an agent and the Composer as a link, with nothing uploaded: the design itself is in the part after `#`, which a browser sends to no server. `open_in_composer` gives the agent a link to hand over; the person opens it, changes the design, and chooses **Copy for agent** in the Composer's Design menu, which copies the link with a note naming the tool to read it with and the design's revision. The agent reads it with `read_design` (or saves it to a file with `start_design`) by passing it as `link`. A link is read as untrusted input: its length and what it unpacks to are capped, and nothing is fetched. The weiui-mcp command links to the published Composer; set `WEIUI_COMPOSER_URL` (or pass `base`) to use a local one.
+
+The same documents are served as resources (`weiui://docs/index`, `weiui://docs/migration`, `weiui://docs/diagnostics`, `weiui://docs/tokens` and `weiui://docs/components/{name}`), and offline by the CLI below.
+
+In browsers with a WebMCP registration API, the page offers `search_components`, `get_component`, `get_example` and `open_playground`. The first three call the site’s MCP endpoint. The last opens the playground in the current tab. Use MCP `tools/list` to discover the full server catalog.
+
+## `llms.txt` and the Markdown
+
+For an agent that reads the web rather than calling a server:
+
+- [`/llms.txt`](/llms.txt): the index. What WeiUI is, the import rules, every page, and the machine-readable endpoints; it lists the per-component Markdown the CLI bundles.
+- [`/llms-full.txt`](/llms-full.txt): every documentation page in one file.
+- [`/schema.json`](/schema.json), [`/custom-elements.json`](/custom-elements.json), [`/tokens.dtcg.json`](/tokens.dtcg.json), `/registry/<Name>.json`: the registry entry and the specification of each component, the Elements manifest and the design tokens, in their standard formats.
+
+## The command line
+
+The CLI answers the same questions as the tools, offline, from the data it was built with:
+
+```bash
+npx weiui list                       # the components, with their runtimes
+npx weiui describe Dialog            # props, parts, accessibility, an example: what get_component returns
+npx weiui docs Dialog                # the component's Markdown page; `weiui docs` lists them
+npx weiui examples Dialog            # a canonical code sample
+npx weiui check-usage src/**/*.tsx   # the usage rules below, with line numbers
+npx weiui migrate src                # the rename codemod (see "Upgrading")
+```
+
+`check-usage` exits non-zero when it finds something, so it fits a pre-commit hook or a CI step.
+
+## Usage rules
+
+`check_usage` and `weiui check-usage` report a stable code, the line and the fix:
+
+| Code | Checks |
+|------|--------|
+| `WUI001` | a JSX tag that is no WeiUI component or part, or a slip of one's name |
+| `WUI002` | a prop the component does not have, with the nearest real name |
+| `WUI003` | A part outside its required parent or conflicting with an occupied part position |
+| `WUI004` | an icon-only button or trigger with no `aria-label`, `aria-labelledby` or text |
+| `WUI005` | Dialog or Drawer content with no title part and no `aria-label` or `aria-labelledby` |
+| `WUI006` | a controlled prop (`value`, `open`, `checked`) without its `on...Change` handler |
+| `WUI007` | a raw color or a physical-direction property in an inline style |
+| `WUI008` | Tailwind utility classes in `className` |
+| `WUI009` | a heavy component imported from the main barrel instead of its subpath |
+| `WUI010` | a form control without an associated label or an explicit accessible name |
+| `WUI011` | an accessible name missing visible label text |
+| `WUI012` | an image or avatar without an alternative, a name or an explicit decorative marker |
+| `WUI013` | an automatically dismissed toast containing an action or a long message |
+| `WUI014` | a positive tabindex or a removed focus indicator |
+
+The checker reads React JSX/TSX, Vue, Svelte and HTML. Review its separate analysis limitations and inspect dynamic values and external styles in the running page.
+
+## Fix component structure
+
+For `WUI003`, start at the reported part and find the nearest root of the same family. In nested tabs, the inner `TabsTrigger` needs its own `TabsList`. Give each trigger a unique `value` within that group and use the same value for its panel.
+
+Tool authors can check ancestry with `partPlacement` from `@wx-dev/ui/core/spec` and identify duplicate parts within one group with `partIdentity` from `@wx-dev/ui/core`. Keep branches you cannot resolve statically. Bind callbacks such as outside presses in the host, outside the GenUI JSON document.
+
+## Diagnostics while it runs
+
+In development, the components report what they cannot fix themselves: a missing accessible name, a controlled value without a handler, two messages with one id, a confirmation with no announcer. Each message has a code, what is wrong and how to fix it, and a link to [its entry](/docs/diagnostics) (`WUI101` to `WUI108` for the core and the components, `WUI201` to `WUI210` for the AI components). In production they are silent and stripped (one exception: a part rendered outside its root, `WUI101`, still throws), and in development any code can be silenced with `configureDiagnostics`. An agent that runs your tests or dev server sees them, and `get_diagnostic` explains any code it meets.
+
+## Does the kit work? The evaluation set
+
+`evals/` holds 48 tasks an agent can be given ("add a confirm-before-delete dialog", "build a settings form with validation") and a grader that needs no model: it type-checks the answer (React and Vue), runs `check-usage` (React), looks for raw colors, physical-direction properties and non-public imports, plays the task's role-based scenario steps in jsdom, and fails any development diagnostic, then scores the share of checks that pass. The tasks run under four conditions: `bare`, `kit` (the agent files), `mcp` (the server) and `kit+mcp`. The set and the grader exist and are tested; **it has not yet been run with a model**, so the repository makes no claim about how much the kit helps. Running it is on the [roadmap](https://github.com/xiaooye/weiui/blob/main/ROADMAP.md).
+
+## Further reading
+
+- [Components](/docs/components): the catalog, with the runtimes of each component.
+- [Diagnostics](/docs/diagnostics): every `WUI` code.
+- [Upgrading to the consistent API](/docs/migration/upgrading): the renames and the codemod.
+- [CLI reference](/docs/cli).

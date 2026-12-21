@@ -1,4 +1,10 @@
 @layer wui-elements {
+  /* A block, and so are its items, whatever the element: `<wui-accordion>` and
+     `<wui-accordion-item>` are inline by default, and an inline box draws its border in pieces. */
+  .wui-accordion,
+  .wui-accordion__item {
+    display: block;
+  }
   .wui-accordion {
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-lg);
@@ -27,13 +33,15 @@
     color: var(--wui-color-foreground);
     text-align: start;
   }
-  .wui-accordion__trigger:hover {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+  @media (hover: hover) {
+    .wui-accordion__trigger:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+      color: var(--wui-color-primary-text);
+    }
   }
   .wui-accordion__trigger[aria-expanded="true"] {
     background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-accordion__trigger:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -63,10 +71,26 @@
     padding-block: var(--wui-spacing-3);
     padding-inline: var(--wui-spacing-4);
   }
+  /* Content written straight into the panel, with no inner wrapper (Elements): the same inset. */
+  .wui-accordion__content:not(:has(> .wui-accordion__content-inner)) {
+    padding-block: var(--wui-spacing-3);
+    padding-inline: var(--wui-spacing-4);
+  }
   .wui-accordion__content[data-state="closed"] {
     grid-template-rows: 0fr;
   }
   .wui-accordion__content[data-state="closed"] .wui-accordion__content-inner {
+    padding-block: 0;
+    visibility: hidden;
+  }
+  /*
+   * Closed with no inner wrapper (Elements): what stands right in the panel is a grid item of its
+   * own, whose automatic minimum size the `0fr` row cannot go below, so the panel is collapsed and
+   * hidden itself.
+   */
+  .wui-accordion__content[data-state="closed"]:not(:has(> .wui-accordion__content-inner)) {
+    block-size: 0;
+    overflow: hidden;
     padding-block: 0;
     visibility: hidden;
   }

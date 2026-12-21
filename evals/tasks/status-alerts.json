@@ -1,0 +1,32 @@
+{
+  "id": "status-alerts",
+  "category": "theming",
+  "runtime": "react",
+  "prompt": "Three messages in one place: a success (\"Saved\"), a warning (\"Disk almost full\") and an error (\"Upload failed\"), each coloured for its meaning. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Alert"],
+    "mustMatch": [
+      {
+        "pattern": "color=\"(?:success|warning|destructive)\"",
+        "why": "intent is the color prop: success, warning, destructive"
+      }
+    ],
+    "scenario": [
+      {
+        "expectText": "Saved"
+      },
+      {
+        "expectText": "Disk almost full"
+      },
+      {
+        "expectText": "Upload failed"
+      }
+    ]
+  },
+  "notes": "Intent is the color prop (success warning destructive info), not variant."
+}

@@ -1,0 +1,91 @@
+import { PackageManagerTabs } from "../../../../../components/docs/PackageManagerTabs";
+
+# Elements 快速上手
+
+WeiUI Elements 通过自定义元素为原生 HTML 提供组件样式、状态管理、键盘交互和无障碍支持。每个 `wui-*` 元素通过 `data-part` 查找部件，在现有节点上更新属性和绑定事件，无须使用 Shadow DOM 或重新渲染。
+
+Elements 适用于服务端渲染页面、静态站点及内容管理系统模板。JavaScript 加载前即可读取 HTML 内容，自定义元素注册后直接增强页面交互，无须水合。目前 Elements 运行时提供 <RuntimeCoverage runtime="elements" /> 个组件，支持情况见[组件总览](/docs/components)。
+
+## 1. 安装
+
+<PackageManagerTabs command="@weiui/elements" />
+
+无需打包工具也可使用。本网站提供 `/tokens.css` 和 `/weiui.min.css` 两份样式表，元素的 ES 模块需从已安装的包中自行托管。
+
+## 2. 加载样式并注册元素
+
+模块支持服务端导入，元素在显式调用注册函数后才会注册。每组元素提供独立的 `define…()` 注册函数，也可通过 `defineAll()` 一次性注册全部元素。注册函数均可重复调用。
+
+```js
+import "@weiui/tokens/tokens.css";
+import "@weiui/css";
+import { defineButton, defineTabs } from "@weiui/elements";
+
+defineButton();
+defineTabs();
+```
+
+仅使用一个元素时，可通过对应子路径导入注册函数，例如 `import { defineTabs } from "@weiui/elements/tabs"`。
+
+## 3. 第一个元素
+
+```html
+<wui-button variant="solid" size="lg"><button type="button">Save</button></wui-button>
+```
+
+`wui-button` 为内部的原生按钮或链接提供样式。以下示例通过 `wui-tabs` 实现标签页切换。
+
+```html
+<wui-tabs value="profile">
+  <div data-part="list" aria-label="Account">
+    <button type="button" data-part="trigger" data-value="profile">Profile</button>
+    <button type="button" data-part="trigger" data-value="billing">Billing</button>
+  </div>
+  <div data-part="content" data-value="profile">Profile panel</div>
+  <div data-part="content" data-value="billing">Billing panel</div>
+</wui-tabs>
+```
+
+部件通过 `data-part="…"` 标记，并支持流式输出等场景中后续插入的节点。元素保留用户设置的类名、自定义数据属性及 `aria-label`，统一维护由核心控制的 `role`、`aria-expanded`、部件关联标识符、`hidden` 和 `data-state` 等属性。
+
+## 4. 无 JavaScript 时的呈现
+
+在脚本加载前或 JavaScript 禁用时，自定义元素尽可能依赖原生 HTML 提供可读内容和基本操作。常见情况如下。
+
+| 元素 | 没有 JavaScript 时 |
+|---------|--------------------|
+| 折叠面板、标签页 | 面板依次显示，无法展开、折叠或切换 |
+| 对话框（内容为 `<div>`）、弹出框、提示框 | 内容在文档原位置显示，对话框内的原生表单仍可使用 |
+| 菜单 | 菜单项显示为普通按钮，原生链接仍可使用 |
+| 选择框、组合框 | 选项以列表显示，组合框可输入文字。仅在输入元素自身具有 `name` 时参与表单提交 |
+| 复选框、开关、基础按钮 | 原生输入控件和按钮保留基本功能 |
+
+如需避免关闭的面板在脚本运行前短暂显示，可在元素注册前隐藏内容。仅在禁用 JavaScript 的访问者也无需阅读这些内容时使用以下样式。
+
+```css
+wui-accordion:not(:defined) [data-part="content"],
+wui-dialog:not(:defined) [data-part="content"] {
+  display: none;
+}
+```
+
+## 5. 状态、事件与表单
+
+- **属性。** 标量选项可通过 HTML 特性设置，并反映为 DOM 属性，如 `open`、`value`、`modal`、`orientation`、`activation-mode` 和 `open-delay`。复杂值（如组合框的 `filter`、折叠面板的展开值列表）仅支持 DOM 属性。
+- **状态。** 浮层的 `open`、标签页的 `value` 等状态始终与对应 HTML 特性同步。主动设置相应特性会改变组件状态，且不会触发状态变更事件，与原生 `<details open>` 一致。
+- **事件。** 自定义事件支持冒泡，并通过 `detail` 提供新值，如 `value-change`、`open-change`、`input-value-change`、`checked-change` 和 `select`。对于支持取消的状态变更，可以调用 `preventDefault()` 保持原状态。
+- **表单。** `wui-select` 和 `wui-combobox` 通过 `ElementInternals` 参与表单提交、必填校验、重置及恢复。不支持该接口的浏览器可在元素内加入 `<input type="hidden" data-part="hiddenInput">` 以提交值。`wui-checkbox` 和 `wui-switch` 则通过内部原生复选框参与表单。
+
+```js
+document.querySelector("wui-tabs").addEventListener("value-change", (event) => {
+  console.log(event.detail); // the tab value the user chose
+});
+```
+
+## 参考
+
+`/custom-elements.json` 是自定义元素清单（Custom Elements Manifest），包含各元素的 HTML 特性、DOM 属性和事件定义，可供编辑器及代理工具读取。包内的 README 提供各元素的 HTML 标记示例。
+
+## 接下来
+
+[主题定制](/docs/theming)、[无障碍声明](/docs/accessibility-statement)和[浏览器支持](/docs/browser-support)。

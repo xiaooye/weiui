@@ -1,0 +1,14 @@
+WuiFieldElement	class WuiFieldElement extends WuiElement<WuiFieldEventMap>
+WuiFieldElement.disabled	disabled: boolean
+WuiFieldElement.error	error: string | undefined
+WuiFieldElement.family	static readonly family: Family
+WuiFieldElement.name	name: string | undefined
+WuiFieldElement.required	required: boolean
+WuiFieldElement.success	success: boolean | string | undefined
+WuiFieldElement.validate	validate: StandardSchemaV1 | undefined
+WuiFieldElement.validating	validating: boolean
+WuiFieldEventMap	interface WuiFieldEventMap extends HTMLElementEventMap
+defineField	function defineField(): void
+internal:Family	as in elements/index.sig.txt
+internal:StandardSchemaV1	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -1,0 +1,35 @@
+{
+  "id": "button-variants",
+  "category": "single-component",
+  "runtime": "react",
+  "prompt": "Show three buttons in a row: a main \"Save\" button, a quieter \"Cancel\" button, and a red-looking \"Delete\" button. Put it in App.tsx as the default export.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Button"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "button",
+          "name": "Save"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "Cancel"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "Delete"
+        }
+      }
+    ]
+  },
+  "notes": "Variants and intent are props (variant, color), not classes."
+}

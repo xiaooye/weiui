@@ -1,17 +1,32 @@
 @layer wui-elements {
-  .wui-input-otp { display: inline-flex; align-items: center; gap: var(--wui-spacing-2); }
+  .wui-input-otp {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+    max-inline-size: 100%;
+  }
   .wui-input-otp__separator {
     color: var(--wui-color-muted-foreground);
     font-size: var(--wui-font-size-xl);
     pointer-events: none;
     user-select: none;
   }
+  /* The target size where there is room; in a narrow container the slots share its width, down to
+     the compact target. */
   .wui-input-otp__slot {
-    inline-size: 44px; block-size: 44px;
-    text-align: center; font-size: var(--wui-font-size-xl); font-family: var(--wui-font-family-mono);
-    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    box-sizing: border-box;
+    flex: 0 1 auto;
+    inline-size: max(var(--wui-size-target), 2.75rem);
+    min-inline-size: var(--wui-size-target-compact);
+    block-size: max(var(--wui-size-target), 2.75rem);
+    padding-inline: 0;
+    text-align: center;
+    font-size: var(--wui-font-size-xl);
+    font-family: var(--wui-font-family-mono);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
-    background: var(--wui-color-background); color: var(--wui-color-foreground);
+    background: var(--wui-color-background);
+    color: var(--wui-color-foreground);
     box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
   }
   .wui-input-otp__slot:focus {

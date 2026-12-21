@@ -1,100 +1,47 @@
+import {
+  type PageToast,
+  toast as pageToast,
+  type ShowToast,
+  type ToastAction,
+  toastQueue,
+} from "@weiui/core";
 import type { ReactNode } from "react";
 
-type ToastVariant = "default" | "success" | "destructive" | "warning" | "loading";
+export type { ToastAction };
 
-export interface ToastAction {
-  label: string;
-  onClick: () => void;
-}
-
-interface ToastItem {
-  id: string;
-  title: ReactNode;
-  description?: ReactNode;
-  variant: ToastVariant;
-  duration: number;
-  action?: ToastAction;
-}
+/** A toast of the page's queue, as React renders it: its title and description are nodes. */
+type ToastItem = PageToast<ReactNode>;
 
 type Listener = () => void;
 
-let toasts: ToastItem[] = [];
-let listeners: Listener[] = [];
-let counter = 0;
+/*
+ * The page's one queue, Core's (`toastQueue`): every `toast()` call writes to it and every
+ * `<Toaster>` shows it. Creating it reads no clock and touches no page, so importing this module
+ * is safe anywhere.
+ */
 
-function emit() { listeners.forEach((l) => l()); }
-
-export function addToast(props: Omit<ToastItem, "id" | "duration"> & { duration?: number }): string {
-  const id = `toast-${++counter}`;
-  toasts = [...toasts, { ...props, id, duration: props.duration ?? 5000 }];
-  emit();
-  return id;
+export function addToast(
+  props: Omit<ToastItem, "id" | "duration"> & { duration?: number },
+): string {
+  return toastQueue.add(props);
 }
 
 export function updateToast(id: string, partial: Partial<Omit<ToastItem, "id">>) {
-  toasts = toasts.map((t) => (t.id === id ? { ...t, ...partial } : t));
-  emit();
+  toastQueue.update(id, partial);
 }
 
 export function removeToast(id: string) {
-  toasts = toasts.filter((t) => t.id !== id);
-  emit();
+  toastQueue.dismiss(id);
 }
 
-export function getToasts(): ToastItem[] { return toasts; }
+export function getToasts(): ToastItem[] {
+  // The queue hands out a read-only view of what `toast()` was given, React's nodes; this
+  // function's signature has always said a plain array.
+  return toastQueue.getToasts() as ToastItem[];
+}
 export function subscribe(listener: Listener): () => void {
-  listeners = [...listeners, listener];
-  return () => { listeners = listeners.filter((l) => l !== listener); };
+  return toastQueue.subscribe(() => listener());
 }
 
-// Convenience functions
-export function toast(title: ReactNode, opts?: Partial<Omit<ToastItem, "id" | "title">>) {
-  return addToast({ title, variant: "default", ...opts });
-}
-toast.success = (title: ReactNode, opts?: Partial<Omit<ToastItem, "id" | "title" | "variant">>) =>
-  addToast({ title, variant: "success", ...opts });
-toast.error = (title: ReactNode, opts?: Partial<Omit<ToastItem, "id" | "title" | "variant">>) =>
-  addToast({ title, variant: "destructive", ...opts });
-toast.warning = (title: ReactNode, opts?: Partial<Omit<ToastItem, "id" | "title" | "variant">>) =>
-  addToast({ title, variant: "warning", ...opts });
-toast.dismiss = (id?: string) => {
-  if (id) {
-    removeToast(id);
-    return;
-  }
-  toasts = [];
-  emit();
-};
-
-type PromiseMessages<T> = {
-  loading: ReactNode;
-  success: ReactNode | ((value: T) => ReactNode);
-  error: ReactNode | ((err: unknown) => ReactNode);
-};
-
-toast.promise = function promise<T>(p: Promise<T>, messages: PromiseMessages<T>): Promise<T> {
-  const id = addToast({
-    title: messages.loading,
-    variant: "loading",
-    duration: 0, // persistent until resolved
-  });
-  p.then(
-    (value) => {
-      const title =
-        typeof messages.success === "function"
-          ? (messages.success as (v: T) => ReactNode)(value)
-          : messages.success;
-      updateToast(id, { title, variant: "success", duration: 4000 });
-      setTimeout(() => removeToast(id), 4000);
-    },
-    (err) => {
-      const title =
-        typeof messages.error === "function"
-          ? (messages.error as (e: unknown) => ReactNode)(err)
-          : messages.error;
-      updateToast(id, { title, variant: "destructive", duration: 6000 });
-      setTimeout(() => removeToast(id), 6000);
-    },
-  );
-  return p;
-};
+/** Core's `toast()`, its content React's nodes: `toast.success`, `.destructive`, `.warning`, `.dismiss`, `.promise`. */
+export const toast: ShowToast<ReactNode> = pageToast;

@@ -1,24 +1,56 @@
 @layer wui-elements {
   .wui-sidebar {
-    display: flex; flex-direction: column;
-    block-size: 100vh; inline-size: 16rem;
+    display: flex;
+    flex-direction: column;
+    /* The dynamic viewport: the browser's own bars come and go on a phone. */
+    block-size: 100dvh;
+    inline-size: 16rem;
+    /* Never wider than what holds it (a narrow viewport, large text). */
+    max-inline-size: 100%;
     background-color: var(--wui-color-background);
     border-inline-end: 1px solid var(--wui-color-border);
     box-shadow: var(--wui-elevation-2);
-    position: sticky; inset-block-start: 0;
+    position: sticky;
+    inset-block-start: 0;
+    /* overflow-block is not in every engine yet: the physical axis, horizontal writing assumed. */
+    overflow-y: auto;
     overflow-block: auto;
+    /* Its own scroll ends here: it does not move the page, and the bar's space is kept. */
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
   }
-  .wui-sidebar[data-collapsed] { inline-size: 4rem; }
-  .wui-sidebar__header { padding-block: var(--wui-spacing-4); padding-inline: var(--wui-spacing-4); border-block-end: 1px solid var(--wui-color-border); }
-  .wui-sidebar__content { flex: 1; padding-block: var(--wui-spacing-2); padding-inline: var(--wui-spacing-2); }
-  .wui-sidebar__footer { padding-block: var(--wui-spacing-4); padding-inline: var(--wui-spacing-4); border-block-start: 1px solid var(--wui-color-border); }
+  .wui-sidebar[data-collapsed] {
+    inline-size: 4rem;
+  }
+  .wui-sidebar__header {
+    padding-block: var(--wui-spacing-4);
+    padding-inline: var(--wui-spacing-4);
+    border-block-end: 1px solid var(--wui-color-border);
+  }
+  .wui-sidebar__content {
+    flex: 1;
+    padding-block: var(--wui-spacing-2);
+    padding-inline: var(--wui-spacing-2);
+  }
+  .wui-sidebar__footer {
+    padding-block: var(--wui-spacing-4);
+    padding-inline: var(--wui-spacing-4);
+    border-block-start: 1px solid var(--wui-color-border);
+  }
   .wui-sidebar__item {
-    display: flex; align-items: center; gap: var(--wui-spacing-3);
-    padding-block: var(--wui-spacing-2); padding-inline: var(--wui-spacing-3);
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-2);
+    padding-inline: var(--wui-spacing-3);
     border-radius: var(--wui-shape-radius-md);
-    font-size: var(--wui-font-size-sm); cursor: pointer;
+    font-size: var(--wui-font-size-sm);
+    cursor: pointer;
     color: var(--wui-color-muted-foreground);
-    min-block-size: 44px; border: none; background: none; inline-size: 100%;
+    min-block-size: var(--wui-size-target);
+    border: none;
+    background: none;
+    inline-size: 100%;
     text-align: start;
   }
   /* Collapsed (icon-only) mode — labels hidden, center icon. */
@@ -27,33 +59,49 @@
     padding-inline: var(--wui-spacing-2);
     gap: 0;
   }
-  .wui-sidebar[data-collapsed] .wui-sidebar__item > :not(.wui-sidebar__icon):not(svg),
-  .wui-sidebar[data-collapsed] .wui-sidebar__label {
+  .wui-sidebar[data-collapsed]
+    .wui-sidebar__item
+    > :not(.wui-sidebar__icon):not(svg):not(.wui-sidebar__label) {
     display: none;
+  }
+  /* The label goes from sight, not from the item: it stays the item's name (a submenu's button has
+     no other). */
+  .wui-sidebar[data-collapsed] .wui-sidebar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
   }
   .wui-sidebar[data-collapsed] .wui-sidebar__header,
   .wui-sidebar[data-collapsed] .wui-sidebar__footer {
     padding-inline: var(--wui-spacing-2);
   }
-  .wui-sidebar[data-collapsed] .wui-sidebar__brand-label {
-    display: none;
-  }
-  .wui-sidebar__item:hover {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+  @media (hover: hover) {
+    .wui-sidebar__item:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+      color: var(--wui-color-primary-text);
+    }
   }
   .wui-sidebar__item[data-active] {
     background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
     font-weight: var(--wui-font-weight-medium);
   }
-  .wui-sidebar__item:focus-visible { outline: 3px solid var(--wui-color-ring); outline-offset: -3px; }
+  .wui-sidebar__item:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
   .wui-sidebar__trigger {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-block-size: 44px;
-    min-inline-size: 44px;
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
     border: 1px solid transparent;
     background: transparent;
     color: var(--wui-color-foreground);
@@ -62,9 +110,11 @@
     padding-inline: var(--wui-spacing-2);
     padding-block: var(--wui-spacing-2);
   }
-  .wui-sidebar__trigger:hover {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+  @media (hover: hover) {
+    .wui-sidebar__trigger:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+      color: var(--wui-color-primary);
+    }
   }
   .wui-sidebar__trigger:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -141,6 +191,15 @@
       transition-property: background-color, color;
       transition-duration: var(--wui-motion-duration-fast);
       transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* The current item is a tint: it gets the system's selection colors. */
+    .wui-sidebar__item[data-active] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
     }
   }
 }

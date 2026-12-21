@@ -1,406 +1,200 @@
+// Generated from packages/core/src/blueprint/components/splitter.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated dbb0cfef58d2af4a
 "use client";
+import type { SplitterController, SplitterOrientation } from "@weiui/core";
 import {
+  type ComponentPropsWithoutRef,
+  createContext,
   forwardRef,
-  useState,
-  useRef,
-  useCallback,
-  useMemo,
-  useEffect,
-  Children,
-  isValidElement,
   type ReactNode,
-  type ReactElement,
+  useContext,
+  useMemo,
+  useRef,
 } from "react";
+import { useSplitter } from "../../headless/components/Splitter/use-splitter";
+import { requireRoot } from "../../headless/utils/diagnostics";
+import { domProps } from "../../headless/utils/dom-props";
+import { createItemIndex } from "../../headless/utils/items";
+import { mergeRefs } from "../../headless/utils/merge-refs";
+import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
-/** Sizes array — one entry per panel (percentage of total, summing to 100).
- *  Generalised to N panels in the multi-panel API; 2-panel callers can still
- *  treat it as `[number, number]`. */
-export type SplitterSizes = number[];
+/** What Splitter gives its parts: a new object each render, so that each reads the controller afresh. */
+const SplitterContext = /* @__PURE__ */ createContext<{
+  readonly controller: SplitterController;
+} | null>(null);
 
-export interface SplitterPanelProps {
-  /** Panel content. */
-  children: ReactNode;
-  /** Minimum size as a percentage. @default 10 */
-  minSize?: number;
-  /** Maximum size as a percentage. @default 90 */
-  maxSize?: number;
-  /** Initial size as a percentage. If omitted, remaining space is split evenly. */
-  defaultSize?: number;
-  /** Whether the panel can be collapsed via double-click on an adjacent handle. @default false */
-  collapsible?: boolean;
-  /** Size when collapsed, as a percentage. @default 0 */
-  collapsedSize?: number;
-  /** Extra class names merged onto the panel element. */
-  className?: string;
+/** An item's place among Splitter's items, which Core's keys walk. */
+const SplitterItems = /* @__PURE__ */ createItemIndex("Splitter");
+
+/** The props SplitterPanel declares, gathered for the controller. */
+interface SplitterPanelFields {
+  readonly minSize: number;
+  readonly maxSize: number;
+  readonly defaultSize: number | undefined;
+  readonly collapsible: boolean;
+  readonly collapsedSize: number;
+  readonly label: string | undefined;
 }
 
-/** Declarative panel marker. Children of <Splitter> use this to declare per-panel
- * constraints. A Splitter may also be used without SplitterPanel children — in that
- * case each child is treated as a plain panel and top-level `minSize` applies. */
-export function SplitterPanel(_props: SplitterPanelProps): ReactElement | null {
-  // This component is a data-only marker — <Splitter> reads its props rather than
-  // rendering it directly. A harmless render-as-children fallback lets it show up
-  // correctly if used outside a <Splitter>.
-  return null;
-}
-SplitterPanel.displayName = "SplitterPanel";
-
-export interface SplitterProps {
-  /** Split axis. @default "horizontal" */
-  orientation?: "horizontal" | "vertical";
+export interface SplitterProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    "asChild" | "children" | "defaultSizes" | "onSizesChange" | "orientation" | "sizes"
+  > {
+  /** `"horizontal"` sets the panels side by side; `"vertical"`, one above the other. */
+  orientation?: SplitterOrientation;
   /**
-   * Initial pane sizes as percentages totaling 100.
-   * @default evenly distributed
+   * The owner's sizes, while it holds one: shown as given, and changes are only reported. With
+   * `onSizesChange`, the owner holds it.
    */
-  defaultSizes?: number[];
-  /** Controlled sizes. Pair with `onSizesChange`. */
-  sizes?: number[];
-  /** Fires when the user drags or presses arrow keys on a separator. */
+  sizes?: readonly number[];
+  /**
+   * The sizes at first, in percent, one per panel. Without them, or when the number of panels
+   * changes, each panel takes its `defaultSize` and the rest share what is left evenly.
+   */
+  defaultSizes?: readonly number[];
+  /** Called with the sizes an interaction asks for. */
   onSizesChange?: (sizes: number[]) => void;
-  /** Fallback minimum size per panel when SplitterPanel children don't override it. @default 10 */
+  /** SplitterPanel parts arranged with draggable boundaries between them. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+export const Splitter = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SplitterProps>(function Splitter(
+    {
+      orientation = "horizontal",
+      sizes,
+      defaultSizes,
+      onSizesChange,
+      asChild = false,
+      children,
+      className,
+      ...rest
+    },
+    ref,
+  ) {
+    let splitterPanelFields: SplitterPanelFields[] = [];
+    const controller = useSplitter({
+      id: rest.id,
+      get panels() {
+        return splitterPanelFields;
+      },
+      orientation,
+      sizes,
+      defaultSizes,
+      onSizesChange,
+    });
+    const content = children;
+    const { nodes: numbered, fields: splitterPanelDeclared } =
+      SplitterItems.number<SplitterPanelFields>(content, [SplitterPanel], [], {
+        minSize: 10,
+        maxSize: 90,
+        defaultSize: undefined,
+        collapsible: false,
+        collapsedSize: 0,
+        label: undefined,
+      });
+    splitterPanelFields = splitterPanelDeclared;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest),
+      className: cn(
+        "wui-splitter",
+        orientation === "vertical" && "wui-splitter--vertical",
+        className,
+      ),
+    } as const;
+    return (
+      <SplitterContext.Provider value={{ controller }}>
+        {asChild ? (
+          <Slot ref={ref} {...elementProps}>
+            {numbered}
+          </Slot>
+        ) : (
+          <div ref={ref} {...elementProps}>
+            {numbered}
+          </div>
+        )}
+      </SplitterContext.Provider>
+    );
+  }),
+  { displayName: "Splitter" },
+);
+
+/**
+ * A panel of the splitter, and the separator after it (unless it is the last), which resizes it.
+ */
+export interface SplitterPanelProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    "children" | "collapsedSize" | "collapsible" | "defaultSize" | "label" | "maxSize" | "minSize"
+  > {
+  /** Its smallest size, in percent. */
   minSize?: number;
-  /** Panel content. Accepts raw children (legacy 2-panel) or <SplitterPanel> elements. */
-  children: ReactNode;
-  /** Additional CSS classes merged onto the root element. */
-  className?: string;
-}
-
-interface ResolvedPanel {
-  node: ReactNode;
-  minSize: number;
-  maxSize: number;
-  defaultSize: number | undefined;
-  collapsible: boolean;
-  collapsedSize: number;
-  className?: string;
-}
-
-function isSplitterPanelElement(
-  el: ReactNode,
-): el is ReactElement<SplitterPanelProps> {
-  return (
-    isValidElement(el) &&
-    typeof el.type !== "string" &&
-    (el.type as { displayName?: string }).displayName === "SplitterPanel"
-  );
-}
-
-/** Extract panel descriptors from children. Supports both <SplitterPanel> children
- * and raw nodes (legacy). Raw-node mode uses the top-level minSize and no max. */
-function resolvePanels(children: ReactNode, defaultMinSize: number): ResolvedPanel[] {
-  const childArray = Children.toArray(children);
-  return childArray.map((child) => {
-    if (isSplitterPanelElement(child)) {
-      const p = child.props;
-      return {
-        node: p.children,
-        minSize: p.minSize ?? defaultMinSize,
-        maxSize: p.maxSize ?? 100 - defaultMinSize,
-        defaultSize: p.defaultSize,
-        collapsible: p.collapsible ?? false,
-        collapsedSize: p.collapsedSize ?? 0,
-        className: p.className,
-      };
-    }
-    return {
-      node: child,
-      minSize: defaultMinSize,
-      maxSize: 100 - defaultMinSize,
-      defaultSize: undefined,
-      collapsible: false,
-      collapsedSize: 0,
-    };
-  });
-}
-
-/** Compute initial sizes: use defaultSize where provided, distribute remainder evenly. */
-function computeInitialSizes(
-  panels: ResolvedPanel[],
-  defaultSizes?: number[],
-): number[] {
-  if (defaultSizes && defaultSizes.length === panels.length) {
-    return [...defaultSizes];
-  }
-  // Use per-panel defaultSize if present; distribute remaining evenly.
-  const provided = panels.map((p) => p.defaultSize ?? null);
-  const providedTotal = provided.reduce<number>(
-    (sum, v) => sum + (v ?? 0),
-    0,
-  );
-  const remaining = Math.max(0, 100 - providedTotal);
-  const unspecifiedCount = provided.filter((v) => v === null).length;
-  const perUnspecified =
-    unspecifiedCount > 0 ? remaining / unspecifiedCount : 0;
-  return provided.map((v) => (v === null ? perUnspecified : v));
-}
-
-/** Clamp a candidate panel size to [min, max]. */
-function clampToBounds(size: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, size));
+  /** Its largest size, in percent. */
+  maxSize?: number;
+  /** Its size at first, in percent; without one, it shares what the others leave. */
+  defaultSize?: number;
+  /** Enter or a double click on a separator beside it collapses it, and again restores it. */
+  collapsible?: boolean;
+  /** Its size collapsed, in percent. */
+  collapsedSize?: number;
+  /**
+   * Its name, which the separator after it takes; without one, the separator is named by the
+   * panel's content.
+   */
+  label?: string;
+  /** Content of the resizable panel. */
+  children?: ReactNode;
 }
 
 /**
- * Apply a delta (in percentage points) to the boundary between panel i and i+1.
- * Resulting sizes must respect per-panel min/max for both sides. Any surplus/deficit
- * after clamping is returned so the caller can cap the effective drag distance.
+ * A panel of the splitter, and the separator after it (unless it is the last), which resizes it.
  */
-function applyBoundaryDelta(
-  sizes: number[],
-  panels: ResolvedPanel[],
-  boundaryIdx: number,
-  deltaPct: number,
-): number[] {
-  const next = [...sizes];
-  const leftIdx = boundaryIdx;
-  const rightIdx = boundaryIdx + 1;
-  const left = sizes[leftIdx] ?? 0;
-  const right = sizes[rightIdx] ?? 0;
-  const leftPanel = panels[leftIdx];
-  const rightPanel = panels[rightIdx];
-  if (!leftPanel || !rightPanel) return next;
-
-  let proposedLeft = left + deltaPct;
-  let proposedRight = right - deltaPct;
-
-  // Clamp left to its bounds.
-  proposedLeft = clampToBounds(proposedLeft, leftPanel.minSize, leftPanel.maxSize);
-  // Recompute right from the clamped left.
-  proposedRight = left + right - proposedLeft;
-  // Clamp right to its bounds and push any excess back to left.
-  const clampedRight = clampToBounds(
-    proposedRight,
-    rightPanel.minSize,
-    rightPanel.maxSize,
-  );
-  const diff = proposedRight - clampedRight;
-  proposedRight = clampedRight;
-  proposedLeft = proposedLeft + diff;
-  // Final safety clamp on left (rare edge: both sides at bounds).
-  proposedLeft = clampToBounds(proposedLeft, leftPanel.minSize, leftPanel.maxSize);
-
-  next[leftIdx] = proposedLeft;
-  next[rightIdx] = proposedRight;
-  return next;
-}
-
-export const Splitter = forwardRef<HTMLDivElement, SplitterProps>(
-  (
+export const SplitterPanel = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SplitterPanelProps>(function SplitterPanel(
     {
-      orientation = "horizontal",
-      defaultSizes,
-      sizes: controlledSizes,
-      onSizesChange,
       minSize = 10,
+      maxSize = 90,
+      defaultSize,
+      collapsible = false,
+      collapsedSize = 0,
+      label,
       children,
       className,
+      ...rest
     },
     ref,
-  ) => {
-    const panels = useMemo(
-      () => resolvePanels(children, minSize),
-      [children, minSize],
-    );
-
-    const [uncontrolled, setUncontrolled] = useState<number[]>(() =>
-      computeInitialSizes(panels, defaultSizes),
-    );
-    const isControlled = controlledSizes !== undefined;
-    const sizes = controlledSizes ?? uncontrolled;
-
-    // If the number of panels changes (e.g., dynamic children), resync the
-    // uncontrolled state so we keep one entry per panel.
-    useEffect(() => {
-      if (isControlled) return;
-      if (uncontrolled.length !== panels.length) {
-        setUncontrolled(computeInitialSizes(panels, defaultSizes));
-      }
-      // We intentionally exclude `uncontrolled` and `defaultSizes` from deps so
-      // user-driven size updates aren't reset. Only a panel-count change resyncs.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [panels.length, isControlled]);
-
-    const containerRef = useRef<HTMLDivElement>(null);
-    // Per-handle drag state, keyed by boundary index.
-    const draggingRef = useRef<{ boundaryIdx: number; startPos: number; startSizes: number[] } | null>(null);
-    // Remember pre-collapse size per panel so a second double-click restores it.
-    const collapsedMemoryRef = useRef<Map<number, number>>(new Map());
-
-    const updateSizes = useCallback(
-      (next: number[]) => {
-        if (!isControlled) setUncontrolled(next);
-        onSizesChange?.(next);
-      },
-      [isControlled, onSizesChange],
-    );
-
-    const handlePointerDown = useCallback(
-      (e: React.PointerEvent, boundaryIdx: number) => {
-        if (!containerRef.current) return;
-        const rect = containerRef.current.getBoundingClientRect();
-        const isVertical = orientation === "vertical";
-        const pos = isVertical ? e.clientY - rect.top : e.clientX - rect.left;
-        draggingRef.current = {
-          boundaryIdx,
-          startPos: pos,
-          startSizes: [...sizes],
-        };
-        // JSDOM (test env) doesn't implement setPointerCapture — guard it.
-        if (typeof e.currentTarget.setPointerCapture === "function") {
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }
-      },
-      [orientation, sizes],
-    );
-
-    const handlePointerMove = useCallback(
-      (e: React.PointerEvent) => {
-        const drag = draggingRef.current;
-        if (!drag || !containerRef.current) return;
-        const rect = containerRef.current.getBoundingClientRect();
-        const isVertical = orientation === "vertical";
-        const total = isVertical ? rect.height : rect.width;
-        const pos = isVertical ? e.clientY - rect.top : e.clientX - rect.left;
-        const deltaPx = pos - drag.startPos;
-        const deltaPct = (deltaPx / total) * 100;
-        const next = applyBoundaryDelta(
-          drag.startSizes,
-          panels,
-          drag.boundaryIdx,
-          deltaPct,
-        );
-        updateSizes(next);
-      },
-      [orientation, panels, updateSizes],
-    );
-
-    const handlePointerUp = useCallback(() => {
-      draggingRef.current = null;
-    }, []);
-
-    const handleKeyDown = useCallback(
-      (e: React.KeyboardEvent, boundaryIdx: number) => {
-        const step = 5;
-        const leftIdx = boundaryIdx;
-        let deltaPct = 0;
-        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-          deltaPct = step;
-        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-          deltaPct = -step;
-        } else {
-          return;
-        }
-        e.preventDefault();
-        const next = applyBoundaryDelta(sizes, panels, leftIdx, deltaPct);
-        updateSizes(next);
-      },
-      [panels, sizes, updateSizes],
-    );
-
-    // Double-click a handle to collapse/restore the adjacent collapsible panel.
-    // Preference: if left is collapsible, collapse it; else right; else ignore.
-    const handleDoubleClick = useCallback(
-      (boundaryIdx: number) => {
-        const leftIdx = boundaryIdx;
-        const rightIdx = boundaryIdx + 1;
-        const leftPanel = panels[leftIdx];
-        const rightPanel = panels[rightIdx];
-        if (!leftPanel || !rightPanel) return;
-        const targetIdx = leftPanel.collapsible
-          ? leftIdx
-          : rightPanel.collapsible
-            ? rightIdx
-            : -1;
-        if (targetIdx === -1) return;
-        const panel = panels[targetIdx];
-        const currentSize = sizes[targetIdx];
-        if (!panel || currentSize === undefined) return;
-        const isCollapsed = currentSize <= panel.collapsedSize;
-        const next = [...sizes];
-        const siblingIdx = targetIdx === leftIdx ? rightIdx : leftIdx;
-        const siblingSize = sizes[siblingIdx] ?? 0;
-
-        if (isCollapsed) {
-          const restored =
-            collapsedMemoryRef.current.get(targetIdx) ?? panel.minSize;
-          const delta = restored - currentSize;
-          next[targetIdx] = restored;
-          next[siblingIdx] = siblingSize - delta;
-        } else {
-          collapsedMemoryRef.current.set(targetIdx, currentSize);
-          const delta = panel.collapsedSize - currentSize;
-          next[targetIdx] = panel.collapsedSize;
-          next[siblingIdx] = siblingSize - delta;
-        }
-        updateSizes(next);
-      },
-      [panels, sizes, updateSizes],
-    );
-
-    const isVertical = orientation === "vertical";
-
-    const setContainerRef = useCallback(
-      (node: HTMLDivElement | null) => {
-        containerRef.current = node;
-        if (typeof ref === "function") ref(node);
-        else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
-      },
-      [ref],
-    );
-
+  ) {
+    const root = requireRoot(useContext(SplitterContext), "Splitter", "SplitterPanel");
+    const controller = root.controller;
+    const index = SplitterItems.useIndex("SplitterPanel");
+    const panelRef = useRef<HTMLDivElement>(null);
+    const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, panelRef), [ref]);
     return (
-      <div
-        ref={setContainerRef}
-        className={cn("wui-splitter", isVertical && "wui-splitter--vertical", className)}
-      >
-        {panels.flatMap((panel, i) => {
-          const size = sizes[i] ?? 0;
-          const panelEl = (
-            <div
-              key={`panel-${i}`}
-              className={cn("wui-splitter__panel", panel.className)}
-              data-panel-index={i}
-              data-collapsible={panel.collapsible || undefined}
-              style={isVertical ? { height: `${size}%` } : { width: `${size}%` }}
-            >
-              {panel.node}
-            </div>
-          );
-
-          if (i === panels.length - 1) {
-            return [panelEl];
-          }
-
-          const boundaryIdx = i;
-          const leftSize = sizes[boundaryIdx] ?? 0;
-          const leftMin = panel.minSize;
-          const leftMax = panel.maxSize;
-
-          const handleEl = (
-            <div
-              key={`handle-${boundaryIdx}`}
-              className="wui-splitter__handle"
-              role="separator"
-              aria-orientation={orientation}
-              aria-valuenow={Math.round(leftSize)}
-              aria-valuemin={leftMin}
-              aria-valuemax={leftMax}
-              tabIndex={0}
-              data-boundary-index={boundaryIdx}
-              onPointerDown={(e) => handlePointerDown(e, boundaryIdx)}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onKeyDown={(e) => handleKeyDown(e, boundaryIdx)}
-              onDoubleClick={() => handleDoubleClick(boundaryIdx)}
-            >
-              <div className="wui-splitter__handle-dot" />
-            </div>
-          );
-
-          return [panelEl, handleEl];
-        })}
-      </div>
+      <>
+        <div
+          ref={setRef}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getPanelProps(index), rest)}
+          className={cn("wui-splitter__panel", className)}
+        >
+          {children}
+        </div>
+        {index < controller.getSizes()?.length - 1 ? (
+          <div
+            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getHandleProps(index))}
+            className={cn("wui-splitter__handle", className)}
+          >
+            <div className="wui-splitter__handle-dot" />
+          </div>
+        ) : null}
+      </>
     );
-  },
+  }),
+  { displayName: "SplitterPanel" },
 );
-Splitter.displayName = "Splitter";

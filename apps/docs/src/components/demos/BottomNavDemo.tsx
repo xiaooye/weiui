@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { BottomNav, BottomNavItem } from "@weiui/react";
+import { useState } from "react";
 
 const ITEMS = [
   { id: "home", label: "Home", icon: "\u{1F3E0}" },
@@ -35,7 +35,10 @@ export function BottomNavDemo() {
           color: "var(--wui-color-muted-foreground)",
         }}
       >
-        Active: <strong style={{ color: "var(--wui-color-foreground)" }}>{ITEMS.find((i) => i.id === active)?.label}</strong>
+        Active:{" "}
+        <strong style={{ color: "var(--wui-color-foreground)" }}>
+          {ITEMS.find((i) => i.id === active)?.label}
+        </strong>
       </p>
       <div style={{ position: "absolute", insetInline: 0, insetBlockEnd: 0 }}>
         <BottomNav style={{ position: "static" }}>

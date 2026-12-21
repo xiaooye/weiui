@@ -1,0 +1,38 @@
+ComponentFacts	interface ComponentFacts
+ComponentFacts.component	component?: string
+ComponentFacts.keyboard	keyboard?: readonly SpecKeyboardScenario[]
+ComponentFacts.name	name: string
+ComponentFacts.options	options: FactOption[]
+ComponentFacts.partNames	partNames: string[]
+ComponentFacts.parts	parts: PartNode[]
+ComponentFacts.portability	portability: PortabilityClass
+ComponentFacts.runtimes	runtimes: WeiFramework[]
+ComponentFacts.specified	specified: boolean
+ComponentFacts.status	status: "stable" | "preview" | "ecosystem"
+FactOption	interface FactOption
+FactOption.default	default?: string
+FactOption.description	description?: string
+FactOption.name	name: string
+FactOption.optional	optional: boolean
+FactOption.type	type: string
+IMPORT_SUBPATHS	const IMPORT_SUBPATHS: Readonly<Record<string, string>>
+PartNode	interface PartNode
+PartNode.children	children: PartNode[]
+PartNode.name	name: string
+PartNode.roles	roles: string[]
+PartNode.states	states: string[]
+componentFacts	function componentFacts(name: string, record?: RegistryComponentSchema): ComponentFacts | undefined
+componentNames	function componentNames(): string[]
+distance	function distance(a: string, b: string): number
+importLine	function importLine(name: string, compound?: readonly string[]): string
+nearest	function nearest(wanted: string, candidates: Iterable<string>): string | undefined
+partTag	function partTag(component: string, part: string): string
+pascal	function pascal(part: string): string
+plainType	function plainType(type: string): string
+renderComponent	function renderComponent(facts: ComponentFacts, record?: RegistryComponentSchema): string
+renderSpec	function renderSpec(facts: ComponentFacts, compound?: readonly string[]): string
+unknownComponentMessage	function unknownComponentMessage(name: string): string
+internal:PortabilityClass	as in core/index.sig.txt
+internal:RegistryComponentSchema	as in mcp/registry-loader.sig.txt
+internal:SpecKeyboardScenario	as in core/spec.sig.txt
+internal:WeiFramework	as in core/index.sig.txt

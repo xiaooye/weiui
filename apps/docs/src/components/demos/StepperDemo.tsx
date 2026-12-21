@@ -1,7 +1,7 @@
 "use client";
 
+import { Button, Step, Stepper, StepSeparator } from "@weiui/react";
 import { useState } from "react";
-import { Button, Step, StepSeparator, Stepper } from "@weiui/react";
 
 export function StepperDemo() {
   const [active, setActive] = useState(1);

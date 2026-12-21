@@ -1,0 +1,12 @@
+WuiTaskListElement	class WuiTaskListElement extends WuiElement<WuiTaskListEventMap>
+WuiTaskListElement.announce	announce: TaskListAnnounce
+WuiTaskListElement.family	static readonly family: Family
+WuiTaskListElement.headingLevel	headingLevel: 2 | 3 | 4 | 5 | 6
+WuiTaskListElement.label	label: string | undefined
+WuiTaskListElement.tasks	tasks: readonly Task[]
+WuiTaskListEventMap	interface WuiTaskListEventMap extends HTMLElementEventMap
+defineTaskList	function defineTaskList(): void
+internal:Family	as in elements/index.sig.txt
+internal:Task	as in core/ai.sig.txt
+internal:TaskListAnnounce	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

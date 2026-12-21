@@ -1,0 +1,3 @@
+WuiTabsElement	value
+WuiTabsEventMap	type
+defineTabs	value

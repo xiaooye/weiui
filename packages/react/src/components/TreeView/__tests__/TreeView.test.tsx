@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { TreeView } from "../TreeView";
 
 const nodes = [
@@ -66,11 +66,11 @@ describe("TreeView", () => {
 
     // Focus Root via tab, then ArrowDown to Child 1
     await user.tab();
-    const rootBtn = screen.getByText("Root").closest("button")!;
+    const rootBtn = screen.getByText("Root").closest<HTMLElement>('[role="treeitem"]')!;
     expect(rootBtn).toHaveFocus();
 
     await user.keyboard("{ArrowDown}");
-    const child1Btn = screen.getByText("Child 1").closest("button")!;
+    const child1Btn = screen.getByText("Child 1").closest<HTMLElement>('[role="treeitem"]')!;
     expect(child1Btn).toHaveFocus();
   });
 
@@ -79,11 +79,11 @@ describe("TreeView", () => {
     render(<TreeView nodes={nodes} defaultExpanded={["1"]} />);
 
     // Focus Child 1 directly, then ArrowUp to Root
-    const child1Btn = screen.getByText("Child 1").closest("button")!;
+    const child1Btn = screen.getByText("Child 1").closest<HTMLElement>('[role="treeitem"]')!;
     child1Btn.focus();
     await user.keyboard("{ArrowUp}");
 
-    const rootBtn = screen.getByText("Root").closest("button")!;
+    const rootBtn = screen.getByText("Root").closest<HTMLElement>('[role="treeitem"]')!;
     expect(rootBtn).toHaveFocus();
   });
 
@@ -115,9 +115,9 @@ describe("TreeView", () => {
   it("selects a node on Enter", async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
-    render(<TreeView nodes={nodes} defaultExpanded={["1"]} onSelect={onSelect} />);
+    render(<TreeView nodes={nodes} defaultExpanded={["1"]} onSelectedChange={onSelect} />);
 
-    const child1Btn = screen.getByText("Child 1").closest("button")!;
+    const child1Btn = screen.getByText("Child 1").closest<HTMLElement>('[role="treeitem"]')!;
     child1Btn.focus();
 
     await user.keyboard("{Enter}");
@@ -127,9 +127,9 @@ describe("TreeView", () => {
   it("selects a node on Space", async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
-    render(<TreeView nodes={nodes} defaultExpanded={["1"]} onSelect={onSelect} />);
+    render(<TreeView nodes={nodes} defaultExpanded={["1"]} onSelectedChange={onSelect} />);
 
-    const child1Btn = screen.getByText("Child 1").closest("button")!;
+    const child1Btn = screen.getByText("Child 1").closest<HTMLElement>('[role="treeitem"]')!;
     child1Btn.focus();
 
     await user.keyboard(" ");
@@ -223,9 +223,7 @@ describe("TreeView", () => {
   describe("icon per node (P1)", () => {
     it("renders the icon slot", () => {
       render(
-        <TreeView
-          nodes={[{ id: "a", label: "A", icon: <span data-testid="icon-a">*</span> }]}
-        />,
+        <TreeView nodes={[{ id: "a", label: "A", icon: <span data-testid="icon-a">*</span> }]} />,
       );
       expect(screen.getByTestId("icon-a")).toBeInTheDocument();
     });
@@ -241,10 +239,10 @@ describe("TreeView", () => {
       ];
       render(<TreeView nodes={bigTree} />);
       await user.tab();
-      const appleBtn = screen.getByText("Apple").closest("button")!;
+      const appleBtn = screen.getByText("Apple").closest<HTMLElement>('[role="treeitem"]')!;
       expect(appleBtn).toHaveFocus();
       await user.keyboard("c");
-      const cherryBtn = screen.getByText("Cherry").closest("button")!;
+      const cherryBtn = screen.getByText("Cherry").closest<HTMLElement>('[role="treeitem"]')!;
       expect(cherryBtn).toHaveFocus();
     });
   });

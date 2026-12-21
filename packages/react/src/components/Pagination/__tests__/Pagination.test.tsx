@@ -1,6 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { WeiUIProvider } from "../../../provider/WeiUIProvider";
 import { Pagination } from "../Pagination";
 
 describe("Pagination", () => {
@@ -122,21 +123,36 @@ describe("Pagination", () => {
   describe("showTotal (P1)", () => {
     it("renders the default total label", () => {
       render(
-        <Pagination page={2} totalPages={5} onPageChange={vi.fn()} pageSize={10} total={42} showTotal />,
-      );
-      expect(screen.getByText(/11–20 of 42/)).toBeInTheDocument();
-    });
-
-    it("renders a custom total label via function", () => {
-      render(
         <Pagination
           page={2}
           totalPages={5}
           onPageChange={vi.fn()}
           pageSize={10}
           total={42}
-          showTotal={(total, [s, e]) => `Showing ${s}..${e} (total ${total})`}
+          showTotal
         />,
+      );
+      expect(screen.getByText(/11–20 of 42/)).toBeInTheDocument();
+    });
+
+    it("renders a custom total label through the strings table", () => {
+      render(
+        <WeiUIProvider
+          strings={{
+            pagination: {
+              range: (start, end, total) => `Showing ${start}..${end} (total ${total})`,
+            },
+          }}
+        >
+          <Pagination
+            page={2}
+            totalPages={5}
+            onPageChange={vi.fn()}
+            pageSize={10}
+            total={42}
+            showTotal
+          />
+        </WeiUIProvider>,
       );
       expect(screen.getByText(/Showing 11..20 \(total 42\)/)).toBeInTheDocument();
     });
@@ -170,10 +186,7 @@ describe("Pagination", () => {
           onPageSizeChange={onPageSizeChange}
         />,
       );
-      await user.selectOptions(
-        screen.getByRole("combobox", { name: /rows per page/i }),
-        "25",
-      );
+      await user.selectOptions(screen.getByRole("combobox", { name: /rows per page/i }), "25");
       expect(onPageSizeChange).toHaveBeenCalledWith(25);
     });
   });

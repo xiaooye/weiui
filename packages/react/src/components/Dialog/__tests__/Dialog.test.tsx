@@ -1,14 +1,14 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import {
   Dialog,
-  DialogTrigger,
+  DialogClose,
   DialogContent,
+  DialogDescription,
   DialogOverlay,
   DialogTitle,
-  DialogDescription,
-  DialogClose,
+  DialogTrigger,
 } from "../Dialog";
 
 function TestDialog() {
@@ -49,8 +49,12 @@ describe("Dialog (react)", () => {
     expect(dialog).toHaveClass("wui-dialog__content");
   });
 
-  it("DialogOverlay renders with wui-dialog__overlay class", () => {
-    const { container } = render(<DialogOverlay data-testid="ov" />);
+  it("DialogOverlay renders with wui-dialog__overlay class, inside its Dialog", () => {
+    const { container } = render(
+      <Dialog>
+        <DialogOverlay data-testid="ov" />
+      </Dialog>,
+    );
     expect(container.querySelector(".wui-dialog__overlay")).not.toBeNull();
   });
 

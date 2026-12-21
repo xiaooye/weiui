@@ -1,0 +1,14 @@
+WuiMessageElement	class WuiMessageElement extends WuiElement<WuiMessageEventMap>
+WuiMessageElement.announce	announce: "status" | "sentences" | "complete" | undefined
+WuiMessageElement.authorName	authorName: string | undefined
+WuiMessageElement.error	error: { message: string; } | undefined
+WuiMessageElement.family	static readonly family: Family
+WuiMessageElement.index	index: number | undefined
+WuiMessageElement.messageRole	messageRole: MessageRole
+WuiMessageElement.status	status: MessageStatus
+WuiMessageEventMap	interface WuiMessageEventMap extends HTMLElementEventMap
+defineMessage	function defineMessage(): void
+internal:Family	as in elements/index.sig.txt
+internal:MessageRole	as in core/ai.sig.txt
+internal:MessageStatus	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

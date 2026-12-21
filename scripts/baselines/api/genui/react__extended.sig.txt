@@ -1,0 +1,4 @@
+extendedAdapters	const extendedAdapters: Readonly<Record<string, Adapter>>
+extendedComponents	const extendedComponents: ReactComponents
+internal:Adapter	as in genui/react.sig.txt
+internal:ReactComponents	as in genui/react.sig.txt

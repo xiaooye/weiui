@@ -1,6 +1,6 @@
 "use client";
-import { useId, useState, useEffect } from "react";
 import { Textarea } from "@weiui/react";
+import { useEffect, useId, useState } from "react";
 
 export interface ControlObjectProps {
   label: string;

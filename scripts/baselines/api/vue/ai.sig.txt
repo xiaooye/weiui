@@ -1,0 +1,340 @@
+AiProvider	const AiProvider: Vue component
+AiProvider.$props.announce	announce?: "complete" | "sentences" | "status"
+AiProvider.$props.announcer	announcer?: Announcer
+AiProvider.$props.defaults	defaults?: ComponentDefaults
+AiProvider.$props.dir	dir?: "ltr" | "rtl"
+AiProvider.$props.locale	locale?: string
+AiProvider.$props.strings	strings?: Partial<AiStrings>
+AiProvider.$slots.default	default?: () => VNode[]
+CitationMarker	const CitationMarker: Vue component
+CitationMarker.$props.sourceId	sourceId: string
+CitationSource	const CitationSource: Vue component
+CitationSource.$props.sourceId	sourceId: string
+CitationSources	const CitationSources: Vue component
+CitationSources.$props.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+CitationSources.$slots.default	default?: () => VNode[]
+Citations	const Citations: Vue component
+Citations.$props.allowedProtocols	allowedProtocols?: ReadonlyArray<string>
+Citations.$props.id	id?: string
+Citations.$props.linkTarget	linkTarget?: "_blank" | "_self"
+Citations.$props.numbers	numbers?: ReadonlyMap<string, number>
+Citations.$props.sources	sources: ReadonlyArray<SourcePart>
+Citations.$slots.default	default?: () => VNode[]
+CodeBlock	const CodeBlock: Vue component
+CodeBlock.$props.code	code: string
+CodeBlock.$props.copiedDuration	copiedDuration?: number
+CodeBlock.$props.copyText	copyText?: (text: string) => Promise<void> | void
+CodeBlock.$props.defaultWrap	defaultWrap?: boolean
+CodeBlock.$props.highlight	highlight?: (code: string, language: string | undefined) => readonly (readonly HighlightToken[])[]
+CodeBlock.$props.id	id?: string
+CodeBlock.$props.language	language?: string
+CodeBlock.$props.onCopy	onCopy?: (_text: string) => any
+CodeBlock.$props.onUpdate:wrap	onUpdate:wrap?: (_value: boolean) => any
+CodeBlock.$props.streaming	streaming?: boolean
+CodeBlock.$props.wrap	wrap?: boolean
+CodeBlock.$slots.default	default?: () => VNode[]
+CodeBlockCode	const CodeBlockCode: Vue component
+CodeBlockCopy	const CodeBlockCopy: Vue component
+CodeBlockCopy.$slots.default	default?: () => VNode[]
+CodeBlockHeader	const CodeBlockHeader: Vue component
+CodeBlockHeader.$props.asChild	asChild?: boolean
+CodeBlockHeader.$slots.default	default?: () => VNode[]
+CodeBlockLanguage	const CodeBlockLanguage: Vue component
+CodeBlockLanguage.$slots.default	default?: () => VNode[]
+CodeBlockWrap	const CodeBlockWrap: Vue component
+CodeBlockWrap.$slots.default	default?: () => VNode[]
+Confirmation	const Confirmation: Vue component
+Confirmation.$props.announce	announce?: boolean
+Confirmation.$props.approveLabel	approveLabel?: string
+Confirmation.$props.denyLabel	denyLabel?: string
+Confirmation.$props.description	description?: string
+Confirmation.$props.destructive	destructive?: boolean
+Confirmation.$props.editLabel	editLabel?: string
+Confirmation.$props.focusOnAppear	focusOnAppear?: boolean
+Confirmation.$props.id	id?: string
+Confirmation.$props.initialFocus	initialFocus?: "approve" | "deny"
+Confirmation.$props.onApprove	onApprove?: () => any
+Confirmation.$props.onDeny	onDeny?: () => any
+Confirmation.$props.onEdit	onEdit?: () => any
+Confirmation.$props.presentation	presentation?: "dialog" | "inline"
+Confirmation.$props.status	status: "approved" | "denied" | "edited" | "pending"
+Confirmation.$props.streaming	streaming?: boolean
+Confirmation.$props.title	title: string
+Confirmation.$slots.default	default?: () => VNode[]
+Confirmation.$slots.details	details?: () => VNode[]
+ConfirmationActions	const ConfirmationActions: Vue component
+ConfirmationActions.$slots.default	default?: () => VNode[]
+ConfirmationApprove	const ConfirmationApprove: Vue component
+ConfirmationApprove.$slots.default	default?: () => VNode[]
+ConfirmationDeny	const ConfirmationDeny: Vue component
+ConfirmationDeny.$slots.default	default?: () => VNode[]
+ConfirmationDescription	const ConfirmationDescription: Vue component
+ConfirmationDescription.$slots.default	default?: () => VNode[]
+ConfirmationDetails	const ConfirmationDetails: Vue component
+ConfirmationDetails.$props.asChild	asChild?: boolean
+ConfirmationDetails.$slots.default	default?: () => VNode[]
+ConfirmationEdit	const ConfirmationEdit: Vue component
+ConfirmationEdit.$slots.default	default?: () => VNode[]
+ConfirmationEditor	const ConfirmationEditor: Vue component
+ConfirmationEditor.$props.asChild	asChild?: boolean
+ConfirmationEditor.$slots.default	default?: () => VNode[]
+ConfirmationResult	const ConfirmationResult: Vue component
+ConfirmationResult.$slots.default	default?: () => VNode[]
+ConfirmationTitle	const ConfirmationTitle: Vue component
+ConfirmationTitle.$props.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ConfirmationTitle.$slots.default	default?: () => VNode[]
+Message	const Message: Vue component
+Message.$props.announce	announce?: "complete" | "sentences" | "status"
+Message.$props.asChild	asChild?: boolean
+Message.$props.authorName	authorName?: string
+Message.$props.error	error?: { message: string; }
+Message.$props.id	id?: string
+Message.$props.index	index?: number
+Message.$props.role	role: "assistant" | "system" | "tool" | "user"
+Message.$props.status	status?: "complete" | "error" | "pending" | "stopped" | "streaming"
+Message.$slots.default	default?: () => VNode[]
+MessageActions	const MessageActions: Vue component
+MessageActions.$props.asChild	asChild?: boolean
+MessageActions.$slots.default	default?: () => VNode[]
+MessageAuthor	const MessageAuthor: Vue component
+MessageAuthor.$slots.default	default?: () => VNode[]
+MessageAvatar	const MessageAvatar: Vue component
+MessageAvatar.$props.src	src?: string
+MessageAvatar.$slots.default	default?: () => VNode[]
+MessageBody	const MessageBody: Vue component
+MessageBody.$props.parts	parts?: ReadonlyArray<MessagePart>
+MessageBody.$slots.default	default?: () => VNode[]
+MessageBody.$slots.part	part?: (scope: { part: NonNullable<readonly MessagePart[] | undefined> extends readonly (infer Each)[] ? Each : unknown; index: number; }) => VNode[]
+MessageFeedback	const MessageFeedback: Vue component
+MessageFeedback.$props.askReasonFor	askReasonFor?: "both" | "down" | "none"
+MessageFeedback.$props.comment	comment?: boolean
+MessageFeedback.$props.defaultValue	defaultValue?: "down" | "up"
+MessageFeedback.$props.id	id?: string
+MessageFeedback.$props.modelValue	modelValue?: "down" | "up"
+MessageFeedback.$props.onSubmit	onSubmit?: (_submission: MessageFeedbackSubmission) => any
+MessageFeedback.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: FeedbackValue) => any
+MessageFeedback.$props.reasons	reasons?: ReadonlyArray<CollectionItem>
+MessageFeedback.$slots.default	default?: () => VNode[]
+MessageFeedback.$slots.downIcon	downIcon?: () => VNode[]
+MessageFeedback.$slots.upIcon	upIcon?: () => VNode[]
+MessageFeedbackReasons	const MessageFeedbackReasons: Vue component
+MessageList	const MessageList: Vue component
+MessageList.$props.announce	announce?: "complete" | "sentences" | "status"
+MessageList.$props.count	count: number
+MessageList.$props.historyThreshold	historyThreshold?: number
+MessageList.$props.id	id?: string
+MessageList.$props.label	label?: string
+MessageList.$props.labelledBy	labelledBy?: string
+MessageList.$props.loadingHistory	loadingHistory?: boolean
+MessageList.$props.moreHistory	moreHistory?: boolean
+MessageList.$props.onLeave	onLeave?: (_direction: "before" | "after") => any
+MessageList.$props.onLoadHistory	onLoadHistory?: () => any
+MessageList.$props.onRequestVisible	onRequestVisible?: (_index: number) => any
+MessageList.$props.onStuckChange	onStuckChange?: (_stuck: boolean) => any
+MessageList.$props.stickThreshold	stickThreshold?: number
+MessageList.$props.total	total?: number
+MessageList.$slots.default	default?: () => VNode[]
+MessageList.$slots.jumpToLatest	jumpToLatest?: () => VNode[]
+MessageStatus	const MessageStatus: Vue component
+MessageStatus.$slots.default	default?: () => VNode[]
+MessageTime	const MessageTime: Vue component
+MessageTime.$props.asChild	asChild?: boolean
+MessageTime.$props.dateTime	dateTime?: string
+MessageTime.$slots.default	default?: () => VNode[]
+PromptAttachment	const PromptAttachment: Vue component
+PromptAttachment.$props.attachment	attachment: CorePromptAttachment
+PromptAttachment.$slots.default	default?: () => VNode[]
+PromptAttachmentError	const PromptAttachmentError: Vue component
+PromptAttachmentError.$slots.default	default?: () => VNode[]
+PromptAttachmentName	const PromptAttachmentName: Vue component
+PromptAttachmentName.$slots.default	default?: () => VNode[]
+PromptAttachmentProgress	const PromptAttachmentProgress: Vue component
+PromptAttachmentProgress.$props.asChild	asChild?: boolean
+PromptAttachmentProgress.$slots.default	default?: () => VNode[]
+PromptAttachmentRemove	const PromptAttachmentRemove: Vue component
+PromptAttachmentRemove.$slots.default	default?: () => VNode[]
+PromptAttachmentRetry	const PromptAttachmentRetry: Vue component
+PromptAttachmentRetry.$slots.default	default?: () => VNode[]
+PromptAttachments	const PromptAttachments: Vue component
+PromptAttachments.$props.accept	accept?: string
+PromptAttachments.$props.attachments	attachments?: ReadonlyArray<CorePromptAttachment>
+PromptAttachments.$props.defaultAttachments	defaultAttachments?: ReadonlyArray<CorePromptAttachment>
+PromptAttachments.$props.disabled	disabled?: boolean
+PromptAttachments.$props.id	id?: string
+PromptAttachments.$props.maxFiles	maxFiles?: number
+PromptAttachments.$props.maxSize	maxSize?: number
+PromptAttachments.$props.multiple	multiple?: boolean
+PromptAttachments.$props.onFilesAccepted	onFilesAccepted?: (_added: readonly CorePromptAttachment[]) => any
+PromptAttachments.$props.onReject	onReject?: (_rejection: FileRejection<import("../../core/index.js").FileInfo>) => any
+PromptAttachments.$props.onRetry	onRetry?: (_id: string) => any
+PromptAttachments.$props.onUpdate:attachments	onUpdate:attachments?: (_value: readonly CorePromptAttachment[]) => any
+PromptAttachments.$slots.default	default?: () => VNode[]
+PromptAttachmentsDropOverlay	const PromptAttachmentsDropOverlay: Vue component
+PromptAttachmentsDropOverlay.$slots.default	default?: () => VNode[]
+PromptAttachmentsList	const PromptAttachmentsList: Vue component
+PromptAttachmentsList.$slots.default	default?: () => VNode[]
+PromptAttachmentsPick	const PromptAttachmentsPick: Vue component
+PromptAttachmentsPick.$slots.default	default?: () => VNode[]
+PromptAttachmentsRejections	const PromptAttachmentsRejections: Vue component
+PromptInput	const PromptInput: Vue component
+PromptInput.$props.asChild	asChild?: boolean
+PromptInput.$props.attached	attached?: boolean
+PromptInput.$props.attachmentsPending	attachmentsPending?: boolean
+PromptInput.$props.clearOnSubmit	clearOnSubmit?: boolean
+PromptInput.$props.defaultValue	defaultValue?: string
+PromptInput.$props.disabled	disabled?: boolean
+PromptInput.$props.id	id?: string
+PromptInput.$props.label	label?: string
+PromptInput.$props.maxLength	maxLength?: number
+PromptInput.$props.maxRows	maxRows?: number
+PromptInput.$props.minRows	minRows?: number
+PromptInput.$props.modelValue	modelValue?: string
+PromptInput.$props.onStop	onStop?: () => any
+PromptInput.$props.onSubmit	onSubmit?: (value: string, details: PromptSubmitDetails) => unknown
+PromptInput.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: string) => any
+PromptInput.$props.streaming	streaming?: boolean
+PromptInput.$props.submitKey	submitKey?: "enter" | "mod-enter"
+PromptInput.$props.submitWhileStreaming	submitWhileStreaming?: boolean
+PromptInput.$slots.default	default?: () => VNode[]
+PromptInputHint	const PromptInputHint: Vue component
+PromptInputHint.$slots.default	default?: () => VNode[]
+PromptInputSubmit	const PromptInputSubmit: Vue component
+PromptInputSubmit.$slots.default	default?: () => VNode[]
+PromptInputTextarea	const PromptInputTextarea: Vue component
+PromptInputTextarea.$props.hint	hint?: boolean
+PromptInputToolbar	const PromptInputToolbar: Vue component
+PromptInputToolbar.$props.asChild	asChild?: boolean
+PromptInputToolbar.$slots.default	default?: () => VNode[]
+PromptSuggestion	const PromptSuggestion: Vue component
+PromptSuggestion.$props.index	index: number
+PromptSuggestion.$slots.default	default?: () => VNode[]
+PromptSuggestions	const PromptSuggestions: Vue component
+PromptSuggestions.$props.action	action?: "fill" | "send"
+PromptSuggestions.$props.id	id?: string
+PromptSuggestions.$props.items	items: ReadonlyArray<CollectionItem>
+PromptSuggestions.$props.label	label?: string
+PromptSuggestions.$props.onSelect	onSelect?: (_item: CollectionItem, _action: PromptSuggestionAction) => any
+PromptSuggestions.$slots.default	default?: () => VNode[]
+PromptTrigger	const PromptTrigger: Vue component
+PromptTrigger.$props.id	id?: string
+PromptTrigger.$props.loop	loop?: boolean
+PromptTrigger.$props.measureCaret	measureCaret?: CaretMeasure
+PromptTrigger.$props.onQueryChange	onQueryChange?: (_kind: string, _query: string) => any
+PromptTrigger.$props.onSelect	onSelect?: (kind: string, item: CorePromptTriggerItem) => unknown
+PromptTrigger.$props.triggers	triggers: ReadonlyArray<PromptTriggerDefinition>
+PromptTrigger.$slots.default	default?: () => VNode[]
+PromptTriggerEmpty	const PromptTriggerEmpty: Vue component
+PromptTriggerEmpty.$slots.default	default?: () => VNode[]
+PromptTriggerItem	const PromptTriggerItem: Vue component
+PromptTriggerItem.$props.index	index: number
+PromptTriggerItem.$slots.default	default?: () => VNode[]
+PromptTriggerPopup	const PromptTriggerPopup: Vue component
+PromptTriggerPopup.$slots.default	default?: () => VNode[]
+PromptTriggerPopup.$slots.item	item?: (scope: { item: NonNullable<readonly CorePromptTriggerItem[]> extends readonly (infer Each)[] ? Each : unknown; index: number; }) => VNode[]
+Reasoning	const Reasoning: Vue component
+Reasoning.$props.asChild	asChild?: boolean
+Reasoning.$props.defaultOpen	defaultOpen?: boolean
+Reasoning.$props.duration	duration?: number
+Reasoning.$props.id	id?: string
+Reasoning.$props.onUpdate:open	onUpdate:open?: (_value: boolean) => any
+Reasoning.$props.open	open?: boolean
+Reasoning.$props.redacted	redacted?: boolean
+Reasoning.$props.startedAt	startedAt?: number
+Reasoning.$props.streaming	streaming?: boolean
+Reasoning.$slots.default	default?: () => VNode[]
+ReasoningContent	const ReasoningContent: Vue component
+ReasoningContent.$slots.default	default?: () => VNode[]
+ReasoningTrigger	const ReasoningTrigger: Vue component
+ResponseError	const ResponseError: Vue component
+ResponseError.$props.announce	announce?: boolean
+ResponseError.$props.defaultOpen	defaultOpen?: boolean
+ResponseError.$props.details	details?: string
+ResponseError.$props.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ResponseError.$props.id	id?: string
+ResponseError.$props.message	message?: string
+ResponseError.$props.onRetry	onRetry?: () => any
+ResponseError.$props.onUpdate:open	onUpdate:open?: (_value: boolean) => any
+ResponseError.$props.open	open?: boolean
+ResponseError.$props.retryable	retryable?: boolean
+ResponseError.$props.retrying	retrying?: boolean
+ResponseError.$props.title	title?: string
+ResponseError.$slots.default	default?: () => VNode[]
+ResponseErrorDetails	const ResponseErrorDetails: Vue component
+ResponseErrorDetails.$slots.default	default?: () => VNode[]
+ResponseErrorRetry	const ResponseErrorRetry: Vue component
+SourceCard	const SourceCard: Vue component
+SourceCard.$props.allowedProtocols	allowedProtocols?: ReadonlyArray<string>
+SourceCard.$props.id	id?: string
+SourceCard.$props.linkTarget	linkTarget?: "_blank" | "_self"
+SourceCard.$props.onOpen	onOpen?: () => any
+SourceCard.$props.source	source: SourcePart
+SourceCard.$slots.icon	icon?: () => VNode[]
+StreamingText	const StreamingText: Vue component
+StreamingText.$props.allowImage	allowImage?: (url: URL) => boolean
+StreamingText.$props.allowedProtocols	allowedProtocols?: ReadonlyArray<string>
+StreamingText.$props.announce	announce?: "complete" | "off" | "sentences" | "status"
+StreamingText.$props.announceInterval	announceInterval?: number
+StreamingText.$props.announcePause	announcePause?: number
+StreamingText.$props.citations	citations?: ReadonlyArray<CitationRef>
+StreamingText.$props.headingOffset	headingOffset?: number
+StreamingText.$props.id	id?: string
+StreamingText.$props.linkHost	linkHost?: "always" | "mismatch" | "never"
+StreamingText.$props.linkTarget	linkTarget?: "_blank" | "_self"
+StreamingText.$props.markdown	markdown?: boolean
+StreamingText.$props.sourceNumbers	sourceNumbers?: ReadonlyMap<string, number>
+StreamingText.$props.streaming	streaming?: boolean
+StreamingText.$props.text	text?: string
+StreamingText.$slots.citation	citation?: (scope: { citation: NonNullable<NonNullable<NonNullable<readonly Block[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "inlines" extends keyof Each ? Each["inlines"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; }) => VNode[]
+StreamingText.$slots.code	code?: (scope: { code: ReturnType<typeof fenceCode>; language: NonNullable<NonNullable<readonly Block[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "language" extends keyof Each ? Each["language"] : undefined : never : never; streaming: boolean; }) => VNode[]
+TaskList	const TaskList: Vue component
+TaskList.$props.announce	announce?: "all" | "failures" | "none"
+TaskList.$props.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+TaskList.$props.id	id?: string
+TaskList.$props.label	label?: string
+TaskList.$props.tasks	tasks: ReadonlyArray<Task>
+TaskList.$slots.default	default?: () => VNode[]
+TaskListItem	const TaskListItem: Vue component
+TaskListItem.$props.task	task: Task
+ToolCall	const ToolCall: Vue component
+ToolCall.$props.defaultOpen	defaultOpen?: boolean
+ToolCall.$props.error	error?: string
+ToolCall.$props.formatValue	formatValue?: (value: unknown) => string
+ToolCall.$props.id	id?: string
+ToolCall.$props.input	input?: unknown
+ToolCall.$props.inputSummary	inputSummary?: string
+ToolCall.$props.maxChars	maxChars?: number
+ToolCall.$props.name	name: string
+ToolCall.$props.onUpdate:open	onUpdate:open?: (_value: boolean) => any
+ToolCall.$props.open	open?: boolean
+ToolCall.$props.output	output?: unknown
+ToolCall.$props.status	status: "awaiting-approval" | "denied" | "failed" | "pending" | "running" | "succeeded"
+ToolCall.$props.title	title?: string
+ToolCall.$slots.approval	approval?: () => VNode[]
+ToolCall.$slots.default	default?: () => VNode[]
+ToolCallApproval	const ToolCallApproval: Vue component
+ToolCallApproval.$props.asChild	asChild?: boolean
+ToolCallApproval.$slots.default	default?: () => VNode[]
+ToolCallContent	const ToolCallContent: Vue component
+ToolCallContent.$slots.default	default?: () => VNode[]
+ToolCallInput	const ToolCallInput: Vue component
+ToolCallInput.$props.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ToolCallOutput	const ToolCallOutput: Vue component
+ToolCallOutput.$props.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ToolCallStatus	const ToolCallStatus: Vue component
+ToolCallTrigger	const ToolCallTrigger: Vue component
+ToolCallTrigger.$slots.default	default?: () => VNode[]
+UsageMeter	const UsageMeter: Vue component
+UsageMeter.$props.compact	compact?: boolean
+UsageMeter.$props.id	id?: string
+UsageMeter.$props.label	label?: string
+UsageMeter.$props.max	max: number
+UsageMeter.$props.thresholds	thresholds?: UsageThresholds
+UsageMeter.$props.used	used: number
+UsageMeter.$props.valueText	valueText?: string
+WorkingStatus	const WorkingStatus: Vue component
+WorkingStatus.$props.active	active?: boolean
+WorkingStatus.$props.label	label?: string
+WorkingStatus.$props.minLabelInterval	minLabelInterval?: number
+WorkingStatus.$props.remindEvery	remindEvery?: number
+WorkingStatus.$props.showElapsed	showElapsed?: boolean
+WorkingStatus.$props.startedAt	startedAt?: number

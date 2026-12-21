@@ -1,0 +1,307 @@
+# AI components
+
+Components for building AI products: a conversation that streams, a prompt box, tool calls, reasoning, citations and the human approval of what an agent wants to do. They are presentational: they take plain data and render it. They make no network calls, run no model and import no AI SDK, so mapping what your SDK gives you to the shapes below is a few lines in your code, and WeiUI never has to follow an SDK's releases.
+
+They are in **preview**: the interface may still change before it is promised (see [versioning](https://github.com/xiaooye/weiui/blob/main/VERSIONING.md)). They exist for React (`@weiui/react/ai`, the unstyled layer `@weiui/react/ai/headless`), Vue (`@weiui/vue/ai`), Svelte (`@weiui/svelte/ai`) and Elements (one subpath per element, `@weiui/elements/ai/message-list`); the behavior lives once in the framework-neutral core (`@weiui/core/ai`). The examples on this page are React.
+
+```ts
+import "@weiui/css/ai.css"; // beside tokens.css and weiui.css: a page without a chat does not load it
+```
+
+## Three groups
+
+| Group | Components | What they are for |
+|-------|------------|-------------------|
+| Conversation | `MessageList`, `Message`, `StreamingText`, `CodeBlock` | the log of messages, stuck to the newest one; each message; Markdown that grows while it streams; code with a copy button |
+| Prompt input | `PromptInput`, `PromptAttachments`, `PromptTrigger`, `PromptSuggestions` | a multi-line field whose one button is Send, then Stop; file attachments; slash commands and mentions; suggested prompts |
+| Agent activity | `ToolCall`, `Reasoning`, `Citations`, `Confirmation`, `TaskList`, `UsageMeter`, `MessageFeedback`, `SourceCard`, `ResponseError`, `WorkingStatus` | what the agent is doing, thinking and citing; approving what it wants to do; the plan, the context used, the thumbs; a failed response with Retry |
+
+<Runtimes name="MessageList" />
+
+## The data model
+
+You hand the components plain objects. A conversation is a list of `Message`s, each a list of typed parts:
+
+```ts
+type MessageRole = "user" | "assistant" | "system" | "tool";
+type MessageStatus = "pending" | "streaming" | "complete" | "error" | "stopped";
+
+interface Message {
+  id: string; // unique in the list
+  role: MessageRole;
+  parts: readonly MessagePart[]; // may be empty while pending
+  status?: MessageStatus; // default "complete"
+  error?: { message: string; retryable?: boolean };
+}
+
+type MessagePart =
+  | { type: "text"; text: string; state?: "streaming" | "complete" }   // Markdown for the assistant, literal for the user
+  | { type: "reasoning"; text: string; state?: "streaming" | "complete"; redacted?: boolean }
+  | { type: "tool-call"; toolCallId: string; name: string; status: ToolCallStatus; input?: unknown; output?: unknown; error?: string }
+  | { type: "tool-result"; toolCallId: string; output?: unknown; error?: string }
+  | { type: "file"; mediaType: string; name?: string; url?: string }
+  | { type: "source"; sourceId: string; url?: string; title?: string; snippet?: string }
+  | { type: "data"; name: string; data: unknown }; // never rendered by WeiUI
+
+type ToolCallStatus = "pending" | "running" | "awaiting-approval" | "succeeded" | "failed" | "denied";
+```
+
+The types are exported from `@weiui/core/ai`, with `pairToolResults` (folds a separate `tool-result` into its call) and `numberSources` (the numbers citation markers show). Typical mappings from SDK shapes: a Vercel AI SDK `tool-<name>` part with `output-available` is a `tool-call` that `succeeded`; an Anthropic `thinking` block is a `reasoning` part and `redacted_thinking` one with `redacted: true`; an OpenAI `url_citation` annotation is a `CitationRef` on a `text` part plus a `source` part. The mapping is your adapter's, not the library's.
+
+## A conversation
+
+`MessageList` is the log: `role="log"`, named, stuck to the newest message as long as the reader has not scrolled away, with a jump-to-latest button when they have. Give it `count` and a `label`; give each `Message` its `index`.
+
+```tsx
+import type { Message as ChatMessage } from "@weiui/core/ai";
+import { AiProvider, Message, MessageAuthor, MessageBody, MessageList } from "@weiui/react/ai";
+
+const messages: ChatMessage[] = [
+  { id: "m1", role: "user", parts: [{ type: "text", text: "What is a focus trap?" }] },
+  {
+    id: "m2",
+    role: "assistant",
+    status: "complete",
+    parts: [{ type: "text", text: "A **focus trap** keeps `Tab` inside a dialog while it is open." }],
+  },
+];
+
+<AiProvider>
+  <MessageList label="Conversation" count={messages.length}>
+    {messages.map((message, index) => (
+      <Message
+        key={message.id}
+        index={index}
+        role={message.role}
+        status={message.status}
+        authorName={message.role === "user" ? "You" : "Assistant"}
+      >
+        <MessageAuthor />
+        <MessageBody parts={message.parts} />
+      </Message>
+    ))}
+  </MessageList>
+</AiProvider>
+```
+
+`MessageBody` renders text parts with `StreamingText` and gives every other part to its `part` prop: a node, or a function of `{ part, index }` (`part={({ part }) => part.type === "tool-call" ? <ToolCall … /> : null}`). A part the function returns nothing for renders nothing; `data` parts are never rendered by WeiUI. (The unstyled `MessageBody` of `@weiui/react/ai/headless` takes a `render` map by part type instead, and reports [WUI204](/docs/diagnostics#wui204) for a type with no renderer.) A `Message` that arrives live inside a `MessageList` needs its `index`.
+
+## Streaming
+
+You feed `StreamingText` the text so far, or the deltas; Core parses it into blocks and keeps every closed block the same object for the rest of the stream, so only the block being written is re-rendered, and selection, find-in-page and a screen reader's cursor stay put.
+
+```tsx
+import { useState } from "react";
+import { Button } from "@weiui/react";
+import { StreamingText } from "@weiui/react/ai";
+
+const [text, setText] = useState("");
+const [streaming, setStreaming] = useState(false);
+
+async function* tokens() {
+  for (const piece of ["A focus trap ", "keeps **Tab** ", "inside a dialog."]) yield piece;
+}
+
+async function ask() {
+  setText("");
+  setStreaming(true);
+  for await (const delta of tokens()) setText((so_far) => so_far + delta);
+  setStreaming(false);
+}
+
+<Button onClick={ask}>Ask</Button>
+<StreamingText text={text} streaming={streaming} />
+```
+
+- Updates are coalesced to at most one render per frame, however fast the chunks arrive.
+- Syntax that is still open is never shown half-way: an unclosed `**` is styled as if closed; a `[text](` link is not a link until its URL is complete and checked; a table row in progress waits. A character once shown only changes style, never position.
+- A code block streams line by line, with a language label once the info line ends. When the stream ends (`streaming` false) every unresolved marker becomes literal text.
+- Parsing is pure: the server and the client produce the same blocks from the same text, so there is no hydration mismatch.
+- Supported Markdown: paragraphs, headings, emphasis, strong, strikethrough, inline and fenced code, blockquotes, nested lists, tables, rules, links, autolinks. Raw HTML, indented code, footnotes and math render as text.
+
+## The prompt box
+
+One `button` is Send and, while a response streams, Stop: focus is not lost when the response starts or ends. Typing is never disabled while a response streams (that would drop focus and hide the draft from assistive technology); sending is, unless `submitWhileStreaming`. Enter does not send during IME composition.
+
+```tsx
+import { useState } from "react";
+import {
+  PromptInput,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+} from "@weiui/react/ai";
+
+const [streaming, setStreaming] = useState(false);
+
+<PromptInput
+  label="Message the assistant"
+  streaming={streaming}
+  onSubmit={() => setStreaming(true)}
+  onStop={() => setStreaming(false)}
+>
+  <PromptInputTextarea placeholder="Ask anything" />
+  <PromptInputToolbar>
+    <PromptInputSubmit />
+  </PromptInputToolbar>
+</PromptInput>
+```
+
+The field stays a `textbox`. Slash-command and mention lists (`PromptTrigger`) attach to it with `aria-controls`, `aria-activedescendant` and `aria-autocomplete="list"` rather than turning it into a combobox, which HTML-ARIA does not allow on a `textarea`.
+
+## Tool calls and the confirmation component
+
+`ToolCall` shows one invocation: a button naming the tool and its status, and, when opened, the input and output as text. When its status is `awaiting-approval` it shows what you pass as `approval`: your `Confirmation`.
+
+```tsx
+import { useState } from "react";
+import { AiProvider, Confirmation, ToolCall } from "@weiui/react/ai";
+
+const [decision, setDecision] = useState<"pending" | "approved" | "denied" | "edited">("pending");
+
+<AiProvider>
+<ToolCall
+  name="delete_file"
+  title="Delete a file"
+  status={decision === "pending" ? "awaiting-approval" : decision === "approved" ? "running" : "denied"}
+  input={{ path: "reports/2026-q4.csv" }}
+  approval={
+    <Confirmation
+      title="Delete reports/2026-q4.csv?"
+      description="The assistant wants to delete this file."
+      destructive
+      status={decision}
+      onApprove={() => setDecision("approved")}
+      onDeny={() => setDecision("denied")}
+    />
+  }
+/>
+</AiProvider>
+```
+
+`Confirmation` only asks and reports; it performs nothing and remembers nothing. Its rules are written so that an approval of something destructive is never one stray key away:
+
+- **The safe choice has first focus.** Deny is first in DOM and visual order and takes focus (a dialog presentation always takes focus; the inline one only if `focusOnAppear`). Asking for `initialFocus="approve"` on a `destructive` confirmation is ignored, with a development warning ([WUI205](/docs/diagnostics#wui205)).
+- **Nothing happens by timer.** No countdown, no auto-dismiss, no auto-approve, no single-key shortcut. Enter or Space act on the focused button only; Enter elsewhere in the region does nothing.
+- **Escape** does nothing inline, and Deny in the dialog presentation.
+- **No double activation.** After Approve or Deny the buttons are disabled until your `status` changes: the decision is yours to record, the component never assumes it.
+- It is inline by default (`role="region"`), so it does not steal focus from someone typing; `presentation="dialog"` is an `alertdialog` with Tab kept inside.
+- It announces itself politely ("Approval needed: …") and then the decision; once decided, the buttons go and the result takes focus if a button had it.
+
+## Untrusted content
+
+Model output, tool input and output, source titles and snippets and file names are untrusted, and are rendered so that they cannot run or load anything:
+
+| Content | Rendered as |
+|---------|-------------|
+| Markdown | elements built from a parsed tree, every string a text node: nothing reaches `innerHTML`, so cross-site scripting is excluded by construction, not by sanitizer configuration |
+| Raw HTML in Markdown | text, as typed. There is no `allowHtml` option |
+| Links | only `https:`, `http:` and `mailto:`, no credentials in the URL, no relative links (`checkLink`); anything else shows its text only. `rel="noopener noreferrer nofollow ugc"`, with a visually hidden "(opens in a new tab)", and the host shown when the link text names another one |
+| Images | the text `Image: {alt}`, never fetched, unless you give `allowImage(url)` and it says yes (a rendered image URL is a known channel for leaking data to an attacker through an injected prompt); an allowed image loads without a referrer |
+| Code | text; a highlighter you supply returns tokens with a whitelisted style, never HTML |
+| Tool input and output | text in a `pre`, never Markdown or HTML, cut at a maximum length |
+| Citations and source cards | titles and snippets as text; URLs through the same link check |
+
+Passing a custom renderer or `allowImage` without an allow-list is reported in development ([WUI206](/docs/diagnostics#wui206)). The link check is available to you:
+
+```ts
+import { checkLink } from "@weiui/core/ai";
+
+checkLink("https://example.com/docs"); // { href, protocol: "https:", host: "example.com", external: true }
+checkLink("javascript:alert(1)"); // undefined: render the text
+checkLink("/relative"); // undefined: not a link
+```
+
+## Announcements
+
+A streaming log read aloud chunk by chunk is unusable, so the message list is a `role="log"` with `aria-live="off"` and all speech goes through one announcer: two hidden live regions rendered at load, on the server too, so that the first announcement is heard. `AiProvider` renders them where you place it; a `MessageList` makes its own provider when there is none.
+
+| Mode (`announce` on the list or the provider) | What is spoken |
+|-----------------------------------------------|----------------|
+| `"status"` (the default) | "Responding", then "Response complete" (or "Response stopped"; an error is assertive: "Response failed: …") |
+| `"sentences"` | completed sentences while it streams, batched no more than once every 1.5 seconds, and the rest at the end |
+| `"complete"` | the whole text when the response ends |
+
+Only assistant messages are announced: your own message and history that loads on top are not (a list that gains older messages says "N earlier messages loaded"). Reasoning is never announced. Hydration is silent. Strings are in one table with `Intl` for numbers and plurals, overridable per language through `AiProvider`'s `strings` and `locale`.
+
+## Status of this surface
+
+- Preview, in every runtime. The behavior scenarios for these components are the same ones every runtime must pass; they have not been run with real screen readers.
+- `packages/core/src/ai` (the controllers) is framework-neutral and tested once; each runtime's components are generated from the same blueprints. What is still open is on the [roadmap](https://github.com/xiaooye/weiui/blob/main/ROADMAP.md).
+- The sentence-batching announce mode is untested by anyone we can cite: the default announces status only.
+
+## API reference
+
+Generated from the specification and the React types; every component of the three groups is listed here.
+
+<RuntimeTabs component="MessageList" />
+
+<ApiReference component="MessageList" />
+
+<RuntimeTabs component="Message" />
+
+<ApiReference component="Message" />
+
+<RuntimeTabs component="StreamingText" />
+
+<ApiReference component="StreamingText" />
+
+<RuntimeTabs component="CodeBlock" />
+
+<ApiReference component="CodeBlock" />
+
+<RuntimeTabs component="PromptInput" />
+
+<ApiReference component="PromptInput" />
+
+<RuntimeTabs component="PromptAttachments" />
+
+<ApiReference component="PromptAttachments" />
+
+<RuntimeTabs component="PromptTrigger" />
+
+<ApiReference component="PromptTrigger" />
+
+<RuntimeTabs component="PromptSuggestions" />
+
+<ApiReference component="PromptSuggestions" />
+
+<RuntimeTabs component="ToolCall" />
+
+<ApiReference component="ToolCall" />
+
+<RuntimeTabs component="Reasoning" />
+
+<ApiReference component="Reasoning" />
+
+<RuntimeTabs component="Citations" />
+
+<ApiReference component="Citations" />
+
+<RuntimeTabs component="Confirmation" />
+
+<ApiReference component="Confirmation" />
+
+<RuntimeTabs component="TaskList" />
+
+<ApiReference component="TaskList" />
+
+<RuntimeTabs component="UsageMeter" />
+
+<ApiReference component="UsageMeter" />
+
+<RuntimeTabs component="MessageFeedback" />
+
+<ApiReference component="MessageFeedback" />
+
+<RuntimeTabs component="SourceCard" />
+
+<ApiReference component="SourceCard" />
+
+<RuntimeTabs component="ResponseError" />
+
+<ApiReference component="ResponseError" />
+
+<RuntimeTabs component="WorkingStatus" />
+
+<ApiReference component="WorkingStatus" />

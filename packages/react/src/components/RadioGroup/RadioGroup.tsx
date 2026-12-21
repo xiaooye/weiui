@@ -1,263 +1,259 @@
+// Generated from packages/core/src/blueprint/components/radio-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 228e6d6c93a95291
 "use client";
 import {
+  announceFormValue,
+  fieldValidityProps,
+  formFieldInvalid,
+  type RadioGroupController,
+  type RadioGroupOrientation,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
   createContext,
-  useCallback,
-  useContext,
   forwardRef,
-  useRef,
-  useMemo,
-  type HTMLAttributes,
-  type InputHTMLAttributes,
-  type KeyboardEvent,
   type ReactNode,
+  useContext,
+  useMemo,
+  useRef,
 } from "react";
-import { useControllable, useId } from "@weiui/headless";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
+import {
+  FormValidationContext,
+  useFormValidationState,
+} from "../../headless/components/Form/form-context";
+import { useRadioGroup } from "../../headless/components/RadioGroup/use-radio-group";
+import { useControlLabelRef, useUniqueValue } from "../../headless/hooks/use-diagnostics";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
+import { useFollowing } from "../../headless/hooks/use-page";
+import { requireRoot } from "../../headless/utils/diagnostics";
+import { domProps } from "../../headless/utils/dom-props";
+import { keepTyped } from "../../headless/utils/keep-typed";
+import { mergeRefs } from "../../headless/utils/merge-refs";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
-interface RadioGroupContextValue {
-  name: string;
-  value: string;
-  onChange: (value: string) => void;
-  registerItem: (value: string, el: HTMLInputElement | null) => void;
-  onItemKeyDown: (event: KeyboardEvent<HTMLInputElement>, itemValue: string) => void;
-  /** When true, every item inherits disabled unless it sets its own. */
-  disabled?: boolean;
-  /** When true, every item receives `aria-required="true"`. */
-  required?: boolean;
-  /** When true, every item receives `aria-invalid="true"`. */
-  invalid?: boolean;
-}
+/** What RadioGroup gives its parts: a new object each render, so that each reads the controller afresh. */
+const RadioGroupContext = /* @__PURE__ */ createContext<{
+  readonly controller: RadioGroupController;
+  readonly defaultValue: string | undefined;
+} | null>(null);
 
-const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
+/** The classes of RadioGroup's variants, by prop and value. */
+const radioGroupVariants = {
+  size: { sm: "wui-radio-group--sm", md: "", lg: "wui-radio-group--lg" },
+} as const;
 
-function useRadioGroupContext() {
-  const ctx = useContext(RadioGroupContext);
-  if (!ctx) throw new Error("RadioGroupItem must be used within RadioGroup");
-  return ctx;
-}
-
-export interface RadioGroupProps extends HTMLAttributes<HTMLDivElement> {
-  /** Shared `name` attribute for every radio input in the group. Auto-generated when omitted. */
+export interface RadioGroupProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "children"
+    | "defaultValue"
+    | "disabled"
+    | "invalid"
+    | "name"
+    | "onValueChange"
+    | "orientation"
+    | "required"
+    | "size"
+    | "value"
+  > {
+  /** The `name` every radio shares, for forms. The group's ID when absent. */
   name?: string;
-  /** Controlled selected value. Pair with `onValueChange`. */
+  /**
+   * The owner's value, while it holds one: shown as given, and changes are only reported. With
+   * `onValueChange`, the owner holds it.
+   */
   value?: string;
-  /** Uncontrolled initial selected value. */
+  /** The value at first, while it holds its own state. */
   defaultValue?: string;
-  /** Called when the selected value changes. */
-  onValueChange?: (value: string) => void;
-  /** `RadioGroupItem` children composing the options. */
-  children: ReactNode;
-  /** Layout direction of the items. @default "horizontal" */
-  orientation?: "horizontal" | "vertical";
-  /** Visual size. Propagates to every item's radio + label. @default "md" */
-  size?: "sm" | "md" | "lg";
-  /** Disables every item in the group; individual items may still disable themselves. */
+  /** How the items are laid out. */
+  orientation?: RadioGroupOrientation;
+  /** Disables every item that does not set its own `disabled`. */
   disabled?: boolean;
-  /** Forwards `aria-required="true"` to every item. */
+  /** Marks the group required (`aria-required` on the radiogroup). */
   required?: boolean;
-  /** Forwards `aria-invalid="true"` to every item. */
+  /** Marks the group invalid (`aria-invalid` on the radiogroup, `data-invalid` on the items). */
   invalid?: boolean;
+  /** @remarks Size of the radio indicators in the group. */
+  size?: "sm" | "md" | "lg";
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (value: string) => void;
+  /** Its content, or a function of what it gives its content. */
+  children?: ReactNode | ((scope: { value: string }) => ReactNode);
 }
 
-export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
-  (
+export const RadioGroup = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, RadioGroupProps>(function RadioGroup(
     {
       name,
       value,
-      defaultValue = "",
+      defaultValue,
+      orientation = "horizontal",
+      disabled = false,
+      required = false,
+      invalid = false,
+      size: suppliedSize,
       onValueChange,
       children,
       className,
-      orientation = "horizontal",
-      size = "md",
+      ...rest
+    },
+    ref,
+  ) {
+    const configured = useProvided().defaults?.RadioGroup;
+    const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const form = useContext(FormValidationContext);
+    useFormValidationState(form);
+    const elementRef = useRef<HTMLDivElement>(null);
+    const formAnchorRef = useRef<HTMLInputElement>(null);
+    const controller = useRadioGroup({
+      id: rest.id,
+      name,
+      value,
+      defaultValue,
+      onValueChange,
+      orientation,
       disabled,
       required,
       invalid,
-      ...props
-    },
-    ref,
-  ) => {
-    const generatedName = useId("radio");
-    const groupName = name || generatedName;
-    const [currentValue, setCurrentValue] = useControllable({
-      value,
-      defaultValue,
-      onChange: onValueChange,
     });
-
-    // Preserve insertion order of registered items for arrow-key nav.
-    const itemsRef = useRef(new Map<string, HTMLInputElement>());
-    const orderRef = useRef<string[]>([]);
-
-    const registerItem = useCallback((itemValue: string, el: HTMLInputElement | null) => {
-      const map = itemsRef.current;
-      const order = orderRef.current;
-      if (el) {
-        map.set(itemValue, el);
-        if (!order.includes(itemValue)) order.push(itemValue);
-      } else {
-        map.delete(itemValue);
-        const idx = order.indexOf(itemValue);
-        if (idx >= 0) order.splice(idx, 1);
-      }
-    }, []);
-
-    const onItemKeyDown = useCallback(
-      (event: KeyboardEvent<HTMLInputElement>, itemValue: string) => {
-        const order = orderRef.current;
-        const map = itemsRef.current;
-        if (order.length === 0) return;
-        const idx = order.indexOf(itemValue);
-        if (idx < 0) return;
-        let nextIdx = -1;
-        switch (event.key) {
-          case "ArrowDown":
-          case "ArrowRight":
-            nextIdx = (idx + 1) % order.length;
-            break;
-          case "ArrowUp":
-          case "ArrowLeft":
-            nextIdx = (idx - 1 + order.length) % order.length;
-            break;
-          case "Home":
-            nextIdx = 0;
-            break;
-          case "End":
-            nextIdx = order.length - 1;
-            break;
-          default:
-            return;
-        }
-        event.preventDefault();
-        const nextValue = order[nextIdx];
-        if (nextValue == null) return;
-        setCurrentValue(nextValue);
-        const nextEl = map.get(nextValue);
-        nextEl?.focus();
-      },
-      [setCurrentValue],
-    );
-
-    const ctxValue = useMemo(
-      () => ({
-        name: groupName,
-        value: currentValue,
-        onChange: setCurrentValue,
-        registerItem,
-        onItemKeyDown,
-        disabled,
-        required,
-        invalid,
-      }),
-      [groupName, currentValue, setCurrentValue, registerItem, onItemKeyDown, disabled, required, invalid],
-    );
-
-    const sizeClass = size === "sm" ? "wui-radio-group--sm" : size === "lg" ? "wui-radio-group--lg" : "";
-
+    useFormReset(elementRef, () => controller.syncValue(defaultValue ?? ""));
+    const effect0 = value ?? controller.getState().value ?? "";
+    useFollowing(effect0, () => announceFormValue(formAnchorRef.current));
+    const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
+    const content =
+      typeof children === "function"
+        ? children({ value: value ?? controller.getState().value })
+        : children;
     return (
-      <RadioGroupContext.Provider value={ctxValue}>
+      <RadioGroupContext.Provider value={{ controller, defaultValue: defaultValue }}>
         <div
-          ref={ref}
-          role="radiogroup"
-          data-orientation={orientation}
-          data-disabled={disabled || undefined}
-          aria-invalid={invalid || undefined}
+          ref={setRef}
+          {...domProps<ComponentPropsWithoutRef<"div">>(
+            fieldValidityProps(controller.getRootProps(), field, formFieldInvalid(form, name)),
+            rest,
+          )}
           className={cn(
             "wui-radio-group",
             orientation === "vertical" && "wui-radio-group--vertical",
-            sizeClass,
+            radioGroupVariants.size[size],
             className,
           )}
-          {...props}
         >
-          {children}
+          {content}
+          <input
+            ref={formAnchorRef}
+            data-wui-component="radio-group"
+            data-part="hiddenInput"
+            data-wui-name={name}
+            data-wui-control={controller.getRootProps()?.attributes?.id}
+            type="hidden"
+            tabIndex={-1}
+            aria-hidden="true"
+            autoComplete="off"
+            disabled={disabled}
+            value={value ?? controller.getState().value ?? ""}
+            onChange={keepTyped}
+          />
         </div>
       </RadioGroupContext.Provider>
     );
-  },
+  }),
+  { displayName: "RadioGroup" },
 );
-RadioGroup.displayName = "RadioGroup";
 
 export interface RadioGroupItemProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "name" | "checked" | "onChange" | "size"> {
-  /** Value submitted/reported when this radio is selected. */
+  extends Omit<
+    ComponentPropsWithoutRef<"input">,
+    "children" | "description" | "disabled" | "label" | "value"
+  > {
+  /** The value the group takes when it is chosen. */
   value: string;
-  /** Visible label rendered next to the radio. */
+  /** The visible label; the default slot can stand in for it. */
   label?: string;
-  /** Optional helper text rendered beneath the label. Wired to `aria-describedby`. */
-  description?: ReactNode;
+  /** Text under the label that describes the radio; the `description` slot can stand in for it. */
+  description?: string | ReactNode;
+  /** Out of reach. While absent, the radio follows the group. */
+  disabled?: boolean;
+  /** Visible label or custom content for this radio option. */
+  children?: ReactNode;
 }
 
-export const RadioGroupItem = forwardRef<HTMLInputElement, RadioGroupItemProps>(
-  ({ value, label, description, className, id, onKeyDown, disabled, ...props }, ref) => {
-    const {
-      name,
-      value: groupValue,
-      onChange,
-      registerItem,
-      onItemKeyDown,
-      disabled: groupDisabled,
-      required: groupRequired,
-      invalid: groupInvalid,
-    } = useRadioGroupContext();
-    const generatedId = useId("radio-item");
-    const inputId = id || generatedId;
-    const descId = `${inputId}-desc`;
-    const hasDescription = description != null;
-
-    const setRef = useCallback(
-      (el: HTMLInputElement | null) => {
-        registerItem(value, el);
-        if (typeof ref === "function") ref(el);
-        else if (ref) (ref as React.MutableRefObject<HTMLInputElement | null>).current = el;
-      },
-      [registerItem, value, ref],
+export const RadioGroupItem = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLInputElement, RadioGroupItemProps>(function RadioGroupItem(
+    {
+      value,
+      label,
+      description,
+      disabled,
+      id: attrId,
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      style,
+      ...rest
+    },
+    ref,
+  ) {
+    const root = requireRoot(useContext(RadioGroupContext), "RadioGroup", "RadioGroupItem");
+    const controller = root.controller;
+    const radioRef = useRef<HTMLInputElement>(null);
+    const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, radioRef), [ref]);
+    const labelRef = useControlLabelRef<HTMLInputElement>("RadioGroupItem", setRef);
+    useUniqueValue(controller, "RadioGroup", "RadioGroupItem", value);
+    const labelProps = domProps<ComponentPropsWithoutRef<"label">>(
+      controller.getLabelProps(value, {
+        id: attrId,
+        disabled: disabled,
+        description: description != null || description != null,
+        describedBy: attrAriaDescribedby,
+      }),
     );
-
-    const existingDescribedBy = props["aria-describedby"] as string | undefined;
-    const describedBy =
-      hasDescription ? [existingDescribedBy, descId].filter(Boolean).join(" ") : existingDescribedBy;
-
-    const resolvedDisabled = disabled ?? groupDisabled;
-    const resolvedInvalid = groupInvalid;
-    const resolvedRequired = groupRequired;
-
     return (
-      <div className={cn("wui-radio", className)}>
+      <div style={{ ...style }} className={cn("wui-radio", className)}>
         <div className="wui-radio__row">
           <input
-            ref={setRef}
-            type="radio"
-            id={inputId}
-            name={name}
-            value={value}
+            ref={labelRef}
+            {...domProps<ComponentPropsWithoutRef<"input">>(
+              controller.getItemProps(value, {
+                id: attrId,
+                disabled: disabled,
+                description: description != null || description != null,
+                describedBy: attrAriaDescribedby,
+              }),
+              rest,
+            )}
             className="wui-radio__input"
-            checked={groupValue === value}
-            onChange={() => onChange(value)}
-            onKeyDown={(e) => {
-              onItemKeyDown(e, value);
-              onKeyDown?.(e);
-            }}
-            aria-invalid={resolvedInvalid || undefined}
-            aria-required={resolvedRequired || undefined}
-            data-invalid={resolvedInvalid || undefined}
-            {...props}
-            disabled={resolvedDisabled}
-            aria-describedby={describedBy}
           />
-          {label && (
-            <label htmlFor={inputId} className="wui-radio__label">
-              {label}
+          {children != null || label != null ? (
+            <label {...labelProps} htmlFor={labelProps.htmlFor} className="wui-radio__label">
+              {children ?? label}
             </label>
-          )}
+          ) : null}
         </div>
-        {hasDescription && (
-          <p id={descId} className="wui-radio__description">
-            {description}
+        {description != null || description != null ? (
+          <p
+            {...domProps<ComponentPropsWithoutRef<"p">>(
+              controller.getDescriptionProps(value, {
+                id: attrId,
+                disabled: disabled,
+                description: description != null || description != null,
+                describedBy: attrAriaDescribedby,
+              }),
+            )}
+            className="wui-radio__description"
+          >
+            {description ?? description}
           </p>
-        )}
+        ) : null}
       </div>
     );
-  },
+  }),
+  { displayName: "RadioGroupItem" },
 );
-RadioGroupItem.displayName = "RadioGroupItem";

@@ -1,0 +1,25 @@
+import { Slider as OtherSlider } from "other-lib";
+import { Alert as Notice, Sidebar, Slider, TimelineItem, Tooltip, Transfer, toast } from "@weiui/react";
+import * as Wui from "@weiui/react";
+
+export function Page({ rest, tone }: { rest: object; tone: "danger" | "info" }) {
+  return (
+    <>
+      <Slider value={3} onChange={(value) => console.log(value)} />
+      <Slider mode="range" onRangeChange={(pair) => console.log(pair)} />
+      <Slider onChange={() => {}} onRangeChange={() => {}} />
+      <OtherSlider onChange={() => {}} />
+      <Sidebar defaultOpen={false} open onOpenChange={() => {}} />
+      <Tooltip delay={300} closeDelay={100} />
+      <Wui.TooltipProvider delayDuration={0} />
+      <Notice variant="warning">Careful</Notice>
+      <TimelineItem title="Failed" color="danger" />
+      <TimelineItem title="Maybe" color={tone} />
+      <Wui.Rating {...rest} onChange={() => {}} />
+      <Transfer sourceItems={[]} onChange={(source, target) => console.log(source, target)} />
+      <button type="button" onClick={() => toast.error("Nope")}>
+        Fail
+      </button>
+    </>
+  );
+}

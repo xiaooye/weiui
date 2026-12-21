@@ -1,0 +1,3 @@
+WuiPromptTriggerElement	value
+WuiPromptTriggerEventMap	type
+definePromptTrigger	value

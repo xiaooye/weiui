@@ -1,0 +1,170 @@
+/* Confirmation (group C): rules on [data-wui-component="confirmation"], inside @layer wui-elements.
+   No entrance animation: its buttons are usable as soon as they are seen (§9). */
+@layer wui-elements {
+  [data-wui-component="confirmation"][data-part="root"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-3);
+    padding: var(--wui-spacing-4);
+    border: var(--wui-shape-border-width-medium) solid var(--wui-color-warning);
+    border-radius: var(--wui-shape-radius-md);
+    background: var(--wui-color-card);
+    color: var(--wui-color-card-foreground);
+    font-size: var(--wui-font-size-sm);
+  }
+
+  /* Destructive: a danger border, a warning line in words and a danger Approve, never color alone. */
+  [data-wui-component="confirmation"][data-part="root"][data-destructive] {
+    border-color: var(--wui-color-danger);
+  }
+
+  [data-wui-component="confirmation"][data-part="root"]:not([data-state="pending"]) {
+    border-color: var(--wui-color-border);
+    border-width: var(--wui-shape-border-width-thin);
+  }
+
+  /* As a dialog: centered over the page, everything else dimmed behind it. Centered by auto
+     margins between zero insets, not by a translate, which is physical and would push it off
+     the page in right-to-left. */
+  [data-wui-component="confirmation"][data-part="root"][data-presentation="dialog"] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    z-index: 100;
+    inline-size: min(32rem, calc(100vw - 2 * var(--wui-spacing-4)));
+    block-size: fit-content;
+    max-block-size: calc(100vh - 2 * var(--wui-spacing-4));
+    overflow: auto;
+    box-shadow:
+      var(--wui-elevation-4),
+      0 0 0 100vmax oklch(0 0 0 / 0.5);
+  }
+
+  [data-wui-component="confirmation"][data-part="title"] {
+    margin: 0;
+    font-size: var(--wui-font-size-base);
+    font-weight: var(--wui-font-weight-semibold);
+  }
+
+  [data-wui-component="confirmation"][data-part="description"] {
+    margin: 0;
+    color: var(--wui-color-muted-foreground);
+  }
+
+  [data-wui-component="confirmation"][data-part="warning"] {
+    margin: 0;
+    color: var(--wui-color-destructive-text);
+    font-weight: var(--wui-font-weight-semibold);
+  }
+
+  /* A warning triangle, drawn: generated text would join the accessible name. */
+  [data-wui-component="confirmation"][data-part="warning"]::before,
+  [data-wui-component="confirmation"][data-part="approve"][data-destructive]::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.9em;
+    block-size: 0.8em;
+    margin-inline-end: var(--wui-spacing-1);
+    background: currentColor;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    vertical-align: -0.05em;
+  }
+
+  [data-wui-component="confirmation"][data-part="details"] {
+    max-block-size: 20rem;
+    overflow: auto;
+    padding: var(--wui-spacing-2);
+    border-radius: var(--wui-shape-radius-sm);
+    background: var(--wui-color-muted);
+  }
+
+  /* What an owner puts in details (a checkbox and its label, a button): a 44 px target each. */
+  [data-wui-component="confirmation"][data-part="details"] label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+    min-block-size: 44px;
+  }
+
+  [data-wui-component="confirmation"][data-part="details"] :is(button, [role="button"], select) {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  [data-wui-component="confirmation"][data-part="actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-2);
+  }
+
+  [data-wui-component="confirmation"][data-part="actions"][hidden] {
+    display: none;
+  }
+
+  [data-wui-component="confirmation"][data-part="deny"],
+  [data-wui-component="confirmation"][data-part="edit"],
+  [data-wui-component="confirmation"][data-part="approve"] {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: var(--wui-spacing-4);
+    border: var(--wui-shape-border-width-medium) solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--wui-font-weight-medium);
+    cursor: pointer;
+  }
+
+  /*
+   * Approve sits last, apart from Deny and Edit. Its label is body-size text, which needs 7:1
+   * (AAA); a filled primary with primary-foreground measures 5.2:1 (the tokens ask 4.5:1 of
+   * that pair), so it is the accent's own text color on the accent's strongest tint, both
+   * enforced at 7:1, with the text color as its border.
+   */
+  [data-wui-component="confirmation"][data-part="approve"] {
+    margin-inline-start: auto;
+    border-color: var(--wui-color-primary-text);
+    background: color-mix(in oklch, var(--wui-color-primary) 20%, var(--wui-color-card));
+    color: var(--wui-color-primary-text);
+    font-weight: var(--wui-font-weight-semibold);
+  }
+
+  [data-wui-component="confirmation"][data-part="approve"][data-destructive] {
+    border-color: var(--wui-color-destructive-text);
+    background: color-mix(in oklch, var(--wui-color-destructive) 20%, var(--wui-color-card));
+    color: var(--wui-color-destructive-text);
+  }
+
+  [data-wui-component="confirmation"][aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  [data-wui-component="confirmation"][data-part="editor"][hidden] {
+    display: none;
+  }
+
+  [data-wui-component="confirmation"][data-part="result"] {
+    margin: 0;
+    font-weight: var(--wui-font-weight-semibold);
+  }
+
+  [data-wui-component="confirmation"][data-part="result"][data-state="approved"] {
+    color: var(--wui-color-success-text);
+  }
+
+  [data-wui-component="confirmation"][data-part="result"][data-state="denied"] {
+    color: var(--wui-color-destructive-text);
+  }
+
+  @media (forced-colors: active) {
+    [data-wui-component="confirmation"][data-part="approve"] {
+      border-color: ButtonText;
+    }
+
+    [data-wui-component="confirmation"][aria-disabled="true"] {
+      color: GrayText;
+    }
+  }
+}

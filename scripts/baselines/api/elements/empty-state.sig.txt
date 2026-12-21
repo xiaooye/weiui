@@ -1,0 +1,10 @@
+WuiEmptyStateElement	class WuiEmptyStateElement extends WuiElement<WuiEmptyStateEventMap>
+WuiEmptyStateElement.description	description: string | undefined
+WuiEmptyStateElement.emptyStateTitle	emptyStateTitle: string
+WuiEmptyStateElement.family	static readonly family: Family
+WuiEmptyStateElement.orientation	orientation: "vertical" | "horizontal"
+WuiEmptyStateElement.size	size: "sm" | "md" | "lg"
+WuiEmptyStateEventMap	interface WuiEmptyStateEventMap extends HTMLElementEventMap
+defineEmptyState	function defineEmptyState(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

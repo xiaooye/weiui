@@ -1,6 +1,6 @@
 # @weiui/css
 
-Framework-agnostic CSS-only components. Zero browser JavaScript. Works in plain HTML, Rails, Django, Phoenix, Astro, Solid, Svelte, Vue — any environment that can load CSS.
+Framework-agnostic CSS-only components. Zero browser JavaScript. Works in plain HTML, Rails, Django, Phoenix, Astro, Svelte, Vue — any environment that can load CSS.
 
 ## Install
 
@@ -57,7 +57,7 @@ The config tooling is Node/build-time only and uses no browser runtime JavaScrip
 
 Programmatic build tooling is available from `@weiui/css/config`. `@weiui/css/bundle-manifest.json` exposes the generated public fragment catalog; consumers should select public IDs, not internal source paths.
 
-For Solid, Svelte, Vue, or plain HTML the generated file is just CSS:
+For Svelte, Vue, or plain HTML the generated file is just CSS:
 
 ```css
 @import "@weiui/tokens/tokens.css";
@@ -100,7 +100,36 @@ Keep product identity in theme tokens; keep component structure, touch sizing, f
 - Logical properties only (`padding-inline-start`, `inset-inline-end`)
 - OKLCH colors throughout
 - Motion wrapped in `@media (prefers-reduced-motion: no-preference)`
-- No `!important`
+- Hover styles wrapped in `@media (hover: hover)`, so a tap never leaves a stuck hover
+- No `!important`, except the motion levels below, which must win over every component
+
+## Environment
+
+WeiUI adapts by capability, with nothing to configure:
+
+- **Target size.** Every control's hit area is at least `--wui-size-target` (44×44 CSS px, WCAG
+  2.5.5 AAA) on every pointer; checkbox, radio and switch labels are 44px-tall rows, small glyph
+  buttons (close, remove, clear) extend their hit area with an `::after`. `size="sm"` variants keep
+  their compact look only under the opt-in compact density: `data-wui-density="compact"` on any
+  ancestor, honoured only where every pointer is fine (no touch screen), lowers the target to
+  `--wui-size-target-compact` (24px, WCAG 2.5.8 AA).
+- **Motion**, three levels: _full_ (the default); _reduced_ (`prefers-reduced-motion: reduce`, or
+  `data-wui-motion="reduced"` on any ancestor) — nothing moves or scales, colors and opacity fade
+  in at most `--wui-motion-duration-fast`, keyframe animations stop except progress cues
+  (spinner, indeterminate progress), which pulse in place; _off_ (`data-wui-motion="off"` on any
+  ancestor) — no transitions or animations at all. A component keeps an essential cue under
+  reduced motion by naming a non-moving animation in `--wui-motion-reduced-animation`
+  (`wui-motion-pulse`).
+- **Color scheme.** `@weiui/tokens` declares `color-scheme` with the theme (`:root` light, `.dark`
+  dark, on the page or any subtree), so native fields, scrollbars and the canvas follow it.
+- **Text size.** Type tokens are `rem`: the browser's text-size setting scales them.
+- **Forced colors.** Every control keeps a border or outline, and states shown by a fill
+  (checked, selected, pressed, current) use the system's `Highlight` / `HighlightText`.
+- **More contrast / less transparency.** `prefers-contrast: more` strengthens every border and
+  makes the focus ring solid; it and `prefers-reduced-transparency: reduce` make translucent
+  surfaces (toast, color picker) opaque.
+- **Edges.** The app bar, bottom nav and toast region clear the safe-area insets; the sidebar is
+  `100dvh` tall; scrollers keep their overscroll to themselves and their scrollbar gutter.
 
 ## What's covered
 

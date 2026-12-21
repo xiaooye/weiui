@@ -1,6 +1,6 @@
 "use client";
 
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/react";
 
 export function TabsDemo() {
   return (
@@ -13,18 +13,21 @@ export function TabsDemo() {
         </TabsList>
         <TabsContent value="overview">
           <p style={{ margin: 0 }}>
-            A business-level design system with three consumption layers — CSS, headless, and styled React.
+            A business-level design system with three consumption layers — CSS, headless, and styled
+            React.
           </p>
         </TabsContent>
         <TabsContent value="features">
           <ul style={{ margin: 0, paddingInlineStart: "var(--wui-spacing-5)" }}>
             <li>66 components</li>
-            <li>WCAG AAA contrast</li>
+            <li>WCAG 2.2 AA</li>
             <li>Full keyboard support</li>
           </ul>
         </TabsContent>
         <TabsContent value="pricing">
-          <p style={{ margin: 0 }}>Free and open source. MIT licensed.</p>
+          <p style={{ margin: 0 }}>
+            Free for commercial use. Keep the WeiUI acknowledgment when redistributing.
+          </p>
         </TabsContent>
       </Tabs>
     </div>

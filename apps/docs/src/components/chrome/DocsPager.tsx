@@ -1,12 +1,16 @@
 "use client";
 
+import { Card, Grid, Stack, Text } from "@weiui/react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
-import { Card, Grid, Stack, Text } from "@weiui/react";
-import { siteConfig, type SidebarItem } from "../../lib/site-config";
+import { useLocalizedHref, useMessages } from "../../i18n/client";
+import { stripLocale } from "../../i18n/config";
+import { type SidebarItem, siteConfig } from "../../lib/site-config";
 
 export function DocsPager() {
-  const pathname = usePathname();
+  const pathname = stripLocale(usePathname() ?? "/");
+  const messages = useMessages();
+  const localized = useLocalizedHref();
   const allItems: readonly SidebarItem[] = siteConfig.sidebarGroups.flatMap(
     (g) => g.items as readonly SidebarItem[],
   );
@@ -15,46 +19,47 @@ export function DocsPager() {
   const prev = allItems[idx - 1];
   const next = allItems[idx + 1];
 
+  if (!prev && !next) return null;
+
   return (
     <Grid
-      columns={2}
       gap={4}
       role="navigation"
-      aria-label="Pager"
+      aria-label={messages.landmarks.pager}
       className="wui-docs-pager"
     >
       {prev ? (
         <Card variant="outlined" asChild className="wui-docs-pager__card">
-          <NextLink href={prev.href}>
+          <NextLink href={localized(prev.href)}>
             <Stack direction="column" gap={1}>
               <Text size="xs" color="muted">
-                {"\u2190"} Previous
+                {"\u2190"} {messages.pager.previous}
               </Text>
               <Text size="base" weight="medium">
-                {prev.label}
+                {messages.nav[prev.href]}
               </Text>
             </Stack>
           </NextLink>
         </Card>
-      ) : (
-        <span />
-      )}
+      ) : null}
       {next ? (
-        <Card variant="outlined" asChild className="wui-docs-pager__card wui-docs-pager__card--next">
-          <NextLink href={next.href}>
+        <Card
+          variant="outlined"
+          asChild
+          className="wui-docs-pager__card wui-docs-pager__card--next"
+        >
+          <NextLink href={localized(next.href)}>
             <Stack direction="column" gap={1}>
               <Text size="xs" color="muted">
-                Next {"\u2192"}
+                {messages.pager.next} {"\u2192"}
               </Text>
               <Text size="base" weight="medium">
-                {next.label}
+                {messages.nav[next.href]}
               </Text>
             </Stack>
           </NextLink>
         </Card>
-      ) : (
-        <span />
-      )}
+      ) : null}
     </Grid>
   );
 }

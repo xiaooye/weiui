@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Alert, AlertTitle, AlertDescription } from "../Alert";
+import { describe, expect, it, vi } from "vitest";
+import { Alert, AlertDescription, AlertTitle } from "../Alert";
 
 describe("Alert", () => {
   it("has role=alert", () => {
@@ -21,19 +21,19 @@ describe("Alert", () => {
   });
 
   it("applies variant class for destructive", () => {
-    render(<Alert variant="destructive">Error</Alert>);
+    render(<Alert color="destructive">Error</Alert>);
     const el = screen.getByRole("alert");
     expect(el.className).toContain("wui-alert--destructive");
   });
 
   it("applies variant class for success", () => {
-    render(<Alert variant="success">Success</Alert>);
+    render(<Alert color="success">Success</Alert>);
     const el = screen.getByRole("alert");
     expect(el.className).toContain("wui-alert--success");
   });
 
   it("applies variant class for warning", () => {
-    render(<Alert variant="warning">Warning</Alert>);
+    render(<Alert color="warning">Warning</Alert>);
     const el = screen.getByRole("alert");
     expect(el.className).toContain("wui-alert--warning");
   });
@@ -48,11 +48,11 @@ describe("Alert", () => {
   it("renders a default icon for each variant", () => {
     const { rerender } = render(<Alert>i</Alert>);
     expect(screen.getByRole("alert").querySelector(".wui-alert__icon")).toBeInTheDocument();
-    rerender(<Alert variant="success">s</Alert>);
+    rerender(<Alert color="success">s</Alert>);
     expect(screen.getByRole("alert").querySelector(".wui-alert__icon")).toBeInTheDocument();
-    rerender(<Alert variant="warning">w</Alert>);
+    rerender(<Alert color="warning">w</Alert>);
     expect(screen.getByRole("alert").querySelector(".wui-alert__icon")).toBeInTheDocument();
-    rerender(<Alert variant="destructive">d</Alert>);
+    rerender(<Alert color="destructive">d</Alert>);
     expect(screen.getByRole("alert").querySelector(".wui-alert__icon")).toBeInTheDocument();
   });
 
@@ -79,7 +79,11 @@ describe("Alert", () => {
   it("dismissing hides the alert and calls onDismiss", async () => {
     const user = userEvent.setup();
     const onDismiss = vi.fn();
-    render(<Alert dismissible onDismiss={onDismiss}>msg</Alert>);
+    render(
+      <Alert dismissible onDismiss={onDismiss}>
+        msg
+      </Alert>,
+    );
     await user.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();

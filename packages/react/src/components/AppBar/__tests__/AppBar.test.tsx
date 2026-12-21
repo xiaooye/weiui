@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { AppBar, AppBarBrand, AppBarNav, AppBarLink, AppBarActions } from "../AppBar";
+import { describe, expect, it } from "vitest";
+import { AppBar, AppBarActions, AppBarBrand, AppBarLink, AppBarNav } from "../AppBar";
 
 describe("AppBar", () => {
   it("renders children inside a header element", () => {
@@ -51,7 +51,7 @@ describe("AppBar", () => {
     expect(home).not.toHaveAttribute("aria-current");
     expect(home).not.toHaveAttribute("data-active");
     expect(about).toHaveAttribute("aria-current", "page");
-    expect(about).toHaveAttribute("data-active", "true");
+    expect(about).toHaveAttribute("data-active", "");
   });
 
   it("renders AppBarLink as a button by default (not anchor)", () => {

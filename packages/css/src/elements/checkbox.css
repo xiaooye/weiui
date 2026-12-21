@@ -4,7 +4,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--wui-spacing-1);
-    min-block-size: 44px;
+    min-block-size: var(--wui-size-target);
     cursor: pointer;
   }
   .wui-checkbox__row {
@@ -20,7 +20,7 @@
   }
   .wui-checkbox__error {
     font-size: var(--wui-font-size-xs);
-    color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
     padding-inline-start: calc(20px + var(--wui-spacing-2));
     margin: 0;
   }
@@ -30,7 +30,7 @@
     flex-shrink: 0;
     inline-size: 20px;
     block-size: 20px;
-    border: 1.5px solid var(--wui-color-border);
+    border: 1.5px solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-sm);
     background-color: var(--wui-color-background);
     display: inline-grid;
@@ -47,8 +47,10 @@
     background-color: currentColor;
     clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
   }
-  .wui-checkbox__input:hover:not(:disabled) {
-    border-color: var(--wui-color-primary);
+  @media (hover: hover) {
+    .wui-checkbox__input:hover:not(:disabled) {
+      border-color: var(--wui-color-primary);
+    }
   }
   .wui-checkbox__input:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -75,7 +77,18 @@
   }
   .wui-checkbox__input[aria-invalid="true"],
   .wui-checkbox__input[data-invalid] {
+    border-style: dashed;
     border-color: var(--wui-color-destructive);
+  }
+  /* The label is the control's hit area (a click on it toggles the control, and the browser joins
+     its box to the control's): a row --wui-size-target tall, with the box centred in it.
+     Elements wraps the control in a plain label. */
+  .wui-checkbox__label,
+  .wui-checkbox > label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+    min-block-size: var(--wui-size-target);
   }
   .wui-checkbox__label {
     font-size: var(--wui-font-size-sm);
@@ -88,29 +101,63 @@
     opacity: 0.5;
   }
   /* Sizes */
-  .wui-checkbox--sm .wui-checkbox__input { inline-size: 16px; block-size: 16px; }
-  .wui-checkbox--sm .wui-checkbox__input::before { inline-size: 10px; block-size: 10px; }
-  .wui-checkbox--sm .wui-checkbox__label { font-size: var(--wui-font-size-xs); }
-  .wui-checkbox--lg .wui-checkbox__input { inline-size: 24px; block-size: 24px; }
-  .wui-checkbox--lg .wui-checkbox__input::before { inline-size: 14px; block-size: 14px; }
-  .wui-checkbox--lg .wui-checkbox__label { font-size: var(--wui-font-size-base); }
+  .wui-checkbox--sm .wui-checkbox__input {
+    inline-size: 16px;
+    block-size: 16px;
+  }
+  .wui-checkbox--sm .wui-checkbox__input::before {
+    inline-size: 10px;
+    block-size: 10px;
+  }
+  .wui-checkbox--sm .wui-checkbox__label {
+    font-size: var(--wui-font-size-xs);
+  }
+  .wui-checkbox--lg .wui-checkbox__input {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+  .wui-checkbox--lg .wui-checkbox__input::before {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+  .wui-checkbox--lg .wui-checkbox__label {
+    font-size: var(--wui-font-size-base);
+  }
   /* Colors — swap check background/border + hover color to the matching token. */
-  .wui-checkbox--color-success .wui-checkbox__input { color: var(--wui-color-success-foreground); }
-  .wui-checkbox--color-success .wui-checkbox__input:hover:not(:disabled) { border-color: var(--wui-color-success); }
+  .wui-checkbox--color-success .wui-checkbox__input {
+    color: var(--wui-color-success-foreground);
+  }
+  @media (hover: hover) {
+    .wui-checkbox--color-success .wui-checkbox__input:hover:not(:disabled) {
+      border-color: var(--wui-color-success);
+    }
+  }
   .wui-checkbox--color-success .wui-checkbox__input:checked,
   .wui-checkbox--color-success .wui-checkbox__input:indeterminate {
     background-color: var(--wui-color-success);
     border-color: var(--wui-color-success);
   }
-  .wui-checkbox--color-warning .wui-checkbox__input { color: var(--wui-color-warning-foreground); }
-  .wui-checkbox--color-warning .wui-checkbox__input:hover:not(:disabled) { border-color: var(--wui-color-warning); }
+  .wui-checkbox--color-warning .wui-checkbox__input {
+    color: var(--wui-color-warning-foreground);
+  }
+  @media (hover: hover) {
+    .wui-checkbox--color-warning .wui-checkbox__input:hover:not(:disabled) {
+      border-color: var(--wui-color-warning);
+    }
+  }
   .wui-checkbox--color-warning .wui-checkbox__input:checked,
   .wui-checkbox--color-warning .wui-checkbox__input:indeterminate {
     background-color: var(--wui-color-warning);
     border-color: var(--wui-color-warning);
   }
-  .wui-checkbox--color-destructive .wui-checkbox__input { color: var(--wui-color-destructive-foreground); }
-  .wui-checkbox--color-destructive .wui-checkbox__input:hover:not(:disabled) { border-color: var(--wui-color-destructive); }
+  .wui-checkbox--color-destructive .wui-checkbox__input {
+    color: var(--wui-color-destructive-foreground);
+  }
+  @media (hover: hover) {
+    .wui-checkbox--color-destructive .wui-checkbox__input:hover:not(:disabled) {
+      border-color: var(--wui-color-destructive);
+    }
+  }
   .wui-checkbox--color-destructive .wui-checkbox__input:checked,
   .wui-checkbox--color-destructive .wui-checkbox__input:indeterminate {
     background-color: var(--wui-color-destructive);
@@ -124,6 +171,34 @@
     }
     .wui-checkbox__input::before {
       transition: transform var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* Checked and mixed are a fill: drawn in the system's selection colors, which the browser
+       would otherwise replace with the canvas. */
+    .wui-checkbox .wui-checkbox__input {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      border-color: CanvasText;
+      color: HighlightText;
+    }
+    .wui-checkbox .wui-checkbox__input:is(:checked, :indeterminate) {
+      background-color: Highlight;
+      border-color: Highlight;
+    }
+    .wui-checkbox .wui-checkbox__input:disabled {
+      border-color: GrayText;
+    }
+    .wui-checkbox .wui-checkbox__input:disabled:is(:checked, :indeterminate) {
+      background-color: GrayText;
+      color: Canvas;
+    }
+    .wui-checkbox .wui-checkbox__input:is([aria-invalid="true"], [data-invalid]) {
+      border-width: var(--wui-shape-border-width-medium);
+    }
+    .wui-checkbox .wui-checkbox__input:focus-visible {
+      outline-color: Highlight;
     }
   }
 }

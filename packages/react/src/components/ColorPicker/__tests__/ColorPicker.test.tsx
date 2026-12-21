@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { ColorPicker } from "../ColorPicker";
 
 describe("ColorPicker", () => {
@@ -11,11 +11,16 @@ describe("ColorPicker", () => {
     expect(screen.getByLabelText("Color value (hex or oklch)")).toBeInTheDocument();
   });
 
-  it("typing a hex calls onChange", () => {
+  it("a hex typed in sets the color once Enter commits it, not while it is typed", async () => {
+    const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<ColorPicker defaultValue="#000000" onChange={onChange} />);
+    render(<ColorPicker defaultValue="#000000" onValueChange={onChange} />);
     const input = screen.getByLabelText("Color value (hex or oklch)") as HTMLInputElement;
-    fireEvent.change(input, { target: { value: "#112233" } });
+    await user.clear(input);
+    await user.type(input, "#112233");
+    expect(input.value).toBe("#112233");
+    expect(onChange).not.toHaveBeenCalled();
+    await user.keyboard("{Enter}");
     expect(onChange).toHaveBeenCalledWith("#112233");
   });
 
@@ -26,7 +31,7 @@ describe("ColorPicker", () => {
       <ColorPicker
         defaultValue="#000000"
         swatches={["#ff0000", "#00ff00"]}
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     );
     await user.click(screen.getByRole("option", { name: "#ff0000" }));
@@ -42,7 +47,7 @@ describe("ColorPicker", () => {
 
   it("clicking within the SV area updates the color", () => {
     const onChange = vi.fn();
-    render(<ColorPicker defaultValue="#ff0000" onChange={onChange} />);
+    render(<ColorPicker defaultValue="#ff0000" onValueChange={onChange} />);
     const sv = screen.getByLabelText("Saturation and value") as HTMLElement;
     // Provide a bounding box for jsdom
     vi.spyOn(sv, "getBoundingClientRect").mockReturnValue({
@@ -79,7 +84,7 @@ describe("ColorPicker", () => {
 
     it("alpha slider reports changes", () => {
       const onChange = vi.fn();
-      render(<ColorPicker defaultValue="#ff0000" showAlpha onChange={onChange} />);
+      render(<ColorPicker defaultValue="#ff0000" showAlpha onValueChange={onChange} />);
       const alpha = screen.getByLabelText("Alpha") as HTMLInputElement;
       fireEvent.change(alpha, { target: { value: "0.5" } });
       expect(onChange).toHaveBeenCalled();
@@ -100,9 +105,7 @@ describe("ColorPicker", () => {
 
     it("announces the selected color to a live region", async () => {
       const user = userEvent.setup();
-      render(
-        <ColorPicker defaultValue="#000000" swatches={["#ff0000"]} />,
-      );
+      render(<ColorPicker defaultValue="#000000" swatches={["#ff0000"]} />);
       await user.click(screen.getByRole("option", { name: "#ff0000" }));
       const live = document.querySelector('[aria-live="polite"][data-wui-color-picker-live]');
       expect(live).not.toBeNull();

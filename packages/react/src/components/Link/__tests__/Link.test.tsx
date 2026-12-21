@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
+import { createRef } from "react";
+import { describe, expect, it } from "vitest";
 import { Link } from "../Link";
 
 describe("Link", () => {
@@ -27,7 +27,11 @@ describe("Link", () => {
   });
 
   it("merges custom className", () => {
-    render(<Link href="/test" className="custom">Link</Link>);
+    render(
+      <Link href="/test" className="custom">
+        Link
+      </Link>,
+    );
     expect(screen.getByRole("link").className).toContain("custom");
   });
 

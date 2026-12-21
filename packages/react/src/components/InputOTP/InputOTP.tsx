@@ -1,148 +1,194 @@
+// Generated from packages/core/src/blueprint/components/input-otp.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 051a12ab3a0e0aee
 "use client";
-import { Fragment, forwardRef, useRef, useState } from "react";
+import {
+  announceFormValue,
+  fieldValidityProps,
+  formFieldInvalid,
+  type InputOTPController,
+  type OtpPattern,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  Fragment,
+  forwardRef,
+  type ReactNode,
+  useContext,
+  useRef,
+} from "react";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
+import {
+  FormValidationContext,
+  useFormValidationState,
+} from "../../headless/components/Form/form-context";
+import { useInputOTP } from "../../headless/components/InputOTP/use-input-otp";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
+import { useFollowing } from "../../headless/hooks/use-page";
+import { domProps } from "../../headless/utils/dom-props";
+import { keepTyped } from "../../headless/utils/keep-typed";
 import { cn } from "../../utils/cn";
 
-export type InputOTPPattern = "numeric" | "alphanumeric" | RegExp;
+/** What InputOTP gives its parts: a new object each render, so that each reads the controller afresh. */
+const InputOTPContext = /* @__PURE__ */ createContext<{
+  readonly controller: InputOTPController;
+} | null>(null);
 
-export interface InputOTPProps {
-  /** Number of character slots. @default 6 */
+export interface InputOTPProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "children"
+    | "defaultValue"
+    | "disabled"
+    | "form"
+    | "groups"
+    | "length"
+    | "name"
+    | "onComplete"
+    | "onValueChange"
+    | "pattern"
+    | "required"
+    | "value"
+  > {
+  /** How many slots there are. */
   length?: number;
-  /** Controlled value. Pair with onChange. */
+  /**
+   * The owner's value, while it holds one: shown as given, and changes are only reported. With
+   * `onValueChange`, the owner holds it.
+   */
   value?: string;
-  /** Initial value for uncontrolled mode. */
+  /** The value at first, while it holds its own state. */
   defaultValue?: string;
-  /** Called when the value changes. */
-  onChange?: (value: string) => void;
-  /** Fires when all `length` slots are filled. Receives the complete value. */
-  onComplete?: (value: string) => void;
-  /** Restrict input to numeric, alphanumeric, or a custom RegExp per character. */
-  pattern?: InputOTPPattern;
-  /** Split slots into visual groups separated by a dash, e.g. `[3, 3]` → `123-456`. */
-  groups?: number[];
-  /** Disables interaction and applies the disabled styling. */
+  pattern?: OtpPattern;
+  /** Sizes of the visual groups the slots fall into, as `[3, 3]`. */
+  groups?: readonly number[];
   disabled?: boolean;
-  /** Additional CSS classes merged onto the root element. */
-  className?: string;
+  /** Called with the whole value when an entry fills every slot. */
+  onComplete?: (value: string) => void;
+  /** The name the value is submitted under with a form: a hidden input carries it. */
+  name?: string;
+  /** The form is invalid while no value is chosen. */
+  required?: boolean;
+  /** The ID of the form the value is submitted with, when not the one it is in. */
+  form?: string;
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (value: string) => void;
+  /** This part has no default content slot; children are not rendered. */
+  children?: ReactNode;
 }
 
-const PATTERNS: Record<string, RegExp> = {
-  numeric: /^[0-9]$/,
-  alphanumeric: /^[0-9a-zA-Z]$/,
-};
-
-function patternFor(p: InputOTPPattern | undefined): RegExp {
-  if (!p) return PATTERNS.numeric!;
-  if (p instanceof RegExp) return p;
-  return PATTERNS[p] ?? PATTERNS.numeric!;
-}
-
-export const InputOTP = forwardRef<HTMLDivElement, InputOTPProps>(
-  (
+export const InputOTP = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, InputOTPProps>(function InputOTP(
     {
       length = 6,
-      value: controlled,
-      defaultValue = "",
-      onChange,
+      value,
+      defaultValue,
+      pattern,
+      groups,
+      disabled = false,
       onComplete,
+      name,
+      required = false,
+      form,
+      onValueChange,
+      "aria-label": attrAriaLabel,
+      children,
+      className,
+      ...rest
+    },
+    ref,
+  ) {
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const formContext = useContext(FormValidationContext);
+    useFormValidationState(formContext);
+    const formAnchorRef = useRef<HTMLInputElement>(null);
+    const controller = useInputOTP({
+      id: rest.id,
+      length,
+      value,
+      defaultValue,
+      onValueChange,
       pattern,
       groups,
       disabled,
-      className,
-    },
-    ref,
-  ) => {
-    const [internal, setInternal] = useState(defaultValue.slice(0, length));
-    const slots = controlled !== undefined ? controlled.slice(0, length) : internal;
-    const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
-    const rule = patternFor(pattern);
-
-    const update = (next: string) => {
-      const safe = next.slice(0, length);
-      if (controlled === undefined) setInternal(safe);
-      onChange?.(safe);
-      if (safe.length === length && onComplete) onComplete(safe);
-    };
-
-    const handleChange = (i: number, e: React.ChangeEvent<HTMLInputElement>) => {
-      const char = e.target.value.slice(-1);
-      if (!rule.test(char)) return;
-      const arr = slots.split("");
-      arr[i] = char;
-      const next = arr.join("").slice(0, length);
-      update(next);
-      if (i + 1 < length) inputRefs.current[i + 1]?.focus();
-    };
-
-    const handleKeyDown = (i: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === "Backspace") {
-        const arr = slots.split("");
-        if (arr[i]) {
-          arr[i] = "";
-          update(arr.join(""));
-        } else if (i > 0) {
-          arr[i - 1] = "";
-          update(arr.join(""));
-          inputRefs.current[i - 1]?.focus();
-        }
-      } else if (e.key === "ArrowLeft" && i > 0) {
-        e.preventDefault();
-        inputRefs.current[i - 1]?.focus();
-      } else if (e.key === "ArrowRight" && i < length - 1) {
-        e.preventDefault();
-        inputRefs.current[i + 1]?.focus();
-      }
-    };
-
-    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-      e.preventDefault();
-      const text = e.clipboardData.getData("text").replace(/\s/g, "").slice(0, length);
-      // Apply pattern: filter out chars that don't match
-      const filtered = text.split("").filter((ch) => rule.test(ch)).join("").slice(0, length);
-      update(filtered);
-      const focusIdx = Math.min(filtered.length, length - 1);
-      inputRefs.current[focusIdx]?.focus();
-    };
-
-    // Compute group boundaries — indices that should show a separator *after* them.
-    const separatorAfter = new Set<number>();
-    if (groups && groups.length > 1) {
-      let acc = 0;
-      for (let k = 0; k < groups.length - 1; k++) {
-        acc += groups[k]!;
-        separatorAfter.add(acc - 1);
-      }
-    }
-
+      onComplete,
+      label: attrAriaLabel,
+      field,
+    });
+    useFormReset(formAnchorRef, () => controller.reset());
+    const effect0 =
+      controller.getValue()?.length < controller.getLength() ? "" : controller.getValue();
+    useFollowing(effect0, () => announceFormValue(formAnchorRef.current));
     return (
-      <div ref={ref} className={cn("wui-input-otp", className)} role="group" aria-label="One-time password">
-        {Array.from({ length }, (_, i) => (
-          <Fragment key={i}>
+      <InputOTPContext.Provider value={{ controller }}>
+        <div
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
+          className={cn("wui-input-otp", className)}
+        >
+          {Array.from({ length: controller.getLength() }, (_, at) => at + 1).map((position) => (
+            <Fragment key={position}>
+              <input
+                {...domProps<ComponentPropsWithoutRef<"input">>(
+                  fieldValidityProps(
+                    controller.getSlotProps(position - 1),
+                    field,
+                    formFieldInvalid(formContext, name),
+                  ),
+                )}
+                className="wui-input-otp__slot"
+              />
+              {controller.hasSeparatorAfter(position - 1) ? (
+                <span
+                  {...domProps<ComponentPropsWithoutRef<"span">>(controller.getSeparatorProps())}
+                  className="wui-input-otp__separator"
+                >
+                  {"-"}
+                </span>
+              ) : null}
+            </Fragment>
+          ))}
+          {name != null ? (
             <input
-              ref={(el) => {
-                inputRefs.current[i] = el;
-              }}
-              type="text"
-              inputMode={pattern === "alphanumeric" || pattern instanceof RegExp ? "text" : "numeric"}
-              maxLength={1}
-              className="wui-input-otp__slot"
-              value={slots[i] ?? ""}
+              data-wui-component="input-otp"
+              data-part="hiddenInput"
+              type="hidden"
+              name={name}
+              form={form}
+              value={
+                controller.getValue()?.length < controller.getLength() ? "" : controller.getValue()
+              }
               disabled={disabled}
-              aria-label={`Digit ${i + 1}`}
-              autoComplete={i === 0 ? "one-time-code" : undefined}
-              onChange={(e) => handleChange(i, e)}
-              onKeyDown={(e) => handleKeyDown(i, e)}
-              onPaste={handlePaste}
-              onFocus={(e) => e.target.select()}
+              onChange={keepTyped}
             />
-            {separatorAfter.has(i) && (
-              <span className="wui-input-otp__separator" aria-hidden="true">
-                -
-              </span>
-            )}
-          </Fragment>
-        ))}
-      </div>
+          ) : null}
+          <input
+            ref={formAnchorRef}
+            data-wui-component="input-otp"
+            data-part="hiddenInput"
+            data-wui-name={name}
+            data-wui-control={controller.getRootProps()?.attributes?.id}
+            data-required={required ? "" : undefined}
+            type={required ? "text" : "hidden"}
+            form={form}
+            tabIndex={-1}
+            aria-hidden="true"
+            autoComplete="off"
+            required={required}
+            disabled={disabled}
+            value={
+              controller.getValue()?.length < controller.getLength() ? "" : controller.getValue()
+            }
+            onChange={keepTyped}
+            className={cn(required && "wui-sr-only") || undefined}
+          />
+        </div>
+      </InputOTPContext.Provider>
     );
-  },
+  }),
+  { displayName: "InputOTP" },
 );
-InputOTP.displayName = "InputOTP";

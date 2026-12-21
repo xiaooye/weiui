@@ -1,0 +1,13 @@
+WuiTabsElement	class WuiTabsElement extends WuiElement<WuiTabsEventMap>
+WuiTabsElement.activationMode	activationMode: TabsActivationMode
+WuiTabsElement.family	static readonly family: Family
+WuiTabsElement.loop	loop: boolean
+WuiTabsElement.orientation	orientation: TabsOrientation
+WuiTabsElement.value	value: string
+WuiTabsEventMap	interface WuiTabsEventMap extends HTMLElementEventMap
+WuiTabsEventMap."value-change"	"value-change": CustomEvent<string>
+defineTabs	function defineTabs(): void
+internal:Family	as in elements/index.sig.txt
+internal:TabsActivationMode	as in core/index.sig.txt
+internal:TabsOrientation	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

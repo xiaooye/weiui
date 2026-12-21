@@ -1,7 +1,26 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { SpeedDial } from "../SpeedDial";
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { SpeedDial, SpeedDialAction, type SpeedDialProps } from "../SpeedDial";
+
+/** The dial with its actions given as data, each one a `SpeedDialAction`. */
+function Dial({
+  actions,
+  ...props
+}: SpeedDialProps & {
+  actions: { id: string; icon: ReactNode; label: string; onClick?: () => void }[];
+}) {
+  return (
+    <SpeedDial {...props}>
+      {actions.map((action) => (
+        <SpeedDialAction key={action.id} label={action.label} onClick={action.onClick}>
+          {action.icon}
+        </SpeedDialAction>
+      ))}
+    </SpeedDial>
+  );
+}
 
 const actions = [
   { id: "add", icon: "+", label: "Add", onClick: vi.fn() },
@@ -10,30 +29,45 @@ const actions = [
 
 describe("SpeedDial", () => {
   it("renders trigger button", () => {
-    render(<SpeedDial actions={actions} />);
+    render(<Dial actions={actions} />);
     expect(screen.getByRole("button", { name: /open actions/i })).toBeInTheDocument();
   });
 
   it("actions are hidden by default", () => {
-    render(<SpeedDial actions={actions} />);
+    render(<Dial actions={actions} />);
     expect(screen.queryByRole("menuitem", { name: "Add" })).not.toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "Edit" })).not.toBeInTheDocument();
   });
 
   it("click trigger shows actions", async () => {
     const user = userEvent.setup();
-    render(<SpeedDial actions={actions} />);
+    render(<Dial actions={actions} />);
 
     await user.click(screen.getByRole("button", { name: /open actions/i }));
     expect(screen.getByRole("menuitem", { name: "Add" })).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "Edit" })).toBeInTheDocument();
   });
 
+  it("keeps one tab stop in the menu, which the arrows move along", async () => {
+    const user = userEvent.setup();
+    render(<Dial actions={actions} />);
+    await user.click(screen.getByRole("button", { name: /open actions/i }));
+    const add = screen.getByRole("menuitem", { name: "Add" });
+    const edit = screen.getByRole("menuitem", { name: "Edit" });
+    expect(add).toHaveAttribute("tabindex", "0");
+    expect(edit).toHaveAttribute("tabindex", "-1");
+    add.focus();
+    await user.keyboard("{ArrowDown}");
+    expect(edit).toHaveFocus();
+    expect(edit).toHaveAttribute("tabindex", "0");
+    expect(add).toHaveAttribute("tabindex", "-1");
+  });
+
   it("click action calls onClick and closes", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     const testActions = [{ id: "add", icon: "+", label: "Add", onClick }];
-    render(<SpeedDial actions={testActions} />);
+    render(<Dial actions={testActions} />);
 
     await user.click(screen.getByRole("button", { name: /open actions/i }));
     await user.click(screen.getByRole("menuitem", { name: "Add" }));
@@ -44,7 +78,7 @@ describe("SpeedDial", () => {
 
   it("trigger has aria-expanded reflecting state", async () => {
     const user = userEvent.setup();
-    render(<SpeedDial actions={actions} />);
+    render(<Dial actions={actions} />);
 
     const trigger = screen.getByRole("button", { name: /open actions/i });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -57,7 +91,7 @@ describe("SpeedDial", () => {
   // Wave 5d P0: Enter/Space on trigger opens, ArrowDown moves to first action
   it("Enter opens actions and focuses first action", async () => {
     const user = userEvent.setup();
-    render(<SpeedDial actions={actions} />);
+    render(<Dial actions={actions} />);
     const trigger = screen.getByRole("button", { name: /open actions/i });
     trigger.focus();
     await user.keyboard("{Enter}");
@@ -68,7 +102,7 @@ describe("SpeedDial", () => {
 
   it("ArrowDown moves focus to next action and wraps to first", async () => {
     const user = userEvent.setup();
-    render(<SpeedDial actions={actions} />);
+    render(<Dial actions={actions} />);
     const trigger = screen.getByRole("button", { name: /open actions/i });
     await user.click(trigger);
 
@@ -83,7 +117,7 @@ describe("SpeedDial", () => {
 
   it("ArrowUp moves focus backwards and wraps", async () => {
     const user = userEvent.setup();
-    render(<SpeedDial actions={actions} />);
+    render(<Dial actions={actions} />);
     await user.click(screen.getByRole("button", { name: /open actions/i }));
     const add = screen.getByRole("menuitem", { name: "Add" });
     const edit = screen.getByRole("menuitem", { name: "Edit" });
@@ -95,20 +129,18 @@ describe("SpeedDial", () => {
   // Wave 5d P0: Escape closes
   it("Escape closes the speed dial", async () => {
     const user = userEvent.setup();
-    render(<SpeedDial actions={actions} />);
+    render(<Dial actions={actions} />);
     await user.click(screen.getByRole("button", { name: /open actions/i }));
     expect(screen.getByRole("menuitem", { name: "Add" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
-    expect(
-      screen.queryByRole("menuitem", { name: "Add" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Add" })).not.toBeInTheDocument();
   });
 });
 
 // Phase 6H — SpeedDial P1 features
 describe("SpeedDial P1 additions", () => {
   it("defaults direction to 'up' and reflects it on the root", () => {
-    render(<SpeedDial actions={actions} />);
+    render(<Dial actions={actions} />);
     const root = screen.getByRole("group", { name: /speed dial/i });
     expect(root).toHaveAttribute("data-direction", "up");
     expect(root.className).toMatch(/wui-speed-dial--up/);
@@ -119,14 +151,14 @@ describe("SpeedDial P1 additions", () => {
     ["left" as const, "wui-speed-dial--left"],
     ["right" as const, "wui-speed-dial--right"],
   ])("direction=%s applies class %s", (direction, cls) => {
-    render(<SpeedDial actions={actions} direction={direction} />);
+    render(<Dial actions={actions} direction={direction} />);
     const root = screen.getByRole("group", { name: /speed dial/i });
     expect(root).toHaveAttribute("data-direction", direction);
     expect(root.className).toContain(cls);
   });
 
   it("trigger='hover' opens on pointerEnter", () => {
-    render(<SpeedDial actions={actions} trigger="hover" />);
+    render(<Dial actions={actions} trigger="hover" />);
     const root = screen.getByRole("group", { name: /speed dial/i });
     expect(root).toHaveAttribute("data-state", "closed");
     fireEvent.pointerEnter(root);
@@ -137,7 +169,7 @@ describe("SpeedDial P1 additions", () => {
   it("trigger='hover' closes on pointerLeave after 200ms grace", async () => {
     vi.useFakeTimers();
     try {
-      render(<SpeedDial actions={actions} trigger="hover" />);
+      render(<Dial actions={actions} trigger="hover" />);
       const root = screen.getByRole("group", { name: /speed dial/i });
       fireEvent.pointerEnter(root);
       expect(root).toHaveAttribute("data-state", "open");
@@ -156,7 +188,7 @@ describe("SpeedDial P1 additions", () => {
   it("trigger='hover' cancels close timer when pointer re-enters during grace", async () => {
     vi.useFakeTimers();
     try {
-      render(<SpeedDial actions={actions} trigger="hover" />);
+      render(<Dial actions={actions} trigger="hover" />);
       const root = screen.getByRole("group", { name: /speed dial/i });
       fireEvent.pointerEnter(root);
       fireEvent.pointerLeave(root);
@@ -174,7 +206,7 @@ describe("SpeedDial P1 additions", () => {
   });
 
   it("trigger='click' does not open on pointerEnter", () => {
-    render(<SpeedDial actions={actions} trigger="click" />);
+    render(<Dial actions={actions} trigger="click" />);
     const root = screen.getByRole("group", { name: /speed dial/i });
     fireEvent.pointerEnter(root);
     expect(root).toHaveAttribute("data-state", "closed");
@@ -184,7 +216,7 @@ describe("SpeedDial P1 additions", () => {
     const user = userEvent.setup();
     render(
       <div>
-        <SpeedDial actions={actions} />
+        <Dial actions={actions} />
         <button>Outside</button>
       </div>,
     );
@@ -192,12 +224,14 @@ describe("SpeedDial P1 additions", () => {
     const root = screen.getByRole("group", { name: /speed dial/i });
     expect(root).toHaveAttribute("data-state", "open");
     fireEvent.mouseDown(document.body);
+    expect(root).toHaveAttribute("data-state", "open");
+    fireEvent.mouseUp(document.body);
     expect(root).toHaveAttribute("data-state", "closed");
   });
 
   it("outside click does not close when clicking inside the dial", async () => {
     const user = userEvent.setup();
-    render(<SpeedDial actions={actions} />);
+    render(<Dial actions={actions} />);
     await user.click(screen.getByRole("button", { name: /open actions/i }));
     const root = screen.getByRole("group", { name: /speed dial/i });
     // mousedown inside the root (on the trigger button) should not close
@@ -208,7 +242,7 @@ describe("SpeedDial P1 additions", () => {
 
   it("each action exposes its index via --wui-speed-dial-index", async () => {
     const user = userEvent.setup();
-    render(<SpeedDial actions={actions} />);
+    render(<Dial actions={actions} />);
     await user.click(screen.getByRole("button", { name: /open actions/i }));
     const add = screen.getByRole("menuitem", { name: "Add" });
     const edit = screen.getByRole("menuitem", { name: "Edit" });
@@ -216,16 +250,20 @@ describe("SpeedDial P1 additions", () => {
     expect(edit.style.getPropertyValue("--wui-speed-dial-index")).toBe("1");
   });
 
-  it("each action has a tooltip with matching label", async () => {
+  it("each action's label shows as the pointer rests on it, unless the owner titles it", async () => {
     const user = userEvent.setup();
-    render(<SpeedDial actions={actions} />);
+    render(
+      <SpeedDial>
+        <SpeedDialAction label="Add">+</SpeedDialAction>
+        <SpeedDialAction label="Edit" title="Edit it">
+          E
+        </SpeedDialAction>
+      </SpeedDial>,
+    );
     await user.click(screen.getByRole("button", { name: /open actions/i }));
     const add = screen.getByRole("menuitem", { name: "Add" });
     expect(add).toHaveAttribute("data-tooltip", "Add");
-    // Hovering the action should open the Tooltip (delayDuration=0 on provider)
-    fireEvent.focus(add);
-    // Tooltip renders content with the action's label
-    const tooltips = screen.getAllByRole("tooltip");
-    expect(tooltips.some((t) => t.textContent === "Add")).toBe(true);
+    expect(add).toHaveAttribute("title", "Add");
+    expect(screen.getByRole("menuitem", { name: "Edit" })).toHaveAttribute("title", "Edit it");
   });
 });

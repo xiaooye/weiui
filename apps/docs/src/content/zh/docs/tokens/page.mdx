@@ -1,0 +1,184 @@
+# 设计令牌
+
+在组件样式中使用令牌，可以统一调整产品的颜色、间距、字体和其他视觉属性。WeiUI 将 W3C Design Token 格式的 JSON 源文件转换为 CSS 自定义属性，按原始值、语义和组件分为三层。
+
+## 令牌层级
+
+```
+Primitive → Semantic → Component
+```
+
+### 原始令牌
+
+原始令牌保存颜色坐标、间距刻度和字体族等基础值。它们是语义令牌的取值来源。
+
+```css
+/* Color primitives */
+--wui-primitive-blue-50: oklch(97% 0.02 250);
+--wui-primitive-blue-500: oklch(55% 0.18 250);
+--wui-primitive-blue-900: oklch(25% 0.10 250);
+
+/* Spacing primitives */
+--wui-primitive-space-1: 0.25rem;
+--wui-primitive-space-4: 1rem;
+--wui-primitive-space-8: 2rem;
+```
+
+### 语义令牌
+
+编写业务界面时，通常使用语义令牌。它们描述颜色的用途，例如页面背景、正文文字和主操作按钮。亮色和暗色模式可以为同一语义令牌设置不同的原始值。
+
+```css
+/* Light mode (default) */
+:root {
+  --wui-color-background: var(--wui-primitive-neutral-50);
+  --wui-color-foreground: var(--wui-primitive-neutral-900);
+  --wui-color-primary: var(--wui-primitive-blue-500);
+  --wui-color-muted-foreground: var(--wui-primitive-neutral-500);
+  --wui-color-border: var(--wui-primitive-neutral-200);
+}
+
+/* Dark mode */
+.dark {
+  --wui-color-background: var(--wui-primitive-neutral-950);
+  --wui-color-foreground: var(--wui-primitive-neutral-50);
+  --wui-color-primary: var(--wui-primitive-blue-400);
+  --wui-color-muted-foreground: var(--wui-primitive-neutral-400);
+  --wui-color-border: var(--wui-primitive-neutral-800);
+}
+```
+
+### 组件令牌
+
+组件令牌为单个组件指定样式，通常由语义令牌派生。例如，按钮的背景、文字、圆角和高度可以通过以下变量设置。
+
+```css
+.wui-button {
+  --button-bg: var(--wui-color-primary);
+  --button-text: var(--wui-color-primary-foreground);
+  --button-radius: var(--wui-radius-md);
+  --button-height: var(--wui-spacing-10);
+}
+```
+
+## CSS 自定义属性的命名
+
+根据需要的样式类别，可以通过 `--wui-<category>-<name>` 查找令牌。
+
+| 前缀 | 类别 | 示例 |
+|--------|----------|---------|
+| `--wui-color-` | 颜色 | `--wui-color-primary`、`--wui-color-border` |
+| `--wui-spacing-` | 间距 | `--wui-spacing-4`、`--wui-spacing-8` |
+| `--wui-font-size-` | 字号 | `--wui-font-size-sm`、`--wui-font-size-xl` |
+| `--wui-font-weight-` | 字重 | `--wui-font-weight-bold`、`--wui-font-weight-semibold` |
+| `--wui-font-lineHeight-` | 行高 | `--wui-font-lineHeight-tight`、`--wui-font-lineHeight-relaxed` |
+| `--wui-font-letterSpacing-` | 字间距 | `--wui-font-letterSpacing-tight`、`--wui-font-letterSpacing-wider` |
+| `--wui-shape-radius-` | 圆角 | `--wui-shape-radius-sm`、`--wui-shape-radius-lg` |
+| `--wui-shadow-` | 阴影 | `--wui-shadow-sm`、`--wui-shadow-md` |
+
+## OKLCH 色彩空间
+
+WeiUI 使用 [OKLCH](https://oklch.com/) 定义颜色。它分别描述明度、彩度和色相，数值变化与人眼感知的变化更接近，适合构建连续色阶和计算对比度。
+
+```css
+/* OKLCH: oklch(lightness% chroma hue) */
+--wui-color-primary: oklch(55% 0.18 250);
+/*                          ^^^  ^^^^  ^^^
+                            L    C     H
+                            0-1  0-0.4 0-360 */
+```
+
+选择和调整主题色时，OKLCH 有以下特点。
+- 可以在不同色相间保持相近的感知明度
+- 更便于预测对比度
+- 可以构造视觉上较均匀的色阶
+
+## 暗色模式
+
+在 `<html>` 或指定区域的容器上添加 `.dark`，即可使用暗色语义令牌。`color-scheme` 也会随之调整，原生表单控件和滚动条采用相应的配色。需要在初次加载时读取系统的 `prefers-color-scheme` 时，请在首次绘制之前执行下面的脚本。
+
+```ts
+const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+document.documentElement.classList.toggle("dark", prefersDark);
+```
+
+如果需要修改亮色和暗色的完整配色，请参见[主题定制](/docs/theming)。
+
+## 动效令牌
+
+为自定义组件添加过渡时，可以沿用以下时长和缓动令牌，使它与其他控件的动画节奏一致。WeiUI 的组件过渡在 `@media (prefers-reduced-motion: no-preference)` 中启用，以尊重用户的动效偏好。
+
+```css
+/* Durations */
+--wui-motion-duration-fast:    120ms;
+--wui-motion-duration-base:    180ms;
+--wui-motion-duration-slow:    260ms;
+--wui-motion-duration-slower:  400ms;
+--wui-motion-duration-entrance: 400ms;
+
+/* Easings */
+--wui-motion-easing-standard:    cubic-bezier(0.2, 0, 0, 1);
+--wui-motion-easing-emphasized:  cubic-bezier(0.3, 0, 0, 1);
+--wui-motion-easing-decelerated: cubic-bezier(0.05, 0.7, 0.1, 1);
+--wui-motion-easing-accelerated: cubic-bezier(0.3, 0, 1, 1);
+--wui-motion-easing-spring:      cubic-bezier(0.34, 1.56, 0.64, 1);
+```
+
+悬停、聚焦等日常状态变化使用 `standard` 即可。需要突出弹出层的入场时，可以使用 `emphasized`。`spring` 带有轻微回弹，适合需要触感反馈的操作。
+
+## 层级（elevation）刻度
+
+卡片、菜单、对话框在界面中的高度感不同，可以用层级令牌统一表达。六个层级映射到底层的 8 级阴影刻度（`xs` → `2xl`，外加 `inset`），方便将来统一调整阴影。
+
+| 令牌 | 用途 | 对应 |
+|-------|---------|---------|
+| `--wui-elevation-0` | 与背景齐平的内容 | `none` |
+| `--wui-elevation-1` | 输入框、卡片的默认状态 | `--wui-shadow-xs` |
+| `--wui-elevation-2` | 悬停时抬起的按钮 | `--wui-shadow-sm` |
+| `--wui-elevation-3` | 弹出层、下拉菜单 | `--wui-shadow-md` |
+| `--wui-elevation-4` | 对话框、抽屉面板 | `--wui-shadow-lg` |
+| `--wui-elevation-5` | 模态层中需要突出显示的表面 | `--wui-shadow-xl` |
+
+需要更强的投影或凹陷效果时，还可以使用底层阴影令牌 `--wui-shadow-2xl` 或 `--wui-shadow-inset`。
+
+## 表面令牌
+
+为卡片、下拉菜单或输入槽设置背景时，选择相应的表面令牌，并用 `foreground` 令牌设置文字颜色。暗色主题下，覆盖层会通过不同的背景明度保留视觉层次。
+
+| 令牌 | 用途 |
+|-------|---------|
+| `--wui-surface-raised` | 卡片、面板——默认与背景明度相同 |
+| `--wui-surface-overlay` | 弹出层、菜单、Toast——暗色模式下略微提亮 |
+| `--wui-surface-sunken` | 输入槽、代码块——比页面暗一级 |
+
+## 焦点环令牌
+
+自定义可聚焦控件时，用 `--wui-color-ring` 绘制 3 px 实线焦点环。次要校验高亮等较弱的强调可用 `--wui-color-ring-soft`，它通过 `oklch(from …)` 派生，透明度为 35%。
+
+```css
+:focus-visible {
+  outline: 3px solid var(--wui-color-ring);
+  outline-offset: 2px;
+}
+
+.wui-field-hint-highlight {
+  box-shadow: 0 0 0 4px var(--wui-color-ring-soft);
+}
+```
+
+## 在你自己的 CSS 里使用令牌
+
+自定义组件可以直接引用 CSS 令牌。以下示例使用语义色、间距、圆角、字号、层级和动效令牌定义样式。
+
+```css
+.my-component {
+  background: var(--wui-color-background);
+  color: var(--wui-color-foreground);
+  padding: var(--wui-spacing-4);
+  border-radius: var(--wui-radius-md);
+  font-size: var(--wui-font-size-sm);
+  box-shadow: var(--wui-elevation-2);
+  transition: transform var(--wui-motion-duration-fast)
+              var(--wui-motion-easing-standard);
+}
+```

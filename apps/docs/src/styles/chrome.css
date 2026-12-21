@@ -1,13 +1,33 @@
-@layer wui-base {
-  /* Smooth anchor scrolling with header-aware offset */
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
+/*
+ * Layers. The library declares `wui-reset, wui-tokens, wui-theme, wui-base, wui-elements,
+ * wui-utilities`. The site's own chrome lives in `wui-docs`, which is declared after them and so
+ * wins over a component's defaults: an application styles the components it uses, as any consumer's
+ * CSS does. Only typography for raw content (`.wui-prose`, fonts, code blocks) stays in `wui-base`,
+ * below the components, so that a component placed inside prose keeps its own look.
+ */
+@layer wui-docs {
+  /*
+   * The sticky header's height (the library's AppBar minimum), one number for the header and for the
+   * scroll padding below. Nothing else is stuck to the top of the page on top of it.
+   */
+  :root {
+    --wui-docs-header-block-size: 56px;
+  }
+
+  /* Keep the reading column in place across routes and panels with different heights. */
+  html {
+    scrollbar-gutter: stable;
+    scroll-padding-block-start: calc(
+      var(--wui-docs-header-block-size) +
+      3px +
+      2px +
+      var(--wui-spacing-6)
+    );
   }
 
   /* Docs AppBar (thin polish overlay on top of @weiui/react AppBar) */
   .wui-docs-app-bar {
+    min-block-size: var(--wui-docs-header-block-size);
     background-color: color-mix(in oklch, var(--wui-color-background) 80%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -54,6 +74,19 @@
     border: 0;
   }
 
+  /* The head script picks a single keycap before the static header paints. */
+  html:not([data-apple]) .wui-search-shortcut span:last-child,
+  html[data-apple] .wui-search-shortcut span:first-child,
+  html:not([data-preference="dark"]) .wui-theme-symbol [data-mode="dark"],
+  html:not([data-preference="light"]) .wui-theme-symbol [data-mode="light"],
+  html:is([data-preference="light"], [data-preference="dark"])
+    .wui-theme-symbol
+    [data-mode="system"] {
+    display: none;
+  }
+  .wui-theme-symbol {
+    display: inline-flex;
+  }
   /* Search trigger */
   .wui-docs-search-trigger {
     min-inline-size: 220px;
@@ -71,25 +104,67 @@
     display: none;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 60rem) {
     .wui-docs-app-bar {
       padding-inline: var(--wui-spacing-4);
       gap: var(--wui-spacing-2);
     }
-    .wui-docs-app-bar .wui-app-bar__nav { display: none; }
-    .wui-docs-app-bar .wui-docs-app-bar__divider { display: none; }
-    .wui-docs-app-bar .wui-docs-app-bar__github { display: none; }
-    .wui-docs-app-bar__menu { display: inline-flex; }
-    .wui-docs-search-trigger {
-      min-inline-size: 0;
+    .wui-docs-app-bar .wui-app-bar__nav {
+      display: none;
     }
-    .wui-docs-search-trigger .wui-button-label { display: none; }
-    .wui-docs-search-trigger .wui-button-icon:last-child { display: none; }
+    .wui-docs-app-bar .wui-docs-app-bar__divider {
+      display: none;
+    }
+    .wui-docs-app-bar .wui-docs-app-bar__github {
+      display: none;
+    }
+    .wui-docs-app-bar__menu {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 23rem) {
+    .wui-docs-app-bar .wui-app-bar__brand {
+      margin-inline-end: 0;
+    }
+    .wui-docs-app-bar__brand .wui-docs-app-bar__logo + span {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  /* Keep all five links and actions visible before switching to the drawer. */
+  @media (max-width: 70rem) {
+    .wui-docs-search-trigger {
+      min-inline-size: var(--wui-size-target);
+      justify-content: center;
+      padding-inline: var(--wui-spacing-2);
+    }
+    .wui-docs-search-trigger .wui-button-label {
+      display: none;
+    }
+    .wui-docs-search-trigger .wui-button-icon:last-child {
+      display: none;
+    }
+  }
+  @media (max-width: 25rem) {
+    .wui-docs-app-bar__brand .wui-badge {
+      display: none;
+    }
+    .wui-docs-app-bar {
+      padding-inline: var(--wui-spacing-2);
+    }
+    .wui-docs-app-bar .wui-app-bar__actions {
+      gap: var(--wui-spacing-1);
+    }
   }
 }
 
-@layer wui-base {
-  /* Mobile nav drawer — shown via MobileNav on sub-768px */
+@layer wui-docs {
+  /* Mobile nav drawer */
   .wui-docs-mobile-nav {
     inline-size: min(20rem, 85vw);
   }
@@ -105,6 +180,13 @@
     overflow-y: auto;
     padding-block: var(--wui-spacing-4);
   }
+  /* The primary links are a list of destinations, not a row of actions: start-aligned, in the
+     text colour, like the sidebar below them. */
+  .wui-docs-mobile-nav__primary .wui-button {
+    justify-content: flex-start;
+    color: var(--wui-color-foreground);
+    font-weight: var(--wui-font-weight-medium);
+  }
   .wui-docs-mobile-nav__primary {
     padding-inline: var(--wui-spacing-4);
     padding-block-end: var(--wui-spacing-4);
@@ -114,7 +196,7 @@
   /* mobile-nav body sidebar override moved to @layer wui-elements at end of file */
 }
 
-@layer wui-base {
+@layer wui-docs {
   .wui-code-block {
     position: relative;
   }
@@ -152,8 +234,8 @@
   }
 }
 
-@layer wui-base {
-  /* Shared shell for tool pages (Playground / Composer / Themes) */
+@layer wui-docs {
+  /* Shared shell for tool pages (Composer and its playground / Themes) */
   .wui-tool-shell {
     padding-inline: var(--wui-spacing-6);
     padding-block: var(--wui-spacing-8);
@@ -171,268 +253,10 @@
     max-inline-size: 44rem;
   }
 
-  /* Tool page layouts — collapse to single column on mobile */
-  .wui-tool-shell__layout--composer {
-    min-block-size: 70vh;
-  }
-  @media (max-width: 1024px) {
-    .wui-tool-shell__layout--playground {
-      grid-template-columns: 180px minmax(0, 1fr) !important;
-    }
-    .wui-tool-shell__layout--composer {
-      grid-template-columns: 220px minmax(0, 1fr) !important;
-    }
-  }
   @media (max-width: 768px) {
     .wui-tool-shell {
       padding-inline: var(--wui-spacing-4);
     }
-    .wui-tool-shell__layout--playground,
-    .wui-tool-shell__layout--themes,
-    .wui-tool-shell__layout--composer {
-      grid-template-columns: minmax(0, 1fr) !important;
-      gap: var(--wui-spacing-4);
-    }
-  }
-
-  .wui-tool-side__title {
-    font-size: var(--wui-font-size-sm);
-    font-weight: var(--wui-font-weight-semibold);
-    color: var(--wui-color-muted-foreground);
-    margin: 0;
-  }
-  .wui-tool-side__item {
-    justify-content: flex-start;
-  }
-  .wui-tool-code__header {
-    align-items: center;
-    justify-content: space-between;
-  }
-  .wui-tool-code__pre {
-    font-family: var(--wui-font-family-mono);
-    font-size: var(--wui-font-size-sm);
-    overflow: auto;
-    min-block-size: 60px;
-    margin: 0;
-  }
-  .wui-tool-code__pre--xs {
-    font-size: var(--wui-font-size-xs);
-  }
-
-  .wui-tool-palette {
-    height: fit-content;
-    max-block-size: calc(100vh - 10rem);
-    overflow-y: auto;
-  }
-  /* Keep the search + title visible while the body scrolls. */
-  .wui-tool-palette .wui-card__header {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 1;
-    background-color: var(--wui-color-card, var(--wui-color-background));
-    border-block-end: 1px solid var(--wui-color-border);
-  }
-  .wui-tool-palette__search {
-    inline-size: 100%;
-  }
-  .wui-tool-palette__category {
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding-inline: var(--wui-spacing-1);
-  }
-
-  /* Accordion-as-palette overrides live in @layer wui-elements at the bottom
-     of this file — they must beat the library's own accordion chrome. See
-     the note alongside .wui-docs-sidebar for the same layering rationale. */
-
-  .wui-tool-palette__trigger-label {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--wui-spacing-2);
-  }
-
-  .wui-tool-palette__list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wui-spacing-1);
-  }
-
-  /* Dense palette entry — native <button> so we skip heavier Button padding. */
-  .wui-tool-palette__item {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--wui-spacing-2);
-    inline-size: 100%;
-    min-block-size: 1.75rem;
-    padding-block: var(--wui-spacing-1);
-    padding-inline: var(--wui-spacing-2);
-    font-family: inherit;
-    font-size: var(--wui-font-size-xs);
-    line-height: 1.3;
-    color: var(--wui-color-foreground);
-    background-color: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--wui-shape-radius-sm);
-    cursor: grab;
-    text-align: start;
-  }
-  .wui-tool-palette__item:hover {
-    background-color: var(--wui-color-muted);
-    border-color: var(--wui-color-border);
-  }
-  .wui-tool-palette__item:focus-visible {
-    outline: 2px solid var(--wui-color-ring);
-    outline-offset: 1px;
-  }
-  .wui-tool-palette__item:active {
-    cursor: grabbing;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .wui-tool-palette__item {
-      transition-property: background-color, border-color, transform;
-      transition-duration: var(--wui-motion-duration-fast);
-      transition-timing-function: var(--wui-motion-easing-standard);
-    }
-    .wui-tool-palette__item:hover {
-      transform: translateX(1px);
-    }
-  }
-
-  /* First-letter icon badge — category hue provides at-a-glance grouping. */
-  .wui-tool-palette__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    border-radius: var(--wui-shape-radius-sm);
-    background-color: var(--wui-color-muted);
-    color: var(--wui-color-muted-foreground);
-    font-size: var(--wui-font-size-xs);
-    font-weight: var(--wui-font-weight-semibold);
-    text-transform: uppercase;
-    flex-shrink: 0;
-  }
-  .wui-tool-palette__icon[data-category="actions"] {
-    background-color: color-mix(in oklch, oklch(0.65 0.18 25) 18%, transparent);
-    color: oklch(0.55 0.18 25);
-  }
-  .wui-tool-palette__icon[data-category="form"] {
-    background-color: color-mix(in oklch, oklch(0.65 0.14 240) 18%, transparent);
-    color: oklch(0.55 0.14 240);
-  }
-  .wui-tool-palette__icon[data-category="display"] {
-    background-color: color-mix(in oklch, oklch(0.7 0.15 160) 18%, transparent);
-    color: oklch(0.5 0.15 160);
-  }
-  .wui-tool-palette__icon[data-category="feedback"] {
-    background-color: color-mix(in oklch, oklch(0.7 0.16 60) 18%, transparent);
-    color: oklch(0.55 0.16 60);
-  }
-  .wui-tool-palette__icon[data-category="navigation"] {
-    background-color: color-mix(in oklch, oklch(0.65 0.15 280) 18%, transparent);
-    color: oklch(0.55 0.15 280);
-  }
-  .wui-tool-palette__icon[data-category="overlay"] {
-    background-color: color-mix(in oklch, oklch(0.65 0.14 320) 18%, transparent);
-    color: oklch(0.55 0.14 320);
-  }
-  .wui-tool-palette__icon[data-category="layout"] {
-    background-color: color-mix(in oklch, oklch(0.65 0.15 300) 18%, transparent);
-    color: oklch(0.55 0.15 300);
-  }
-  .wui-tool-palette__icon[data-category="typography"] {
-    background-color: color-mix(in oklch, oklch(0.7 0.12 40) 18%, transparent);
-    color: oklch(0.5 0.12 40);
-  }
-  .wui-tool-palette__icon[data-category="data"] {
-    background-color: color-mix(in oklch, oklch(0.65 0.15 200) 18%, transparent);
-    color: oklch(0.5 0.15 200);
-  }
-  .wui-tool-palette__icon[data-category="media"] {
-    background-color: color-mix(in oklch, oklch(0.65 0.18 350) 18%, transparent);
-    color: oklch(0.55 0.18 350);
-  }
-  .wui-tool-palette__icon--template {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
-    color: var(--wui-color-primary);
-  }
-  .wui-tool-palette__item--template {
-    font-weight: var(--wui-font-weight-medium);
-  }
-  .wui-tool-palette__label {
-    flex: 1;
-    min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .wui-tool-preview__stage {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-block-size: 120px;
-  }
-
-  .wui-tool-canvas__content {
-    min-block-size: 300px;
-  }
-  .wui-tool-canvas__empty {
-    min-block-size: 200px;
-  }
-  .wui-tool-canvas__node {
-    padding: var(--wui-spacing-2);
-    border: 2px solid var(--wui-color-border);
-    border-radius: var(--wui-shape-radius-md);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--wui-spacing-3);
-  }
-  .wui-tool-canvas__node[data-selected] {
-    border-color: var(--wui-color-primary);
-  }
-  .wui-tool-canvas__node:focus-visible {
-    outline: 3px solid var(--wui-color-ring);
-    outline-offset: 2px;
-  }
-  .wui-tool-canvas__node-body {
-    align-items: center;
-    flex: 1;
-    min-inline-size: 0;
-  }
-  .wui-tool-canvas__node-input {
-    max-inline-size: 150px;
-  }
-  .wui-tool-canvas__node-divider {
-    inline-size: 100px;
-  }
-
-  .wui-theme-swatch {
-    inline-size: 100%;
-    block-size: 60px;
-    border-radius: var(--wui-shape-radius-md);
-  }
-  .wui-theme-preview__section-title {
-    font-size: var(--wui-font-size-sm);
-    font-weight: var(--wui-font-weight-semibold);
-    margin: 0;
-  }
-  .wui-theme-preview__input {
-    max-inline-size: 300px;
-  }
-  .wui-theme-preview__card {
-    max-inline-size: 300px;
-  }
-  .wui-contrast-row {
-    justify-content: space-between;
-    align-items: center;
-  }
-  .wui-contrast-row__pair {
-    flex: 1;
   }
 
   .wui-docs-shell {
@@ -448,7 +272,9 @@
     .wui-docs-shell {
       grid-template-columns: 16rem minmax(0, 1fr);
     }
-    .wui-docs-toc { display: none; }
+    .wui-docs-toc {
+      display: none;
+    }
   }
   @media (max-width: 768px) {
     .wui-docs-shell {
@@ -456,11 +282,9 @@
       padding-inline: var(--wui-spacing-4);
       gap: var(--wui-spacing-4);
     }
-    .wui-docs-sidebar { display: none; }
-    .wui-docs-pager {
-      grid-template-columns: minmax(0, 1fr);
+    .wui-docs-sidebar {
+      display: none;
     }
-    .wui-docs-pager__card--next { text-align: start; }
   }
   .wui-docs-main {
     padding-block: var(--wui-spacing-8);
@@ -473,6 +297,7 @@
 
   /* TOC */
   .wui-docs-toc {
+    scrollbar-gutter: stable;
     position: sticky;
     inset-block-start: calc(var(--wui-spacing-3) * 2 + 36px + 1px);
     max-block-size: calc(100vh - (var(--wui-spacing-3) * 2 + 36px + 1px));
@@ -492,6 +317,9 @@
   }
   .wui-docs-toc__list {
     border-inline-start: 1px solid var(--wui-color-border);
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
   .wui-docs-toc__link {
     display: block;
@@ -560,6 +388,8 @@
     border-block-start: 1px solid var(--wui-color-border);
   }
   .wui-docs-pager__card {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
     padding: var(--wui-spacing-4);
     text-decoration: none;
     color: inherit;
@@ -568,12 +398,27 @@
   .wui-docs-pager__card--next {
     text-align: end;
   }
+  @media (min-width: 769px) {
+    .wui-docs-pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .wui-docs-pager__card:only-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 768px) {
+    .wui-docs-pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wui-docs-pager__card--next {
+      text-align: start;
+    }
+  }
   .wui-docs-pager__card:hover {
     border-color: var(--wui-color-primary);
     background-color: color-mix(in oklch, var(--wui-color-primary) 4%, transparent);
   }
 }
-
 
 /* Prose typography for MDX pages */
 @layer wui-base {
@@ -583,15 +428,13 @@
     line-height: 1.7;
   }
 
-  /* Scroll margin so anchored headings don't hide under sticky header */
+  /* Anchored headings clear the sticky header through the root's scroll-padding-block-start. */
   .wui-prose :where(h1, h2, h3, h4, h5, h6) {
-    scroll-margin-block-start: 5rem;
     color: var(--wui-color-foreground);
     font-weight: var(--wui-font-weight-semibold);
     letter-spacing: -0.015em;
   }
   .wui-prose h1 {
-    font-family: var(--wui-font-family-display);
     font-size: var(--wui-font-size-4xl);
     line-height: 1.15;
     margin-block: 0 var(--wui-spacing-6);
@@ -619,8 +462,12 @@
   .wui-prose p {
     margin-block: var(--wui-spacing-4);
   }
-  .wui-prose p:first-child { margin-block-start: 0; }
-  .wui-prose p:last-child  { margin-block-end: 0; }
+  .wui-prose p:first-child {
+    margin-block-start: 0;
+  }
+  .wui-prose p:last-child {
+    margin-block-end: 0;
+  }
 
   .wui-prose a {
     color: var(--wui-color-primary);
@@ -632,19 +479,34 @@
     text-decoration-thickness: 2px;
   }
 
-  .wui-prose strong { font-weight: var(--wui-font-weight-semibold); }
-  .wui-prose em { font-style: italic; }
+  .wui-prose strong {
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  .wui-prose em {
+    font-style: italic;
+  }
 
-  .wui-prose ul, .wui-prose ol {
+  .wui-prose ul,
+  .wui-prose ol {
     margin-block: var(--wui-spacing-4);
     padding-inline-start: var(--wui-spacing-6);
   }
-  .wui-prose ul { list-style: disc; }
-  .wui-prose ol { list-style: decimal; }
-  .wui-prose li { margin-block: var(--wui-spacing-1); }
-  .wui-prose li::marker { color: var(--wui-color-muted-foreground); }
-  .wui-prose ul ul, .wui-prose ul ol,
-  .wui-prose ol ul, .wui-prose ol ol {
+  .wui-prose ul {
+    list-style: disc;
+  }
+  .wui-prose ol {
+    list-style: decimal;
+  }
+  .wui-prose li {
+    margin-block: var(--wui-spacing-1);
+  }
+  .wui-prose li::marker {
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-prose ul ul,
+  .wui-prose ul ol,
+  .wui-prose ol ul,
+  .wui-prose ol ol {
     margin-block: var(--wui-spacing-1);
   }
 
@@ -681,7 +543,8 @@
   }
 
   /* Tables */
-  .wui-prose table {
+  /* The page's own tables: not a table inside a live example, which keeps its component's styles. */
+  .wui-prose table:not(.wui-preview table) {
     inline-size: 100%;
     margin-block: var(--wui-spacing-4);
     border-collapse: collapse;
@@ -689,7 +552,9 @@
     display: block;
     overflow-x: auto;
   }
-  .wui-prose thead { background-color: var(--wui-surface-sunken); }
+  .wui-prose thead {
+    background-color: var(--wui-surface-sunken);
+  }
   .wui-prose th {
     text-align: start;
     font-weight: var(--wui-font-weight-semibold);
@@ -704,7 +569,9 @@
     border-block-end: 1px solid var(--wui-color-border);
     vertical-align: top;
   }
-  .wui-prose tr:last-child td { border-block-end: 0; }
+  .wui-prose tr:last-child td {
+    border-block-end: 0;
+  }
 
   .wui-prose kbd {
     font-family: var(--wui-font-family-mono);
@@ -719,48 +586,6 @@
   }
 }
 
-@layer wui-base {
-  .wui-landing-hero {
-    padding-block: calc(var(--wui-spacing-12) * 2) var(--wui-spacing-12);
-    position: relative;
-    overflow: hidden;
-  }
-  .wui-hero-ambient {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: -10%;
-    block-size: 80%;
-    pointer-events: none;
-    z-index: -1;
-    background:
-      radial-gradient(circle at 30% 30%,
-        color-mix(in oklch, var(--wui-color-primary) 40%, transparent),
-        transparent 50%),
-      radial-gradient(circle at 70% 40%,
-        color-mix(in oklch, oklch(0.7 0.18 320) 30%, transparent),
-        transparent 50%),
-      radial-gradient(circle at 50% 70%,
-        color-mix(in oklch, oklch(0.8 0.18 180) 20%, transparent),
-        transparent 50%);
-    filter: blur(60px) saturate(1.4);
-    opacity: 0.7;
-  }
-  html.dark .wui-hero-ambient {
-    opacity: 0.35;
-  }
-  .wui-landing-hero__title {
-    font-family: var(--wui-font-family-display);
-    font-size: clamp(2.5rem, 5vw + 1rem, 5rem);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    margin: 0;
-  }
-  .wui-landing-hero__sub {
-    max-inline-size: 40rem;
-    margin-inline: auto;
-  }
-}
-
 /*
  * Docs-specific Sidebar overrides.
  * The library's .wui-sidebar rules live in @layer wui-elements — higher
@@ -770,7 +595,7 @@
  * always apply and the docs sidebar renders at viewport top, always
  * visible, with chrome that doesn't match the grid layout.
  */
-@layer wui-elements {
+@layer wui-docs {
   .wui-docs-sidebar {
     position: sticky;
     inset-block-start: calc(var(--wui-spacing-3) * 2 + 36px + 1px);
@@ -781,18 +606,39 @@
     border-inline-end: 0;
     background-color: transparent;
   }
+  .wui-docs-sidebar summary {
+    cursor: pointer;
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-semibold);
+    min-block-size: 44px;
+    padding: var(--wui-spacing-3);
+    border-radius: var(--wui-shape-radius-md);
+  }
+  .wui-docs-sidebar summary:hover {
+    background: var(--wui-surface-sunken);
+  }
+  .wui-docs-sidebar summary:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  .wui-docs-sidebar__links {
+    display: grid;
+    padding-inline-start: var(--wui-spacing-3);
+    gap: var(--wui-spacing-1);
+  }
   .wui-docs-sidebar .wui-sidebar__item {
-    min-block-size: 32px;
-    padding-block: var(--wui-spacing-1);
+    min-block-size: 44px;
     font-size: var(--wui-font-size-sm);
     text-decoration: none;
   }
   .wui-docs-sidebar .wui-sidebar__group + .wui-sidebar__group {
-    margin-block-start: var(--wui-spacing-4);
-    padding-block-start: var(--wui-spacing-2);
+    margin-block-start: 0;
+    padding-block-start: 0;
   }
   @media (max-width: 768px) {
-    .wui-docs-shell .wui-docs-sidebar { display: none; }
+    .wui-docs-shell .wui-docs-sidebar {
+      display: none;
+    }
   }
   /* Inside the mobile nav drawer, force the sidebar to render as normal flow */
   .wui-docs-mobile-nav__body .wui-docs-sidebar {
@@ -805,61 +651,122 @@
     overflow-y: visible;
     inline-size: 100%;
   }
+}
 
-  /*
-   * Accordion-as-palette overrides — same layering trick as the sidebar.
-   * The library's .wui-accordion rules live in @layer wui-elements; these
-   * overrides must also live here to actually win. Strips the heavy
-   * standalone-widget chrome so the Accordion reads as a lightweight
-   * collapsible-category list inside the palette Card.
-   */
-  .wui-tool-palette__accordion.wui-accordion {
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    overflow: visible;
-    background-color: transparent;
+/* The generated API reference and the per-runtime example tabs */
+@layer wui-docs {
+  .wui-api {
+    margin-block: var(--wui-spacing-6);
   }
-  .wui-tool-palette__accordion .wui-accordion__item {
-    border-block-end: 0;
-    border-radius: var(--wui-shape-radius-sm);
-    margin-block-end: var(--wui-spacing-1);
-  }
-  .wui-tool-palette__accordion .wui-accordion__trigger {
-    min-block-size: 2rem;
-    padding-block: var(--wui-spacing-1);
-    padding-inline: var(--wui-spacing-2);
-    font-size: var(--wui-font-size-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: var(--wui-font-weight-semibold);
+  .wui-api__summary {
     color: var(--wui-color-muted-foreground);
-    border-radius: var(--wui-shape-radius-sm);
   }
-  .wui-tool-palette__accordion .wui-accordion__trigger:hover {
+  .wui-api__required {
+    color: var(--wui-color-muted-foreground);
+    font-size: 0.85em;
+  }
+  .wui-api td[data-generated="true"] {
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-runtime-tabs {
+    min-inline-size: 0;
+    margin-block: var(--wui-spacing-4);
+  }
+  .wui-native-reference {
+    border-block-start: 1px solid var(--wui-color-border);
+    overflow-wrap: anywhere;
+  }
+  .wui-native-reference td:is(:first-child, :nth-child(3)) code {
+    white-space: nowrap;
+  }
+  .wui-native-reference > summary {
+    cursor: pointer;
+    font-weight: 600;
+    min-block-size: 44px;
+    padding-block: var(--wui-spacing-3);
+    font-size: var(--wui-font-size-sm);
+  }
+  .wui-native-reference > summary:hover {
+    color: var(--wui-color-primary);
+  }
+  .wui-example-reference {
+    margin-block: var(--wui-spacing-4);
+    padding-inline: var(--wui-spacing-4);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+  }
+  .wui-api > details:last-child {
+    border-block-end: 1px solid var(--wui-color-border);
+  }
+  .wui-native-reference > summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  .wui-runtime-tabs [role="tablist"] {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+  .wui-runtime-tabs__origin {
+    min-block-size: 2lh;
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-sm);
+  }
+}
+
+/* Languages and the page's own accessibility (src/i18n, SUBAGENT-PLAN.md I-3). */
+@layer wui-docs {
+  /* The skip link: the first stop of the Tab key, shown only while it has the focus. */
+  .wui-skip-link {
+    position: fixed;
+    inset-block-start: var(--wui-spacing-2);
+    inset-inline-start: var(--wui-spacing-2);
+    z-index: 1000;
+    padding: var(--wui-spacing-3) var(--wui-spacing-4);
+    min-block-size: 44px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--wui-shape-radius-md, 0.5rem);
+    background-color: var(--wui-color-background);
     color: var(--wui-color-foreground);
-    background-color: var(--wui-color-muted);
+    border: 1px solid var(--wui-color-border);
+    font-weight: var(--wui-font-weight-medium);
+    text-decoration: underline;
+    transform: translateY(-200%);
   }
-  .wui-tool-palette__accordion .wui-accordion__trigger[aria-expanded="true"] {
-    color: var(--wui-color-foreground);
-    background-color: transparent;
+  .wui-skip-link:focus,
+  .wui-skip-link:focus-visible {
+    transform: none;
+    outline: 2px solid var(--wui-color-ring, currentColor);
+    outline-offset: 2px;
   }
-  .wui-tool-palette__accordion .wui-accordion__content-inner {
-    padding-block: var(--wui-spacing-1);
-    padding-inline: 0;
+  /* The skip link's target takes the focus so the next Tab starts in the page; it is not a control. */
+  #main-content:focus {
+    outline: none;
   }
 
-  /* Templates section pinned at the top — distinct accent hue. */
-  .wui-tool-palette__section--templates .wui-accordion__trigger {
-    color: var(--wui-color-primary);
-    background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+  .wui-docs-language__glyph {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+    font-weight: var(--wui-font-weight-medium);
   }
-  .wui-tool-palette__section--templates .wui-accordion__trigger:hover {
-    color: var(--wui-color-primary);
-    background-color: color-mix(in oklch, var(--wui-color-primary) 14%, transparent);
+  .wui-docs-language__glyph-latin {
+    font-size: 0.8em;
   }
-  .wui-tool-palette__section--templates .wui-accordion__trigger[aria-expanded="true"] {
-    color: var(--wui-color-primary);
-    background-color: color-mix(in oklch, var(--wui-color-primary) 10%, transparent);
+
+  .wui-docs-fallback {
+    margin-block-end: var(--wui-spacing-6);
+  }
+}
+
+/* Chinese has no italics and no use for the display serif's Latin fallbacks: headings take the
+   text face, upright, without Latin tracking. */
+@layer wui-base {
+  :lang(zh) {
+    --wui-font-family-display: var(--wui-font-family-sans);
+  }
+  :lang(zh) :is(h1, h2, h3, em, i, .wui-display) {
+    font-style: normal;
+    letter-spacing: normal;
   }
 }

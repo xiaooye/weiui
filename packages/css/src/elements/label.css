@@ -7,6 +7,15 @@
     color: var(--wui-color-foreground);
   }
 
+  /* `<wui-label>` has no box: its `<label>` is laid out where the element stands, as React's is —
+     in a line of text, and as the item of a Stack or a Grid. As an inline box around the label, the
+     element made a line of the page's text in a Stack (24px, the label 3px down) where React's label
+     is a 21px item. It has no role and no name of its own (they are its label's): nothing leaves
+     the accessibility tree. */
+  wui-label {
+    display: contents;
+  }
+
   .wui-label--sm {
     font-size: var(--wui-font-size-xs);
   }
@@ -21,7 +30,7 @@
   }
 
   .wui-label__required {
-    color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
     margin-inline-start: var(--wui-spacing-1);
   }
 }

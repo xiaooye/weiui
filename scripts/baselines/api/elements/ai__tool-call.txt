@@ -1,0 +1,3 @@
+WuiToolCallElement	value
+WuiToolCallEventMap	type
+defineToolCall	value

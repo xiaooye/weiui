@@ -1,0 +1,307 @@
+# AI 组件
+
+AI 组件用于构建聊天界面、提示输入框、流式响应和代理操作面板。通过普通数据对象即可渲染推理过程、工具调用、引用来源及人工审批等信息。网络请求、模型执行和 SDK 数据转换由你的应用负责，组件无需依赖任何 AI SDK。
+
+这组组件目前处于**预览**阶段，API 仍可能调整（见[版本策略](https://github.com/xiaooye/weiui/blob/main/VERSIONING.md)）。React 使用 `@weiui/react/ai`，自定义样式可使用 `@weiui/react/ai/headless`。Vue 使用 `@weiui/vue/ai`，Svelte 使用 `@weiui/svelte/ai`，Elements 通过独立组件子路径导入，例如 `@weiui/elements/ai/message-list`。四种运行时共用 `@weiui/core/ai` 中与框架无关的交互逻辑。本页以 React 为例。
+
+```ts
+import "@weiui/css/ai.css"; // beside tokens.css and weiui.css: a page without a chat does not load it
+```
+
+## 组件分组
+
+| 分组 | 组件 | 用途 |
+|-------|------------|-------------------|
+| 对话 | `MessageList`、`Message`、`StreamingText`、`CodeBlock` | 自动跟随最新消息的会话列表、单条消息、支持流式更新的 Markdown、可复制代码块 |
+| 提示输入 | `PromptInput`、`PromptAttachments`、`PromptTrigger`、`PromptSuggestions` | 多行输入、发送与停止响应、文件附件、斜杠命令与提及、建议提示词 |
+| 代理活动 | `ToolCall`、`Reasoning`、`Citations`、`Confirmation`、`TaskList`、`UsageMeter`、`MessageFeedback`、`SourceCard`、`ResponseError`、`WorkingStatus` | 工具执行、推理和引用、人工审批、任务进度、上下文用量、消息反馈、来源详情、错误重试及工作状态 |
+
+<Runtimes name="MessageList" />
+
+## 数据模型
+
+一次对话使用 `Message` 数组表示，每条消息包含一组带类型的片段。将 SDK 返回的数据转换为以下模型即可交给组件渲染。
+
+```ts
+type MessageRole = "user" | "assistant" | "system" | "tool";
+type MessageStatus = "pending" | "streaming" | "complete" | "error" | "stopped";
+
+interface Message {
+  id: string; // unique in the list
+  role: MessageRole;
+  parts: readonly MessagePart[]; // may be empty while pending
+  status?: MessageStatus; // default "complete"
+  error?: { message: string; retryable?: boolean };
+}
+
+type MessagePart =
+  | { type: "text"; text: string; state?: "streaming" | "complete" }   // Markdown for the assistant, literal for the user
+  | { type: "reasoning"; text: string; state?: "streaming" | "complete"; redacted?: boolean }
+  | { type: "tool-call"; toolCallId: string; name: string; status: ToolCallStatus; input?: unknown; output?: unknown; error?: string }
+  | { type: "tool-result"; toolCallId: string; output?: unknown; error?: string }
+  | { type: "file"; mediaType: string; name?: string; url?: string }
+  | { type: "source"; sourceId: string; url?: string; title?: string; snippet?: string }
+  | { type: "data"; name: string; data: unknown }; // never rendered by WeiUI
+
+type ToolCallStatus = "pending" | "running" | "awaiting-approval" | "succeeded" | "failed" | "denied";
+```
+
+这些类型由 `@weiui/core/ai` 导出。`pairToolResults` 用于将单独的 `tool-result` 合并到对应调用中，`numberSources` 用于为引用标记编号。接入 SDK 时，在应用的适配层完成数据转换即可。例如，Vercel AI SDK 中状态为 `output-available` 的 `tool-<name>` 片段可转换为状态为 `succeeded` 的 `tool-call`。Anthropic 的 `thinking` 块转换为 `reasoning` 片段，`redacted_thinking` 对应设置了 `redacted: true` 的片段。OpenAI 的 `url_citation` 标注对应 `text` 片段中的 `CitationRef` 及一个 `source` 片段。
+
+## 渲染会话
+
+使用 `MessageList` 承载会话记录。组件具有具名 `role="log"` 语义，默认保持最新消息可见。用户向上查看历史时会暂停自动跟随，并显示返回最新消息的按钮。为列表设置 `count` 和 `label`，为每条 `Message` 设置 `index`。
+
+```tsx
+import type { Message as ChatMessage } from "@weiui/core/ai";
+import { AiProvider, Message, MessageAuthor, MessageBody, MessageList } from "@weiui/react/ai";
+
+const messages: ChatMessage[] = [
+  { id: "m1", role: "user", parts: [{ type: "text", text: "What is a focus trap?" }] },
+  {
+    id: "m2",
+    role: "assistant",
+    status: "complete",
+    parts: [{ type: "text", text: "A **focus trap** keeps `Tab` inside a dialog while it is open." }],
+  },
+];
+
+<AiProvider>
+  <MessageList label="Conversation" count={messages.length}>
+    {messages.map((message, index) => (
+      <Message
+        key={message.id}
+        index={index}
+        role={message.role}
+        status={message.status}
+        authorName={message.role === "user" ? "You" : "Assistant"}
+      >
+        <MessageAuthor />
+        <MessageBody parts={message.parts} />
+      </Message>
+    ))}
+  </MessageList>
+</AiProvider>
+```
+
+`MessageBody` 通过 `StreamingText` 渲染文本，其他类型使用 `part` 属性指定渲染内容。可传入节点或接收 `{ part, index }` 的函数，例如 `part={({ part }) => part.type === "tool-call" ? <ToolCall … /> : null}`。函数返回空值的片段不显示，`data` 片段始终跳过。`@weiui/react/ai/headless` 的无样式 `MessageBody` 则接收按片段类型索引的 `render` 映射，缺少对应渲染器时报告 [WUI204](/docs/diagnostics#wui204)。流式加入 `MessageList` 的消息也需设置 `index`。
+
+## 流式输出
+
+流式生成内容时，将累计文本或文本增量交给 `StreamingText`。Core 会将 Markdown 解析成内容块，并复用本次流中已经闭合的块对象。只有正在更新的块需要重新渲染，便于保持用户选区、页内查找和屏幕阅读器光标稳定。
+
+```tsx
+import { useState } from "react";
+import { Button } from "@weiui/react";
+import { StreamingText } from "@weiui/react/ai";
+
+const [text, setText] = useState("");
+const [streaming, setStreaming] = useState(false);
+
+async function* tokens() {
+  for (const piece of ["A focus trap ", "keeps **Tab** ", "inside a dialog."]) yield piece;
+}
+
+async function ask() {
+  setText("");
+  setStreaming(true);
+  for await (const delta of tokens()) setText((so_far) => so_far + delta);
+  setStreaming(false);
+}
+
+<Button onClick={ask}>Ask</Button>
+<StreamingText text={text} streaming={streaming} />
+```
+
+- 增量更新会合并到渲染帧中，最多每帧渲染一次。
+- 生成中的 Markdown 会保持可读状态。例如，尚未闭合的 `**` 按闭合后的样式呈现，`[text](` 在 URL 完整并通过检查后才生成链接，未写完的表格行会等待更多内容。已经显示的字符只会改变样式，不会改变位置。
+- 围栏代码块逐行显示，信息行结束后显示语言标签。当 `streaming` 为 false 时，仍无法解析的标记作为字面文本显示。
+- 文本解析为纯函数，服务端与客户端由同样的输入得到相同的块，避免水合不一致。
+- 支持段落、标题、强调、加粗、删除线、行内代码、围栏代码、块引用、嵌套列表、表格、分隔线、链接和自动链接。原始 HTML、缩进代码、脚注及数学公式按文本显示。
+
+## 提示输入框
+
+`PromptInput` 使用同一个 `button` 在发送与停止之间切换，从而在响应开始或结束时保留焦点。响应期间仍可编辑草稿，辅助技术也可继续读取输入内容。发送默认暂停，可通过 `submitWhileStreaming` 允许继续发送。输入法组合输入期间按 Enter 不会触发发送。
+
+```tsx
+import { useState } from "react";
+import {
+  PromptInput,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+} from "@weiui/react/ai";
+
+const [streaming, setStreaming] = useState(false);
+
+<PromptInput
+  label="Message the assistant"
+  streaming={streaming}
+  onSubmit={() => setStreaming(true)}
+  onStop={() => setStreaming(false)}
+>
+  <PromptInputTextarea placeholder="Ask anything" />
+  <PromptInputToolbar>
+    <PromptInputSubmit />
+  </PromptInputToolbar>
+</PromptInput>
+```
+
+输入框始终具有 `textbox` 语义。斜杠命令与提及列表（`PromptTrigger`）通过 `aria-controls`、`aria-activedescendant` 和 `aria-autocomplete="list"` 与输入框关联，使 `textarea` 符合 HTML-ARIA 对角色的要求。
+
+## 工具调用与确认组件
+
+使用 `ToolCall` 显示一次工具调用，用户可查看工具名称与当前状态，也可以展开查看纯文本格式的输入和输出。需要人工批准时，将状态设为 `awaiting-approval`，并通过 `approval` 传入 `Confirmation`。
+
+```tsx
+import { useState } from "react";
+import { AiProvider, Confirmation, ToolCall } from "@weiui/react/ai";
+
+const [decision, setDecision] = useState<"pending" | "approved" | "denied" | "edited">("pending");
+
+<AiProvider>
+<ToolCall
+  name="delete_file"
+  title="Delete a file"
+  status={decision === "pending" ? "awaiting-approval" : decision === "approved" ? "running" : "denied"}
+  input={{ path: "reports/2026-q4.csv" }}
+  approval={
+    <Confirmation
+      title="Delete reports/2026-q4.csv?"
+      description="The assistant wants to delete this file."
+      destructive
+      status={decision}
+      onApprove={() => setDecision("approved")}
+      onDeny={() => setDecision("denied")}
+    />
+  }
+/>
+</AiProvider>
+```
+
+`Confirmation` 收集并报告用户的批准或拒绝，需要由应用保存决定并执行后续操作。涉及删除等破坏性操作时，组件提供以下确认行为，帮助用户避免误操作。
+
+- 拒绝按钮位于 DOM 和视觉顺序的首位，对话框始终主动聚焦该按钮，内联确认设置 `focusOnAppear` 时也会主动聚焦。`destructive` 模式忽略 `initialFocus="approve"`，并报告开发期警告 [WUI205](/docs/diagnostics#wui205)。
+- 确认持续等待明确的操作，不会倒计时、自动关闭或自动批准，也不支持单键快捷键。Enter 和 Space 仅激活已聚焦的按钮，在区域内其他位置按 Enter 不触发决定。
+- **Escape** 在内联确认中不触发操作，在对话框中触发拒绝。
+- 批准或拒绝后暂时禁用按钮，防止重复提交。应用更新 `status` 后，组件按新的状态展示结果。
+- 默认以内联形式（`role="region"`）显示，适合会话中的非模态审批，并保留用户已有的输入焦点。使用 `presentation="dialog"` 时渲染为 `alertdialog`，Tab 焦点限制在对话框内。
+- 组件使用礼貌播报（例如“Approval needed: …”）提示待审批操作，随后播报决定。操作完成后按钮消失，如果焦点原先位于按钮上，则将焦点移至结果。
+
+## 不可信内容
+
+模型输出、工具输入和输出、来源标题与摘要以及文件名都可能包含不可信数据。组件默认将这些信息按安全的方式渲染。如下表所示，涉及外部链接及图片时也会执行相应检查。
+
+| 内容 | 渲染为 |
+|---------|-------------|
+| Markdown | 根据解析树构建元素，所有字符串作为文本节点插入。避免使用 `innerHTML`，从渲染方式上防止跨站脚本执行 |
+| Markdown 中的原始 HTML | 原样显示为文本，不提供 `allowHtml` 选项 |
+| 链接 | `checkLink` 只允许 `https:`、`http:` 和 `mailto:`，禁止 URL 中的凭据及相对链接，其余内容仅作为文字显示。添加 `rel="noopener noreferrer nofollow ugc"` 及视觉隐藏提示“(opens in a new tab)”，链接文字指向其他主机时显示实际主机 |
+| 图片 | 默认显示文本 `Image: {alt}`。提供 `allowImage(url)` 且返回允许时才请求图片，避免通过注入提示利用图片 URL 泄露数据。允许的图片请求不携带 referrer |
+| 代码 | 作为文本显示，自定义高亮器返回带白名单内样式的 token |
+| 工具的输入和输出 | 仅在 `pre` 中显示文本，超出最大长度时截断 |
+| 引用和来源卡片 | 标题及摘要作为文本显示，URL 同样经过链接校验 |
+
+使用自定义渲染器或未设置白名单的 `allowImage` 时，开发环境会报告 [WUI206](/docs/diagnostics#wui206)。如果业务中还需要验证其他链接，可以直接使用以下函数。
+
+```ts
+import { checkLink } from "@weiui/core/ai";
+
+checkLink("https://example.com/docs"); // { href, protocol: "https:", host: "example.com", external: true }
+checkLink("javascript:alert(1)"); // undefined: render the text
+checkLink("/relative"); // undefined: not a link
+```
+
+## 播报
+
+流式消息需要控制播报频率，避免对屏幕阅读器用户造成持续打断。消息列表使用带 `aria-live="off"` 的 `role="log"`，并将所有播报交给统一播报器。播报器包含两个在加载时（包括服务端渲染时）就建立的隐藏实时区域，确保首次播报可以被读取。`AiProvider` 在自身位置提供播报器。未提供 provider 时，`MessageList` 会创建默认播报器。
+
+| 模式（列表或 provider 上的 `announce`） | 读出什么 |
+|-----------------------------------------------|----------------|
+| `"status"`（默认） | 开始时播报“Responding”，完成时播报“Response complete”，停止时播报“Response stopped”。失败时以 assertive 级别播报“Response failed: …” |
+| `"sentences"` | 流式响应期间合并播报完整的句子，最多每 1.5 秒一次，响应结束时播报剩余内容 |
+| `"complete"` | 响应完成后播报全文 |
+
+播报主要面向助手消息。用户自己的消息、推理内容及加载的历史消息均不逐条播报。向列表加入更早的历史时，会播报“N earlier messages loaded”。水合时保持静默。文案由统一文案表提供，数字和复数使用 `Intl` 处理，可通过 `AiProvider` 的 `strings` 和 `locale` 为不同语言调整。
+
+## 预览状态
+
+- 当前处于预览阶段，四种运行时均提供这些组件，并遵循统一的行为场景。尚未完成真实屏幕阅读器验证。
+- `packages/core/src/ai` 中与框架无关的控制器统一验证，各运行时组件基于相同蓝图生成。后续工作见[路线图](https://github.com/xiaooye/weiui/blob/main/ROADMAP.md)。
+- 按句合并的播报模式目前尚无可引用的实际用户评估结果，因此默认使用状态播报。
+
+## API 参考
+
+选择所用运行时后，查看各组件的数据类型、属性及部件。以下 API 参考根据组件规范和 React 类型生成。
+
+<RuntimeTabs component="MessageList" />
+
+<ApiReference component="MessageList" />
+
+<RuntimeTabs component="Message" />
+
+<ApiReference component="Message" />
+
+<RuntimeTabs component="StreamingText" />
+
+<ApiReference component="StreamingText" />
+
+<RuntimeTabs component="CodeBlock" />
+
+<ApiReference component="CodeBlock" />
+
+<RuntimeTabs component="PromptInput" />
+
+<ApiReference component="PromptInput" />
+
+<RuntimeTabs component="PromptAttachments" />
+
+<ApiReference component="PromptAttachments" />
+
+<RuntimeTabs component="PromptTrigger" />
+
+<ApiReference component="PromptTrigger" />
+
+<RuntimeTabs component="PromptSuggestions" />
+
+<ApiReference component="PromptSuggestions" />
+
+<RuntimeTabs component="ToolCall" />
+
+<ApiReference component="ToolCall" />
+
+<RuntimeTabs component="Reasoning" />
+
+<ApiReference component="Reasoning" />
+
+<RuntimeTabs component="Citations" />
+
+<ApiReference component="Citations" />
+
+<RuntimeTabs component="Confirmation" />
+
+<ApiReference component="Confirmation" />
+
+<RuntimeTabs component="TaskList" />
+
+<ApiReference component="TaskList" />
+
+<RuntimeTabs component="UsageMeter" />
+
+<ApiReference component="UsageMeter" />
+
+<RuntimeTabs component="MessageFeedback" />
+
+<ApiReference component="MessageFeedback" />
+
+<RuntimeTabs component="SourceCard" />
+
+<ApiReference component="SourceCard" />
+
+<RuntimeTabs component="ResponseError" />
+
+<ApiReference component="ResponseError" />
+
+<RuntimeTabs component="WorkingStatus" />
+
+<ApiReference component="WorkingStatus" />

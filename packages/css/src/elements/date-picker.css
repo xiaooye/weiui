@@ -1,13 +1,22 @@
 @layer wui-elements {
-  .wui-date-picker { position: relative; inline-size: 100%; max-inline-size: 320px; }
+  .wui-date-picker {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 320px;
+  }
   .wui-date-picker__trigger {
-    display: flex; align-items: center;
-    inline-size: 100%; min-block-size: 44px;
-    padding-inline: var(--wui-spacing-3); padding-block: var(--wui-spacing-2);
-    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding-inline: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-2);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
-    background: var(--wui-color-background); color: var(--wui-color-foreground);
-    font-size: var(--wui-font-size-sm); cursor: pointer;
+    background: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+    font-size: var(--wui-font-size-sm);
+    cursor: pointer;
     box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
   }
   .wui-date-picker__trigger:focus-visible {
@@ -15,20 +24,28 @@
     outline: 3px solid var(--wui-color-ring-soft);
     outline-offset: 0;
   }
-  .wui-date-picker__placeholder { color: var(--wui-color-muted-foreground); }
+  .wui-date-picker__placeholder {
+    color: var(--wui-color-muted-foreground);
+  }
+  /*
+   * The popup: an overlay Core's `openLayer` shows and places — in the top layer, anchored below
+   * the trigger or the field, where the browser can; measured, and stacked above the overlay it
+   * opened in, where it cannot. Only its surface is here.
+   */
   .wui-date-picker__dropdown {
-    position: absolute; inset-block-start: 100%;
-    margin-block-start: var(--wui-spacing-1);
+    box-sizing: border-box;
+    color: var(--wui-color-foreground);
     background-color: var(--wui-surface-overlay);
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-lg);
     box-shadow: var(--wui-elevation-3);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    z-index: var(--wui-zIndex-dropdown);
   }
   @supports not (backdrop-filter: blur(8px)) {
-    .wui-date-picker__dropdown { background-color: var(--wui-color-card); }
+    .wui-date-picker__dropdown {
+      background-color: var(--wui-color-card);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -53,7 +70,7 @@
     padding-inline: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-2);
     padding-inline-end: calc(var(--wui-spacing-6) + 8px);
-    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
     background: var(--wui-color-background);
     color: var(--wui-color-foreground);
@@ -106,7 +123,7 @@
     font-size: var(--wui-font-size-xs);
     color: var(--wui-color-foreground);
     cursor: pointer;
-    min-block-size: 32px;
+    min-block-size: max(32px, var(--wui-size-target));
   }
   .wui-date-picker__preset:hover {
     border-color: var(--wui-color-border);
@@ -114,5 +131,47 @@
   .wui-date-picker__preset:focus-visible {
     outline: 2px solid var(--wui-color-ring);
     outline-offset: 1px;
+  }
+
+  /*
+   * In and out as every overlay Core's `openLayer` shows (see popover.css), in the top layer or
+   * not: from `@starting-style` as it opens; back to it as a popover closes, while `display` and
+   * `overlay` hold it on the page and in the top layer until the fade is done. Content that a
+   * runtime unmounts as it closes leaves at once: there is nothing left to fade.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-date-picker__dropdown {
+      transition-property: opacity, scale, display, overlay;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+      transition-behavior: allow-discrete;
+    }
+    .wui-date-picker__dropdown[data-wui-layer="popover"]:not(:popover-open) {
+      opacity: 0;
+      scale: 0.98;
+    }
+    @starting-style {
+      .wui-date-picker__dropdown {
+        opacity: 0;
+        scale: 0.98;
+      }
+    }
+  }
+  /* Less motion: a short fade, nothing that moves. */
+  @media (prefers-reduced-motion: reduce) {
+    .wui-date-picker__dropdown {
+      transition-property: opacity, display, overlay;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: linear;
+      transition-behavior: allow-discrete;
+    }
+    .wui-date-picker__dropdown[data-wui-layer="popover"]:not(:popover-open) {
+      opacity: 0;
+    }
+    @starting-style {
+      .wui-date-picker__dropdown {
+        opacity: 0;
+      }
+    }
   }
 }

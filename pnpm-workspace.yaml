@@ -1,3 +1,35 @@
 packages:
   - "packages/*"
   - "apps/*"
+
+# Resolve only releases that have been published for at least 14 days.
+minimumReleaseAge: 20160
+# Development only: the existing Biome pin fixes Playwright false positives (#13645).
+# Remove after 2026-12-26 14:35 UTC, before freezing the candidate.
+minimumReleaseAgeExcludePrune: true
+minimumReleaseAgeExclude:
+  - "@biomejs/biome@2.6.11"
+  - "@biomejs/cli-android-arm64@2.6.11"
+  - "@biomejs/cli-android-x64@2.6.11"
+  - "@biomejs/cli-darwin-arm64@2.6.11"
+  - "@biomejs/cli-darwin-x64@2.6.11"
+  - "@biomejs/cli-linux-arm64-musl@2.6.11"
+  - "@biomejs/cli-linux-arm64@2.6.11"
+  - "@biomejs/cli-linux-x64-musl@2.6.11"
+  - "@biomejs/cli-linux-x64@2.6.11"
+  - "@biomejs/cli-win32-arm64@2.6.11"
+  - "@biomejs/cli-win32-x64@2.6.11"
+autoInstallPeers: true
+strictPeerDependencies: true
+allowBuilds:
+  lightningcss-cli: true
+  esbuild: false
+  sharp: false
+  workerd: false
+packageExtensions:
+  tiptap-markdown:
+    peerDependencies:
+      "@tiptap/pm": "^3.0.0"
+# GHSA-6jpm-p5cq-9q44. @node-minify/terser pins 5.46.0.
+overrides:
+  "@node-minify/terser@10.5.0>terser": 5.51.4

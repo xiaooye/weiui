@@ -1,0 +1,20 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "paths": {
+      "@weiui/core": ["../core/dist/index.d.ts"],
+      "@weiui/core/ai": ["../core/dist/ai/index.d.ts"],
+      "@weiui/core/registry": ["../core/dist/registry.d.ts"],
+      "@weiui/core/spec": ["../core/dist/spec/index.d.ts"],
+      "@weiui/react": ["../react/dist/index.d.ts"],
+      "@weiui/react/ai": ["../react/dist/ai-entry.d.ts"],
+      "react": ["../react/node_modules/@types/react/index.d.ts"],
+      "react/*": ["../react/node_modules/@types/react/*"],
+      "react-dom": ["../react/node_modules/@types/react-dom/index.d.ts"],
+      "react-dom/*": ["../react/node_modules/@types/react-dom/*"],
+      "@testing-library/react": ["../react/node_modules/@testing-library/react/types/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*"]
+}

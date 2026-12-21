@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { MultiSelect } from "@weiui/react";
+import { useState } from "react";
 
 const options = [
   { value: "frontend", label: "Frontend" },
@@ -27,7 +27,7 @@ export function MultiSelectDemo() {
       <MultiSelect
         options={options}
         value={values}
-        onChange={setValues}
+        onValueChange={setValues}
         placeholder="Pick teams"
         label="Teams"
       />
@@ -38,9 +38,7 @@ export function MultiSelectDemo() {
           color: "var(--wui-color-muted-foreground)",
         }}
       >
-        {values.length > 0
-          ? `${values.length} selected`
-          : "No teams selected."}
+        {values.length > 0 ? `${values.length} selected` : "No teams selected."}
       </p>
     </div>
   );

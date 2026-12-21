@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { ToggleGroup, ToggleGroupItem } from "../ToggleGroup";
 
 describe("ToggleGroup", () => {
@@ -83,7 +83,7 @@ describe("ToggleGroup", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
-      <ToggleGroup type="single" disabled onChange={onChange}>
+      <ToggleGroup type="single" disabled onValueChange={onChange}>
         <ToggleGroupItem value="a">A</ToggleGroupItem>
       </ToggleGroup>,
     );
@@ -109,7 +109,7 @@ describe("ToggleGroup", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
-      <ToggleGroup type="single" onChange={onChange}>
+      <ToggleGroup type="single" onValueChange={onChange}>
         <ToggleGroupItem value="a">A</ToggleGroupItem>
         <ToggleGroupItem value="b">B</ToggleGroupItem>
       </ToggleGroup>,
@@ -123,7 +123,7 @@ describe("ToggleGroup", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
-      <ToggleGroup type="multiple" onChange={onChange}>
+      <ToggleGroup type="multiple" onValueChange={onChange}>
         <ToggleGroupItem value="a">A</ToggleGroupItem>
         <ToggleGroupItem value="b">B</ToggleGroupItem>
       </ToggleGroup>,

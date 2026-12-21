@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Button, Portal } from "@weiui/react";
+import { useState } from "react";
 
 export function PortalDemo() {
   const [open, setOpen] = useState(false);
@@ -33,8 +33,7 @@ export function PortalDemo() {
             color: "var(--wui-color-muted-foreground)",
           }}
         >
-          This box has <code>overflow: hidden</code>. Portal content escapes to
-          document.body.
+          This box has <code>overflow: hidden</code>. Portal content escapes to document.body.
         </p>
         <Button
           onClick={() => setOpen((v) => !v)}

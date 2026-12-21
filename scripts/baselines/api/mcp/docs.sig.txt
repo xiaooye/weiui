@@ -1,0 +1,11 @@
+BuildDocsOptions	interface BuildDocsOptions
+BuildDocsOptions.registryDir	registryDir?: string
+DocsFiles	type DocsFiles = ReadonlyMap<string, string>
+MAX_COMPONENT_LINES	const MAX_COMPONENT_LINES
+buildDocs	function buildDocs(options?: BuildDocsOptions): Map<string, string>
+findDoc	function findDoc(files: DocsFiles, name: string): { path: string; text: string; } | undefined
+findDocsDir	function findDocsDir(): string | undefined
+findRegistryDir	function findRegistryDir(explicit?: string): string | undefined
+loadDocs	function loadDocs(options?: BuildDocsOptions & { docsDir?: string; }): Map<string, string>
+readDocsDir	function readDocsDir(dir: string): Map<string, string>
+writeDocs	function writeDocs(outDir: string, files: DocsFiles): void

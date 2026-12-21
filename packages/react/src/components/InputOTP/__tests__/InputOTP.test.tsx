@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
-import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { InputOTP } from "../InputOTP";
 
 describe("InputOTP", () => {
@@ -34,7 +34,7 @@ describe("InputOTP", () => {
   it("backspace clears current slot and moves focus back", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputOTP length={4} defaultValue="12" onChange={onChange} />);
+    render(<InputOTP length={4} defaultValue="12" onValueChange={onChange} />);
     const slots = screen.getAllByRole("textbox");
     // slot index 1 has "2", focus it and backspace
     slots[1]!.focus();
@@ -46,7 +46,7 @@ describe("InputOTP", () => {
   it("paste distributes characters across slots", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputOTP length={6} onChange={onChange} />);
+    render(<InputOTP length={6} onValueChange={onChange} />);
     const firstSlot = screen.getAllByRole("textbox")[0]!;
     firstSlot.focus();
     await user.paste("123456");
@@ -56,7 +56,7 @@ describe("InputOTP", () => {
   it("paste truncates to length", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputOTP length={4} onChange={onChange} />);
+    render(<InputOTP length={4} onValueChange={onChange} />);
     const firstSlot = screen.getAllByRole("textbox")[0]!;
     firstSlot.focus();
     await user.paste("123456");
@@ -73,7 +73,7 @@ describe("InputOTP", () => {
   it("calls onChange with combined value on input", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputOTP length={4} onChange={onChange} />);
+    render(<InputOTP length={4} onValueChange={onChange} />);
     const slots = screen.getAllByRole("textbox");
     slots[0]!.focus();
     await user.keyboard("5");
@@ -114,7 +114,7 @@ describe("InputOTP", () => {
     it("pattern numeric rejects non-digits", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputOTP length={4} pattern="numeric" onChange={onChange} />);
+      render(<InputOTP length={4} pattern="numeric" onValueChange={onChange} />);
       const slots = screen.getAllByRole("textbox");
       slots[0]!.focus();
       await user.keyboard("a");
@@ -126,7 +126,7 @@ describe("InputOTP", () => {
     it("pattern alphanumeric accepts letters and digits", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputOTP length={4} pattern="alphanumeric" onChange={onChange} />);
+      render(<InputOTP length={4} pattern="alphanumeric" onValueChange={onChange} />);
       const slots = screen.getAllByRole("textbox");
       slots[0]!.focus();
       await user.keyboard("a");
@@ -136,7 +136,7 @@ describe("InputOTP", () => {
     it("pattern RegExp custom rule works", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputOTP length={4} pattern={/^[A-F]$/} onChange={onChange} />);
+      render(<InputOTP length={4} pattern={/^[A-F]$/} onValueChange={onChange} />);
       const slots = screen.getAllByRole("textbox");
       slots[0]!.focus();
       await user.keyboard("z");

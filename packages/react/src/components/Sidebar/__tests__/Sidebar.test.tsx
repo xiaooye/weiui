@@ -1,16 +1,16 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { SidebarSubMenu } from "../../SidebarSubMenu";
 import {
   Sidebar,
-  SidebarHeader,
   SidebarContent,
   SidebarFooter,
-  SidebarItem,
-  SidebarTrigger,
   SidebarGroup,
   SidebarGroupLabel,
-  SidebarSubMenu,
+  SidebarHeader,
+  SidebarItem,
+  SidebarTrigger,
 } from "../Sidebar";
 
 describe("Sidebar", () => {
@@ -26,17 +26,29 @@ describe("Sidebar", () => {
   });
 
   it("applies wui-sidebar class", () => {
-    render(<Sidebar data-testid="sidebar"><SidebarContent /></Sidebar>);
+    render(
+      <Sidebar data-testid="sidebar">
+        <SidebarContent />
+      </Sidebar>,
+    );
     expect(screen.getByTestId("sidebar").className).toContain("wui-sidebar");
   });
 
   it("is not collapsed by default", () => {
-    render(<Sidebar data-testid="sidebar"><SidebarContent /></Sidebar>);
+    render(
+      <Sidebar data-testid="sidebar">
+        <SidebarContent />
+      </Sidebar>,
+    );
     expect(screen.getByTestId("sidebar")).not.toHaveAttribute("data-collapsed");
   });
 
   it("renders collapsed when defaultOpen is true", () => {
-    render(<Sidebar data-testid="sidebar" defaultOpen><SidebarContent /></Sidebar>);
+    render(
+      <Sidebar data-testid="sidebar" defaultCollapsed>
+        <SidebarContent />
+      </Sidebar>,
+    );
     expect(screen.getByTestId("sidebar")).toHaveAttribute("data-collapsed", "");
   });
 });
@@ -57,7 +69,9 @@ describe("SidebarItem", () => {
     render(
       <Sidebar>
         <SidebarContent>
-          <SidebarItem active data-testid="item">Home</SidebarItem>
+          <SidebarItem active data-testid="item">
+            Home
+          </SidebarItem>
         </SidebarContent>
       </Sidebar>,
     );
@@ -68,7 +82,9 @@ describe("SidebarItem", () => {
     render(
       <Sidebar>
         <SidebarContent>
-          <SidebarItem active data-testid="item">Home</SidebarItem>
+          <SidebarItem active data-testid="item">
+            Home
+          </SidebarItem>
         </SidebarContent>
       </Sidebar>,
     );
@@ -186,7 +202,7 @@ describe("SidebarTrigger (P1)", () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     render(
-      <Sidebar onOpenChange={onOpenChange}>
+      <Sidebar onCollapsedChange={onOpenChange}>
         <SidebarHeader>
           <SidebarTrigger />
         </SidebarHeader>
@@ -254,7 +270,7 @@ describe("SidebarSubMenu (P1)", () => {
 describe("SidebarItem — tooltip when collapsed (P1)", () => {
   it("renders title attribute when collapsed", () => {
     render(
-      <Sidebar defaultOpen>
+      <Sidebar defaultCollapsed>
         <SidebarContent>
           <SidebarItem data-testid="item">Dashboard</SidebarItem>
         </SidebarContent>
@@ -272,5 +288,24 @@ describe("SidebarItem — tooltip when collapsed (P1)", () => {
       </Sidebar>,
     );
     expect(screen.getByTestId("item")).not.toHaveAttribute("title");
+  });
+
+  it("marks its header, content, footer and group label, and names a group by its label", () => {
+    render(
+      <Sidebar>
+        <SidebarHeader data-testid="header">H</SidebarHeader>
+        <SidebarContent data-testid="content">
+          <SidebarGroup>
+            <SidebarGroupLabel data-testid="label">Main</SidebarGroupLabel>
+            <SidebarItem>Home</SidebarItem>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter data-testid="footer">F</SidebarFooter>
+      </Sidebar>,
+    );
+    for (const part of ["header", "content", "footer"])
+      expect(screen.getByTestId(part)).toHaveAttribute("data-part", part);
+    expect(screen.getByTestId("label")).toHaveAttribute("data-part", "groupLabel");
+    expect(screen.getByRole("group", { name: "Main" })).toHaveAttribute("data-part", "group");
   });
 });

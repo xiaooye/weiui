@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { searchComponents } from "../tools/search-components.js";
+import { describe, expect, it } from "vitest";
 import type { RegistryIndex } from "../registry-loader.js";
+import { searchComponents } from "../tools/search-components.js";
 
 const mockIndex: RegistryIndex = {
   components: [
@@ -67,9 +67,7 @@ describe("searchComponents tool", () => {
   it("sorts by score descending", async () => {
     const result = await searchComponents(deps, { query: "button" });
     for (let i = 1; i < result.results.length; i++) {
-      expect(result.results[i - 1]!.score).toBeGreaterThanOrEqual(
-        result.results[i]!.score,
-      );
+      expect(result.results[i - 1]!.score).toBeGreaterThanOrEqual(result.results[i]!.score);
     }
   });
 

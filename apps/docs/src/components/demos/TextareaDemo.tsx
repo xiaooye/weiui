@@ -1,9 +1,11 @@
 "use client";
 
+import { Label, Textarea } from "@weiui/react";
 import { useId, useState } from "react";
-import { Textarea, Label } from "@weiui/react";
+import { useMessages } from "../../i18n/client";
 
 export function TextareaDemo() {
+  const t = useMessages().inputDemo;
   const [value, setValue] = useState("");
   const id = useId();
   return (
@@ -15,10 +17,10 @@ export function TextareaDemo() {
         maxWidth: "400px",
       }}
     >
-      <Label htmlFor={id}>Message</Label>
+      <Label htmlFor={id}>{t.message}</Label>
       <Textarea
         id={id}
-        placeholder="Enter a longer message..."
+        placeholder={t.more}
         value={value}
         onChange={(e) => setValue(e.target.value)}
         rows={3}

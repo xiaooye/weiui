@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { ColorPicker } from "@weiui/react";
+import { useState } from "react";
 
 export function ColorPickerDemo() {
   const [color, setColor] = useState("#2563eb");
@@ -17,7 +17,7 @@ export function ColorPickerDemo() {
     >
       <ColorPicker
         value={color}
-        onChange={setColor}
+        onValueChange={setColor}
         swatches={[
           "#2563eb",
           "#16a34a",
@@ -59,9 +59,8 @@ export function ColorPickerDemo() {
           margin: 0,
         }}
       >
-        Tip: paste an <code>oklch(…)</code> string into the input to use the
-        design-system colour space directly — for example{" "}
-        <code>oklch(0.65 0.2 265)</code>.
+        Tip: paste an <code>oklch(…)</code> string into the input to use the design-system colour
+        space directly — for example <code>oklch(0.65 0.2 265)</code>.
       </p>
     </div>
   );

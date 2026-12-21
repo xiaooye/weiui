@@ -1,0 +1,6 @@
+{
+  "bare": { "kit": [], "mcp": false },
+  "kit": { "kit": ["agents", "claude", "cursor", "copilot"], "mcp": false },
+  "mcp": { "kit": [], "mcp": true },
+  "kit+mcp": { "kit": ["agents", "claude", "cursor", "copilot"], "mcp": true }
+}

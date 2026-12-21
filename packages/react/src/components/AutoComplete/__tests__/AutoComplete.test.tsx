@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { AutoComplete } from "../AutoComplete";
 
 const options = [
@@ -32,7 +32,7 @@ describe("AutoComplete", () => {
     await user.keyboard("{ArrowDown}");
     // After opening, first item should be highlighted
     const firstOption = screen.getAllByRole("option")[0];
-    expect(firstOption).toHaveAttribute("data-highlighted", "true");
+    expect(firstOption).toHaveAttribute("data-highlighted", "");
   });
 
   it("ArrowDown then ArrowUp navigates options", async () => {
@@ -45,13 +45,13 @@ describe("AutoComplete", () => {
     await user.keyboard("{ArrowDown}");
     await user.keyboard("{ArrowUp}");
     const allOptions = screen.getAllByRole("option");
-    expect(allOptions[0]).toHaveAttribute("data-highlighted", "true");
+    expect(allOptions[0]).toHaveAttribute("data-highlighted", "");
   });
 
   it("Enter selects highlighted option", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<AutoComplete options={options} onChange={onChange} />);
+    render(<AutoComplete options={options} onValueChange={onChange} />);
     const input = screen.getByRole("combobox");
     await user.click(input);
     await user.keyboard("{ArrowDown}");
@@ -113,16 +113,20 @@ describe("AutoComplete", () => {
     await user.click(screen.getByRole("combobox"));
     const status = screen.getByRole("status");
     expect(status).toBeInTheDocument();
-    expect(status).toHaveTextContent(/loading/i);
+    // Written a frame after the region is on the page, so that it is announced.
+    await waitFor(() => expect(status).toHaveTextContent(/loading/i));
   });
 
-  it("applies floating placement styles to dropdown", async () => {
+  it("shows the list as an overlay, measured by Core where the browser has no top layer", async () => {
     const user = userEvent.setup();
     render(<AutoComplete options={[{ value: "a", label: "A" }]} />);
     const input = screen.getByRole("combobox");
     await user.click(input);
-    const listbox = screen.getByRole("listbox");
-    expect(listbox.style.position).toBe("absolute");
+    // The overlay is the popup that holds the listbox (and its status, or what it says when empty).
+    const popup = screen.getByRole("listbox").parentElement as HTMLElement;
+    expect(popup).toHaveAttribute("data-wui-layer", "fallback");
+    expect(popup).toHaveAttribute("data-wui-position", "measured");
+    expect(popup.style.position).toBe("fixed");
   });
 
   describe("P1 features", () => {
@@ -139,7 +143,7 @@ describe("AutoComplete", () => {
     it("controlled inputValue/onInputChange", async () => {
       const user = userEvent.setup();
       const onInputChange = vi.fn();
-      render(<AutoComplete options={options} inputValue="Re" onInputChange={onInputChange} />);
+      render(<AutoComplete options={options} inputValue="Re" onInputValueChange={onInputChange} />);
       const input = screen.getByRole("combobox");
       expect(input).toHaveValue("Re");
       await user.click(input);
@@ -149,20 +153,19 @@ describe("AutoComplete", () => {
 
     it("custom filter narrows shown options", async () => {
       const user = userEvent.setup();
-      const filter = (q: string, opt: { value: string; label: string }) =>
-        opt.value.startsWith(q);
+      const filter = (q: string, opt: { value: string; label: string }) => opt.value.startsWith(q);
       render(<AutoComplete options={options} filter={filter} />);
       await user.type(screen.getByRole("combobox"), "a");
       expect(screen.getByText("Angular")).toBeInTheDocument();
       expect(screen.queryByText("React")).not.toBeInTheDocument();
     });
 
-    it("renderOption customizes item rendering", async () => {
+    it("the option slot customizes item rendering", async () => {
       const user = userEvent.setup();
       render(
         <AutoComplete
           options={options}
-          renderOption={(opt) => <span data-testid={`opt-${opt.value}`}>{opt.label}!</span>}
+          option={({ option: opt }) => <span data-testid={`opt-${opt.value}`}>{opt.label}!</span>}
         />,
       );
       await user.click(screen.getByRole("combobox"));
@@ -184,16 +187,30 @@ describe("AutoComplete", () => {
     it("clearable renders button that clears input", async () => {
       const user = userEvent.setup();
       const onInputChange = vi.fn();
-      render(<AutoComplete options={options} clearable defaultInputValue="React" onInputChange={onInputChange} />);
+      render(
+        <AutoComplete
+          options={options}
+          clearable
+          defaultInputValue="React"
+          onInputValueChange={onInputChange}
+        />,
+      );
       const clear = screen.getByLabelText("Clear");
       await user.click(clear);
       expect(onInputChange).toHaveBeenCalledWith("");
     });
 
+    it("clear button returns focus to the input", async () => {
+      const user = userEvent.setup();
+      render(<AutoComplete options={options} clearable defaultInputValue="React" />);
+      await user.click(screen.getByLabelText("Clear"));
+      expect(screen.getByRole("combobox")).toHaveFocus();
+    });
+
     it("allowsCustomValue fires onChange with the typed input on Enter", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<AutoComplete options={options} allowsCustomValue onChange={onChange} />);
+      render(<AutoComplete options={options} allowCustomValue onValueChange={onChange} />);
       const input = screen.getByRole("combobox");
       await user.type(input, "xxx");
       await user.keyboard("{Enter}");

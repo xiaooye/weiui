@@ -1,0 +1,19 @@
+WuiSearchInputElement	class WuiSearchInputElement extends WuiElement<WuiSearchInputEventMap>
+WuiSearchInputElement.clearable	clearable: boolean
+WuiSearchInputElement.disabled	disabled: boolean | undefined
+WuiSearchInputElement.family	static readonly family: Family
+WuiSearchInputElement.invalid	invalid: boolean | undefined
+WuiSearchInputElement.maxLength	maxLength: number | undefined
+WuiSearchInputElement.purpose	purpose: InputPurpose | undefined
+WuiSearchInputElement.readOnly	readOnly: boolean
+WuiSearchInputElement.revealable	revealable: boolean
+WuiSearchInputElement.showCount	showCount: boolean
+WuiSearchInputElement.size	size: "sm" | "md" | "lg"
+WuiSearchInputElement.type	type: string
+WuiSearchInputElement.value	value: string
+WuiSearchInputEventMap	interface WuiSearchInputEventMap extends HTMLElementEventMap
+WuiSearchInputEventMap."value-change"	"value-change": CustomEvent<string>
+defineSearchInput	function defineSearchInput(): void
+internal:Family	as in elements/index.sig.txt
+internal:InputPurpose	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

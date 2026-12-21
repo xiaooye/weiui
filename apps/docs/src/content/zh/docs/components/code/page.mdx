@@ -1,0 +1,37 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { CodeDemo } from "../../../../../components/demos/CodeDemo";
+
+# 代码（Code）
+
+<Runtimes name="Code" />
+
+<RuntimeTabs component="Code" />
+
+在句子中标记命令、变量或文件名时，用 `Code`。展示多行代码时，设置 `inline={false}`。
+
+<Preview label="行内代码与代码块">
+  <CodeDemo />
+</Preview>
+
+---
+
+```tsx
+import { Code } from "@weiui/react";
+
+<p>Install with <Code>pnpm add @weiui/react</Code>.</p>
+
+<Code inline={false}>
+  {`const x = 1;
+const y = 2;`}
+</Code>
+```
+
+<ApiReference component="Code" />
+
+原生 `<code>` 和 `<pre>` 的其余属性会传递给对应元素。
+
+### 无障碍
+
+- 行内代码使用原生 `<code>` 元素。代码块在外层使用 `<pre>` 保留缩进和换行。
+- 字号用相对单位，遵循操作系统的文字缩放。
+- 默认情况下，过长的代码行可以横向滚动。上方示例允许长行换行，方便在窄屏上阅读。

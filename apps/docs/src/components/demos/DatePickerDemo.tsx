@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { DatePicker } from "@weiui/react";
+import { useMemo, useState } from "react";
 
 function startOfDay(d: Date): Date {
   const copy = new Date(d);
@@ -37,11 +37,11 @@ export function DatePickerDemo() {
     >
       <DatePicker
         value={date}
-        onChange={(d) => setDate(d ?? undefined)}
+        onValueChange={(d) => setDate(d ?? undefined)}
         placeholder="Pick a business day"
         label="Appointment date"
-        minDate={minDate}
-        maxDate={maxDate}
+        min={minDate}
+        max={maxDate}
         isDateDisabled={isWeekend}
       />
       <p

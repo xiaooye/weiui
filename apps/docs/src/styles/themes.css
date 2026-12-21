@@ -1,0 +1,176 @@
+/*
+ * The theme builder (`/themes`, `/zh/themes`). In the site's own layer, after the library's (see
+ * chrome.css). The preview's tokens are not here: the page writes `themeToCss` output scoped to
+ * `[data-wui-theme-preview]` (see `previewCss` in `app/(en)/themes/lib/theme-state.ts`).
+ */
+@layer wui-docs {
+  .wui-themes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-10);
+    max-inline-size: 80rem;
+    margin-inline: auto;
+  }
+  .wui-themes__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-3);
+  }
+  .wui-themes__lead {
+    max-inline-size: 48rem;
+    margin: 0;
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-lg);
+  }
+  .wui-themes__layout {
+    display: grid;
+    grid-template-columns: minmax(16rem, 24rem) minmax(0, 1fr);
+    gap: var(--wui-spacing-8);
+    align-items: start;
+  }
+  @media (max-width: 64rem) {
+    .wui-themes__layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .wui-themes__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-4);
+    min-inline-size: 0;
+  }
+  .wui-themes__heading {
+    margin: 0;
+    font-size: var(--wui-font-size-2xl);
+    font-weight: var(--wui-font-weight-semibold);
+    color: var(--wui-color-foreground);
+  }
+  .wui-themes__subheading {
+    margin: 0;
+    font-size: var(--wui-font-size-lg);
+    font-weight: var(--wui-font-weight-semibold);
+    color: var(--wui-color-foreground);
+  }
+  .wui-themes__help,
+  .wui-themes__summary {
+    margin: 0;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-themes__kept {
+    margin: 0;
+    color: var(--wui-color-warning-text);
+    font-weight: var(--wui-font-weight-medium);
+  }
+  .wui-themes__slider {
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-3);
+  }
+  .wui-themes__slider > :first-child {
+    flex: 1;
+  }
+  .wui-themes__value {
+    min-inline-size: 3rem;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .wui-themes__actions,
+  .wui-themes__export-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wui-spacing-3);
+  }
+  .wui-themes__export-bar {
+    justify-content: space-between;
+    padding-block: var(--wui-spacing-3);
+  }
+  .wui-themes__export-help {
+    padding-block-start: var(--wui-spacing-3);
+  }
+
+  /* The preview: its own surface, drawn with the tokens written on it. */
+  .wui-themes-preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-6);
+    padding: var(--wui-spacing-6);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-lg);
+    background-color: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+    font-family: var(--wui-font-family-sans);
+  }
+  .wui-themes-preview h3 {
+    font-family: var(--wui-font-family-display);
+  }
+  .wui-themes-preview__stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-4);
+  }
+  .wui-themes-preview__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+  }
+
+  /* The contrast and adjustment tables. */
+  .wui-themes__scheme {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-4);
+  }
+  .wui-themes__table-wrap {
+    overflow-x: auto;
+  }
+  .wui-themes__table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--wui-font-size-sm);
+  }
+  .wui-themes__table caption {
+    padding-block-end: var(--wui-spacing-2);
+    text-align: start;
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  .wui-themes__table th,
+  .wui-themes__table td {
+    padding-block: var(--wui-spacing-2);
+    padding-inline: var(--wui-spacing-3);
+    border-block-end: 1px solid var(--wui-color-border);
+    text-align: start;
+    vertical-align: top;
+  }
+  .wui-themes__table thead th {
+    color: var(--wui-color-muted-foreground);
+    font-weight: var(--wui-font-weight-medium);
+  }
+  .wui-themes__number {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .wui-themes__table td[data-meets="false"] {
+    color: var(--wui-color-destructive-text);
+    font-weight: var(--wui-font-weight-semibold);
+  }
+
+  /* The exports. */
+  .wui-themes__code {
+    max-block-size: 32rem;
+    margin: 0;
+    padding: var(--wui-spacing-4);
+    overflow: auto;
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    background-color: var(--wui-color-muted);
+    color: var(--wui-color-foreground);
+    font-family: var(--wui-font-family-mono);
+    font-size: var(--wui-font-size-sm);
+  }
+  .wui-themes__code:focus-visible {
+    outline: 2px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+}

@@ -1,5 +1,17 @@
 /* packages/css/src/elements/field.css */
 @layer wui-elements {
+  /* `<wui-form>` is its `<form>`'s block box (a custom element is an inline box of itself). */
+  wui-form {
+    display: block;
+  }
+
+  /* The error summary's links go to the invalid controls: each is a target of its own. */
+  .wui-form-summary__list a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--wui-size-target);
+  }
+
   .wui-field {
     display: flex;
     flex-direction: column;
@@ -14,13 +26,13 @@
 
   .wui-field__error {
     font-size: var(--wui-font-size-sm);
-    color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
     margin: 0;
   }
 
   .wui-field__success {
     font-size: var(--wui-font-size-sm);
-    color: var(--wui-color-success);
+    color: var(--wui-color-success-text);
     margin: 0;
   }
 
@@ -32,10 +44,5 @@
 
   .wui-field[data-disabled] {
     opacity: 0.6;
-  }
-
-  .wui-field__required {
-    color: var(--wui-color-destructive);
-    margin-inline-start: var(--wui-spacing-1);
   }
 }

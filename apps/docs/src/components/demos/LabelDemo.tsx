@@ -1,7 +1,7 @@
 "use client";
 
+import { Input, Label } from "@weiui/react";
 import { useState } from "react";
-import { Label, Input } from "@weiui/react";
 
 export function LabelDemo() {
   const [email, setEmail] = useState("");

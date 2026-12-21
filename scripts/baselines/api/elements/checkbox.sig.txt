@@ -1,0 +1,16 @@
+WuiCheckboxElement	class WuiCheckboxElement extends WuiElement<WuiCheckboxEventMap>
+WuiCheckboxElement.checked	checked: boolean
+WuiCheckboxElement.color	color: "primary" | "success" | "warning" | "destructive"
+WuiCheckboxElement.description	description: string | undefined
+WuiCheckboxElement.disabled	disabled: boolean | undefined
+WuiCheckboxElement.error	error: boolean | string | undefined
+WuiCheckboxElement.family	static readonly family: Family
+WuiCheckboxElement.indeterminate	indeterminate: boolean | undefined
+WuiCheckboxElement.invalid	invalid: boolean | undefined
+WuiCheckboxElement.label	label: string | undefined
+WuiCheckboxElement.size	size: "sm" | "md" | "lg"
+WuiCheckboxEventMap	interface WuiCheckboxEventMap extends HTMLElementEventMap
+WuiCheckboxEventMap."checked-change"	"checked-change": CustomEvent<boolean>
+defineCheckbox	function defineCheckbox(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -1,0 +1,14 @@
+WuiPromptTriggerElement	class WuiPromptTriggerElement extends WuiElement<WuiPromptTriggerEventMap>
+WuiPromptTriggerElement.family	static readonly family: Family
+WuiPromptTriggerElement.loop	loop: boolean
+WuiPromptTriggerElement.measureCaret	measureCaret: CaretMeasure | undefined
+WuiPromptTriggerElement.onSelect	onSelect: ((kind: string, item: PromptTriggerItem) => unknown) | undefined
+WuiPromptTriggerElement.triggers	triggers: readonly PromptTriggerDefinition[]
+WuiPromptTriggerEventMap	interface WuiPromptTriggerEventMap extends HTMLElementEventMap
+WuiPromptTriggerEventMap.queryChange	queryChange: CustomEvent<unknown>
+definePromptTrigger	function definePromptTrigger(): void
+internal:CaretMeasure	as in core/ai.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:PromptTriggerDefinition	as in core/ai.sig.txt
+internal:PromptTriggerItem	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

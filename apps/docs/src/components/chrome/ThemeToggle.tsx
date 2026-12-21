@@ -1,28 +1,33 @@
 "use client";
+import { Moon, Sun } from "@weiui/icons/react";
 
-import { useEffect, useState } from "react";
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@weiui/react";
-import { type Theme, THEME_STORAGE_KEY, resolveTheme } from "../../lib/theme";
+import { useEffect, useState } from "react";
+import { useMessages } from "../../i18n/client";
+import { format } from "../../i18n/index";
+import { readStorage, removeStorage, writeStorage } from "../../lib/safe-storage";
+import { resolveTheme, THEME_STORAGE_KEY, type Theme } from "../../lib/theme";
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("system");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const stored = (localStorage.getItem(THEME_STORAGE_KEY) as Theme | null) ?? "system";
-    setTheme(stored);
+    const stored = readStorage(THEME_STORAGE_KEY);
+    setTheme(stored === "light" || stored === "dark" ? stored : "system");
     setMounted(true);
   }, []);
 
   useEffect(() => {
     if (!mounted) return;
     const resolved = resolveTheme(theme);
+    document.documentElement.dataset.preference = theme;
     document.documentElement.dataset.theme = resolved;
     document.documentElement.classList.toggle("dark", resolved === "dark");
     if (theme === "system") {
-      localStorage.removeItem(THEME_STORAGE_KEY);
+      removeStorage(THEME_STORAGE_KEY);
     } else {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
+      writeStorage(THEME_STORAGE_KEY, theme);
     }
   }, [theme, mounted]);
 
@@ -38,27 +43,47 @@ export function ThemeToggle() {
     return () => mq.removeEventListener("change", apply);
   }, [theme]);
 
-  const cycle = () =>
-    setTheme((t) => (t === "light" ? "dark" : t === "dark" ? "system" : "light"));
+  const cycle = () => setTheme((t) => (t === "light" ? "dark" : t === "dark" ? "system" : "light"));
 
-  const label = theme === "light" ? "Light" : theme === "dark" ? "Dark" : "System";
-  const icon = theme === "light" ? "\u2600" : theme === "dark" ? "\u263E" : "\u2318";
+  const messages = useMessages();
+  const label = messages.theme[theme];
+  const icon = (
+    <>
+      <Sun size={19} data-mode="light" />
+      <Moon size={19} data-mode="dark" />
+      <svg
+        data-mode="system"
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        aria-hidden="true"
+      >
+        <rect x="2" y="3.5" width="20" height="14" rx="2" />
+        <path d="M12 18v3m-5 0h10" />
+      </svg>
+    </>
+  );
 
   return (
-    <Tooltip>
+    <Tooltip side="bottom">
       <TooltipTrigger>
         <Button
           variant="ghost"
           size="sm"
           iconOnly
           onClick={cycle}
-          aria-label={`Theme: ${label}. Click to change.`}
+          aria-label={format(messages.theme.button, { theme: label })}
           suppressHydrationWarning
         >
-          <span aria-hidden="true">{icon}</span>
+          <span className="wui-theme-symbol" aria-hidden="true">
+            {icon}
+          </span>
         </Button>
       </TooltipTrigger>
-      <TooltipContent>Theme: {label}</TooltipContent>
+      <TooltipContent>{format(messages.theme.tooltip, { theme: label })}</TooltipContent>
     </Tooltip>
   );
 }

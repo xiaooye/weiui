@@ -1,0 +1,123 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { CalendarDemo } from "../../../../../components/demos/CalendarDemo";
+import { DatePickerDemo } from "../../../../../components/demos/DatePickerDemo";
+
+# Date & Time
+
+Calendar grid and date picker dropdown components.
+
+---
+
+## Calendar
+
+<Runtimes name="Calendar" />
+
+<RuntimeTabs component="Calendar" />
+
+Month view grid with day selection, navigation, and min/max constraints.
+
+<Preview label="Calendar">
+  <CalendarDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Calendar } from "@weiui/react";
+
+const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+
+<Calendar onValueChange={(date) => console.log(date)} />
+<Calendar value={selectedDate} onValueChange={setSelectedDate} />
+<Calendar min={new Date(2026, 0, 1)} max={new Date(2026, 11, 31)} />
+```
+
+### Locale & first day of week
+
+Month name and weekday headers come from `Intl.DateTimeFormat` — pass a BCP-47 `locale` to localise the calendar. `firstDayOfWeek` (0 = Sunday, 1 = Monday, etc.) controls the column order.
+
+```tsx
+<Calendar locale="fr-FR" firstDayOfWeek={1} />
+<Calendar locale="ja-JP" />
+<Calendar locale="ar-EG" firstDayOfWeek={6} />
+```
+
+### Month and year choice, custom days
+
+`monthChoice` replaces the month title with a month and a year choice (`yearRange={[1990, 2040]}` sets the years offered). The `day` slot replaces what a day cell shows: a node, or a function of `{ date, state }`, where `state` has `today`, `selected`, `outside`, `disabled`, `inRange`, `rangeStart` and `rangeEnd`.
+
+```tsx
+<Calendar monthChoice yearRange={[1990, 2040]} />
+<Calendar day={({ date, state }) => <span data-today={state.today}>{date.getDate()}</span>} />
+```
+
+### Keyboard
+
+The full month grid supports keyboard navigation:
+
+- ArrowLeft / ArrowRight move one day
+- ArrowUp / ArrowDown move one week
+- Home / End jump to the first / last day of the current week
+- PageUp / PageDown switch to the previous / next month
+- Shift+PageUp / Shift+PageDown switch year
+- Enter / Space selects the focused day
+- Dates outside `min` / `max` are skipped during navigation
+
+<ApiReference component="Calendar" />
+
+### Accessibility
+
+- Calendar grid uses `role="grid"` with `aria-labelledby` pointing at the month heading.
+- Each day button carries a full `aria-label` (e.g. `"Wednesday, April 15, 2026"`) so screen readers announce the date even when only the day number is visible.
+- Previous/Next month navigation buttons have `aria-label="Previous month"` / `"Next month"`.
+- Roving focus — only the focused day is tabbable, matching the ARIA grid pattern.
+- Day and navigation buttons target 44×44 CSS pixels by default.
+- Dates outside `min` / `max` or rejected by `isDateDisabled` are skipped during keyboard navigation.
+
+---
+
+## DatePicker
+
+<Runtimes name="DatePicker" />
+
+<RuntimeTabs component="DatePicker" />
+
+Calendar inside a dropdown triggered by a button. Where the browser has a top layer the popup is shown there and cannot be clipped by scrolling ancestors; elsewhere it stays where it is written and is placed by measuring, so it flips when close to the viewport edge. It is not moved to the body, so inside a dialog it stays within the dialog's focus trap. `monthChoice`, `min`, `max`, `locale` and `topSlot` (content above the presets) are props of the picker too.
+
+<Preview
+  label="DatePicker"
+  code={`import { useState } from "react";
+import { DatePicker } from "@weiui/react";
+
+const [date, setDate] = useState<Date | undefined>(new Date());
+
+<DatePicker label="Start date" placeholder="Pick a date" onValueChange={(date) => console.log(date)} />
+<DatePicker label="Due date" value={date} onValueChange={(next) => setDate(next ?? undefined)} min={new Date()} />
+
+{/* Localised */}
+<DatePicker label="Date du rendez-vous" locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />`}
+>
+  <DatePickerDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { DatePicker } from "@weiui/react";
+
+const [date, setDate] = useState<Date | undefined>(new Date());
+
+<DatePicker label="Start date" placeholder="Pick a date" onValueChange={(date) => console.log(date)} />
+<DatePicker label="Due date" value={date} onValueChange={(next) => setDate(next ?? undefined)} min={new Date()} />
+
+{/* Localised */}
+<DatePicker label="Date du rendez-vous" locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />
+```
+
+<ApiReference component="DatePicker" />
+
+### Accessibility
+
+- Calendar uses `role="grid"` with `aria-labelledby` for month title
+- Each day has full `aria-label` (e.g., "Wednesday, April 15, 2026")
+- Navigation buttons: `aria-label="Previous month"` / `"Next month"`
+- DatePicker trigger: `aria-haspopup="dialog"`, `aria-expanded`
+- Day and navigation buttons target 44×44 CSS pixels by default.

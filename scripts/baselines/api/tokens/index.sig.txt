@@ -1,0 +1,209 @@
+ACCENT_TINT	const ACCENT_TINT
+BREAKPOINT_2XL	const BREAKPOINT_2XL: "var(--wui-breakpoint-2xl)"
+BREAKPOINT_LG	const BREAKPOINT_LG: "var(--wui-breakpoint-lg)"
+BREAKPOINT_MD	const BREAKPOINT_MD: "var(--wui-breakpoint-md)"
+BREAKPOINT_SM	const BREAKPOINT_SM: "var(--wui-breakpoint-sm)"
+BREAKPOINT_XL	const BREAKPOINT_XL: "var(--wui-breakpoint-xl)"
+COLOR_BACKGROUND	const COLOR_BACKGROUND: "var(--wui-color-background)"
+COLOR_BLUE_100	const COLOR_BLUE_100: "var(--wui-color-blue-100)"
+COLOR_BLUE_200	const COLOR_BLUE_200: "var(--wui-color-blue-200)"
+COLOR_BLUE_300	const COLOR_BLUE_300: "var(--wui-color-blue-300)"
+COLOR_BLUE_400	const COLOR_BLUE_400: "var(--wui-color-blue-400)"
+COLOR_BLUE_50	const COLOR_BLUE_50: "var(--wui-color-blue-50)"
+COLOR_BLUE_500	const COLOR_BLUE_500: "var(--wui-color-blue-500)"
+COLOR_BLUE_600	const COLOR_BLUE_600: "var(--wui-color-blue-600)"
+COLOR_BLUE_700	const COLOR_BLUE_700: "var(--wui-color-blue-700)"
+COLOR_BLUE_800	const COLOR_BLUE_800: "var(--wui-color-blue-800)"
+COLOR_BLUE_900	const COLOR_BLUE_900: "var(--wui-color-blue-900)"
+COLOR_BLUE_950	const COLOR_BLUE_950: "var(--wui-color-blue-950)"
+COLOR_BORDER	const COLOR_BORDER: "var(--wui-color-border)"
+COLOR_BORDER_CONTROL	const COLOR_BORDER_CONTROL: "var(--wui-color-border-control)"
+COLOR_CARD	const COLOR_CARD: "var(--wui-color-card)"
+COLOR_CARD_FOREGROUND	const COLOR_CARD_FOREGROUND: "var(--wui-color-card-foreground)"
+COLOR_DESTRUCTIVE	const COLOR_DESTRUCTIVE: "var(--wui-color-destructive)"
+COLOR_DESTRUCTIVE_FOREGROUND	const COLOR_DESTRUCTIVE_FOREGROUND: "var(--wui-color-destructive-foreground)"
+COLOR_DESTRUCTIVE_TEXT	const COLOR_DESTRUCTIVE_TEXT: "var(--wui-color-destructive-text)"
+COLOR_FOREGROUND	const COLOR_FOREGROUND: "var(--wui-color-foreground)"
+COLOR_MUTED	const COLOR_MUTED: "var(--wui-color-muted)"
+COLOR_MUTED_FOREGROUND	const COLOR_MUTED_FOREGROUND: "var(--wui-color-muted-foreground)"
+COLOR_NEUTRAL_0	const COLOR_NEUTRAL_0: "var(--wui-color-neutral-0)"
+COLOR_NEUTRAL_100	const COLOR_NEUTRAL_100: "var(--wui-color-neutral-100)"
+COLOR_NEUTRAL_1000	const COLOR_NEUTRAL_1000: "var(--wui-color-neutral-1000)"
+COLOR_NEUTRAL_200	const COLOR_NEUTRAL_200: "var(--wui-color-neutral-200)"
+COLOR_NEUTRAL_300	const COLOR_NEUTRAL_300: "var(--wui-color-neutral-300)"
+COLOR_NEUTRAL_400	const COLOR_NEUTRAL_400: "var(--wui-color-neutral-400)"
+COLOR_NEUTRAL_50	const COLOR_NEUTRAL_50: "var(--wui-color-neutral-50)"
+COLOR_NEUTRAL_500	const COLOR_NEUTRAL_500: "var(--wui-color-neutral-500)"
+COLOR_NEUTRAL_600	const COLOR_NEUTRAL_600: "var(--wui-color-neutral-600)"
+COLOR_NEUTRAL_700	const COLOR_NEUTRAL_700: "var(--wui-color-neutral-700)"
+COLOR_NEUTRAL_800	const COLOR_NEUTRAL_800: "var(--wui-color-neutral-800)"
+COLOR_NEUTRAL_900	const COLOR_NEUTRAL_900: "var(--wui-color-neutral-900)"
+COLOR_NEUTRAL_950	const COLOR_NEUTRAL_950: "var(--wui-color-neutral-950)"
+COLOR_PRIMARY	const COLOR_PRIMARY: "var(--wui-color-primary)"
+COLOR_PRIMARY_FOREGROUND	const COLOR_PRIMARY_FOREGROUND: "var(--wui-color-primary-foreground)"
+COLOR_PRIMARY_TEXT	const COLOR_PRIMARY_TEXT: "var(--wui-color-primary-text)"
+COLOR_RING	const COLOR_RING: "var(--wui-color-ring)"
+COLOR_RING_SOFT	const COLOR_RING_SOFT: "var(--wui-color-ring-soft)"
+COLOR_SUCCESS	const COLOR_SUCCESS: "var(--wui-color-success)"
+COLOR_SUCCESS_FOREGROUND	const COLOR_SUCCESS_FOREGROUND: "var(--wui-color-success-foreground)"
+COLOR_SUCCESS_TEXT	const COLOR_SUCCESS_TEXT: "var(--wui-color-success-text)"
+COLOR_WARNING	const COLOR_WARNING: "var(--wui-color-warning)"
+COLOR_WARNING_FOREGROUND	const COLOR_WARNING_FOREGROUND: "var(--wui-color-warning-foreground)"
+COLOR_WARNING_TEXT	const COLOR_WARNING_TEXT: "var(--wui-color-warning-text)"
+CONTRAST_TARGETS	const CONTRAST_TARGETS: Readonly<Record<ContrastKind, number>>
+ContrastKind	type ContrastKind = "text" | "ui-text" | "non-text"
+DEFAULT_THEME_INPUT	const DEFAULT_THEME_INPUT: Readonly<Required<Omit<ThemeInput, "fonts">>> & {…}
+DEFAULT_THEME_INPUT.fonts	fonts: Readonly<Required<ThemeFonts>>
+Density	type Density = "compact" | "comfortable" | "spacious"
+DesignToken	interface DesignToken
+DesignToken.$description	$description?: string
+DesignToken.$extensions	$extensions?: Record<string, unknown>
+DesignToken.$type	$type?: string
+DesignToken.$value	$value: string | number
+ELEVATION_0	const ELEVATION_0: "var(--wui-elevation-0)"
+ELEVATION_1	const ELEVATION_1: "var(--wui-elevation-1)"
+ELEVATION_2	const ELEVATION_2: "var(--wui-elevation-2)"
+ELEVATION_3	const ELEVATION_3: "var(--wui-elevation-3)"
+ELEVATION_4	const ELEVATION_4: "var(--wui-elevation-4)"
+ELEVATION_5	const ELEVATION_5: "var(--wui-elevation-5)"
+FONT_FAMILY_DISPLAY	const FONT_FAMILY_DISPLAY: "var(--wui-font-family-display)"
+FONT_FAMILY_MONO	const FONT_FAMILY_MONO: "var(--wui-font-family-mono)"
+FONT_FAMILY_SANS	const FONT_FAMILY_SANS: "var(--wui-font-family-sans)"
+FONT_LETTERSPACING_NORMAL	const FONT_LETTERSPACING_NORMAL: "var(--wui-font-letterSpacing-normal)"
+FONT_LETTERSPACING_TIGHT	const FONT_LETTERSPACING_TIGHT: "var(--wui-font-letterSpacing-tight)"
+FONT_LETTERSPACING_TIGHTER	const FONT_LETTERSPACING_TIGHTER: "var(--wui-font-letterSpacing-tighter)"
+FONT_LETTERSPACING_WIDE	const FONT_LETTERSPACING_WIDE: "var(--wui-font-letterSpacing-wide)"
+FONT_LETTERSPACING_WIDER	const FONT_LETTERSPACING_WIDER: "var(--wui-font-letterSpacing-wider)"
+FONT_LETTERSPACING_WIDEST	const FONT_LETTERSPACING_WIDEST: "var(--wui-font-letterSpacing-widest)"
+FONT_LINEHEIGHT_LOOSE	const FONT_LINEHEIGHT_LOOSE: "var(--wui-font-lineHeight-loose)"
+FONT_LINEHEIGHT_NORMAL	const FONT_LINEHEIGHT_NORMAL: "var(--wui-font-lineHeight-normal)"
+FONT_LINEHEIGHT_RELAXED	const FONT_LINEHEIGHT_RELAXED: "var(--wui-font-lineHeight-relaxed)"
+FONT_LINEHEIGHT_SNUG	const FONT_LINEHEIGHT_SNUG: "var(--wui-font-lineHeight-snug)"
+FONT_LINEHEIGHT_TIGHT	const FONT_LINEHEIGHT_TIGHT: "var(--wui-font-lineHeight-tight)"
+FONT_SIZE_2XL	const FONT_SIZE_2XL: "var(--wui-font-size-2xl)"
+FONT_SIZE_3XL	const FONT_SIZE_3XL: "var(--wui-font-size-3xl)"
+FONT_SIZE_4XL	const FONT_SIZE_4XL: "var(--wui-font-size-4xl)"
+FONT_SIZE_5XL	const FONT_SIZE_5XL: "var(--wui-font-size-5xl)"
+FONT_SIZE_6XL	const FONT_SIZE_6XL: "var(--wui-font-size-6xl)"
+FONT_SIZE_BASE	const FONT_SIZE_BASE: "var(--wui-font-size-base)"
+FONT_SIZE_LG	const FONT_SIZE_LG: "var(--wui-font-size-lg)"
+FONT_SIZE_SM	const FONT_SIZE_SM: "var(--wui-font-size-sm)"
+FONT_SIZE_XL	const FONT_SIZE_XL: "var(--wui-font-size-xl)"
+FONT_SIZE_XS	const FONT_SIZE_XS: "var(--wui-font-size-xs)"
+FONT_WEIGHT_BOLD	const FONT_WEIGHT_BOLD: "var(--wui-font-weight-bold)"
+FONT_WEIGHT_MEDIUM	const FONT_WEIGHT_MEDIUM: "var(--wui-font-weight-medium)"
+FONT_WEIGHT_REGULAR	const FONT_WEIGHT_REGULAR: "var(--wui-font-weight-regular)"
+FONT_WEIGHT_SEMIBOLD	const FONT_WEIGHT_SEMIBOLD: "var(--wui-font-weight-semibold)"
+FlatToken	interface FlatToken
+FlatToken.path	path: string[]
+FlatToken.token	token: DesignToken
+MOTION_DURATION_BASE	const MOTION_DURATION_BASE: "var(--wui-motion-duration-base)"
+MOTION_DURATION_ENTRANCE	const MOTION_DURATION_ENTRANCE: "var(--wui-motion-duration-entrance)"
+MOTION_DURATION_FAST	const MOTION_DURATION_FAST: "var(--wui-motion-duration-fast)"
+MOTION_DURATION_INSTANT	const MOTION_DURATION_INSTANT: "var(--wui-motion-duration-instant)"
+MOTION_DURATION_NORMAL	const MOTION_DURATION_NORMAL: "var(--wui-motion-duration-normal)"
+MOTION_DURATION_SLOW	const MOTION_DURATION_SLOW: "var(--wui-motion-duration-slow)"
+MOTION_DURATION_SLOWER	const MOTION_DURATION_SLOWER: "var(--wui-motion-duration-slower)"
+MOTION_EASING_ACCELERATED	const MOTION_EASING_ACCELERATED: "var(--wui-motion-easing-accelerated)"
+MOTION_EASING_DECELERATED	const MOTION_EASING_DECELERATED: "var(--wui-motion-easing-decelerated)"
+MOTION_EASING_DEFAULT	const MOTION_EASING_DEFAULT: "var(--wui-motion-easing-default)"
+MOTION_EASING_EMPHASIZED	const MOTION_EASING_EMPHASIZED: "var(--wui-motion-easing-emphasized)"
+MOTION_EASING_IN	const MOTION_EASING_IN: "var(--wui-motion-easing-in)"
+MOTION_EASING_INOUT	const MOTION_EASING_INOUT: "var(--wui-motion-easing-inOut)"
+MOTION_EASING_OUT	const MOTION_EASING_OUT: "var(--wui-motion-easing-out)"
+MOTION_EASING_SPRING	const MOTION_EASING_SPRING: "var(--wui-motion-easing-spring)"
+MOTION_EASING_STANDARD	const MOTION_EASING_STANDARD: "var(--wui-motion-easing-standard)"
+SHADOW_2XL	const SHADOW_2XL: "var(--wui-shadow-2xl)"
+SHADOW_BASE	const SHADOW_BASE: "var(--wui-shadow-base)"
+SHADOW_INSET	const SHADOW_INSET: "var(--wui-shadow-inset)"
+SHADOW_LG	const SHADOW_LG: "var(--wui-shadow-lg)"
+SHADOW_MD	const SHADOW_MD: "var(--wui-shadow-md)"
+SHADOW_SM	const SHADOW_SM: "var(--wui-shadow-sm)"
+SHADOW_XL	const SHADOW_XL: "var(--wui-shadow-xl)"
+SHADOW_XS	const SHADOW_XS: "var(--wui-shadow-xs)"
+SHAPE_BORDER_WIDTH_MEDIUM	const SHAPE_BORDER_WIDTH_MEDIUM: "var(--wui-shape-border-width-medium)"
+SHAPE_BORDER_WIDTH_THICK	const SHAPE_BORDER_WIDTH_THICK: "var(--wui-shape-border-width-thick)"
+SHAPE_BORDER_WIDTH_THIN	const SHAPE_BORDER_WIDTH_THIN: "var(--wui-shape-border-width-thin)"
+SHAPE_RADIUS_2XL	const SHAPE_RADIUS_2XL: "var(--wui-shape-radius-2xl)"
+SHAPE_RADIUS_BASE	const SHAPE_RADIUS_BASE: "var(--wui-shape-radius-base)"
+SHAPE_RADIUS_FULL	const SHAPE_RADIUS_FULL: "var(--wui-shape-radius-full)"
+SHAPE_RADIUS_LG	const SHAPE_RADIUS_LG: "var(--wui-shape-radius-lg)"
+SHAPE_RADIUS_MD	const SHAPE_RADIUS_MD: "var(--wui-shape-radius-md)"
+SHAPE_RADIUS_NONE	const SHAPE_RADIUS_NONE: "var(--wui-shape-radius-none)"
+SHAPE_RADIUS_SM	const SHAPE_RADIUS_SM: "var(--wui-shape-radius-sm)"
+SHAPE_RADIUS_XL	const SHAPE_RADIUS_XL: "var(--wui-shape-radius-xl)"
+SIZE_TARGET	const SIZE_TARGET: "var(--wui-size-target)"
+SIZE_TARGET_COMPACT	const SIZE_TARGET_COMPACT: "var(--wui-size-target-compact)"
+SPACING_0	const SPACING_0: "var(--wui-spacing-0)"
+SPACING_0_5	const SPACING_0_5: "var(--wui-spacing-0\.5)"
+SPACING_1	const SPACING_1: "var(--wui-spacing-1)"
+SPACING_10	const SPACING_10: "var(--wui-spacing-10)"
+SPACING_12	const SPACING_12: "var(--wui-spacing-12)"
+SPACING_16	const SPACING_16: "var(--wui-spacing-16)"
+SPACING_1_5	const SPACING_1_5: "var(--wui-spacing-1\.5)"
+SPACING_2	const SPACING_2: "var(--wui-spacing-2)"
+SPACING_20	const SPACING_20: "var(--wui-spacing-20)"
+SPACING_24	const SPACING_24: "var(--wui-spacing-24)"
+SPACING_2_5	const SPACING_2_5: "var(--wui-spacing-2\.5)"
+SPACING_3	const SPACING_3: "var(--wui-spacing-3)"
+SPACING_3_5	const SPACING_3_5: "var(--wui-spacing-3\.5)"
+SPACING_4	const SPACING_4: "var(--wui-spacing-4)"
+SPACING_5	const SPACING_5: "var(--wui-spacing-5)"
+SPACING_6	const SPACING_6: "var(--wui-spacing-6)"
+SPACING_8	const SPACING_8: "var(--wui-spacing-8)"
+SURFACE_OVERLAY	const SURFACE_OVERLAY: "var(--wui-surface-overlay)"
+SURFACE_RAISED	const SURFACE_RAISED: "var(--wui-surface-raised)"
+SURFACE_SUNKEN	const SURFACE_SUNKEN: "var(--wui-surface-sunken)"
+Scheme	type Scheme = "light" | "dark"
+Theme	interface Theme
+Theme.adjustments	adjustments: ThemeAdjustment[]
+Theme.dark	dark: FlatToken[]
+Theme.light	light: FlatToken[]
+Theme.pairs	pairs: ThemePair[]
+ThemeAdjustment	interface ThemeAdjustment
+ThemeAdjustment.from	from: string
+ThemeAdjustment.reason	reason: string
+ThemeAdjustment.scheme	scheme: Scheme
+ThemeAdjustment.to	to: string
+ThemeAdjustment.token	token: string
+ThemeFonts	interface ThemeFonts
+ThemeFonts.display	display?: string
+ThemeFonts.mono	mono?: string
+ThemeFonts.sans	sans?: string
+ThemeInput	interface ThemeInput
+ThemeInput.brand	brand: string
+ThemeInput.density	density?: Density
+ThemeInput.fonts	fonts?: ThemeFonts
+ThemeInput.neutral	neutral?: string
+ThemeInput.radius	radius?: number
+ThemeInputError	class ThemeInputError extends Error
+ThemeInputError.constructor	constructor(message: string)
+ThemePair	interface ThemePair
+ThemePair.bg	bg: string
+ThemePair.fg	fg: string
+ThemePair.kind	kind: ContrastKind
+ThemePair.ratio	ratio: number
+ThemePair.scheme	scheme: Scheme
+ThemePair.target	target: number
+ZINDEX_BASE	const ZINDEX_BASE: "var(--wui-zIndex-base)"
+ZINDEX_DROPDOWN	const ZINDEX_DROPDOWN: "var(--wui-zIndex-dropdown)"
+ZINDEX_HIDE	const ZINDEX_HIDE: "var(--wui-zIndex-hide)"
+ZINDEX_MAX	const ZINDEX_MAX: "var(--wui-zIndex-max)"
+ZINDEX_MODAL	const ZINDEX_MODAL: "var(--wui-zIndex-modal)"
+ZINDEX_OVERLAY	const ZINDEX_OVERLAY: "var(--wui-zIndex-overlay)"
+ZINDEX_POPOVER	const ZINDEX_POPOVER: "var(--wui-zIndex-popover)"
+ZINDEX_RAISED	const ZINDEX_RAISED: "var(--wui-zIndex-raised)"
+ZINDEX_STICKY	const ZINDEX_STICKY: "var(--wui-zIndex-sticky)"
+ZINDEX_TOAST	const ZINDEX_TOAST: "var(--wui-zIndex-toast)"
+ZINDEX_TOOLTIP	const ZINDEX_TOOLTIP: "var(--wui-zIndex-tooltip)"
+createTheme	function createTheme(input: ThemeInput): Theme
+inspectTheme	function inspectTheme(style: { getPropertyValue(name: string): string; }): Array<Omit<ThemePair, "scheme" | "ratio"> & { ratio: number | null; }>
+themeToCss	function themeToCss(theme: Theme, comment?: string): string
+toDtcg	function toDtcg(tokens: FlatToken[], description?: string): DtcgGroup
+internal:DtcgGroup	type internal:DtcgGroup = {…}
+internal:DtcgGroup.[string]	[key: string]: DtcgGroup | DtcgToken | string
+internal:DtcgToken	interface DtcgToken
+internal:DtcgToken.$description	$description?: string
+internal:DtcgToken.$extensions	$extensions?: Record<string, unknown>
+internal:DtcgToken.$type	$type?: string
+internal:DtcgToken.$value	$value: unknown

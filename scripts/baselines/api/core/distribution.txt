@@ -1,0 +1,11 @@
+BundledUnit	type
+bundledUnits	value
+cliCommand	value
+cliPackageName	value
+docsUrl	value
+mcpCommand	value
+mcpPackageName	value
+packageName	value
+publicModule	value
+publicPackage	value
+publicText	value

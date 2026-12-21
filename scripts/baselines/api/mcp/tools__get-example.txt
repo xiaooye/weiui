@@ -1,0 +1,4 @@
+GetExampleDeps	type
+GetExampleInput	type
+GetExampleOutput	type
+getExample	value
