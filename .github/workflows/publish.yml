@@ -63,6 +63,7 @@ jobs:
       - name: Verify the production Worker before merging to main
         run: |
           pnpm --filter @weiui/docs run cf:build
+          pnpm --filter @weiui/docs exec opennextjs-cloudflare populateCache local
           jq -e --arg sha "$GITHUB_SHA" '.commit == $sha' apps/docs/.open-next/assets/weiui-build.json
 
       - name: Build and pack the published packages
