@@ -1,5 +1,9 @@
 # WeiUI 执行计划
 
+## M7 应用界面与动效
+
+**当前 MOVE-03。** [任务单](docs/milestones/m7/tasks.md)按 A 至 F 划分。先查 Drawer、Dialog 与列表的现有控制器、DOM 和焦点归属。参照[动效设计](docs/design/motion.md)与[选型记录](docs/design/motion-sources.md)。本轮只完成调研和设计，尚未新增运行时 API。
+
 ## M6 AI 辅助开发
 
 **EDIT-15 · 本地候选已交付，未发布。** [任务单](docs/milestones/m6/tasks.md)记录了候选包、只读分析、按行建议和未测范围。见[局部修改设计](docs/design/local-repairs.md)。M7 从 Dashboard 实际导航、分栏和键盘返回任务开始，先记录现有公开组件能完成什么。
