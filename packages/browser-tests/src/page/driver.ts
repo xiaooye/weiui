@@ -298,11 +298,28 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
     const { scrollX, scrollY } = window;
     target.scrollIntoView(nearest);
     if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
-      // Firefox can still scroll the caret into view after typing. Let that paint
-      // before locating the next control and checking what the pointer will hit.
-      await nextFrame();
-      await nextFrame();
-      target.scrollIntoView(nearest);
+      // A delayed caret scroll can move the control again after scrollIntoView
+      // returns. Measure after paint, and restart the stability window on movement.
+      const editing = document.activeElement?.matches("input, textarea, [contenteditable]");
+      const start = performance.now();
+      let since = start;
+      let frames = 0;
+      let previous = target.getBoundingClientRect();
+      while (frames < 2 || (editing && performance.now() - since < 180)) {
+        await nextFrame();
+        await macrotask();
+        if (!target.isConnected || performance.now() - start > 2000)
+          throw new ScenarioError(`${a11y.describe(target)} did not settle after scrolling`);
+        const current = target.getBoundingClientRect();
+        if (current.x === previous.x && current.y === previous.y) {
+          frames++;
+        } else {
+          target.scrollIntoView(nearest);
+          previous = target.getBoundingClientRect();
+          frames = 0;
+          since = performance.now();
+        }
+      }
     }
     const box = target.getBoundingClientRect();
     if (box.width === 0 || box.height === 0)
