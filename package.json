@@ -6,7 +6,7 @@
     "build": "turbo run build",
     "test": "turbo run test --concurrency=2",
     "evals:grade": "tsx evals/src/grade.ts",
-    "test:scripts": "node --test scripts/__tests__/",
+    "test:scripts": "node --test \"scripts/__tests__/**/*.test.mjs\"",
     "test:for": "node scripts/test-for.mjs",
     "evals:test": "node scripts/vitest-guard.mjs --root evals",
     "test:browser": "pnpm --filter @weiui/browser-tests test:browser",

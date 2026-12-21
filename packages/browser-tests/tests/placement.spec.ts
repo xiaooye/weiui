@@ -17,6 +17,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 const RUNTIMES = ["react", "vue", "svelte", "elements"] as const;
+const safariFocus = (engine: string) => engine === "webkit" && process.platform !== "linux";
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
@@ -904,7 +905,7 @@ for (const runtime of RUNTIMES)
           onPage: document.activeElement === document.body,
         }));
         expect(after.scrolled, "the page is where it was scrolled to").toBe(open.scrolled);
-        if (browserName === "webkit")
+        if (safariFocus(browserName))
           expect(after.onPage, "WebKit focuses no pressed button: focus is on the page").toBe(true);
         else expect(after.focused, "focus on the button pressed").toBe("Behind");
       });
@@ -1352,7 +1353,7 @@ for (const runtime of RUNTIMES)
           () => (window as unknown as { focusedAtPress: string[] }).focusedAtPress,
         );
         expect(atOpen[0], "what the press focused").toBe(
-          browserName === "webkit" ? "around" : "trigger",
+          safariFocus(browserName) ? "around" : "trigger",
         );
         if (close === "Escape") await page.keyboard.press("Escape");
         else await each.item(page).click();
@@ -1490,7 +1491,7 @@ for (const runtime of RUNTIMES)
     expect(rest.decoration, "a card link's text is not underlined").toBe("none");
     // WebKit's Tab passes over links (Safari's setting, off by default; known/failures.ts): there
     // the link is focused as a script would, which shows the ring too.
-    if (browserName === "webkit") await link.focus();
+    if (safariFocus(browserName)) await link.focus();
     else await page.keyboard.press("Tab");
     await expect(link, "Tab reaches the card").toBeFocused();
     expect((await look()).outline, "its focus ring").toBe("solid 3px");

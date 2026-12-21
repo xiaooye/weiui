@@ -80,6 +80,7 @@ async function dueTimers() {
  * Whether this is WebKit (Safari's engine; Chromium's user agent names AppleWebKit too): what it
  * does its own way is said once here, for the driver to follow.
  */
+declare const __WUI_LINUX__: boolean;
 const WEBKIT =
   typeof navigator !== "undefined" &&
   /AppleWebKit/.test(navigator.userAgent) &&
@@ -167,8 +168,8 @@ export interface BrowserDriver extends Driver {
 
 /** A driver for `adapter` on this page, whose input comes from Playwright. */
 export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
-  // Where the scenarios ask what a press focuses, WebKit's own answer (no button, no plain link).
-  const dom = createDomDriver(adapter, { pressFocus: WEBKIT ? "safari" : "any" });
+  // Playwright reports Safari on all hosts. WebKitGTK focuses pressed buttons on Linux.
+  const dom = createDomDriver(adapter, { pressFocus: WEBKIT && !__WUI_LINUX__ ? "safari" : "any" });
   if (WEBKIT) keepBackspaceOnThePage();
   let pending: QueryRecord[] = [];
   let label = "";
@@ -288,10 +289,19 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
    * hits whatever is on top: if that is neither `target`, nor inside it, nor one of its labels, the
    * press would not reach it, and the scenario fails saying what is in the way.
    */
-  const pointAt = (target: Element, at: BoxPoint = { inline: 0.5, block: 0.5 }) => {
+  const pointAt = async (target: Element, at: BoxPoint = { inline: 0.5, block: 0.5 }) => {
     if (!target.isConnected)
       throw new ScenarioError(`${a11y.describe(target)} is no longer in the page`);
-    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const nearest = { block: "nearest", inline: "nearest", behavior: "instant" } as const;
+    const { scrollX, scrollY } = window;
+    target.scrollIntoView(nearest);
+    if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+      // Firefox can still scroll the caret into view after typing. Let that paint
+      // before locating the next control and checking what the pointer will hit.
+      await nextFrame();
+      await nextFrame();
+      target.scrollIntoView(nearest);
+    }
     const box = target.getBoundingClientRect();
     if (box.width === 0 || box.height === 0)
       throw new ScenarioError(
@@ -359,19 +369,21 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
       });
     },
     async click(target) {
-      await act(() => host({ kind: "pointer", action: "click", ...pointAt(target) }));
+      await act(async () => host({ kind: "pointer", action: "click", ...(await pointAt(target)) }));
     },
     async clickAt(target, at) {
-      await act(() => host({ kind: "pointer", action: "click", ...pointAt(target, at) }));
+      await act(async () =>
+        host({ kind: "pointer", action: "click", ...(await pointAt(target, at)) }),
+      );
     },
     async pointerDown(target) {
-      await act(() => host({ kind: "pointer", action: "down", ...pointAt(target) }));
+      await act(async () => host({ kind: "pointer", action: "down", ...(await pointAt(target)) }));
     },
     async pointerUp() {
       await act(() => host({ kind: "pointer", action: "up", x: 0, y: 0 }));
     },
     async hover(target) {
-      await act(() => host({ kind: "pointer", action: "move", ...pointAt(target) }));
+      await act(async () => host({ kind: "pointer", action: "move", ...(await pointAt(target)) }));
     },
     async unhover() {
       await act(() => host({ kind: "pointer", action: "move", ...away }));

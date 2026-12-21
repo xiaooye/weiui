@@ -78,6 +78,12 @@ jobs:
       - name: Check the tarballs
         run: pnpm check:package
 
+      - name: Validate the shared release plan
+        run: pnpm exec changeset status --since HEAD
+
+      - name: Verify the production Worker before merging to main
+        run: pnpm --filter @weiui/docs exec opennextjs-cloudflare build
+
       - name: What a release would publish
         run: |
           for tarball in packages/ui/dist/tarballs/*.tgz; do
@@ -113,7 +119,7 @@ jobs:
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          version: pnpm run version
+          version-script: pnpm run version
           pr-title: "chore: version packages"
           commit-message: "chore: version packages"
 

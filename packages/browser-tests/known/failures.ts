@@ -32,10 +32,15 @@ const webkitLinks = "WebKit: Tab does not stop at a link (Safari's setting, off 
 
 const webkit: Record<string, string> = {
   "RadioGroup/tab-enters-on-the-checked-radio": webkitRadio,
-  "Link/enter-follows": webkitLinks,
-  "Citations/focus-shows-preview-as-description": webkitLinks,
-  "Citations/escape-hides-preview-and-keeps-focus": webkitLinks,
-  "Citations/enter-moves-focus-to-source": webkitLinks,
+  // WebKitGTK includes links in sequential keyboard navigation.
+  ...(process.platform === "linux"
+    ? {}
+    : {
+        "Link/enter-follows": webkitLinks,
+        "Citations/focus-shows-preview-as-description": webkitLinks,
+        "Citations/escape-hides-preview-and-keeps-focus": webkitLinks,
+        "Citations/enter-moves-focus-to-source": webkitLinks,
+      }),
 };
 
 const byProject: Record<string, Overrides> = {

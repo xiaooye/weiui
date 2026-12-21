@@ -167,10 +167,7 @@ jobs:
   browser:
     if: github.event_name == 'push' || github.actor != 'dependabot[bot]'
     name: Real browsers (${{ matrix.engine }}, part ${{ matrix.shard }}/4)
-    runs-on: ubuntu-latest
-    # Firefox and WebKit have no known-failure lists of their own yet: they report, and do not
-    # block, until a first run of theirs is recorded in packages/browser-tests/known/.
-    continue-on-error: ${{ matrix.engine != 'chromium' }}
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -198,12 +195,26 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ matrix.engine }}
+          key: playwright-ubuntu-24.04-${{ steps.playwright.outputs.version }}-${{ matrix.engine }}-${{ matrix.engine == 'firefox' && '1575' || 'default' }}
       - name: Build the CSS and tokens the fixture pages load
         run: pnpm exec turbo run build --filter=@weiui/css --filter=@weiui/tokens
       # With the browser restored from the cache this only installs the system libraries.
       - name: Install ${{ matrix.engine }} for Playwright
+        if: matrix.engine != 'firefox' || steps.playwright.outputs.version != '1.65.2'
         run: pnpm --filter @weiui/browser-tests exec playwright install --with-deps ${{ matrix.engine }}
+      # Firefox 159 build 1572 crashes on role queries after an axe scan (Playwright #44135).
+      - name: Install Firefox 159 build 1575 with the upstream fix
+        if: matrix.engine == 'firefox' && steps.playwright.outputs.version == '1.65.2'
+        run: |
+          pnpm --filter @weiui/browser-tests exec playwright install-deps firefox
+          archive="$HOME/.cache/ms-playwright/firefox-1575.zip"
+          mkdir -p "$(dirname "$archive")"
+          if [[ ! -f "$archive" ]]; then
+            curl -fsSL --retry 3 https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1575/firefox-ubuntu-24.04.zip -o "$archive"
+          fi
+          echo "026c3861bbbb863848cb6ac3eb7ffdd6443dde790038c2832441e3edb71a2c74  $archive" | sha256sum --check
+          unzip -q "$archive" -d "$RUNNER_TEMP"
+          echo "PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH=$RUNNER_TEMP/firefox/firefox" >> "$GITHUB_ENV"
       # Through scripts/playwright-guard.mjs, which passes `--shard` on to Playwright.
       - name: Part ${{ matrix.shard }}/4 of every scenario, audit and matrix point in ${{ matrix.engine }}
         run: pnpm --filter @weiui/browser-tests test:browser --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/4 --reporter=list,html,blob
