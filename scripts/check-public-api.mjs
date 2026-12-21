@@ -204,7 +204,7 @@ if (weak) {
     for (const word of member.weak) byWord[word] = (byWord[word] ?? 0) + 1;
   console.log(`Public members naming a weak type: ${weakMembers.length} ${JSON.stringify(byWord)}`);
   for (const member of weakMembers)
-    console.log(`  ${member.entry}  ${member.line.replace("\t", "  ")}`);
+    console.log(`  ${member.entry}  ${member.line.replaceAll("\t", "  ")}`);
 }
 if (!ok) {
   const lines = problems.map(({ entry, message }) => `${entry}: ${message}`);

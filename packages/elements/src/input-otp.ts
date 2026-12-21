@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-otp.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 64bf263694cf14df
+// @generated 811f3abe41e531cc
 import {
   announceFormValue,
   fieldValidityProps,
@@ -92,7 +92,11 @@ const family: Family = {
                   type: "hidden",
                   name: x.p("name"),
                   form: x.p("form"),
-                  value: math("<", (x.c.getValue?.() as unknown as Dyn)?.length, x.c.getLength?.())
+                  value: math(
+                    "\u003c",
+                    (x.c.getValue?.() as unknown as Dyn)?.length,
+                    x.c.getLength?.(),
+                  )
                     ? ""
                     : x.c.getValue?.(),
                   disabled: x.p("disabled"),
@@ -119,7 +123,11 @@ const family: Family = {
                 autocomplete: "off",
                 required: x.p("required"),
                 disabled: x.p("disabled"),
-                value: math("<", (x.c.getValue?.() as unknown as Dyn)?.length, x.c.getLength?.())
+                value: math(
+                  "\u003c",
+                  (x.c.getValue?.() as unknown as Dyn)?.length,
+                  x.c.getLength?.(),
+                )
                   ? ""
                   : x.c.getValue?.(),
               },
@@ -148,7 +156,7 @@ const family: Family = {
         [
           {
             f: (x: X) =>
-              math("<", (x.c.getValue?.() as unknown as Dyn)?.length, x.c.getLength?.())
+              math("\u003c", (x.c.getValue?.() as unknown as Dyn)?.length, x.c.getLength?.())
                 ? ""
                 : x.c.getValue?.(),
             run: (x: X) => announceFormValue(x.ref("formAnchor") as never),

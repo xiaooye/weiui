@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { collectOutput, FormatQueue, generatorMode as mode } from "../../core/scripts/format-files";
+import { scriptLiteral } from "../../core/scripts/script-literal";
 import { type CoreTypes, coreTypes } from "../../core/src/blueprint/core-types";
 import {
   BlueprintError,
@@ -49,7 +50,7 @@ const MARK = "// @generated ";
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const low = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 const camel = (text: string) => text.replace(/-(\w)/g, (_, char: string) => char.toUpperCase());
-const key = (name: string) => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : JSON.stringify(name));
+const key = (name: string) => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : scriptLiteral(name));
 
 /**
  * The prop an attribute is written from when the attribute is that prop's name in lowercase under
@@ -192,7 +193,7 @@ class ComponentPrinter {
           this.core(defaults);
         }
         this.binding("config", "stringsOf");
-        return `stringsOf(env, ${JSON.stringify(group)}, ${defaults})`;
+        return `stringsOf(env, ${scriptLiteral(group)}, ${defaults})`;
       }
       case "format":
         this.usesEnv = true;

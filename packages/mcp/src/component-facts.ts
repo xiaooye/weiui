@@ -303,7 +303,7 @@ const SITE = "https://ui.wei-dev.com";
 
 /** An import from WeiUI's React runtime, under the internal or the published name. */
 const REACT_IMPORT = new RegExp(
-  `^import\\s[^;]*?from\\s*["'](?:@weiui|${packageName.replace(/[/.-]/g, "\\$&")})\\/react[^"']*["'];?\\n+`,
+  `^import\\s[^;]*?from\\s*["'](?:@weiui|${packageName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})\\/react[^"']*["'];?\\n+`,
   "gm",
 );
 

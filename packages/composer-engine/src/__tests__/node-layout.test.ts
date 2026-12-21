@@ -395,7 +395,7 @@ describe("the exported code", () => {
     const width = "calc(var(--wui-spacing-1) * 40)";
     expect(exportCode(parts, "react")).toMatch(
       new RegExp(
-        `<div style=\\{\\{ inlineSize: "${width.replace(/[()*]/g, "\\$&")}" \\}\\}>\\n\\s*<DialogTrigger asChild>\\n\\s*<Button style=`,
+        `<div style=\\{\\{ inlineSize: "${width.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}" \\}\\}>\\n\\s*<DialogTrigger asChild>\\n\\s*<Button style=`,
       ),
     );
     expect(exportCode(parts, "svelte")).toMatch(/<Button \{\.\.\.props\} style="min-inline-size:/);

@@ -89,8 +89,12 @@ async function elementsAdapter(markup: string): Promise<Mounted> {
       name: "elements",
       async mount(_fixture, container) {
         defineAll();
-        const body = /<body[^>]*>([\s\S]*?)<\/body>/i.exec(markup)?.[1] ?? markup;
-        container.innerHTML = body.replace(/<script[\s\S]*?<\/script>/gi, "");
+        const view = container.ownerDocument.defaultView;
+        if (!view) throw new Error("The scenario needs a DOM window");
+        const parser = new view.DOMParser();
+        const { body } = parser.parseFromString(markup, "text/html");
+        for (const script of body.querySelectorAll("script")) script.remove();
+        container.replaceChildren(...body.childNodes);
         await Promise.resolve();
         return () => {
           container.innerHTML = "";

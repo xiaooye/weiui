@@ -15,6 +15,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { collectOutput, FormatQueue, generatorMode as mode } from "../../core/scripts/format-files";
+import { scriptLiteral } from "../../core/scripts/script-literal";
 import { type CoreTypes, coreTypes } from "../../core/src/blueprint/core-types";
 import {
   type Blueprint,
@@ -51,7 +52,7 @@ const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const low = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 const camel = (text: string) => text.replace(/-(\w)/g, (_, char: string) => char.toUpperCase());
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
-const key = (name: string) => (IDENTIFIER.test(name) ? name : JSON.stringify(name));
+const key = (name: string) => (IDENTIFIER.test(name) ? name : scriptLiteral(name));
 
 /**
  * The prop an attribute is written from when the attribute is that prop's name in lowercase under
@@ -261,7 +262,7 @@ class PartPrinter {
           this.core(defaults, false, this.imports, `${group}Defaults`);
         }
         this.binding("config.svelte.ts", "stringsOf");
-        return `stringsOf(env, ${JSON.stringify(group)}, ${group === "ai" ? defaults : `${group}Defaults`})`;
+        return `stringsOf(env, ${scriptLiteral(group)}, ${group === "ai" ? defaults : `${group}Defaults`})`;
       }
       case "format":
         this.usesEnv = true;
@@ -1406,7 +1407,7 @@ class PartPrinter {
           : [...(collector.collect?.by === "declared" ? ["value"] : []), "disabled"]
       ).filter((name) => part.props.some((prop) => prop.name === name));
       // Numbered without being collected: among its own kind only (a stepper's separators).
-      const kind = collector.collect === undefined ? `, ${JSON.stringify(part.name)}` : "";
+      const kind = collector.collect === undefined ? `, ${scriptLiteral(part.name)}` : "";
       script.push(
         `const item = ${collector.name}Items.get(${JSON.stringify(part.name)}).register(() => ({ ${fields.join(", ")} })${kind});`,
       );

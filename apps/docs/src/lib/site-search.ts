@@ -88,7 +88,7 @@ export function searchMarkdown(
   if (terms.length > 1) terms.push(query.toLowerCase().trim());
   const hits = rankEntries(entries, terms).slice(0, limit);
   const top = Math.max(1, ...hits.map((hit) => hit.score));
-  const lines = [`# Search results for: "${query.replace(/\s+/g, " ").replace(/"/g, '\\"')}"`, ""];
+  const lines = [`# Search results for: ${JSON.stringify(query.replace(/\s+/g, " "))}`, ""];
   if (hits.length === 0) {
     lines.push(
       'No page matches. Try one or two words a component or a guide would use ("dialog", "tokens", "forms"), or read the overview at ' +

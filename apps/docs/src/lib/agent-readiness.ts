@@ -55,7 +55,7 @@ export const AGENT_PATHS = {
  * is idle): it fetches `/webmcp.js` only when the browser has one of the registration APIs that
  * `findRegistrar` in `webmcp.ts` uses, so a browser without WebMCP downloads nothing more.
  */
-export const WEBMCP_LOADER = `(()=>{const ok=(h)=>!!h&&typeof h.registerTool==="function";if(!ok(document.modelContext)&&!ok(window.toolManager)&&!ok(navigator.modelContext))return;import(${JSON.stringify(AGENT_PATHS.webmcp)}).then((m)=>m.start(m.tools)).catch(()=>{});})();`;
+export const WEBMCP_LOADER = `(()=>{const ok=(h)=>!!h&&typeof h.registerTool==="function";if(!ok(document.modelContext)&&!ok(window.toolManager)&&!ok(navigator.modelContext))return;import(${JSON.stringify(AGENT_PATHS.webmcp).replace(/</g, "\\u003c")}).then((m)=>m.start(m.tools)).catch(()=>{});})();`;
 
 /**
  * How a page tells an agent about the site search, as Cloudflare's Search for Agents advertises it

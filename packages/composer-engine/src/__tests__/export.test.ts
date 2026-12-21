@@ -246,10 +246,11 @@ describe("exportCode with hostile strings", () => {
   it("elements escapes text, and no tag but the design's own appears", () => {
     const source = code(doc, "elements");
     expect(source).toContain("&lt;/script&gt;&lt;img src=x onerror=1&gt;");
-    const html = source.replace(/<script[^>]*>[\s\S]*?<\/script>/g, "");
-    const tags = new Set(
-      [...html.matchAll(/<\/?([A-Za-z][\w-]*)(?:"[^"]*"|[^">])*>/g)].map((match) => match[1]),
+    // Skip the exporter's module bodies in place, without joining separate HTML fragments.
+    const tokens = source.matchAll(
+      /<script type="module">[\s\S]*?<\/script>|<\/?([A-Za-z][\w-]*)(?:"[^"]*"|[^">])*>/g,
     );
+    const tags = new Set([...tokens].flatMap(([, tag]) => (tag ? [tag] : [])));
     expect([...tags].sort()).toEqual([
       "button",
       "div",

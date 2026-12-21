@@ -8,6 +8,8 @@
 //
 // The same plan is read twice here, two ways: compiled to the module's code (`code`), and worked
 // out for given props (`worked`), which each element's own test compares the running element with.
+
+import { scriptLiteral as q } from "../../core/scripts/script-literal";
 import {
   type ComponentPlan,
   isRef,
@@ -19,7 +21,6 @@ import {
 import { cssLength, cssValue, gridLine, gridTracks } from "../../core/src/dom";
 import type { Anatomy, PartAnatomy } from "./markup";
 
-const q = JSON.stringify;
 const kebab = (text: string) => text.replace(/(?<=[a-z0-9])(?=[A-Z])/g, "-").toLowerCase();
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 

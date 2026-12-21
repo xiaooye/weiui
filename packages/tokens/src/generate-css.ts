@@ -4,7 +4,7 @@ export const CASCADE_LAYER_ORDER =
   "@layer wui-reset, wui-tokens, wui-theme, wui-base, wui-elements, wui-utilities;";
 
 export function pathToCssVar(path: string[]): string {
-  const name = path.join("-").replace(/\./g, "\\.");
+  const name = path.join("-").replace(/[\\.]/g, "\\$&");
   return `--wui-${name}`;
 }
 

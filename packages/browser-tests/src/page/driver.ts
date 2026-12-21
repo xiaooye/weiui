@@ -178,13 +178,15 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
   const motion = new Set<string>();
 
   /** The state's markup, without what changes from one mount to the next (ids, positions). */
-  const signature = () =>
-    document.body.innerHTML
-      .replace(
-        /\s(?:id|for|style|aria-(?:controls|labelledby|describedby|owns|activedescendant))="[^"]*"/g,
-        "",
-      )
-      .replace(/<script[\s\S]*?<\/script>/g, "");
+  const signature = () => {
+    const copy = document.createElement("template");
+    copy.innerHTML = document.body.innerHTML;
+    for (const script of copy.content.querySelectorAll("script")) script.remove();
+    return copy.innerHTML.replace(
+      /\s(?:id|for|style|aria-(?:controls|labelledby|describedby|owns|activedescendant))="[^"]*"/g,
+      "",
+    );
+  };
 
   /** Waits for every finite animation and transition running now to finish. */
   const animationsDone = async () => {

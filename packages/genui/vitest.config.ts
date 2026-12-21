@@ -8,7 +8,7 @@ const fromReact = createRequire(here("../react/package.json"));
 const fromAjv = createRequire(import.meta.url);
 
 const exact = (name: string, path: string) => ({
-  find: new RegExp(`^${name.replace(/[/.]/g, "\\$&")}$`),
+  find: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`),
   replacement: path,
 });
 

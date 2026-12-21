@@ -566,7 +566,7 @@ function source(value: unknown): string {
 export function pageOf(printed: Printed): string {
   let depth = 0;
   const lines: string[] = [];
-  for (const token of printed.html.match(/<[^>]+>|[^<]+/g) ?? []) {
+  for (const token of printed.html.match(/<[^<>]+>|[^<]+/g) ?? []) {
     const closing = token.startsWith("</");
     const opening =
       token.startsWith("<") && !closing && !VOID.has(token.slice(1).split(/[\s>]/)[0] ?? "");

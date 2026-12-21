@@ -40,7 +40,10 @@ export function sourceTokens(): FlatToken[] {
 
 function deepMerge(target: TokenGroup, source: TokenGroup): void {
   for (const [key, value] of Object.entries(source)) {
-    const existing = target[key];
+    if (key === "__proto__" || key === "constructor" || key === "prototype") {
+      throw new Error(`Unsafe token key: ${key}`);
+    }
+    const existing = Object.hasOwn(target, key) ? target[key] : undefined;
     if (
       typeof value === "object" &&
       !("$value" in value) &&

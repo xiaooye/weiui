@@ -147,10 +147,7 @@ export function describeCatalog(catalog: Catalog): string {
     for (const [name, action] of catalog.actions) {
       const confirm = action.destructive === true ? " The user is asked to confirm first." : "";
       lines.push(
-        `- ${name}: ${action.description ?? ""} ${paramsText(action.params)}.${confirm}`.replace(
-          /\s+\./,
-          ".",
-        ),
+        `- ${name}: ${action.description ?? ""} ${paramsText(action.params).trimEnd()}.${confirm}`,
       );
     }
   } else {

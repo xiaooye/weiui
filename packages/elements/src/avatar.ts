@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated de9286d2cbb311f0
+// @generated 8e032983b24efedf
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
@@ -103,7 +103,7 @@ const family: Family = {
     when: (x: X) =>
       !(ctx(x, "wui-avatar-group") !== undefined) ||
       math(
-        "<",
+        "\u003c",
         registeredAt(x, "wui-avatar-group", [["wui-avatar", "item"]]),
         (ctx(x, "wui-avatar-group") as unknown as Dyn)?.max ?? 0,
       ),

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 80a63d9963bcee43
+// @generated a393129c5bf132e3
 import { createCodeBlockController, type HighlightToken } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
 import { aiStringsFor } from "../runtime/ai-strings.js";
@@ -259,7 +259,7 @@ const family: Family = {
                     );
                     if (
                       math(
-                        "<",
+                        "\u003c",
                         it(x1, "at"),
                         math("-", (x1.c.getLines?.() as unknown as Dyn)?.length, 1),
                       )

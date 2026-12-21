@@ -39,7 +39,14 @@ export function fillTemplate(template: string, values: Record<string, string>): 
 
 /** Quotes one value for a POSIX shell or for cmd.exe, as the platform's shell will read it. */
 export function shellQuote(value: string, windows = process.platform === "win32"): string {
-  return windows ? `"${value.replace(/"/g, '\\"')}"` : `'${value.replace(/'/g, "'\\''")}'`;
+  if (windows) {
+    // These values are file paths. Reject cmd expansion and embedded quotes.
+    if (/["%!\r\n]/.test(value)) throw new Error("Unsafe cmd path");
+    let end = value.length;
+    while (end && value[end - 1] === "\\") end--;
+    return `"${value}${value.slice(end)}"`;
+  }
+  return `'${value.replace(/'/g, "'\\''")}'`;
 }
 
 const KIT_FRAMEWORK: Record<Task["runtime"], string> = {

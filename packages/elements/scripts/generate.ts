@@ -19,6 +19,7 @@ import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { collectOutput, FormatQueue, generatorMode as mode } from "../../core/scripts/format-files";
+import { scriptLiteral } from "../../core/scripts/script-literal";
 import { coreTypes } from "../../core/src/blueprint/core-types";
 import {
   BlueprintError,
@@ -830,7 +831,7 @@ function buildFamily(
 
 /* ── Compiling a family: its plan as code ───────────────────────────────────────────────────── */
 
-const q = JSON.stringify;
+const q = scriptLiteral;
 /** A render key: a template where it holds an item's place, a string otherwise. */
 const kq = (key: string) => (key.includes("${") ? `\`${key}\`` : q(key));
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;

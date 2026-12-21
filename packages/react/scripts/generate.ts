@@ -18,6 +18,7 @@ import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { collectOutput, FormatQueue, generatorMode as mode } from "../../core/scripts/format-files";
+import { scriptLiteral } from "../../core/scripts/script-literal";
 import { type CoreTypes, coreTypes } from "../../core/src/blueprint/core-types";
 import {
   BlueprintError,
@@ -299,7 +300,7 @@ function readHook(component: string, controller: string, ai = false): Hook | str
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const low = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 const camel = (text: string) => text.replace(/-(\w)/g, (_, char: string) => char.toUpperCase());
-const key = (name: string) => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : JSON.stringify(name));
+const key = (name: string) => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : scriptLiteral(name));
 const changeOf = (model: string) => `on${cap(model)}Change`;
 const eventProp = (event: string) => `on${cap(event)}`;
 
@@ -1045,7 +1046,7 @@ class ComponentPrinter {
       if (component === "Form") this.from(shared.module, "useFormValidationState");
       this.need(
         name,
-        `const ${name} = useContext(${shared.context});\n${shared.follow.replace("$", name)}`,
+        `const ${name} = useContext(${shared.context});\n${shared.follow.replaceAll("$", () => name)}`,
       );
       return;
     }

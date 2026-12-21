@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/splitter.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9709c7a3d0bb786f
+// @generated 1cfbb4cc80dc6d60
 import { measureElement, readDirection, type SplitterOrientation } from "@weiui/core";
 import { createSplitterController } from "@weiui/core/controllers";
 import { collect } from "./runtime/collect.js";
@@ -69,7 +69,7 @@ const family: Family = {
             slot(x, pl, "default", undefined, 1);
           },
         );
-        if (math("<", x.n.i, math("-", (x.c.getSizes?.() as unknown as Dyn)?.length, 1))) {
+        if (math("\u003c", x.n.i, math("-", (x.c.getSizes?.() as unknown as Dyn)?.length, 1))) {
           el(
             x,
             pl,
