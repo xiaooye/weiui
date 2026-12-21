@@ -1,8 +1,10 @@
 import ui from "../../../../packages/ui/package.json" with { type: "json" };
 import published from "./published-release.json";
+import publisher from "./publisher.json";
 
 export const siteConfig = {
   name: "WeiUI",
+  publisher,
   /** The site's own address, without a trailing slash: the one place the app takes it from. */
   url: "https://ui.wei-dev.com",
   description:

@@ -2,7 +2,7 @@
 
 ## M4 搜索与 AI 发现
 
-[D15–D18](docs/milestones/m4/tasks.md) 跟进主线进程清理、搜索来源和双语选型指南。按[路线图](docs/milestones/m4/README.md)和[交接规则](ROADMAP.md#任务交接规则)复核实际部署内容。搜索引擎接收通知、更新索引及 AI 引用分别记录。
+[D15–D19](docs/milestones/m4/tasks.md) 跟进主线进程清理、搜索来源、双语选型指南与项目署名。按[路线图](docs/milestones/m4/README.md)和[交接规则](ROADMAP.md#任务交接规则)复核实际部署内容。搜索引擎接收通知、更新索引及 AI 引用分别记录。
 
 开工只读本文、适用规则、[交接约定](ROADMAP.md#任务交接规则)和当前任务单。历史里程碑见 [M1](ROADMAP.md#里程碑一收尾)、[M2](ROADMAP.md#里程碑二) 和 [M3](ROADMAP.md#里程碑三)。查询旧编号用[范围对照](docs/milestones/scope.md)，不按过期提示开展依赖升级。
 

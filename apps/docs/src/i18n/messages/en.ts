@@ -23,7 +23,7 @@ export const en = {
   site: {
     title: "WeiUI · Accessible AI-native components for React, Vue, Svelte and Web Components",
     description:
-      "Build forms and AI workflows with React, Vue, Svelte and Web Components. WeiUI targets WCAG 2.2 AA with design tokens, plain CSS and headless React controls.",
+      "Build forms and AI workflows with WeiUI by Wei Dev. Install @wx-dev/ui for design tokens, plain CSS and headless React controls targeting WCAG 2.2 AA.",
   },
   composer: {
     title: "Component Composer",
@@ -825,7 +825,8 @@ export const en = {
       changelog: "Changelog",
       migration: "Migration",
       copyright: "© 2026 WeiUI. BSD with attribution.",
-      madeWith: "Made with WeiUI.",
+      publisher: "Publisher and packages",
+      madeWith: "Built with @wx-dev/ui.",
     },
   },
   themes: {
