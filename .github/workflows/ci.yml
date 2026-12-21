@@ -65,6 +65,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" =~ ^[a-f0-9]{40}$ ]] &&
             git diff --quiet "$BEFORE" HEAD -- . ':(exclude,top)apps/docs/**' \
               ':(exclude,top,glob)docs/**/*.md' ':(exclude,top)SUBAGENT-PLAN.md' \
+              ':(exclude,top)README.md' \
               ':(exclude,top).github/workflows/ci.yml' ':(exclude,top)scripts/vitest-guard.mjs' \
               ':(exclude,top)scripts/previous-browser-inputs.mjs'; then
             echo 'warm-main=true' >> "$GITHUB_OUTPUT"
