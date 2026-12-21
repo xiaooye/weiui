@@ -24,6 +24,7 @@ jobs:
     outputs:
       tree: ${{ steps.scope.outputs.tree }}
       browsers: ${{ steps.scope.outputs.browsers }}
+      report-run: ${{ steps.scope.outputs.report-run }}
       fingerprint: ${{ steps.scope.outputs.fingerprint }}
       other-engines: ${{ steps.previous.outputs.fingerprint || steps.scope.outputs.fingerprint }}
       firefox: ${{ steps.previous.outputs.firefox || steps.scope.outputs.fingerprint }}
@@ -34,13 +35,19 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 5
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.23.0
+          cache: "pnpm"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
       - name: Determine browser scope and verify previous PR results
         id: scope
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Nothing under apps, packages, build inputs or workflows is excluded.
           # An uncertain comparison always runs the matrix.
           browsers=true
           if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" != release/* &&
@@ -53,10 +60,20 @@ jobs:
           fi
           tree=$(git rev-parse 'HEAD^{tree}')
           echo "tree=$tree" >> "$GITHUB_OUTPUT"
-          # Only accept a completed CI run from this repository. The job name
-          # records the PR merge tree, which must equal the actual main tree.
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-            head=$(git rev-parse --verify --quiet HEAD^2); then
+          # For a follow-up PR, compare all engines with the merged base.
+          # Only the same repository's successful CI for that exact tree
+          # can supply the original blobs. A main push checks its own tree.
+          revision=HEAD
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            revision=
+            if [[ "$browsers" == true ]]; then
+              match=$(node scripts/previous-browser-inputs.mjs --merged-base "$BASE")
+              if [[ "$match" == equivalent ]]; then revision=$BASE; fi
+            fi
+          fi
+          if [[ -n "$revision" && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+            head=$(git rev-parse --verify --quiet "$revision^2"); then
+            source_tree=$(git rev-parse "$revision^{tree}")
             api="repos/$GITHUB_REPOSITORY/actions"
             if run=$(gh api "$api/workflows/ci.yml/runs?event=pull_request&head_sha=$head&per_page=10" |
               jq -er --arg repo "$GITHUB_REPOSITORY" --arg sha "$head" '
@@ -65,23 +82,24 @@ jobs:
                   select(.conclusion == "success") | .id') &&
               [[ "$run" =~ ^[0-9]+$ ]] &&
               gh api "$api/runs/$run/jobs?per_page=100" |
-                jq -e --arg name "Browser report for $tree" '
+                jq -e --arg name "Browser report for $source_tree" '
                   any(.jobs[]; .name == $name and .conclusion == "success")' >/dev/null; then
-              browsers=false
-              echo "Verified identical tree $tree in [CI $run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run)." >> "$GITHUB_STEP_SUMMARY"
+              if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+                browsers=false
+                echo "Verified identical tree $tree in [CI $run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run)." >> "$GITHUB_STEP_SUMMARY"
+              else
+                artifacts=$(gh api "$api/runs/$run/artifacts?per_page=100")
+                if jq -e '[.artifacts[] | select(.expired == false and (.name | startswith("browser-blob-")))] | length == 16' <<< "$artifacts" >/dev/null; then
+                  echo "report-run=$run" >> "$GITHUB_OUTPUT"
+                  echo "All browser inputs match $source_tree. Reassemble [CI $run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run) shards." >> "$GITHUB_STEP_SUMMARY"
+                fi
+              fi
             fi
           fi
           echo "browsers=$browsers" >> "$GITHUB_OUTPUT"
           fingerprint=$(node scripts/browser-inputs.mjs)
           [[ "$fingerprint" =~ ^[a-f0-9]{64}$ ]]
           echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24.23.0
-          cache: "pnpm"
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
       - name: Lint, format and import order (warnings fail)
         run: pnpm exec biome ci --error-on-warnings .
       - name: Check previous browser inputs and available report keys
@@ -276,6 +294,7 @@ jobs:
     needs: [lint, size-revision]
     if: >-
       !cancelled() && needs.lint.result == 'success' && needs.lint.outputs.browsers == 'true' &&
+      needs.lint.outputs.report-run == '' &&
       (needs.size-revision.result == 'success' ||
        (github.event_name == 'push' && needs.size-revision.result == 'skipped'))
     name: Real browsers (${{ matrix.engine }}, part ${{ matrix.shard }}/${{ matrix.total }})
@@ -422,7 +441,13 @@ jobs:
   browser-report:
     name: Browser report for ${{ needs.lint.outputs.tree }}
     needs: [lint, browser]
-    if: ${{ !cancelled() && needs.lint.result == 'success' && needs.browser.result == 'success' }}
+    permissions:
+      contents: read
+      actions: read
+    if: >-
+      !cancelled() && needs.lint.result == 'success' &&
+      (needs.browser.result == 'success' ||
+       (needs.browser.result == 'skipped' && needs.lint.outputs.report-run != ''))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -437,6 +462,8 @@ jobs:
         run: pnpm install --frozen-lockfile --filter @weiui/browser-tests...
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.lint.outputs.report-run || github.run_id }}
           pattern: browser-blob-*
           merge-multiple: true
           path: ${{ runner.temp }}/shards

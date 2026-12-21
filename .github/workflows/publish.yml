@@ -58,6 +58,13 @@ jobs:
             turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
             turbo-${{ runner.os }}-
 
+      # Run first, as in Workers Builds. Packing also builds the CLI and MCP,
+      # which would mask undeclared dependencies of the docs generators.
+      - name: Verify the production Worker before merging to main
+        run: |
+          pnpm --filter @weiui/docs run cf:build
+          jq -e --arg sha "$GITHUB_SHA" '.commit == $sha' apps/docs/.open-next/assets/weiui-build.json
+
       - name: Build and pack the published packages
         run: pnpm exec turbo run build --filter=@wx-dev/ui
 
@@ -66,11 +73,6 @@ jobs:
 
       - name: Validate the shared release plan
         run: pnpm exec changeset status --since HEAD
-
-      - name: Verify the production Worker before merging to main
-        run: |
-          pnpm --filter @weiui/docs run cf:build
-          jq -e --arg sha "$GITHUB_SHA" '.commit == $sha' apps/docs/.open-next/assets/weiui-build.json
 
       - name: What a release would publish
         run: |
