@@ -2,7 +2,7 @@
 
 ## M4 搜索与 AI 发现
 
-[D01–D11](docs/milestones/m4/tasks.md) 已在本地验收。当前任务为 D12，核对远端构建、部署和公开检索结果。按[路线图](docs/milestones/m4/README.md)先处理公开数据，再处理消费入口和搜索更新。复用现有 Registry、站点生成器、发布和分层检查命令。外部权限和观测结果单独记录。
+[D01–D11](docs/milestones/m4/tasks.md) 已在本地验收。当前任务为 D12，按[交接规则](ROADMAP.md#任务交接规则)自动部署文档站并核对生产提交、双语页面和检索来源。按[路线图](docs/milestones/m4/README.md)先处理公开数据，再处理消费入口和搜索更新。复用现有 Registry、站点生成器、发布和分层检查命令。外部权限和观测结果单独记录。
 
 开工只读本文、适用规则、[交接约定](ROADMAP.md#任务交接规则)和当前任务单。历史里程碑见 [M1](ROADMAP.md#里程碑一收尾)、[M2](ROADMAP.md#里程碑二) 和 [M3](ROADMAP.md#里程碑三)。查询旧编号用[范围对照](docs/milestones/scope.md)，不按过期提示开展依赖升级。
 
