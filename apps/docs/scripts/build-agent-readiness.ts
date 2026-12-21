@@ -648,19 +648,23 @@ if (isMain) {
   const outputs = buildAgentOutputs(facts, source);
   // Hash the published text, independent of the OS, build time and Next's asset IDs.
   const pages: Record<string, string> = {};
-  const headers: string[] = [];
+  // Static Assets handles direct Markdown URLs ahead of Next. Cloudflare
+  // accepts at most 100 header rules, so share one splat per docs subtree.
+  const canonicalRoutes = new Map<string, string>();
   for (const [path, body] of outputs.publicFiles) {
     if (!path.endsWith(".md") || typeof body !== "string") continue;
     const route = path.replace(/\/index\.md$/, "").replace(/\.md$/, "") || "/";
     if (!hasMarkdownTwin(route) || markdownPathOf(route) !== path) continue;
     pages[route] = createHash("sha256").update(body.replace(/\r\n/g, "\n")).digest("hex");
-    headers.push(
-      path,
-      `  Link: <${siteUrl}${route}>; rel="canonical"`,
-      "  Content-Type: text/markdown; charset=utf-8",
-    );
+    const prefix = route.match(/^\/(?:zh\/)?docs\//)?.[0];
+    if (prefix) canonicalRoutes.set(`${prefix}*.md`, `${prefix}:splat`);
+    else canonicalRoutes.set(path, route);
   }
-  // Workers Static Assets bypass Next for direct .md URLs.
+  const headers = Array.from(canonicalRoutes).flatMap(([path, route]) => [
+    path,
+    `  Link: <${siteUrl}${route}>; rel="canonical"`,
+    "  Content-Type: text/markdown; charset=utf-8",
+  ]);
   writeFileSync(join(root, "public", "_headers"), `${headers.join("\n")}\n`);
   writeFileSync(
     join(root, "public", "search-manifest.json"),
