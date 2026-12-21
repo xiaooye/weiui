@@ -2,6 +2,14 @@
 
 查看[已在 npm 发布的版本](/facts.json)和[各版本的升级说明](https://github.com/xiaooye/weiui/blob/main/packages/ui/CHANGELOG.md)。
 
+## 0.2.0
+
+- 使用 `weiui context --file <path>` 离线检查单个文件。报告标明源码快照，并将用法警告与需要人工判断的位置分开列出。
+- 通过 `WeiUIProvider` 或 `connectDefaults` 为组件树设置外观默认值。组件上显式指定的属性仍然优先。
+- Select、Combobox、MultiSelect、AutoComplete 和 DatePicker 支持取消外部交互触发的关闭行为。
+- 菜单淡入和淡出时，边缘与触发按钮保持对齐。
+- 设置卡片可选双栏布局，窄屏对话框可从底部展开，桌面应用栏可指定标题拖动区域。设置页和仪表盘的导出项目补充了宿主操作的接入与清理说明。
+
 ## 0.1.0
 
 - 通过同一个包的子路径使用 React、Vue、Svelte 5 或 Elements 版组件。各运行时共享与框架无关的核心逻辑、样式表及设计令牌。

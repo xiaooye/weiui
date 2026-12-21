@@ -2,6 +2,14 @@
 
 See the [confirmed npm releases](/facts.json) for package versions and the [package changelog](https://github.com/xiaooye/weiui/blob/main/packages/ui/CHANGELOG.md) for upgrade notes.
 
+## 0.2.0
+
+- Review a file offline with `weiui context --file <path>`. The report identifies the source snapshot and separates usage warnings from cases that need a closer look.
+- Set visual defaults for a component tree with `WeiUIProvider` or `connectDefaults`. Explicit component props still take precedence.
+- Keep a popup open when a user interacts outside it. Select, Combobox, MultiSelect, AutoComplete and DatePicker now support canceling that interaction.
+- Menus now fade in and out without shifting the edge aligned to the trigger.
+- Opt into two-column settings cards, bottom sheets on narrow screens and draggable desktop title bars. Settings and dashboard exports now explain how to connect host actions and clean them up.
+
 ## 0.1.0
 
 - One package with every runtime as a subpath: React, Vue, Svelte 5 and Elements, over a framework-neutral core, with one stylesheet and one set of tokens.
