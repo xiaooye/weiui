@@ -1027,10 +1027,10 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    /* The selection follows a node as the design moves it: same duration and easing as that. */
+    /* Selection follows moving nodes. The insertion line must mark the current
+       drop position immediately, with only the fade-in below. */
     .wc-selection,
     .wc-drop,
-    .wc-line,
     .wc-half,
     .wc-changed {
       transition-property: left, top, width, height, opacity;

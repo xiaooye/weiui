@@ -68,7 +68,9 @@ for (const viewport of viewports) {
                     box.width > 0 &&
                     box.height > 0 &&
                     !header.contains(element) &&
-                    getComputedStyle(element).visibility !== "hidden"
+                    // Closed details can expose nonempty boxes for links that cannot take focus.
+                    element.checkVisibility({ visibilityProperty: true }) &&
+                    !element.closest("[inert]")
                   );
                 },
               );
