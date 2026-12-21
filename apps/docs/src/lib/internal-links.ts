@@ -22,7 +22,8 @@ export function slugOf(heading: string): string {
       // A code span is text: `<Field>` in one is not a tag to drop.
       .replace(/`([^`]*)`/g, (_, code: string) => code.replace(/[<>]/g, ""))
       .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-      .replace(/<[^<>]+>|[<>]/g, "")
+      .split(/<[^<>]+>/)
+      .join("")
       .replace(/[*_]/g, "")
       .trim()
       .toLowerCase()

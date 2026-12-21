@@ -2958,7 +2958,7 @@ function generate(): Map<string, string> {
         ? []
         : [
             "/** Read data-wui-defaults in one light DOM root. Call the returned function to detach. */",
-            `export function connectDefaults(root:Element | ShadowRoot):()=>void{return bindScopes(root,${JSON.stringify(scoped)})}`,
+            `export function connectDefaults(root:Element | ShadowRoot):()=>void{return bindScopes(root,${q(scoped)})}`,
           ]),
       "",
       `/** Every element's tag, by the component it is, in the order \`${all}()\` registers them. */`,

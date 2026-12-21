@@ -318,7 +318,7 @@ class PartPrinter {
   expr(value: PlanExpr | undefined, scope: Scope = NO_SCOPE): string {
     if (value === undefined) return "undefined";
     if (!isRef(value)) {
-      if (value === null || typeof value !== "object") return JSON.stringify(value);
+      if (value === null || typeof value !== "object") return scriptLiteral(value);
       const entries = Object.entries(value).map(
         ([name, entry]) => `${key(name)}: ${this.expr(entry, scope)}`,
       );
@@ -377,7 +377,7 @@ class PartPrinter {
         // A list's entry (`"0"`) is read by index.
         return IDENTIFIER.test(value.key)
           ? `${sub(value.of)}?.${value.key}`
-          : `${sub(value.of)}?.[${/^\d+$/.test(value.key) ? value.key : JSON.stringify(value.key)}]`;
+          : `${sub(value.of)}?.[${/^\d+$/.test(value.key) ? value.key : scriptLiteral(value.key)}]`;
       case "not":
         return `!${sub(value.of)}`;
       case "and":
@@ -1496,9 +1496,9 @@ class PartPrinter {
       if (layer.anchored) options.push("anchored: true");
       if (layer.anchor !== undefined) options.push(`anchor: ${this.expr(layer.anchor)}`);
       if (layer.sideFrom !== undefined) options.push(`side: ${this.expr(layer.sideFrom)}`);
-      else if (layer.side) options.push(`side: ${JSON.stringify(layer.side)}`);
+      else if (layer.side) options.push(`side: ${scriptLiteral(layer.side)}`);
       if (layer.alignFrom !== undefined) options.push(`align: ${this.expr(layer.alignFrom)}`);
-      else if (layer.align) options.push(`align: ${JSON.stringify(layer.align)}`);
+      else if (layer.align) options.push(`align: ${scriptLiteral(layer.align)}`);
       if (layer.offsetFrom !== undefined) options.push(`offset: ${this.expr(layer.offsetFrom)}`);
       else if (layer.offset !== undefined) options.push(`offset: ${layer.offset}`);
       if (layer.paddingFrom !== undefined) options.push(`padding: ${this.expr(layer.paddingFrom)}`);

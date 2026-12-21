@@ -689,7 +689,7 @@ class ComponentPrinter {
 
   plain(value: PlanExpr, scope: Scope): string {
     if (!isRef(value)) {
-      if (value === null || typeof value !== "object") return JSON.stringify(value);
+      if (value === null || typeof value !== "object") return scriptLiteral(value);
       const entries = Object.entries(value).map(
         ([name, entry]) => `${key(name)}: ${this.expr(entry, scope)}`,
       );
@@ -746,7 +746,7 @@ class ComponentPrinter {
         if (/^\d+$/.test(value.key)) return `${sub(value.of)}${there ? "" : "?."}[${value.key}]`;
         // A key that is no name (the AI strings' `"codeBlock.wrap"`) is read by its text.
         if (!/^[A-Za-z_$][\w$]*$/.test(value.key))
-          return `${sub(value.of)}${there ? "" : "?."}[${JSON.stringify(value.key)}]`;
+          return `${sub(value.of)}${there ? "" : "?."}[${scriptLiteral(value.key)}]`;
         return `${sub(value.of)}${there ? "." : "?."}${value.key}`;
       }
       case "not": {

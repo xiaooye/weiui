@@ -244,7 +244,7 @@ class ComponentPrinter {
   expr(value: PlanExpr | undefined, scope: Scope): string {
     if (value === undefined) return "undefined";
     if (!isRef(value)) {
-      if (value === null || typeof value !== "object") return JSON.stringify(value);
+      if (value === null || typeof value !== "object") return scriptLiteral(value);
       const entries = Object.entries(value).map(
         ([name, entry]) => `${key(name)}: ${this.expr(entry, scope)}`,
       );
@@ -268,7 +268,7 @@ class ComponentPrinter {
           : model.type.kinds.length > 1
             ? "Array.isArray(value) ? [...value] : value"
             : "[...value]";
-        return `(value) => emit(${JSON.stringify(`update:${modelProp(value.model)}`)}, ${copy})`;
+        return `(value) => emit(${scriptLiteral(`update:${modelProp(value.model)}`)}, ${copy})`;
       }
       case "prop":
         return `props.${value.name}`;
@@ -305,7 +305,7 @@ class ComponentPrinter {
         // A list's entry (`"0"`) is read by index.
         return /^[A-Za-z_$][\w$]*$/.test(value.key)
           ? `${sub(value.of)}?.${value.key}`
-          : `${sub(value.of)}?.[${/^\d+$/.test(value.key) ? value.key : JSON.stringify(value.key)}]`;
+          : `${sub(value.of)}?.[${/^\d+$/.test(value.key) ? value.key : scriptLiteral(value.key)}]`;
       case "not": {
         // What Vue knows at once (a slot is never given as `null` in Vue): no constant condition.
         const inner = sub(value.of);
@@ -347,7 +347,7 @@ class ComponentPrinter {
         if (value.cleared) return "false";
         return `slots.${camel(value.name)} !== undefined`;
       case "attr":
-        return `(attrs${/^[A-Za-z_$][\w$]*$/.test(value.name) ? `.${value.name}` : `[${JSON.stringify(value.name)}]`} as string | undefined)`;
+        return `(attrs${/^[A-Za-z_$][\w$]*$/.test(value.name) ? `.${value.name}` : `[${scriptLiteral(value.name)}]`} as string | undefined)`;
       case "rootAttr":
         return `root.${rootAttrVar(value.name)}()`;
       case "element":
@@ -360,15 +360,15 @@ class ComponentPrinter {
       case "emit": {
         // With a detail, the event carries it.
         if (value.detail !== undefined)
-          return `() => emit(${JSON.stringify(value.event)}, ${this.expr(value.detail, scope)})`;
+          return `() => emit(${scriptLiteral(value.event)}, ${this.expr(value.detail, scope)})`;
         // An event a callback option emits carries the callback's arguments.
         const payload = part.root ? this.payload(value.event) : undefined;
-        if (payload === undefined) return `() => emit(${JSON.stringify(value.event)})`;
-        return `(${payload.params.join(", ")}) => emit(${JSON.stringify(value.event)}, ${payload.names.join(", ")})`;
+        if (payload === undefined) return `() => emit(${scriptLiteral(value.event)})`;
+        return `(${payload.params.join(", ")}) => emit(${scriptLiteral(value.event)}, ${payload.names.join(", ")})`;
       }
       case "update": {
         const model = this.model(value.model, part);
-        const event = JSON.stringify(`update:${modelProp(value.model)}`);
+        const event = scriptLiteral(`update:${modelProp(value.model)}`);
         if (value.value !== undefined) return `emit(${event}, ${this.expr(value.value, scope)})`;
         if (model.local)
           return `(next: ${this.typeText(model.type.ts)}) => {\nown${cap(value.model)}.value = next;\nemit(${event}, next);\n}`;
@@ -432,10 +432,10 @@ class ComponentPrinter {
       }
       case "listens":
         this.usesListens = true;
-        return `listens(${JSON.stringify(value.event)})`;
+        return `listens(${scriptLiteral(value.event)})`;
       case "listensChange":
         this.usesListens = true;
-        return `listens(${JSON.stringify(`update:${modelProp(value.model)}`)})`;
+        return `listens(${scriptLiteral(`update:${modelProp(value.model)}`)})`;
       case "measured":
         return value.key === undefined ? "measured" : `measured.${value.key}`;
       case "collected":
@@ -634,7 +634,7 @@ class ComponentPrinter {
       const template = classTemplate(name);
       let printed =
         template.prop === undefined
-          ? JSON.stringify(name)
+          ? scriptLiteral(name)
           : `props.${template.prop} !== undefined && \`${template.parts[0]}\${props.${template.prop}}${template.parts[1]}\``;
       if (typeof entry !== "string") printed = `${this.wrapped(entry.when, scope)} && ${printed}`;
       items.push(printed);
@@ -644,9 +644,9 @@ class ComponentPrinter {
       if (declared?.type.ts === "boolean") {
         const on = values.true ?? "";
         const off = values.false ?? "";
-        if (on && off) items.push(`props.${prop} ? ${JSON.stringify(on)} : ${JSON.stringify(off)}`);
-        else if (on) items.push(`props.${prop} && ${JSON.stringify(on)}`);
-        else if (off) items.push(`!props.${prop} && ${JSON.stringify(off)}`);
+        if (on && off) items.push(`props.${prop} ? ${scriptLiteral(on)} : ${scriptLiteral(off)}`);
+        else if (on) items.push(`props.${prop} && ${scriptLiteral(on)}`);
+        else if (off) items.push(`!props.${prop} && ${scriptLiteral(off)}`);
         continue;
       }
       const table = `${low(part.name)}Variants.${prop}[props.${prop}]`;
@@ -676,7 +676,7 @@ class ComponentPrinter {
       const drop = node.own ? consumed : ["class", "style", ...consumed];
       if (drop.length === 0) return "attrs";
       this.binding("part-props", "without");
-      return `without(attrs, ${JSON.stringify(drop)})`;
+      return `without(attrs, ${scriptLiteral(drop)})`;
     }
     if (node.own) return "{ style: attrs.style }";
     return undefined;
@@ -719,7 +719,7 @@ class ComponentPrinter {
     const tag = typeof node.tag === "string" ? node.tag : "";
     const tagText = tag.includes("{")
       ? `\`${tag.replace(/\{(\w+)\}/g, (_, prop: string) => `\${props.${prop}}`)}\``
-      : JSON.stringify(tag);
+      : scriptLiteral(tag);
 
     // The consumer's attributes, with the element's defaults under them and its own over them.
     let own = this.ownAttrs(node, part);
@@ -739,7 +739,7 @@ class ComponentPrinter {
     if (over.length > 0) own = own ? `{ ...${own}, ${over.join(", ")} }` : `{ ${over.join(", ")} }`;
     for (const [event, handler] of this.listeners(node, part, scope)) {
       this.binding("part-props", "withListener");
-      own = `withListener(${own ?? "{}"}, ${JSON.stringify(event)}, ${handler})`;
+      own = `withListener(${own ?? "{}"}, ${scriptLiteral(event)}, ${handler})`;
     }
 
     const fields: string[] = [];
@@ -764,7 +764,7 @@ class ComponentPrinter {
           ([name, value]) => `${name}: ${this.expr(value as Expr, scope)}`,
         );
         fields.push(
-          `...semanticPart(${JSON.stringify(this.plan.component)}, "root"${data.length ? `, { ${data.join(", ")} }` : ""})`,
+          `...semanticPart(${scriptLiteral(this.plan.component)}, "root"${data.length ? `, { ${data.join(", ")} }` : ""})`,
         );
       }
       if (own) fields.push(own.startsWith("{ ") ? own.slice(2, -2) : `...${own}`);
@@ -775,7 +775,7 @@ class ComponentPrinter {
     if (diagnostics?.elements.includes(node)) {
       this.binding("diagnostics", "diagnosed");
       fields.push(
-        `...diagnosed(${JSON.stringify(diagnostics.checks)}${diagnostics.unlessAsChild ? ", props.asChild" : ""})`,
+        `...diagnosed(${scriptLiteral(diagnostics.checks)}${diagnostics.unlessAsChild ? ", props.asChild" : ""})`,
       );
     }
     const classes = this.classList(node, part, scope);
@@ -783,7 +783,7 @@ class ComponentPrinter {
     let props = fields.length === 0 ? "null" : `{ ${fields.join(", ")} }`;
     for (const [event, test] of Object.entries(node.refuse ?? {})) {
       this.binding("part-props", "refuse");
-      props = `refuse(${props}, ${JSON.stringify(vueEvent(event))}, () => ${this.expr(test, scope)})`;
+      props = `refuse(${props}, ${scriptLiteral(vueEvent(event))}, () => ${this.expr(test, scope)})`;
     }
     if (node.style !== undefined) {
       this.binding("part-props", "addStyle");
@@ -846,7 +846,7 @@ class ComponentPrinter {
   }
 
   node(node: PlanNode, part: PartPlan, scope: Scope): string {
-    if (typeof node === "string") return JSON.stringify(node);
+    if (typeof node === "string") return scriptLiteral(node);
     switch (node.$) {
       case "el":
         return this.element(node, part, scope);
@@ -870,7 +870,7 @@ class ComponentPrinter {
         return this.expr(node.value, scope);
       case "icon":
         this.binding("glyphs", "glyph");
-        return `glyph(${JSON.stringify(node.name)})`;
+        return `glyph(${scriptLiteral(node.name)})`;
       case "when": {
         const then = this.children(node.show, part, scope) ?? "null";
         const otherwise = node.otherwise
@@ -1093,7 +1093,7 @@ class ComponentPrinter {
         ...plan.shared.props.map((prop) => `${prop.name}: () => props.${prop.name}`),
         ...plan.shared.attrs.map(
           (name) =>
-            `${rootAttrVar(name)}: () => attrs[${JSON.stringify(name)}] as string | undefined`,
+            `${rootAttrVar(name)}: () => attrs[${scriptLiteral(name)}] as string | undefined`,
         ),
       ];
       setup.push(
@@ -1194,10 +1194,10 @@ class ComponentPrinter {
       if (layer.anchored) options.push("anchored: true");
       if (layer.anchor !== undefined) options.push(`anchor: ${this.expr(layer.anchor, closure)}`);
       if (layer.sideFrom !== undefined) options.push(`side: ${this.expr(layer.sideFrom, closure)}`);
-      else if (layer.side) options.push(`side: ${JSON.stringify(layer.side)}`);
+      else if (layer.side) options.push(`side: ${scriptLiteral(layer.side)}`);
       if (layer.alignFrom !== undefined)
         options.push(`align: ${this.expr(layer.alignFrom, closure)}`);
-      else if (layer.align) options.push(`align: ${JSON.stringify(layer.align)}`);
+      else if (layer.align) options.push(`align: ${scriptLiteral(layer.align)}`);
       if (layer.offsetFrom !== undefined)
         options.push(`offset: ${this.expr(layer.offsetFrom, closure)}`);
       else if (layer.offset !== undefined) options.push(`offset: ${layer.offset}`);
