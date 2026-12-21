@@ -73,15 +73,17 @@ export function connect(section, { locale, load }) {
     current?.abort();
     const request = new AbortController();
     current = request;
+    // Previewing a state keeps the selected reporting period and its retry target.
+    if (index < 2) period = index === 0 ? "week" : "previous";
+    const selected = period === "week" ? 0 : 1;
     for (const [i, button] of buttons.entries())
-      button.setAttribute("aria-pressed", String(i === index));
+      button.setAttribute("aria-pressed", String(i < 2 ? i === selected : i === index));
     view.replaceChildren();
     view.setAttribute("aria-busy", "true");
     status.textContent = zh ? "正在加载任务统计…" : "Loading task counts…";
     if (index === 2) return;
     if (index === 3) return render([]);
     if (index === 4) return failed();
-    period = index === 0 ? "week" : "previous";
     try {
       const rows = load
         ? await load(period, request.signal)

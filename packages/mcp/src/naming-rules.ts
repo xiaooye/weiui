@@ -322,13 +322,7 @@ export const iconOnlyWithoutName = {
         return [];
       }
       const icons = descendants(element).some((child) => iconLike(child, input));
-      if (
-        !icons &&
-        !attribute(element, "iconOnly") &&
-        !["tab", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "treeitem"].includes(
-          role,
-        )
-      )
+      if ((role === "button" || role === "link") && !icons && !attribute(element, "iconOnly"))
         return [];
       return [
         warning(
@@ -370,10 +364,32 @@ export const overlayWithoutTitle = {
       if (explicit(element, input)) return [];
       const resolved = input.resolve(element.tag);
       if (resolved && ["Dialog", "Drawer"].includes(resolved.component)) {
-        const title = descendants(element).find(
-          (node) => canonical(node, input) === `${resolved.component}Title`,
+        // A nested overlay owns its own title.
+        const nodes = descendants(element, (node) =>
+          /^(Dialog|Drawer)(Content)?$/.test(canonical(node, input)),
         );
+        const titleTag = `${resolved.component}Title`;
+        const title = nodes.find((node) => canonical(node, input) === titleTag);
         if (title && content(title, input) !== "") return [];
+        const { syntax, limitations } = input.file;
+        if (!title && resolved.part === "content" && syntax === "jsx" && limitations) {
+          const child = nodes.find(
+            (node) =>
+              /^[A-Z]/.test(node.tag) &&
+              !input.knownTags.has(node.tag) &&
+              !input.resolve(node.tag) &&
+              !iconLike(node, input) &&
+              attr(node, "aria-hidden") !== "true" &&
+              !["Fragment", "Suspense", "StrictMode"].includes(node.tag),
+          );
+          if (child) {
+            limitations.push({
+              line: element.line,
+              message: `Verify <${element.tag}> name. Does <${child.tag}> (line ${child.line}) render ${titleTag}?`,
+            });
+            return [];
+          }
+        }
       }
       return [
         warning(

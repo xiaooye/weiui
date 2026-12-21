@@ -2,7 +2,7 @@
 
 ## M5 应用基础
 
-**当前 APP-03 · 设置对话框的静态命名诊断。** 从 `688282d8` 开始，先读[任务单](docs/milestones/m5/tasks.md)的 APP-02 观察和[诊断边界](docs/design/application-workflows.md#诊断的证据边界)。沿用 CLI 与 MCP 的警告和未决项。先确认 JSX 能提供什么证据，再改判断。APP-04 核对消费结果。另一条可推进的工作是 APP-06 的设置区块记录兼容性。
+**APP-15 · 本地候选已交付，未发布。** [任务单](docs/milestones/m5/tasks.md)记录了静态诊断变化、四端导出、交互和验证成本。[接入说明](docs/design/application-workflows.md)覆盖弹窗设置和仪表盘。M6 可从已有工程中的未决项开始，先按安装版本核对组件，再提出保留宿主修改的局部建议。
 
 - [M5 路线](docs/milestones/m5/README.md)把 AI 辅助开发和应用界面放在同一批工作里。首批不改消费者，不推断真实读屏或模型效果。
 - 每批只读取适用规则、[交接约定](ROADMAP.md#任务交接规则)、对应任务及引用的实现。继续沿用按影响验证、失败停线和成功结果复用规则。

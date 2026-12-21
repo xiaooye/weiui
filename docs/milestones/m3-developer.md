@@ -8,9 +8,19 @@
 pnpm exec weiui context Button Message DataTable
 pnpm exec weiui context Button | node ../weiui-kit/brief.mjs --variant weiui/Button/Button/variant/outline
 pnpm exec weiui context | node ../weiui-kit/brief.mjs --block conversation --locale zh
+pnpm exec weiui context | node ../weiui-kit/brief.mjs --block settings --locale zh
+pnpm exec weiui context | node ../weiui-kit/brief.mjs --block dashboard --locale en
 ```
 
 在包含多个框架的仓库里，先进入目标应用目录。遇到 `ambiguous` 或 `unknown` 时，明确传入 `--framework vue` 等目标。若 `installed` 为空，先检查工作区提升与实际安装版本。上下文只报告当前目录的直接安装。不同构建可以使用相同版本号，合并资料前仍需核对包来源。
+
+## 接入已有应用
+
+新版工具包的设置和仪表盘摘要会列出 `workflow.callbacks`、`behavior` 和 `cleanup`。旧资料没有这些字段时，先读 `workflow.host` 和示例目录里的 `behavior.js`，按本地实际接口接入。已复制的示例需要自行合并更改。
+
+- 设置页在 `main.js` 传入 `submit` 才能持久化。使用 `onDirtyChange` 决定离开时是否提示。取消编辑只重置表单，关闭弹窗和强制锁定由宿主处理。
+- 仪表盘传入 `load` 后使用实际数据。用空数组表示没有记录，加载失败时拒绝请求，留给用户重试。
+- 卸载时调用 `connect` 的返回函数，并让异步回调响应中止信号。详见[接入与迁移](../design/application-workflows.md#嵌入和迁移)。
 
 ## 给助手的工作说明
 

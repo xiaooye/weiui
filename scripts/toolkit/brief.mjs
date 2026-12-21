@@ -77,10 +77,13 @@ function main() {
           throw Error("Invalid example path.");
         bytes(file);
       }
-    bytes(path + "/block.json");
+    const { integration } = JSON.parse(bytes(path + "/block.json"));
     workflow = {
       path,
-      host: responsibilities[block][locale === "zh" ? 1 : 0],
+      host: integration?.host ?? responsibilities[block][locale === "zh" ? 1 : 0],
+      callbacks: integration?.callbacks,
+      behavior: integration?.behavior,
+      cleanup: integration?.cleanup,
       start: ["pnpm install --offline --ignore-scripts --frozen-lockfile", "pnpm dev"],
     };
     for (const name of page.components) names.add(name);

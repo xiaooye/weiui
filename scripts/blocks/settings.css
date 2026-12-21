@@ -1,0 +1,22 @@
+#block {
+  container-type: inline-size;
+}
+
+@container (inline-size < 15rem) {
+  #block .wui-heading--1 {
+    font-size: var(--wui-font-size-3xl);
+  }
+}
+
+/* Let a card heading shrink inside the header, including its Elements wrapper. */
+#block .wui-card__header > :is(.wui-heading, wui-heading) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+@container wui-card (inline-size < 20rem) {
+  #block .wui-card__header .wui-heading {
+    font-size: var(--wui-font-size-lg);
+    overflow-wrap: anywhere;
+  }
+}

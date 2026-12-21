@@ -45,6 +45,14 @@ export function connect(form, { locale, submit, onDirtyChange }) {
   let dirty = false;
   let pending = false;
   let restoring = false;
+  let lockedActions = [];
+
+  function finishSaving() {
+    pending = false;
+    form.removeAttribute("aria-busy");
+    for (const action of lockedActions) action.disabled = false;
+    lockedActions = [];
+  }
 
   function beforeLeave(event) {
     event.preventDefault();
@@ -135,12 +143,12 @@ export function connect(form, { locale, submit, onDirtyChange }) {
       }
       const data = new FormData(form);
       const snapshot = values(data);
-      const actions = Array.from(
-        form.querySelectorAll('button[type="submit"], button[type="reset"]'),
+      lockedActions = Array.from(
+        form.querySelectorAll('button[type="submit"]:enabled, button[type="reset"]:enabled'),
       );
       pending = true;
       form.setAttribute("aria-busy", "true");
-      for (const action of actions) action.disabled = true;
+      for (const action of lockedActions) action.disabled = true;
       status.textContent = copy.saving;
       try {
         if (submit) await submit(data, controller.signal);
@@ -153,13 +161,15 @@ export function connect(form, { locale, submit, onDirtyChange }) {
           report(copy.failed);
         }
       } finally {
-        pending = false;
-        form.removeAttribute("aria-busy");
-        for (const action of actions) action.disabled = false;
+        if (!controller.signal.aborted) finishSaving();
       }
     },
     options,
   );
 
-  return () => controller.abort();
+  return () => {
+    // Restore this connection's controls now. A late response must not unlock a new save.
+    if (pending) finishSaving();
+    controller.abort();
+  };
 }

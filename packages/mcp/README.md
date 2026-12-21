@@ -47,6 +47,8 @@ Offline resources include `weiui://docs/index`, `weiui://docs/migration`, `weiui
 
 `check_usage` and `weiui check-usage <file>` return a code, line and suggested fix for each finding.
 
+In JSX, a child component can supply a dialog title outside the visible source tree. If the checker cannot resolve that component, it reports an analysis limitation. Inspect the open dialog's accessible name and title association before adding another title. A nested dialog's title belongs to that dialog alone.
+
 <!-- wui-rules:start -->
 | Code     | Checks                                                                           |
 | -------- | -------------------------------------------------------------------------------- |

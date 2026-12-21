@@ -25,7 +25,13 @@ const themes = {
 const plans = planBlueprints(blueprints, componentSpecs, coreTypes("packages/core").kinds);
 const examples = blocks.flatMap((name) =>
   frameworks.flatMap((runtime) =>
-    locales.map((locale) => JSON.parse(project(name, runtime, locale)["block.json"])),
+    locales.map((locale) => {
+      // Keep localized guidance in the fingerprinted example, loaded only on request.
+      const { integration: _integration, ...record } = JSON.parse(
+        project(name, runtime, locale)["block.json"],
+      );
+      return record;
+    }),
   ),
 );
 const upper = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);

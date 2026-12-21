@@ -327,11 +327,15 @@ export function hasAncestor(element: JsxElement, tag: string): boolean {
   return false;
 }
 
-/** Every element below `element`, at any depth. */
-export function descendants(element: JsxElement): JsxElement[] {
+/** Every element below `element`, excluding subtrees rooted at skipped nodes. */
+export function descendants(
+  element: JsxElement,
+  skip?: (node: JsxElement) => boolean,
+): JsxElement[] {
   const out: JsxElement[] = [];
   for (const child of element.children)
-    if (child.kind === "element") out.push(child.element, ...descendants(child.element));
+    if (child.kind === "element" && !skip?.(child.element))
+      out.push(child.element, ...descendants(child.element, skip));
   return out;
 }
 

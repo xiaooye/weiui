@@ -1,9 +1,9 @@
-import { componentNames, partTag, pascal } from "./component-facts.js";
+import { pascal } from "./component-facts.js";
 import { type JsxFile, readJsx } from "./jsx.js";
 import { readHtml } from "./read-html.js";
 import { readSvelte } from "./read-svelte.js";
 import { readVue } from "./read-vue.js";
-import { partNamesFor } from "./spec-index.js";
+import { registryTags } from "./rules.js";
 export type UsageSyntax = "jsx" | "vue" | "svelte" | "html";
 // Prefer explicit syntax, then a recognized extension. Ambiguous fragments default to JSX.
 function detect(code: string, path = ""): UsageSyntax {
@@ -20,19 +20,12 @@ function detect(code: string, path = ""): UsageSyntax {
 }
 function vueNames(file: JsxFile) {
   const names = new Map<string, string>();
-  for (const name of componentNames()) {
-    names.set(name.toLowerCase(), name);
-    for (const part of partNamesFor(name)) {
-      const tag = partTag(name, part);
-      names.set(tag.toLowerCase(), tag);
-    }
-  }
-  for (const item of file.imports) names.set(item.local.toLowerCase(), item.local);
+  for (const tag of [...registryTags().keys(), ...file.imports.map((item) => item.local)])
+    names.set(tag.toLowerCase(), tag);
   for (const el of file.elements) {
     if (!el.tag.includes("-") && !el.tag.startsWith("Wui")) continue;
-    const local = pascal(el.tag);
-    const name =
-      names.get(local.toLowerCase()) ?? names.get(local.replace(/^Wui/, "").toLowerCase());
+    const local = pascal(el.tag).toLowerCase();
+    const name = names.get(local) ?? names.get(local.replace(/^wui/, ""));
     if (name) Object.assign(el, { tag: name });
   }
 }

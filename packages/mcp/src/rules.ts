@@ -2,7 +2,7 @@ import { partIdentity } from "@weiui/core";
 import { getComponentMetadata } from "@weiui/core/registry";
 import { type PartLocation, partPlacement, specsOfComponent } from "@weiui/core/spec";
 import { componentNames, IMPORT_SUBPATHS, nearest, partTag, pascal } from "./component-facts.js";
-import { attribute, camel, type JsxElement, type JsxFile, type JsxImport, readJsx } from "./jsx.js";
+import { attribute, camel, type JsxElement, type JsxFile, readJsx } from "./jsx.js";
 import {
   focusable,
   formWithoutLabel,
@@ -91,12 +91,11 @@ const COMMON_ALIASES: Readonly<Record<string, string>> = {
 };
 
 /** Where a module of WeiUI's lives: the internal `@weiui/<unit>` or the published `<package>/<unit>`. */
-const unitOf = (source: string): string | undefined =>
-  source.startsWith("@weiui/")
-    ? source.slice("@weiui/".length)
-    : source.startsWith(`${packageName}/`)
-      ? source.slice(packageName.length + 1)
-      : undefined;
+function unitOf(source: string) {
+  for (const prefix of ["@weiui/", `${packageName}/`])
+    if (source.startsWith(prefix)) return source.slice(prefix.length);
+  return undefined;
+}
 
 /** Whether a module is one of the WeiUI runtimes' (not the icons, the CSS…). */
 function isRuntimeSource(source: string): boolean {
@@ -112,32 +111,20 @@ const listParts = (component: string) =>
     .map((part) => partTag(component, part))
     .join(", ");
 
-/** The tags WeiUI components and their parts can be written as. */
-function buildKnownTags(extra: readonly string[] = []): Set<string> {
-  const tags = new Set<string>(extra);
-  for (const name of registryNames()) {
-    tags.add(name);
-    for (const part of partNamesFor(name)) tags.add(partTag(name, part));
+// The registry is shared. Project imports and extra exports stay local to each file.
+let tags: Map<string, ResolvedTag> | undefined;
+export function registryTags(): ReadonlyMap<string, ResolvedTag> {
+  if (tags) return tags;
+  tags = new Map();
+  // Prefer roots to parts, then the longest matching component prefix.
+  for (const component of registryNames()) {
+    tags.set(component, { component, part: "root" });
+    for (const part of partNamesFor(component)) {
+      const tag = partTag(component, part);
+      if (!tags.has(tag)) tags.set(tag, { component, part });
+    }
   }
   return tags;
-}
-
-function makeResolver(imports: readonly JsxImport[]): (tag: string) => ResolvedTag | undefined {
-  const names = registryNames();
-  return (tag) => {
-    const imported = imports.find((item) => item.local === tag);
-    if (imported && !isRuntimeSource(imported.source)) return undefined;
-    const name = imported?.imported ?? tag;
-    if (getComponentMetadata(name)?.name === name) return { component: name, part: "root" };
-    for (const candidate of names) {
-      if (!name.startsWith(candidate) || name.length === candidate.length) continue;
-      const rest = name.slice(candidate.length);
-      if (!/^[A-Z]/.test(rest)) continue;
-      const part = partNamesFor(candidate).find((item) => pascal(item) === rest);
-      if (part) return { component: candidate, part };
-    }
-    return undefined;
-  };
 }
 
 /** The component a tag is the unknown part of: `DialogTtle` is a part of `Dialog`. */
@@ -199,7 +186,7 @@ function validProps(component: string, context: LintContext): Set<string> {
 // ---------------------------------------------------------------------------------------------
 const unknownComponent = {
   code: "WUI001" as const,
-  check({ code, file, context, resolve, knownTags }) {
+  check({ code, file, resolve, knownTags }) {
     const out: LintWarning[] = [];
     const declared = (tag: string): boolean =>
       new RegExp(`\\b(?:function|const|let|class)\\s+${tag}\\b`).test(code);
@@ -225,11 +212,10 @@ const unknownComponent = {
         );
         continue;
       }
-      if (resolve(tag) || knownTags.has(tag) || context.exports?.includes(tag)) continue;
+      if (resolve(tag) || knownTags.has(tag)) continue;
       if (declared(tag)) continue;
       const alias = weiui ? COMMON_ALIASES[tag] : undefined;
-      const names = new Set([...knownTags, ...(context.exports ?? [])]);
-      const close = alias ?? nearest(tag, names);
+      const close = alias ?? nearest(tag, knownTags);
       if (!close) continue;
       const owner = unknownPartOf(tag);
       out.push(
@@ -337,14 +323,14 @@ const invalidPartStructure = {
       if (!placement) continue;
       const owner = nodes[placement.owner];
       if (!owner) continue;
-      const { parent } = placement;
+      const parent = partTag(resolved.component, placement.parent);
       if (!placement.valid) {
         out.push(
           warning(
             "WUI003",
             element.line,
-            `<${element.tag}> belongs inside <${partTag(resolved.component, parent)}>.`,
-            `Wrap it in <${partTag(resolved.component, parent)}> within its own root.`,
+            `<${element.tag}> belongs inside <${parent}>.`,
+            `Wrap it in <${parent}> within its own root.`,
           ),
         );
         continue;
@@ -368,7 +354,7 @@ const invalidPartStructure = {
           warning(
             "WUI003",
             element.line,
-            `<${element.tag}> is repeated in <${partTag(resolved.component, parent)}>.`,
+            `<${element.tag}> is repeated in <${parent}>.`,
             partIdentity(resolved.component, resolved.part) === undefined
               ? "Give these parts distinct values."
               : "Keep only one such part in this component.",
@@ -398,10 +384,11 @@ const controlledWithoutHandler = {
     for (const element of file.elements) {
       const resolved = resolve(element.tag);
       if (resolved?.part !== "root" || element.hasSpread) continue;
+      // Elements attributes initialize state. A native or range change handler also
+      // counts for every controlled value, so look for one just once per element.
+      if (file.syntax === "html" || element.attributes.some((a) => /^on\w*Change$/.test(a.name)))
+        continue;
       const valid = validProps(resolved.component, context);
-      const present = new Set(element.attributes.map((a) => a.name));
-      // Elements model attributes initialize state. The live owner writes a JS property.
-      if (file.syntax === "html") continue;
       // A component the specification lets be read-only, made so, only shows its value.
       const readOnly =
         valid.has("readOnly") &&
@@ -410,12 +397,11 @@ const controlledWithoutHandler = {
         );
       for (const attr of element.attributes) {
         if (readOnly && attr.name === "value") continue;
-        const handler = `on${attr.name.charAt(0).toUpperCase()}${attr.name.slice(1)}Change`;
-        if (!valid.has(handler) || present.has(handler)) continue;
+        const suffix = attr.name.charAt(0).toUpperCase() + attr.name.slice(1);
+        const handler = `on${suffix}Change`;
+        if (!valid.has(handler) || attribute(element, handler)) continue;
         if (SHOWN_WITHOUT_HANDLER[resolved.component]?.includes(attr.name)) continue;
-        // `onRangeChange`, a native `onChange`: some handler of a change answers for the value.
-        if ([...present].some((name) => /^on\w*Change$/.test(name))) continue;
-        const initial = `default${attr.name.charAt(0).toUpperCase()}${attr.name.slice(1)}`;
+        const initial = `default${suffix}`;
         out.push(
           warning(
             "WUI006",
@@ -772,8 +758,12 @@ export function lintFile(code: string, file: JsxFile, context: LintContext = {})
     lines: code.split(/\r?\n/),
     file,
     context,
-    resolve: makeResolver(file.imports),
-    knownTags: buildKnownTags(context.exports),
+    knownTags: new Set([...(context.exports ?? []), ...registryTags().keys()]),
+    resolve(tag) {
+      const imported = file.imports.find((item) => item.local === tag);
+      if (imported && !isRuntimeSource(imported.source)) return undefined;
+      return registryTags().get(imported?.imported ?? tag);
+    },
   };
   const warnings = checks.flatMap((rule) => rule.check(input));
   return warnings.sort((a, b) => a.line - b.line || a.code.localeCompare(b.code));

@@ -32,41 +32,33 @@ export async function checkUsage(
   input: CheckUsageInput,
 ): Promise<CheckUsageOutput> {
   const index = await deps.loadIndex?.().catch(() => undefined);
-  const exports = index?.components.flatMap((entry) => entry.exports ?? [entry.name]);
-  // Only the components the snippet names are loaded: their records hold the declared props.
+  // Resolve each exported tag to its owner once, including aliases of compound parts.
+  const owners = new Map<string, string>();
+  for (const entry of index?.components ?? [])
+    for (const tag of entry.exports ?? [entry.name]) owners.set(tag, entry.name);
   const source = await readUsage(input.code, input.path, input.syntax);
-  const owners = new Map(
-    index?.components.flatMap((entry) =>
-      (entry.exports ?? [entry.name]).map((name) => [name, entry.name] as const),
-    ),
-  );
-  const used = new Set(
-    source.elements
-      .map((el) => source.imports.find((i) => i.local === el.tag)?.imported ?? el.tag)
-      .filter((tag) => /^[A-Z]/.test(tag))
-      .map((tag) => owners.get(tag) ?? tag),
-  );
-  const props = new Map<string, readonly string[]>();
-  const childrenIn = new Map<string, readonly string[]>();
+  const used = new Set<string>();
+  for (const element of source.elements) {
+    const name = source.imports.find((item) => item.local === element.tag)?.imported ?? element.tag;
+    if (/^[A-Z]/.test(name)) used.add(owners.get(name) ?? name);
+  }
+  const props: Record<string, string[]> = Object.create(null);
+  const childrenIn: Record<string, readonly string[]> = Object.create(null);
   const load = deps.loadComponent;
   if (load)
     await Promise.all(
       [...used].map(async (name) => {
         const record = await load(name).catch(() => undefined);
         if (!record) return;
-        props.set(
-          name,
-          record.props.map((prop) => prop.name),
-        );
-        for (const [part, around] of Object.entries(record.childrenIn ?? {}))
-          childrenIn.set(part, around);
+        props[name] = record.props.map((prop) => prop.name);
+        Object.assign(childrenIn, record.childrenIn);
       }),
     );
   return {
     warnings: lintFile(input.code, source, {
-      ...(exports ? { exports } : {}),
-      props: (component) => props.get(component),
-      childrenIn: (tag) => childrenIn.get(tag),
+      exports: [...owners.keys()],
+      props: (component) => props[component],
+      childrenIn: (tag) => childrenIn[tag],
     }),
     ...(source.limitations?.length ? { limitations: source.limitations } : {}),
   };
@@ -102,23 +94,25 @@ export async function checkUsageFiles(
  * `ok` line. `code` of a snippet is reported as `snippet`.
  */
 export function renderUsage(output: CheckUsageFilesOutput): string {
-  const total = output.files.reduce((sum, file) => sum + file.warnings.length, 0);
-  const limits = output.files.flatMap(
-    (file) =>
-      file.limitations?.map((item) => `${file.path}:${item.line} unresolved — ${item.message}`) ??
-      [],
-  );
-  if (total === 0 && limits.length) return limits.join("\n");
-  if (total === 0)
-    return `ok: no issues in ${output.files.length} file${output.files.length === 1 ? "" : "s"}`;
-  const lines = [`${total} issue${total === 1 ? "" : "s"}`];
-  for (const file of output.files)
-    for (const warning of file.warnings) {
-      lines.push(`${file.path}:${warning.line} ${warning.code} ${warning.message}`);
+  const lines: string[] = [];
+  const limits: string[] = [];
+  let total = 0;
+  for (const { path, warnings, limitations } of output.files) {
+    total += warnings.length;
+    for (const warning of warnings) {
+      lines.push(`${path}:${warning.line} ${warning.code} ${warning.message}`);
       if (warning.suggestion) lines.push(`  fix: ${warning.suggestion}`);
     }
-  lines.push(...limits);
+    for (const item of limitations ?? [])
+      limits.push(`${path}:${item.line} unresolved — ${item.message}`);
+  }
+  if (!total) {
+    const count = output.files.length;
+    return limits.join("\n") || `ok: no issues in ${count} file${count === 1 ? "" : "s"}`;
+  }
+  lines.unshift(`${total} issue${total === 1 ? "" : "s"}`);
   lines.push(
+    ...limits,
     "next: get_diagnostic <code> explains a code; get_component <name> gives parts and props.",
   );
   return lines.join("\n");

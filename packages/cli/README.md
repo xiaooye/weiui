@@ -43,6 +43,8 @@ Prints the docs bundled with the package (one Markdown file per component, plus 
 
 Checks React JSX/TSX, Vue, Svelte and HTML against WUI001–WUI014. Rule violations exit with status 1. Analysis limitations are reported separately.
 
+An `unresolved` line alone does not fail the command. For a JSX dialog whose title may be rendered by a child component, inspect the accessible name in each open state before changing the markup.
+
 ### `weiui tokens build`
 
 Compiles the design tokens to CSS custom properties, TypeScript declarations, and flat JSON. Delegates to `pnpm --filter @weiui/tokens build`, so it only works inside the monorepo today.

@@ -149,6 +149,7 @@ export function project(name, runtime, locale) {
     runtime,
     locale,
     components: dependencies(block.tree),
+    integration: block.integration,
     version: pkg.version,
     sha256: createHash("sha256").update(bytes).digest("hex"),
   };
@@ -160,7 +161,8 @@ export function project(name, runtime, locale) {
     "style.css": read("style.css"),
     "behavior.js": read(block.behavior),
   };
-  if (name === "dashboard" || block.ai) files["style.css"] += read(`${name}.css`);
+  if (name === "dashboard" || name === "settings" || block.ai)
+    files["style.css"] += read(`${name}.css`);
   if (adapter.config) files["vite.config.js"] = `${adapter.config}\n`;
   let markup = "";
   let start = "";
@@ -206,6 +208,22 @@ export function project(name, runtime, locale) {
     " · " +
     runtime +
     "\n\nInstall with pnpm install and keep pnpm-lock.yaml. Run pnpm dev or pnpm build && pnpm preview. The local ui.tgz supplies @wx-dev/ui. See block.json for version and SHA-256.\n\nEdit main.js to connect your application. The demo does not send data.\n";
+  if (record.integration) {
+    const { host, callbacks, behavior, cleanup } = record.integration;
+    files["README.md"] += [
+      "",
+      locale === "zh" ? "## 接入应用" : "## Connect your app",
+      "",
+      host,
+      "",
+      ...Object.entries(callbacks).map(([signature, note]) => `- \`${signature}\` — ${note}`),
+      "",
+      behavior,
+      "",
+      cleanup,
+      "",
+    ].join("\n");
+  }
   return files;
 }
 
