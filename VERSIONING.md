@@ -30,7 +30,7 @@ A change to what the package does for accessibility is held to a higher bar than
 Each component has a status in the registry (`@wx-dev/ui/core/registry`, and the component pages):
 
 - **stable**: covered by the rules above.
-- **preview**: it works and is tested, but its public surface may still change in a minor release, with a changeset note and a diagnostic or codemod where one is feasible. Today: the AI components (`/react/ai`) and the generative UI work in `packages/genui`. A preview component moves to stable in a release that says so; it never moves back silently.
+- **preview**: it works and is tested, but its public surface may still change in a minor release, with a changeset note and a diagnostic or codemod where one is feasible. Today: Form, the AI components (`/react/ai`) and the generative UI work in `packages/genui`. A preview component moves to stable in a release that says so; it never moves back silently.
 - **ecosystem**: Editor, DataTable and Chart wrap third-party libraries (Tiptap, TanStack Table, Recharts). Their props follow ours; what they render follows the library's major versions, and a major version of the library is a minor release here, with notes.
 
 Runtimes are not equal yet: a component that exists only in React says so in the registry, and adding it to another runtime is never breaking.

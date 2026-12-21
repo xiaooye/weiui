@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import createMDX from "@next/mdx";
 import rehypePrettyCode from "rehype-pretty-code";
@@ -7,7 +8,13 @@ import remarkPageMetadata from "./scripts/remark-page-metadata.mjs";
 import remarkPublicNames from "./scripts/remark-public-names.mjs";
 import { LOCALE_INFO, LOCALES } from "./src/i18n/config";
 import rehypeTranslatedIds from "./src/i18n/rehype-translated-ids";
-import { headerRules, localeRedirects, markdownRewrites } from "./src/lib/agent-readiness";
+import {
+  headerRules,
+  linkHeaderOf,
+  localeRedirects,
+  markdownPathOf,
+  markdownRewrites,
+} from "./src/lib/agent-readiness";
 
 /** Each language's `hreflang` and URL prefix, the default language first: what a page's alternates are built from. */
 const languages = LOCALES.map((locale, index) => ({
@@ -56,7 +63,21 @@ const nextConfig = {
     return { beforeFiles: markdownRewrites(), afterFiles: [], fallback: [] };
   },
   async headers() {
-    return headerRules();
+    const rules = headerRules();
+    const manifest = resolve("public/search-manifest.json");
+    if (existsSync(manifest)) {
+      const { siteUrl, pages } = JSON.parse(readFileSync(manifest, "utf8"));
+      for (const route of Object.keys(pages)) {
+        rules.push({
+          source: markdownPathOf(route),
+          headers: [
+            { key: "Link", value: `${linkHeaderOf()}, <${siteUrl}${route}>; rel="canonical"` },
+            { key: "Content-Type", value: "text/markdown; charset=utf-8" },
+          ],
+        });
+      }
+    }
+    return rules;
   },
   // The remote MCP endpoint (src/app/mcp) runs the MCP package's source, which imports its own
   // modules with the `.js` extension of its build output (NodeNext style): resolve those to `.ts`,

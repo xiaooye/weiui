@@ -733,7 +733,7 @@ export const en = {
   },
   home: {
     hero: {
-      badge: "Preview",
+      badge: "Published on npm",
       title: "Accessible by design.",
       accent: "AI-native by default.",
       sub: "Build forms, conversations and AI workflows with WCAG 2.2 AA as the target. Start with tokens, plain CSS, headless behavior or native components.",
@@ -782,7 +782,7 @@ export const en = {
       password: "Password",
       signIn: "Sign in",
       cardTitle: "Component preview",
-      cardMeta: "v0.1.0 · Pre-release",
+      cardMeta: "WeiUI · Card",
       cardBody:
         "This card combines text, badges and actions. Try the controls to see how they look in the current theme.",
       view: "View",

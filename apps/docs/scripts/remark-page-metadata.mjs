@@ -154,7 +154,7 @@ export default function remarkPageMetadata(options = {}) {
         summary = `${summary} ${topics}`.trim();
       }
     }
-    const title = publicText(name === "" || name === SITE ? SITE : `${name} — ${SITE}`);
+    const title = publicText(!name ? SITE : name.endsWith(SITE) ? name : `${name} — ${SITE}`);
     const description = summarize(
       publicText(summary || (chinese ? "WeiUI 设计系统文档" : FALLBACK)),
     );

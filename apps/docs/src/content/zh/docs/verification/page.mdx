@@ -1,0 +1,32 @@
+# 版本、组件支持与验证范围
+
+选组件时，先确认项目安装的版本。[发布信息与组件矩阵](/facts.json)列出了三个已确认发布的 npm 包、文档版本、各框架支持情况和 API 状态。
+
+## 查看当前项目能用的组件
+
+`published.version` 是最近确认发布的版本，`documentation.registry` 对应当前文档。两者有差异时，直接读项目安装包里的注册表。
+
+```ts
+import { getComponentMetadata } from "@wx-dev/ui/core/registry";
+
+const dialog = getComponentMetadata("Dialog");
+console.log(dialog?.frameworks, dialog?.status);
+```
+
+框架字段说明该端是否有实现。升级时，还要对照[版本策略](https://github.com/xiaooye/weiui/blob/main/VERSIONING.md)查看 API 状态。
+
+| 状态 | 接入建议 |
+| --- | --- |
+| stable | 按版本兼容规则升级。 |
+| preview | 升级次版本前请检查变更记录。Form 和 AI 组件目前属于这一类。 |
+| ecosystem | Editor、Chart 和 DataTable 仅支持 React。使用前请核对可选依赖的版本。 |
+
+## 已验证的范围
+
+- **无障碍。** WeiUI 以 WCAG 2.2 AA 为目标，构建时检查默认明暗主题的对比度。真实读屏器的播报效果还需验证。请使用实际内容、主题和辅助技术检查完整操作流程，详见[无障碍声明](/docs/accessibility-statement)。
+- **视觉变化。** [0.1.x 对照记录](https://github.com/xiaooye/weiui/blob/eb6f48d9be2cc58f1f56c5d97ac0765950baa0f6/docs/milestones/0.1.x-quality.md)覆盖 32 组 React 定向截图的 180 个状态文件。其他运行时和自定义主题不在这次对照范围内。
+- **编程助手。** [组件注册表、用法检查和运行时诊断](/docs/ai-guide)可以帮助助手定位误用。目前还没有可报告的真实模型任务成功率。
+
+## 核对资料来源
+
+通过[中文索引](/zh/llms.txt)或[英文索引](/llms.txt)查找原文，在 [npm](https://www.npmjs.com/package/@wx-dev/ui) 上核对已发布版本。如果旧资料建议安装内部包，请按[当前安装说明](/docs/installation)接入。

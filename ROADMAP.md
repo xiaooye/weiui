@@ -1,5 +1,9 @@
 # WeiUI 开发路线图
 
+## 里程碑四
+
+**让搜索引擎和编程助手找到与安装版本一致的 WeiUI 文档。** [M4 路线图](docs/milestones/m4/README.md) · [任务单](docs/milestones/m4/tasks.md)。从 0.1.0 发布包和线上抓取结果出发，先统一发布事实，再打通中英文检索、页面与发布入口。
+
 目标是让开发者与代理都能从同一份规格使用、组合和核实四端组件。公开产品为 `@wx-dev/ui` 及其子路径、`@wx-dev/ui-cli` 和 `@wx-dev/ui-mcp`。
 
 **[WeiUI 0.1.0](https://github.com/xiaooye/weiui/releases/tag/%40wx-dev/ui%400.1.0) 已发布。** [M1](docs/milestones/0.1.0/candidate.md) 完成 89 项候选验收。首发整合了 M2 的 51 项本地成果和 [M3](docs/milestones/m3/handoff.md) 的 9 项开发工具改进。三个 npm 包均来自 `be01dd89`。

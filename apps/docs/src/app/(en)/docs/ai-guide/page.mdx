@@ -1,6 +1,12 @@
-# Building with AI agents
+# Coding agents, MCP and CLI diagnostics
 
-WeiUI is made to be used by coding agents as well as by people. An agent that guesses prop names from memory writes code that looks right and is not; WeiUI gives it the facts instead: a machine-readable description of every component, a server it can ask, a file of rules in its own format, a checker for what it wrote, and diagnostics that name the fix. Everything here comes from one source, the same registry and specification that the components are tested against, so what an agent reads cannot drift from what the code does.
+Give your coding assistant the APIs for your installed version. The registry describes each component, the usage checker flags mistakes in code and runtime diagnostics explain what happened in the browser.
+
+For example, ask an agent to build a dialog. Use `get_component` to find its parts, then `check_usage` to catch a missing title. If the browser reports WUI102, use `get_diagnostic` and provide an accessible name.
+
+Compare your installed package with the [release and framework data](/facts.json). Read the [verification scope](/docs/verification) to see what still needs a human review.
+
+Search WeiUI directly for examples with source URLs. [English results](https://ui.wei-dev.com/api/docs/search?q=Dialog) and [Chinese results](https://ui.wei-dev.com/api/docs/search?lang=zh&q=Dialog) come from separate indexes.
 
 (Looking for the components that build AI interfaces, such as a streaming chat or a tool-call approval? That is [AI components](/docs/ai-components).)
 

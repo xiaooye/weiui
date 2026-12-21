@@ -1,3 +1,6 @@
+import ui from "../../../../packages/ui/package.json" with { type: "json" };
+import published from "./published-release.json";
+
 export const siteConfig = {
   name: "WeiUI",
   /** The site's own address, without a trailing slash: the one place the app takes it from. */
@@ -5,7 +8,8 @@ export const siteConfig = {
   description:
     "A layered design system with WCAG 2.2 AA as the accessibility target for its components",
   githubUrl: "https://github.com/xiaooye/weiui",
-  version: "0.1.0",
+  version: ui.version,
+  publishedVersion: published.version,
   primaryNav: [
     { href: "/docs/getting-started", label: "Docs" },
     { href: "/docs/components", label: "Components" },
@@ -103,6 +107,7 @@ export const siteConfig = {
       items: [
         { href: "/docs/accessibility", label: "Accessibility" },
         { href: "/docs/accessibility-statement", label: "Accessibility Statement" },
+        { href: "/docs/verification", label: "Verification and limits" },
         { href: "/docs/browser-support", label: "Browser Support" },
         { href: "/docs/diagnostics", label: "Diagnostics" },
       ],

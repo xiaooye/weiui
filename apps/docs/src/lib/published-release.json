@@ -1,0 +1,23 @@
+{
+  "version": "0.1.0",
+  "packages": [
+    {
+      "name": "@wx-dev/ui",
+      "publishedAt": "2026-12-21T08:57:28.293Z",
+      "integrity": "sha512-sp6cGBkecqVAfnjeBYygRHNsjuM9rAUFhfzt3+qZv3oc4kXx1Rnmhz9Fu9mBLns3Pl5sFjQbc8oXgnB2E+dcNw==",
+      "url": "https://www.npmjs.com/package/@wx-dev/ui/v/0.1.0"
+    },
+    {
+      "name": "@wx-dev/ui-cli",
+      "publishedAt": "2026-12-21T08:55:12.020Z",
+      "integrity": "sha512-XSIoiJcd54FW6Amw+dpcarOQqeS+gastcsk1e/BHNZWToxHCXAofr4fxXpP3bS4uszatYMsG9iE6ewubh9UPuQ==",
+      "url": "https://www.npmjs.com/package/@wx-dev/ui-cli/v/0.1.0"
+    },
+    {
+      "name": "@wx-dev/ui-mcp",
+      "publishedAt": "2026-12-21T08:55:36.629Z",
+      "integrity": "sha512-uw7W/kkaHt6i9hP7N0sofbRc7Z/zYdVl4/hdZNNN8GxRjlB/PVq7NRCuCKq04n5c7+i53ZzI0hjJuzyeOkZp+A==",
+      "url": "https://www.npmjs.com/package/@wx-dev/ui-mcp/v/0.1.0"
+    }
+  ]
+}

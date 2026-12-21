@@ -529,6 +529,7 @@ export const zh: Messages = {
     "/docs/css": "CSS 分层",
     "/docs/accessibility": "无障碍",
     "/docs/accessibility-statement": "无障碍声明",
+    "/docs/verification": "验证范围与限制",
     "/docs/browser-support": "浏览器支持",
     "/docs/diagnostics": "诊断信息",
     "/docs/typography": "排版",
@@ -755,7 +756,7 @@ export const zh: Messages = {
   },
   home: {
     hero: {
-      badge: "预览版",
+      badge: "已发布至 npm",
       title: "无障碍优先的",
       accent: "AI 原生组件库",
       sub: "以 WCAG 2.2 AA 为目标，从设计令牌、纯 CSS 到 Headless 交互，按需构建表单、对话和 AI 工作流。",
@@ -804,7 +805,7 @@ export const zh: Messages = {
       password: "密码",
       signIn: "登录",
       cardTitle: "组件预览",
-      cardMeta: "WeiUI 0.1.0 · 预览版",
+      cardMeta: "WeiUI · 卡片",
       cardBody: "卡片可将标题、摘要和相关操作放在一起，适合展示项目动态或通知。",
       view: "查看",
       dismiss: "忽略",

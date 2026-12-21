@@ -6,6 +6,7 @@ import {
 } from "../../../lib/agent-readiness";
 import { readPublicAsset } from "../../../lib/public-asset";
 import { contentSignals, contentSignalValue } from "../../../lib/robots";
+import { siteConfig } from "../../../lib/site-config";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,10 @@ export async function GET(
   { params }: { params: Promise<{ path?: string[] }> },
 ): Promise<Response> {
   const { path = [] } = await params;
-  const route = `/${path.join("/")}`;
+  const requested = `/${path.join("/")}`;
+  // An explicit .md request with Accept: text/markdown also matches the docs rewrite.
+  const route = requested.replace(/\.md$/, "");
+  if (!/^\/(?:[\w-]+(?:\/[\w-]+)*)?$/.test(route)) return new Response(null, { status: 404 });
   const file = markdownPathOf(route);
   const text = hasMarkdownTwin(route) ? await readPublicAsset(file) : undefined;
   if (text === undefined)
@@ -34,7 +38,7 @@ export async function GET(
     headers: {
       "content-type": MEDIA_TYPES.markdown,
       vary: "Accept",
-      link: linkHeaderOf(file),
+      link: `${linkHeaderOf()}, <${siteConfig.url}${route}>; rel="canonical"`,
       "content-signal": contentSignalValue(contentSignals),
       "cache-control": "public, max-age=3600",
     },

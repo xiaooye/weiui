@@ -21,11 +21,11 @@ When the user authorizes delegation, select each subagent's model and reasoning 
 
 ## Tooling
 
-- `npx @weiui/cli list`
-- `npx @weiui/cli init --framework vue`
-- `npx @weiui/cli add Button --framework svelte` (prints the import, the CSS import and an example; writes nothing)
-- `npx @weiui/cli describe Button`
-- MCP: `@weiui/mcp` exposes component metadata and runtime-aware examples.
+- `npx @wx-dev/ui-cli list`
+- `npx @wx-dev/ui-cli init --framework vue`
+- `npx @wx-dev/ui-cli add Button --framework svelte` (prints the import, the CSS import and an example; writes nothing)
+- `npx @wx-dev/ui-cli describe Button`
+- MCP: `@wx-dev/ui-mcp` exposes component metadata and runtime-aware examples.
 
 ## Verification
 

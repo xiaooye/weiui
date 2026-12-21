@@ -5,7 +5,7 @@
 <h1 align="center">WeiUI</h1>
 
 <p align="center"><strong>An accessible, AI-native design system for the web.</strong></p>
-<p align="center">90 components across React, Vue, Svelte and Web Components.<br />From a single CSS variable to a complete tool approval flow.</p>
+<p align="center">React, Vue, Svelte and Web Components.<br />From a single CSS variable to a complete tool approval flow.</p>
 
 <p align="center">
   <a href="https://ui.wei-dev.com/docs/why-weiui">Why WeiUI</a> ·
@@ -22,6 +22,14 @@
   <a href="https://ui.wei-dev.com/docs/accessibility-statement"><img alt="Accessibility target WCAG 2.2 AA" src="https://img.shields.io/badge/target-WCAG%202.2%20AA-087965" /></a>
   <a href="LICENSE"><img alt="BSD with attribution" src="https://img.shields.io/badge/license-BSD%20with%20attribution-52647d" /></a>
 </p>
+
+<!-- weiui:release -->
+**[WeiUI 0.1.0](https://www.npmjs.com/package/@wx-dev/ui/v/0.1.0)** · 93 components · 14 MCP tools
+
+React **93** · Vue **90** · Svelte **90** · Web Components **90**
+<!-- /weiui:release -->
+
+[Published packages and runtime matrix](https://ui.wei-dev.com/facts.json) · [Verification and limits](https://ui.wei-dev.com/docs/verification)
 
 ## Why WeiUI?
 
@@ -91,7 +99,7 @@ Connect [`@wx-dev/ui-mcp`](https://ui.wei-dev.com/docs/ai-guide) to your editor 
 - **Contributing** · [Local setup](CONTRIBUTING.md) · [Architecture](docs/design/multi-runtime.md) · [Roadmap](ROADMAP.md)
 - **Reporting issues** · [Bug reports](https://github.com/xiaooye/weiui/issues/new/choose) · [Private security reports](.github/SECURITY.md)
 
-AI components and GenUI are in preview. Their APIs may change in a minor release.
+Form, AI components and GenUI are in preview. Their APIs may change in a minor release.
 
 ## License
 

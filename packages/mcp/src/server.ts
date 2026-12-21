@@ -2,6 +2,7 @@ import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mc
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { templateList, templateNames } from "@weiui/composer-engine";
 import { z } from "zod";
+import ui from "../../ui/package.json" with { type: "json" };
 import { componentFacts, unknownComponentMessage } from "./component-facts.js";
 import { type DocsFiles, findDoc, loadDocs } from "./docs-build.js";
 import { mcpPackageName, publicText } from "./package-name.js";
@@ -79,7 +80,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
   const loadIndex = options.loadIndex ?? defaultLoadIndex(options.registryDir);
   const loadComponent = options.loadComponent ?? defaultLoadComponent(options.registryDir);
   const server = new McpServer(
-    { name: mcpPackageName, version: "0.1.0" },
+    { name: mcpPackageName, version: ui.version },
     { capabilities: { tools: {}, resources: {} }, instructions: SERVER_INSTRUCTIONS },
   );
   const readOnly = { readOnlyHint: true, idempotentHint: true, openWorldHint: false } as const;

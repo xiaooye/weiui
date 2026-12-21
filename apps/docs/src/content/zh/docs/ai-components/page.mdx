@@ -1,6 +1,6 @@
-# AI 组件
+# AI 对话组件、流式输出与工具审批
 
-AI 组件用于构建聊天界面、提示输入框、流式响应和代理操作面板。通过普通数据对象即可渲染推理过程、工具调用、引用来源及人工审批等信息。网络请求、模型执行和 SDK 数据转换由你的应用负责，组件无需依赖任何 AI SDK。
+用 `StreamingText` 展示流式回答，用 `Citations` 标明来源。助手请求执行操作时，由 `ToolCall` 展示参数、`Confirmation` 收集用户决定。应用负责连接模型、校验权限和执行工具。
 
 这组组件目前处于**预览**阶段，API 仍可能调整（见[版本策略](https://github.com/xiaooye/weiui/blob/main/VERSIONING.md)）。React 使用 `@weiui/react/ai`，自定义样式可使用 `@weiui/react/ai/headless`。Vue 使用 `@weiui/vue/ai`，Svelte 使用 `@weiui/svelte/ai`，Elements 通过独立组件子路径导入，例如 `@weiui/elements/ai/message-list`。四种运行时共用 `@weiui/core/ai` 中与框架无关的交互逻辑。本页以 React 为例。
 
