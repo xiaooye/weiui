@@ -4,7 +4,7 @@
   "private": true,
   "description": "WeiUI native React runtime — styled components backed by the shared WeiUI semantic core.",
   "author": "WeiUI Contributors",
-  "license": "MIT",
+  "license": "BSD-3-Clause-Attribution",
   "publishConfig": {
     "access": "public"
   },

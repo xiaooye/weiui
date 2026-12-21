@@ -1,5 +1,6 @@
 # @weiui/mcp
 
+Part of [WeiUI](https://github.com/xiaooye/weiui).
 Model Context Protocol server for [WeiUI](https://ui.wei-dev.com). Lets AI agents
 (Claude Desktop, Cursor, Codex, Windsurf, Copilot, etc.) introspect the
 component library at runtime — discover components, read their props, grab
@@ -130,4 +131,6 @@ any network call.
 
 ## License
 
-MIT
+The [BSD with attribution license](https://github.com/xiaooye/weiui/blob/main/LICENSE) (`BSD-3-Clause-Attribution`) permits commercial use and modification. When redistributing source or binaries, including renamed forks, retain the copyright, conditions, disclaimer and this acknowledgment.
+
+> This product includes software developed by the WeiUI project (https://github.com/xiaooye/weiui).

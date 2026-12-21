@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "WeiUI in a real browser: every shared behavior scenario on every runtime through Playwright, with the theme, direction, forced-colors, motion, contrast, touch and reflow matrix and an axe audit.",
-  "license": "MIT",
+  "license": "BSD-3-Clause-Attribution",
   "type": "module",
   "scripts": {
     "build:pages": "vite build",

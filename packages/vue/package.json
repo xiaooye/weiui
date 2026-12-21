@@ -4,7 +4,7 @@
   "private": true,
   "description": "Native Vue 3 runtime for the WeiUI design system.",
   "author": "WeiUI Contributors",
-  "license": "MIT",
+  "license": "BSD-3-Clause-Attribution",
   "publishConfig": {
     "access": "public"
   },

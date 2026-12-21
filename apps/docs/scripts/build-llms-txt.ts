@@ -390,7 +390,7 @@ function renderSmall(pages: DocPage[], siteUrl: string, mcpTools: readonly strin
   out.push("# WeiUI");
   out.push("");
   out.push(
-    "> WeiUI is an AI-native component library for React, Vue, Svelte and Web Components. It targets WCAG 2.2 AA. Adopt design tokens, plain CSS or React Headless independently. AI components cover streaming responses, citations, tool calls and human approval. MIT license.",
+    "> WeiUI is an AI-native component library for React, Vue, Svelte and Web Components. It targets WCAG 2.2 AA. Adopt design tokens, plain CSS or React Headless independently. AI components cover streaming responses, citations, tool calls and human approval. Licensed under BSD-3-Clause-Attribution. Redistributions must retain the WeiUI acknowledgment in LICENSE.",
   );
   out.push("");
   out.push("## Getting started");

@@ -96,4 +96,6 @@ Coming from the `@weiui/*` names or from earlier code? [MIGRATION.md](MIGRATION.
 
 ## License
 
-WeiUI is distributed under the [MIT License](LICENSE).
+The [BSD with attribution license](LICENSE) (`BSD-3-Clause-Attribution`) permits commercial use and modification. When redistributing source or binaries, including renamed forks, retain the copyright, conditions, disclaimer and this acknowledgment.
+
+> This product includes software developed by the WeiUI project (https://github.com/xiaooye/weiui).

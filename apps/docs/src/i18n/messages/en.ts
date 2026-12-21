@@ -824,7 +824,7 @@ export const en = {
       github: "GitHub",
       changelog: "Changelog",
       migration: "Migration",
-      copyright: "© 2026 WeiUI. MIT License.",
+      copyright: "© 2026 WeiUI. BSD with attribution.",
       madeWith: "Made with WeiUI.",
     },
   },

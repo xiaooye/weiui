@@ -845,7 +845,7 @@ export const zh: Messages = {
       github: "GitHub",
       changelog: "更新日志",
       migration: "迁移",
-      copyright: "© 2026 WeiUI。MIT 许可证。",
+      copyright: "© 2026 WeiUI。BSD 署名许可证。",
       madeWith: "本站由 WeiUI 构建。",
     },
   },

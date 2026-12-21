@@ -1,5 +1,6 @@
 # @weiui/cli
 
+Part of [WeiUI](https://github.com/xiaooye/weiui).
 CLI for scaffolding and maintaining WeiUI design system installs.
 
 ## Install
@@ -51,3 +52,9 @@ Compiles the design tokens to CSS custom properties, TypeScript declarations, an
 Validates the configured contrast thresholds for text, fills and non-text elements in the WeiUI workspace. A failed check exits with a nonzero status.
 
 Both tokens commands require the source workspace. For a standalone application, use `createTheme` and `themeToCss` from `@weiui/tokens`.
+
+## License
+
+The [BSD with attribution license](https://github.com/xiaooye/weiui/blob/main/LICENSE) (`BSD-3-Clause-Attribution`) permits commercial use and modification. When redistributing source or binaries, including renamed forks, retain the copyright, conditions, disclaimer and this acknowledgment.
+
+> This product includes software developed by the WeiUI project (https://github.com/xiaooye/weiui).

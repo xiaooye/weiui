@@ -25,7 +25,9 @@ export function TabsDemo() {
           </ul>
         </TabsContent>
         <TabsContent value="pricing">
-          <p style={{ margin: 0 }}>Free and open source. MIT licensed.</p>
+          <p style={{ margin: 0 }}>
+            Free for commercial use. Keep the WeiUI acknowledgment when redistributing.
+          </p>
         </TabsContent>
       </Tabs>
     </div>

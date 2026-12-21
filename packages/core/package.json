@@ -4,7 +4,7 @@
   "private": true,
   "description": "Framework-neutral WeiUI behavior, accessibility, anatomy, state and metadata runtime.",
   "author": "WeiUI Contributors",
-  "license": "MIT",
+  "license": "BSD-3-Clause-Attribution",
   "publishConfig": {
     "access": "public"
   },

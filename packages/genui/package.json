@@ -4,7 +4,7 @@
   "private": true,
   "description": "Generative UI for WeiUI: a document format a model can emit, validated against the component specification and rendered while it streams.",
   "author": "WeiUI Contributors",
-  "license": "MIT",
+  "license": "BSD-3-Clause-Attribution",
   "homepage": "https://ui.wei-dev.com/",
   "repository": {
     "type": "git",

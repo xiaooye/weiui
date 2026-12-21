@@ -5,6 +5,7 @@
 
 # WeiUI
 
+[Upstream repository](https://github.com/xiaooye/weiui)
 WeiUI is an accessible design system that runs natively in React, Vue, Svelte and as Web Components. Behavior, state and accessibility live once in a framework-neutral core; each runtime binds it to its own rendering, and one CSS layer of `wui-` classes and design tokens styles them all. It also ships AI interface components (conversation, prompt input, tool calls) and machine-readable component metadata for coding agents.
 
 ## Install
@@ -88,4 +89,8 @@ Resolve bare imports through a bundler or an import map. Elements enhance the HT
 - MCP server for coding agents: `npx -y @weiui/mcp` ([setup](https://ui.wei-dev.com/docs/ai-guide))
 - Command line (`weiui`): `npx @weiui/cli --help`, including `weiui migrate --package-names` to move code from the old `@weiui/*` packages
 
-MIT licensed.
+## License
+
+The [BSD with attribution license](https://github.com/xiaooye/weiui/blob/main/LICENSE) (`BSD-3-Clause-Attribution`) permits commercial use and modification. When redistributing source or binaries, including renamed forks, retain the copyright, conditions, disclaimer and this acknowledgment.
+
+> This product includes software developed by the WeiUI project (https://github.com/xiaooye/weiui).

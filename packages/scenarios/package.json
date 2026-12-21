@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "The behavior scenarios every WeiUI runtime must pass, written once against the accessibility tree and the keyboard, with the DOM driver they run on.",
-  "license": "MIT",
+  "license": "BSD-3-Clause-Attribution",
   "type": "module",
   "sideEffects": false,
   "exports": {

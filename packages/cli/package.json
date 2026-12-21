@@ -4,7 +4,7 @@
   "private": true,
   "description": "WeiUI multi-runtime CLI — detect projects, initialize runtimes, scaffold components, and manage tokens.",
   "author": "WeiUI Contributors",
-  "license": "MIT",
+  "license": "BSD-3-Clause-Attribution",
   "publishConfig": {
     "access": "public"
   },
