@@ -31,4 +31,5 @@ D01：首发提交 `be01dd89` 的三个包与 npm SHA-512 一致。主包 Regist
 - D11 · 本地构建、类型检查、包边界、三个 tarball 的 148 个类型入口、14 项 agent readiness 通过。CLI 55 项、MCP 306 项通过。文档检查首次发现双语链接不一致和链接分类问题，修正文档后相关 5 个文件 25 项通过。页面标题沿用站点后缀。最终 51 个文档文件共 487 项通过。未修改用例、断言或基线。
 - D12 · 已授权独立 PR 通过后合并部署，届时核对自定义域的 `/facts.json`、`/api/docs/search`、两种 Markdown 响应、`/search-manifest.json` 与 `/.well-known/search`。最后一次实测标准地址仍返回 Quillframe。保留现有 Cloudflare 设置，不把备用入口视为标准地址已恢复。需另行确认 IndexNow 公开验证文件和站长平台访问范围。
 - D11 · `pnpm check:changed --plan --json` 和 `pnpm check:changed --bail` 共 22 步通过或复用。MCP 包精简为 141,518 字节，上限仍为 142,400。三个包另在空目录组装，SHA-256 与缓存构建一致。CLI 的 docs、MCP 的 data 和站点 registry 均已恢复。未运行全量浏览器矩阵和独立文档 E2E。
-- D12 · CI 复用依据为 [原始分片](https://github.com/xiaooye/weiui/actions/runs/50747080813)及其树 `568c083d`。16 份分片可读取，逐一比对 #75、#74、#73 和 #70 的合并树均符合浏览器输入复用条件。远端仍须校验原报告、分片及工作流，执行 Ubuntu、Windows、体积和打包检查。没有授权发布 npm、提交 IndexNow 或变更 Cloudflare 规则。
+- D12 · [#78](https://github.com/xiaooye/weiui/pull/78) 已合并，13 项检查通过，16 项按条件跳过。[汇总任务](https://github.com/xiaooye/weiui/actions/runs/50779415940/job/156702793414) 复用了全部 16 份浏览器报告。首次 Workers Builds 部署失败，生产站仍返回旧提交。
+- D12 · 修复时发现 Cloudflare 的 [100 条响应头规则上限](https://developers.cloudflare.com/workers/static-assets/headers/)。生成器将 110 条规则合并为 6 条。Wrangler 本地逐页读取 110 个 Markdown 地址，状态、内容类型和规范链接均正确。Linux 下 OpenNext 构建、静态缓存填充、部署预演和中英文搜索通过。线上验收以生产提交、站点响应及实际检索来源为准。
