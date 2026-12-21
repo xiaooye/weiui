@@ -317,6 +317,9 @@ importers:
       '@weiui/elements':
         specifier: workspace:*
         version: link:../../packages/elements
+      '@weiui/mcp':
+        specifier: workspace:*
+        version: link:../../packages/mcp
       '@weiui/svelte':
         specifier: workspace:*
         version: link:../../packages/svelte

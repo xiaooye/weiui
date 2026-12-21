@@ -5,10 +5,11 @@ import { mkdtempSync, readFileSync, rmdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { parse } from "yaml";
+import { parse, parseAllDocuments } from "yaml";
 
 const workflow = ".github/workflows/ci.yml";
-const firefox = process.argv[2] === "--firefox";
+const mergedBase = process.argv[2] === "--merged-base";
+const firefox = mergedBase || process.argv[2] === "--firefox";
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 
 function commonWorkflow(source) {
@@ -44,6 +45,30 @@ function browserBuild(source) {
   return config;
 }
 
+// Only the docs generator consumes this workspace link. Compare the entire
+// remaining lockfile, including all external versions, integrity and peer sets.
+function withoutDocsMcp(path, source) {
+  if (path === "apps/docs/package.json") {
+    const manifest = JSON.parse(source);
+    if (manifest.devDependencies?.["@weiui/mcp"] === "workspace:*")
+      delete manifest.devDependencies["@weiui/mcp"];
+    return manifest;
+  }
+  const documents = parseAllDocuments(source).map((doc) => {
+    if (doc.errors.length) throw doc.errors[0];
+    return doc.toJS({ maxAliasCount: 0 });
+  });
+  const deps = documents.at(-1).importers["apps/docs"].devDependencies;
+  if (
+    isDeepStrictEqual(deps["@weiui/mcp"], {
+      specifier: "workspace:*",
+      version: "link:../../packages/mcp",
+    })
+  )
+    delete deps["@weiui/mcp"];
+  return documents;
+}
+
 function previousFingerprint(before) {
   if (!/^[a-f0-9]{40}$/.test(before)) return;
   // The TypeScript fixture checker runs in verify, outside the browser jobs.
@@ -61,6 +86,8 @@ function previousFingerprint(before) {
     "scripts/lib/checks.mjs",
     "scripts/check-runtime-fixtures.mjs",
   ]);
+  const docsInputs = ["apps/docs/package.json", "pnpm-lock.yaml"];
+  if (mergedBase) for (const path of docsInputs) allowed.add(path);
   const files = git("diff", "--cached", "--no-renames", "--name-only", "-z", before)
     .split("\0")
     .filter(Boolean);
@@ -75,6 +102,14 @@ function previousFingerprint(before) {
     return;
   const previous = commonWorkflow(git("show", `${before}:${workflow}`));
   if (!isDeepStrictEqual(previous, commonWorkflow(readFileSync(workflow, "utf8")))) return;
+  if (mergedBase) {
+    for (const path of docsInputs) {
+      if (!files.includes(path)) continue;
+      const old = withoutDocsMcp(path, git("show", `${before}:${path}`));
+      if (!isDeepStrictEqual(old, withoutDocsMcp(path, readFileSync(path, "utf8")))) return;
+    }
+    return "equivalent";
+  }
 
   // The index supplies tracked object IDs. The allowlist above guarantees the
   // fingerprint script and the manifests it reads from disk are unchanged.
@@ -90,6 +125,11 @@ function previousFingerprint(before) {
     rmSync(join(dir, "index"), { force: true });
     rmdirSync(dir);
   }
+}
+
+if (mergedBase) {
+  if (previousFingerprint(process.argv[3])) console.log("equivalent");
+  process.exit(0);
 }
 
 try {

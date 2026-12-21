@@ -51,6 +51,7 @@
     "@types/three": "0.187.0",
     "@vitejs/plugin-react": "6.3.1",
     "@weiui/elements": "workspace:*",
+    "@weiui/mcp": "workspace:*",
     "@weiui/svelte": "workspace:*",
     "@weiui/vue": "workspace:*",
     "esbuild": "0.28.2",
