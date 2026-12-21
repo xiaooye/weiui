@@ -49,6 +49,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Restore task outputs for the package preflight
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
+            turbo-${{ runner.os }}-
+
       - name: Build and pack the published packages
         run: pnpm exec turbo run build --filter=@wx-dev/ui
 
@@ -69,6 +78,13 @@ jobs:
             npm publish "$tarball" --dry-run --access public
           done
 
+  stop-preflight:
+    needs: preflight
+    if: failure() && !cancelled() && github.event.pull_request.user.login != 'dependabot[bot]'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
   version:
     name: Create or update release pull request
     if: >-
@@ -80,12 +96,34 @@ jobs:
       github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
       pull-requests: write
     outputs:
       has-changesets: ${{ steps.changesets.outputs.has-changesets }}
       version-changed: ${{ steps.version.outputs.changed }}
     steps:
+      - name: Require the same main revision to pass deployment and any CSS checks
+        timeout-minutes: 30
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          while true; do
+            [[ "$(gh api "$repo/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
+            peers=$(gh api -X GET "$repo/actions/runs" -f branch=main -f event=push \
+              -f head_sha="$GITHUB_SHA" -F per_page=100 --jq '
+                [.workflow_runs[] | select(.path == ".github/workflows/deploy.yml" or
+                  .path == ".github/workflows/css-foundation.yml")]')
+            jq -e 'any(.[]; .path == ".github/workflows/deploy.yml") and
+              all(.[]; .status != "completed" or .conclusion == "success")' <<< "$peers" >/dev/null || {
+              echo "::error::Missing deployment or unsuccessful check on main. Release stopped."
+              exit 1
+            }
+            if jq -e 'all(.[]; .conclusion == "success")' <<< "$peers" >/dev/null; then break; fi
+            sleep 30
+          done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

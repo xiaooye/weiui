@@ -28,7 +28,63 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      reused: ${{ steps.check.outputs.reused }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - id: check
+        if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          parent=$(git rev-parse --verify --quiet HEAD^2^1) || exit 0
+          # This job uses direct pnpm commands, not Turbo. Only orchestration
+          # and release tooling may differ, never the CSS checks themselves.
+          git diff --quiet "$parent" HEAD^2 -- . ':(exclude)AGENTS.md' ':(exclude)turbo.json' \
+            ':(exclude).github/workflows/*.yml' ':(exclude)scripts/previous-browser-inputs.mjs' \
+            ':(exclude)scripts/check-changed.mjs' ':(exclude)scripts/lib/checks.mjs' || exit 0
+          definition() {
+            git show "$1:.github/workflows/css-foundation.yml" |
+              sed -n '1,/^jobs:$/p; /^  css-foundation:$/,$ { /^    needs: /d; /^    if: /d; p; }'
+          }
+          old=$(definition "$parent") || exit 0
+          current=$(definition HEAD)
+          [[ "$old" == "$current" ]] || exit 0
+          api="repos/$GITHUB_REPOSITORY/actions"
+          run=$(gh api -X GET "$api/workflows/css-foundation.yml/runs" -f event=pull_request -f head_sha="$parent" |
+            jq -r --arg base "$BASE" --argjson pr "$PR" --arg repo "$GITHUB_REPOSITORY" '
+              [.workflow_runs[] | select(.head_repository.full_name == $repo and
+                any(.pull_requests[]; .number == $pr and .base.sha == $base))][0] |
+              select(.conclusion == "success") | .id // empty')
+          [[ "$run" =~ ^[0-9]+$ ]] || exit 0
+          if gh api "$api/runs/$run/jobs" | jq -e '
+            any(.jobs[]; .name == "css-foundation" and .conclusion == "success")' >/dev/null; then
+            echo "reused=true" >> "$GITHUB_OUTPUT"
+            echo "Reused CSS Foundation from $parent, run $run." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  stop-css:
+    needs: [scope, css-foundation]
+    if: failure() && !cancelled() && github.event.pull_request.user.login != 'dependabot[bot]'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
   css-foundation:
+    needs: scope
+    if: needs.scope.outputs.reused != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

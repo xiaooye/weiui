@@ -32,7 +32,8 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { changedFiles, fileList, licenseManifests } from "./lib/changed-files.mjs";
+import { isDeepStrictEqual } from "node:util";
+import { changedFiles, fileList, git, licenseManifests } from "./lib/changed-files.mjs";
 import {
   buildKinds,
   cacheable,
@@ -669,10 +670,44 @@ function predictCache(plan, context) {
   }
 }
 
+// Package-local cache declarations propagate through the build graph just
+// like changes to the producer. Unknown packages, global settings, inputs,
+// dependencies and missing history still require a whole-workspace plan.
+function scopedBuildChanges(files, context, { base, explicit }) {
+  if (explicit || !files.includes("turbo.json")) return;
+  try {
+    const ref = git("merge-base", base, "HEAD").trim();
+    const before = JSON.parse(git("show", `${ref}:turbo.json`));
+    const after = structuredClone(context.turbo);
+    const changed = new Set();
+    for (const pkg of context.packages) {
+      const key = `${pkg.name}#build`;
+      if (isDeepStrictEqual(before.tasks[key], after.tasks[key])) continue;
+      const prior = before.tasks[key] ?? before.tasks.build;
+      const current = after.tasks[key] ?? after.tasks.build;
+      if (!prior || !current || !pkg.scripts?.build) return;
+      const settings = ({ outputs, env, ...rest }) => rest;
+      if (!isDeepStrictEqual(settings(prior), settings(current))) return;
+      changed.add(key);
+      delete before.tasks[key];
+      delete after.tasks[key];
+    }
+    if (changed.size && isDeepStrictEqual(before, after)) return changed;
+  } catch {
+    // Keep the conservative global plan.
+  }
+}
+
 /** Shared by the local CLI and the repository-only, read-only MCP server. */
 export function filePlan(files, context = loadContext(), { base = "HEAD", explicit = true } = {}) {
   const range = { base, explicit };
-  return planChecks(files, context, dependencyImpact(files, range), licenseManifests(files, range));
+  return planChecks(
+    files,
+    context,
+    dependencyImpact(files, range),
+    licenseManifests(files, range),
+    scopedBuildChanges(files, context, range),
+  );
 }
 
 async function main() {

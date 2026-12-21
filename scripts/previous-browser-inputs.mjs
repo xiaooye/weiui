@@ -1,5 +1,5 @@
-// For a Firefox-only runner fix, the other engines can still address the
-// previous PR's exact cache entries. Never load or execute code from that ref.
+// Only successful Chromium and WebKit shards can be carried across changes
+// to scheduling, Firefox setup or packaging. Never execute code from an old ref.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,14 +14,32 @@ function commonWorkflow(source) {
   const config = parse(source);
   // Lint selects the lookup key. Compare the actual runner, matrix, commands
   // and environment. Keep every step whose condition is not exclusively Firefox.
-  delete config.jobs.lint;
   const job = config.jobs.browser;
+  config.jobs = { browser: job };
+  delete job.needs;
+  delete job.if;
+  delete job.strategy["fail-fast"];
   job.steps = job.steps.filter((step) => step.if !== "matrix.engine == 'firefox'");
   for (const step of job.steps) {
+    // This option only changes what happens after a failure. Failed shards
+    // never enter the cache.
+    if (step.run?.startsWith("pnpm --filter @weiui/browser-tests test:browser ")) {
+      step.run = step.run.replace(/ --max-failures=1$/, "");
+    }
     if (step.id === "blob" && step.uses?.startsWith("actions/cache/restore@")) {
       delete step.with.key;
+      delete step.with["fail-on-cache-miss"];
     }
   }
+  return config;
+}
+
+function browserBuild(source) {
+  const config = JSON.parse(source);
+  // The fixture build targets CSS and tokens. These two downstream consumers
+  // do not contribute any files to the browser pages.
+  delete config.tasks["@weiui/mcp#build"];
+  delete config.tasks["@weiui/cli#build"];
   return config;
 }
 
@@ -30,13 +48,28 @@ function previousFingerprint(before) {
   // The TypeScript fixture checker runs in verify, outside the browser jobs.
   const allowed = new Set([
     workflow,
+    "AGENTS.md",
+    "turbo.json",
+    ".github/workflows/css-foundation.yml",
+    ".github/workflows/publish.yml",
+    ".github/workflows/stop-on-failure.yml",
     "scripts/previous-browser-inputs.mjs",
+    "scripts/check-changed.mjs",
+    "scripts/lib/checks.mjs",
     "scripts/check-runtime-fixtures.mjs",
   ]);
   const files = git("diff", "--cached", "--no-renames", "--name-only", "-z", before)
     .split("\0")
     .filter(Boolean);
-  if (!files.includes(workflow) || files.some((path) => !allowed.has(path))) return;
+  if (!files.length || files.some((path) => !allowed.has(path))) return;
+  if (
+    files.includes("turbo.json") &&
+    !isDeepStrictEqual(
+      browserBuild(git("show", `${before}:turbo.json`)),
+      browserBuild(readFileSync("turbo.json", "utf8")),
+    )
+  )
+    return;
   const previous = commonWorkflow(git("show", `${before}:${workflow}`));
   if (!isDeepStrictEqual(previous, commonWorkflow(readFileSync(workflow, "utf8")))) return;
 
@@ -57,10 +90,17 @@ function previousFingerprint(before) {
 }
 
 try {
-  const fingerprint = previousFingerprint(process.argv[2]);
-  if (/^[a-f0-9]{64}$/.test(fingerprint)) {
-    console.log(`fingerprint=${fingerprint}`);
-    console.error("Unchanged Chromium and WebKit inputs", fingerprint);
+  // A replay does not save another cache entry. Walk back through the
+  // equivalent revisions to the one that actually produced the reports.
+  let origin;
+  for (const before of process.argv.slice(2)) {
+    const fingerprint = previousFingerprint(before);
+    if (!/^[a-f0-9]{64}$/.test(fingerprint)) break;
+    origin = fingerprint;
+  }
+  if (origin) {
+    console.log(`fingerprint=${origin}`);
+    console.error("Unchanged Chromium and WebKit inputs", origin);
   }
 } catch {
   console.error("Could not prove equivalence. Using current inputs.");

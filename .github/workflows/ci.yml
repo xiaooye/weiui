@@ -26,11 +26,13 @@ jobs:
       browsers: ${{ steps.scope.outputs.browsers }}
       fingerprint: ${{ steps.scope.outputs.fingerprint }}
       other-engines: ${{ steps.previous.outputs.fingerprint || steps.scope.outputs.fingerprint }}
+      replay-keys: ${{ steps.previous.outputs.replay-keys || '[]' }}
+      checked-base: ${{ steps.previous.outputs.checked-base }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 5
       - name: Determine browser scope and verify previous PR results
         id: scope
         env:
@@ -84,13 +86,44 @@ jobs:
       - name: Check whether the previous Chromium and WebKit inputs still match
         if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
         id: previous
-        run: node scripts/previous-browser-inputs.mjs "$(git rev-parse --verify --quiet HEAD^2^1)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          parent=$(git rev-parse --verify --quiet HEAD^2^1) || exit 0
+          api="repos/$GITHUB_REPOSITORY/actions"
+          refs=$(git rev-list --first-parent --max-count=3 "$parent")
+          result=$(xargs node scripts/previous-browser-inputs.mjs <<< "$refs")
+          if [[ "$result" =~ ^fingerprint=([a-f0-9]{64})$ ]]; then
+            fingerprint=${BASH_REMATCH[1]}
+            echo "$result" >> "$GITHUB_OUTPUT"
+            keys=$(gh api -X GET "$api/caches" -f ref="refs/pull/$PR/merge" -F per_page=100 |
+              jq -c --arg suffix "-$fingerprint" '[.actions_caches[].key |
+                select(startswith("browser-v1-") and endswith($suffix)) | rtrimstr($suffix)]')
+            echo "replay-keys=$keys" >> "$GITHUB_OUTPUT"
+          fi
+          # Only use a previous incremental gate on this PR and the same base.
+          # Both OS verification jobs still run against the actual merge tree.
+          for ref in $refs; do
+            run=$(gh api -X GET "$api/workflows/ci.yml/runs" -f event=pull_request -f head_sha="$ref" |
+              jq -r --arg base "$BASE" --argjson pr "$PR" --arg repo "$GITHUB_REPOSITORY" '
+                [.workflow_runs[] | select(.head_repository.full_name == $repo and
+                  any(.pull_requests[]; .number == $pr and .base.sha == $base))][0].id // empty')
+            [[ "$run" =~ ^[0-9]+$ ]] || continue
+            if gh api "$api/runs/$run/jobs?per_page=100" | jq -e '
+              any(.jobs[]; .name == "What the change affects (check:changed)" and .conclusion == "success")' >/dev/null; then
+              echo "checked-base=$ref" >> "$GITHUB_OUTPUT"
+              echo "Incremental base $ref passed check:changed in run $run." >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+          done
 
-  # The fast layer of a pull request: what the change can affect, and nothing else
-  # (`pnpm check:changed`, docs/design/pipeline.md). It answers in minutes for most changes; the
-  # whole `verify` below still runs on every pull request and stays the required check. The browser
-  # tests are left to the `browser` job (`--no-browser`).
+  # Reuse the verified portion of the PR in this incremental gate. Full
+  # verification is independent, as are the browser result fingerprints.
   changed:
+    needs: lint
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     name: What the change affects (check:changed)
     runs-on: ubuntu-latest
@@ -114,15 +147,19 @@ jobs:
           key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
           restore-keys: |
             turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
+            turbo-${{ runner.os }}-
       - name: The checks the change can affect
-        run: pnpm check:changed --base "origin/${{ github.base_ref }}" --no-browser
+        env:
+          BASE: ${{ needs.lint.outputs.checked-base || github.event.pull_request.base.sha }}
+        run: pnpm check:changed --base "$BASE" --no-browser --bail
 
   verify:
+    needs: lint
     if: github.event_name == 'push' || github.event.pull_request.user.login != 'dependabot[bot]'
     name: Build, Types, Tests & Contracts (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
@@ -137,6 +174,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       # PR caches are scoped to their merge ref. A main push still starts cold.
+      # After a config change, restore the OS-specific task store as a fallback.
+      # Turbo checks each task's own hash (including outputs) before replay.
       - name: Restore turbo's cache (pull requests)
         id: turbo
         if: github.event_name == 'pull_request'
@@ -146,6 +185,7 @@ jobs:
           key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
           restore-keys: |
             turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
+            turbo-${{ runner.os }}-
       # Next's compiler cache: it makes `next build` faster and decides nothing a check reads.
       - name: Next's build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -229,8 +269,11 @@ jobs:
           key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
 
   browser:
-    needs: lint
-    if: needs.lint.outputs.browsers == 'true'
+    needs: [lint, size-revision]
+    if: >-
+      !cancelled() && needs.lint.result == 'success' && needs.lint.outputs.browsers == 'true' &&
+      (needs.size-revision.result == 'success' ||
+       (github.event_name == 'push' && needs.size-revision.result == 'skipped'))
     name: Real browsers (${{ matrix.engine }}, part ${{ matrix.shard }}/${{ matrix.total }})
     runs-on: ubuntu-24.04
     # Published Playwright v1.65.2-noble image, pinned by OCI index digest.
@@ -242,7 +285,7 @@ jobs:
       run:
         shell: bash
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         # Chromium includes touch, reflow and preference variants. Split its
         # 12,569 cases separately from the two smaller engine suites.
@@ -267,6 +310,9 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/browser-blob
+          # A proven, previously cached shard must not turn into a fresh
+          # browser run if its cache is evicted after the scope check.
+          fail-on-cache-miss: ${{ matrix.engine != 'firefox' && contains(fromJSON(needs.lint.outputs.replay-keys), format('browser-v1-{0}-{1}-{2}-{3}-of-{4}', runner.os, runner.arch, matrix.engine, matrix.shard, matrix.total)) }}
           key: browser-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.engine }}-${{ matrix.shard }}-of-${{ matrix.total }}-${{ matrix.engine == 'firefox' && needs.lint.outputs.fingerprint || needs.lint.outputs.other-engines }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.blob.outputs.cache-hit != 'true'
@@ -325,7 +371,7 @@ jobs:
       # Through scripts/playwright-guard.mjs, which passes `--shard` on to Playwright.
       - name: Part ${{ matrix.shard }}/${{ matrix.total }} of every scenario, audit and matrix point in ${{ matrix.engine }}
         if: steps.blob.outputs.cache-hit != 'true'
-        run: pnpm --filter @weiui/browser-tests test:browser --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/${{ matrix.total }} --reporter=list,html,blob
+        run: pnpm --filter @weiui/browser-tests test:browser --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/${{ matrix.total }} --reporter=list,html,blob --max-failures=1
         env:
           PLAYWRIGHT_HTML_OPEN: never
           PLAYWRIGHT_BLOB_OUTPUT_FILE: ${{ runner.temp }}/browser-blob/results-${{ matrix.engine }}-${{ matrix.shard }}.zip
@@ -372,7 +418,7 @@ jobs:
   browser-report:
     name: Browser report for ${{ needs.lint.outputs.tree }}
     needs: [lint, browser]
-    if: always() && !cancelled() && needs.lint.outputs.browsers == 'true'
+    if: ${{ !cancelled() && needs.lint.result == 'success' && needs.browser.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -411,11 +457,12 @@ jobs:
           retention-days: 14
 
   size-revision:
+    needs: lint
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     name: Measure PR package sizes (${{ matrix.side }})
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - side: base
@@ -465,6 +512,7 @@ jobs:
           key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ matrix.revision }}
           restore-keys: |
             turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
+            turbo-${{ runner.os }}-
       - name: Assemble the public package and its dependencies
         if: steps.revision.outputs.assembled == 'true'
         run: pnpm exec turbo run build --filter=@wx-dev/ui
@@ -484,8 +532,6 @@ jobs:
           node scripts/check-size.mjs --measure-only --out "$RUNNER_TEMP/size/entries.json"
       - name: Measure and enforce the candidate's export budgets
         if: matrix.side == 'head' && steps.revision.outputs.assembled == 'true'
-        id: budgets
-        continue-on-error: true
         run: node scripts/check-size.mjs --out "$RUNNER_TEMP/size/entries.json"
       - name: Measure every assembled component import
         if: steps.revision.outputs.assembled == 'true'
@@ -502,12 +548,9 @@ jobs:
           path: ${{ runner.temp }}/size
           if-no-files-found: error
           retention-days: 14
-      - name: Fail the job on a size budget error
-        if: steps.budgets.outcome == 'failure'
-        run: exit 1
 
   size-report:
-    if: always() && !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && needs.size-revision.result == 'success'
     name: Compare base and head package sizes
     needs: size-revision
     runs-on: ubuntu-latest
@@ -533,3 +576,54 @@ jobs:
           path: ${{ runner.temp }}/size-report.md
           if-no-files-found: error
           retention-days: 14
+
+  # Separate dependencies are intentional. One fan-in job would wait for
+  # unrelated matrices to finish before it could request cancellation.
+  stop-lint:
+    needs: lint
+    if: failure() && !cancelled() && needs.lint.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
+  stop-changed:
+    needs: changed
+    if: failure() && !cancelled() && needs.changed.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
+  stop-verify:
+    needs: verify
+    if: failure() && !cancelled() && needs.verify.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
+  stop-browser:
+    needs: browser
+    if: failure() && !cancelled() && needs.browser.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
+  stop-browser-report:
+    needs: browser-report
+    if: failure() && !cancelled() && needs.browser-report.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
+  stop-size-revision:
+    needs: size-revision
+    if: failure() && !cancelled() && needs.size-revision.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
+  stop-size-report:
+    needs: size-report
+    if: failure() && !cancelled() && needs.size-report.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml

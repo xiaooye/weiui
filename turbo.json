@@ -348,6 +348,17 @@
       "outputs": ["dist/**"],
       "env": ["WEIUI_DEPS_COMPOSER_ENGINE", "WEIUI_DEPS_ELEMENTS"]
     },
+    "@weiui/mcp#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json"
+      ],
+      "outputs": ["dist/**", "data/**"],
+      "env": ["WEIUI_DEPS_MCP"]
+    },
     "@weiui/cli#build": {
       "dependsOn": ["^build", "@weiui/docs#build:registry"],
       "inputs": [
@@ -356,7 +367,7 @@
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json"
       ],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"],
+      "outputs": ["dist/**", "docs/**"],
       "env": ["WEIUI_DEPS_CLI"]
     },
     "@weiui/cli#test": {

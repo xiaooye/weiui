@@ -473,7 +473,7 @@ const isInput = (file, { include, exclude }) =>
  * The plan for `changed` (repository paths): for every step of `verify`, whether it runs and
  * why — which changed files reach it — or why not. `context` is `loadContext()`'s.
  */
-export function planChecks(changed, context, impact, licenses = []) {
+export function planChecks(changed, context, impact, licenses = [], changedBuilds) {
   const { packages, turbo, scriptFiles } = context;
   const byName = new Map(packages.map((pkg) => [pkg.name, pkg]));
   const all = [...new Set(changed)].sort();
@@ -481,7 +481,10 @@ export function planChecks(changed, context, impact, licenses = []) {
   const files = all.filter((file) => !OUTPUT.test(file));
   const runtimeInputs = files.filter((file) => !licenses.includes(file));
   const global = files.filter(
-    (file) => GLOBAL.includes(file) && (file !== "pnpm-lock.yaml" || !impact || impact.global),
+    (file) =>
+      GLOBAL.includes(file) &&
+      (file !== "turbo.json" || !changedBuilds) &&
+      (file !== "pnpm-lock.yaml" || !impact || impact.global),
   );
   const resolutions = Object.entries(impact?.paths ?? {});
   const dependencyReason = (reads, dir) => {
@@ -504,6 +507,8 @@ export function planChecks(changed, context, impact, licenses = []) {
     memo.set(key, reasons);
     const pkg = byName.get(name);
     const inputs = taskInputs(pkg, task, turbo);
+    if (changedBuilds?.has(key))
+      reasons.set("turbo.json", `cache outputs or environment of ${key}`);
     const resolution = dependencyReason(inputs.include, pkg.dir);
     if (resolution) reasons.set("pnpm-lock.yaml", resolution);
     for (const file of runtimeInputs)
