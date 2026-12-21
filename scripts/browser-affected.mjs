@@ -72,7 +72,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { changedFiles, fileList, git } from "./lib/changed-files.mjs";
+import { changedFiles, fileList, git, licenseManifests } from "./lib/changed-files.mjs";
 import { browserInputs, dependencyImpact } from "./lib/dependency-impact.mjs";
 import { watchTree } from "./lib/process-tree.mjs";
 
@@ -1293,9 +1293,20 @@ async function main() {
   if (options.dumpModel) return void console.log(JSON.stringify(model));
   const files = options.files ?? changedFiles(options.base);
   const impact = dependencyImpact(files, { base: options.base, explicit: Boolean(options.files) });
-  const plan = computePlan(browserInputs(files, impact), model, {
-    findingsDiff: () => findingsDiff(options.base),
+  const licenses = licenseManifests(files, {
+    base: options.base,
+    explicit: Boolean(options.files),
   });
+  const plan = computePlan(
+    browserInputs(
+      files.filter((file) => !licenses.includes(file)),
+      impact,
+    ),
+    model,
+    {
+      findingsDiff: () => findingsDiff(options.base),
+    },
+  );
   plan.dependencies = impact;
   plan.changed = files;
   plan.base = options.files ? null : options.base;

@@ -15,13 +15,37 @@ concurrency:
 
 jobs:
   lint:
-    if: github.event_name == 'push' || github.actor != 'dependabot[bot]'
+    if: github.event_name == 'push' || github.event.pull_request.user.login != 'dependabot[bot]'
     name: Lint & Format
     runs-on: ubuntu-latest
+    outputs:
+      browsers: ${{ steps.scope.outputs.browsers }}
+      fingerprint: ${{ steps.scope.outputs.fingerprint }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Identify changes limited to repository documentation
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Nothing under apps, packages, build inputs or workflows is excluded.
+          # Always check main, release branches, and an uncertain comparison.
+          browsers=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" != release/* &&
+                "$GITHUB_HEAD_REF" != integrate/* && "$GITHUB_HEAD_REF" != changeset-release/* ]] &&
+            git diff --quiet "$BASE" HEAD -- . ':(exclude,top,glob)docs/**/*.md' \
+              ':(exclude,top)README.md' ':(exclude,top)CONTRIBUTING.md' \
+              ':(exclude,top)ROADMAP.md' ':(exclude,top)SUBAGENT-PLAN.md'; then
+            browsers=false
+            echo 'Only repository Markdown changed. No browser inputs changed.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "browsers=$browsers" >> "$GITHUB_OUTPUT"
+          fingerprint=$(node scripts/browser-inputs.mjs)
+          [[ "$fingerprint" =~ ^[a-f0-9]{64}$ ]]
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -37,7 +61,7 @@ jobs:
   # whole `verify` below still runs on every pull request and stays the required check. The browser
   # tests are left to the `browser` job (`--no-browser`).
   changed:
-    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     name: What the change affects (check:changed)
     runs-on: ubuntu-latest
     steps:
@@ -53,7 +77,7 @@ jobs:
           cache: "pnpm"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Restore turbo's cache (saved by the last run on main)
+      - name: Restore the PR or main Turbo cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .turbo/cache
@@ -64,7 +88,7 @@ jobs:
         run: pnpm check:changed --base "origin/${{ github.base_ref }}" --no-browser
 
   verify:
-    if: github.event_name == 'push' || github.actor != 'dependabot[bot]'
+    if: github.event_name == 'push' || github.event.pull_request.user.login != 'dependabot[bot]'
     name: Build, Types, Tests & Contracts (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -82,10 +106,9 @@ jobs:
           cache: "pnpm"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      # turbo's local cache (.turbo/cache; no remote cache, no token). A push to main starts cold,
-      # so every task runs as before, and saves the cache at the end; a pull request restores the
-      # last one saved on main, and turbo replays only tasks whose inputs hash the same.
+      # PR caches are scoped to their merge ref. A main push still starts cold.
       - name: Restore turbo's cache (pull requests)
+        id: turbo
         if: github.event_name == 'pull_request'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -157,70 +180,143 @@ jobs:
           wc -c packages/cli/dist/index.js
           wc -c packages/mcp/dist/index.js
           wc -c packages/ui/dist/tarballs/*.tgz
-      - name: Save turbo's cache (main)
-        if: github.event_name == 'push' && !cancelled()
+      - name: Keep the verified npm archives for trusted publishing
+        if: github.event_name == 'push' && runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-npm
+          path: packages/ui/dist/tarballs/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save successful Turbo outputs for the next revision
+        if: >-
+          success() && (github.event_name == 'push' ||
+          (github.event.pull_request.head.repo.full_name == github.repository &&
+          steps.turbo.outputs.cache-hit != 'true'))
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .turbo/cache
           key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
 
   browser:
-    if: github.event_name == 'push' || github.actor != 'dependabot[bot]'
-    name: Real browsers (${{ matrix.engine }}, part ${{ matrix.shard }}/4)
+    needs: lint
+    if: needs.lint.outputs.browsers == 'true'
+    name: Real browsers (${{ matrix.engine }}, part ${{ matrix.shard }}/${{ matrix.total }})
     runs-on: ubuntu-24.04
+    # Published Playwright v1.65.2-noble image, pinned by OCI index digest.
+    # Each shard starts with browsers, fonts and native libraries already installed.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --shm-size=2g
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox, webkit]
-        # Each engine's tests in four parts (Playwright's `--shard`; the config is fullyParallel,
-        # so the parts split by test). Every test judges itself against packages/browser-tests/known/,
-        # so a part needs nothing from the others; the four together are the whole run.
+        # Chromium includes touch, reflow and preference variants. Split its
+        # 12,569 cases separately from the two smaller engine suites.
+        engine: [firefox, webkit]
         shard: [1, 2, 3, 4]
+        total: [4]
+        include:
+          - { engine: chromium, shard: 1, total: 8 }
+          - { engine: chromium, shard: 2, total: 8 }
+          - { engine: chromium, shard: 3, total: 8 }
+          - { engine: chromium, shard: 4, total: 8 }
+          - { engine: chromium, shard: 5, total: 8 }
+          - { engine: chromium, shard: 6, total: 8 }
+          - { engine: chromium, shard: 7, total: 8 }
+          - { engine: chromium, shard: 8, total: 8 }
     steps:
+      # No prefix match. Only PRs may replay successful blobs. Main is the
+      # trusted source for subsequent PRs and always executes every shard.
+      - name: Restore an identical browser result
+        id: blob
+        if: github.event_name == 'pull_request' && github.run_attempt == 1
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/browser-blob
+          key: browser-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.engine }}-${{ matrix.shard }}-of-${{ matrix.total }}-${{ needs.lint.outputs.fingerprint }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.blob.outputs.cache-hit != 'true'
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.blob.outputs.cache-hit != 'true'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.blob.outputs.cache-hit != 'true'
         with:
           node-version: 24.23.0
           cache: "pnpm"
       - name: Install dependencies
+        if: steps.blob.outputs.cache-hit != 'true'
         run: pnpm install --frozen-lockfile
       - name: Playwright's version
+        if: steps.blob.outputs.cache-hit != 'true'
         id: playwright
         working-directory: packages/browser-tests
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Playwright's browsers
+      - name: Build the CSS and tokens the fixture pages load
+        if: steps.blob.outputs.cache-hit != 'true'
+        run: pnpm exec turbo run build --filter=@weiui/css --filter=@weiui/tokens
+      # On a Playwright upgrade, install the matching engines until the image is repinned.
+      - name: Install a newer browser when the workspace and image versions differ
+        if: steps.blob.outputs.cache-hit != 'true' && steps.playwright.outputs.version != '1.65.2'
+        run: pnpm --filter @weiui/browser-tests exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Cache the verified Firefox update
+        if: steps.blob.outputs.cache-hit != 'true' && matrix.engine == 'firefox' && steps.playwright.outputs.version == '1.65.2'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-ubuntu-24.04-${{ steps.playwright.outputs.version }}-${{ matrix.engine }}-${{ matrix.engine == 'firefox' && '1575' || 'default' }}
-      - name: Build the CSS and tokens the fixture pages load
-        run: pnpm exec turbo run build --filter=@weiui/css --filter=@weiui/tokens
-      # With the browser restored from the cache this only installs the system libraries.
-      - name: Install ${{ matrix.engine }} for Playwright
-        if: matrix.engine != 'firefox' || steps.playwright.outputs.version != '1.65.2'
-        run: pnpm --filter @weiui/browser-tests exec playwright install --with-deps ${{ matrix.engine }}
+          path: ~/.cache/ms-playwright/firefox-1575.zip
+          key: firefox-linux-amd64-1575-026c3861
       # Firefox 159 build 1572 crashes on role queries after an axe scan (Playwright #44135).
       - name: Install Firefox 159 build 1575 with the upstream fix
-        if: matrix.engine == 'firefox' && steps.playwright.outputs.version == '1.65.2'
+        if: steps.blob.outputs.cache-hit != 'true' && matrix.engine == 'firefox' && steps.playwright.outputs.version == '1.65.2'
         run: |
-          pnpm --filter @weiui/browser-tests exec playwright install-deps firefox
           archive="$HOME/.cache/ms-playwright/firefox-1575.zip"
           mkdir -p "$(dirname "$archive")"
           if [[ ! -f "$archive" ]]; then
-            curl -fsSL --retry 3 https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1575/firefox-ubuntu-24.04.zip -o "$archive"
+            curl -fsSL --connect-timeout 10 --max-time 120 --retry 3 https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1575/firefox-ubuntu-24.04.zip -o "$archive"
           fi
           echo "026c3861bbbb863848cb6ac3eb7ffdd6443dde790038c2832441e3edb71a2c74  $archive" | sha256sum --check
+          if ! command -v unzip >/dev/null; then
+            apt-get update -qq
+            apt-get install --no-install-recommends -y unzip
+          fi
           unzip -q "$archive" -d "$RUNNER_TEMP"
           echo "PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH=$RUNNER_TEMP/firefox/firefox" >> "$GITHUB_ENV"
       # Through scripts/playwright-guard.mjs, which passes `--shard` on to Playwright.
-      - name: Part ${{ matrix.shard }}/4 of every scenario, audit and matrix point in ${{ matrix.engine }}
-        run: pnpm --filter @weiui/browser-tests test:browser --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/4 --reporter=list,html,blob
+      - name: Part ${{ matrix.shard }}/${{ matrix.total }} of every scenario, audit and matrix point in ${{ matrix.engine }}
+        if: steps.blob.outputs.cache-hit != 'true'
+        run: pnpm --filter @weiui/browser-tests test:browser --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/${{ matrix.total }} --reporter=list,html,blob
         env:
           PLAYWRIGHT_HTML_OPEN: never
           PLAYWRIGHT_BLOB_OUTPUT_FILE: ${{ runner.temp }}/browser-blob/results-${{ matrix.engine }}-${{ matrix.shard }}.zip
+      - name: Verify the report and record its origin
+        env:
+          REPORT: results-${{ matrix.engine }}-${{ matrix.shard }}.zip
+          REUSED: ${{ steps.blob.outputs.cache-hit }}
+        run: |
+          cd "$RUNNER_TEMP/browser-blob"
+          test -s "$REPORT"
+          if [[ "$REUSED" == true ]]; then
+            sha256sum -c SHA256SUMS
+            echo "Reused $REPORT from $(cat origin.txt)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            sha256sum "$REPORT" > SHA256SUMS
+            echo "$GITHUB_SHA ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" > origin.txt
+            echo "Ran $REPORT on $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Save a passing report only for the pinned environment
+        if: >-
+          success() && steps.blob.outputs.cache-hit != 'true' &&
+          steps.playwright.outputs.version == '1.65.2' &&
+          (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/browser-blob
+          key: browser-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.engine }}-${{ matrix.shard }}-of-${{ matrix.total }}-${{ needs.lint.outputs.fingerprint }}
       - name: Collect each shard, including failures
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -238,8 +334,8 @@ jobs:
           retention-days: 14
 
   browser-report:
-    needs: browser
-    if: always() && !cancelled() && (github.event_name == 'push' || github.actor != 'dependabot[bot]')
+    needs: [lint, browser]
+    if: always() && !cancelled() && needs.lint.outputs.browsers == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -263,7 +359,9 @@ jobs:
           PLAYWRIGHT_HTML_OUTPUT_DIR: ${{ runner.temp }}/merged-report
         run: |
           for engine in chromium firefox webkit; do
-            for shard in 1 2 3 4; do
+            total=4
+            if [[ "$engine" == chromium ]]; then total=8; fi
+            for ((shard=1; shard<=total; shard++)); do
               test -s "$RUNNER_TEMP/shards/results-$engine-$shard.zip"
             done
           done
@@ -276,7 +374,7 @@ jobs:
           retention-days: 14
 
   size-revision:
-    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     name: Measure PR package sizes (${{ matrix.side }})
     runs-on: ubuntu-latest
     strategy:
@@ -372,7 +470,7 @@ jobs:
         run: exit 1
 
   size-report:
-    if: always() && !cancelled() && github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    if: always() && !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     name: Compare base and head package sizes
     needs: size-revision
     runs-on: ubuntu-latest

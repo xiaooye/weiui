@@ -7,7 +7,7 @@
     "build": "node scripts/build-composer-previews.mjs && tsx scripts/build-api-reference.ts && tsx scripts/build-locale-routes.ts && tsx scripts/build-llms-txt.ts && tsx scripts/build-search-index.ts && tsx scripts/build-registry.ts && tsx scripts/build-static-endpoints.ts && tsx scripts/build-agent-readiness.ts && next build --webpack",
     "build:registry": "tsx scripts/build-registry.ts",
     "postbuild": "tsx scripts/check-prerendered.ts",
-    "cf:build": "pnpm --filter \"@weiui/docs...\" run build && opennextjs-cloudflare build",
+    "cf:build": "pnpm --workspace-root exec turbo run build --filter=\"@weiui/docs^...\" && opennextjs-cloudflare build && node scripts/stamp-worker.mjs",
     "cf:deploy": "opennextjs-cloudflare deploy",
     "cf:upload": "wrangler versions upload",
     "start": "next start",

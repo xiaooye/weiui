@@ -473,12 +473,13 @@ const isInput = (file, { include, exclude }) =>
  * The plan for `changed` (repository paths): for every step of `verify`, whether it runs and
  * why — which changed files reach it — or why not. `context` is `loadContext()`'s.
  */
-export function planChecks(changed, context, impact) {
+export function planChecks(changed, context, impact, licenses = []) {
   const { packages, turbo, scriptFiles } = context;
   const byName = new Map(packages.map((pkg) => [pkg.name, pkg]));
   const all = [...new Set(changed)].sort();
   const ignored = all.filter((file) => OUTPUT.test(file));
   const files = all.filter((file) => !OUTPUT.test(file));
+  const runtimeInputs = files.filter((file) => !licenses.includes(file));
   const global = files.filter(
     (file) => GLOBAL.includes(file) && (file !== "pnpm-lock.yaml" || !impact || impact.global),
   );
@@ -505,7 +506,7 @@ export function planChecks(changed, context, impact) {
     const inputs = taskInputs(pkg, task, turbo);
     const resolution = dependencyReason(inputs.include, pkg.dir);
     if (resolution) reasons.set("pnpm-lock.yaml", resolution);
-    for (const file of files)
+    for (const file of runtimeInputs)
       if (global.includes(file))
         reasons.set(file, "changes every task (dependencies, workspace or task graph)");
       else if (isInput(file, inputs))
@@ -543,7 +544,7 @@ export function planChecks(changed, context, impact) {
       const reads = [...(check.reads ?? []), ...(scriptFiles?.[check.name] ?? [])];
       const resolution = dependencyReason(reads);
       if (resolution) reasons.set("pnpm-lock.yaml", resolution);
-      for (const file of files) {
+      for (const file of runtimeInputs) {
         if (global.includes(file))
           reasons.set(
             file,
@@ -554,10 +555,18 @@ export function planChecks(changed, context, impact) {
           if (glob) reasons.set(file, `read by it (${glob})`);
         }
       }
+      const readsArchiveMetadata = check.name === "check:package" || check.name === "check:size";
+      if (readsArchiveMetadata)
+        for (const file of licenses)
+          reasons.set(file, "license metadata of the assembled packages");
       for (const name of check.builtFrom ?? [])
         for (const [file, why] of affected(name, "build"))
-          if (!reasons.has(file))
-            reasons.set(file, `changes the build of ${name} it reads (${why})`);
+          if (!reasons.has(file)) {
+            const textOnly =
+              name === UI && /^(LICENSE|packages\/(cli|mcp|ui)\/README\.md)$/.test(file);
+            if (!textOnly || readsArchiveMetadata)
+              reasons.set(file, `changes the build of ${name} it reads (${why})`);
+          }
     }
     planned.set(check.name, reasons);
   }
@@ -642,7 +651,7 @@ export function planChecks(changed, context, impact) {
     global,
     steps,
     dependencies: impact,
-    browserRelevant: browserInputs(files, impact).length > 0,
+    browserRelevant: browserInputs(runtimeInputs, impact).length > 0,
     docsE2e:
       files.some((file) => file.startsWith("apps/docs/")) ||
       impact?.paths?.["apps/docs"] ||

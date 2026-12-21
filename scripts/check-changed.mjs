@@ -32,7 +32,7 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { changedFiles, fileList } from "./lib/changed-files.mjs";
+import { changedFiles, fileList, licenseManifests } from "./lib/changed-files.mjs";
 import {
   buildKinds,
   cacheable,
@@ -671,7 +671,8 @@ function predictCache(plan, context) {
 
 /** Shared by the local CLI and the repository-only, read-only MCP server. */
 export function filePlan(files, context = loadContext(), { base = "HEAD", explicit = true } = {}) {
-  return planChecks(files, context, dependencyImpact(files, { base, explicit }));
+  const range = { base, explicit };
+  return planChecks(files, context, dependencyImpact(files, range), licenseManifests(files, range));
 }
 
 async function main() {

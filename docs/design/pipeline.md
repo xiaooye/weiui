@@ -141,6 +141,24 @@ Now it is a task of its own, `@weiui/docs#build:registry` (`tsx scripts/build-re
 
 ## CI (G-4)
 
+Pull requests run the affected checks alongside lint, Linux and Windows builds, package size comparisons and the browser matrix. The build jobs check the assembled archives, contracts, types, generated output, runtime parity and application fixtures. Dependabot uses a separate gate described in [Releasing](../../RELEASING.md).
+
+Each matrix job uses Playwright's built-in sharding through `scripts/playwright-guard.mjs`. Chromium runs eight parts because it also covers touch, zoom and preference variants. Firefox and WebKit run four parts each. All three engines block on failure. The report job requires all 16 blobs before merging them into the `playwright-all-engines` artifact.
+
+[Run 50721502152](https://github.com/xiaooye/weiui/actions/runs/50721502152) split 12,569 Chromium cases into four nearly equal groups. Summing individual case durations gave 102, 184, 99 and 79 worker-minutes. Use the slowest job's elapsed time and the combined case count to evaluate the new split. A shorter job with missing cases is a regression.
+
+CI stores successful Turbo outputs from both main and same-repository PRs. A [PR cache belongs to its merge ref](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching). Later pushes to the same PR can reuse it. Main starts with a cold Turbo build and cannot restore PR caches.
+
+Browser jobs use the [Playwright image](https://playwright.dev/docs/docker) pinned to the workspace version and digest. A PR limited to repository Markdown leaves the browser fixtures untouched. For all other PRs, each browser job looks up a successful report by engine, shard, shard count, OS, architecture and the fingerprint from `scripts/browser-inputs.mjs`. The fingerprint includes the workflow, lockfile, tools, runtime sources, fixtures and expected results. It excludes documentation, the docs application source and scripts, and license fields in workspace package manifests. Packaging, docs and type checks remain independent.
+
+Only exact cache matches qualify. A restored report must match its checksum and is uploaded again for the merged report. The job summary identifies the original run. A rerun or a push to main executes the shards again. If a Playwright upgrade changes the installed version, the jobs install matching browsers and withhold new report caches until the image is updated.
+
+On a successful push to main, the release workflow consumes the Linux build's verified archives. Cloudflare Workers Builds deploys the documentation site. The deployment workflow checks the public commit identifier and both language entry points. See [Releasing](../../RELEASING.md) for the version PR and publication steps.
+
+### Original G-4 design before the first hosted run
+
+The following notes record the initial implementation. The current workflows supersede the original job counts, action versions and permissions.
+
 **Not run on GitHub yet.** None of this has run: the first real run is the first push after it lands. What was checked here: every workflow parses (the `yaml` package already in the lockfile, `parseDocument`, no errors), every `pnpm <script>` a workflow runs exists in the package it names, the Node (24) and pnpm (`packageManager: pnpm@10.33.0`, read by `pnpm/action-setup`) of `ci.yml` and `publish.yml` match the repository's, and `actions/cache@v4` is the same major as the `actions/upload-artifact@v4` already used. Whether `actions/cache` v4 is still the newest major was not looked up (no network).
 
 What changed, and why:

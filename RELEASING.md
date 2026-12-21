@@ -41,7 +41,7 @@ npm trusted publishing can only be set up for a package that exists, so the firs
 6. **Publish.** `node scripts/publish-assembled.mjs --otp=<code from your authenticator>` (if the code expires between packages, run it again: it skips what is already published). Check: `npm view @wx-dev/ui@0.1.0 version`, `npm view @wx-dev/ui-mcp@0.1.0 version`, `npm view @wx-dev/ui-cli@0.1.0 version` each print `0.1.0`, and `npm view @wx-dev/ui dist-tags` shows `latest: '0.1.0'`. These first versions carry no provenance (it needs CI); every later one does.
 7. **Tag.** `git push origin @wx-dev/ui@0.1.0` (the script created the tag). Check: the tag is on GitHub.
 8. **Trusted publishing.** On npmjs.com, for each of the three packages: Settings → Trusted publishing → GitHub Actions, organization or user `xiaooye`, repository `weiui`, workflow `publish.yml`, no environment. Then, under Publishing access, choose "Require two-factor authentication and disallow tokens". Check: each package's settings page lists the trusted publisher.
-9. **Merge the release pull request.** The Publish workflow runs `verify`, then `pnpm release`, which finds `0.1.0` published and prints `already published` three times. Check: the workflow is green.
+9. **Merge the release pull request.** Check that CI verifies the published contents. If the next release already has changesets, Publish opens a new version PR for review. Leave it separate from the initial release.
 10. **Try it as a user**, in an empty folder: `npm init -y && npm install @wx-dev/ui react react-dom`, then `node -e "import('@wx-dev/ui/react').then(m => console.log(typeof m.Button))"` prints `object` or `function`; `npx @wx-dev/ui-cli --help` prints the commands.
 
 Verify public availability before directing consumers to migrate to registry installs. Local rehearsals can install the three matched archives.
@@ -52,9 +52,26 @@ Use the [compatibility boundaries](VERSIONING.md#01x-compatibility-and-release-d
 
 1. A pull request with a user-visible change adds a changeset: `pnpm changeset`, choose `@wx-dev/ui`, `patch` / `minor` / `major`, and one or two sentences for the changelog. (The `@weiui/*` packages are ignored: name `@wx-dev/ui` even for a CLI or MCP change.)
 2. Merged to `main`, the Publish workflow updates the "chore: version packages" pull request. Check its version and changelog.
-3. Merge it. The workflow runs `pnpm verify`, then `pnpm release`: builds, packs, publishes the three tarballs with npm trusted publishing and provenance (`latest` tag; a prerelease version such as `0.3.0-next.1` goes to the `next` tag), and pushes the tag `@wx-dev/ui@<version>`. Check: `npm view @wx-dev/ui dist-tags` and the "Provenance" badge on the package page.
+3. Merge the reviewed version PR. CI builds and validates the packages on Linux and Windows and runs all browser shards. The successful main run supplies its Linux archives to `publish.yml`. Publishing requires a version change relative to the first parent and no pending changesets. The workflow uses npm trusted publishing with provenance. Stable versions use `latest` and prereleases use `next`.
+4. Check all three npm versions and the GitHub Release at `@wx-dev/ui@<version>`. After verifying the registry's SHA-512 integrity and distribution tags, the workflow attaches the archives and `SHA256SUMS` to the release. A conflicting tag, draft or asset needs review. A rerun uses the source run's archives while they remain available for 14 days.
 
 Prereleases: `pnpm changeset pre enter next`, release as above (versions `x.y.z-next.n` on the `next` tag), `pnpm changeset pre exit` before the stable release.
+
+## Production documentation
+
+Cloudflare Workers Builds owns the `weiui` Worker. Its Git connection watches `main` with root `apps/docs`, build command `pnpm run cf:build` and deploy command `pnpm run cf:deploy`. Keep that connection enabled. Each production build writes the Workers Builds commit to `/weiui-build.json`. GitHub's production environment reports success after that revision appears at [ui.wei-dev.com](https://ui.wei-dev.com) and both language entry points respond.
+
+If the site stays on an earlier revision, inspect the Worker build log and production branch. Retry the build in Cloudflare if necessary. Run **Worker deployment** on the current main revision to check the public result again. This check uses no Cloudflare credentials and issues no deployment commands.
+
+## Dependency updates
+
+Weekly npm updates have a 14-day cooldown. The Dependabot gate verifies the workspace and Worker. Only signed npm patch and minor updates on a matching main revision qualify for automatic squash merge. The merge workflow reads the completed gate, checks the PR author, repository, file list, npm preflight, checks and statuses, then passes the verified head SHA to GitHub. Major versions, workflow changes and unexpected files need review.
+
+Run **Dependabot Auto Merge** manually on main as the repository owner to check the saved credential. Manual runs only verify the account and push permission. The merge step runs only after a successful **Dependabot Gate** for a pull request. It never checks out PR code or approves a PR. The existing main ruleset restricts updates to the owner and Dependabot. Use the authenticated merge endpoint with the verified head SHA so GitHub applies those rules to the actual caller. A policy rejection fails the job.
+
+If main moves, wait for a new Dependabot rebase and gate. Check the current base SHA in the eligibility job name, the bot signature on each commit and the package preflight on the current PR head. Old successful runs do not qualify. See [GitHub’s Dependabot automation guide](https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/automate-dependabot-with-actions).
+
+Keep `DEPENDABOT_MERGE_TOKEN` restricted to this repository and the merge step. The repository owner's token needs permission to read PRs and merge them. The release workflow uses its own GitHub token for version PRs and OIDC for npm. Review and merge version PRs separately.
 
 ## A bad release
 
