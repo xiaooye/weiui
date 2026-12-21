@@ -2,7 +2,7 @@
 
 目标是让开发者与代理都能从同一份规格使用、组合和核实四端组件。公开产品为 `@wx-dev/ui` 及其子路径、`@wx-dev/ui-cli` 和 `@wx-dev/ui-mcp`。
 
-**当前为 M1、M2、M3 本地整合。** [M1](docs/milestones/0.1.0/candidate.md) 只在 3c6dc871 上签收 89/89。[M3](docs/milestones/m3/handoff.md) 已完成 9/9。整合分支包含 M2 的 51 项本地成果和 M3，须另行验收才能发布。
+**当前为 [0.1.0 首发验收](https://github.com/xiaooye/weiui/pull/70)。** [M1](docs/milestones/0.1.0/candidate.md) 只在 3c6dc871 上签收 89/89。[M3](docs/milestones/m3/handoff.md) 已完成 9/9。整合分支包含 M2 的 51 项本地成果和 M3。首发验收同时覆盖三个公开包与交付流程。
 
 [Q8 样本](docs/milestones/0.1.x/evaluation.md)待授权。[Q7](docs/milestones/0.1.x/quality.md) 本地复核完成，真实读屏待核。[Q6](docs/milestones/0.1.x/integrations.md) 8 项本地完成。[Q5](docs/milestones/0.1.x/blocks.md) 7 项完成。[Q4](docs/milestones/0.1.x/environment.md) 6 项完成。[Q3](docs/milestones/0.1.x/extension.md) 8 项完成。[Q2](docs/milestones/0.1.x/workflow.md) 4 项完成。[Q1](docs/milestones/0.1.x/measurement.md) 6 项完成。[Q0](docs/milestones/0.1.x/foundation.md) 6 项完成。
 

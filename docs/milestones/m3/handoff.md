@@ -21,3 +21,9 @@
 在独立分支 integrate/m1-m2-m3 合并 3c6dc871 与 e0d49f98。保留 M1 的站点图标、分析脚本开关、卡片宽度和四端修复，采用 M2 的首屏主题及快捷键初始化、首页布局与 M3 的离线工具。合并检查见 C:/Code/weiui-m1-evidence/integrate-m1-m2-m3/。EVAL-02 至 EVAL-04 仍待授权，整合提交未冻结。
 
 合并后 Elements 的 Spinner 单独导入为 14,506 字节。共享渲染器统一新建和复用文本节点的更新与游标推进，复测 14,458 字节，保留原 14,500 字节预算。见 size-before.json 与 size-after.json。
+
+### 0.1.0 首发验收
+
+[发布 PR #70](https://github.com/xiaooye/weiui/pull/70) 包含三个公开包、文档站、BSD-3-Clause-Attribution 许可和 CI/CD。7f4a3807 的浏览器报告中有 19,719 项符合预期，10 项跳过。随后修改了生成器和共用驱动，首发采用更新后的集中验收结果。
+
+安全修复、交付流程和转义补全分别通过 20、15 和 18 项本地检查。[CodeQL 复核](https://github.com/xiaooye/weiui/actions/runs/50735484434)确认 afc7b660 没有新增告警。三个包均通过发布演练，安装后比对 2,629 个文件无差异。候选验收、npm 发布、合并和生产部署分别记录，参见 [发布流程](../../../RELEASING.md)。

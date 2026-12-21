@@ -201,7 +201,7 @@ for (const { name, document, only } of designs) {
       // `.svelte` components go whole to vue-tsc and svelte-check.
       let script = entry;
       if (target === "elements") {
-        const block = source.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i);
+        const block = source.match(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i);
         if (!block) throw new Error(`Missing script in ${entry}`);
         script = join(full.dir, `composer-${name}-${target}.ts`);
         writeFileSync(script, block[1]);
