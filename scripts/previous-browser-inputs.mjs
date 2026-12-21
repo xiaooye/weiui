@@ -90,6 +90,11 @@ function previousFingerprint(before) {
   if (mergedBase) {
     // The local browser fixture server never runs the Cloudflare adapter.
     allowed.add("apps/docs/open-next.config.ts");
+    // A2A handlers and their discovery check only run against the docs server.
+    allowed.add("apps/docs/src/app/.well-known/agent-card.json/route.ts");
+    allowed.add("apps/docs/src/app/a2a/route.ts");
+    allowed.add("docs/design/agent-readiness.md");
+    allowed.add("scripts/check-agent-readiness.mjs");
     allowed.add(".github/workflows/deploy.yml");
     for (const path of docsInputs) allowed.add(path);
   }
