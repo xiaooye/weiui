@@ -1,3 +1,4 @@
+import { packageName } from "@weiui/core/distribution";
 import { LOCALE_INFO, LOCALES, type Locale, localizePath } from "../../i18n/config";
 import { messagesOf } from "../../i18n/index";
 import { siteConfig } from "../../lib/site-config";
@@ -34,6 +35,16 @@ export function HomeStructuredData({ locale }: { locale: Locale }) {
         name: siteConfig.name,
         url: `${siteConfig.url}/`,
         codeRepository: siteConfig.githubUrl,
+        description,
+        version: siteConfig.publishedVersion,
+        programmingLanguage: "TypeScript",
+        sameAs: [siteConfig.githubUrl, `https://www.npmjs.com/package/${packageName}`],
+        license: `${siteConfig.githubUrl}/blob/main/LICENSE`,
+        subjectOf: {
+          "@type": "DigitalDocument",
+          url: `${siteConfig.url}/facts.json`,
+          encodingFormat: "application/json",
+        },
       },
     ],
   };

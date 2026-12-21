@@ -1,6 +1,6 @@
-# AI components
+# AI chat components for streaming, citations and tool approval
 
-Components for building AI products: a conversation that streams, a prompt box, tool calls, reasoning, citations and the human approval of what an agent wants to do. They are presentational: they take plain data and render it. They make no network calls, run no model and import no AI SDK, so mapping what your SDK gives you to the shapes below is a few lines in your code, and WeiUI never has to follow an SDK's releases.
+Build a chat with `StreamingText`, link answers to sources with `Citations`, and pair `ToolCall` with `Confirmation` for human approval. Your application connects the model, checks permissions and runs tools.
 
 They are in **preview**: the interface may still change before it is promised (see [versioning](https://github.com/xiaooye/weiui/blob/main/VERSIONING.md)). They exist for React (`@weiui/react/ai`, the unstyled layer `@weiui/react/ai/headless`), Vue (`@weiui/vue/ai`), Svelte (`@weiui/svelte/ai`) and Elements (one subpath per element, `@weiui/elements/ai/message-list`); the behavior lives once in the framework-neutral core (`@weiui/core/ai`). The examples on this page are React.
 

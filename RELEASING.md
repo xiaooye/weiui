@@ -50,6 +50,8 @@ Prereleases: `pnpm changeset pre enter next`, release as above (versions `x.y.z-
 
 ## Production documentation
 
+After all three packages reach npm's `latest` tag, build the docs on the released revision and run `node scripts/refresh-public-release.mjs`. Review the generated README counts and the version, timestamps and integrity values in `apps/docs/src/lib/published-release.json` and include that record in the docs update. A version PR alone leaves the previous published version in place. The docs build generates `/facts.json` from this record, the current Registry and the MCP tool list without contacting npm.
+
 Cloudflare Workers Builds owns the `weiui` Worker. Its Git connection watches `main` with root `apps/docs`, build command `pnpm run cf:build` and deploy command `pnpm run cf:deploy`. Keep that connection enabled. Each production build writes the Workers Builds commit to `/weiui-build.json`. GitHub's production environment reports success after that revision appears at [ui.wei-dev.com](https://ui.wei-dev.com) and both language entry points respond.
 
 If the site stays on an earlier revision, inspect the Worker build log and production branch. Retry the build in Cloudflare if necessary. Run **Worker deployment** on the current main revision to check the public result again. This check uses no Cloudflare credentials and issues no deployment commands.

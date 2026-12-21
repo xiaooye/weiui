@@ -68,7 +68,7 @@ export function Footer() {
                   {siteConfig.name}
                 </Text>
                 <Text as="span" size="sm" color="muted">
-                  v{siteConfig.version}
+                  v{siteConfig.publishedVersion}
                 </Text>
               </Stack>
               <Text size="sm" color="muted">

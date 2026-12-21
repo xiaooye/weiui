@@ -12,6 +12,7 @@ import { buildDocs } from "../../../packages/mcp/src/docs-build";
 import { describeServer } from "../../../packages/mcp/src/http";
 import { buildRegistryRecords } from "./build-registry";
 import { STATIC_ENDPOINTS } from "./build-static-endpoints";
+import { publicFacts, releaseSummary } from "./public-facts";
 
 // `src` is CommonJS under tsx and this folder an ES-module scope: take the exports from either shape.
 const from = <T>(mod: T): T => (mod as unknown as { default?: T }).default ?? mod;
@@ -160,6 +161,9 @@ function runtimeProse(text: string, locale: Locale) {
         locale,
         RUNTIMES.find((key) => attrs.includes(`runtime="${key}"`)),
       ),
+    )
+    .replace(/<PackageManagerTabs command="([^"\r\n]+)"\s*\/>/g, (_, command: string) =>
+      ["```sh", publicText(`npm install ${command}`), "```"].join("\n"),
     )
     .replace(/<LibraryComparison\s*\/>/g, () => comparisonMarkdown(locale))
     .replace(/<ReactOnlyList\s*\/>/g, () => reactOnlyNames(locale))
@@ -317,6 +321,8 @@ export function renderLocalizedIndex(locale: Locale, pages: DocPage[], siteUrl: 
     "",
     `> ${text.summary}`,
     "",
+    ...releaseSummary(siteUrl, true),
+    "",
     `[为什么选择 WeiUI](${siteUrl}/zh/docs/why-weiui.md) · [组件总览](${siteUrl}/zh/docs/components.md) · [无障碍支持范围](${siteUrl}/zh/docs/accessibility-statement.md) · [AI 组件](${siteUrl}/zh/docs/ai-components.md)`,
     "",
     `## ${text.translated}（${own.length} / ${pages.length}）`,
@@ -393,6 +399,7 @@ function renderSmall(pages: DocPage[], siteUrl: string, mcpTools: readonly strin
     "> WeiUI is an AI-native component library for React, Vue, Svelte and Web Components. It targets WCAG 2.2 AA. Adopt design tokens, plain CSS or React Headless independently. AI components cover streaming responses, citations, tool calls and human approval. Licensed under BSD-3-Clause-Attribution. Redistributions must retain the WeiUI acknowledgment in LICENSE.",
   );
   out.push("");
+  out.push(...releaseSummary(siteUrl));
   out.push("## Getting started");
   out.push("");
   out.push(
@@ -481,6 +488,7 @@ function renderFull(pages: DocPage[], siteUrl: string): string {
   const out: string[] = [];
   out.push("# WeiUI — Full Documentation");
   out.push("");
+  out.push(...releaseSummary(siteUrl));
   out.push(`> Source: ${siteUrl}/llms-full.txt`);
   out.push("");
   out.push(
@@ -518,6 +526,10 @@ export function buildLlmsTxt(opts: BuildLlmsTxtOptions): void {
   const { outDir, siteUrl } = opts;
   mkdirSync(outDir, { recursive: true });
   const pages = readDocs();
+  writeFileSync(
+    join(outDir, "facts.json"),
+    `${JSON.stringify(publicFacts(siteUrl, opts.mcpTools ?? []))}\n`,
+  );
   // Written with the internal unit names like the pages; published with the public ones.
   writeFileSync(
     join(outDir, "llms.txt"),

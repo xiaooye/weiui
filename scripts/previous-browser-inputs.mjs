@@ -38,10 +38,12 @@ function commonWorkflow(source) {
 
 function browserBuild(source) {
   const config = JSON.parse(source);
-  // The fixture build targets CSS and tokens. These two downstream consumers
-  // do not contribute any files to the browser pages.
-  delete config.tasks["@weiui/mcp#build"];
-  delete config.tasks["@weiui/cli#build"];
+  // The browser job builds CSS and tokens only. None of the downstream
+  // documentation, CLI or MCP tasks contributes to the fixture server.
+  for (const unit of ["mcp", "cli", "docs"]) {
+    for (const task of ["build", "typecheck", "test"])
+      delete config.tasks[`@weiui/${unit}#${task}`];
+  }
   return config;
 }
 
@@ -88,6 +90,19 @@ function previousFingerprint(before) {
   ]);
   const docsInputs = ["apps/docs/package.json", "pnpm-lock.yaml"];
   if (mergedBase) {
+    // The browser job runs the fixture server, never Next, the packaging scripts
+    // or the agent tools. Keep this exception exclusive to verified merged trees.
+    for (const path of [
+      "apps/docs/.gitignore",
+      "apps/docs/next.config.ts",
+      "packages/mcp/README.md",
+      "packages/mcp/src/server.ts",
+      "packages/cli/src/agent-kit/content.ts",
+      "packages/ui/scripts/assemble.mjs",
+      "scripts/refresh-public-release.mjs",
+      "scripts/notify-indexnow.mjs",
+    ])
+      allowed.add(path);
     // The local browser fixture server never runs the Cloudflare adapter.
     allowed.add("apps/docs/open-next.config.ts");
     // A2A handlers and their discovery check only run against the docs server.
@@ -101,7 +116,12 @@ function previousFingerprint(before) {
   const files = git("diff", "--cached", "--no-renames", "--name-only", "-z", before)
     .split("\0")
     .filter(Boolean);
-  if (!files.length || files.some((path) => !allowed.has(path))) return;
+  const docsOnly = (path) =>
+    mergedBase &&
+    (path.startsWith("apps/docs/src/") ||
+      path.startsWith("apps/docs/scripts/") ||
+      /^(?:(?:docs\/.*|\.changeset\/[^/]+|\.github\/[^/]+)|[^/]+)\.md$/.test(path));
+  if (!files.length || files.some((path) => !allowed.has(path) && !docsOnly(path))) return;
   if (
     files.includes("turbo.json") &&
     !isDeepStrictEqual(

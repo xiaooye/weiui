@@ -96,10 +96,22 @@ export const CROSS_READS = {
     reads: ["packages/elements/scripts/**", "scripts/baselines/api/**", "scripts/lib/compile.mjs"],
     why: "scripts/catalog.ts imports Elements' markup.ts and generated anatomy by relative path (Elements is not a declared dependency) and reads the entry points' exported names in scripts/baselines/api; Core's blueprints and GenUI's catalog are read from the declared dependencies' sources, so their changes arrive through ^build.",
   },
-  "@weiui/cli#test": {
-    reads: ["MIGRATION.md"],
-    why: "src/migrate/__tests__/migrate.test.ts reads the repository's MIGRATION.md.",
-  },
+  ...Object.fromEntries(
+    ["cli", "mcp"].flatMap((unit) =>
+      ["build", "typecheck", "test"].map((task) => {
+        const migration = unit === "cli" && task === "test";
+        return [
+          `@weiui/${unit}#${task}`,
+          {
+            reads: ["packages/ui/package.json", ...(migration ? ["MIGRATION.md"] : [])],
+            why:
+              "Skills and MCP report the public package version." +
+              (migration ? " The CLI migration suite also reads MIGRATION.md." : ""),
+          },
+        ];
+      }),
+    ),
+  ),
   "@weiui/docs#build:registry": {
     reads: ["tsconfig.base.json", "packages/mcp/src/**", "packages/react/src/**"],
     why: "apps/docs/scripts/build-registry.ts writes public/registry, which @weiui/cli's build, @weiui/mcp's tests and @wx-dev/ui's build read (each depends on this task in turbo.json). It reads the component docs pages, its own two scripts, MCP's component-facts (and the three files it imports) by relative path, and React's component sources with ts-morph, whose type fallback follows their relative imports: React's whole src. Core's sources and build come in through its dependency on @weiui/core#build.",
@@ -109,6 +121,7 @@ export const CROSS_READS = {
       `@weiui/docs#${task}`,
       {
         reads: [
+          "packages/ui/package.json",
           "packages/mcp/src/**",
           "packages/cli/src/**",
           "packages/scenarios/src/**",

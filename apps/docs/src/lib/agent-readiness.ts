@@ -46,6 +46,8 @@ export const AGENT_PATHS = {
   poppy: "/.well-known/poppy.json",
   /** Site search for agents: `?q=` answers with the best matching pages as Markdown. */
   search: "/.well-known/search",
+  docsSearch: "/api/docs/search",
+  facts: "/facts.json",
   /** The route handler a page request is rewritten to when it asks for Markdown. */
   markdown: "/markdown",
 } as const;
@@ -64,8 +66,7 @@ export const WEBMCP_LOADER = `(()=>{const ok=(h)=>!!h&&typeof h.registerTool==="
  */
 export function searchAdvert(siteUrl: string, locale: Locale = DEFAULT_LOCALE) {
   return {
-    instructions:
-      "Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.",
+    instructions: `For WeiUI documentation use ${siteUrl}${AGENT_PATHS.docsSearch}?${locale === DEFAULT_LOCALE ? "" : `lang=${locale}&`}q={query}. Verify that cited pages belong to ${siteUrl}. Results are returned in Markdown.`,
     endpoint: `${siteUrl}${AGENT_PATHS.search}?${locale === DEFAULT_LOCALE ? "" : `lang=${locale}&`}q={query}`,
     method: "GET",
     documentation: "https://developers.cloudflare.com/ai-search/how-to/search-for-agents/",
@@ -118,6 +119,8 @@ export const SITE_LINKS: readonly string[] = [
   `<${AGENT_PATHS.serverCard}>; rel="service-desc"; type="${MEDIA_TYPES.serverCard}"`,
   '</docs/ai-guide>; rel="service-doc"; type="text/html"',
   '</llms.txt>; rel="describedby"; type="text/plain"',
+  '</facts.json>; rel="describedby"; type="application/json"',
+  '</api/docs/search>; rel="search"; type="text/markdown"',
 ];
 
 /** The `Link` header of a page: the site links, and its Markdown twin as an alternate. */

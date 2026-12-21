@@ -1,0 +1,34 @@
+# M4 任务单
+
+[路线图](README.md) · [执行计划](../../../SUBAGENT-PLAN.md)
+
+| 状态 | ID  | 前置     | 工作与交付条件                                                                     |
+| ---- | --- | -------- | ---------------------------------------------------------------------------------- |
+| [x]  | D01 | 0.1.0    | 核对 npm 三包、标签、官网、AI 搜索与 Registry。记录可重复定位的来源                |
+| [x]  | D02 | D01      | 生成 facts.json，分开记录已发布版本和当前构建覆盖，列出来源、各端、状态和工具      |
+| [x]  | D03 | D02      | 修正中英文发布文案、README 与结构化数据，消除首发和 Preview 歧义                   |
+| [x]  | D04 | D02      | 统一 llms、Skills、MCP、包文档的版本和事实入口，避免独立维护计数                   |
+| [x]  | D05 | D02      | 提供不受根域托管搜索拦截的只读站内检索地址，保留标准地址和中英文来源               |
+| [x]  | D06 | D03      | 优化双语高意图标题与摘要，明确 AI 开发反馈、组件接入与选型差异                     |
+| [x]  | D07 | D05、D06 | 补齐独立 Markdown 规范链接和站点地图，核实 HTML 和 Markdown 可见内容               |
+| [x]  | D08 | D04、D06 | 发布双语验证范围说明，列出真实读屏、模型评测和应用证据边界                         |
+| [x]  | D09 | D07      | 按已部署内容差异准备 IndexNow 通知，标明密钥和站长权限边界                         |
+| [x]  | D10 | D08      | 记录无项目上下文复核方法和实际抓取证据，区分旧缓存与当前响应                       |
+| [x]  | D11 | D02–D10  | 重建受影响产物，复用既有检查，逐项记录输出与未决问题                               |
+| [~]  | D12 | D11      | 生产部署后复核自定义域、标准搜索入口、站长索引和更新通知；真实模型与读屏仍走 Q8/Q7 |
+
+D01：首发提交 `be01dd89` 的三个包与 npm SHA-512 一致。主包 Registry 含 93 项，90 项四端共享，3 项 React 集成。官网曾同时显示 Preview 和发布版本。Cloudflare 托管搜索对 dialog 返回 Quillframe 来源，收窄绑定会使其他主机返回 404，已恢复原绑定。
+
+### 本轮证据
+
+基点为 `eb6f48d9`，工作分支为 `feat/m4-search-discovery`。2026-12-21 在本地记录。旧 Git 标签和已发布 npm 包保持原样。
+
+- D02–D04 · `node scripts/refresh-public-release.mjs` 从 npm 确认三个 latest 版本均为 0.1.0。记录见 [published-release.json](../../../apps/docs/src/lib/published-release.json)。README 的首发数字和站点清单使用同一份构建数据。当前 Registry 为 71 个 stable、19 个 preview、3 个 ecosystem。React 93 个，Vue、Svelte、Web Components 各 90 个，MCP 14 个工具。MCP 自报版本和 CLI 生成的 Skills 读取发行包版本。
+- D05–D06 · 本机生产构建 `/api/docs/search` 首条来源，`install weiui` 与“怎么安装 WeiUI”分别为英文与中文安装页，`AI components` 为 AI 组件页，`WUI102` 为 AI 开发指南，`Dialog` 为浮层页的对应章节。每个结果都指向 WeiUI。
+- D07–D08 · 116 个 HTML 页面各有独立标题、摘要，规范地址与站点地图一致。110 个主页与文档 Markdown 文件对应 HTML。54 篇文档均有中文页。新建的[验证范围](../../../apps/docs/src/content/zh/docs/verification/page.mdx)说明视觉回归、真实读屏和模型证据的边界。Next 已实测 Markdown 规范链接。Workers 静态响应头待部署核验。
+- D09 · `node scripts/notify-indexnow.mjs` 首次预览 110 条，同一份清单对比结果为 0。未向外提交。增量规则和每月复核方法见[路线图](README.md)。
+- D10 · 以公开搜索查询 `site:ui.wei-dev.com WeiUI @wx-dev/ui React Vue WCAG component library` 复核，返回标为三周前抓取的[入门页](https://ui.wei-dev.com/docs/getting-started)，摘要仍引用旧的 React 包。同期直连 HTML、Markdown 均为 HTTP 200，均包含 `@wx-dev/ui`。未从该次观察推断全站收录率。
+- D11 · 本地构建、类型检查、包边界、三个 tarball 的 148 个类型入口、14 项 agent readiness 通过。CLI 55 项、MCP 306 项通过。文档检查首次发现双语链接不一致和链接分类问题，修正文档后相关 5 个文件 25 项通过。页面标题沿用站点后缀。最终 51 个文档文件共 487 项通过。未修改用例、断言或基线。
+- D12 · 已授权独立 PR 通过后合并部署，届时核对自定义域的 `/facts.json`、`/api/docs/search`、两种 Markdown 响应、`/search-manifest.json` 与 `/.well-known/search`。最后一次实测标准地址仍返回 Quillframe。保留现有 Cloudflare 设置，不把备用入口视为标准地址已恢复。需另行确认 IndexNow 公开验证文件和站长平台访问范围。
+- D11 · `pnpm check:changed --plan --json` 和 `pnpm check:changed --bail` 共 22 步通过或复用。MCP 包精简为 141,518 字节，上限仍为 142,400。三个包另在空目录组装，SHA-256 与缓存构建一致。CLI 的 docs、MCP 的 data 和站点 registry 均已恢复。未运行全量浏览器矩阵和独立文档 E2E。
+- D12 · CI 复用依据为 [原始分片](https://github.com/xiaooye/weiui/actions/runs/50747080813)及其树 `568c083d`。16 份分片可读取，逐一比对 #75、#74、#73 和 #70 的合并树均符合浏览器输入复用条件。远端仍须校验原报告、分片及工作流，执行 Ubuntu、Windows、体积和打包检查。没有授权发布 npm、提交 IndexNow 或变更 Cloudflare 规则。

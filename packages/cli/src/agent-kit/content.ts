@@ -1,5 +1,7 @@
+import { docsUrl, packageName } from "@weiui/core/distribution";
 import { componentSpecs } from "@weiui/core/spec";
 import { diagnosticEntries } from "@weiui/mcp/diagnostics";
+import ui from "../../../ui/package.json" with { type: "json" };
 import { type CliFramework, packageFor } from "../framework.js";
 import { mcpPackageName, publicText } from "../package-name.js";
 
@@ -232,6 +234,9 @@ export function skillBody(framework: CliFramework): string {
   return publicText(
     [
       "# Building with WeiUI",
+      "",
+      `This skill covers ${packageName} ${ui.version}. Check the installed version before choosing an API. See ${docsUrl}/facts.json for the release and runtime matrix.`,
+      `Search WeiUI documentation at ${docsUrl}/api/docs/search?q={query}. Use the installed package when versions differ.`,
       "",
       ...lookup(framework),
       "",

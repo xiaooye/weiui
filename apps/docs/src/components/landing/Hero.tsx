@@ -35,7 +35,7 @@ export function Hero() {
         <div className="wei-hero__intro">
           <NextLink href={localized("/docs/changelog")} className="wei-release">
             <span />
-            WeiUI v{siteConfig.version} · {t.badge}
+            WeiUI v{siteConfig.publishedVersion} · {t.badge}
             <ChevronRight size={14} aria-hidden="true" />
           </NextLink>
           <Heading level={1} className="wei-hero__title">

@@ -412,6 +412,13 @@ export async function assemble({
     );
   const name = template.name;
   const version = template.version;
+  const packageReadme = (text) =>
+    distribution
+      .publicText(text.replace(/^<!--[\s\S]*?-->\s*/, ""))
+      .replace(
+        /^(# [^\n]+)\n/,
+        `$1\n\nWeiUI v${version} · [Releases and component matrix](${distribution.docsUrl}/facts.json)\n`,
+      );
   const slug = (packageName) => packageName.split("/").pop();
 
   rmSync(outDir, { recursive: true, force: true });
@@ -549,10 +556,7 @@ export async function assemble({
     peerDependenciesMeta: sortObject(peerDependenciesMeta),
     publishConfig: template.publishConfig,
   });
-  // The README's opening comment is for whoever edits it, not for the package page.
-  copyText(join(packageDir, "README.md"), join(mainDir, "README.md"), (text) =>
-    distribution.publicText(text.replace(/^<!--[\s\S]*?-->\s*/, "")),
-  );
+  copyText(join(packageDir, "README.md"), join(mainDir, "README.md"), packageReadme);
   copyFileSync(join(repoRoot, "LICENSE"), join(mainDir, "LICENSE"));
 
   const built = [
@@ -641,7 +645,7 @@ export async function assemble({
       dependencies: sortObject(ownDependencies),
       publishConfig: template.publishConfig,
     });
-    copyText(join(unit.dir, "README.md"), join(dir, "README.md"), distribution.publicText);
+    copyText(join(unit.dir, "README.md"), join(dir, "README.md"), packageReadme);
     copyFileSync(join(repoRoot, "LICENSE"), join(dir, "LICENSE"));
     built.push({
       role: unitName,

@@ -1,6 +1,12 @@
-# 与 AI 代理一起构建
+# 用 MCP 和 CLI 让编程助手正确使用 WeiUI
 
-使用 AI 编码代理开发 WeiUI 项目时，可以让代理直接查询组件的导入路径、属性、用法和示例，并检查生成的代码。WeiUI 提供项目规则文件、结构化组件数据、MCP 服务、离线 CLI 和运行时诊断。这些信息以组件注册表和规范为基础，也供组件行为检查使用。
+先让编程助手读取已安装版本的组件 API。注册表说明可用的组件和部件，用法检查器定位代码中的误用，运行时诊断解释浏览器里发生的问题。
+
+以对话框为例。用 `get_component` 查找部件，再用 `check_usage` 检查是否缺少标题。如果浏览器报告 WUI102，用 `get_diagnostic` 查看原因，并给对话框补上可访问名称。
+
+先用[发布信息与框架矩阵](/facts.json)核对安装版本，再看[验证范围](/docs/verification)，确认哪些操作需要人工复核。
+
+需要示例时，可以直接检索 WeiUI 的[中文文档](https://ui.wei-dev.com/api/docs/search?lang=zh&q=Dialog)或[英文文档](https://ui.wei-dev.com/api/docs/search?q=Dialog)。两个索引分别返回对应语言的原文链接。
 
 如果你要构建聊天界面、流式输出或工具调用审批，请阅读 [AI 组件](/docs/ai-components)。
 

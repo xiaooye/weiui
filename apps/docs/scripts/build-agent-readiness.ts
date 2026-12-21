@@ -182,6 +182,16 @@ export function entryPoints(facts: AgentFacts): Link[] {
       type: "application/json",
       title: "Offline docs bundle: the Markdown the MCP server's resources and the CLI serve",
     },
+    {
+      href: `${site}${AGENT_PATHS.facts}`,
+      type: "application/json",
+      title: "WeiUI releases and runtime matrix",
+    },
+    {
+      href: `${site}${AGENT_PATHS.docsSearch}?q={query}`,
+      type: "text/markdown",
+      title: "Search only WeiUI docs",
+    },
     { href: `${site}/llms.txt`, type: "text/plain", title: "llms.txt" },
     { href: `${site}/llms-full.txt`, type: "text/plain", title: "llms-full.txt" },
     { href: `${site}/sitemap.xml`, type: "application/xml", title: "Sitemap" },
@@ -636,6 +646,26 @@ if (isMain) {
   const facts = await readFacts(join(root, "public"), siteUrl);
   const source = readFileSync(join(root, "src", "lib", "webmcp.ts"), "utf8");
   const outputs = buildAgentOutputs(facts, source);
+  // Hash the published text, independent of the OS, build time and Next's asset IDs.
+  const pages: Record<string, string> = {};
+  const headers: string[] = [];
+  for (const [path, body] of outputs.publicFiles) {
+    if (!path.endsWith(".md") || typeof body !== "string") continue;
+    const route = path.replace(/\/index\.md$/, "").replace(/\.md$/, "") || "/";
+    if (!hasMarkdownTwin(route) || markdownPathOf(route) !== path) continue;
+    pages[route] = createHash("sha256").update(body.replace(/\r\n/g, "\n")).digest("hex");
+    headers.push(
+      path,
+      `  Link: <${siteUrl}${route}>; rel="canonical"`,
+      "  Content-Type: text/markdown; charset=utf-8",
+    );
+  }
+  // Workers Static Assets bypass Next for direct .md URLs.
+  writeFileSync(join(root, "public", "_headers"), `${headers.join("\n")}\n`);
+  writeFileSync(
+    join(root, "public", "search-manifest.json"),
+    `${JSON.stringify({ siteUrl, pages })}\n`,
+  );
   writeAgentOutputs(
     outputs,
     join(root, "public"),

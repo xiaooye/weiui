@@ -62,7 +62,7 @@ export function Header({
           </span>
           <span>{siteConfig.name}</span>
           <Badge variant="soft" size="sm">
-            v{siteConfig.version}
+            v{siteConfig.publishedVersion}
           </Badge>
         </Link>
       </AppBarBrand>

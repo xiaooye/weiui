@@ -1,0 +1,32 @@
+# Versions, component support and verification
+
+Check a component against the version you installed. The [release and component matrix](/facts.json) lists the three confirmed npm packages, the documentation version, framework availability and API status.
+
+## Choose a component for your runtime
+
+Read `published.version` for the most recently confirmed release. The matrix under `documentation.registry` describes the docs build. If the versions differ, prefer the registry in your installed package.
+
+```ts
+import { getComponentMetadata } from "@wx-dev/ui/core/registry";
+
+const dialog = getComponentMetadata("Dialog");
+console.log(dialog?.frameworks, dialog?.status);
+```
+
+A runtime flag means that an implementation exists. The [version policy](https://github.com/xiaooye/weiui/blob/main/VERSIONING.md) describes three kinds of API.
+
+| Status | How to use it |
+| --- | --- |
+| stable | Follow the package's compatibility policy when upgrading. |
+| preview | Review the changelog before a minor upgrade. This includes Form and the AI components. |
+| ecosystem | Check optional peer versions for Editor, Chart and DataTable. These integrations require React. |
+
+## What the evidence covers
+
+- **Accessibility.** WeiUI targets WCAG 2.2 AA. The build checks contrast in both default themes. Verify the final flow with your content, theme and assistive technology. See [accessibility checks](/docs/accessibility-statement). Real screen reader output has yet to be verified.
+- **Visual changes.** The [0.1.x comparison](https://github.com/xiaooye/weiui/blob/eb6f48d9be2cc58f1f56c5d97ac0765950baa0f6/docs/milestones/0.1.x-quality.md) covered 180 state files in 32 targeted React screenshot groups. That scope excludes other renderers and custom themes.
+- **Coding agents.** The [registry, usage checks and diagnostics](/docs/ai-guide) help an agent find and correct mistakes. The project has no verified real-model success rate to report.
+
+## Find the source
+
+Find original documentation in the [English index](/llms.txt) or [Chinese index](/zh/llms.txt). Check published versions on [npm](https://www.npmjs.com/package/@wx-dev/ui). If an older page suggests installing a workspace package, follow the [current installation instructions](/docs/installation).

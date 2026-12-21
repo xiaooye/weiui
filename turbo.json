@@ -348,10 +348,31 @@
       "outputs": ["dist/**"],
       "env": ["WEIUI_DEPS_COMPOSER_ENGINE", "WEIUI_DEPS_ELEMENTS"]
     },
+    "@weiui/mcp#typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/ui/package.json"
+      ]
+    },
+    "@weiui/cli#typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/ui/package.json"
+      ]
+    },
     "@weiui/mcp#build": {
       "dependsOn": ["^build"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/ui/package.json",
         "!README.md",
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json"
@@ -363,6 +384,7 @@
       "dependsOn": ["^build", "@weiui/docs#build:registry"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/ui/package.json",
         "!README.md",
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json"
@@ -374,6 +396,7 @@
       "dependsOn": ["build"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/ui/package.json",
         "!README.md",
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json",
@@ -395,6 +418,7 @@
       "dependsOn": ["build", "@weiui/docs#build:registry"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/ui/package.json",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
         "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
@@ -428,6 +452,7 @@
       "dependsOn": ["^build", "build:registry"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/ui/package.json",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/packages/mcp/src/**",
         "$TURBO_ROOT$/packages/cli/src/**",
@@ -456,6 +481,7 @@
       "dependsOn": ["^build", "build"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/ui/package.json",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/packages/mcp/src/**",
         "$TURBO_ROOT$/packages/cli/src/**",
@@ -482,6 +508,7 @@
       "dependsOn": ["build"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/ui/package.json",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
         "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",

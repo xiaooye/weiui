@@ -19,6 +19,11 @@ const CORS = { "access-control-allow-origin": "*" };
 export async function GET(request: Request): Promise<Response> {
   const params = new URL(request.url).searchParams;
   const query = params.get("q")?.trim() ?? "";
+  if (query.length > 256)
+    return new Response("Limit the search query to 256 characters.", {
+      status: 400,
+      headers: CORS,
+    });
   const lang =
     params.get("lang")?.toLowerCase() ?? (/\p{Script=Han}/u.test(query) ? "zh" : undefined);
   const locale = PREFIXED_LOCALES.find(
@@ -38,6 +43,7 @@ export async function GET(request: Request): Promise<Response> {
       "content-type": MEDIA_TYPES.markdown,
       "cache-control": "public, max-age=3600",
       "content-language": locale ? LOCALE_INFO[locale].lang : "en",
+      "x-robots-tag": "noindex, follow",
       "content-signal": contentSignalValue(contentSignals),
     },
   });

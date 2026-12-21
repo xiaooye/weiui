@@ -27,14 +27,13 @@ export interface SearchHit {
   score: number;
 }
 
-/**
- * The pages that hold any of the words, best first: more of the words first, then a word in the
- * title (10 each), then how often the words occur in the text (up to 5 each).
- */
+/** Prefer full coverage, then exact headings and route names over repeated body matches. */
 export function rankEntries(
   entries: readonly SearchEntry[],
   terms: readonly string[],
+  original = "",
 ): SearchHit[] {
+  const phrase = terms.join(" ");
   const hits: SearchHit[] = [];
   for (const entry of entries) {
     const title = entry.title.toLowerCase();
@@ -43,12 +42,16 @@ export function rankEntries(
     let score = 0;
     for (const term of terms) {
       const inTitle = title.includes(term);
-      const occurrences = Math.min(content.split(term).length - 1, 5);
+      const occurrences = Math.min(content.split(term, 6).length - 1, 5);
       if (!inTitle && occurrences === 0) continue;
       matched++;
       score += (inTitle ? 10 : 0) + occurrences;
     }
-    if (matched > 0) hits.push({ entry, matched, score });
+    if (matched === 0) continue;
+    const topic = entry.href.split(/[/#]/).at(-1)?.replaceAll("-", " ").toLowerCase();
+    if (title === original || title === phrase || topic === phrase) score += 24;
+    else if (title.startsWith(phrase)) score += 8;
+    hits.push({ entry, matched, score });
   }
   return hits.sort(
     (a, b) =>
@@ -70,6 +73,21 @@ export function excerpt(content: string, terms: readonly string[]): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
+const FILLER = new Set([
+  "weiui",
+  "how",
+  "can",
+  "the",
+  "to",
+  "do",
+  "in",
+  "for",
+  "怎么",
+  "如何",
+  "请问",
+  "使用",
+]);
+
 /** The Markdown answer to a query. */
 export function searchMarkdown(
   entries: readonly SearchEntry[],
@@ -84,9 +102,11 @@ export function searchMarkdown(
         (part) => part.segment,
       ).join(" ")
     : query;
-  const terms = queryTerms(words);
-  if (terms.length > 1) terms.push(query.toLowerCase().trim());
-  const hits = rankEntries(entries, terms).slice(0, limit);
+  const all = queryTerms(words);
+  // A repeated brand name or a conversational prefix is weak evidence of subject matter.
+  const specific = all.filter((word) => !FILLER.has(word));
+  const terms = specific.length ? specific : all;
+  const hits = rankEntries(entries, terms, query.trim().toLowerCase()).slice(0, limit);
   const top = Math.max(1, ...hits.map((hit) => hit.score));
   const lines = [`# Search results for: ${JSON.stringify(query.replace(/\s+/g, " "))}`, ""];
   if (hits.length === 0) {
