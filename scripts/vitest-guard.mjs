@@ -21,6 +21,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setupFailureLine } from "./lib/vitest-agent-reporter.mjs";
 
@@ -145,14 +146,32 @@ function killTree() {
   }
 }
 
+// A successful parent can exit just before its detached POSIX group drains.
+// Probe only this run's group. The common case has no wait. A persistent
+// group still goes through the same forced cleanup and failure path.
+async function waitForGroupExit() {
+  for (const ms of [10, 20, 40, 80, 150, 200, 250, 250]) {
+    try {
+      process.kill(-child.pid, 0);
+    } catch (error) {
+      if (error.code === "ESRCH") return true;
+      return false;
+    }
+    await delay(ms);
+  }
+  return false;
+}
+
 /** Workers whose parent was this run and that are still alive: end them. */
 function sweep() {
   if (!windows) {
     try {
       process.kill(-child.pid, "SIGKILL");
       return 1;
-    } catch {
-      return 0;
+    } catch (error) {
+      if (error.code === "ESRCH") return 0;
+      console.error(JSON.stringify({ guard: "vitest", result: "cleanup-error", code: error.code }));
+      return 1;
     }
   }
   const found = spawnSync(
@@ -212,7 +231,8 @@ const watch = setInterval(() => {
 
 child.on("exit", async (code, signal) => {
   clearInterval(watch);
-  const left = sweep();
+  const drained = !windows && !hung && code === 0 && (await waitForGroupExit());
+  const left = drained ? 0 : sweep();
   if (hung) {
     rmSync(scratch, { recursive: true, force: true });
     process.exit(124);
@@ -226,7 +246,8 @@ child.on("exit", async (code, signal) => {
   reportExit(code);
   rmSync(scratch, { recursive: true, force: true });
   if (left > 0) {
-    console.error(JSON.stringify({ guard: "vitest", result: "leftover-workers", ended: left }));
+    const details = windows ? { ended: left } : { processGroup: child.pid };
+    console.error(JSON.stringify({ guard: "vitest", result: "leftover-workers", ...details }));
     process.exit(code === 0 ? 125 : (code ?? 1));
   }
   process.exit(code ?? (signal ? 1 : 0));

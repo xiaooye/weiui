@@ -35,16 +35,22 @@ export function rankEntries(
   original = "",
 ): SearchHit[] {
   const phrase = terms.join(" ");
+  const pairs = terms.slice(1).map((term, i) => {
+    const pair = `${terms[i]} ${term}`;
+    return /\p{Script=Han}/u.test(pair) ? [pair, pair.replace(" ", "")] : [pair];
+  });
   const hits: SearchHit[] = [];
   for (const entry of entries) {
     const title = entry.title.toLowerCase();
     const content = entry.content.toLowerCase();
+    const localName = entry.localName?.toLowerCase();
+    const namedByLabel = !!localName && original.includes(localName);
     let matched = 0;
     let score = 0;
     for (const term of terms) {
-      const inTitle = title.includes(term);
+      const inTitle = title.includes(term) || (namedByLabel && localName.includes(term));
       const occurrences = Math.min(content.split(term, 6).length - 1, 5);
-      if (!inTitle && occurrences === 0) continue;
+      if (!inTitle && occurrences === 0 && !entry.keywords?.includes(term)) continue;
       matched++;
       score += (inTitle ? 10 : 0) + occurrences;
     }
@@ -54,8 +60,14 @@ export function rankEntries(
     else if (title.startsWith(phrase)) score += 8;
     // Coverage comes first. Within the same coverage, an exact component
     // name should outrank a guide that merely mentions it in a heading.
-    const named = entry.group === "Component" && terms.includes(title);
-    const maxScore = 15 * terms.length + 24;
+    const named = entry.group === "Component" && (terms.includes(title) || namedByLabel);
+    // Prefer a section that uses the requested terms together. Its parent
+    // page often repeats those same words across unrelated paragraphs.
+    const lead = content.slice(0, EXCERPT);
+    for (const variants of pairs) {
+      if (variants.some((pair) => lead.includes(pair))) score += 4;
+    }
+    const maxScore = 15 * terms.length + 24 + 4 * pairs.length;
     const relevance = matched + (named ? 0.5 : 0) + score / (2 * (maxScore + 1));
     hits.push({ entry, matched, score, relevance });
   }

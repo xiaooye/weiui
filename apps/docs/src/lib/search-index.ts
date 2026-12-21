@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { DEFAULT_LOCALE, type Locale, localizePath } from "../i18n/config";
 import { messagesOf, navLabel } from "../i18n/index";
@@ -9,6 +9,9 @@ export interface SearchEntry {
   title: string;
   href: string;
   content: string;
+  /** The localized component heading and search terms from its English counterpart. */
+  localName?: string;
+  keywords?: string[];
   /** Keep passages with the page so the command palette still lists one item per guide. */
   sections?: { id: string; title: string; content: string }[];
   group: "Component" | "Guide" | "Page";
@@ -106,6 +109,7 @@ export function buildSearchIndex(
     entries.push(entry);
 
     const sections = new Map<string, string>();
+    const localNames = new Map<string, string>();
     const lines = raw.replace(/\r\n/g, "\n").split("\n");
     // A translation's headings have the English page's ids, by position (`rehype-translated-ids`).
     const ids = headingIdsOf(readFileSync(page, "utf-8"));
@@ -123,6 +127,8 @@ export function buildSearchIndex(
       const h = /^(#{1,6})\s+(.*)$/.exec(line);
       if (h?.[1] && h[2]) {
         const id = ids[seen++]?.id ?? slugOf(h[2]);
+        const label = /^([^（）]+)（([A-Za-z][A-Za-z0-9]*)）$/.exec(h[2]);
+        if (label?.[1] && label[2]) localNames.set(label[2], label[1].trim());
         if (h[1].length === 2 || h[1].length === 3) heading = id;
         if (h[1].length === 2 && entry.group === "Guide" && id) {
           passages.push({ id, title: plain(h[2]), start: index });
@@ -150,6 +156,7 @@ export function buildSearchIndex(
       if (name === title) continue;
       entries.push({
         title: name,
+        localName: localNames.get(name),
         href: `${href}${anchor}`,
         content: about.slice(0, 300),
         group: "Component",
@@ -157,14 +164,4 @@ export function buildSearchIndex(
     }
   }
   return entries;
-}
-
-export function writeSearchIndex(
-  outPath: string,
-  locale: Locale = DEFAULT_LOCALE,
-  renderText?: (raw: string, locale: Locale) => string,
-): void {
-  const entries = buildSearchIndex(locale, renderText);
-  mkdirSync(join(outPath, ".."), { recursive: true });
-  writeFileSync(outPath, JSON.stringify(entries, null, 2));
 }

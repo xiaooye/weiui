@@ -24,6 +24,7 @@ jobs:
     outputs:
       tree: ${{ steps.scope.outputs.tree }}
       browsers: ${{ steps.scope.outputs.browsers }}
+      warm-main: ${{ steps.scope.outputs.warm-main }}
       report-run: ${{ steps.scope.outputs.report-run }}
       fingerprint: ${{ steps.scope.outputs.fingerprint }}
       other-engines: ${{ steps.previous.outputs.fingerprint || steps.scope.outputs.fingerprint }}
@@ -46,6 +47,7 @@ jobs:
         id: scope
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
           GH_TOKEN: ${{ github.token }}
         run: |
           # An uncertain comparison always runs the matrix.
@@ -57,6 +59,15 @@ jobs:
               ':(exclude,top)ROADMAP.md' ':(exclude,top)SUBAGENT-PLAN.md'; then
             browsers=false
             echo 'Only repository Markdown changed. No browser inputs changed.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          # Only docs and CI maintenance can reuse a previous main build.
+          # Compare the full push, including every commit in a fast-forward.
+          if [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" =~ ^[a-f0-9]{40}$ ]] &&
+            git diff --quiet "$BEFORE" HEAD -- . ':(exclude,top)apps/docs/**' \
+              ':(exclude,top,glob)docs/**/*.md' ':(exclude,top)SUBAGENT-PLAN.md' \
+              ':(exclude,top).github/workflows/ci.yml' ':(exclude,top)scripts/vitest-guard.mjs' \
+              ':(exclude,top)scripts/previous-browser-inputs.mjs'; then
+            echo 'warm-main=true' >> "$GITHUB_OUTPUT"
           fi
           tree=$(git rev-parse 'HEAD^{tree}')
           echo "tree=$tree" >> "$GITHUB_OUTPUT"
@@ -202,8 +213,17 @@ jobs:
           cache: "pnpm"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      # PR caches are scoped to their merge ref. A main push still starts cold.
-      # After a config change, restore the OS-specific task store as a fallback.
+      # GitHub isolates PR merge caches from main. Use only main's own
+      # OS + lockfile + Turbo config family for documentation maintenance.
+      - name: Restore successful main task outputs for docs and CI
+        id: main-turbo
+        if: github.event_name == 'push' && needs.lint.outputs.warm-main == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
       # Turbo checks each task's own hash (including outputs) before replay.
       - name: Restore turbo's cache (pull requests)
         id: turbo
@@ -289,7 +309,7 @@ jobs:
           retention-days: 14
       - name: Save successful Turbo outputs for the next revision
         if: >-
-          success() && (github.event_name == 'push' ||
+          success() && ((github.event_name == 'push' && steps.main-turbo.outputs.cache-hit != 'true') ||
           (github.event.pull_request.head.repo.full_name == github.repository &&
           steps.turbo.outputs.cache-hit != 'true'))
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

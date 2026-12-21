@@ -14,6 +14,22 @@ Search WeiUI directly for examples with source URLs. [English results](https://u
 
 (Looking for the components that build AI interfaces, such as a streaming chat or a tool-call approval? That is [AI components](/docs/ai-components).)
 
+## How do I get a Vue example instead of React?
+
+The WeiUI MCP tool `get_example` defaults to React. To generate a Vue dialog, pass these arguments to `get_example`.
+
+```json
+{ "name": "Dialog", "runtime": "vue" }
+```
+
+For a Vue snippet, pass the source in `code` and set `syntax` to `vue` in `check_usage`. For a saved component, run the same check from the project root.
+
+```bash
+npx @wx-dev/ui-cli check-usage src/ConfirmDialog.vue
+```
+
+The [Vue guide](/docs/getting-started/vue) shows how to connect the component to application state. The [diagnostics reference](/docs/diagnostics) explains the codes you may see in the browser.
+
 ## Start: `weiui init`
 
 In your project, with the package installed:
