@@ -7,17 +7,17 @@ import { SelectDemo } from "../../../../../components/demos/SelectDemo";
 import { ToggleGroupDemo } from "../../../../../components/demos/ToggleGroupDemo";
 import { ButtonGroupDemo } from "../../../../../components/demos/ButtonGroupDemo";
 
-# 表单选择
+# 表单控件
 
-Checkbox、Switch、RadioGroup、Select、ToggleGroup、ButtonGroup 和 Field——无障碍的表单选择与分组控件。
+需要用户确认选项、填写资料或提交信息时，可以从这里挑选合适的控件。用 Field 组织标签和错误提示，再用 Form 统一校验。
 
-## Checkbox
+## 复选框（Checkbox）
 
 <Runtimes name="Checkbox" />
 
 <RuntimeTabs component="Checkbox" />
 
-<Preview label="Checkbox 状态">
+<Preview label="复选框状态">
   <CheckboxDemo />
 </Preview>
 
@@ -34,7 +34,7 @@ const [checked, setChecked] = useState(false);
 
 ### 不确定状态
 
-三态里的“部分子项已选”模式，常用于全选列表。设置 `indeterminate`，复选框会画一条横线，并暴露 `aria-checked="mixed"`。
+全选复选框常需要表达第三种状态：部分子项已选。设置 `indeterminate` 后复选框显示横线，辅助技术通过 `aria-checked="mixed"` 获知该状态。
 
 ```tsx
 import { Checkbox } from "@weiui/react";
@@ -71,13 +71,13 @@ function SelectAll({ items, selected, setSelected }: SelectAllProps) {
 
 ---
 
-## Switch
+## 开关（Switch）
 
 <Runtimes name="Switch" />
 
 <RuntimeTabs component="Switch" />
 
-<Preview label="Switch 状态">
+<Preview label="开关状态">
   <SwitchDemo />
 </Preview>
 
@@ -98,19 +98,19 @@ const [enabled, setEnabled] = useState(false);
 />
 ```
 
-Switch 底层是带 `role="switch"` 的原生复选框，所以 React 通常的受控/非受控规则都适用：受控时传 `checked` + `onChange`（或者 `onCheckedChange`，它拿到的是布尔值），非受控时传 `defaultChecked`。
+Switch 底层是带 `role="switch"` 的原生复选框，适用 React 的受控和非受控规则。程序要控制状态时传入 `checked` 和 `onChange`（也可使用直接接收布尔值的 `onCheckedChange`）；只需设置初始状态时传入 `defaultChecked`。
 
 <ApiReference component="Switch" />
 
 ### 无障碍
 
-- 使用 `role="switch"`，所以屏幕阅读器会正确地播报它
+- 屏幕阅读器通过 `role="switch"` 识别开关。
 - `aria-checked` 根据选中状态自动设置
 - 键盘：Space 切换
 
 ---
 
-## RadioGroup
+## 单选组（RadioGroup）
 
 <Runtimes name="RadioGroup" />
 
@@ -137,24 +137,24 @@ import { RadioGroup, RadioGroupItem } from "@weiui/react";
 - ArrowUp / ArrowDown（以及 ArrowLeft / ArrowRight）在各项之间移动焦点
 - Home / End 跳到第一项 / 最后一项
 - 选中跟随焦点：移动焦点会选中目标并触发 `onValueChange`
-- 只有选中的项（没有选中项时是第一项）可以用 Tab 到达——这就是游走 tabindex
+- 整组只有一个 Tab 停靠点：已选项，或尚未选择时的第一项。
 - 跳过禁用的项
 
 ### 无障碍
 
 - 容器带 `role="radiogroup"`
 - 各项使用原生的 `<input type="radio">`，共用 `name`，自动暴露 `aria-checked`
-- 方向键游走，选中跟随焦点，符合 WAI-ARIA Authoring Practices
+- 方向键移动焦点时同步选择目标项，符合 WAI-ARIA Authoring Practices。
 
 ---
 
-## Select
+## 选择框（Select）
 
 <Runtimes name="Select" />
 
 <RuntimeTabs component="Select" />
 
-<Preview label="Select">
+<Preview label="下拉选择">
   <SelectDemo />
 </Preview>
 
@@ -178,25 +178,25 @@ const [lang, setLang] = useState("en");
 
 <ApiReference component="Select" />
 
-（`disabled` 设置在 `<SelectTrigger>` / 各项上，而不是 `<Select>` 本身。）
+需要禁用整个选择框或某个选项时，分别在 `<SelectTrigger>` 或相应选项上设置 `disabled`，该属性不设在 `<Select>` 根部件上。
 
 ### 无障碍
 
-- 触发器是一个 `combobox`，控制着由 `option` 组成的 `listbox`（只选不输的 combobox 模式）
+- 触发器是只选不输的 `combobox`，控制包含 `option` 的 `listbox`。
 - 键盘：Space/Enter 打开；方向键导航；Escape 关闭
 - `aria-expanded`、`aria-haspopup`、`aria-selected` 自动管理
 
 ---
 
-## Field
+## 表单字段（Field）
 
 <Runtimes name="Field" />
 
 <RuntimeTabs component="Field" />
 
-`Field` 把标签、说明、错误消息和输入框关联在一起——它自动生成 `id`，在标签上设置 `htmlFor`，用说明 + 错误拼出 `aria-describedby`，并在有错误时切换 `aria-invalid`。使用者不需要自己管理这些。
+用 `Field` 将输入控件、标签、填表说明和错误消息组织在一起。组件自动生成 `id`、关联 `htmlFor`，将说明和错误加入 `aria-describedby`，并在校验失败时设置 `aria-invalid`。
 
-<Preview label="带说明 + 错误的 Field">
+<Preview label="字段说明与错误提示">
   <FieldDemo />
 </Preview>
 
@@ -222,7 +222,7 @@ import {
 </Field>
 ```
 
-子输入框可以是任何读取 `FieldContext` 的组件——`Input`、`Textarea`、`Select`，以及 `@weiui/react` 里的其他表单控件，都直接支持。
+`Input`、`Textarea`、`Select` 以及 `@weiui/react` 中其他支持 `FieldContext` 的表单控件均能直接放在 Field 内。
 
 <ApiReference component="Field" />
 
@@ -232,13 +232,13 @@ import {
 - `FieldLabel` 得到匹配的 `htmlFor`
 - `FieldDescription` 得到一个 id，并被合并进 `aria-describedby`
 - `error` 渲染一个内联的错误区域，并在输入框上设置 `aria-invalid="true"`
-- 直接就能配合屏幕阅读器——不需要手动接 ARIA
+- 上述关联会自动建立，屏幕阅读器可直接读取字段信息。
 
 ---
 
-## Form
+## 表单（Form）
 
-在提交前检查各个字段的 `form`：平台自身的约束（`required`、`type`、`pattern`），以及（如果给了）整个表单的 schema。每个 `Field` 显示与其 `name` 对应的控件的错误；`FormErrorSummary` 在提交失败后列出所有错误，每条都是指向对应控件的链接。全部检查通过后，`onValidSubmit` 收到表单的值。
+需要统一处理提交时的校验，可用 Form 同时检查 HTML 自带的约束（`required`、`type`、`pattern`）和可选的表单 schema。每个 `Field` 根据 `name` 显示对应控件的错误；校验失败后，`FormErrorSummary` 汇总错误并提供跳转到相应控件的链接。检查通过后，`onValidSubmit` 接收表单值。
 
 ```tsx
 import { Field, FieldLabel, Form, FormErrorSummary, Input } from "@weiui/react";
@@ -263,15 +263,15 @@ import { Field, FieldLabel, Form, FormErrorSummary, Input } from "@weiui/react";
 
 ---
 
-## ToggleGroup
+## 切换按钮组（ToggleGroup）
 
 <Runtimes name="ToggleGroup" />
 
 <RuntimeTabs component="ToggleGroup" />
 
-成组的切换按钮——单选或多选——完整支持游走 tabindex 的键盘操作。用于分段控件（视图模式、文字对齐、工具栏开关）。
+需要在列表视图和网格视图之间切换，或选择多个格式选项时，可用 ToggleGroup 组成单选或多选按钮组。整组支持方向键导航。
 
-<Preview label="ToggleGroup 单选和多选">
+<Preview label="单选与多选切换">
   <ToggleGroupDemo />
 </Preview>
 
@@ -299,24 +299,24 @@ import { ToggleGroup, ToggleGroupItem } from "@weiui/react";
 
 ### ToggleGroup 键盘与无障碍
 
-- ArrowLeft / ArrowRight（或 ArrowUp / ArrowDown）游走焦点；Home / End 跳到两端。
+- ArrowLeft / ArrowRight（或 ArrowUp / ArrowDown）移动焦点；Home / End 跳到首项或末项。
 - Enter / Space 切换获得焦点的项。
 - `type="single"`：`role="radiogroup"` + `role="radio"`，带 `aria-checked`。
 - `type="multiple"`：`role="group"` + `role="button"`，带 `aria-pressed`。
-- 游走 `tabindex`——只有获得焦点的（或第一个）项在 Tab 序列里。
+- 整组只有一个 Tab 停靠点，位于当前焦点项或第一项。
 - 方向键导航时跳过禁用的项。
 
 ---
 
-## ButtonGroup
+## 按钮组（ButtonGroup）
 
 <Runtimes name="ButtonGroup" />
 
 <RuntimeTabs component="ButtonGroup" />
 
-用共享的边框把相关的按钮归成一组——在视觉上表达“这些操作是一起的”，而不强加选择语义。
+剪切、复制、粘贴等相关操作可以用 ButtonGroup 共享边框，组成视觉上连贯的一组按钮。组内各项仍是独立操作。
 
-<Preview label="ButtonGroup">
+<Preview label="按钮组">
   <ButtonGroupDemo />
 </Preview>
 
@@ -334,9 +334,9 @@ import { ButtonGroup, Button } from "@weiui/react";
 
 - 渲染 `<div role="group">`，所以辅助技术会把这些按钮当作相关的一组来播报。
 - 从子元素看不出用途时，请配上 `aria-label`（例如 `aria-label="Clipboard actions"`）。
-- 与 `ToggleGroup` 不同，ButtonGroup 不管理选择——每个子按钮保留自己的语义和 Tab 停靠点。
+- 组内各按钮保留自身语义和 Tab 停靠点；选择状态由需要它的按钮自行管理。
 
-### ToggleGroup、ButtonGroup 与 RadioGroup
+### 切换按钮组、按钮组与单选组的选用
 
 | 需求                                                 | 使用             |
 |------------------------------------------------------|-----------------|

@@ -4,7 +4,7 @@ import { PackageManagerTabs } from "../../../../../components/docs/PackageManage
 
 WeiUI's behavior on plain HTML. You write the markup (real buttons, headings, inputs, panels) and each `wui-*` element upgrades it in place with the core's state, keyboard handling and ARIA, styled by the same CSS. There is no Shadow DOM and nothing is re-rendered: the elements find their parts by `data-part`, write the core's attributes and listeners onto those very nodes, and never create, replace or move one of yours. That is why the package fits server-rendered pages, static sites and CMS templates: the HTML is readable before any JavaScript runs, and needs no hydration step when it does.
 
-<RuntimeCoverage runtime="elements" /> elements exist so far: <RuntimeList runtime="elements" />. A component the [overview](/docs/components) does not list for Elements is not an element yet.
+Elements provides <RuntimeCoverage runtime="elements" /> components. See the [component overview](/docs/components) for availability.
 
 ## 1. Install, or link
 

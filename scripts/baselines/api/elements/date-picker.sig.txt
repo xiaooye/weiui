@@ -18,6 +18,7 @@ WuiDatePickerElement.range	range: CalendarRange | undefined
 WuiDatePickerElement.value	value: Date | null
 WuiDatePickerElement.variant	variant: "trigger" | "input"
 WuiDatePickerEventMap	interface WuiDatePickerEventMap extends HTMLElementEventMap
+WuiDatePickerEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiDatePickerEventMap."value-change"	"value-change": CustomEvent<Date | null>
 defineDatePicker	function defineDatePicker(): void
 internal:CalendarMode	as in core/index.sig.txt

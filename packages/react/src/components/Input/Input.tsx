@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 58a60f041937a66e
+// @generated 78389285d7e31f20
 "use client";
 import type { InputController, InputPurpose } from "@weiui/core";
 import {
@@ -22,6 +22,7 @@ import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { clearInput } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Input gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -111,7 +112,7 @@ export const Input = /* @__PURE__ */ Object.assign(
       invalid,
       disabled,
       readOnly = false,
-      size = "md",
+      size: suppliedSize,
       onValueChange,
       startAddon,
       prefix,
@@ -125,6 +126,8 @@ export const Input = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.Input;
+    const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const inputRef = useRef<HTMLInputElement>(null);

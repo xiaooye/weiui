@@ -7,18 +7,18 @@ import { MenuDemo } from "../../../../../components/demos/MenuDemo";
 
 # 浮层组件
 
-模态对话框、提示和弹出层，无障碍一应俱全。在浏览器支持顶层（top layer）的地方，浮层显示在顶层里，因此不受任何带 `overflow: hidden` 的祖先元素限制；不支持的地方，它们被传送（portal）到 `document.body`（用 `to` 指定其他目标，或用 `inline` 让它们留在书写的位置）。
+需要临时展示说明、操作菜单或对话框时，可按交互复杂度选择浮层组件。浮层优先使用浏览器顶层（top layer），避开设置了 `overflow: hidden` 的祖先元素。没有顶层支持时，内容默认渲染到 `document.body`，可通过 `to` 指定目标，或用 `inline` 保留原位置。
 
-## Dialog
+## 对话框（Dialog）
 
 <Runtimes name="Dialog" />
 
 <RuntimeTabs component="Dialog" />
 
-一种模态浮层：把焦点限制在内部，并阻止与背后页面的交互。内容显示在顶层里（没有顶层时传送到 `to`，默认是 `body`），`<DialogContent>` 会自动带上自己的遮罩。
+需要用户先确认、填写或处理一项任务，再返回当前页面时，可使用模态 Dialog。打开后，焦点限定在对话框中，背后页面暂停交互。内容优先使用浏览器顶层，其他情况下传送至 `to`（默认 `body`），`<DialogContent>` 自带遮罩。
 
 <Preview
-  label="Dialog"
+  label="对话框"
   code={`import {
   Dialog,
   DialogTrigger,
@@ -58,11 +58,11 @@ import {
 </Dialog>
 ```
 
-`<DialogContent>` 自带遮罩，所以不需要自己再组合 `<DialogOverlay>`。`DialogOverlay` 仍然导出，供想通过 `className` 改写遮罩样式的使用者使用；和其他对话框部件一样，它必须放在 `<Dialog>` 内部。
+`<DialogContent>` 自带遮罩。需要通过 `className` 自定义遮罩时，也可使用单独导出的 `<DialogOverlay>`，并将其放在 `<Dialog>` 内部。
 
 ### 属性
 
-与打开状态有关的属性都在 `<Dialog>` 根上。
+在根部件 `<Dialog>` 上配置打开状态。
 
 <ApiReference component="Dialog" />
 
@@ -72,17 +72,17 @@ import {
 - 关闭后焦点回到触发器
 - `aria-modal="true"`、`role="dialog"`
 - 打开时锁定 body 的滚动
-- 显示在顶层里——不必再和父容器争 `z-index`
+- 支持顶层渲染，避开父容器的 `z-index` 限制。
 
-## Tooltip
+## 文字提示（Tooltip）
 
 <Runtimes name="Tooltip" />
 
 <RuntimeTabs component="Tooltip" />
 
-在悬停或键盘聚焦时显示与上下文相关的信息。触发器的 `aria-describedby` 会自动关联到 tooltip 的 id，内容显示在顶层里（没有顶层时传送到 `body`），因此可以超出带 overflow 的容器。
+图标含义、快捷键等简短说明适合使用 Tooltip。悬停或键盘聚焦时会显示提示，并自动通过 `aria-describedby` 关联触发器和提示内容。浏览器顶层或传送至 `body` 的方式可让提示超出容器的裁剪区域。
 
-<Preview label="Tooltip">
+<Preview label="文字提示">
   <TooltipDemo />
 </Preview>
 
@@ -105,11 +105,11 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
 </Tooltip>
 ```
 
-Tooltip 在指针悬停和键盘聚焦时都会打开，所以用键盘浏览的用户能看到同样的提示。
+指针悬停和键盘聚焦均可打开 Tooltip，因此两种操作方式都能获得相同的说明。
 
 <ApiReference component="Tooltip" />
 
-`TooltipProvider` 为它里面的工具提示统一设定打开延迟，自己不渲染任何元素：
+使用 `TooltipProvider` 为多个 Tooltip 统一配置打开延迟。Provider 本身不渲染 DOM 元素：
 
 <RuntimeTabs component="TooltipProvider" />
 
@@ -122,16 +122,16 @@ Tooltip 在指针悬停和键盘聚焦时都会打开，所以用键盘浏览的
 - 按 Escape 以及失去焦点 / 指针移开时隐藏
 - 显示在顶层里，没有顶层时采用传送
 
-## Popover
+## 气泡浮层（Popover）
 
 <Runtimes name="Popover" />
 
 <RuntimeTabs component="Popover" />
 
-相对于触发器定位的可交互浮层。Popover 完全可以受控，并接受 `side` / `align` 属性来调整位置。
+Popover 适合放置筛选、设置等小型交互面板，内容相对触发器定位。可使用 `side`、`align` 调整位置，也可在应用中控制打开状态。
 
 <Preview
-  label="Popover"
+  label="弹出面板"
   code={`import { Popover, PopoverTrigger, PopoverContent, PopoverClose } from "@weiui/react";
 
 <Popover side="bottom" align="end">
@@ -170,7 +170,7 @@ const [isOpen, setIsOpen] = useState(false);
 
 ### 属性
 
-位置（`side`、`align`）和打开状态相关的属性都在 `<Popover>` 根上。
+位置参数（`side`、`align`）和打开状态均在 `<Popover>` 根部件上配置。
 
 <ApiReference component="Popover" />
 
@@ -179,17 +179,17 @@ const [isOpen, setIsOpen] = useState(false);
 - 按 Escape 关闭
 - 点击外部关闭
 - 触发器带有 `aria-haspopup`、`aria-expanded`
-- 显示在顶层里，没有顶层时采用传送；由 Core 定位（`position: fixed`）
+- 通过顶层或 Portal 渲染，使用 `position: fixed` 定位。
 
-## Menu
+## 菜单（Menu）
 
 <Runtimes name="Menu" />
 
 <RuntimeTabs component="Menu" />
 
-下拉菜单，键盘支持完备，包括键入查找。
+提供下拉操作菜单，支持完整的键盘导航及键入查找。
 
-<Preview label="Menu">
+<Preview label="菜单">
   <MenuDemo />
 </Preview>
 
@@ -221,17 +221,17 @@ const exit = () => console.log("exit");
 - 按 Escape 关闭
 
 ### 位置
-菜单内容锚定在触发器上，由 Core 定位（`position: fixed`）——将要溢出视口时会翻转；它显示在顶层里（没有顶层时采用传送），因此不会被滚动容器裁剪。
+菜单以触发器为锚点，通过 `position: fixed` 定位，靠近视口边缘时自动翻转。浏览器顶层或 Portal 渲染可避开滚动容器的裁剪。
 
 <ApiReference component="Menu" />
 
-## Toast
+## 轻提示（Toast）
 
 <Runtimes name="Toast" />
 
 <RuntimeTabs component="Toast" />
 
-Toast 的文档在 [Toast、Chip 与 ProgressBar](/docs/components/toast-chip-progress) 页。Wave 5b 的要点：
+完整用法见 [Toast、Chip 与 ProgressBar](/docs/components/toast-chip-progress)。常用功能包括：
 
 - 每条 toast 都可以传入 `action={{ label, onClick }}`，渲染一个内联的操作按钮
 - Toaster 的位置可配置（`top-left`、`top-center`、`top-right`、`bottom-left`、`bottom-center`、`bottom-right`）

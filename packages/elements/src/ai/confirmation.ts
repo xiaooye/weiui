@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 3143d23dd344e0ae
+// @generated c12f2d3bedc6f443
 import { focusPart } from "@weiui/core";
-import { AI_STRINGS, type ConfirmationStatus, createConfirmationController } from "@weiui/core/ai";
+import { type ConfirmationStatus, createConfirmationController } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import { checks } from "../runtime/checks.js";
 import { effects } from "../runtime/effects.js";
 import {
@@ -370,7 +371,7 @@ const family: Family = {
       focusOnAppear: () => x.p("focusOnAppear"),
       initialFocus: () => x.p("initialFocus"),
       announce: () => x.p("announce"),
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

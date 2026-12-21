@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 66ec3c59dadac6ca
+// @generated fcb29cb71b367de9
 "use client";
 import {
   type ComboboxController,
@@ -281,7 +281,12 @@ export const ComboboxInput = /* @__PURE__ */ Object.assign(
 );
 
 export interface ComboboxContentProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "onInteractOutside"> {
+  /**
+   * Called when a press lands outside the list and its field. Call `event.preventDefault()` to keep
+   * it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /** Choice items and empty-state content within the popup. */
   children?: ReactNode;
   /**
@@ -293,7 +298,7 @@ export interface ComboboxContentProps
 
 export const ComboboxContent = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, ComboboxContentProps>(function ComboboxContent(
-    { asChild = false, children, className, ...rest },
+    { onInteractOutside, asChild = false, children, className, ...rest },
     ref,
   ) {
     const root = requireRoot(useContext(ComboboxContext), "Combobox", "ComboboxContent");
@@ -304,7 +309,7 @@ export const ComboboxContent = /* @__PURE__ */ Object.assign(
       [contentRef, inputRef],
       controller,
       controller.isOpen(),
-      undefined,
+      onInteractOutside,
       "release",
     );
     useOverlayLayer(contentRef, controller.isOpen(), {

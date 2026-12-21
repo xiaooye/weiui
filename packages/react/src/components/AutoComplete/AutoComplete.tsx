@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated fb2896638e0184f8
+// @generated f0b9148ed3dcc60c
 "use client";
 import {
   announceFormValue,
@@ -57,6 +57,7 @@ const AutoCompleteContext = /* @__PURE__ */ createContext<{
   readonly controller: ComboboxController;
   readonly input: RefObject<HTMLInputElement | null>;
   readonly wrapper: RefObject<HTMLDivElement | null>;
+  readonly onInteractOutside: ((event: MouseEvent) => void) | undefined;
 } | null>(null);
 
 export interface AutoCompleteProps
@@ -79,6 +80,7 @@ export interface AutoCompleteProps
     | "loop"
     | "name"
     | "onInputValueChange"
+    | "onInteractOutside"
     | "onOpenChange"
     | "onValueChange"
     | "open"
@@ -148,6 +150,11 @@ export interface AutoCompleteProps
   placeholder?: string;
   /** Offers a button that empties the field while it holds text. */
   clearable?: boolean;
+  /**
+   * Called when a press lands outside both the list and its field (including the clear button).
+   * Call `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /** Called with the inputValue an interaction asks for. */
   onInputValueChange?: (value: string) => void;
   /** Called with the value an interaction asks for. */
@@ -193,6 +200,7 @@ export const AutoComplete = /* @__PURE__ */ Object.assign(
       label,
       placeholder,
       clearable = false,
+      onInteractOutside,
       onInputValueChange,
       onValueChange,
       onOpenChange,
@@ -251,7 +259,14 @@ export const AutoComplete = /* @__PURE__ */ Object.assign(
     const labelRef = useControlLabelRef<HTMLDivElement>("AutoComplete", ref);
     const nameRef = useAccessibleNameRef<HTMLDivElement>("AutoComplete", false, labelRef);
     return (
-      <AutoCompleteContext.Provider value={{ controller, input: inputRef, wrapper: wrapperRef }}>
+      <AutoCompleteContext.Provider
+        value={{
+          controller,
+          input: inputRef,
+          wrapper: wrapperRef,
+          onInteractOutside: onInteractOutside,
+        }}
+      >
         <div
           ref={nameRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
@@ -430,7 +445,7 @@ export const AutoCompleteList = /* @__PURE__ */ Object.assign(
       [elementRef, wrapperRef],
       controller,
       controller.isOpen(),
-      undefined,
+      root.onInteractOutside,
       "release",
     );
     useOverlayLayer(elementRef, controller.isOpen(), {

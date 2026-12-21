@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/textarea.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated dd71928c929dcbef -->
+<!-- @generated e3b8ee60e06cb3e3 -->
 <script lang="ts">
 import { createTextareaController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -21,7 +21,7 @@ let {
   invalid,
   disabled,
   showCount = false,
-  size = "md",
+  size: explicitSize,
   onValueChange,
   "aria-describedby": ariaDescribedbyAttribute,
   class: className,
@@ -29,6 +29,9 @@ let {
   ...rest
 }: TextareaProps = $props();
 const env = useConfig();
+const size = $derived(
+  explicitSize === undefined ? (env().defaults?.Textarea?.size ?? "md") : explicitSize,
+);
 const fieldContext = FieldContext.optional();
 let textareaElement: HTMLElement | null = $state(null);
 const valueModel = ownerModel(

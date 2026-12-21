@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated f5cdcde6d6b58e3b
+// @generated 888ea21bc82321a8
 import {
   announceFormValue,
   type CollectionItem,
@@ -37,6 +37,11 @@ export interface WuiAutoCompleteEventMap extends HTMLElementEventMap {
   "value-change": CustomEvent<string>;
   /** The open a user asked for. Cancelable: preventing it keeps the open as it was. */
   "open-change": CustomEvent<boolean>;
+  /**
+   * AutoComplete asks before a press outside closes it, dispatched on its element with the DOM
+   * event as its detail; it bubbles. Cancelable: preventing it refuses the step.
+   */
+  "interact-outside": CustomEvent<MouseEvent>;
 }
 
 /** AutoComplete's plan, compiled: its parts, its models and its controller. */
@@ -355,7 +360,7 @@ const family: Family = {
       rf: [["element", 0]],
       b: [
         [layer, { an: (x: X) => x.ref("input"), of: 4, mw: 1 }],
-        [outsidePress, { i: (x: X) => [x.ref("wrapper")] }],
+        [outsidePress, { i: (x: X) => [x.ref("wrapper")], k: "interact-outside", r: true }],
         [checks, { c: { overlay: ["AutoComplete"] } }],
       ],
       sl: { default: [["div", undefined, 1]] },

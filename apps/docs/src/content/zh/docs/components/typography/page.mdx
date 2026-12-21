@@ -3,9 +3,9 @@ import { HeadingDemo } from "../../../../../components/demos/HeadingDemo";
 import { TextDemo } from "../../../../../components/demos/TextDemo";
 import { LabelDemo } from "../../../../../components/demos/LabelDemo";
 
-# 文本基础组件
+# 文本与排版
 
-用于标题、正文、标签和无障碍辅助的文本组件。
+用 Heading 建立内容层级，用 Text 呈现正文和辅助信息，用 Label 为表单控件提供名称。这些组件共享同一套字体样式。
 
 ## 安装
 
@@ -13,15 +13,15 @@ import { LabelDemo } from "../../../../../components/demos/LabelDemo";
 import { Heading, Text, Label } from "@weiui/react";
 ```
 
-## Heading
+## 标题（Heading）
 
 <Runtimes name="Heading" />
 
 <RuntimeTabs component="Heading" />
 
-渲染语义化的标题元素（h1–h6），字号样式一致。
+渲染语义化的标题元素（h1–h6），并统一标题字号样式。
 
-<Preview label="Heading 级别 1–6">
+<Preview label="一级至六级标题">
   <HeadingDemo />
 </Preview>
 
@@ -51,15 +51,15 @@ import { Heading } from "@weiui/react";
 
 ---
 
-## Text
+## 正文（Text）
 
 <Runtimes name="Text" />
 
 <RuntimeTabs component="Text" />
 
-把正文渲染为 `<p>`、`<span>` 或 `<div>`，带字号、颜色和字重变体。
+将正文渲染为 `<p>`、`<span>` 或 `<div>`，支持字号、颜色和字重变体。
 
-<Preview label="Text 的字号、颜色和字重">
+<Preview label="字号、颜色与字重">
   <TextDemo />
 </Preview>
 
@@ -77,15 +77,15 @@ import { Text } from "@weiui/react";
 
 ---
 
-## Label
+## 标签（Label）
 
 <Runtimes name="Label" />
 
 <RuntimeTabs component="Label" />
 
-带样式的 `<label>` 元素，可选必填标记。
+用于呈现表单标签，渲染为 `<label>` 元素，并可显示必填标记。
 
-<Preview label="用 htmlFor 关联的 Label">
+<Preview label="关联标签与表单控件">
   <LabelDemo />
 </Preview>
 
@@ -96,7 +96,7 @@ import { Label } from "@weiui/react";
 <Label htmlFor="name" required>Full name</Label>
 ```
 
-必填的 `*` 星号渲染时带 `aria-hidden="true"`，所以屏幕阅读器依靠的是关联输入框上的 `aria-required`，而不是把这个符号读出来。
+可见的必填星号 `*` 带有 `aria-hidden="true"`。请在关联的输入框上设置 `aria-required`，便于辅助技术识别必填状态。
 
 <ApiReference component="Label" />
 

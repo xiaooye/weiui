@@ -1,9 +1,10 @@
 // Generated from packages/core/src/blueprint/components/badge.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ea905a77c81dcfde
+// @generated bff6c2f8aa7886aa
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { Slot } from "../../headless/utils/slot";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** The classes of Badge's variants, by prop and value. */
@@ -41,9 +42,9 @@ export interface BadgeProps
 export const Badge = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
     {
-      variant = "solid",
-      color = "primary",
-      size = "md",
+      variant: suppliedVariant,
+      color: suppliedColor,
+      size: suppliedSize,
       asChild = false,
       children,
       className,
@@ -51,6 +52,11 @@ export const Badge = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.Badge;
+    const variant =
+      suppliedVariant === undefined ? (configured?.variant ?? "solid") : suppliedVariant;
+    const color = suppliedColor === undefined ? (configured?.color ?? "primary") : suppliedColor;
+    const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
     const elementProps = {
       ...semanticPart("badge", "root", { variant, size }),
       ...rest,

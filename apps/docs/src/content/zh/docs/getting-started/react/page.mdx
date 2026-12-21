@@ -2,17 +2,17 @@ import { PackageManagerTabs } from "../../../../../components/docs/PackageManage
 
 # React 快速上手
 
-面向 React 19 的 WeiUI：带样式的组件，行为来自与框架无关的核心。这一页带你从一个空应用走到一个能用的对话框。
+WeiUI 支持 React 19，提供内置样式及可复用的无障碍交互逻辑。本指南以对话框为例，介绍如何安装依赖、引入样式和处理交互。
 
 ## 1. 安装
 
-React、React DOM 和用于定位的 `@floating-ui/react` 是这个入口需要的同伴依赖；编辑器、图表和数据表格所依赖的库是可选的 peer 依赖，只有导入它们时才需要安装。
+React、React DOM 和负责浮层定位的 `@floating-ui/react` 是必需的对等依赖。编辑器、图表和数据表格的依赖仅在使用对应组件时需要安装。
 
 <PackageManagerTabs command="@weiui/react react@19 react-dom@19 @floating-ui/react@^0.27.20" />
 
 ## 2. 导入令牌和样式
 
-在应用的根部导入一次：Next.js 是 `app/layout.tsx`，Vite 是 `main.tsx`。
+在应用入口统一导入设计令牌和组件样式。Next.js 可在 `app/layout.tsx` 中导入，Vite 可在 `main.tsx` 中导入。
 
 ```tsx
 import "@weiui/tokens/tokens.css";
@@ -37,11 +37,11 @@ import { Button } from "@weiui/react";
 <Button variant="solid">Save</Button>
 ```
 
-Button 的 `variant` 可以是 `solid`、`outline`、`ghost`、`soft` 或 `link`，`size` 可以是 `sm`、`md`、`lg`、`xl` 或 `icon`，`color` 可以是 `primary`、`destructive`、`success` 或 `warning`。整个库里，同一个概念用同一个名字：语义用 `color`，尺寸用 `size`，强调程度用 `variant`。
+组件使用统一的外观属性命名。以 `Button` 为例，`variant` 控制外观样式（`solid`、`outline`、`ghost`、`soft`、`link`），`size` 控制尺寸（`sm`、`md`、`lg`、`xl`、`icon`），`color` 控制语义色（`primary`、`destructive`、`success`、`warning`）。
 
 ## 4. 复合组件
 
-可交互的组件由一个根和它的各个部件组成。部件放在根之外会抛出错误（诊断 [WUI101](/docs/diagnostics#wui101)），所以结构在你写的时候就被检查了。
+复合交互组件由根组件及其子部件组成。子部件必须在对应根组件内使用，否则会抛出错误，详见诊断 [WUI101](/docs/diagnostics#wui101)。
 
 ```tsx
 import { Button, Dialog, DialogContent, DialogTitle, DialogTrigger } from "@weiui/react";
@@ -59,11 +59,11 @@ const onDelete = () => console.log("deleted");
 </Dialog>
 ```
 
-在浏览器支持的情况下，这个对话框是原生的 `<dialog>`，通过 `showModal()` 在顶层（top layer）打开：焦点留在对话框内，背后的页面处于 inert 状态，按 Escape 关闭并把焦点交还给触发器。浏览器不支持时，对话框留在 React 渲染它的位置，靠测量来定位；见[浏览器支持](/docs/browser-support)。
+浏览器支持原生 `<dialog>` 时，组件通过 `showModal()` 在浏览器顶层（top layer）打开对话框，限制焦点在对话框内，并使背景页面不可交互。按 Esc 键关闭后，焦点自动回到触发器。不支持顶层机制时，对话框保留在原渲染位置，由运行时计算定位。详见[浏览器支持](/docs/browser-support)。
 
-## 5. 你持有的状态，组件持有的状态
+## 5. 受控与非受控状态
 
-凡是可以由你持有的状态，都是 `x` / `defaultX` / `onXChange` 这一组：传 `value` 表示由你持有，传 `defaultValue` 表示交给组件持有，两种情况都可以用 `onValueChange` 监听。回调名称与状态对应，例如 `onOpenChange` 或 `onCheckedChange`。原生表单控件也提供原生的 `onChange` 事件。
+可控状态遵循 `x`、`defaultX`、`onXChange` 的命名约定。以 `value` 为例，传入 `value` 由外部控制状态，传入 `defaultValue` 由组件自行管理状态，两种方式均可通过 `onValueChange` 监听变化。其他状态使用相应回调，例如 `onOpenChange` 或 `onCheckedChange`。原生表单控件还支持 `onChange` 事件。
 
 ```tsx
 import { useState } from "react";
@@ -83,22 +83,22 @@ const [tab, setTab] = useState("profile");
 
 只传 `value` 而不传 `onValueChange` 时，开发模式会给出提示（[WUI105](/docs/diagnostics#wui105)）。
 
-## 6. 其他东西在哪里
+## 6. 导入入口
 
 | 导入 | 内容 |
 |--------|------|
-| `@weiui/react` | 主入口的带样式组件 |
-| `@weiui/react/headless` | 同样的行为，不带样式：hooks 和复合组件 |
-| `@weiui/react/ai` | [AI 组件](/docs/ai-components)（样式在 `@weiui/css/ai.css`）；`@weiui/react/ai/headless` 是它们的无样式层 |
-| `@weiui/react/editor`、`/chart`、`/data-table` | Editor（Tiptap）、图表（Recharts）、DataTable（TanStack Table）；它们从不出现在主入口里 |
+| `@weiui/react` | 内置样式的组件 |
+| `@weiui/react/headless` | 无样式交互逻辑（钩子函数和复合组件） |
+| `@weiui/react/ai` | [AI 组件](/docs/ai-components)，样式通过 `@weiui/css/ai.css` 导入，无样式版本通过 `@weiui/react/ai/headless` 导入 |
+| `@weiui/react/editor`、`@weiui/react/chart`、`@weiui/react/data-table` | 独立入口，分别集成 Tiptap 编辑器、Recharts 图表和 TanStack Table 数据表格 |
 | `@weiui/icons/react` | 作为 React 组件的图标 |
 
 ## 服务端渲染
 
-运行时入口可以在服务端安全导入。导入时避免读取浏览器全局对象，并使用确定的 ID 进行服务端渲染及水合。需要页面环境的组件（焦点、测量、顶层）把这些事放在 effect 里做。
+运行时入口支持服务端导入，导入时不访问浏览器全局对象。组件在服务端渲染和水合期间保持标识符一致。焦点控制、尺寸测量及浏览器顶层操作等依赖浏览器环境的工作在副作用函数中执行。
 
 ## 接下来
 
-- [组件](/docs/components)，以及关于表单、浮层和布局的[模式](/docs/patterns/form-decisions)。
-- [主题定制](/docs/theming)：换成你的品牌。
-- [诊断信息](/docs/diagnostics)：开发时的警告各是什么意思。
+- [组件总览](/docs/components)和[表单、浮层及布局模式](/docs/patterns/form-decisions)。
+- [主题定制](/docs/theming)，配置品牌色及其他设计令牌。
+- [诊断信息](/docs/diagnostics)，了解开发阶段警告及处理方式。

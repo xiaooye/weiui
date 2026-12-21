@@ -287,9 +287,8 @@ const defaultNames = new Set([
   "InputNumberDecrement",
 ]);
 
-export const iconOnlyWithoutName: LintRule = {
-  code: "WUI004",
-  title: "An icon-only control without an accessible name",
+export const iconOnlyWithoutName = {
+  code: "WUI004" as const,
   check(input) {
     return input.file.elements.flatMap((element) => {
       const key = canonical(element, input);
@@ -341,11 +340,10 @@ export const iconOnlyWithoutName: LintRule = {
       ];
     });
   },
-};
+} satisfies Omit<LintRule, "title">;
 
-export const overlayWithoutTitle: LintRule = {
-  code: "WUI005",
-  title: "A dialog or alert dialog without an accessible name",
+export const overlayWithoutTitle = {
+  code: "WUI005" as const,
   check(input) {
     return input.file.elements.flatMap((element) => {
       const key = canonical(element, input);
@@ -389,11 +387,10 @@ export const overlayWithoutTitle: LintRule = {
       ];
     });
   },
-};
+} satisfies Omit<LintRule, "title">;
 
-export const formWithoutLabel: LintRule = {
-  code: "WUI010",
-  title: "A form control without an accessible name",
+export const formWithoutLabel = {
+  code: "WUI010" as const,
   check(input) {
     return input.file.elements.flatMap((element) => {
       const key = canonical(element, input);
@@ -435,11 +432,10 @@ export const formWithoutLabel: LintRule = {
       ];
     });
   },
-};
+} satisfies Omit<LintRule, "title">;
 
-export const imageAlternative: LintRule = {
-  code: "WUI012",
-  title: "An image has no alternative text or explicit decorative intent",
+export const imageAlternative = {
+  code: "WUI012" as const,
   check(input) {
     return input.file.elements.flatMap((element) => {
       const tag = canonical(element, input);
@@ -476,10 +472,9 @@ export const imageAlternative: LintRule = {
       ];
     });
   },
-};
-export const toastTiming: LintRule = {
-  code: "WUI013",
-  title: "An actionable or long toast disappears automatically",
+} satisfies Omit<LintRule, "title">;
+export const toastTiming = {
+  code: "WUI013" as const,
   check(input) {
     return input.file.elements.flatMap((element) => {
       if (canonical(element, input) !== "Toast" || element.hasSpread) return [];
@@ -512,12 +507,11 @@ export const toastTiming: LintRule = {
       ];
     });
   },
-};
+} satisfies Omit<LintRule, "title">;
 const normalized = (text: string): string => text.toLowerCase().replace(/\s+/g, " ").trim();
 
-export const visibleNameMismatch: LintRule = {
-  code: "WUI011",
-  title: "A control's accessible name omits its visible text",
+export const visibleNameMismatch = {
+  code: "WUI011" as const,
   check(input) {
     return input.file.elements.flatMap((element) => {
       const key = canonical(element, input);
@@ -544,4 +538,4 @@ export const visibleNameMismatch: LintRule = {
       ];
     });
   },
-};
+} satisfies Omit<LintRule, "title">;

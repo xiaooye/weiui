@@ -601,6 +601,22 @@
     display: inline-grid;
   }
 
+  /* Settings fields stay in source order. Two 16rem fields, a 1rem gap and
+     3rem of CardContent padding need 36rem inside the card border. */
+  :is(.wui-grid, wui-grid)[data-layout="settings"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--wui-spacing-4);
+  }
+  :is(.wui-grid, wui-grid)[data-layout="settings"] > * {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  @container wui-card (min-width: 36rem) {
+    :is(.wui-grid, wui-grid)[data-layout="settings"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   wui-grid-item {
     display: block;
   }

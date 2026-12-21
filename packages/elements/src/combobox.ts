@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 232a9b1dcade8685
+// @generated a70961cadb34fc5f
 import {
   comboboxStrings,
   fieldValidityProps,
@@ -29,6 +29,11 @@ export interface WuiComboboxEventMap extends HTMLElementEventMap {
   "value-change": CustomEvent<string>;
   /** The open a user asked for. Cancelable: preventing it keeps the open as it was. */
   "open-change": CustomEvent<boolean>;
+  /**
+   * ComboboxContent asks before a press outside closes it, dispatched on its element with the DOM
+   * event as its detail; it bubbles. Cancelable: preventing it refuses the step.
+   */
+  "interact-outside": CustomEvent<MouseEvent>;
 }
 
 /** Combobox's plan, compiled: its parts, its models and its controller. */
@@ -130,7 +135,7 @@ const family: Family = {
       rf: [["content", 0]],
       b: [
         [layer, { an: (x: X) => x.ref("input"), of: 4, mw: 1 }],
-        [outsidePress, { i: (x: X) => [x.ref("input")] }],
+        [outsidePress, { i: (x: X) => [x.ref("input")], k: "interact-outside" }],
         [checks, { c: { overlay: ["Combobox"] } }],
       ],
       when: (x: X) => x.c.isOpen?.(),

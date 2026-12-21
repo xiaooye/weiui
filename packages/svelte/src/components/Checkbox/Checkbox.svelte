@@ -1,7 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/checkbox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 09ae9155b15edc68 -->
+<!-- @generated 936042f4ecb70158 -->
 <script lang="ts">
 import { createChoiceController, flagOf, messageOf, resetChoiceInput } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { useDomProperties, useFormReset } from "../../binding/page.svelte.ts";
@@ -20,8 +21,8 @@ let {
   invalid,
   description,
   error,
-  size = "md",
-  color = "primary",
+  size: explicitSize,
+  color: explicitColor,
   onCheckedChange,
   children,
   "aria-describedby": ariaDescribedbyAttribute,
@@ -29,6 +30,13 @@ let {
   style,
   ...rest
 }: CheckboxProps = $props();
+const env = useConfig();
+const size = $derived(
+  explicitSize === undefined ? (env().defaults?.Checkbox?.size ?? "md") : explicitSize,
+);
+const color = $derived(
+  explicitColor === undefined ? (env().defaults?.Checkbox?.color ?? "primary") : explicitColor,
+);
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 let inputElement: HTMLElement | null = $state(null);

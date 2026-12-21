@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b2670ef18f86a5a6
+// @generated 6d76e2147ed4388e
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroup";
@@ -40,15 +40,15 @@ export const Button = /* @__PURE__ */ defineComponent({
     /** @remarks Visual treatment of the button: solid, outline, ghost, soft or link. */
     variant: {
       type: String as PropType<"solid" | "outline" | "ghost" | "soft" | "link">,
-      default: "solid",
+      default: undefined,
     },
     /** @remarks Semantic color of the button, such as primary or destructive. */
     color: {
       type: String as PropType<"primary" | "destructive" | "success" | "warning">,
-      default: "primary",
+      default: undefined,
     },
     /** @remarks Expands the button to the width of its container. */
-    fullWidth: { type: Boolean, default: false },
+    fullWidth: { type: Boolean, default: undefined },
     /**
      * Render the single child element in place of this part's own element, with the part's props
      * merged onto it; what the part would render inside it is the child's own.
@@ -60,8 +60,19 @@ export const Button = /* @__PURE__ */ defineComponent({
     default?: () => VNode[];
     endIcon?: () => VNode[];
   }>,
-  setup(props, { attrs, slots }) {
+  setup(supplied, { attrs, slots }) {
     const env = useConfig();
+    const fallback = { variant: "solid", color: "primary", fullWidth: false };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.Button?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     const buttonGroup = ButtonGroupContext.optional();
     whileOn(
       () => props.loading !== undefined,

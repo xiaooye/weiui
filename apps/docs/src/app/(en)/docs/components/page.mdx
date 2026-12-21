@@ -1,118 +1,50 @@
 # Components
 
-Every component and the runtimes it is available in. React, Vue, Svelte and Elements all have every component but <ReactOnlyList />, which are integrations of React libraries and stay React-only: <RuntimeCoverage form="of-total" /> components are in all four runtimes. The stylesheet needs no runtime, and the unstyled React layer is `@weiui/react/headless`.
+Choose a component by task. Expand the table to check availability for your framework.
+
+<details className="wui-native-reference">
+<summary>Component support by framework</summary>
+
+<ReactOnlyList /> are React integrations. All four runtimes support <RuntimeCoverage form="of-total" /> components.
 
 <RuntimeMatrix />
 
-The lists below group the pages by what you are building.
+</details>
 
 ## Form
 
-Inputs, selection, and form controls.
+Connect labels and errors with [form controls](/docs/components/form), collect text with [inputs](/docs/components/input) and submit with a [button](/docs/components/button).
 
-- [Button](/docs/components/button) — actions and submissions
-- [Input](/docs/components/input) — text input with addons
-- [Textarea](/docs/components/input) — multiline text
-- [Checkbox](/docs/components/form) — tri-state with indeterminate
-- [Switch](/docs/components/form) — on/off toggle
-- [RadioGroup](/docs/components/form) — single-select
-- [Select](/docs/components/form) — dropdown listbox
-- [Field](/docs/components/form) — label + description + error wiring
-- [Slider](/docs/components/advanced-inputs) — range input
-- [Rating](/docs/components/advanced-inputs) — star rating
-- [InputNumber](/docs/components/advanced-inputs) — spinbutton with locale formatting
-- [InputOTP](/docs/components/advanced-inputs) — one-time-code slots
-- [AutoComplete](/docs/components/advanced-inputs) — combobox with filtering
-- [MultiSelect](/docs/components/advanced-inputs) — multi-value listbox
-- [FileUpload](/docs/components/advanced-inputs) — drag-and-drop file input
-- [ColorPicker](/docs/components/color-picker) — HSV + hex/OKLCH input
-- [Editor](/docs/components/editor) — rich-text editor
+See [advanced inputs](/docs/components/advanced-inputs) for verification codes, file uploads and multiple selection. For specialized editing use the [color picker](/docs/components/color-picker) or [rich text editor](/docs/components/editor).
 
 ## Overlay
 
-Floating UI — dialogs, popovers, tooltips, and command surfaces.
-
-- [Dialog](/docs/components/overlays) — modal with focus trap
-- [Drawer](/docs/components/sidebar-drawer) — slide-in panel
-- [Popover](/docs/components/overlays) — anchored interactive overlay
-- [Tooltip](/docs/components/overlays) — hover / focus hint
-- [Menu](/docs/components/overlays) — dropdown with typeahead
-- [Toast](/docs/components/toast-chip-progress) — ephemeral notifications
-- [CommandPalette](/docs/components/command-palette) — Cmd+K fuzzy search
+Ask for confirmation in a [dialog](/docs/components/overlays), show details in a [drawer](/docs/components/sidebar-drawer) or offer global actions in a [command palette](/docs/components/command-palette).
 
 ## Data Display
 
-Presenting content, tables, and charts.
-
-- [Card](/docs/components/data-display) — surface for grouped content
-- [Badge](/docs/components/data-display) — status label
-- [Avatar](/docs/components/data-display) — user or entity image
-- [Skeleton](/docs/components/data-display) — loading placeholder
-- [DataTable](/docs/components/data) — sortable / filterable table
-- [Chart](/docs/components/data) — bar, line, area, pie, donut, radar
-- [TreeView](/docs/components/data) — recursive expandable tree
-- [Transfer](/docs/components/data) — dual-list item picker
-- [Code](/docs/components/code) — inline or block snippet
-- [Calendar](/docs/components/date-time) — month grid
-- [DatePicker](/docs/components/date-time) — calendar dropdown
+Show summaries with [cards, avatars and badges](/docs/components/data-display). Compare records with [tables and charts](/docs/components/data) and filter by date with a [date picker](/docs/components/date-time).
 
 ## Navigation
 
-Wayfinding, structure, and progress indicators.
-
-- [Tabs](/docs/components/navigation) — tab panels with arrow-key roving
-- [Breadcrumb](/docs/components/navigation) — hierarchical trail
-- [Link](/docs/components/navigation) — styled anchor with external handling
-- [Sidebar](/docs/components/sidebar-drawer) — collapsible nav rail
-- [Pagination](/docs/components/data) — page navigation with ellipsis
-- [AppBar](/docs/components/navigation) — sticky top header
-- [BottomNav](/docs/components/navigation) — mobile bottom bar
-- [Stepper](/docs/components/stepper-timeline) — multi-step progress
-- [Timeline](/docs/components/stepper-timeline) — chronological events
+Use [navigation controls](/docs/components/navigation) to switch views, a [sidebar](/docs/components/sidebar-drawer) for nested pages or a [stepper or timeline](/docs/components/stepper-timeline) for an ordered sequence.
 
 ## Feedback
 
-Status, loading, and empty states.
-
-- [Alert](/docs/components/feedback) — inline info / success / warning / error
-- [Spinner](/docs/components/feedback) — loading indicator
-- [EmptyState](/docs/components/feedback) — "nothing here" placeholder
-- [ProgressBar](/docs/components/toast-chip-progress) — progress and indeterminate bars
-- [Chip](/docs/components/toast-chip-progress) — dismissible label
+Use [feedback components](/docs/components/feedback) for loading, empty and error states. Show brief messages and ongoing progress with [notifications and progress bars](/docs/components/toast-chip-progress).
 
 ## Layout
 
-Structural primitives for composition.
-
-- [Container](/docs/components/layout) — centered max-width wrapper
-- [Stack](/docs/components/layout) — vertical or horizontal flex stack
-- [Grid](/docs/components/layout) — CSS grid with column template
-- [Divider](/docs/components/layout) — horizontal or vertical separator
-- [Spacer](/docs/components/layout) — flexible gap filler
-- [AspectRatio](/docs/components/layout) — fixed-ratio container
+Choose a stack, grid or resizable split pane and set widths and spacing in the [layout guide](/docs/components/layout).
 
 ## Interaction
 
-Expand/collapse, grouped toggles, and action surfaces.
-
-- [Accordion](/docs/components/accordion) — collapsible sections
-- [Splitter](/docs/components/layout) — resizable split panes
-- [SpeedDial](/docs/components/navigation) — floating action button
-- [ToggleGroup](/docs/components/form) — single- or multi-select toggle set
-- [ButtonGroup](/docs/components/button) — joined button cluster
+Reveal details on demand with an [accordion](/docs/components/accordion), or use a [toggle group](/docs/components/form) to select one or more options.
 
 ## Typography
 
-Text, labels, and keyboard glyphs.
-
-- [Heading](/docs/components/typography) — semantic h1–h6
-- [Text](/docs/components/typography) — body text with size / color / weight
-- [Label](/docs/components/typography) — form label with required indicator
-- [Kbd](/docs/components/kbd) — keyboard-shortcut badge
+Organize content with [headings and text](/docs/components/typography), format commands as [code](/docs/components/code) and show shortcuts with [key labels](/docs/components/kbd).
 
 ## Utility
 
-Low-level primitives used by other components.
-
-- [Portal](/docs/components/portal) — render children outside the DOM tree
-- [VisuallyHidden](/docs/components/visually-hidden) — screen-reader-only text
+Render outside a clipping container with a [portal](/docs/components/portal). Give icon buttons an accessible name with [visually hidden text](/docs/components/visually-hidden).

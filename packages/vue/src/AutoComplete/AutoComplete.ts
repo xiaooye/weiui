@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a0cd4a05ebd9fc5a
+// @generated 75ad9581dffb934b
 import {
   type AutocompleteController,
   announceFormValue,
@@ -46,6 +46,7 @@ export const AutoCompleteContext = /* @__PURE__ */ createContext<
   BindingOf<AutocompleteController> & {
     readonly input: Ref<HTMLElement | null>;
     readonly wrapper: Ref<HTMLElement | null>;
+    readonly onInteractOutside: () => ((event: MouseEvent) => void) | undefined;
   }
 >("AutoComplete");
 
@@ -114,6 +115,11 @@ export const AutoComplete = /* @__PURE__ */ defineComponent({
     placeholder: String,
     /** Offers a button that empties the field while it holds text. */
     clearable: Boolean,
+    /**
+     * Called when a press lands outside both the list and its field (including the clear button).
+     * Call `event.preventDefault()` to keep it open.
+     */
+    onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
   },
   emits: {
     "update:inputValue": (_value: string) => true,
@@ -162,7 +168,12 @@ export const AutoComplete = /* @__PURE__ */ defineComponent({
         locale: () => env().locale,
       }),
     );
-    AutoCompleteContext.provide({ ...binding, input, wrapper });
+    AutoCompleteContext.provide({
+      ...binding,
+      input,
+      wrapper,
+      onInteractOutside: () => props.onInteractOutside,
+    });
     useFormReset(
       () => formAnchor.value,
       () => [
@@ -331,6 +342,7 @@ export const AutoCompleteList = /* @__PURE__ */ defineComponent({
       () => [element.value, root.wrapper.value],
       root.controller,
       () => root.read().isOpen(),
+      () => root.onInteractOutside(),
     );
     useOverlayLayer(
       () => root.read().isOpen(),

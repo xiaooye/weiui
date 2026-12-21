@@ -162,6 +162,14 @@ export const multiSelect = blueprint({
       ref: "dropdown",
       // The combobox and its values are the multi-select's own: a press on them is not outside.
       outsidePress: [element("container")],
+      asks: {
+        onInteractOutside: {
+          before: "outsidePress",
+          fromRoot: true,
+          description:
+            "Called when a press lands outside the list and the multi-select control. Call `event.preventDefault()` to keep it open.",
+        },
+      },
       layer: { anchor: element("trigger"), offset: 4, matchWidth: true },
       // The loading status is rendered empty, and says its words a frame later.
       effects: [

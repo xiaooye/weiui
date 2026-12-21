@@ -1,16 +1,16 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { ColorPickerDemo } from "../../../../../components/demos/ColorPickerDemo";
 
-# Color Picker
+# 颜色选择器（ColorPicker）
 
 <Runtimes name="ColorPicker" />
 
 <RuntimeTabs component="ColorPicker" />
 
-HSV 风格的颜色选择器，包含饱和度/明度区域、色相滑块、hex/OKLCH 文本输入，以及可选的预设色板。
+通过 HSV 面板直观调整颜色，或直接输入十六进制值和 OKLCH 值。常用颜色可配置为预设色板。
 
 <Preview
-  label="ColorPicker"
+  label="颜色选择器"
   code={`import { ColorPicker } from "@weiui/react";
 
 <ColorPicker
@@ -32,7 +32,7 @@ import { ColorPicker } from "@weiui/react";
 
 ### 带预设色板
 
-传入 `swatches` 数组，就有一键选用的预设。选中的色板会带上 `[data-selected]` 的环。
+传入 `swatches` 数组即可提供常用颜色。用户选中的色块带有由 `[data-selected]` 控制的轮廓环。
 
 ```tsx
 <ColorPicker
@@ -50,16 +50,16 @@ import { ColorPicker } from "@weiui/react";
 
 ### 饱和度 / 明度区域
 
-那块大的渐变区域就是饱和度/明度面板。点击或拖动（按住鼠标）来设置 SV 坐标。面板的色相由它下面的色相滑块决定。标记滑钮使用逻辑属性（`inset-inline-start` / `inset-block-start`），所以在 RTL 下位置也正确。
+渐变面板用于调整饱和度和明度（SV）：点击或拖动面板即可选色，面板色相由下方的色相滑块控制。标记滑钮采用逻辑属性（`inset-inline-start` / `inset-block-start`），从右到左布局下也能正确定位。
 
 ### OKLCH 输入
 
-文本输入框接受以下两种：
+文本框支持两种输入形式：
 
-- 输入中的 hex 值——例如 `#`、`#2`、`#2563eb`
-- 完整的 CSS `oklch()` 字符串——例如 `oklch(70% 0.2 260)`
+- 正在输入的十六进制值，例如 `#`、`#2`、`#2563eb`。
+- 完整的 CSS `oklch()` 字符串，例如 `oklch(70% 0.2 260)`。
 
-值是 hex 时，SV 面板和色相滑块保持同步。值是 `oklch()` 字符串时，面板停在中性位置，因为组件内部的 HSV 模型无法无损往返 OKLCH——这个字符串会通过 `onValueChange` 原样传出。
+十六进制值会同步到 SV 面板和色相滑块。输入 `oklch()` 字符串时，面板停在中性位置，因为 HSV 与 OKLCH 无法无损转换；组件通过 `onValueChange` 原样返回该字符串。
 
 ```tsx
 <ColorPicker defaultValue="oklch(70% 0.2 260)" onValueChange={console.log} />
@@ -86,4 +86,4 @@ const [color, setColor] = useState("#2563eb");
 - 文本输入框带 `aria-label="Hex color"`
 - 色板列表使用 `role="listbox"`，每个色块是 `role="option"`，带 `aria-selected`
 - 禁用状态通过 `aria-disabled` 和控件上原生的 `disabled` 属性传达
-- 标记的位置使用逻辑属性——不需要额外处理就支持 RTL
+- 标记采用 CSS 逻辑属性，自动适配从右到左的排版。

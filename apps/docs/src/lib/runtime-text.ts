@@ -17,7 +17,12 @@ export function runtimeText(registry: typeof componentRegistry) {
     if (!entry) return undefined;
     const t = messagesOf(locale).runtimes;
     const have = RUNTIMES.filter((runtime) => entry.frameworks[runtime]);
-    const status = entry.status === "stable" ? "" : ` (${entry.status})`;
+    const status =
+      entry.status === "stable"
+        ? ""
+        : locale === "zh"
+          ? `（${t[entry.status]}）`
+          : ` (${entry.status})`;
     if (have.length === RUNTIMES.length) return format(t.all, { status });
     if (have.length === 1 && have[0] === "react") return format(t.reactOnly, { status });
     return format(t.some, {

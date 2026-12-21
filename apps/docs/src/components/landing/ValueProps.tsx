@@ -1,67 +1,39 @@
 "use client";
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardHeader,
-  Container,
-  Grid,
-  Heading,
-  Stack,
-  Text,
-} from "@weiui/react";
-import { useMessages } from "../../i18n/client";
 
-interface Prop {
-  title: string;
-  body: string;
-  glyph: string;
-}
+import { ArrowRight } from "@weiui/icons/react";
+import NextLink from "next/link";
+import { useLocalizedHref, useMessages } from "../../i18n/client";
 
 export function ValueProps() {
   const t = useMessages().home.values;
-  const PROPS: Prop[] = [
-    { title: t.layersTitle, glyph: "\u25CE", body: t.layersBody },
-    { title: t.aaaTitle, glyph: "\u2713", body: t.aaaBody },
-    { title: t.tokensTitle, glyph: "\u25D0", body: t.tokensBody },
-    { title: t.designerTitle, glyph: "\u270E", body: t.designerBody },
-    { title: t.zeroJsTitle, glyph: "\u2205", body: t.zeroJsBody },
-    { title: t.ownershipTitle, glyph: "\u2398", body: t.ownershipBody },
-  ];
+  const localized = useLocalizedHref();
+  const entries = [
+    [t.aaTitle, t.aaBody, t.aaLink, "/docs/accessibility-statement"],
+    [t.layersTitle, t.layersBody, t.layersLink, "/docs/css"],
+    [t.aiTitle, t.aiBody, t.aiLink, "/docs/ai-components"],
+  ] as const;
   return (
-    <Container maxWidth="72rem" className="wui-home-section wui-home-values">
-      <Stack direction="column" gap={8}>
-        <Stack direction="column" gap={3} className="wui-home-section__header">
-          <Badge variant="soft" size="sm" className="wui-home-section__eyebrow">
-            {t.eyebrow}
-          </Badge>
-          <Heading level={2} className="wui-home-section__title">
-            {t.title}
-          </Heading>
-          <Text size="lg" color="muted" className="wui-home-section__sub">
-            {t.sub}
-          </Text>
-        </Stack>
-        <Grid templateColumns="repeat(auto-fit, minmax(260px, 1fr))" gap={4}>
-          {PROPS.map((p) => (
-            <Card key={p.title} variant="outlined" className="wui-home-values__card">
-              <CardHeader>
-                <Text as="span" size="xl" className="wui-home-values__glyph" aria-hidden="true">
-                  {p.glyph}
-                </Text>
-                <Heading level={3} className="wui-home-values__title">
-                  {p.title}
-                </Heading>
-              </CardHeader>
-              <CardContent>
-                <Text size="sm" color="muted" className="wui-home-values__body">
-                  {p.body}
-                </Text>
-              </CardContent>
-            </Card>
-          ))}
-        </Grid>
-      </Stack>
-    </Container>
+    <section className="wei-wrap wei-features">
+      <NextLink href={localized("/docs/why-weiui")}>
+        {t.eyebrow}
+        <ArrowRight size={16} aria-hidden="true" />
+      </NextLink>
+      <h2>{t.title}</h2>
+      <div className="wei-features__body">
+        {entries.map(([title, body, link, path], index) => (
+          <div className="wei-feature" key={path}>
+            <h3>
+              <span aria-hidden="true">0{index + 1}</span>
+              {title}
+            </h3>
+            <p>{body}</p>
+            <NextLink href={localized(path)}>
+              {link}
+              <ArrowRight size={15} aria-hidden="true" />
+            </NextLink>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

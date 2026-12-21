@@ -174,6 +174,12 @@ const go = (path: string) => console.log("navigate", path);
 />
 ```
 
+## Keep a list open on an outside press
+
+To wait for confirmation, call `event.preventDefault()` in `onInteractOutside`. In React, Vue and Svelte, attach it to `SelectContent` or `ComboboxContent`. For `MultiSelect`, `AutoComplete` and `DatePicker`, pass it directly to the component. With Elements, cancel the `interact-outside` event on the corresponding content element or root.
+
+Only the topmost overlay receives the event. The pointer must start and finish outside. Pressing the trigger or dragging from inside the list does not count. Unless canceled, the component requests a close. In controlled mode, update your open state in response.
+
 ## Side-by-side comparison
 
 | Trait                      | Tooltip | Popover   | Menu     | Dialog   | Drawer   | CommandPalette |

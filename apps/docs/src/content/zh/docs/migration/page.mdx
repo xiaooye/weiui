@@ -1,14 +1,14 @@
 # 迁移指南
 
-这一页讲的是**从其他流行的组件库迁移过来**：常见的重命名、约定上的差异，以及你会碰到的无障碍方面的意外。在 WeiUI 自己的新旧名称之间升级，见[升级](/docs/migration/upgrading)。
+本指南面向从 shadcn/ui、MUI 或 Radix Primitives 迁移到 WeiUI 的项目。建议先核对组件名称及导入路径，再调整属性、事件和样式，最后验证键盘操作与无障碍语义。各节均附有迁移前后的代码示例。若要升级 WeiUI 自身的旧版本，请阅读[升级](/docs/migration/upgrading)。
 
 ## 从 shadcn/ui 到 WeiUI
 
-理念上最接近的近亲，分发方式却不同。shadcn/ui 把组件源码复制进你的项目；WeiUI 不这么做。带样式的 WeiUI 组件只是薄薄一层，底下是库里不公开的辅助函数，所以复制出来的源码无法编译；`weiui add <component>` 只打印导入语句、样式表导入和一段可以直接粘贴的示例，什么都不写入。你从包里导入组件，用令牌和 `wui-*` 类来改变它们的外观。主要差异：
+从 shadcn/ui 迁移时，先将项目内的组件导入替换为 WeiUI 包导入，再检查组件属性和主题。shadcn/ui 将组件源码复制进项目，WeiUI 则直接通过软件包提供组件。带样式的 WeiUI 组件依赖库内部辅助函数，复制源码将导致编译失败。`weiui add <component>` 可在终端查看导入语句、样式导入和可直接使用的示例，不会写入文件。组件外观通过设计令牌和 `wui-*` 类调整。
 
-- WeiUI 自带一个真正的 CSS 层（`@weiui/css`），有级联层、OKLCH 和构建时验证的对比度——shadcn 用的是 Tailwind 工具类。
-- WeiUI 的 headless 层（`@weiui/react/headless`）是它自己的；shadcn 依赖 Radix Primitives。
-- WeiUI 把令牌作为一等的包（`@weiui/tokens`），并在构建时验证对比度。
+- **样式**：WeiUI 的 CSS 层（`@weiui/css`）包含级联层、OKLCH 色彩与经过构建时对比度验证的配色。原有 shadcn/ui 的 Tailwind 工具类需要调整。
+- **无样式组件**：WeiUI 使用自己的 `@weiui/react/headless`，shadcn/ui 则基于 Radix Primitives。
+- **令牌**：WeiUI 通过 `@weiui/tokens` 提供独立的设计令牌包，并在构建时验证对比度。
 
 ### 组件名称对照
 
@@ -16,23 +16,23 @@
 |-----------------|--------------------|-------------------------------------------------------------|
 | `Button`        | `Button`           | 同样的变体（`solid/outline/ghost/link`），外加 `soft`。 |
 | `Input`         | `Input`            | WeiUI 增加了 `clearable`、`prefix/suffix`、`showCount`。 |
-| `Label`         | `Label`            | WeiUI 的 `Label` 可以单独用，也可以放在 `<Field>` 里。 |
+| `Label` | `Label` | 可单独使用，也可放在 `<Field>` 中。 |
 | `Dialog`        | `Dialog`           | 同样的复合模式。 |
-| `DropdownMenu`  | `Menu`             | 角色相同；菜单项是 `<MenuItem>` 而不是 `<DropdownMenuItem>`。 |
-| `Popover`       | `Popover`          | WeiUI 增加了 `PopoverArrow`、模态和 `onInteractOutside`。 |
+| `DropdownMenu` | `Menu` | 两者菜单角色相同，新版菜单项为 `<MenuItem>`，旧版为 `<DropdownMenuItem>`。 |
+| `Popover` | `Popover` | 新增 `PopoverArrow`、模态模式和 `onInteractOutside`。 |
 | `Tooltip`       | `Tooltip`          | WeiUI 增加了用于共享延迟的 `TooltipProvider`。 |
-| `Sheet`         | `Drawer`           | 改了名；支持四个方向。 |
+| `Sheet` | `Drawer` | 组件名称变更，支持从四个方向展开。 |
 | `Command`       | `CommandPalette`   | WeiUI 增加了最近使用项和快捷键。 |
-| `Toast` (sonner)| `toast()` + `<Toaster>` | 自带 Promise 辅助；同样的悬停暂停体验。 |
+| `Toast` (sonner) | `toast()` + `<Toaster>` | 提供 Promise 状态通知和悬停暂停功能。 |
 | `DropdownMenuCheckboxItem` | `MenuCheckboxItem` | 语义相同。 |
-| `ToggleGroup`   | `ToggleGroup`      | 同样的单选/多选 API。 |
-| `Tabs`          | `Tabs`             | 同样的 `value`/`onValueChange`；支持垂直方向。 |
+| `ToggleGroup` | `ToggleGroup` | 保留单选和多选 API。 |
+| `Tabs` | `Tabs` | 保留 `value` 和 `onValueChange`，支持垂直布局。 |
 | `Select`        | `Select`           | 同样的复合模式。 |
-| `Switch`        | `Switch`           | 原生 `<input>` 事件：`onChange` + `e.target.checked`；`onCheckedChange` 拿到的是布尔值。 |
+| `Switch` | `Switch` | 支持原生 `<input>` 事件 `onChange`，通过 `e.target.checked` 读取状态。`onCheckedChange` 接收布尔值。 |
 
-### 之前 / 之后
+### 迁移前后示例
 
-shadcn 的按钮 + 对话框变成：
+下面以按钮触发删除确认对话框为例，展示导入路径、按钮语义颜色和对话框结构的变化。
 
 ```tsx
 // Before (shadcn)
@@ -67,15 +67,15 @@ import { Button, Dialog, DialogTrigger, DialogContent, DialogTitle } from "@weiu
 
 ### 行为差异
 
-- **破坏性按钮：** shadcn 用 `variant="destructive"`。WeiUI 让 variant 只管视觉样式，另加 `color="destructive"`，所以*颜色与 variant 相互独立*。
-- **主题定制：** shadcn 用由 Tailwind 配置驱动的 CSS 变量。WeiUI 用由令牌 JSON 驱动的 CSS 变量。不用 Tailwind 也可以导入 `@weiui/css`。
-- **RTL：** WeiUI 从头到尾使用逻辑属性。shadcn 依靠 Tailwind 的逻辑工具类，那是需要主动选用的。
-- **减弱动效：** 在 `prefers-reduced-motion: reduce` 下，WeiUI 的样式表把所有过渡限制为不透明度和颜色，并停止关键帧动画。shadcn 则是使用者写了什么就是什么。
+- **破坏性按钮**。将 shadcn 的 `variant="destructive"` 改为 WeiUI 的 `color="destructive"`。WeiUI 的 `variant` 控制视觉样式，`color` 独立控制语义颜色。
+- **主题定制**。将基于 Tailwind 配置的 CSS 变量迁移为基于令牌 JSON 的 CSS 变量。`@weiui/css` 也可用于未安装 Tailwind 的项目。
+- **RTL**。原有 shadcn/ui 组件需主动选择 Tailwind 逻辑工具类，WeiUI 样式默认使用逻辑属性以适配书写方向。
+- **减弱动效**。使用 shadcn 时需自行设置减弱动效的样式。WeiUI 在 `prefers-reduced-motion: reduce` 下自动将过渡限制为不透明度和颜色变化，并停止关键帧动画。
 
-### 常见的坑
+### 迁移注意事项
 
-- shadcn 的 `cn()` 辅助函数 WeiUI 也自带（`@weiui/react` 导出了它）。不需要把它复制过来。
-- `DialogDescription` 是提供的，但不是必需的——只有它存在时 Dialog 才会设置 `aria-describedby`。
+- 可直接从 `@weiui/react` 导入 `cn()`，无需另外维护一份辅助函数。
+- `DialogDescription` 为可选部件。提供该部件时，Dialog 会设置对应的 `aria-describedby`。
 
 ### 代码片段对照（shadcn/ui 到 WeiUI）
 
@@ -101,7 +101,7 @@ import { Button } from "@weiui/react";
 <Button variant="ghost">Close</Button>
 ```
 
-主要差异：`variant="default"` 变成 `variant="solid"`；`variant="destructive"` 变成 `variant="solid" color="destructive"`（在 WeiUI 里颜色是单独的一个维度）。
+将 `variant="default"` 改为 `variant="solid"`，将 `variant="destructive"` 改为 `variant="solid" color="destructive"`。视觉样式和语义颜色可以独立指定。
 
 #### Dialog
 
@@ -149,7 +149,7 @@ import {
 </Dialog>
 ```
 
-WeiUI 没有 `DialogHeader` / `DialogFooter`——布局用 `<Stack>`。
+WeiUI 中使用 `<Stack>` 布局对话框内容和操作区，替代 `DialogHeader` 和 `DialogFooter`。
 
 #### 表单字段
 
@@ -184,7 +184,7 @@ const errors: { email?: { message?: string } } = {}; // from your form library
 </Field>
 ```
 
-WeiUI 把 shadcn 的七个元素的写法收成一个 `<Field>`（带 `<FieldLabel>` 和 `<FieldDescription>` 子元素），它会自动在子元素上关联 `id`、`aria-describedby`、`aria-invalid`。
+将原来由七个部件组成的表单字段迁移为 `<Field>`，并使用 `<FieldLabel>` 和 `<FieldDescription>` 子元素设置标签及描述。Field 自动关联子控件的 `id`、`aria-describedby` 和 `aria-invalid`。
 
 #### Menu
 
@@ -219,49 +219,49 @@ import { Button, Menu, MenuTrigger, MenuContent, MenuItem } from "@weiui/react";
 </Menu>
 ```
 
-重命名：`DropdownMenu*` 变成 `Menu*`。`DropdownMenuShortcut` 由 `MenuItem` 上的 `shortcut` 属性取代。
+将 `DropdownMenu*` 改为 `Menu*`，并将 `DropdownMenuShortcut` 迁移为 `MenuItem` 的 `shortcut` 属性。
 
 ---
 
 ## 从 MUI（v5/v6）到 WeiUI
 
-MUI 更重，对 Material Design 有很强的主张，并规定用 `sx` 来写样式。WeiUI 在组件层面以基础组件优先，在样式层面由令牌驱动。
+从 MUI v5/v6 迁移时，重点是将 Material Design 组件的属性约定和 `sx` 样式转换为 WeiUI 的复合组件及设计令牌。先确认对应组件，再检查事件参数、表单标签关联和布局方式。
 
 ### 组件名称对照
 
 | MUI                    | WeiUI                         | 说明 |
 |------------------------|-------------------------------|------------------------------------------------------|
-| `Button`               | `Button`                      | WeiUI 用 `variant` + `color`；MUI 也用 `variant` + `color`，但语义不同。 |
-| `TextField`            | `Field` + `Input`             | WeiUI 把标签和输入框分开；Field 自动关联无障碍属性。 |
-| `Select` / `MenuItem`  | `Select` + `SelectItem`       | 复合模式，而不是由属性驱动。 |
+| `Button` | `Button` | 两者均提供 `variant` 和 `color`，迁移时需核对各属性的具体语义与取值。 |
+| `TextField` | `Field` + `Input` | 将标签与输入框分为独立部件，Field 自动关联无障碍属性。 |
+| `Select` / `MenuItem` | `Select` + `SelectItem` | 通过复合部件声明选项。 |
 | `Checkbox`             | `Checkbox`                    | 直接支持 `label` 属性。 |
 | `Switch`               | `Switch`                      | 相同。 |
 | `Radio` / `RadioGroup` | `RadioGroup` + `RadioGroupItem` | —                                                |
 | `Autocomplete`         | `AutoComplete`                | 服务端驱动或内存内筛选。 |
 | `Dialog`               | `Dialog`                      | 复合模式。 |
-| `Drawer`               | `Drawer`                      | 四个方向；同样的模态语义。 |
+| `Drawer` | `Drawer` | 支持四个方向，模态语义一致。 |
 | `Tooltip`              | `Tooltip`                     | —                                                   |
 | `Tabs` / `Tab`         | `Tabs` + `TabsTrigger`        | —                                                   |
 | `AppBar`               | `AppBar`                      | —                                                   |
 | `BottomNavigation`     | `BottomNav`                   | —                                                   |
 | `SpeedDial`            | `SpeedDial`                   | —                                                   |
-| `DataGrid` (pro)       | `DataTable`                   | 底层是 TanStack Table；免费，MIT 许可。 |
+| `DataGrid` (pro) | `DataTable` | 基于 TanStack Table，采用 MIT 许可，可免费使用。 |
 | `Card` / `CardContent` | `Card` + `CardContent`        | 插槽名称相同。 |
-| `Chip`                 | `Chip`                        | 用 `onRemove` 而不是 `onDelete`。 |
-| `Alert`                | `Alert`                       | WeiUI 自带默认图标、可关闭和操作。 |
-| `Snackbar`             | `toast()` + `<Toaster>`       | 队列更简单；不需要 provider 包裹。 |
+| `Chip` | `Chip` | 将 `onDelete` 改为 `onRemove`。 |
+| `Alert` | `Alert` | 提供默认图标、关闭按钮和操作区域。 |
+| `Snackbar` | `toast()` + `<Toaster>` | 使用内置通知队列，无需额外的 provider。 |
 | `CircularProgress`     | `Spinner`                     | —                                                   |
 | `LinearProgress`       | `ProgressBar`                 | —                                                   |
 | `Skeleton`             | `Skeleton`                    | —                                                   |
 | `Stepper` / `Step`     | `Stepper` + `Step`            | 根据子元素顺序自动推断序号。 |
-| `Grid`                 | `Grid`                        | 用 CSS Grid，而不是 flex 的 12 列。 |
+| `Grid` | `Grid` | 使用 CSS Grid 布局，迁移时需将 MUI 的 flex 12 列布局转换为网格轨道。 |
 | `Stack`                | `Stack`                       | 相同。 |
 | `Container`            | `Container`                   | —                                                   |
 | `Divider`              | `Divider`                     | —                                                   |
 
 ### 样式
 
-把 `sx={{ mt: 2, color: "primary.main" }}` 整个去掉，换成令牌：
+将 `sx={{ mt: 2, color: "primary.main" }}` 等 MUI 样式改为使用 CSS 设计令牌。例如，下面将 Box 的间距、背景色和圆角转换为对应的令牌变量。
 
 ```tsx
 // Before (MUI)
@@ -280,7 +280,7 @@ import { Box } from "@mui/material";
 }}>Content</div>
 ```
 
-更好的做法：用基础组件（`Stack`、`Card`、`Container`）代替内联样式。
+常用布局优先采用 `Stack`、`Card` 和 `Container` 等基础组件，减少重复编写内联样式。
 
 ### 主题定制
 
@@ -306,13 +306,13 @@ const theme = createTheme({
 const css = themeToCss(theme);
 ```
 
-生成的 CSS 含有浅色和深色两套自定义属性。按[主题定制](/docs/theming)的说明，与 WeiUI 样式一起加载。
+生成的 CSS 包含浅色和深色主题的自定义属性。按照[主题定制](/docs/theming)加载生成的 CSS 和 WeiUI 样式即可。
 
-### 常见的坑
+### 迁移注意事项
 
-- MUI 许多控件的 `onChange` 返回 `(event, value)`——WeiUI 对 Select（`onValueChange`）、Tabs（`onValueChange`）这类控件只返回 `value`。基于原生 `<input>` 的控件（Input、Checkbox、Switch、Textarea）仍然带着事件触发，所以你读取的是 `e.target.value` / `e.target.checked`。
-- MUI 的 `<FormControl>` / `<InputLabel>` / `<FormHelperText>` 对应 WeiUI 的一个 `<Field>`，配上 `<FieldLabel>` 和 `<FieldDescription>`。不需要 provider。
-- MUI 的 `Grid xs={6} md={4}` 变成 WeiUI 的 `<Grid columns={3}>`（或者用 `templateColumns="repeat(auto-fit, minmax(12rem, 1fr))"` 随视口重排）——子元素会自动撑满。
+- MUI 的部分 `onChange` 回调接收 `(event, value)`。WeiUI 中 Select 和 Tabs 的 `onValueChange` 只接收 `value`。基于原生 `<input>` 的 Input、Checkbox、Switch、Textarea 仍然提供事件，应通过 `e.target.value` 或 `e.target.checked` 读取值。
+- 将 MUI 的 `<FormControl>`、`<InputLabel>` 和 `<FormHelperText>` 迁移为 `<Field>` 及其 `<FieldLabel>`、`<FieldDescription>` 部件，无需额外配置 provider。
+- 将 MUI 的 `Grid xs={6} md={4}` 迁移为 `<Grid columns={3}>`，或者用 `templateColumns="repeat(auto-fit, minmax(12rem, 1fr))"` 让列数随视口调整。子元素会自动填满所在网格。
 
 ### 代码片段对照（MUI 到 WeiUI）
 
@@ -338,7 +338,7 @@ import { Button } from "@weiui/react";
 <Button variant="ghost">Close</Button>
 ```
 
-主要差异：`variant="contained"` 变成 `variant="solid"`；`variant="text"` 变成 `variant="ghost"`；`color="error"` 变成 `color="destructive"`。尺寸：`small/medium/large` 变成 `sm/md/lg`。
+将 `variant="contained"` 改为 `variant="solid"`，将 `variant="text"` 改为 `variant="ghost"`，将 `color="error"` 改为 `color="destructive"`。尺寸由 `small/medium/large` 改为 `sm/md/lg`。
 
 #### Dialog
 
@@ -384,7 +384,7 @@ const handleConfirm = () => setOpen(false);
 </Dialog>
 ```
 
-MUI 的 `open`/`onClose` 这一对变成统一的 `open`/`onOpenChange` 约定。`DialogContentText` 变成 `DialogDescription`；`DialogActions` 变成普通的 `<Stack>`。
+将 `open`/`onClose` 调整为 `open`/`onOpenChange` 受控状态约定。使用 `DialogDescription` 替代 `DialogContentText`，使用 `<Stack>` 布局替代 `DialogActions`。
 
 #### 表单字段
 
@@ -414,7 +414,7 @@ const errors: { email?: { message?: string } } = {}; // from your form library
 </Field>
 ```
 
-MUI 的四个元素 `<FormControl>` + `<InputLabel>` + 输入框 + `<FormHelperText>` 收成一个 `<Field>`，带 `<FieldLabel>` 和 `<FieldDescription>` 子元素。`id`、`htmlFor`、`aria-describedby` 和 `aria-invalid` 自动关联。
+将 MUI 的 `<FormControl>`、`<InputLabel>`、输入框和 `<FormHelperText>` 迁移为一个 `<Field>`，包含 `<FieldLabel>` 与 `<FieldDescription>` 子元素。组件自动关联 `id`、`htmlFor`、`aria-describedby` 和 `aria-invalid`。
 
 #### Menu
 
@@ -449,13 +449,13 @@ const handleEdit = () => console.log("edit");
 </Menu>
 ```
 
-不需要自己传锚点元素。`MenuTrigger` 负责定位；`shortcut` 是一等属性。MUI 的 `onClick` 变成 `onSelect`（键盘和指针都会触发）。
+使用 `MenuTrigger` 建立菜单的定位锚点，通过 `shortcut` 属性显示快捷键。将 MUI 的 `onClick` 改为 `onSelect`，以便通过键盘或指针选择时都能触发操作。
 
 ---
 
 ## 从 Radix Primitives 到 WeiUI
 
-WeiUI 的 headless 层与 Radix 的复合组件模式非常接近。你是从无样式的基础组件换到带样式的组件。
+Radix Primitives 和 WeiUI 的无样式层都采用复合组件模式。迁移到 WeiUI 时，可以继续使用熟悉的组件组合方式，再根据项目需求选择带样式或无样式入口。
 
 ### 组件名称对照
 
@@ -469,14 +469,14 @@ WeiUI 的 headless 层与 Radix 的复合组件模式非常接近。你是从无
 | `@radix-ui/react-accordion`  | `@weiui/react` `Accordion`               | —                                                      |
 | `@radix-ui/react-toggle-group`| `@weiui/react` `ToggleGroup`            | —                                                      |
 | `@radix-ui/react-select`     | `@weiui/react` `Select`                  | —                                                      |
-| `@radix-ui/react-hover-card` | 无 | WeiUI 不提供 HoverCard：`Popover` 在按下时打开，`Tooltip` 在悬停和聚焦时显示简单的提示。 |
+| `@radix-ui/react-hover-card` | 无 | 暂无 HoverCard 对应组件。`Popover` 响应按下操作，`Tooltip` 在悬停或聚焦时显示简短提示。 |
 | `@radix-ui/react-navigation-menu` | `@weiui/react` `Menu`                | —                                                      |
-| `@radix-ui/react-context-menu`| 无 | WeiUI 还不提供 ContextMenu 基础组件。 |
+| `@radix-ui/react-context-menu` | 无 | 暂无 ContextMenu 基础组件。 |
 | `@radix-ui/react-portal`     | `@weiui/react` `Portal`                  | —                                                      |
 
 ### Slot / asChild
 
-Radix 让 `asChild` 这种组合方式流行了起来。在合适的地方，WeiUI 支持同样的模式：
+WeiUI 的部分部件支持与 Radix 相同的 `asChild` 组合方式，可将交互属性及语义应用到子元素上。
 
 ```tsx
 // Before (Radix)
@@ -500,7 +500,7 @@ import { Dialog, DialogTrigger, Link } from "@weiui/react";
 
 ### 导入
 
-使用体验上最大的变化——Radix 按组件分包；WeiUI 是一个统一入口：
+Radix 按组件拆分软件包。迁移到 WeiUI 时，可以从统一的运行时入口导入多个组件。
 
 ```tsx
 // Before (Radix)
@@ -518,31 +518,31 @@ import {
 
 ### 样式
 
-Radix 的基础组件没有样式，CSS 由你自己带。WeiUI 自带样式。如果你想要纯 headless，就只从 `@weiui/react/headless` 导入——同样的复合模式，不含样式：
+WeiUI 提供带默认样式的组件。需要沿用项目自定义样式时，从 `@weiui/react/headless` 导入无样式组件，保留复合 API 及交互行为。
 
 ```ts
 import { useDisclosure, useFocusTrap } from "@weiui/react/headless";
 ```
 
-然后用你自己的 CSS 或 Tailwind 来写样式。
+随后使用项目自己的 CSS 或 Tailwind 设置外观。
 
 ### 行为差异
 
-- Radix 的 `onOpenChange` 在每次开合变化时触发，包括键盘引起的关闭。WeiUI 遵循同样的约定。
-- Radix 的 Dialog 上的 `modal` 属性控制 `aria-modal` 和 body 滚动锁定。WeiUI 的 Dialog 默认是模态的，Drawer 也一样。
-- Radix 的 `onEscapeKeyDown` / `onInteractOutside` 这种可阻止的事件模式在 WeiUI 里保留了下来——调用 `e.preventDefault()` 就能阻止关闭。
+- 与 Radix 一样，`onOpenChange` 会在每次打开或关闭时触发，包括键盘操作引起的关闭。
+- `modal` 控制 Dialog 的 `aria-modal` 和页面滚动锁定。WeiUI 的 Dialog 和 Drawer 默认采用模态模式。
+- `onEscapeKeyDown` 和 `onInteractOutside` 采用与 Radix 相同的可取消事件模式。可以调用 `e.preventDefault()` 阻止默认关闭操作。
 
-### 常见的坑
+### 迁移注意事项
 
-- Radix 的 Dialog 里 `Root` / `Trigger` / `Portal` / `Overlay` / `Content` 这套写法，在 WeiUI 里名称略短：`Dialog`、`DialogTrigger`、`DialogContent`、`DialogTitle`、`DialogDescription`、`DialogClose`。不需要显式写 `Portal` 或 `Overlay`——它们在 `DialogContent` 里面。
-- Radix 的 Select 有显式的 `Value` 和 `Content > Viewport` 结构。WeiUI 把它压平成 `SelectTrigger > SelectValue` 和 `SelectContent > SelectItem`。
-- 开合状态放在根上（`<Dialog open onOpenChange>`）。Trigger 和 Content 是兄弟节点，从 context 里读取。
+- 将 Radix Dialog 的 `Root`、`Trigger`、`Portal`、`Overlay`、`Content` 结构迁移为 WeiUI 的 `Dialog`、`DialogTrigger`、`DialogContent`、`DialogTitle`、`DialogDescription`、`DialogClose` 等部件。`DialogContent` 已处理 `Portal` 与 `Overlay`。
+- Radix Select 中的 `Value` 和 `Content > Viewport` 对应 WeiUI 的 `SelectTrigger > SelectValue` 与 `SelectContent > SelectItem`。
+- 在根组件（`<Dialog open onOpenChange>`）管理开合状态。Trigger 与 Content 是同级部件，通过上下文读取状态。
 
 ### 代码片段对照（Radix 到 WeiUI）
 
 #### Button
 
-Radix 不提供 `Button` 基础组件——你得自己给 `<button>` 写样式，或者用第三方的。WeiUI 直接给你一个：
+Radix Primitives 没有独立的 `Button` 基础组件，项目通常自行设置 `<button>` 样式或使用第三方组件。迁移到 WeiUI 后，可以直接使用 Button。
 
 ```tsx
 // Radix (no primitive — typical hand-rolled)
@@ -564,7 +564,7 @@ import { Button } from "@weiui/react";
 <Button variant="ghost">Close</Button>
 ```
 
-如果你是在 Radix 之上用 shadcn，Button 的迁移与上面 shadcn 一节相同。
+如果项目在 Radix 基础上使用 shadcn/ui，Button 的迁移方式与前面的 shadcn/ui 一节相同。
 
 #### Dialog
 
@@ -606,11 +606,11 @@ import {
 </Dialog>
 ```
 
-`Dialog.Root` 就是 `Dialog`。不需要显式写 `Portal` 或 `Overlay`——它们已经包含在 `DialogContent` 里。样式是自带的，所以不需要自定义类名。
+将 `Dialog.Root` 改为 `Dialog`。`DialogContent` 已包含 `Portal` 和 `Overlay` 的处理逻辑，并提供默认样式。
 
 #### 表单字段
 
-Radix 不提供 `Field` 包装——你得用 `@radix-ui/react-label` 手动关联标签：
+Radix Primitives 没有 `Field` 包装部件，原有表单通常需要使用 `@radix-ui/react-label` 手动建立标签关联。
 
 ```tsx
 // Radix
@@ -638,7 +638,7 @@ const error: string | undefined = undefined; // your validation message
 </Field>
 ```
 
-WeiUI 的 `<Field>` 会生成 `id`，在标签上关联 `htmlFor`，在子输入框上设置 `aria-describedby` / `aria-invalid`，并带有配套的样式。
+WeiUI 的 `<Field>` 负责生成 `id`、关联标签的 `htmlFor`、设置子控件的 `aria-describedby` 与 `aria-invalid`，并提供配套样式。
 
 #### Menu
 
@@ -677,15 +677,15 @@ const handleEdit = () => console.log("edit");
 </Menu>
 ```
 
-`DropdownMenu.*` 变成 `Menu*`。`Portal` 是隐含的。`shortcut` 是 `MenuItem` 上的一等属性——不需要手动布局。
+将 `DropdownMenu.*` 改为 `Menu*`。组件内部处理 `Portal`，使用 `MenuItem` 的 `shortcut` 属性显示快捷键。
 
 ---
 
 ## Codemod
 
-没有从其他库到 WeiUI 的 codemod。唯一的 codemod 是用来在 WeiUI 自己的新旧名称之间升级的 `weiui migrate`：见[升级](/docs/migration/upgrading)。
+从其他组件库迁移需根据本指南手动替换 API。`weiui migrate` 仅支持 WeiUI 自身的新旧名称转换，使用方法见[升级](/docs/migration/upgrading)。
 
-## 还是卡住了？
+## 获取帮助
 
-- API 方面的问题，请开一个 [GitHub issue](https://github.com/xiaooye/weiui/issues)。
-- 迁移过程中的无障碍回归，用[无障碍页面](/docs/accessibility)上的清单来确认没有退步是最快的。
+- 遇到 API 问题时，可以提交 [GitHub issue](https://github.com/xiaooye/weiui/issues)。
+- 迁移后，按照[无障碍页面](/docs/accessibility)的清单检查键盘操作、焦点及语义是否正常。

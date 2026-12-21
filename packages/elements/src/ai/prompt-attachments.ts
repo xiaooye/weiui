@@ -1,11 +1,8 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-attachments.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 48a6e0dad958374a
-import {
-  AI_STRINGS,
-  createPromptAttachmentsController,
-  type PromptAttachment,
-} from "@weiui/core/ai";
+// @generated 0090c74683877437
+import { createPromptAttachmentsController, type PromptAttachment } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import { checks } from "../runtime/checks.js";
 import { effects } from "../runtime/effects.js";
 import {
@@ -374,7 +371,7 @@ const family: Family = {
       get onRetry() {
         return ls(x, "retry") ? (d?: unknown) => x.emit("retry", d) : undefined;
       },
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

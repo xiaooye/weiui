@@ -8,6 +8,7 @@
  * the rest.
  */
 
+import { partIdentity } from "@weiui/core";
 import { checkLink } from "@weiui/core/ai";
 import type { Catalog } from "./catalog/catalog";
 import type { CatalogComponent, PropDef, PropType } from "./catalog/types";
@@ -1482,6 +1483,61 @@ export function buildTree(
   }
   const seen = new Set<string>([root]);
   const onPath = new Set<string>();
+  const identities = new Map<string, Map<string, string>>();
+  const emptyAlternatives = new Set<string>();
+
+  const dynamic = (node: GenNode): boolean =>
+    node.streaming ||
+    node.when !== undefined ||
+    node.each !== undefined ||
+    node.loading !== undefined ||
+    node.error !== undefined ||
+    emptyAlternatives.has(node.id);
+
+  /** A statically present part may occur only once per identity in its nearest owning root. */
+  const duplicatePart = (parent: GenNode, child: GenNode): GenError | undefined => {
+    if (partial || dynamic(child)) return undefined;
+    const entry = catalog.components.get(child.component);
+    if (entry?.part === undefined) return undefined;
+    const value = hasOwn(child.bind, "value") ? undefined : child.props.value;
+    const identity = partIdentity(entry.component, entry.part, value);
+    if (identity === undefined) return undefined;
+    for (const id of [...onPath].reverse()) {
+      const ancestor = nodes.get(id);
+      if (ancestor === undefined) continue;
+      const owner = catalog.components.get(ancestor.component);
+      if (owner?.component === entry.component && owner.part === undefined) {
+        let parts = identities.get(id);
+        if (parts === undefined) {
+          parts = new Map();
+          identities.set(id, parts);
+        }
+        const first = parts.get(identity);
+        if (first === undefined) {
+          parts.set(identity, child.id);
+          return undefined;
+        }
+        return genError(
+          "invalid-children",
+          `nodes.${parent.id}.children`,
+          `${child.component} duplicates "${first}" in ${owner.name} "${id}".`,
+          partIdentity(entry.component, entry.part) === undefined
+            ? `Remove "${child.id}" or give it a distinct value.`
+            : `Keep "${first}" and remove "${child.id}".`,
+          parent.id,
+          // A required part is a minimum. Editors may insert the next title
+          // before removing the old one; keep both nodes during that edit.
+          catalog.components.get(parent.component)?.requires?.includes(child.component)
+            ? "warning"
+            : "error",
+        );
+      }
+      // A conditional or repeated branch may produce no part. A dynamic owning root,
+      // however, still has its own identities in each instance.
+      if (dynamic(ancestor)) return undefined;
+    }
+    return undefined;
+  };
 
   /** Whether `childId` can be placed under `parent` (exists, no cycle, one parent, not too deep). */
   const placeable = (parent: GenNode, childId: string, depth: number): GenNode | undefined => {
@@ -1602,8 +1658,10 @@ export function buildTree(
               `Keep "${kept[0]}" and remove "${childId}".`,
               node.id,
             )
-          : undefined);
-      if (refused !== undefined) {
+          : undefined) ??
+        duplicatePart(node, child);
+      if (refused?.severity === "warning") errors.push(refused);
+      else if (refused !== undefined) {
         // A child still being written may yet say which slot it fills: it holds its place.
         if (partial && child.streaming) kept.push(childId);
         else errors.push(refused);
@@ -1638,6 +1696,7 @@ export function buildTree(
           childDropsEmpty = true;
         } else {
           seen.add(emptyId);
+          emptyAlternatives.add(emptyId);
           visits.push({ node: place(child), reach: inner, dropEmpty: false });
           visits.push({ node: place(empty), reach: inner, dropEmpty: false });
           continue;

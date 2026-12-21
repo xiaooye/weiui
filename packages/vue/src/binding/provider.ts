@@ -7,9 +7,11 @@
  * "WeiUIProvider"); `useWeiUI()` is for an application's own components.
  */
 import {
+  type ComponentDefaults,
   directionOf,
   enStrings,
   formatFor,
+  mergeComponentDefaults,
   mergeStrings,
   type ShortcutPlatform,
   type TextDirection,
@@ -38,6 +40,8 @@ export interface WeiUIConfig {
   readonly dir: TextDirection;
   /** The table: the provider's overrides over its parent's, over the English defaults. */
   readonly strings: WeiStrings;
+  /** The component defaults of this provider over the defaults of its parents. */
+  readonly defaults?: ComponentDefaults | undefined;
   readonly announce: AnnounceMode;
   /** Where the components speak; `undefined` with no provider around them. */
   readonly announcer: Announcer | undefined;
@@ -104,6 +108,8 @@ const providerProps = {
   dir: String as PropType<TextDirection>,
   /** How much of an AI response is spoken. Default: the outer provider's, else "status". */
   announce: String as PropType<AnnounceMode>,
+  /** Default values for configurable component variants, over the outer provider's. */
+  defaults: Object as PropType<ComponentDefaults>,
   /**
    * An announcer of the owner's. Without one, the outermost provider creates its own and inner
    * providers speak through it; a provider renders the regions of the announcer it was given or
@@ -117,6 +123,7 @@ function setupProvider(
     readonly locale?: string | undefined;
     readonly dir?: TextDirection | undefined;
     readonly announce?: AnnounceMode | undefined;
+    readonly defaults?: ComponentDefaults | undefined;
     readonly announcer?: Announcer | undefined;
   },
   strings: () => WeiStringsOverride | undefined,
@@ -134,6 +141,7 @@ function setupProvider(
       locale,
       dir: props.dir ?? (props.locale === undefined ? outer.dir : directionOf(props.locale)),
       strings: withAi(mergeStrings(outer.strings, strings()), ai()),
+      defaults: mergeComponentDefaults(outer.defaults, props.defaults),
       announce: props.announce ?? outer.announce,
       announcer: props.announcer ?? (inherits ? outer.announcer : own),
       provided: true,

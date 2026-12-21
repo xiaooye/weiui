@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e57d24acb195ac2d -->
+<!-- @generated cb2c8f3ebb43343e -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -10,6 +10,7 @@ import {
   type ToggleGroupValue,
 } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { useFormReset, useSync } from "../../binding/page.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
@@ -28,12 +29,16 @@ let {
   name,
   form,
   required = false,
-  size = "md",
+  size: explicitSize,
   onValueChange,
   children,
   class: className,
   ...rest
 }: ToggleGroupProps = $props();
+const env = useConfig();
+const size = $derived(
+  explicitSize === undefined ? (env().defaults?.ToggleGroup?.size ?? "md") : explicitSize,
+);
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();

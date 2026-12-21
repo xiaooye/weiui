@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 067f35668780c843
+// @generated 6d1d496d3019d9ef
 "use client";
 import {
   announceOnPage,
@@ -18,7 +18,7 @@ import {
 } from "react";
 import { useAccessibleNameRef } from "../../headless/hooks/use-diagnostics";
 import { Slot } from "../../headless/utils/slot";
-import { useGroupStrings } from "../../provider/config";
+import { useGroupStrings, useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroup";
 import { Spinner } from "../Spinner/Spinner";
@@ -87,9 +87,9 @@ export const Button = /* @__PURE__ */ Object.assign(
       disabled = false,
       loading,
       iconOnly = false,
-      variant = "solid",
-      color = "primary",
-      fullWidth = false,
+      variant: suppliedVariant,
+      color: suppliedColor,
+      fullWidth: suppliedFullWidth,
       startIcon,
       endIcon,
       asChild = false,
@@ -99,6 +99,12 @@ export const Button = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.Button;
+    const variant =
+      suppliedVariant === undefined ? (configured?.variant ?? "solid") : suppliedVariant;
+    const color = suppliedColor === undefined ? (configured?.color ?? "primary") : suppliedColor;
+    const fullWidth =
+      suppliedFullWidth === undefined ? (configured?.fullWidth ?? false) : suppliedFullWidth;
     const spinnerStrings = useGroupStrings("spinner", spinnerDefaults);
     const buttonGroup = useContext(ButtonGroupContext);
     const effect0 = loading != null;

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/color-picker.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 933f2b8373cfa91b
+// @generated d3b9388b271250e1
 import {
   announceFormValue,
   type ColorPickerController,
@@ -62,11 +62,22 @@ export const ColorPicker = /* @__PURE__ */ defineComponent({
     /** The ID of the form the color is submitted with, when not the one it is in. */
     form: String,
     /** @remarks Whether the picker appears inline or in a popover opened by its trigger. */
-    variant: { type: String as PropType<"popover" | "inline">, default: "popover" },
+    variant: { type: String as PropType<"popover" | "inline">, default: undefined },
   },
   emits: { "update:modelValue": (_value: string) => true },
-  setup(props, { attrs, emit }) {
+  setup(supplied, { attrs, emit }) {
     const env = useConfig();
+    const fallback = { variant: "popover" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.ColorPicker?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     const generatedId = useId();
     const field = FieldContext.optional();
     const form = FormContext.optional();

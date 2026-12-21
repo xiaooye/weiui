@@ -104,6 +104,10 @@ its own element and the behaviors it uses.
   page cannot stand in every entry. Style each through its classes and `data-*` attributes.
 - **A slot given as nothing.** Where other runtimes take a slot given as `null` (an alert's icon),
   write an empty element for it, `<span slot="icon"></span>`: what holds the slot is left out.
+- **AI language.** Set the container's `lang` and call `connectAiStrings(container, zhCN.strings.ai)`
+  from `@weiui/elements/ai` with the pack from `@weiui/core/locales/zh-CN` before registration.
+  The nearest container's table wins. Omitted keys use Core's defaults. Call the returned
+  function to detach the table. A shadow tree needs a container of its own.
 - **Announcements.** The AI elements speak through the live regions (`data-wui-component=
   "announcer"`) of the nearest `<wui-message-list>` around them, which makes its own; where there
   is none, through one pair the page shares, made at the end of `<body>`.
@@ -597,7 +601,7 @@ walks.
 - AutoCompleteList: `data-part="list"` on a `<div>`.
 - Written by the element as needed: `<button data-part="clearTrigger" class="wui-autocomplete__clear">`, `<input data-part="hiddenInput">`.
 - Attributes: `open-on-focus`, `auto-highlight`, `allow-custom-value`, `disabled`, `loading`, `loop`, `empty-text`, `name`, `required`, `form`, `label`, `placeholder`, `clearable`, `input-value`, `value`, `open`.
-- Events: `input-value-change`, `value-change`, `open-change`.
+- Events: `input-value-change`, `value-change`, `open-change`, `interact-outside`.
 
 ```html
 <wui-auto-complete id="fruit" label="Fruit" name="fruit" clearable></wui-auto-complete>
@@ -813,7 +817,7 @@ walks.
 - ComboboxEmpty: `data-part="empty"` on a `<div>`.
 - Written by the element as needed: `<input data-part="hiddenInput">`.
 - Attributes: `open-on-focus`, `auto-highlight`, `disabled`, `loop`, `name`, `required`, `form`, `input-value`, `value`, `open`.
-- Events: `input-value-change`, `value-change`, `open-change`.
+- Events: `input-value-change`, `value-change`, `open-change`, `interact-outside`.
 
 ```html
 <wui-combobox name="fruit">
@@ -854,7 +858,7 @@ walks.
 - DatePickerContent: `data-part="content"` on a `<div>`.
 - Written by the element as needed: `<input data-part="input" class="wui-date-picker__input">`, `<button data-part="clear" class="wui-date-picker__clear">`, `<div class="wui-date-picker__trigger-row">`, `<span class="wui-date-picker__placeholder">`, `<input data-part="hiddenInput">`, `<div data-part="presets" class="wui-date-picker__presets">`.
 - Attributes: `mode`, `disabled`, `placeholder`, `clearable`, `min`, `max`, `variant`, `label`, `first-day-of-week`, `month-choice`, `name`, `form`, `locale`, `value`.
-- Events: `value-change`.
+- Events: `value-change`, `interact-outside`.
 
 ```html
 <wui-date-picker id="due" label="Due date" name="due" clearable value="2025-03-14"></wui-date-picker>
@@ -1133,7 +1137,7 @@ walks.
 - MultiSelectList: `data-part="list"` on a `<div>`.
 - Written by the element as needed: `<span class="wui-multi-select__placeholder">`, `<input data-part="input" class="wui-multi-select__search">`, `<div class="wui-multi-select__loading">`, `<span>`, `<div data-part="content">`, `<div data-part="selectAll" class="wui-multi-select__option wui-multi-select__option--all">`, `<div data-part="create" class="wui-multi-select__option wui-multi-select__option--create">`.
 - Attributes: `label`, `max`, `creatable`, `disabled`, `loading`, `loop`, `grouped`, `name`, `form`, `required`, `placeholder`, `select-all`, `value`.
-- Events: `value-change`.
+- Events: `value-change`, `interact-outside`.
 
 ```html
 <wui-multi-select id="toppings" label="Toppings" name="toppings" value="cheese"></wui-multi-select>
@@ -1267,7 +1271,7 @@ walks.
 - SelectItem: `data-part="item"` on a `<div>`; value `data-value`, disabled `data-disabled`.
 - Written by the element as needed: `<input data-part="hiddenInput">`.
 - Attributes: `loop`, `name`, `required`, `form`, `disabled`, `value`, `open`.
-- Events: `value-change`, `open-change`.
+- Events: `value-change`, `open-change`, `interact-outside`.
 
 ```html
 <wui-select name="fruit">

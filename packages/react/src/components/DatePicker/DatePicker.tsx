@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2226d2924c385d44
+// @generated 10ddd3530c40cb88
 "use client";
 import {
   announceFormValue,
@@ -61,6 +61,7 @@ const DatePickerContext = /* @__PURE__ */ createContext<{
   readonly firstDayOfWeek: CalendarWeekday;
   readonly monthChoice: boolean;
   readonly locale: string | undefined;
+  readonly onInteractOutside: ((event: MouseEvent) => void) | undefined;
 } | null>(null);
 
 export interface DatePickerProps
@@ -80,6 +81,7 @@ export interface DatePickerProps
     | "mode"
     | "monthChoice"
     | "name"
+    | "onInteractOutside"
     | "onRangeChange"
     | "onValueChange"
     | "placeholder"
@@ -131,6 +133,11 @@ export interface DatePickerProps
   form?: string;
   /** The BCP 47 locale its date and calendar follow. Default: the provider's. */
   locale?: string;
+  /**
+   * Called when a press lands outside the calendar and the date control. Call
+   * `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: Date | null) => void;
   /** The content of its `topSlot` slot. */
@@ -161,6 +168,7 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
       name,
       form,
       locale,
+      onInteractOutside,
       onValueChange,
       topSlot,
       "aria-label": attrAriaLabel,
@@ -225,6 +233,7 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
           firstDayOfWeek: firstDayOfWeek,
           monthChoice: monthChoice,
           locale: locale,
+          onInteractOutside: onInteractOutside,
         }}
       >
         <div
@@ -356,7 +365,7 @@ export const DatePickerContent = /* @__PURE__ */ Object.assign(
       [contentRef, controlRef],
       controller,
       controller.isOpen(),
-      undefined,
+      root.onInteractOutside,
       "release",
     );
     useOverlayLayer(contentRef, controller.isOpen(), {

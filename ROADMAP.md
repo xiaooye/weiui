@@ -2,7 +2,9 @@
 
 目标是让开发者与代理都能从同一份规格使用、组合和核实四端组件。公开产品为 `@wx-dev/ui` 及其子路径、`@wx-dev/ui-cli` 和 `@wx-dev/ui-mcp`。
 
-**当前 [P8 / RC-04](docs/milestones/0.1.0/candidate.md)**。P7 [三包与消费矩阵](docs/milestones/0.1.0/distribution.md) 于 25a8cd72 的组装产物签收。P6 [文档与生产站](docs/milestones/0.1.0/docs.md) 于 946a099f 验收，363 个支持组合、112 页。P5 已在 b12cb50 验收，见[四端导出、工具与 WCAG](docs/milestones/0.1.0/accessibility.md)。P4 已在 8956fdf0 通过 22 项受影响检查，见 [LAY-07](docs/milestones/0.1.0/layout.md)。P0、P1 实现 faca79dc、c457969f，两组局部锁文件样本从 22 项缩至 15、16 项。P2、P3 已合并至 fdbb2af4，21 项受影响检查通过，Chromium 定向 216 项通过。[独立管线](docs/milestones/0.1.0/accessibility.md#独立管线项) PIPE-14 已提交，PIPE-13 已按五库及单列缺失记录验收。17d55bfe 的上传命名和图表边界已修复。7c2e9fcb 的四类浏览器问题已在 20ec8381 回修。ff65993e 修复水合时钟并通过完整 verify 和浏览器矩阵。生产站出现 19 项失败，修复后按新输入再冻结。尚未发布。
+**当前为 M1、M2、M3 本地整合。** [M1](docs/milestones/0.1.0/candidate.md) 只在 3c6dc871 上签收 89/89。[M3](docs/milestones/m3/handoff.md) 已完成 9/9。整合分支包含 M2 的 51 项本地成果和 M3，须另行验收才能发布。
+
+[Q8 样本](docs/milestones/0.1.x/evaluation.md)待授权。[Q7](docs/milestones/0.1.x/quality.md) 本地复核完成，真实读屏待核。[Q6](docs/milestones/0.1.x/integrations.md) 8 项本地完成。[Q5](docs/milestones/0.1.x/blocks.md) 7 项完成。[Q4](docs/milestones/0.1.x/environment.md) 6 项完成。[Q3](docs/milestones/0.1.x/extension.md) 8 项完成。[Q2](docs/milestones/0.1.x/workflow.md) 4 项完成。[Q1](docs/milestones/0.1.x/measurement.md) 6 项完成。[Q0](docs/milestones/0.1.x/foundation.md) 6 项完成。
 
 - [范围复核与旧编号对照](docs/milestones/scope.md) · [人工与外部放行](docs/milestones/external.md) · [版本政策](VERSIONING.md) · [迁移](MIGRATION.md) · [发布](RELEASING.md)
 - 共享 Core、蓝图生成、四端原生渲染、GenUI、Composer、主题与双语站均已有实现。按当前候选核实差异。已完成记录和旧排期保存在[原路线图](ROADMAP.history.md)与[原工作包](SUBAGENT-PLAN.history.md)，旧指令不再执行。
@@ -27,19 +29,27 @@
 
 ## 里程碑二
 
-**0.1.x 的目标是让扩展能力、页面区块和设计工具在可比较的条件下落地。** 从 RC-08 的冻结版本单独演进，保留首发候选。外部发布与本地开发状态分别记录。Q0–Q8 是开发顺序，不承诺具体发版号。
+**0.1.x 的目标是让扩展能力、页面区块和设计工具在可比较的条件下落地。** 按本次授权从 RC-04 的冻结版本单独演进，保留首发候选。外部发布与本地开发状态分别记录。Q0–Q8 是开发顺序，不承诺具体发版号。
 
-| 阶段 | 任务单                                                             | 任务数 | 阶段出口                                            |
-| ---- | ------------------------------------------------------------------ | -----: | --------------------------------------------------- |
-| Q0   | [冻结参照与版本边界](docs/milestones/0.1.x/foundation.md)          |      6 | 保留 M1 参照，厘清兼容性、决策与协作规则。          |
-| Q1   | [先留视觉、性能与无障碍基线](docs/milestones/0.1.x/measurement.md) |      6 | 先记录实际表现与计算口径，后续变化可比较。          |
-| Q2   | [缩短开发反馈时间](docs/milestones/0.1.x/workflow.md)              |      4 | 按需生成、复用四端沙盒、提交前快速反馈。            |
-| Q3   | [扩展能力与公共接口](docs/milestones/0.1.x/extension.md)           |      8 | 默认值、宿主、浮层与加载边界稳定后再扩展界面。      |
-| Q4   | [环境与主题适配](docs/milestones/0.1.x/environment.md)             |      6 | 容器、窄屏、广色域与桌面适配有回退。                |
-| Q5   | [可复用页面区块](docs/milestones/0.1.x/blocks.md)                  |      7 | 登录打样，扩展设置、仪表盘与对话，保留表格边界。    |
-| Q6   | [文档、编辑器与设计工具](docs/milestones/0.1.x/integrations.md)    |      8 | 从稳定元数据派生编辑器提示、在线示例与 Figma 资产。 |
-| Q7   | [复核用户与代理的实际体验](docs/milestones/0.1.x/quality.md)       |      5 | 逐组件回看人工与代理证据、性能差和遗留风险。        |
-| Q8   | [最后做模型评测](docs/milestones/0.1.x/evaluation.md)              |      4 | 先核算样本成本，再决定完整矩阵。                    |
+| 阶段 | 任务单                                                             | 任务数 | 阶段出口                                                       |
+| ---- | ------------------------------------------------------------------ | -----: | -------------------------------------------------------------- |
+| Q0   | [冻结参照与版本边界](docs/milestones/0.1.x/foundation.md)          |      6 | 保留 M1 参照，厘清兼容性、决策与协作规则。                     |
+| Q1   | [先留视觉、性能与无障碍基线](docs/milestones/0.1.x/measurement.md) |      6 | 先记录实际表现与计算口径，后续变化可比较。                     |
+| Q2   | [缩短开发反馈时间](docs/milestones/0.1.x/workflow.md)              |      4 | 按需生成、复用四端沙盒、提交前快速反馈。                       |
+| Q3   | [扩展能力与公共接口](docs/milestones/0.1.x/extension.md)           |      8 | 默认值、宿主、浮层与加载边界稳定后再扩展界面。                 |
+| Q4   | [环境与主题适配](docs/milestones/0.1.x/environment.md)             |      6 | 容器、窄屏、广色域与桌面适配有回退。                           |
+| Q5   | [可复用页面区块](docs/milestones/0.1.x/blocks.md)                  |      7 | 登录打样，扩展设置、仪表盘与对话，保留表格边界。               |
+| Q6   | [文档、编辑器与设计工具](docs/milestones/0.1.x/integrations.md)    |      8 | 由同版元数据生成免费开放的本地示例、主题、组件图册与代码映射。 |
+| Q7   | [复核用户与代理的实际体验](docs/milestones/0.1.x/quality.md)       |      5 | 逐组件回看人工与代理证据、性能差和遗留风险。                   |
+| Q8   | [最后做模型评测](docs/milestones/0.1.x/evaluation.md)              |      4 | 先核算样本成本，再决定完整矩阵。                               |
+
+## 里程碑三
+
+让编码助手在真实工程里先识别环境，再按当前任务获取可用组件、交互限制和本地示例。独立于 M2 付费评测，沿用四端原生和既有公共包约束。没有模型胜率结论。
+
+- [R0 识别项目与组件能力](docs/milestones/m3/project.md)
+- [R1 按任务取用设计与代码资料](docs/milestones/m3/brief.md)
+- [R2 接入开发流程与交付](docs/milestones/m3/handoff.md)
 
 ## 任务交接规则
 

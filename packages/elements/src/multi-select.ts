@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 47109042fde2923f
+// @generated d4f5682cbe861f08
 import {
   announceFormValue,
   fieldValidityProps,
@@ -40,6 +40,11 @@ import { el, hide, list, lit, text, use } from "./runtime/render.js";
 export interface WuiMultiSelectEventMap extends HTMLElementEventMap {
   /** The value a user asked for. Cancelable: preventing it keeps the value as it was. */
   "value-change": CustomEvent<readonly string[]>;
+  /**
+   * MultiSelect asks before a press outside closes it, dispatched on its element with the DOM
+   * event as its detail; it bubbles. Cancelable: preventing it refuses the step.
+   */
+  "interact-outside": CustomEvent<MouseEvent>;
 }
 
 /** MultiSelect's plan, compiled: its parts, its models and its controller. */
@@ -503,7 +508,7 @@ const family: Family = {
       ],
       b: [
         [layer, { an: (x: X) => x.ref("trigger"), of: 4, mw: 1 }],
-        [outsidePress, { i: (x: X) => [x.ref("container")] }],
+        [outsidePress, { i: (x: X) => [x.ref("container")], k: "interact-outside", r: true }],
         [
           effects,
           [

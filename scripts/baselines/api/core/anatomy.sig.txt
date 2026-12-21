@@ -60,3 +60,4 @@ anatomy.toast	toast: ComponentAnatomy<"toast", "root" | "content" | "action" | "
 anatomy.tooltip	tooltip: ComponentAnatomy<"tooltip", "root" | "trigger" | "content" | "arrow">
 anatomy.transfer	transfer: ComponentAnatomy<"transfer", "root" | "item" | "source" | "list" | "selectAll" | "target" | "search" | "itemCheckbox" | "controls" | "moveTrigger">
 createAnatomy	function createAnatomy<const Name extends string, const Parts extends readonly string[]>(name: Name, parts: Parts): ComponentAnatomy<Name, Parts[number]>
+partIdentity	function partIdentity(component: string, part: string, value?: unknown): string | undefined

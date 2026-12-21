@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FormatQueue } from "../../core/scripts/format-files";
+import { collectOutput, FormatQueue, generatorMode as mode } from "../../core/scripts/format-files";
 import { type CoreTypes, coreTypes } from "../../core/src/blueprint/core-types";
 import {
   type Blueprint,
@@ -24,6 +24,7 @@ import {
   classTemplate,
   type Expr,
   exprType,
+  isConfigurableVariant,
   isRef,
   isUniqueValuePart,
   type ModelPlan,
@@ -42,7 +43,6 @@ const svelte = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(svelte, "..", "..");
 const src = join(svelte, "src");
 const components = join(src, "components");
-const mode = process.argv.includes("--check") ? "check" : "write";
 const COMMAND = "`pnpm --filter @weiui/svelte generate`";
 
 /* ── Names ───────────────────────────────────────────────────────────────────────────────────── */
@@ -750,6 +750,8 @@ class PartPrinter {
     for (const prop of part.props) {
       const initial = this.defaultOf(prop);
       if (prop.model !== undefined) fields.push(`${prop.name} = $bindable()`);
+      else if (isConfigurableVariant(part, prop))
+        fields.push(`${prop.name}: explicit${cap(prop.name)}`);
       else fields.push(initial === undefined ? prop.name : `${prop.name} = ${initial}`);
     }
     for (const model of this.reported()) fields.push(changeProp(model.name));
@@ -1472,8 +1474,9 @@ class PartPrinter {
       this.binding("page.svelte.ts", "useOutsidePress");
       const inside = [main.slice(6), ...part.outsidePress.map((each) => this.expr(each))];
       const ask = this.ask("outsidePress");
+      const callback = ask !== undefined && part.asksFromRoot?.includes(ask) ? `root.${ask}` : ask;
       script.push(
-        `useOutsidePress(() => [${inside.join(", ")}], ${ctrl}, ${openFn}${ask === undefined ? "" : `, () => ${ask}`});`,
+        `useOutsidePress(() => [${inside.join(", ")}], ${ctrl}, ${openFn}${callback === undefined ? "" : `, () => ${callback}`});`,
       );
     }
     if (part.scrollOutside !== undefined && main && openFn) {
@@ -1683,6 +1686,18 @@ class PartPrinter {
     this.imports.add("./types.ts", `${part.name}Props`, true);
     {
       const at = part.root && plan.provider === "ai" ? 2 : 0;
+      const configurable = part.props.filter((prop) => isConfigurableVariant(part, prop));
+      if (configurable.length > 0) {
+        this.usesEnv = true;
+        script.splice(
+          at,
+          0,
+          ...configurable.map((prop) => {
+            const explicit = `explicit${cap(prop.name)}`;
+            return `const ${prop.name} = $derived(${explicit} === undefined ? env().defaults?.${part.name}?.${prop.name} ?? ${JSON.stringify(prop.default)} : ${explicit});`;
+          }),
+        );
+      }
       for (const reader of this.usesPage) {
         this.binding("config.svelte.ts", `use${reader}`);
         script.splice(at, 0, `const env${reader} = use${reader}();`);
@@ -1996,6 +2011,7 @@ try {
       problems.push(`${shown} is not a generated file: move it away, then regenerate`);
       continue;
     }
+    if (collectOutput(path, current, text)) continue;
     if (mode === "write") {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, text);

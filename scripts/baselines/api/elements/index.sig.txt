@@ -38,6 +38,7 @@ WuiAutoCompleteElement.required	required: boolean
 WuiAutoCompleteElement.value	value: string
 WuiAutoCompleteEventMap	interface WuiAutoCompleteEventMap extends HTMLElementEventMap
 WuiAutoCompleteEventMap."input-value-change"	"input-value-change": CustomEvent<string>
+WuiAutoCompleteEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiAutoCompleteEventMap."open-change"	"open-change": CustomEvent<boolean>
 WuiAutoCompleteEventMap."value-change"	"value-change": CustomEvent<string>
 WuiAvatarElement	class WuiAvatarElement extends WuiElement<WuiAvatarEventMap>
@@ -157,6 +158,7 @@ WuiComboboxElement.required	required: boolean
 WuiComboboxElement.value	value: string
 WuiComboboxEventMap	interface WuiComboboxEventMap extends HTMLElementEventMap
 WuiComboboxEventMap."input-value-change"	"input-value-change": CustomEvent<string>
+WuiComboboxEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiComboboxEventMap."open-change"	"open-change": CustomEvent<boolean>
 WuiComboboxEventMap."value-change"	"value-change": CustomEvent<string>
 WuiCommandPaletteElement	class WuiCommandPaletteElement extends WuiElement<WuiCommandPaletteEventMap>
@@ -200,6 +202,7 @@ WuiDatePickerElement.range	range: CalendarRange | undefined
 WuiDatePickerElement.value	value: Date | null
 WuiDatePickerElement.variant	variant: "trigger" | "input"
 WuiDatePickerEventMap	interface WuiDatePickerEventMap extends HTMLElementEventMap
+WuiDatePickerEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiDatePickerEventMap."value-change"	"value-change": CustomEvent<Date | null>
 WuiDialogElement	class WuiDialogElement extends WuiElement<WuiDialogEventMap>
 WuiDialogElement.family	static readonly family: Family
@@ -385,6 +388,7 @@ WuiMultiSelectElement.required	required: boolean
 WuiMultiSelectElement.selectAll	selectAll: boolean
 WuiMultiSelectElement.value	value: readonly string[]
 WuiMultiSelectEventMap	interface WuiMultiSelectEventMap extends HTMLElementEventMap
+WuiMultiSelectEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiMultiSelectEventMap."value-change"	"value-change": CustomEvent<readonly string[]>
 WuiPaginationElement	class WuiPaginationElement extends WuiElement<WuiPaginationEventMap>
 WuiPaginationElement.family	static readonly family: Family
@@ -486,6 +490,7 @@ WuiSelectElement.open	open: boolean
 WuiSelectElement.required	required: boolean
 WuiSelectElement.value	value: string
 WuiSelectEventMap	interface WuiSelectEventMap extends HTMLElementEventMap
+WuiSelectEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiSelectEventMap."open-change"	"open-change": CustomEvent<boolean>
 WuiSelectEventMap."value-change"	"value-change": CustomEvent<string>
 WuiSidebarElement	class WuiSidebarElement extends WuiElement<WuiSidebarEventMap>
@@ -684,6 +689,7 @@ WuiTreeViewEventMap."selected-change"	"selected-change": CustomEvent<string>
 WuiTreeViewEventMap."selected-ids-change"	"selected-ids-change": CustomEvent<readonly string[]>
 WuiVisuallyHiddenElement	class WuiVisuallyHiddenElement extends WuiVisualElement
 WuiVisuallyHiddenElement.family	static readonly family: VisualFamily
+connectDefaults	function connectDefaults(root: Element | ShadowRoot): () => void
 defineAccordion	function defineAccordion(): void
 defineAlert	function defineAlert(): void
 defineAll	function defineAll(): void

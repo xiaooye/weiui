@@ -54,7 +54,7 @@ export function RuntimeMatrix({ locale = renderLocale().content }: Localized) {
           <tr key={entry.name}>
             <td>{entry.name}</td>
             <td>{entry.portability}</td>
-            <td>{entry.status}</td>
+            <td>{t[entry.status]}</td>
             {RUNTIMES.map((runtime) => (
               <td key={runtime}>{cell(entry.frameworks[runtime])}</td>
             ))}

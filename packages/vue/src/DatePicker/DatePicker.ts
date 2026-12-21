@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9297a141f6e259ea
+// @generated 7c75a62b009ca430
 import {
   announceFormValue,
   type CalendarMode,
@@ -54,6 +54,7 @@ export const DatePickerContext = /* @__PURE__ */ createContext<
     readonly firstDayOfWeek: () => CalendarWeekday;
     readonly monthChoice: () => boolean;
     readonly locale: () => string | undefined;
+    readonly onInteractOutside: () => ((event: MouseEvent) => void) | undefined;
   }
 >("DatePicker");
 
@@ -109,6 +110,11 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
     form: String,
     /** The BCP 47 locale its date and calendar follow. Default: the provider's. */
     locale: String,
+    /**
+     * Called when a press lands outside the calendar and the date control. Call
+     * `event.preventDefault()` to keep it open.
+     */
+    onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
   },
   emits: { "update:modelValue": (_value: Date | null) => true },
   slots: Object as SlotsType<{ topSlot?: () => VNode[] }>,
@@ -163,6 +169,7 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
       firstDayOfWeek: () => props.firstDayOfWeek,
       monthChoice: () => props.monthChoice,
       locale: () => props.locale,
+      onInteractOutside: () => props.onInteractOutside,
     });
     useFormReset(
       () => formAnchor.value,
@@ -292,6 +299,7 @@ export const DatePickerContent = /* @__PURE__ */ defineComponent({
       () => [content.value, root.control.value],
       root.controller,
       () => root.read().isOpen(),
+      () => root.onInteractOutside(),
     );
     useOverlayLayer(
       () => root.read().isOpen(),

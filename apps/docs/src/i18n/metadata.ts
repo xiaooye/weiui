@@ -13,7 +13,10 @@ export function siteMetadata(locale: Locale): Metadata {
     description: messages.site.description,
     // The site search for agents, as `<meta name="agent:…">` (see `searchAdvert`).
     other: Object.fromEntries(
-      Object.entries(searchAdvert(siteConfig.url)).map(([key, value]) => [`agent:${key}`, value]),
+      Object.entries(searchAdvert(siteConfig.url, locale)).map(([key, value]) => [
+        `agent:${key}`,
+        value,
+      ]),
     ),
   };
 }
@@ -33,5 +36,29 @@ export function pageAlternates(
   return {
     canonical: localizePath(route, locale),
     languages: alternatesOf(route, siteConfig.url),
+  };
+}
+
+/** Metadata for a public page, including its canonical address and social preview. */
+export function pageMetadata(
+  route: string,
+  locale: Locale,
+  { title, description }: { title: string; description: string },
+  translated = true,
+): Metadata {
+  const alternates = pageAlternates(route, locale, translated);
+  return {
+    title,
+    description,
+    alternates,
+    openGraph: {
+      type: "website",
+      siteName: siteConfig.name,
+      title,
+      description,
+      url: translated ? localizePath(route, locale) : route,
+      locale: translated && locale === "zh" ? "zh_CN" : "en_US",
+    },
+    twitter: { card: "summary", title, description },
   };
 }

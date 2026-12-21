@@ -1,9 +1,10 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7c9a86b35e37a33a
+// @generated accceb15a99ec81d
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { AvatarGroupContext, AvatarGroupRegistry } from "../AvatarGroup/AvatarGroup";
 import { asChild } from "../binding/as-child";
+import { useConfig } from "../binding/config";
 import { diagnosed } from "../binding/diagnostics";
 import { withListener } from "../binding/part-props";
 import { useRegistration } from "../binding/slots";
@@ -26,10 +27,22 @@ export const Avatar = /* @__PURE__ */ defineComponent({
     /** What the picture shows. Default: the name. */
     alt: String,
     /** @remarks Diameter of the avatar. */
-    size: { type: String as PropType<"sm" | "md" | "lg" | "xl">, default: "md" },
+    size: { type: String as PropType<"sm" | "md" | "lg" | "xl">, default: undefined },
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
-  setup(props, { attrs, slots }) {
+  setup(supplied, { attrs, slots }) {
+    const env = useConfig();
+    const fallback = { size: "md" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.Avatar?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     const avatarGroup = AvatarGroupContext.optional();
     const avatar = ref<HTMLElement | null>(null);
     const localFailed = ref(false);

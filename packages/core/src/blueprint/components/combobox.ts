@@ -79,6 +79,13 @@ export const combobox = blueprint({
       args: [labelOf(element("input"))],
       when: call("isOpen"),
       outsidePress: [element("input")],
+      asks: {
+        onInteractOutside: {
+          before: "outsidePress",
+          description:
+            "Called when a press lands outside the list and its field. Call `event.preventDefault()` to keep it open.",
+        },
+      },
       layer: { anchor: element("input"), offset: 4, matchWidth: true },
       // A press in the list keeps focus in the field.
       on: { mousedown: preventDefault },

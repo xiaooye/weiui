@@ -1,6 +1,7 @@
 AiProvider	const AiProvider: Vue component
 AiProvider.$props.announce	announce?: "complete" | "sentences" | "status"
 AiProvider.$props.announcer	announcer?: Announcer
+AiProvider.$props.defaults	defaults?: ComponentDefaults
 AiProvider.$props.dir	dir?: "ltr" | "rtl"
 AiProvider.$props.locale	locale?: string
 AiProvider.$props.strings	strings?: Partial<AiStrings>

@@ -16,9 +16,10 @@ AccordionTrigger	function AccordionTrigger({ children, ...props }: AccordionTrig
 AccordionTriggerProps	interface AccordionTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
 AccordionTriggerProps.children	children: ReactNode
 Combobox	function Combobox({ children, defaultValue, onValueChange }: ComboboxProps): import("react").JSX.Element
-ComboboxContent	function ComboboxContent({ children, ...props }: ComboboxContentProps): import("react").JSX.Element | null
+ComboboxContent	function ComboboxContent({ children, onInteractOutside, ...props }: ComboboxContentProps): import("react").JSX.Element | null
 ComboboxContentProps	interface ComboboxContentProps extends HTMLAttributes<HTMLDivElement>
 ComboboxContentProps.children	children: ReactNode
+ComboboxContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 ComboboxEmpty	function ComboboxEmpty({ children }: ComboboxEmptyProps): import("react").JSX.Element
 ComboboxEmptyProps	interface ComboboxEmptyProps
 ComboboxEmptyProps.children	children: ReactNode
@@ -132,9 +133,10 @@ PopoverTriggerProps	interface PopoverTriggerProps extends ButtonHTMLAttributes<H
 PopoverTriggerProps.asChild	asChild?: boolean
 PopoverTriggerProps.children	children: ReactNode
 Select	function Select({ children, defaultValue, value, onValueChange, name, form, required, }: SelectProps): import("react").JSX.Element
-SelectContent	function SelectContent({ children, ...props }: SelectContentProps): import("react").JSX.Element | null
+SelectContent	function SelectContent({ children, onInteractOutside, ...props }: SelectContentProps): import("react").JSX.Element | null
 SelectContentProps	interface SelectContentProps extends HTMLAttributes<HTMLDivElement>
 SelectContentProps.children	children: ReactNode
+SelectContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 SelectItem	function SelectItem({ value, children, disabled, ...props }: SelectItemProps): import("react").JSX.Element
 SelectItemProps	interface SelectItemProps extends HTMLAttributes<HTMLDivElement>
 SelectItemProps.children	children: ReactNode
@@ -622,16 +624,18 @@ UseTreeViewOptions.selectionMode	selectionMode?: "single" | "multiple"
 WeiUIConfig	interface WeiUIConfig
 WeiUIConfig.announce	readonly announce: AnnounceMode
 WeiUIConfig.announcer	readonly announcer: Announcer | undefined
+WeiUIConfig.defaults	readonly defaults?: ComponentDefaults | undefined
 WeiUIConfig.dir	readonly dir: TextDirection
 WeiUIConfig.format	readonly format: WeiFormat
 WeiUIConfig.locale	readonly locale: string
 WeiUIConfig.provided	readonly provided: boolean
 WeiUIConfig.strings	readonly strings: WeiUIStrings
-WeiUIProvider	function WeiUIProvider({ children, locale, dir, strings, announce, announcer, }: WeiUIProviderProps): import("react").JSX.Element
+WeiUIProvider	function WeiUIProvider({ children, defaults, locale, dir, strings, announce, announcer, }: WeiUIProviderProps): import("react").JSX.Element
 WeiUIProviderProps	interface WeiUIProviderProps
 WeiUIProviderProps.announce	announce?: AnnounceMode
 WeiUIProviderProps.announcer	announcer?: Announcer
 WeiUIProviderProps.children	children?: ReactNode
+WeiUIProviderProps.defaults	defaults?: ComponentDefaults
 WeiUIProviderProps.dir	dir?: TextDirection
 WeiUIProviderProps.locale	locale?: string
 WeiUIProviderProps.strings	strings?: WeiStringsOverride
@@ -711,6 +715,7 @@ internal:CommandPaletteController	as in core/index.sig.txt
 internal:CommandPaletteFilter	as in core/index.sig.txt
 internal:CommandPaletteItem	as in core/index.sig.txt
 internal:CommandPaletteRecent	as in core/index.sig.txt
+internal:ComponentDefaults	as in core/index.sig.txt
 internal:DatePickerController	as in core/index.sig.txt
 internal:DialogController	as in core/index.sig.txt
 internal:DrawerController	as in core/index.sig.txt

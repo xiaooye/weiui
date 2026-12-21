@@ -187,6 +187,7 @@ Combobox.defaultValue: its state: bind `value` to data
 Combobox.open: the list opens and closes with the person
 Combobox.options: its items are its item children
 Combobox.form: names a form element of the host page
+Combobox.onInteractOutside: a function
 Combobox.onInputValueChange: a function
 Combobox.onValueChange: a function
 Combobox.onOpenChange: a function
@@ -208,6 +209,7 @@ AutoComplete.defaultValue: its state is the text: a suggestion picked fills it
 AutoComplete.open: the list opens and closes with the person
 AutoComplete.options: its items are its item children
 AutoComplete.form: names a form element of the host page
+AutoComplete.onInteractOutside: a function
 AutoComplete.onInputValueChange: a function
 AutoComplete.onValueChange: a function
 AutoComplete.onOpenChange: a function
@@ -225,6 +227,7 @@ MultiSelect.creatable: a choice made up is no item: the document lists every cho
 MultiSelect.onCreate: a function
 MultiSelect.options: its items are its item children
 MultiSelect.form: names a form element of the host page
+MultiSelect.onInteractOutside: a function
 MultiSelect.onValueChange: a function
 MultiSelect.children: a node's children are its `children`
 MultiSelect.id: ids in the page belong to the host
@@ -307,6 +310,7 @@ DatePicker.isDateDisabled: a function
 DatePicker.presets: shortcuts such as "last 7 days" count from the day it is read, which the host knows
 DatePicker.form: names a form element of the host page
 DatePicker.locale: the document's locale applies
+DatePicker.onInteractOutside: a function
 DatePicker.onValueChange: a function
 DatePicker.topSlot: the host's content above the calendar
 DatePicker.children: a node's children are its `children`

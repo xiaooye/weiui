@@ -1,4 +1,5 @@
 "use client";
+import { Moon, Sun } from "@weiui/icons/react";
 
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@weiui/react";
 import { useEffect, useState } from "react";
@@ -20,6 +21,7 @@ export function ThemeToggle() {
   useEffect(() => {
     if (!mounted) return;
     const resolved = resolveTheme(theme);
+    document.documentElement.dataset.preference = theme;
     document.documentElement.dataset.theme = resolved;
     document.documentElement.classList.toggle("dark", resolved === "dark");
     if (theme === "system") {
@@ -45,7 +47,25 @@ export function ThemeToggle() {
 
   const messages = useMessages();
   const label = messages.theme[theme];
-  const icon = theme === "light" ? "\u2600" : theme === "dark" ? "\u263E" : "\u2318";
+  const icon = (
+    <>
+      <Sun size={19} data-mode="light" />
+      <Moon size={19} data-mode="dark" />
+      <svg
+        data-mode="system"
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        aria-hidden="true"
+      >
+        <rect x="2" y="3.5" width="20" height="14" rx="2" />
+        <path d="M12 18v3m-5 0h10" />
+      </svg>
+    </>
+  );
 
   return (
     <Tooltip side="bottom">
@@ -58,7 +78,9 @@ export function ThemeToggle() {
           aria-label={format(messages.theme.button, { theme: label })}
           suppressHydrationWarning
         >
-          <span aria-hidden="true">{icon}</span>
+          <span className="wui-theme-symbol" aria-hidden="true">
+            {icon}
+          </span>
         </Button>
       </TooltipTrigger>
       <TooltipContent>{format(messages.theme.tooltip, { theme: label })}</TooltipContent>

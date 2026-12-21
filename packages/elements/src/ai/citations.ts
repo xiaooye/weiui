@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/ai/citations.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 09e6946522cc9fb7
-import { AI_STRINGS, createCitationsController, type SourcePart } from "@weiui/core/ai";
+// @generated 2fceda60bf74a379
+import { createCitationsController, type SourcePart } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import {
   type Dyn,
   define,
@@ -366,7 +367,7 @@ const family: Family = {
       numbers: () => x.p("numbers"),
       linkTarget: x.p("linkTarget"),
       allowedProtocols: x.p("allowedProtocols"),
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

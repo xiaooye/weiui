@@ -1,12 +1,34 @@
-import { Preview } from "../../../../../components/preview/Preview";
+import { AdaptiveSettings } from "../../../../../components/demos/AdaptiveSettings";
 
-# 布局配方
+# 常见应用布局
 
-五种典型的应用布局，完全用 WeiUI 的基础组件拼成。复制源码，换上你的内容，发布。
+五个示例展示如何组合 WeiUI 的布局基础组件。先找到与应用结构最接近的示例，再根据实际内容调整区域尺寸、滚动方式与响应式布局。
+
+## 导出可运行的页面
+
+在已完成本地构建的 WeiUI 仓库中，选择页面、运行时和语言。以下命令会把登录页和当前组件包复制到新目录。导出中文版时，将 `--locale en` 改为 `--locale zh`。
+
+```sh
+node scripts/blocks/export.mjs --block login --framework vue --locale en --out ../login-vue
+cd ../login-vue
+pnpm install
+pnpm dev
+```
+
+`--framework` 支持 `react`、`vue`、`svelte` 和 `elements`。运行 `node scripts/blocks/export.mjs --list` 查看机器可读清单。内置数据只在当前页面生效，示例不会发送凭据或调用模型。
+
+| 页面 | 选项 | 在 main.js 中接入应用 |
+| --- | --- | --- |
+| 登录 | `login` | 向 `connect` 传入 `submit(data, signal)` 和 `recover()` |
+| 设置 | `settings` | 用 `submit` 保存资料，用 `onDirtyChange` 保护未保存的更改 |
+| 仪表盘 | `dashboard` | `load(period, signal)` 返回包含 `label` 和 `count` 的数组 |
+| 对话 | `conversation` | `respond(message, signal)` 返回逐段输出纯文本的异步迭代器 |
+
+对话使用预览版 AI 组件。仪表盘用文字和量表展示数据。图表和[数据表格](/docs/components/data)目前只提供 React 入口。
 
 ## 1. 侧边栏 + 主区域
 
-默认的应用外壳——起始侧是常驻导航，末尾侧是内容。在窄视口下，把侧边栏移进 Drawer（见下文）。
+适用于有常驻导航的应用。起始侧放置导航，主区域展示页面内容。在窄视口下，可以将侧栏移入 Drawer。
 
 ```tsx
 import type { ReactNode } from "react";
@@ -32,17 +54,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 ### 让侧边栏吸顶
 
-给 Sidebar 加上 `position: sticky; top: 0; block-size: 100vh;`，主列滚动时它就留在屏幕上。在 WeiUI 里，Sidebar 已经通过 CSS 层在 `.wui-sidebar` 里做了这件事——不需要你手动写样式。
+侧栏使用 `position: sticky; top: 0; block-size: 100vh;`，即可在主区域滚动时保持可见。WeiUI 已在 `.wui-sidebar` 的 CSS 样式中提供该布局。
 
 ### 在窄视口下折叠
 
-在移动端把 Sidebar 包进 Drawer（见 [Sidebar 与 Drawer](/docs/components/sidebar-drawer#mobile-turn-the-sidebar-into-a-sheet)），并通过 AppBar 里的菜单按钮来开关。
+窄视口下，将 Sidebar 移入 Drawer（见 [Sidebar 与 Drawer](/docs/components/sidebar-drawer#mobile-turn-the-sidebar-into-a-sheet)），并在 AppBar 中提供菜单按钮，便于打开和关闭。
 
 ---
 
 ## 2. 圣杯布局
 
-页眉、页脚、两个侧栏——这个经典布局在 flexbox 时代很难做，用 CSS Grid 则轻而易举。
+适用于具有页眉、页脚和左右侧栏的应用。通过 CSS Grid 可以定义三个纵向内容区域，并让页眉和页脚跨越整个网格。
 
 ```tsx
 import type { ReactNode } from "react";
@@ -78,13 +100,13 @@ export function HolyGrail({ leftNav, rightRail, footer, children }: HolyGrailPro
 }
 ```
 
-这个 Grid 用的是固定的列轨道；在窄视口下，用媒体查询换掉 `templateColumns` 模板，或者把两侧的栏移进 Drawer。
+示例采用固定列轨道。适配窄视口时，可通过媒体查询替换 `templateColumns` 模板，或将两侧导航及辅助内容移入 Drawer。
 
 ---
 
 ## 3. 主视觉 + 卡片网格
 
-营销页 / 仪表盘落地页。主视觉撑满整个宽度；下面的网格按能放下的列数重排。
+适用于营销页和仪表盘首页。主视觉区域占满整行，下方卡片网格根据可用宽度调整列数。
 
 ```tsx
 import { Stack, Container, Grid, Card, CardHeader, CardContent, Heading, Text, Button } from "@weiui/react";
@@ -136,17 +158,17 @@ export function HomeLanding() {
 
 ### 响应式的列
 
-Grid 的 `templateColumns` 接受任意 `grid-template-columns` 字符串，所以 `repeat(auto-fit, minmax(16rem, 1fr))` 不需要断点，就能从桌面的三列重排成平板的两列、手机的一列。
+Grid 的 `templateColumns` 支持任意 `grid-template-columns` 值。使用 `repeat(auto-fit, minmax(16rem, 1fr))` 可根据容器宽度自动调节列数，例如在桌面显示三列、平板两列、手机一列，无需分别定义断点。
 
 ### 卡片的容器查询
 
-每个 `<Card>` 都有 `container-type: inline-size`。在卡片内部，你可以用 `@container (inline-size > 340px) { ... }` 根据卡片的宽度——而不是视口——重新排布子元素。这样同一个 Card 在狭窄的侧栏里和在全宽的主视觉位置上可以呈现得不一样。
+每个 `<Card>` 都设置了 `container-type: inline-size`。卡片内容可以通过 `@container (inline-size > 340px) { ... }` 根据自身宽度重新排列，在窄侧栏和全宽区域中复用同一个 Card。
 
 ---
 
 ## 4. 仪表盘
 
-顶部一行指标，中间是图表，侧边是最近活动流，底部是表格。
+适用于需要同时浏览摘要和详情的页面。顶部展示关键指标，中部安排图表和最近活动，底部放置详细数据表。
 
 ```tsx
 import {
@@ -228,15 +250,15 @@ export function Dashboard({ metrics, chartData, events, tableRows, tableCols }: 
 
 ### 仪表盘提示
 
-- 指标卡片只放**一个数字 + 一个变化量 + 一个标签**。再多，这一行就成了文字的坟场。
-- 把图表和表格放进带明确 Header 的 Card——屏幕阅读器用户可以按标题跳转。
-- 把 DataTable 放在最底下，这样它可以占用纵向空间，而不会把摘要内容挤出屏幕。
+- 每张指标卡片优先展示一个数值、一个变化量和一个标签，便于快速浏览。
+- 将图表和表格放在带有明确 Header 的 Card 中，使屏幕阅读器用户可以按标题跳转。
+- 将 DataTable 放在底部，为表格保留纵向空间，同时保持摘要内容优先可见。
 
 ---
 
 ## 5. 认证流程（居中）
 
-单一用途的页面——登录、注册、重置。内容居中，logo 在上，表单宽度限制在约 360 px。
+登录、注册和密码重置适合居中的单任务布局。将品牌标识放在表单上方，并将表单宽度限制在约 360 px。
 
 ```tsx
 import type { ReactNode } from "react";
@@ -298,20 +320,34 @@ export function LoginPage() {
 
 ### 认证提示
 
-- 表单只放*现在*需要的字段。地址、账单、电话可以等到首次使用之后。
-- `autoComplete="current-password"`（登录）与 `autoComplete="new-password"`（注册）的区别很重要——浏览器 / 密码管理器对它们用的是不同的启发式规则。
-- 错误消息要*内联*显示，而不是放在上方的提示横幅里。用户从上往下读；底部的错误更容易被漏掉。
-- 认证页面是最值得给 `<main>` 地标配上清楚的 `aria-label` 的地方——屏幕阅读器用户经常落在这里。
+- 只收集当前任务需要的字段。地址、账单和电话可在后续需要时再收集。
+- 登录字段使用 `autoComplete="current-password"`，注册字段使用 `autoComplete="new-password"`，帮助浏览器和密码管理器识别密码用途。
+- 在对应字段附近显示错误消息，方便用户定位并修正输入。
+- 为认证页面的 `<main>` 地标提供明确的 `aria-label`，便于屏幕阅读器用户识别页面用途。
 
 ---
 
+## 根据卡片宽度排列设置项
+
+缩放窗口，观察名称和团队何时分成两列。打开“编辑资料”后，窄屏会从底部显示编辑面板。
+
+<AdaptiveSettings />
+
+在 `CardContent` 内给 `Grid` 加上 `data-layout="settings"`。卡片内宽达到 36rem 时，每列可用约 16rem。空间不足或浏览器不支持容器查询时，字段按原顺序排成一列。请让外层布局分配卡片宽度，避免同时指定固定列数。
+
+给 `DialogContent` 加上 `data-narrow="sheet"`，视口不超过 40rem 时面板贴近底边。更宽时恢复居中。两种布局共用同一个对话框，保留标题、取消按钮和焦点管理。Elements 把这两个属性分别放在 `<wui-grid>` 和 `<dialog data-part="content">` 上。
+
+### 为桌面窗口按钮留出空间
+
+已安装的桌面应用启用[窗口控件叠加](https://developer.mozilla.org/en-US/docs/Web/API/Window_Controls_Overlay_API)后，在顶端吸附或固定的 `AppBar` 上添加 `data-window-controls=""`。系统标题栏的可用区域可以拖动，导航和操作按钮位于其下方。普通浏览器沿用原布局。固定栏需要应用为正文预留实际栏高。
+
 ## 组合你自己的布局
 
-1. 决定哪个区域随滚动移动，哪个吸顶。
-2. 需要两个维度时选 Grid；一个维度用 Stack。
-3. 用 Container 在主列里确立阅读宽度。
-4. 让各个 Card 用它们自己的容器查询，而不是给网格一个唯一的断点。
-5. 优先用逻辑属性（`padding-inline-*`、`margin-block-*`），这样 RTL 支持是白送的。
-6. 每个新布局在做任何视觉打磨之前，都应该先通过纯键盘导航——Tab、Shift+Tab、Escape。
+1. 明确哪些区域随页面滚动，哪些区域需要保持可见。
+2. 二维布局使用 Grid，单向排列使用 Stack。
+3. 用 Container 限制主内容的阅读宽度。
+4. 通过容器查询让各个 Card 根据自身可用空间调整内部布局。
+5. 优先采用逻辑属性（`padding-inline-*`、`margin-block-*`），便于同时支持 LTR 和 RTL。
+6. 完成结构后，使用 Tab、Shift+Tab 和 Escape 体验整个页面的键盘操作，再调整视觉细节。
 
-如果一个布局总在跟你较劲，多半是你选的基础组件不对。用[布局基础组件的选择](/docs/patterns/layout-decisions)那一页再核对一下。
+如果布局需要大量定位或间距特例，可以参考[布局基础组件的选择](/docs/patterns/layout-decisions)，检查是否有更适合当前场景的组件。

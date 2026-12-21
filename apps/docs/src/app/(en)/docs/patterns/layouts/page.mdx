@@ -1,8 +1,30 @@
-import { Preview } from "../../../../../components/preview/Preview";
+import { AdaptiveSettings } from "../../../../../components/demos/AdaptiveSettings";
 
 # Layout Recipes
 
 Five canonical app layouts composed entirely from WeiUI primitives. Copy the source, swap your content in, ship.
+
+## Export a working page
+
+From a built WeiUI checkout, choose the page, runtime and language. This command copies the English sign-in page and the local component package to a new directory.
+
+```sh
+node scripts/blocks/export.mjs --block login --framework vue --locale en --out ../login-vue
+cd ../login-vue
+pnpm install
+pnpm dev
+```
+
+Choose `react`, `vue`, `svelte` or `elements` with `--framework`. Run `node scripts/blocks/export.mjs --list` for the machine-readable catalog. Sample data lives in this page only. The examples never send credentials or call a model.
+
+| Page | Option | Connect your app in main.js |
+| --- | --- | --- |
+| Sign in | `login` | Pass `submit(data, signal)` and `recover()` to `connect` |
+| Settings | `settings` | Save with `submit` and guard navigation with `onDirtyChange` |
+| Dashboard | `dashboard` | Return an array of `label` and `count` records from `load(period, signal)` |
+| Conversation | `conversation` | Return an async iterable of plain text chunks from `respond(message, signal)` |
+
+The conversation page uses preview AI components. The dashboard shows counts with text and meters. Charts and [data tables](/docs/components/data) are currently available in React only.
 
 ## 1. Sidebar + Main
 
@@ -304,6 +326,20 @@ export function LoginPage() {
 - The auth screen is the one place where a `<main>` landmark with a clear `aria-label` is most valuable — screen-reader users land here often.
 
 ---
+
+## Size settings to the card
+
+Resize the window to see the name and team move into separate columns. Open Edit profile on a narrow screen to try the bottom sheet.
+
+<AdaptiveSettings />
+
+Set `data-layout="settings"` on a `Grid` inside `CardContent`. At 36rem of inner card width, each field gets about 16rem. Narrow cards and browsers without container queries keep one column in source order. Let the parent size the card and leave the column count unset.
+
+Add `data-narrow="sheet"` to `DialogContent` to anchor it to the bottom at viewport widths up to 40rem. It returns to the center on wider screens. The same dialog retains its title, cancel action and focus management. In Elements, set these attributes on `<wui-grid>` and `<dialog data-part="content">` respectively.
+
+### Make room for window controls
+
+For an installed desktop app with [Window Controls Overlay](https://developer.mozilla.org/en-US/docs/Web/API/Window_Controls_Overlay_API) enabled, add `data-window-controls=""` to a sticky or fixed top `AppBar`. The available title bar area becomes a drag handle. Navigation and actions sit below it. Ordinary browser tabs keep the default layout. Reserve the full bar height above page content when using fixed positioning.
 
 ## Composing your own
 

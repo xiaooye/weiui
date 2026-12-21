@@ -15,7 +15,7 @@ import { isOpen, type Read } from "./moves.js";
 export function outsidePress(
   s: State,
   n: Inst,
-  spec: { o?: Read; i: (x: X) => unknown[]; k?: string },
+  spec: { o?: Read; i: (x: X) => unknown[]; k?: string; r?: boolean },
 ): Run {
   let stop: (() => void) | undefined;
   let overlay: OverlayEntry | undefined;
@@ -30,17 +30,26 @@ export function outsidePress(
       const open = isOpen(s, n, spec.o) && n.o !== null;
       if (open && !stop) {
         const document = s.h.ownerDocument;
-        overlay = enterOverlay(document, { content: () => n.o as HTMLElement | null });
+        overlay = enterOverlay(document, {
+          content: () => n.o as HTMLElement | null,
+          owner: (spec.i(new X(s, n))[0] as Element | null | undefined) ?? null,
+        });
         stop = watchOutsidePress(document, {
           activation: "release",
           inside: () => [n.o, ...spec.i(new X(s, n))] as (Element | null)[],
           overlay,
           onPress: (event) => {
-            // Asked first, where the part asks: Core's `onInteractOutside`.
-            (s.c as Dyn).interactOutside?.(
-              event,
-              spec.k ? (each: Event) => asked(n.o ?? n.e, spec.k, each) : undefined,
-            );
+            const controller = s.c as Dyn;
+            if (spec.k) {
+              // Core needs a fresh cancellation decision, even if the DOM release was prevented.
+              const outside = new Event("interactoutside", { cancelable: true });
+              Object.defineProperty(outside, "target", { value: event.target });
+              controller.interactOutside?.(outside, () => {
+                const prevented = event.defaultPrevented;
+                const refused = asked(spec.r ? s.h : (n.o ?? n.e), spec.k, event);
+                if (refused || (!prevented && event.defaultPrevented)) outside.preventDefault();
+              });
+            } else controller.interactOutside?.(event);
             s.u();
           },
         });

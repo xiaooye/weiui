@@ -62,6 +62,9 @@ export function excerpt(content: string, terms: readonly string[]): string {
   const at = Math.min(...terms.map((term) => lower.indexOf(term)).filter((index) => index >= 0));
   const from = Number.isFinite(at) ? Math.max(0, at - EXCERPT / 4) : 0;
   let text = content.slice(from, from + EXCERPT);
+  const han = /\p{Script=Han}/u.test(text);
+  if (han)
+    return `${from > 0 ? "…" : ""}${text.trim()}${from + EXCERPT < content.length ? "…" : ""}`;
   if (from > 0) text = `…${text.replace(/^\S*\s/, "")}`;
   if (from + EXCERPT < content.length) text = `${text.replace(/\s\S*$/, "")}…`;
   return text.replace(/\s+/g, " ").trim();
@@ -74,10 +77,18 @@ export function searchMarkdown(
   siteUrl: string,
   limit = SEARCH_LIMIT,
 ): string {
-  const terms = queryTerms(query);
+  // Keep component names intact, but split Chinese questions into searchable words.
+  const words = /\p{Script=Han}/u.test(query)
+    ? Array.from(
+        new Intl.Segmenter("zh", { granularity: "word" }).segment(query),
+        (part) => part.segment,
+      ).join(" ")
+    : query;
+  const terms = queryTerms(words);
+  if (terms.length > 1) terms.push(query.toLowerCase().trim());
   const hits = rankEntries(entries, terms).slice(0, limit);
   const top = Math.max(1, ...hits.map((hit) => hit.score));
-  const lines = [`# Search results for: "${query.replace(/"/g, '\\"')}"`, ""];
+  const lines = [`# Search results for: "${query.replace(/\s+/g, " ").replace(/"/g, '\\"')}"`, ""];
   if (hits.length === 0) {
     lines.push(
       'No page matches. Try one or two words a component or a guide would use ("dialog", "tokens", "forms"), or read the overview at ' +

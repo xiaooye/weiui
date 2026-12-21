@@ -62,11 +62,11 @@ export const WEBMCP_LOADER = `(()=>{const ok=(h)=>!!h&&typeof h.registerTool==="
  * (https://isitagentready.com/.well-known/agent-skills/search-for-agents/SKILL.md): `<meta name="agent:…">`
  * in the HTML head, an `agent:` block in the Markdown front matter. `{query}` is literal.
  */
-export function searchAdvert(siteUrl: string) {
+export function searchAdvert(siteUrl: string, locale: Locale = DEFAULT_LOCALE) {
   return {
     instructions:
       "Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.",
-    endpoint: `${siteUrl}${AGENT_PATHS.search}?q={query}`,
+    endpoint: `${siteUrl}${AGENT_PATHS.search}?${locale === DEFAULT_LOCALE ? "" : `lang=${locale}&`}q={query}`,
     method: "GET",
     documentation: "https://developers.cloudflare.com/ai-search/how-to/search-for-agents/",
   } as const;

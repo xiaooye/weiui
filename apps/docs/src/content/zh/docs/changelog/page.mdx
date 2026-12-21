@@ -1,13 +1,13 @@
 # 更新日志
 
-WeiUI 目前是 **0.1.0**，即单一包 `@wx-dev/ui` 的首个版本。发布由 [Changesets](https://github.com/changesets/changesets) 驱动；包发布之后，每个版本的说明都在它的 [`CHANGELOG.md`](https://github.com/xiaooye/weiui/blob/main/packages/ui/CHANGELOG.md) 里。
+当前文档对应 WeiUI **0.1.0**，这是统一包 `@wx-dev/ui` 的首个版本。项目使用 [Changesets](https://github.com/changesets/changesets) 管理发布，包发布后的版本变更记录见 [`CHANGELOG.md`](https://github.com/xiaooye/weiui/blob/main/packages/ui/CHANGELOG.md)。
 
 ## 0.1.0
 
-- 一个包，每个运行时都是它的子路径：React、Vue、Svelte 5 和 Elements，建立在与框架无关的核心之上，共用一份样式表和一套令牌。
-- 公开名称遵循同一套规则，重命名有 codemod 可用：见[升级](/docs/migration/upgrading)。
-- 主题由生成器产出，对比度在构造时就已保证：见[主题定制](/docs/theming)。
-- AI 组件（预览）：见 [AI 组件](/docs/ai-components)。
-- 面向编码代理的 CLI、MCP 服务器和 `llms.txt`：见[与 AI 代理一起构建](/docs/ai-guide)。
+- 通过同一个包的子路径使用 React、Vue、Svelte 5 或 Elements 版组件。各运行时共享与框架无关的核心逻辑、样式表及设计令牌。
+- 统一公开 API 的命名规则，并提供用于重命名的 codemod。详见[升级](/docs/migration/upgrading)。
+- 使用主题生成器创建符合对比度要求的配色。详见[主题定制](/docs/theming)。
+- 提供构建聊天及代理交互界面的预览组件。详见 [AI 组件](/docs/ai-components)。
+- 提供面向 AI 编码代理的 CLI、MCP 服务器和 `llms.txt`。详见[与 AI 代理一起构建](/docs/ai-guide)。
 
-版本如何承诺、“预览”是什么意思，见 [`VERSIONING.md`](https://github.com/xiaooye/weiui/blob/main/VERSIONING.md)；还没做完的事见 [`ROADMAP.md`](https://github.com/xiaooye/weiui/blob/main/ROADMAP.md)。
+版本兼容性及预览 API 的政策见 [`VERSIONING.md`](https://github.com/xiaooye/weiui/blob/main/VERSIONING.md)。了解规划中的功能请查看 [`ROADMAP.md`](https://github.com/xiaooye/weiui/blob/main/ROADMAP.md)。

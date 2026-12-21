@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/ai/message-list.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated a0dc74ca7915856f
-import { AI_STRINGS, createMessageListController } from "@weiui/core/ai";
+// @generated ce95b180fe83cdb6
+import { createMessageListController } from "@weiui/core/ai";
 import { announce, announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import { effects } from "../runtime/effects.js";
 import {
   attr,
@@ -185,7 +186,7 @@ const family: Family = {
       get onLeave() {
         return ls(x, "leave") ? (d?: unknown) => x.emit("leave", d) : undefined;
       },
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x, 1),
       reducedMotion: () => reducedMotion(),

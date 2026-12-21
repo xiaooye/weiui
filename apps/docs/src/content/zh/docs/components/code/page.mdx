@@ -1,15 +1,15 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { CodeDemo } from "../../../../../components/demos/CodeDemo";
 
-# Code
+# 代码（Code）
 
 <Runtimes name="Code" />
 
 <RuntimeTabs component="Code" />
 
-行内或块级的代码片段。配合 CSS 层的 `wui-code` 样式，并使用字体排印令牌里的 JetBrains Mono。
+在句子中标记命令、变量或文件名时，用 `Code`。展示多行代码时，设置 `inline={false}`。
 
-<Preview label="Code——行内与块级">
+<Preview label="行内代码与代码块">
   <CodeDemo />
 </Preview>
 
@@ -28,10 +28,10 @@ const y = 2;`}
 
 <ApiReference component="Code" />
 
-其他所有原生 `<code>` / `<pre>` 属性都通过 `...props` 透传。
+原生 `<code>` 和 `<pre>` 的其余属性会传递给对应元素。
 
 ### 无障碍
 
-- 渲染的是原生 `<code>`（块级模式下还有 `<pre>`），所以辅助技术会把它当作代码读出来。
+- 行内代码使用原生 `<code>` 元素。代码块在外层使用 `<pre>` 保留缩进和换行。
 - 字号用相对单位，遵循操作系统的文字缩放。
-- 块级变体使用 `overflow-x-auto`，所以长行会滚动而不是重排。
+- 默认情况下，过长的代码行可以横向滚动。上方示例允许长行换行，方便在窄屏上阅读。

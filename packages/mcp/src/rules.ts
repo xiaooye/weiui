@@ -1,5 +1,6 @@
+import { partIdentity } from "@weiui/core";
 import { getComponentMetadata } from "@weiui/core/registry";
-import { getComponentSpec, specsOfComponent } from "@weiui/core/spec";
+import { type PartLocation, partPlacement, specsOfComponent } from "@weiui/core/spec";
 import { componentNames, IMPORT_SUBPATHS, nearest, partTag, pascal } from "./component-facts.js";
 import { attribute, camel, type JsxElement, type JsxFile, type JsxImport, readJsx } from "./jsx.js";
 import {
@@ -12,7 +13,6 @@ import {
   visibleNameMismatch,
 } from "./naming-rules.js";
 import { packageName, runtimeModule } from "./package-name.js";
-import { parentOf } from "./part-tree.js";
 import { partNamesFor, publicOptions } from "./spec-index.js";
 
 /** One finding of `check_usage`. `code` is stable: tools and CI may match on it. */
@@ -197,9 +197,8 @@ function validProps(component: string, context: LintContext): Set<string> {
 // ---------------------------------------------------------------------------------------------
 // WUI001  unknown component or part
 // ---------------------------------------------------------------------------------------------
-const unknownComponent: LintRule = {
-  code: "WUI001",
-  title: "A JSX tag that is no WeiUI component or part, or a slip of one's name",
+const unknownComponent = {
+  code: "WUI001" as const,
   check({ code, file, context, resolve, knownTags }) {
     const out: LintWarning[] = [];
     const declared = (tag: string): boolean =>
@@ -244,14 +243,13 @@ const unknownComponent: LintRule = {
     }
     return out;
   },
-};
+} satisfies Omit<LintRule, "title">;
 
 // ---------------------------------------------------------------------------------------------
 // WUI002  a prop the component does not have
 // ---------------------------------------------------------------------------------------------
-const unknownProp: LintRule = {
-  code: "WUI002",
-  title: "A prop the component does not have, with the nearest real name",
+const unknownProp = {
+  code: "WUI002" as const,
   check({ file, context, resolve }) {
     const out: LintWarning[] = [];
     for (const element of file.elements) {
@@ -275,55 +273,112 @@ const unknownProp: LintRule = {
     }
     return out;
   },
-};
+} satisfies Omit<LintRule, "title">;
 
 // ---------------------------------------------------------------------------------------------
-// WUI003  a part outside its parent
+// WUI003  an invalid part position or conflicting part identity
 // ---------------------------------------------------------------------------------------------
-const partOutsideParent: LintRule = {
-  code: "WUI003",
-  title: "A part rendered outside the part that must hold it",
+
+function staticValue(element: JsxElement, syntax: JsxFile["syntax"]): string | undefined {
+  if (element.hasSpread) return undefined;
+  const value = attribute(element, syntax === "html" ? "data-value" : "value");
+  if (value?.kind === "string") return value.value;
+  const expression = value?.value.trim();
+  if (value?.kind === "expression" && expression && /^(?:"[^"\\]*"|'[^'\\]*')$/.test(expression))
+    return expression.slice(1, -1);
+  return undefined;
+}
+
+/**
+ * The JSX reader gathers elements inside child expressions too, without retaining their branch
+ * relationships. An attribute expression's elements are not children at all. In either case
+ * there is insufficient information to claim two such positions are occupied simultaneously.
+ */
+function staticChild(parent: JsxElement, child: JsxElement): boolean {
+  return (
+    parent.children.some((entry) => entry.kind === "element" && entry.element === child) &&
+    !parent.children.some((entry) => entry.kind === "expression" && /<[A-Za-z_$>]/.test(entry.text))
+  );
+}
+
+const invalidPartStructure = {
+  code: "WUI003" as const,
   check({ file, context, resolve }) {
     const out: LintWarning[] = [];
+    const occupied = new Map<JsxElement, Set<string>>();
+    // Vue and Svelte readers flatten their template control-flow branches. Until their
+    // representation records those branches, a duplicate in one cannot prove coexistence.
+    const dynamicStructure = file.limitations?.some(({ message }) =>
+      /Dynamic|branch structure|Loop body|Snippet structure/.test(message),
+    );
     for (const element of file.elements) {
       const resolved = resolve(element.tag);
       if (!resolved?.part || resolved.part === "root") continue;
-      const entry = getComponentMetadata(resolved.component);
-      const parent = entry?.component ? parentOf(entry.component, resolved.part) : undefined;
-      if (!parent) continue;
-      let insideRoot = false;
-      let insideParent = false;
-      for (let up = element.parent; up; up = up.parent) {
+      const chain: PartLocation[] = [];
+      const nodes: JsxElement[] = [];
+      let simultaneous = !dynamicStructure;
+      for (let child = element, up = element.parent; up; child = up, up = up.parent) {
+        if (!staticChild(up, child)) simultaneous = false;
         const found = resolve(up.tag);
-        if (found?.component !== resolved.component) continue;
-        if (found.part === "root") {
-          insideRoot = true;
-          // A nested controller can implement a non-root part of its family.
-          if (
-            getComponentSpec(found.component)?.parts.some(
-              (p) => p.name === parent && p.methods.includes("getRootProps"),
-            )
-          )
-            insideParent = true;
+        if (!found) {
+          if (/^[A-Z$]|[.-]/.test(up.tag) || up.tag === "slot") break;
+          continue;
         }
-        if (found.part === parent) insideParent = true;
-        // What is written in a part that renders the parent around its content sits in the parent.
-        for (const around of context.childrenIn?.(up.tag) ?? [])
-          if (resolve(around)?.part === parent) insideParent = true;
+        const wrapped =
+          context.childrenIn?.(up.tag) ??
+          context.childrenIn?.(partTag(found.component, found.part ?? "root"));
+        chain.push({
+          ...found,
+          wraps: wrapped?.map(resolve).filter((tag): tag is ResolvedTag => !!tag),
+        });
+        nodes.push(up);
       }
-      if (insideRoot && !insideParent)
+      const placement = partPlacement(resolved, chain);
+      if (!placement) continue;
+      const owner = nodes[placement.owner];
+      if (!owner) continue;
+      const { parent } = placement;
+      if (!placement.valid) {
         out.push(
           warning(
             "WUI003",
             element.line,
             `<${element.tag}> belongs inside <${partTag(resolved.component, parent)}>.`,
-            `Wrap it in <${partTag(resolved.component, parent)}>.`,
+            `Wrap it in <${partTag(resolved.component, parent)}> within its own root.`,
           ),
         );
+        continue;
+      }
+
+      if (!simultaneous) continue;
+      const identity = partIdentity(
+        resolved.component,
+        resolved.part,
+        staticValue(element, file.syntax),
+      );
+      if (identity === undefined) continue;
+      // One controller owns the IDs, even across optional wrappers.
+      let identities = occupied.get(owner);
+      if (!identities) {
+        identities = new Set();
+        occupied.set(owner, identities);
+      }
+      if (identities.has(identity))
+        out.push(
+          warning(
+            "WUI003",
+            element.line,
+            `<${element.tag}> is repeated in <${partTag(resolved.component, parent)}>.`,
+            partIdentity(resolved.component, resolved.part) === undefined
+              ? "Give these parts distinct values."
+              : "Keep only one such part in this component.",
+          ),
+        );
+      identities.add(identity);
     }
     return out;
   },
-};
+} satisfies Omit<LintRule, "title">;
 
 // ---------------------------------------------------------------------------------------------
 // WUI006  a controlled value without its change handler
@@ -336,9 +391,8 @@ const SHOWN_WITHOUT_HANDLER: Readonly<Record<string, readonly string[]>> = {
   Stepper: ["activeStep"],
 };
 
-const controlledWithoutHandler: LintRule = {
-  code: "WUI006",
-  title: "A controlled prop (value, open, checked…) without its on…Change handler",
+const controlledWithoutHandler = {
+  code: "WUI006" as const,
   check({ file, context, resolve }) {
     const out: LintWarning[] = [];
     for (const element of file.elements) {
@@ -376,7 +430,7 @@ const controlledWithoutHandler: LintRule = {
     }
     return out;
   },
-};
+} satisfies Omit<LintRule, "title">;
 
 // ---------------------------------------------------------------------------------------------
 // WUI007  raw color or physical-direction property in an inline style
@@ -472,9 +526,8 @@ function styleDeclarations(
   );
 }
 
-const focusIndicator: LintRule = {
-  code: "WUI014",
-  title: "Positive tabindex or a removed focus indicator without an alternative",
+const focusIndicator = {
+  code: "WUI014" as const,
   check(input) {
     const out: LintWarning[] = [];
     const rules = [...input.code.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].flatMap((block) =>
@@ -554,11 +607,10 @@ const focusIndicator: LintRule = {
     }
     return out;
   },
-};
+} satisfies Omit<LintRule, "title">;
 
-const rawStyle: LintRule = {
-  code: "WUI007",
-  title: "A raw color or a physical-direction property in an inline style",
+const rawStyle = {
+  code: "WUI007" as const,
   check({ file }) {
     const out: LintWarning[] = [];
     for (const element of file.elements) {
@@ -601,7 +653,7 @@ const rawStyle: LintRule = {
     }
     return out;
   },
-};
+} satisfies Omit<LintRule, "title">;
 
 // ---------------------------------------------------------------------------------------------
 // WUI008 / WUI009
@@ -609,9 +661,8 @@ const rawStyle: LintRule = {
 const TAILWIND =
   /\b(?:inline-flex\b|items-(?:center|start|end|baseline|stretch)\b|justify-(?:center|start|end|between|around|evenly)\b|h-(?:\d+|\[\w)|w-(?:\d+|\[\w|full|screen)|p[xytrbl]-\d+|m[xy]-\d+|gap-\d+|bg-\[var\(|text-(?:sm|base|lg|xl|\d+xl)\b|rounded-(?:\[|(?:sm|md|lg|xl|full)\b))/;
 
-const tailwindLeak: LintRule = {
-  code: "WUI008",
-  title: "Tailwind utility classes in className",
+const tailwindLeak = {
+  code: "WUI008" as const,
   check({ file }) {
     const out: LintWarning[] = [];
     const seen = new Set<number>();
@@ -631,11 +682,10 @@ const tailwindLeak: LintRule = {
       }
     return out;
   },
-};
+} satisfies Omit<LintRule, "title">;
 
-const heavyImport: LintRule = {
-  code: "WUI009",
-  title: `A heavy component imported from the main ${runtimeModule("react")} barrel`,
+const heavyImport = {
+  code: "WUI009" as const,
   check({ lines }) {
     const out: LintWarning[] = [];
     lines.forEach((line, index) => {
@@ -663,13 +713,13 @@ const heavyImport: LintRule = {
     });
     return out;
   },
-};
+} satisfies Omit<LintRule, "title">;
 
 /** Every rule, in code order. */
-export const LINT_RULES: readonly LintRule[] = [
+const checks = [
   unknownComponent,
   unknownProp,
-  partOutsideParent,
+  invalidPartStructure,
   iconOnlyWithoutName,
   overlayWithoutTitle,
   controlledWithoutHandler,
@@ -682,6 +732,29 @@ export const LINT_RULES: readonly LintRule[] = [
   toastTiming,
   focusIndicator,
 ];
+
+// Keep the reference text out of the standalone check-usage tool. Only the
+// public rule inventory and diagnostics need titles.
+function documentedRules(): readonly LintRule[] {
+  const titles: Record<(typeof checks)[number]["code"], string> = {
+    WUI001: "A JSX tag that is no WeiUI component or part, or a slip of one's name",
+    WUI002: "A prop the component does not have, with the nearest real name",
+    WUI003: "A part outside its required parent or conflicting with an occupied part position",
+    WUI004: "An icon-only control without an accessible name",
+    WUI005: "A dialog or alert dialog without an accessible name",
+    WUI006: "A controlled prop (value, open, checked…) without its on…Change handler",
+    WUI007: "A raw color or a physical-direction property in an inline style",
+    WUI008: "Tailwind utility classes in className",
+    WUI009: `A heavy component imported from the main ${runtimeModule("react")} barrel`,
+    WUI010: "A form control without an accessible name",
+    WUI011: "A control's accessible name omits its visible text",
+    WUI012: "An image has no alternative text or explicit decorative intent",
+    WUI013: "An actionable or long toast disappears automatically",
+    WUI014: "Positive tabindex or a removed focus indicator without an alternative",
+  };
+  return checks.map(({ code, check }) => ({ code, title: titles[code], check }));
+}
+export const LINT_RULES = /* @__PURE__ */ documentedRules();
 
 /**
  * Check a TSX/JSX snippet against every rule. An empty array means "no issues found". With no
@@ -702,6 +775,6 @@ export function lintFile(code: string, file: JsxFile, context: LintContext = {})
     resolve: makeResolver(file.imports),
     knownTags: buildKnownTags(context.exports),
   };
-  const warnings = LINT_RULES.flatMap((rule) => rule.check(input));
+  const warnings = checks.flatMap((rule) => rule.check(input));
   return warnings.sort((a, b) => a.line - b.line || a.code.localeCompare(b.code));
 }

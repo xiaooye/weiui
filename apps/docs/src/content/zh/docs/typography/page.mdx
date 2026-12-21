@@ -1,12 +1,12 @@
 # 字体排印
 
-WeiUI 提供三组字体栈，以 CSS 变量的形式给出：
+在项目中可以分别设置正文及界面、展示标题和代码的字体。这三组字体栈由以下 CSS 变量控制。
 
-- `--wui-font-family-sans` —— **Inter**（正文、界面、长文）
-- `--wui-font-family-display` —— 默认是 **Inter**（首屏和展示性标题）；本站把它设成了 **Instrument Serif**
-- `--wui-font-family-mono` —— **JetBrains Mono**（代码）
+- `--wui-font-family-sans` —— 默认 **Inter**，用于正文、界面和长文。
+- `--wui-font-family-display` —— 默认 **Inter**，用于首屏和展示性标题。本站使用 **Instrument Serif**。
+- `--wui-font-family-mono` —— 默认 **JetBrains Mono**，用于代码。
 
-令牌只写出字体族的名字，不负责加载字体文件。请自行加载，或者把这些变量改成你使用的字体。
+如果项目有品牌字体，请先加载相应的字体文件，再覆盖对应变量。WeiUI 的字体令牌本身只声明字体族。
 
 ## 字号
 
@@ -25,7 +25,7 @@ WeiUI 提供三组字体栈，以 CSS 变量的形式给出：
 
 ## 展示性字体
 
-本站首页的首屏使用展示字体栈。`wui-display` 是本站自己的类，不属于 `@weiui/css`：在你的项目里，给需要它的标题设置 `font-family: var(--wui-font-family-display)` 即可。
+需要为首页首屏或重要标题使用展示字体时，设置 `font-family: var(--wui-font-family-display)`。下面的预览采用本站定义的 `wui-display` 类，该类仅用于文档站。
 
 <div style={{ padding: "2rem", border: "1px solid var(--wui-color-border)", borderRadius: "var(--wui-shape-radius-lg)" }}>
   <h2 className="wui-display" lang="en" style={{ fontSize: "var(--wui-font-size-5xl)", lineHeight: 1.05, letterSpacing: "-0.02em" }}>
@@ -54,7 +54,7 @@ WeiUI 提供三组字体栈，以 CSS 变量的形式给出：
 
 ## 等宽字体
 
-代码块和行内代码使用 `--wui-font-family-mono`。
+在代码块或行内代码中，使用 `--wui-font-family-mono` 保持字形宽度一致。
 
 <pre style={{ fontFamily: "var(--wui-font-family-mono)", fontSize: "var(--wui-font-size-sm)", background: "var(--wui-color-muted)", padding: "var(--wui-spacing-3)", borderRadius: "var(--wui-shape-radius-md)", margin: 0 }}>
 {`const greet = (name: string) => \`Hello, \${name}!\`;`}

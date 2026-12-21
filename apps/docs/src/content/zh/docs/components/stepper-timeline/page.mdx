@@ -4,21 +4,21 @@ import { StepperClickableDemo } from "../../../../../components/demos/StepperCli
 import { TimelineDemo } from "../../../../../components/demos/TimelineDemo";
 import { TimelineAlternateDemo } from "../../../../../components/demos/TimelineAlternateDemo";
 
-# Stepper 与 Timeline
+# 步骤条与时间轴
 
-两个相关的进度界面——**Stepper** 表示用户在一个*正在进行*的多步流程中走到了哪里，**Timeline** 则是*已经发生*的事件的时间记录。两者的底层设计相同（圆点 / 指示器、连接线、标签块），但表达的 UX 意图不同。
+用 Stepper 展示用户正在办理的多步流程，用 Timeline 查看按时间排列的通知、操作或历史记录。
 
 ---
 
-## Stepper
+## 步骤条（Stepper）
 
 <Runtimes name="Stepper" />
 
 <RuntimeTabs component="Stepper" />
 
-让用户知道自己在一串线性步骤中的位置。支持水平和垂直方向，已完成 + 当前 + 待办状态，每一步的错误状态，以及点击跳转。
+展示多步流程中的当前位置，支持水平和垂直排列、已完成、当前、待办及错误状态，并可通过点击跳转至指定步骤。
 
-<Preview label="Stepper——点击 Next 前进">
+<Preview label="逐步操作">
   <StepperDemo />
 </Preview>
 
@@ -34,13 +34,13 @@ import { Stepper, Step, StepSeparator } from "@weiui/react";
 </Stepper>
 ```
 
-`Stepper` 通过遍历子元素，自动给每个 `<Step>` 分配序号。在任何 Step 上传显式的 `index` 即可覆盖。
+`Stepper` 会按子元素顺序自动为每个 `<Step>` 分配序号，可在需要时通过显式 `index` 覆盖。
 
-### 可点击的步骤 + 错误状态
+### 可点击的步骤与错误状态
 
-在用户可以来回跳转的向导里，让指示器可以导航，并用 `error` 属性标出无效的步骤。
+对于允许返回已完成步骤的向导，可开启步骤导航，并使用 `error` 标记存在错误的步骤。
 
-<Preview label="带错误步骤的可点击 Stepper">
+<Preview label="步骤切换与错误提示">
   <StepperClickableDemo />
 </Preview>
 
@@ -63,7 +63,7 @@ const [active, setActive] = useState(2);
 
 ### 垂直方向
 
-在侧边栏里，或者在水平空间紧张的移动端很有用：
+侧栏空间有限或在移动端横向空间不足时，可以采用垂直步骤条：
 
 ```tsx
 <Stepper activeStep={1} orientation="vertical">
@@ -77,7 +77,7 @@ const [active, setActive] = useState(2);
 
 ### 可编辑、可恢复的流程
 
-当某一步*完成后仍可编辑*时（例如“修改支付方式”），请在 Step 的说明里渲染一个专门的按钮，而不是依赖点击指示器：
+如果某一步完成后仍允许修改，例如修改支付方式，可以在 Step 的说明区域放置专门的操作按钮，方便用户直接找到该操作：
 
 ```tsx
 import { Stepper, Step, Button } from "@weiui/react";
@@ -114,13 +114,13 @@ import { Stepper, Step, Button } from "@weiui/react";
 
 ---
 
-## Timeline
+## 时间轴（Timeline）
 
 <Runtimes name="Timeline" />
 
 <RuntimeTabs component="Timeline" />
 
-事件的时间记录——通知、活动流、审计日志、版本历史。条目可以全部排在一侧（默认 / 左 / 右），也可以左右交替。
+按时间组织通知、活动记录、审计日志或版本历史，支持条目单侧排列或左右交替排列。
 
 <Preview label="垂直时间线">
   <TimelineDemo />
@@ -145,7 +145,7 @@ import { Timeline, TimelineItem } from "@weiui/react";
 
 ### 带颜色的交替布局
 
-<Preview label="带语义颜色的交替时间线">
+<Preview label="交替布局与状态颜色">
   <TimelineAlternateDemo />
 </Preview>
 
@@ -159,7 +159,7 @@ import { Timeline, TimelineItem } from "@weiui/react";
 
 ### 点击展开（按需显示详情）
 
-把 `TimelineItem` 的内容包在一个由你控制的展开组件里：
+如果某些历史条目包含大量细节，可将 `TimelineItem` 的内容放进受控展开组件，供用户按需查看：
 
 ```tsx
 import { useState } from "react";
@@ -193,7 +193,7 @@ const [expanded, setExpanded] = useState(false);
 
 ---
 
-## Stepper、Tabs 与 Timeline 的取舍
+## 步骤条、标签页与时间轴的选用
 
 | 如果你需要……                                             | 使用           |
 |----------------------------------------------------------|---------------|
@@ -203,4 +203,4 @@ const [expanded, setExpanded] = useState(false);
 | 渲染步骤之间带校验的向导            | 带 `error` 属性的 **Stepper** |
 | 展示通知流，最新的在前               | **Timeline**  |
 
-经验法则：**Stepper** 指向前方（用户还在途中）；**Timeline** 指向后方（这些事件已成历史）。如果用户可以随意点来点去，而且没有哪一步必须在另一步之前，你要的多半是 Tabs，而不是 Stepper。
+有明确先后步骤的办理流程适合 Stepper，已经发生的事件记录适合 Timeline。如果用户可自由切换多个内容面板，无需按步骤完成，可以选择 Tabs。

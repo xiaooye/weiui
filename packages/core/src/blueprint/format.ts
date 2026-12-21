@@ -313,6 +313,8 @@ export type AskKind = "outsidePress" | "escapeKey" | "focusIn" | "focusBack";
 export interface AskSpec {
   readonly before: AskKind;
   readonly description: string;
+  /** The root renders this part itself and accepts the callback on its behalf. */
+  readonly fromRoot?: true;
 }
 
 /** What a part renders inside its element. */

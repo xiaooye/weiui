@@ -66,9 +66,11 @@ export interface AgentFacts {
 const yaml = (value: string) => JSON.stringify(value);
 
 /** The front matter's `agent:` block: where to search the site (Cloudflare's Search for Agents). */
-const agentBlock = (siteUrl: string) => [
+const agentBlock = (siteUrl: string, lang?: string) => [
   "agent:",
-  ...Object.entries(searchAdvert(siteUrl)).map(([key, value]) => `  ${key}: ${yaml(value)}`),
+  ...Object.entries(searchAdvert(siteUrl, lang?.startsWith("zh") ? "zh" : "en")).map(
+    ([key, value]) => `  ${key}: ${yaml(value)}`,
+  ),
 ];
 const sha256 = (data: string | Uint8Array) => createHash("sha256").update(data).digest("hex");
 
@@ -85,7 +87,7 @@ export function markdownTwin(page: DocPage, siteUrl: string): string {
       ...(page.untranslatedFrom
         ? ["translated: false", `canonical: ${siteUrl}${page.untranslatedFrom}`]
         : []),
-      ...agentBlock(siteUrl),
+      ...agentBlock(siteUrl, page.lang),
       "---",
       "",
       `# ${page.title}`,
@@ -104,7 +106,7 @@ export function homeMarkdown(llmsTxt: string, siteUrl: string, prefix = "", lang
     'title: "WeiUI"',
     `url: ${siteUrl}${prefix === "" ? "/" : prefix}`,
     ...(lang === undefined ? [] : [`lang: ${lang}`]),
-    ...agentBlock(siteUrl),
+    ...agentBlock(siteUrl, lang),
     "---",
     "",
     llmsTxt.trimEnd(),

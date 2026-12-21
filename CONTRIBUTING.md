@@ -1,11 +1,13 @@
 # Contributing to WeiUI
 
+Please follow the [code of conduct](CODE_OF_CONDUCT.md). Identify the [review areas](MAINTAINERS.md), current [task](ROADMAP.md) and [architecture decision](docs/design/decisions.md). Older [design material](docs/historical-index.md) records context.
+
 ## Set up
 
-1. Clone the repository. Node 20.19 or newer; pnpm is pinned in `package.json` (`packageManager`).
+1. Clone the repository. Use a CI-compatible Node version for development (see [supported versions](VERSIONING.md)) and the exact pnpm from `packageManager`.
 2. `pnpm install --frozen-lockfile`
-3. `pnpm verify`: everything CI runs, in CI's order (see [CLAUDE.md](CLAUDE.md) for each check and for what to do when a baseline must change on purpose).
-4. While working: `pnpm lint:fix` formats and applies the safe lint fixes; `pnpm typecheck` and `pnpm test` run alone. Package-level scripts: `pnpm --filter <package> test`.
+3. Inspect `pnpm check:changed --plan --json` before running affected checks. Check the selected packages, cache status and reasons for broader work.
+4. Use the smallest relevant existing checks during development. Before committing, run `pnpm check:changed --bail` on the full diff and record the result. Reserve full verification, the browser matrix and production docs end-to-end checks for the authorized frozen candidate.
 
 Real-browser tests are not in `pnpm verify`: `pnpm build`, then `pnpm test:browser` (Playwright; `pnpm --filter @weiui/browser-tests exec playwright install chromium` the first time). Read [`packages/browser-tests/README.md`](packages/browser-tests/README.md) before changing a scenario or a known-failure entry.
 
@@ -19,11 +21,13 @@ packages/css       the canonical stylesheet
 packages/a11y      accessibility utilities
 packages/core      framework-neutral behavior, ARIA, anatomy, the component specification and the registry
 packages/react     React: unstyled layer (src/headless), styled components, AI components, heavy subpaths
-packages/vue|svelte|elements   the other runtimes, native to each framework
+packages/vue, packages/svelte, packages/elements   native adapters
 packages/scenarios         the behavior scenarios every runtime must pass
 packages/browser-tests     those scenarios and audits in real browsers
 packages/icons     icon data and generated renderers
-packages/cli, mcp  the command line and the MCP server
+packages/cli, packages/mcp  the command line and the MCP server
+packages/composer-engine    design documents and exports
+packages/genui              schema-based UI and runtime integrations
 packages/ui        assembles the published package
 apps/docs          the documentation site
 evals/             the agent evaluation task set and grader
@@ -49,9 +53,9 @@ A public name follows the rules in [MIGRATION.md](MIGRATION.md) (`x` / `defaultX
 
 ## Review checklist
 
-- [ ] `pnpm verify` passes; a changed baseline (API, size, spec, exemptions) is meant and shows in the diff.
+- [ ] Affected checks pass. Explain any intentional change to a baseline, include its diff and list pending gates.
 - [ ] Shared state, ARIA and keyboard behavior has Core tests; the runtime has adapter tests and the scenario passes.
-- [ ] 44px targets, focus visibility, keyboard interaction and reduced motion are intact; CSS uses `--wui-*` tokens and logical properties.
+- [ ] Default 44px targets, fine-pointer compact behavior, focus visibility, keyboard interaction and reduced motion are intact; CSS uses `--wui-*` tokens and logical properties.
 - [ ] Nothing reads a browser global at import time, and ids are deterministic (SSR safe).
 - [ ] Untrusted content (model output, URLs) is rendered as text, never as HTML.
 - [ ] Docs, the registry and the migration notes are updated; a user-visible change has a changeset.

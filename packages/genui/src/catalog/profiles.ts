@@ -639,6 +639,7 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
         omit: placement,
         children: "nodes",
         accepts: flow,
+        // This representation does not expose Dialog.content's alternative accessible names.
         requires: ["Dialog.title"],
       },
       title: { description: "Names the dialog.", children: "text" },

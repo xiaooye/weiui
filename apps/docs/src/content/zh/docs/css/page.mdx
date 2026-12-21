@@ -1,6 +1,6 @@
 # CSS 层
 
-CSS 层是 WeiUI 的基础。它把每个组件都做成一组普通的 CSS 类——不需要 JavaScript。因此它可以用在任何框架、服务端渲染的 HTML 或静态站点里。
+如果项目只需要组件样式，可以直接使用 CSS 包。它适用于任意框架、服务端渲染的 HTML 和静态站点，通过普通 CSS 类为组件提供外观，无需 JavaScript。
 
 ## 安装
 
@@ -8,7 +8,7 @@ CSS 层是 WeiUI 的基础。它把每个组件都做成一组普通的 CSS 类�
 pnpm add @weiui/tokens @weiui/css
 ```
 
-在根样式表或布局里导入这两个包：
+安装后，在全局样式表或根布局中导入令牌和组件样式。
 
 ```css
 /* In your global CSS */
@@ -16,7 +16,7 @@ pnpm add @weiui/tokens @weiui/css
 @import "@weiui/css";
 ```
 
-或者在 Next.js / React 的根布局里：
+如果使用 Next.js 或 React，也可以直接在根布局中导入。
 
 ```tsx
 // app/layout.tsx
@@ -26,7 +26,7 @@ import "@weiui/css";
 
 ## 级联层
 
-WeiUI 的 CSS 包在具名的 `@layer` 里，所以它的优先级是可预期的。你自己的样式不需要 `!important` 就能覆盖 WeiUI。
+需要调整组件样式时，将自定义规则写在WeiUI 的级联层之外即可。普通规则的优先级高于具名 `@layer` 中的规则，无需使用 `!important`。
 
 ```css
 /* WeiUI ships wrapped like this */
@@ -42,14 +42,14 @@ WeiUI 的 CSS 包在具名的 `@layer` 里，所以它的优先级是可预期�
 
 1. `wui-reset` —— 最小化的 CSS 重置
 2. `wui-tokens` —— CSS 自定义属性的定义
-3. `wui-theme` —— 留空，给你自己的令牌覆盖用（见[主题定制](/docs/theming)）
+3. `wui-theme` —— 自定义主题令牌的覆盖层，默认留空（见[主题定制](/docs/theming)）
 4. `wui-base` —— 基础元素样式（body、标题、焦点环、动效）
 5. `wui-elements` —— 组件类
 6. `wui-utilities` —— 工具类
 
 ## 命名约定
 
-WeiUI 使用带 `wui-` 前缀的 BEM（Block、Element、Modifier）：
+WeiUI 的类名采用带 `wui-` 前缀的 BEM（Block、Element、Modifier）约定，分别用于组件主体、内部元素和样式变体。
 
 ```
 wui-{block}               Block
@@ -57,7 +57,7 @@ wui-{block}__{element}    Element
 wui-{block}--{modifier}   Modifier
 ```
 
-示例：
+用 Card 示例可以看到组件主体和内部元素的写法。Button 则通过修饰类选择不同的外观。
 
 ```html
 <!-- Block -->
@@ -77,7 +77,7 @@ wui-{block}--{modifier}   Modifier
 
 ## 不用 JavaScript
 
-CSS 层里的每个组件都能在静态 HTML 里正确渲染。没有水合步骤，没有运行时代码包，也不依赖任何框架。
+静态页面只需引入样式表并使用相应的 HTML 元素。CSS 负责组件外观，按钮、链接和表单控件沿用浏览器提供的原生操作，不需要框架、运行时代码或水合步骤。
 
 ```html
 <!DOCTYPE html>
@@ -177,7 +177,7 @@ CSS 层里的每个组件都能在静态 HTML 里正确渲染。没有水合步�
 
 ## 定制令牌
 
-在导入 WeiUI 之后覆盖任意 CSS 自定义属性，就能全局改变组件的主题：
+如需在整个项目中更换主色和圆角，导入 WeiUI 后覆盖对应的 CSS 自定义属性即可。
 
 ```css
 @import "@weiui/tokens/tokens.css";

@@ -1,6 +1,7 @@
 ComponentFacts	type
 ComponentSpec	type
 ComponentStability	type
+PartLocation	type
 SpecAttribute	type
 SpecKeyboardScenario	type
 SpecMethod	type
@@ -8,4 +9,5 @@ SpecOption	type
 SpecPart	type
 componentSpecs	value
 getComponentSpec	value
+partPlacement	value
 specsOfComponent	value

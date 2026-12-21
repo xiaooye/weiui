@@ -10,17 +10,17 @@ import { SpeedDialDemo } from "../../../../../components/demos/SpeedDialDemo";
 
 # 导航
 
-用来组织应用内移动的基础组件——页内标签页、层级面包屑、操作菜单、链接、分页、顶部应用栏、底部导航和浮动操作菜单。键盘导航都遵循 WAI-ARIA Authoring Practices。
+导航组件帮助用户找到当前位置、切换页面或访问相关操作。选用时先区分站点导航、页内内容切换和命令菜单。
 
-## Breadcrumb
+## 面包屑导航（Breadcrumb）
 
 <Runtimes name="Breadcrumb" />
 
 <RuntimeTabs component="Breadcrumb" />
 
-表示“你在这里”的层级路径。根元素渲染为 `<nav aria-label="Breadcrumb">`。路径太深放不下时，支持通过 `<BreadcrumbEllipsis>` 折叠。
+用于呈现当前位置及其所在的层级路径。根元素渲染为 `<nav aria-label="Breadcrumb">`，可借助 `<BreadcrumbEllipsis>` 折叠超长路径。
 
-<Preview label="Breadcrumb">
+<Preview label="面包屑导航">
   <BreadcrumbDemo />
 </Preview>
 
@@ -67,15 +67,15 @@ import {
 
 <ApiReference component="Breadcrumb" />
 
-## Tabs
+## 标签页（Tabs）
 
 <Runtimes name="Tabs" />
 
 <RuntimeTabs component="Tabs" />
 
-页内的内容切换器。支持水平 + 垂直方向、方向键游走焦点（可选循环），以及受控 / 非受控状态。
+在同一页面内切换内容面板时使用 Tabs，例如账户设置的不同分类。支持水平和垂直排列、方向键导航及受控状态。
 
-<Preview label="Tabs">
+<Preview label="选项卡">
   <TabsDemo />
 </Preview>
 
@@ -111,7 +111,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
 </Tabs>
 ```
 
-方向键的轴跟随方向：水平用 Left/Right，垂直用 Up/Down。
+水平排列使用 Left / Right，垂直排列使用 Up / Down 移动焦点。
 
 ### Tabs 属性
 
@@ -122,20 +122,20 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
 - Left/Right（垂直时是 Up/Down）：在标签页之间移动焦点。
 - Home / End：跳到第一个 / 最后一个。
 - Enter / Space：激活获得焦点的标签页。
-- `role="tablist"`、`role="tab"`、`role="tabpanel"`，并关联好 `aria-selected`、`aria-controls`、`aria-labelledby`。
-- 游走 `tabindex`——只有当前标签页在 Tab 序列里。
+- 标签列表、标签页和面板分别使用 `role="tablist"`、`role="tab"`、`role="tabpanel"`，并通过 `aria-selected`、`aria-controls`、`aria-labelledby` 关联。
+- 整个标签列表只有一个 Tab 停靠点，位于当前标签页。
 
 ---
 
-## Menu
+## 菜单（Menu）
 
 <Runtimes name="Menu" />
 
 <RuntimeTabs component="Menu" />
 
-锚定在触发器上的浮动操作菜单。显示在顶层（没有顶层时用 portal），由 Core 定位。支持复选项和单选项、分隔线、标签和键盘快捷键。
+将与当前操作关联的命令收进 Menu。支持复选项、单选项、分隔线、分组标签和快捷键提示，菜单会相对触发器自动定位。浏览器支持顶层时使用顶层，其他情况下使用 Portal。
 
-<Preview label="Menu">
+<Preview label="菜单">
   <MenuDemo />
 </Preview>
 
@@ -170,7 +170,7 @@ import { Menu, MenuTrigger, MenuContent, MenuItem } from "@weiui/react";
 </Menu>
 ```
 
-Menu 与视口碰撞时会退到另一侧——翻转和平移是内置的。
+菜单靠近视口边缘时会自动翻转或平移，以保留更多可见内容。
 
 ### Menu 属性
 
@@ -180,14 +180,14 @@ Menu 与视口碰撞时会退到另一侧——翻转和平移是内置的。
 
 - `role="menu"` / `role="menuitem"`。
 - 方向键在各项之间导航；Home/End 跳到两端。
-- 预输入：按任意字母，跳到下一个标签以它开头的项。
+- 键入字母可跳转至下一个以该字母开头的菜单项。
 - 跳过禁用的项。
 - Escape 关闭。
-- 内容显示在顶层（没有顶层时用 portal），所以绝不会在滚动的祖先里被裁剪。
+- 菜单通过浏览器顶层或 Portal 渲染，可避开滚动容器的裁剪。
 
 ---
 
-## Pagination
+## 分页（Pagination）
 
 <Runtimes name="Pagination" />
 
@@ -195,7 +195,7 @@ Menu 与视口碰撞时会退到另一侧——翻转和平移是内置的。
 
 长列表的分页导航。支持受控的当前页、可配置的相邻页数和边界页数，以及紧凑 / 默认两种变体。
 
-<Preview label="Pagination">
+<Preview label="分页">
   <PaginationDemo />
 </Preview>
 
@@ -220,15 +220,15 @@ const [page, setPage] = useState(1);
 
 ---
 
-## AppBar
+## 顶部应用栏（AppBar）
 
 <Runtimes name="AppBar" />
 
 <RuntimeTabs component="AppBar" />
 
-页面顶部的外壳，带标题、可选的工具栏和吸顶行为。渲染一个 `<header>`，作为页面级 AppBar 时它就是页面的 banner 地标。
+页面顶部需要标题、工具按钮或吸顶栏时，可使用 AppBar。它渲染为 `<header>`，用作页面级应用栏时提供 banner 地标。
 
-<Preview label="AppBar">
+<Preview label="应用栏">
   <AppBarDemo />
 </Preview>
 
@@ -251,13 +251,13 @@ import { AppBar, Button } from "@weiui/react";
 
 ---
 
-## BottomNav
+## 底部导航（BottomNav）
 
 <Runtimes name="BottomNav" />
 
 <RuntimeTabs component="BottomNav" />
 
-移动优先的底部导航。最多五个图标，同一时间只有一个处于激活状态，为拇指够得着而设计。
+适合移动端的主要页面导航，最多提供五个图标入口，每次激活一个条目，方便单手操作。
 
 <Preview label="底部导航">
   <BottomNavDemo />
@@ -281,15 +281,15 @@ const [tab, setTab] = useState("home");
 
 <ApiReference component="BottomNav" />
 
-## SpeedDial
+## 快捷操作菜单（SpeedDial）
 
 <Runtimes name="SpeedDial" />
 
 <RuntimeTabs component="SpeedDial" />
 
-一个浮动操作按钮（FAB），展开成一组次要操作。适合移动端的“撰写”“新建”或快捷入口。
+通过浮动操作按钮（FAB）展开相关的次级操作，适用于移动端的撰写、新建或快捷入口场景。
 
-<Preview label="SpeedDial">
+<Preview label="快捷操作菜单">
   <SpeedDialDemo />
 </Preview>
 
@@ -313,15 +313,15 @@ import { Plus, Edit, Share } from "@weiui/icons/react";
 
 <ApiReference component="SpeedDial" />
 
-## Link
+## 链接（Link）
 
 <Runtimes name="Link" />
 
 <RuntimeTabs component="Link" />
 
-带样式的链接，可选外部链接语义。
+具有统一视觉样式的链接，支持外部链接语义。
 
-<Preview label="Link——内部 + 外部">
+<Preview label="站内与站外链接">
   <LinkDemo />
 </Preview>
 
@@ -340,7 +340,7 @@ import { Link } from "@weiui/react";
 
 ## 与 SPA 路由集成
 
-所有接受链接的组件底层用的都是原生 `<a>`。要换成 Next.js 的 `<Link>`、React Router 的 `<NavLink>` 或 TanStack Router 的 `<Link>`，请在可用的地方使用 `asChild` 模式，或者把路由链接作为 `Button variant="link"` / `Link` 的子元素渲染：
+需要接入 Next.js 的 `<Link>`、React Router 的 `<NavLink>` 或 TanStack Router 的 `<Link>` 时，可在支持的组件上使用 `asChild`，或通过 `Button variant="link"` / `Link` 渲染路由链接子元素。接受链接的组件默认使用原生 `<a>`。
 
 ```tsx
 import { Link as WuiLink } from "@weiui/react";
@@ -359,15 +359,15 @@ import { NavLink } from "react-router-dom";
 </Button>
 ```
 
-路由负责导航（预取、滚动恢复、嵌套布局），WeiUI 负责视觉和无障碍约定。用 `asChild` 时，子元素保留自己的内容，不会加外部链接图标；是否外部链接只看 `Link` 自己的 `href`。
+路由组件继续处理预取、滚动恢复和嵌套布局，WeiUI 提供视觉样式和无障碍属性。使用 `asChild` 时，子元素保留原有内容，外部链接图标需要自行提供，外部链接判断仍根据 `Link` 自身的 `href`。
 
 ---
 
 ## 响应式模式
 
-- **窄视口下 Breadcrumb → Menu：** 把除最后一级之外的都折叠进 `<BreadcrumbEllipsis>`，它打开一个 Menu 显示其余各级。
-- **移动端 Tabs → Select：** 在 480 px 以下，把同一个状态机渲染成 `<Select>`——键盘语义完全相同，拇指操作舒服得多。
+- **窄视口下 Breadcrumb → Menu：** 将最后一级之前的路径收进 `<BreadcrumbEllipsis>`，点击省略号打开菜单。
+- **移动端 Tabs → Select：** 宽度低于 480 px 时，可复用选择状态并改用 `<Select>`，让用户通过选择框切换内容。
 - **移动端顶部导航 → Drawer：** 把 AppBar 的链接收进 Drawer（见 [Sidebar 与 Drawer](/docs/components/sidebar-drawer)）。
-- **移动端 Pagination →“加载更多”：** 换成一个 `<Button>`，把下一页追加到列表里；拇指更省力。
+- **移动端 Pagination →“加载更多”：** 使用 `<Button>` 将下一页内容追加到列表，减少点击页码的操作。
 
-用容器查询（每个 WeiUI 的 Card 都支持）在合适的*组件*宽度上切换模式，而不是视口宽度。
+当导航位于一个较窄的侧栏或卡片中，可以使用容器查询，按实际组件宽度切换样式。WeiUI 的 Card 支持容器查询。

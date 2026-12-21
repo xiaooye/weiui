@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated dcb230bbe3285fbb
+// @generated 8da5eb221595aff9
 import type { MultiSelectOption } from "@weiui/core";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -24,6 +24,7 @@ export interface MultiSelectProps
     | "required"
     | "placeholder"
     | "selectAll"
+    | "onInteractOutside"
     | "onValueChange"
   > {
   /** The ID its parts' IDs are derived from. Generated when absent. */
@@ -70,6 +71,11 @@ export interface MultiSelectProps
   placeholder?: string;
   /** Offers a first option that chooses every enabled option, or none once all are chosen. */
   selectAll?: boolean;
+  /**
+   * Called when a press lands outside the list and the multi-select control. Call
+   * `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: readonly string[]) => void;
 }

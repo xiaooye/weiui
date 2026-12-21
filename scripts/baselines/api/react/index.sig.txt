@@ -65,7 +65,7 @@ AspectRatioProps.children	children?: ReactNode
 AspectRatioProps.ratio	ratio?: number
 AutoComplete	const AutoComplete: import("react").ForwardRefExoticComponent<AutoCompleteProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 AutoComplete.displayName	displayName: string
-AutoCompleteProps	interface AutoCompleteProps extends Omit<ComponentPropsWithoutRef<"div">, "allowCustomValue" | "autoHighlight" | "children" | "clearable" | "defaultInputValue" | "defaultValue" | "disabled" | "emptyState" | "emptyText" | "filter" | "form" | "inputValue" | "label" | "loading" | "loop" | "name" | "onInputValueChange" | "onOpenChange" | "onValueChange" | "open" | "openOnFocus" | "option" | "options" | "placeholder" | "required" | "value">
+AutoCompleteProps	interface AutoCompleteProps extends Omit<ComponentPropsWithoutRef<"div">, "allowCustomValue" | "autoHighlight" | "children" | "clearable" | "defaultInputValue" | "defaultValue" | "disabled" | "emptyState" | "emptyText" | "filter" | "form" | "inputValue" | "label" | "loading" | "loop" | "name" | "onInputValueChange" | "onInteractOutside" | "onOpenChange" | "onValueChange" | "open" | "openOnFocus" | "option" | "options" | "placeholder" | "required" | "value">
 AutoCompleteProps.allowCustomValue	allowCustomValue?: boolean
 AutoCompleteProps.autoHighlight	autoHighlight?: boolean
 AutoCompleteProps.children	children?: ReactNode
@@ -83,6 +83,7 @@ AutoCompleteProps.loading	loading?: boolean
 AutoCompleteProps.loop	loop?: boolean
 AutoCompleteProps.name	name?: string
 AutoCompleteProps.onInputValueChange	onInputValueChange?: (value: string) => void
+AutoCompleteProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 AutoCompleteProps.onOpenChange	onOpenChange?: (open: boolean) => void
 AutoCompleteProps.onValueChange	onValueChange?: (value: string) => void
 AutoCompleteProps.open	open?: boolean
@@ -261,9 +262,10 @@ Combobox	const Combobox: import("react").ForwardRefExoticComponent<ComboboxProps
 Combobox.displayName	displayName: string
 ComboboxContent	const ComboboxContent: import("react").ForwardRefExoticComponent<ComboboxContentProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 ComboboxContent.displayName	displayName: string
-ComboboxContentProps	interface ComboboxContentProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+ComboboxContentProps	interface ComboboxContentProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "onInteractOutside">
 ComboboxContentProps.asChild	asChild?: boolean
 ComboboxContentProps.children	children?: ReactNode
+ComboboxContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 ComboboxEmpty	const ComboboxEmpty: import("react").ForwardRefExoticComponent<ComboboxEmptyProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 ComboboxEmpty.displayName	displayName: string
 ComboboxEmptyProps	interface ComboboxEmptyProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
@@ -350,7 +352,7 @@ DIAGNOSTIC_CODES.WUI209	readonly WUI209: "A usage meter's value is outside 0…m
 DIAGNOSTIC_CODES.WUI210	readonly WUI210: "A prompt trigger is not one character, or two triggers share one"
 DatePicker	const DatePicker: import("react").ForwardRefExoticComponent<DatePickerProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 DatePicker.displayName	displayName: string
-DatePickerProps	interface DatePickerProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "clearable" | "defaultValue" | "disabled" | "firstDayOfWeek" | "form" | "isDateDisabled" | "label" | "locale" | "max" | "min" | "mode" | "monthChoice" | "name" | "onRangeChange" | "onValueChange" | "placeholder" | "presets" | "range" | "topSlot" | "value" | "variant">
+DatePickerProps	interface DatePickerProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "clearable" | "defaultValue" | "disabled" | "firstDayOfWeek" | "form" | "isDateDisabled" | "label" | "locale" | "max" | "min" | "mode" | "monthChoice" | "name" | "onInteractOutside" | "onRangeChange" | "onValueChange" | "placeholder" | "presets" | "range" | "topSlot" | "value" | "variant">
 DatePickerProps.children	children?: ReactNode
 DatePickerProps.clearable	clearable?: boolean
 DatePickerProps.defaultValue	defaultValue?: Date | null
@@ -365,6 +367,7 @@ DatePickerProps.min	min?: Date
 DatePickerProps.mode	mode?: CalendarMode
 DatePickerProps.monthChoice	monthChoice?: boolean
 DatePickerProps.name	name?: string
+DatePickerProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 DatePickerProps.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
 DatePickerProps.onValueChange	onValueChange?: (value: Date | null) => void
 DatePickerProps.placeholder	placeholder?: string
@@ -701,7 +704,7 @@ MenuTriggerProps.asChild	asChild?: boolean
 MenuTriggerProps.children	children?: ReactNode
 MultiSelect	const MultiSelect: import("react").ForwardRefExoticComponent<MultiSelectProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 MultiSelect.displayName	displayName: string
-MultiSelectProps	interface MultiSelectProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "creatable" | "defaultValue" | "disabled" | "form" | "grouped" | "label" | "loading" | "loop" | "max" | "name" | "onCreate" | "onValueChange" | "options" | "placeholder" | "required" | "selectAll" | "value">
+MultiSelectProps	interface MultiSelectProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "creatable" | "defaultValue" | "disabled" | "form" | "grouped" | "label" | "loading" | "loop" | "max" | "name" | "onCreate" | "onInteractOutside" | "onValueChange" | "options" | "placeholder" | "required" | "selectAll" | "value">
 MultiSelectProps.children	children?: ReactNode
 MultiSelectProps.creatable	creatable?: boolean
 MultiSelectProps.defaultValue	defaultValue?: readonly string[]
@@ -714,6 +717,7 @@ MultiSelectProps.loop	loop?: boolean
 MultiSelectProps.max	max?: number
 MultiSelectProps.name	name?: string
 MultiSelectProps.onCreate	onCreate?: (value: string) => void
+MultiSelectProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 MultiSelectProps.onValueChange	onValueChange?: (value: string[]) => void
 MultiSelectProps.options	options: readonly MultiSelectOption[]
 MultiSelectProps.placeholder	placeholder?: string
@@ -836,9 +840,10 @@ SearchInput.displayName	displayName: string
 SearchInputProps	interface SearchInputProps extends Omit<ComponentPropsWithoutRef<typeof Input>, "type" | "startAddon">
 SearchInputProps.clearable	clearable?: boolean
 Select	function Select({ children, defaultValue, value, onValueChange, name, form, required, }: SelectProps): import("react").JSX.Element
-SelectContent	function SelectContent({ children, ...props }: SelectContentProps): import("react").JSX.Element | null
+SelectContent	function SelectContent({ children, onInteractOutside, ...props }: SelectContentProps): import("react").JSX.Element | null
 SelectContentProps	interface SelectContentProps extends HTMLAttributes<HTMLDivElement>
 SelectContentProps.children	children: ReactNode
+SelectContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 SelectItem	function SelectItem({ value, children, disabled, ...props }: SelectItemProps): import("react").JSX.Element
 SelectItemProps	interface SelectItemProps extends HTMLAttributes<HTMLDivElement>
 SelectItemProps.children	children: ReactNode
@@ -1239,16 +1244,18 @@ VisuallyHidden.displayName	displayName: string
 WeiUIConfig	interface WeiUIConfig
 WeiUIConfig.announce	readonly announce: AnnounceMode
 WeiUIConfig.announcer	readonly announcer: Announcer | undefined
+WeiUIConfig.defaults	readonly defaults?: ComponentDefaults | undefined
 WeiUIConfig.dir	readonly dir: TextDirection
 WeiUIConfig.format	readonly format: WeiFormat
 WeiUIConfig.locale	readonly locale: string
 WeiUIConfig.provided	readonly provided: boolean
 WeiUIConfig.strings	readonly strings: WeiUIStrings
-WeiUIProvider	function WeiUIProvider({ children, locale, dir, strings, announce, announcer, }: WeiUIProviderProps): import("react").JSX.Element
+WeiUIProvider	function WeiUIProvider({ children, defaults, locale, dir, strings, announce, announcer, }: WeiUIProviderProps): import("react").JSX.Element
 WeiUIProviderProps	interface WeiUIProviderProps
 WeiUIProviderProps.announce	announce?: AnnounceMode
 WeiUIProviderProps.announcer	announcer?: Announcer
 WeiUIProviderProps.children	children?: ReactNode
+WeiUIProviderProps.defaults	defaults?: ComponentDefaults
 WeiUIProviderProps.dir	dir?: TextDirection
 WeiUIProviderProps.locale	locale?: string
 WeiUIProviderProps.strings	strings?: WeiStringsOverride
@@ -1312,6 +1319,7 @@ internal:ComboboxController	as in core/index.sig.txt
 internal:CommandPaletteFilter	as in core/index.sig.txt
 internal:CommandPaletteItem	as in core/index.sig.txt
 internal:CommandPaletteRecent	as in core/index.sig.txt
+internal:ComponentDefaults	as in core/index.sig.txt
 internal:DatePickerPreset	as in core/index.sig.txt
 internal:DialogController	as in core/index.sig.txt
 internal:DrawerController	as in core/index.sig.txt

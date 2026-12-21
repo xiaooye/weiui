@@ -2,8 +2,10 @@
 
 import { Input, Label } from "@weiui/react";
 import { useId, useState } from "react";
+import { useMessages } from "../../i18n/client";
 
 export function InputDemo() {
+  const t = useMessages().inputDemo;
   const [value, setValue] = useState("");
   const id = useId();
   return (
@@ -15,7 +17,7 @@ export function InputDemo() {
         maxWidth: "320px",
       }}
     >
-      <Label htmlFor={id}>Email</Label>
+      <Label htmlFor={id}>{t.email}</Label>
       <Input
         id={id}
         type="email"

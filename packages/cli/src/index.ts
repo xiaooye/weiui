@@ -18,6 +18,20 @@ tokens.addCommand(tokensBuildCommand);
 tokens.addCommand(tokensValidateCommand);
 
 program
+  .command("context [components...]")
+  .description("Print project runtime, package version and supported imports as JSON (read only)")
+  .option("--framework <framework>", "react | vue | svelte | elements")
+  .action(async (names: string[], opts: { framework?: string }) => {
+    try {
+      const { context } = await import("./commands/context.js");
+      console.log(JSON.stringify(context(process.cwd(), version, names, opts.framework)));
+    } catch {
+      console.error("Check the framework option and local JSON manifests.");
+      process.exitCode = 1;
+    }
+  });
+
+program
   .command("describe <component>")
   .description("Describe a WeiUI component: import, parts, options, a11y notes, example")
   .action(async (name: string) => {

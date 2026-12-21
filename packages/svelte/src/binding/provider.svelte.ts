@@ -7,9 +7,11 @@
  * `useWeiUI()` is for an application's own components.
  */
 import {
+  type ComponentDefaults,
   directionOf,
   enStrings,
   formatFor,
+  mergeComponentDefaults,
   mergeStrings,
   type ShortcutPlatform,
   type TextDirection,
@@ -33,6 +35,8 @@ export interface WeiUIConfig {
   readonly dir: TextDirection;
   /** The table: the provider's overrides over its parent's, over the English defaults. */
   readonly strings: WeiStrings;
+  /** The variant defaults of the nearest providers, merged by field. */
+  readonly defaults?: ComponentDefaults | undefined;
   readonly announce: AnnounceMode;
   /** Where the components speak; `undefined` with no provider around them. */
   readonly announcer: Announcer | undefined;
@@ -85,6 +89,7 @@ export function useWeiUI(): Provided {
 export interface ProviderProps {
   readonly locale?: string | undefined;
   readonly dir?: TextDirection | undefined;
+  readonly defaults?: ComponentDefaults | undefined;
   readonly announce?: AnnounceMode | undefined;
   readonly announcer?: Announcer | undefined;
 }
@@ -107,13 +112,14 @@ export function provide(
   if (own) $effect(() => () => own.clear());
   const config = $derived.by<ProvidedConfig>(() => {
     const outer = parent();
-    const { locale, dir, announce, announcer } = props();
+    const { locale, dir, defaults, announce, announcer } = props();
     const extra = ai();
     const merged = mergeStrings(outer.strings, strings());
     return {
       locale: locale ?? outer.locale,
       dir: dir ?? (locale === undefined ? outer.dir : directionOf(locale)),
       strings: extra === undefined ? merged : mergeStrings(merged, { ai: extra }),
+      defaults: mergeComponentDefaults(outer.defaults, defaults),
       announce: announce ?? outer.announce,
       announcer: announcer ?? (inherits ? outer.announcer : own),
       provided: true,

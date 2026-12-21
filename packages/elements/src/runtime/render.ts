@@ -240,22 +240,17 @@ export function advance(pl: Place, node: Node): void {
 /** Text: a node of its own where the element made the container, else the consumer's text. */
 export function text(x: X, pl: Place, key: string, value: unknown): void {
   const data = String(value ?? "");
-  const create = () => x.s.h.ownerDocument.createTextNode(data);
+  let node: Text | undefined;
   if (!pl.m) {
     const children = Array.from(pl.c.childNodes);
     // A consumer's element that holds elements of its own keeps its text as written.
     if (children.some((child) => child.nodeType === 1 && !isGen(child))) return;
-    const written = children.find((child) => child.nodeType === 3) as Text | undefined;
-    if (written) {
-      if (written.data !== data) written.data = data;
-      if (madeText.has(written)) x.n.k.add(key);
-      // Keep following parts after this label even when we reuse its text node.
-      advance(pl, written);
-      return;
-    }
+    node = children.find((child): child is Text => child.nodeType === 3);
+    if (node && madeText.has(node)) x.n.k.add(key);
   }
-  const node = make(x, pl, key, create) as Text;
+  node ??= make(x, pl, key, () => x.s.h.ownerDocument.createTextNode(data)) as Text;
   if (node.data !== data) node.data = data;
+  // Keep following parts after this label even when we reuse its text node.
   advance(pl, node);
 }
 

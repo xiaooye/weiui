@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ee7b87154317b03a
+// @generated 290c72666c1d861a
 "use client";
 import type { DialogController } from "@weiui/core";
 import {
@@ -23,6 +23,7 @@ import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { PopupPortal, usePortalTarget } from "../../headless/utils/popup-portal";
 import { Slot } from "../../headless/utils/slot";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** The values of the prop typed by it. */
@@ -162,7 +163,7 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
     {
       onInteractOutside,
       onEscapeKeyDown,
-      size = "md",
+      size: suppliedSize,
       to = "body",
       inline = false,
       asChild = false,
@@ -172,6 +173,8 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.DialogContent;
+    const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
     const root = requireRoot(useContext(DialogContext), "Dialog", "DialogContent");
     const controller = root.controller;
     const contentRef = useRef<HTMLDialogElement>(null);

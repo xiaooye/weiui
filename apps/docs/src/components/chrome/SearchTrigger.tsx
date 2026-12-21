@@ -32,10 +32,18 @@ export function SearchTrigger({ shortcut = true }: { shortcut?: boolean } = {}) 
         variant="outline"
         size="sm"
         onClick={() => setOpen(true)}
-        aria-label={shortcut ? messages.search.triggerLabel : messages.search.label}
+        aria-label={messages.search.label}
+        aria-keyshortcuts={shortcut ? "Control+k Meta+k" : undefined}
         className="wui-docs-search-trigger"
         startIcon={<Search size={18} />}
-        endIcon={shortcut ? <Kbd shortcut="mod+k" /> : undefined}
+        endIcon={
+          shortcut ? (
+            <Kbd className="wui-search-shortcut">
+              <span>Ctrl+K</span>
+              <span>⌘K</span>
+            </Kbd>
+          ) : undefined
+        }
       >
         <Text as="span" size="sm" color="muted">
           {messages.search.trigger}

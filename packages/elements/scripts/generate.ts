@@ -18,12 +18,13 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { FormatQueue } from "../../core/scripts/format-files";
+import { collectOutput, FormatQueue, generatorMode as mode } from "../../core/scripts/format-files";
 import { coreTypes } from "../../core/src/blueprint/core-types";
 import {
   BlueprintError,
   blueprintFiles,
   type ComponentPlan,
+  isConfigurableVariant,
   isRef,
   isUniqueValuePart,
   type PartPlan,
@@ -46,7 +47,6 @@ const core = join(repo, "packages", "core");
 const src = join(elements, "src");
 /** Where each family's own test file goes. */
 const tests = join(src, "__tests__", "families");
-const mode = process.argv.includes("--check") ? "check" : "write";
 const COMMAND = "`pnpm --filter @weiui/elements generate`";
 
 /* ── Core's named types, as kinds of value (`AccordionType` → string) ────────────────────────── */
@@ -738,13 +738,15 @@ function buildFamily(
           description: `${part.name}'s ${model.name} a user asked for, dispatched on its element; it bubbles. Cancelable: preventing it keeps the ${model.name} as it was.`,
           on: part.name,
         })),
-      ...Object.entries(part.asks ?? {}).map(([prop, kind]) => ({
-        name: askEvent(prop),
-        ts: ASK_EVENTS[kind] ?? "Event",
-        names: [],
-        description: `${part.name} asks before ${ASK_STEPS[kind] ?? kind}, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step.`,
-        on: part.name,
-      })),
+      ...Object.entries(part.asks ?? {})
+        .filter(([prop]) => !part.asksFromRoot?.includes(prop))
+        .map(([prop, kind]) => ({
+          name: askEvent(prop),
+          ts: ASK_EVENTS[kind] ?? "Event",
+          names: [],
+          description: `${part.name} asks before ${ASK_STEPS[kind] ?? kind}, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step.`,
+          on: part.name,
+        })),
       // A callback reported as an event too (`asProp({ event })`): its arguments as the detail.
       ...(part.root
         ? plan.options.flatMap((option) => {
@@ -961,9 +963,9 @@ class Compiler {
           : "@weiui/core";
     return this.im(from, name);
   }
-  strings(group: string | undefined): string {
+  strings(group: string | undefined, x: string): string {
     // The AI group is the AI entry's own table.
-    if (group === "ai") return this.core("AI_STRINGS");
+    if (group === "ai") return `${this.rt("ai-strings", "aiStringsFor")}(${x}.s.h)`;
     return this.core(group === undefined ? "coreStrings" : `${group}Strings`);
   }
 
@@ -1083,7 +1085,7 @@ class Compiler {
       case "preventDefault":
         return `(() => ${event}?.preventDefault())`;
       case "string":
-        return `${this.strings(String(e.table))}${dot(String(e.key))}`;
+        return `${this.strings(String(e.table), x)}${dot(String(e.key))}`;
       case "context": {
         const found = this.family.contexts.get(String(e.component));
         if (found === undefined) throw new Error(`no context ${String(e.component)}`);
@@ -1184,7 +1186,7 @@ class Compiler {
       case "dir":
         return `${this.rt("provided", "dir")}(${x}.s.h)`;
       case "strings":
-        return this.strings(group);
+        return this.strings(group, x);
       case "format":
         return `${this.core("formatFor")}(${this.rt("provided", "locale")}(${x}.s.h))`;
       case "reducedMotion":
@@ -1885,6 +1887,7 @@ class Compiler {
           opt("o", layer?.open),
           `i: ${this.fn({ $: "list", of: part.outsidePress }, c, "x: X", "value")}`,
           opt("k", asking("outsidePress"), String),
+          part.asksFromRoot?.length ? "r: true" : undefined,
         ]),
       );
     if (part.scrollOutside !== undefined)
@@ -2919,6 +2922,14 @@ function generate(): Map<string, string> {
     );
   }
 
+  // Only the opt-in root binder needs the list of scope-aware families.
+  const scoped = Object.fromEntries(
+    [...families, ...visuals]
+      .filter(({ plan }) =>
+        plan.parts.some((part) => part.props.some((prop) => isConfigurableVariant(part, prop))),
+      )
+      .map((item) => ["tag" in item ? item.tag : tagOf(item.plan), item.plan.name]),
+  );
   // The entries: the main one, and `ai` for the AI families (`@weiui/elements/ai`).
   for (const ai of [false, true]) {
     const entry = members.filter((member) => member.ai === ai);
@@ -2936,9 +2947,18 @@ function generate(): Map<string, string> {
         ? " * the `define…()` of each element a page uses, or `defineAllAi()`."
         : " * `define…()` of each element a page uses, or `defineAll()`.",
       " */",
+      ...(ai
+        ? ['export {connectAiStrings} from "../runtime/ai-strings.js";']
+        : ['import {bindScopes} from "./runtime/defaults.js";']),
       ...entry.map((member) => `import { define${member.name} } from "${from(member)}";`),
       "",
       ...entry.map((member) => `export * from "${from(member)}";`),
+      ...(ai
+        ? []
+        : [
+            "/** Read data-wui-defaults in one light DOM root. Call the returned function to detach. */",
+            `export function connectDefaults(root:Element | ShadowRoot):()=>void{return bindScopes(root,${JSON.stringify(scoped)})}`,
+          ]),
       "",
       `/** Every element's tag, by the component it is, in the order \`${all}()\` registers them. */`,
       `export const ${tags} = ${JSON.stringify(Object.fromEntries(entry.map((member) => [member.name, member.tag])))} as const;`,
@@ -2953,7 +2973,7 @@ function generate(): Map<string, string> {
   }
 
   // Each family's own test file: its shared scenarios and its upgrade (`src/__tests__/run.ts`).
-  for (const family of families) {
+  for (const family of mode === "collect" ? [] : families) {
     const path = join(tests, `${family.file}.test.ts`);
     const run = relative(dirname(path), join(src, "__tests__", "run")).replace(/\\/g, "/");
     formatting.set(
@@ -2970,7 +2990,7 @@ function generate(): Map<string, string> {
   }
 
   // A visual element's: the same upgrade in place, and what it writes for each of its attributes.
-  for (const each of visuals) {
+  for (const each of mode === "collect" ? [] : visuals) {
     const path = join(tests, `${each.file}.test.ts`);
     const up = relative(dirname(path), join(src, "__tests__")).replace(/\\/g, "/");
     formatting.set(
@@ -3080,7 +3100,7 @@ const isGenerated = (path: string) =>
 
 /** Every TypeScript file under src and src/ai, and the families' tests, that says it is generated. */
 function generatedOnDisk(): string[] {
-  return [src, join(src, "ai"), tests, join(tests, "ai")]
+  return [src, join(src, "ai"), ...(mode === "collect" ? [] : [tests, join(tests, "ai")])]
     .filter((dir) => existsSync(dir))
     .flatMap((dir) =>
       readdirSync(dir, { withFileTypes: true })
@@ -3108,6 +3128,7 @@ try {
       problems.push(`${shown} has no generated header: it is not the generator's to overwrite`);
       continue;
     }
+    if (collectOutput(path, current, text)) continue;
     if (mode === "write") {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, text);

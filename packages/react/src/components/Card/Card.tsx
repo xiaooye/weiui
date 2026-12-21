@@ -1,9 +1,10 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0e418713aad34722
+// @generated fe50b1f33e4e247f
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { Slot } from "../../headless/utils/slot";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** The classes of Card's variants, by prop and value. */
@@ -26,9 +27,12 @@ export interface CardProps
 
 export const Card = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, CardProps>(function Card(
-    { variant = "elevated", asChild = false, children, className, ...rest },
+    { variant: suppliedVariant, asChild = false, children, className, ...rest },
     ref,
   ) {
+    const configured = useProvided().defaults?.Card;
+    const variant =
+      suppliedVariant === undefined ? (configured?.variant ?? "elevated") : suppliedVariant;
     const elementProps = {
       ...semanticPart("card", "root", { variant }),
       ...rest,

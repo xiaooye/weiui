@@ -3487,6 +3487,13 @@
                 "text": "CustomEvent<boolean>"
               },
               "description": "The open a user asked for. Cancelable: preventing it keeps the open as it was."
+            },
+            {
+              "name": "interact-outside",
+              "type": {
+                "text": "CustomEvent<MouseEvent>"
+              },
+              "description": "AutoComplete asks before a press outside closes it, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step."
             }
           ]
         }
@@ -5332,6 +5339,13 @@
                 "text": "CustomEvent<boolean>"
               },
               "description": "The open a user asked for. Cancelable: preventing it keeps the open as it was."
+            },
+            {
+              "name": "interact-outside",
+              "type": {
+                "text": "CustomEvent<MouseEvent>"
+              },
+              "description": "ComboboxContent asks before a press outside closes it, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step."
             }
           ]
         }
@@ -5947,6 +5961,13 @@
                 "text": "CustomEvent<Date | null>"
               },
               "description": "The value a user asked for. Cancelable: preventing it keeps the value as it was."
+            },
+            {
+              "name": "interact-outside",
+              "type": {
+                "text": "CustomEvent<MouseEvent>"
+              },
+              "description": "DatePicker asks before a press outside closes it, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step."
             }
           ]
         }
@@ -8727,6 +8748,13 @@
                 "text": "CustomEvent<readonly string[]>"
               },
               "description": "The value a user asked for. Cancelable: preventing it keeps the value as it was."
+            },
+            {
+              "name": "interact-outside",
+              "type": {
+                "text": "CustomEvent<MouseEvent>"
+              },
+              "description": "MultiSelect asks before a press outside closes it, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step."
             }
           ]
         }
@@ -10202,6 +10230,13 @@
                 "text": "CustomEvent<boolean>"
               },
               "description": "The open a user asked for. Cancelable: preventing it keeps the open as it was."
+            },
+            {
+              "name": "interact-outside",
+              "type": {
+                "text": "CustomEvent<MouseEvent>"
+              },
+              "description": "SelectContent asks before a press outside closes it, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step."
             }
           ]
         }

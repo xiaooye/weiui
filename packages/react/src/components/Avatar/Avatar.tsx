@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 04b3d1ad94729b46
+// @generated d07b5805d60f5714
 "use client";
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import {
@@ -15,6 +15,7 @@ import { usePartChecksRef } from "../../headless/hooks/use-diagnostics";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { useRegistration } from "../../headless/utils/registry";
 import { Slot } from "../../headless/utils/slot";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 import { AvatarGroupContext, AvatarGroupRegistry } from "../AvatarGroup/AvatarGroup";
 
@@ -44,9 +45,11 @@ export interface AvatarProps
 
 export const Avatar = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
-    { name, colorFromName, src, alt, size = "md", children, className, ...rest },
+    { name, colorFromName, src, alt, size: suppliedSize, children, className, ...rest },
     ref,
   ) {
+    const configured = useProvided().defaults?.Avatar;
+    const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
     const avatarGroup = useContext(AvatarGroupContext);
     const [localFailed, setLocalFailed] = useState(false);
     const avatarRef = useRef<HTMLSpanElement>(null);

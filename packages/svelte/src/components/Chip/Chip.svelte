@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/chip.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 55c667cc36836280 -->
+<!-- @generated 425e133a81ee666f -->
 <script lang="ts">
 import {
   chipStrings as chipDefaults,
@@ -14,9 +14,9 @@ import { type ChipProps } from "./types.ts";
 
 let {
   disabled = false,
-  color = "default",
-  size = "md",
-  variant = "filled",
+  color: explicitColor,
+  size: explicitSize,
+  variant: explicitVariant,
   onRemove,
   icon,
   children,
@@ -25,6 +25,15 @@ let {
   ...rest
 }: ChipProps = $props();
 const env = useConfig();
+const color = $derived(
+  explicitColor === undefined ? (env().defaults?.Chip?.color ?? "default") : explicitColor,
+);
+const size = $derived(
+  explicitSize === undefined ? (env().defaults?.Chip?.size ?? "md") : explicitSize,
+);
+const variant = $derived(
+  explicitVariant === undefined ? (env().defaults?.Chip?.variant ?? "filled") : explicitVariant,
+);
 let chipElement: HTMLElement | null = $state(null);
 let rootElement: HTMLElement | null = $state(null);
 let labelElement: HTMLElement | null = $state(null);

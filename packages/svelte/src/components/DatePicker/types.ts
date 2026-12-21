@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated af7ec6d41160f169
+// @generated aa108ae2ffbbe54c
 import type { CalendarMode, CalendarRange, CalendarWeekday, DatePickerPreset } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -28,6 +28,7 @@ export interface DatePickerProps
     | "name"
     | "form"
     | "locale"
+    | "onInteractOutside"
     | "onValueChange"
     | "topSlot"
   > {
@@ -75,6 +76,11 @@ export interface DatePickerProps
   form?: string;
   /** The BCP 47 locale its date and calendar follow. Default: the provider's. */
   locale?: string;
+  /**
+   * Called when a press lands outside the calendar and the date control. Call
+   * `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: Date | null) => void;
   /** The content of its topSlot slot. */

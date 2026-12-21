@@ -1,8 +1,10 @@
 "use client";
 
 import { Button } from "@weiui/react";
+import { useMessages } from "../../i18n/client";
 
 export function ButtonSizesDemo() {
+  const labels = useMessages().buttonDemo;
   return (
     <div
       style={{
@@ -12,10 +14,10 @@ export function ButtonSizesDemo() {
         alignItems: "center",
       }}
     >
-      <Button size="sm">Small</Button>
-      <Button size="md">Medium (default)</Button>
-      <Button size="lg">Large</Button>
-      <Button size="xl">Extra Large</Button>
+      <Button size="sm">{labels.small}</Button>
+      <Button size="md">{labels.medium}</Button>
+      <Button size="lg">{labels.large}</Button>
+      <Button size="xl">{labels.extraLarge}</Button>
     </div>
   );
 }

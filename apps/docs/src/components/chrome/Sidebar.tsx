@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarItem,
-  Sidebar as WeiUISidebar,
-} from "@weiui/react";
+import { SidebarContent, SidebarGroup, SidebarItem, Sidebar as WeiUISidebar } from "@weiui/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocalizedHref, useMessages } from "../../i18n/client";
@@ -26,15 +20,21 @@ export function Sidebar() {
       <SidebarContent>
         {siteConfig.sidebarGroups.map((group) => (
           <SidebarGroup key={group.title}>
-            <SidebarGroupLabel>{messages.sidebarGroups[group.title]}</SidebarGroupLabel>
-            {group.items.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <SidebarItem key={item.href} asChild active={active}>
-                  <Link href={localized(item.href)}>{messages.nav[item.href]}</Link>
-                </SidebarItem>
-              );
-            })}
+            <details open={group.items.some((item) => item.href === pathname)}>
+              <summary>{messages.sidebarGroups[group.title]}</summary>
+              <div className="wui-docs-sidebar__links">
+                {group.items.map((item) => {
+                  const active = pathname === item.href;
+                  return (
+                    <SidebarItem key={item.href} asChild active={active}>
+                      <Link href={localized(item.href)} aria-current={active ? "page" : undefined}>
+                        {messages.nav[item.href]}
+                      </Link>
+                    </SidebarItem>
+                  );
+                })}
+              </div>
+            </details>
           </SidebarGroup>
         ))}
       </SidebarContent>

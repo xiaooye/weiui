@@ -224,6 +224,14 @@ export const autocomplete = blueprint({
       class: ["wui-autocomplete__list"],
       // The field and its clear button are the autocomplete's own: a press on them is not outside.
       outsidePress: [element("wrapper")],
+      asks: {
+        onInteractOutside: {
+          before: "outsidePress",
+          fromRoot: true,
+          description:
+            "Called when a press lands outside both the list and its field (including the clear button). Call `event.preventDefault()` to keep it open.",
+        },
+      },
       layer: { anchor: element("input"), offset: 4, matchWidth: true },
       // A press in the list keeps focus in the field.
       on: { mousedown: preventDefault },

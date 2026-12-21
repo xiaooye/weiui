@@ -1,178 +1,124 @@
 "use client";
-import { Badge, Card, Container, Heading, Stack, Text } from "@weiui/react";
-import { useMessages } from "../../i18n/client";
-import type { Messages } from "../../i18n/index";
 
-type CompareText = Messages["home"]["compare"];
+import { ArrowRight } from "@weiui/icons/react";
+import NextLink from "next/link";
+import { useState } from "react";
+import { format } from "../../i18n";
+import { useLocalizedHref, useMessages } from "../../i18n/client";
+import { CodeBlock } from "../mdx/CodeBlock";
 
-/** The words of the table in the page's language: the row names and the cells that are not yes or no. */
-const rowLabels = (t: CompareText): Record<(typeof ROWS)[number], string> => ({
-  "Contrast enforced at build": t.rowAaa,
-  "CSS-only tier": t.rowCssOnly,
-  "Headless tier": t.rowHeadless,
-  "Design tokens": t.rowTokens,
-  "Designer contribution path": t.rowDesigner,
-  "RTL support": t.rowRtl,
-  "Framework-agnostic CSS": t.rowAgnostic,
-  "Copy-paste ownership": t.rowOwnership,
-});
-const cellLabels = (t: CompareText): Record<string, string> => ({
-  "via Radix": t.viaRadix,
-  limited: t.limited,
-  partial: t.partial,
-  "via Themes": t.viaThemes,
-});
+const choices = ["React", "Vue", "Svelte", "Elements"] as const;
+type Runtime = (typeof choices)[number];
 
-interface Lib {
-  name: string;
-  cells: Record<string, boolean | string>;
-}
-
-const ROWS = [
-  "Contrast enforced at build",
-  "CSS-only tier",
-  "Headless tier",
-  "Design tokens",
-  "Designer contribution path",
-  "RTL support",
-  "Framework-agnostic CSS",
-  "Copy-paste ownership",
-] as const;
-
-const LIBS: Lib[] = [
-  {
-    name: "WeiUI",
-    cells: {
-      "Contrast enforced at build": true,
-      "CSS-only tier": true,
-      "Headless tier": true,
-      "Design tokens": true,
-      "Designer contribution path": true,
-      "RTL support": true,
-      "Framework-agnostic CSS": true,
-      "Copy-paste ownership": false,
-    },
-  },
-  {
-    name: "shadcn/ui",
-    cells: {
-      "Contrast enforced at build": false,
-      "CSS-only tier": false,
-      "Headless tier": "via Radix",
-      "Design tokens": "limited",
-      "Designer contribution path": false,
-      "RTL support": "partial",
-      "Framework-agnostic CSS": false,
-      "Copy-paste ownership": true,
-    },
-  },
-  {
-    name: "HeroUI",
-    cells: {
-      "Contrast enforced at build": false,
-      "CSS-only tier": false,
-      "Headless tier": false,
-      "Design tokens": true,
-      "Designer contribution path": false,
-      "RTL support": true,
-      "Framework-agnostic CSS": false,
-      "Copy-paste ownership": false,
-    },
-  },
-  {
-    name: "Headless UI",
-    cells: {
-      "Contrast enforced at build": false,
-      "CSS-only tier": false,
-      "Headless tier": true,
-      "Design tokens": false,
-      "Designer contribution path": false,
-      "RTL support": "partial",
-      "Framework-agnostic CSS": false,
-      "Copy-paste ownership": false,
-    },
-  },
-  {
-    name: "Radix UI",
-    cells: {
-      "Contrast enforced at build": false,
-      "CSS-only tier": false,
-      "Headless tier": true,
-      "Design tokens": "via Themes",
-      "Designer contribution path": false,
-      "RTL support": true,
-      "Framework-agnostic CSS": false,
-      "Copy-paste ownership": false,
-    },
-  },
-];
-
-function Cell({ value, t }: { value: boolean | string; t: CompareText }) {
-  if (value === true)
-    return (
-      <Badge variant="soft" color="success" size="sm" role="img" aria-label={t.yes}>
-        {"\u2713"}
-      </Badge>
-    );
-  if (value === false)
-    return (
-      <Badge variant="outline" size="sm" role="img" aria-label={t.no}>
-        {"\u2013"}
-      </Badge>
-    );
+function SymbolFor({ name }: { name: Runtime }) {
   return (
-    <Badge variant="soft" color="warning" size="sm">
-      {cellLabels(t)[value] ?? value}
-    </Badge>
+    <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
+      {name === "React" && (
+        <g stroke="#0ba8d2" strokeWidth="1.65" fill="none">
+          <ellipse cx="16" cy="16" rx="15" ry="5.7" />
+          <ellipse cx="16" cy="16" rx="15" ry="5.7" transform="rotate(60 16 16)" />
+          <ellipse cx="16" cy="16" rx="15" ry="5.7" transform="rotate(120 16 16)" />
+          <circle cx="16" cy="16" r="2.65" fill="#0ba8d2" stroke="none" />
+        </g>
+      )}
+      {name === "Vue" && (
+        <>
+          <path d="M0 3h7l9 16L25 3h7L16 30Z" fill="#36b982" />
+          <path d="M7 3h6l3 6 3-6h6l-9 16Z" fill="#34495e" />
+        </>
+      )}
+      {name === "Svelte" && (
+        <g
+          transform="rotate(-31 16 16)"
+          fill="none"
+          stroke="#ff4611"
+          strokeWidth="4"
+          strokeLinecap="round"
+        >
+          <path d="M6 13V9a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v2a6 6 0 0 1-6 6H12" />
+          <path d="M26 19v4a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6v-2a6 6 0 0 1 6-6h8" />
+        </g>
+      )}
+      {name === "Elements" && (
+        <g
+          fill="none"
+          stroke="#4566ed"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="m9 9-7 7 7 7m14-14 7 7-7 7M19 4l-6 24" />
+        </g>
+      )}
+    </svg>
   );
 }
 
-export function Comparison() {
+export function Comparison({
+  counts,
+  componentCount,
+  examples,
+}: {
+  counts: Record<string, number>;
+  componentCount: number;
+  examples: Record<string, string>;
+}) {
+  const localized = useLocalizedHref();
   const t = useMessages().home.compare;
-  const rows = rowLabels(t);
+  const [selected, setSelected] = useState<Runtime | null>(null);
   return (
-    <Container maxWidth="72rem" className="wui-home-section wui-home-compare">
-      <Stack direction="column" gap={6}>
-        <Stack direction="column" gap={3} className="wui-home-section__header">
-          <Badge variant="soft" size="sm" className="wui-home-section__eyebrow">
-            {t.eyebrow}
-          </Badge>
-          <Heading level={2} className="wui-home-section__title">
-            {t.title}
-          </Heading>
-          <Text size="lg" color="muted" className="wui-home-section__sub">
-            {t.sub}
-          </Text>
-        </Stack>
-        <Card variant="outlined" className="wui-home-compare__wrap">
-          <table className="wui-home-compare__table">
-            <thead>
-              <tr>
-                <th scope="col">
-                  <span className="wui-sr-only">{t.feature}</span>
-                </th>
-                {LIBS.map((lib) => (
-                  <th key={lib.name} scope="col">
-                    {lib.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {ROWS.map((row) => (
-                <tr key={row}>
-                  <th scope="row">{rows[row]}</th>
-                  {LIBS.map((lib) => (
-                    <td key={lib.name}>
-                      <Cell value={lib.cells[row] ?? false} t={t} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      </Stack>
-    </Container>
+    <section className="wei-runtimes" aria-label={t.framework}>
+      <div className="wei-wrap">
+        <div className="wei-runtimes__row">
+          {choices.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-expanded={selected === name}
+              aria-controls="wei-example"
+              onClick={() => setSelected(name === selected ? null : name)}
+            >
+              <SymbolFor name={name} />
+              <span>
+                {name}
+                <small>{format(t.count, { count: counts[name.toLowerCase()] ?? 0 })}</small>
+              </span>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden="true"
+              >
+                <path d="M3 8h10M8 3v10" />
+              </svg>
+            </button>
+          ))}
+        </div>
+        <div id="wei-example" hidden={!selected}>
+          {selected && (
+            <div className="wei-runtime-code">
+              <div>
+                <h2>{t.title}</h2>
+                <p>{t.sub}</p>
+                <NextLink href={localized(`/docs/getting-started/${selected.toLowerCase()}`)}>
+                  {selected} {t.guide}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </NextLink>
+                <NextLink href={localized("/docs/components")}>
+                  {format(t.all, { count: componentCount })}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </NextLink>
+              </div>
+              <CodeBlock>
+                <code>{examples[selected.toLowerCase()]}</code>
+              </CodeBlock>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }

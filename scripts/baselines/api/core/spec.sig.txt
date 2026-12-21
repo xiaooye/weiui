@@ -12,6 +12,10 @@ ComponentSpec.options	readonly options: readonly SpecOption[]
 ComponentSpec.parts	readonly parts: readonly SpecPart[]
 ComponentSpec.stability	readonly stability: ComponentStability
 ComponentStability	type ComponentStability = "stable" | "preview"
+PartLocation	interface PartLocation
+PartLocation.component	component: string
+PartLocation.part	part?: string | undefined
+PartLocation.wraps	wraps?: readonly PartLocation[] | undefined
 SpecAttribute	interface SpecAttribute
 SpecAttribute.name	readonly name: string
 SpecAttribute.values	readonly values?: readonly string[]
@@ -40,4 +44,5 @@ SpecPart.unmarked	readonly unmarked?: true
 SpecPart.via	readonly via?: readonly string[]
 componentSpecs	const componentSpecs: readonly ComponentSpec[]
 getComponentSpec	function getComponentSpec(name: string): ComponentSpec | undefined
+partPlacement	function partPlacement(child: PartLocation, ancestors: readonly PartLocation[]): { owner: number; parent: string; valid: boolean; } | undefined
 specsOfComponent	function specsOfComponent(component: string): readonly ComponentSpec[]

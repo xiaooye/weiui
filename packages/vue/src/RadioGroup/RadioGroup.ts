@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated cdf348cd22508eac
+// @generated ff1560f67ca19e6e
 import {
   announceFormValue,
   createRadioGroupController,
@@ -10,6 +10,7 @@ import {
   readDirection,
 } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld, uniqueValue } from "../binding/diagnostics";
 import { useDomProperties, useFormReset, useSync } from "../binding/page";
@@ -51,11 +52,23 @@ export const RadioGroup = /* @__PURE__ */ defineComponent({
     /** Marks the group invalid (`aria-invalid` on the radiogroup, `data-invalid` on the items). */
     invalid: Boolean,
     /** @remarks Size of the radio indicators in the group. */
-    size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
+    size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
   },
   emits: { "update:modelValue": (_value: string) => true },
   slots: Object as SlotsType<{ default?: (scope: { value: string }) => VNode[] }>,
-  setup(props, { attrs, emit, slots }) {
+  setup(supplied, { attrs, emit, slots }) {
+    const env = useConfig();
+    const fallback = { size: "md" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.RadioGroup?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     const generatedId = useId();
     const field = FieldContext.optional();
     const form = FormContext.optional();

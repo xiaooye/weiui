@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 77841df76cd31323 -->
+<!-- @generated bd4c2e901a5405e4 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -49,6 +49,7 @@ let {
   label,
   placeholder,
   clearable = false,
+  onInteractOutside,
   onInputValueChange,
   onValueChange,
   onOpenChange,
@@ -130,6 +131,9 @@ AutoCompleteContext.set(
     },
     set wrapperElement(element: HTMLElement | null) {
       wrapperElement = element;
+    },
+    get onInteractOutside() {
+      return onInteractOutside;
     },
   }),
 );

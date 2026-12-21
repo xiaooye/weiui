@@ -5,7 +5,7 @@ import type { ComponentProps, ComponentType } from "react";
 import { LocaleScope } from "../../i18n/client";
 import { DEFAULT_LOCALE, LOCALE_INFO, type Locale, localizePath } from "../../i18n/config";
 import { messagesOf } from "../../i18n/index";
-import { pageAlternates } from "../../i18n/metadata";
+import { pageMetadata } from "../../i18n/metadata";
 import { renderLocale, setRenderLocale } from "../../i18n/server";
 import { DocsPager } from "../chrome/DocsPager";
 import { EditOnGitHub } from "../chrome/EditOnGitHub";
@@ -36,11 +36,7 @@ export function localizedMetadata(
   page: PageModule,
   translated: boolean,
 ): Metadata {
-  return {
-    title: page.metadata.title,
-    description: page.metadata.description,
-    alternates: pageAlternates(route, locale, translated),
-  };
+  return pageMetadata(route, locale, page.metadata, translated);
 }
 
 /**

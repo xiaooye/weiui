@@ -35,6 +35,7 @@ WuiUsageMeterEventMap	type
 WuiWorkingStatusElement	value
 WuiWorkingStatusEventMap	type
 aiElementTags	value
+connectAiStrings	value
 defineAllAi	value
 defineCitations	value
 defineCodeBlock	value

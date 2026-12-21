@@ -263,16 +263,32 @@ export class DocumentError extends Error {
 }
 
 /** No silent data loss: report every feature a design cannot edit or export. Never throws. */
-export function checkDocument(input: unknown): { doc?: Document; issues: Issue[] } {
+export function checkDocument(input: unknown): {
+  doc?: Document;
+  issues: Issue[];
+  warnings?: Issue[];
+} {
   const result = validateDocument(input, rules, { mode: "strict" });
   const rawNodes = isRecord(input) && Array.isArray(input.nodes) ? input.nodes : [];
-  const issues: Issue[] = result.errors.map((issue) => {
+  // Only structural notices that keep every child are safe to edit. A warning
+  // about an unreachable node or an unknown field still means lossy conversion.
+  const warnings: Issue[] = [];
+  const issues: Issue[] = [];
+  for (const issue of result.errors) {
+    if (issue.severity === "warning" && issue.code === "invalid-children") {
+      warnings.push(issue);
+      continue;
+    }
+    issues.push(explainComponent(issue));
+  }
+  function explainComponent(issue: GenError): Issue {
     if (issue.code !== "unknown-component") return issue;
     const node = rawNodes.find((raw) => isRecord(raw) && raw.id === issue.nodeId);
     const name = isRecord(node) ? node.component : undefined;
     if (typeof name !== "string" || !Object.hasOwn(notInCatalog, name)) return issue;
     return { ...issue, hint: notInCatalog[name] ?? issue.hint };
-  });
+  }
+  const notices = warnings.length ? { warnings } : {};
   if (!result.tree || issues.length) {
     if (!issues.length)
       issues.push({
@@ -282,7 +298,7 @@ export function checkDocument(input: unknown): { doc?: Document; issues: Issue[]
         hint: "Write { version, root, nodes }.",
         severity: "error",
       });
-    return { issues };
+    return { issues, ...notices };
   }
   const doc = toDocument(result.tree);
   const raw = input as GenDocumentInput;
@@ -342,7 +358,7 @@ export function checkDocument(input: unknown): { doc?: Document; issues: Issue[]
         node.id,
       );
   }
-  return issues.length ? { issues } : { doc: doc as Document, issues };
+  return { ...(issues.length ? {} : { doc: doc as Document }), issues, ...notices };
 }
 export function readDocument(input: unknown): Document {
   const { doc, issues } = checkDocument(input);

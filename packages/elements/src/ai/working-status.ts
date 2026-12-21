@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/ai/working-status.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated a62cea5b8cd2f472
-import { AI_STRINGS, createWorkingStatusController } from "@weiui/core/ai";
+// @generated b1bd916f1c4940bd
+import { createWorkingStatusController } from "@weiui/core/ai";
 import { active } from "../runtime/active.js";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import {
   attr,
   define,
@@ -97,7 +98,7 @@ const family: Family = {
       showElapsed: () => x.p("showElapsed"),
       remindEvery: () => x.p("remindEvery"),
       minLabelInterval: x.p("minLabelInterval"),
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

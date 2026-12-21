@@ -1,8 +1,10 @@
 "use client";
 
 import { Textarea } from "@weiui/react";
+import { useMessages } from "../../i18n/client";
 
 export function TextareaSizesDemo() {
+  const t = useMessages().inputDemo;
   return (
     <div
       style={{
@@ -13,22 +15,22 @@ export function TextareaSizesDemo() {
     >
       <Textarea
         size="sm"
-        aria-label="Small textarea"
-        placeholder="Small"
+        aria-label={t.taSm}
+        placeholder={t.small}
         rows={2}
         style={{ maxWidth: "400px" }}
       />
       <Textarea
         size="md"
-        aria-label="Medium textarea"
-        placeholder="Medium (default)"
+        aria-label={t.taMd}
+        placeholder={t.medium}
         rows={2}
         style={{ maxWidth: "400px" }}
       />
       <Textarea
         size="lg"
-        aria-label="Large textarea"
-        placeholder="Large"
+        aria-label={t.taLg}
+        placeholder={t.large}
         rows={2}
         style={{ maxWidth: "400px" }}
       />

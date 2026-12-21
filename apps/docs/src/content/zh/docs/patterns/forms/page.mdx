@@ -3,13 +3,13 @@ import { SignupFormDemo } from "../../../../../components/demos/SignupFormDemo";
 
 # 完整表单示例
 
-一个真实的注册表单，把表单会遇到的每件事都放在一处：用 `<Field>` 自动关联标签 + 提示 + 错误、内联的同步校验、失焦时异步检查邮箱是否可用、混合的控件类型（Input、Textarea、Select、Checkbox）、带 `toast.promise` 状态指示的表单级提交，以及重置操作。
+本例以注册表单为例，展示如何组合 Input、Textarea、Select 和 Checkbox，并使用 `<Field>` 关联标签、提示和错误。邮箱在失焦后触发异步校验，提交时统一执行同步校验，并通过 `toast.promise` 显示请求状态。
 
-<Preview label="带校验 + 异步检查 + 提交时 toast 的注册表单">
+<Preview label="注册表单的校验与提交反馈">
   <SignupFormDemo />
 </Preview>
 
-试试 `taken@example.com`，看异步校验触发；留空提交，看焦点跳到第一个无效的输入框。
+在演示中输入 `taken@example.com` 后离开邮箱字段，可以体验邮箱占用校验。直接提交空表单，则会将焦点移至第一个无效字段。演示还包含表单重置操作。
 
 ## 源码
 
@@ -167,15 +167,15 @@ export function SignupForm() {
 
 ## 为什么用 `<Field>`？
 
-每个包着 `@weiui/react` 表单控件的 `<Field>` 都会自动关联：
+使用 `<Field>` 包裹 `@weiui/react` 的表单控件，可以统一建立以下无障碍关联。
 
-1. 通过 `useId()` 生成的 `id`——在服务端和客户端渲染之间保持稳定。
-2. `FieldLabel` 上与控件匹配的 `htmlFor`。
-3. 指向提示和错误节点的 `aria-describedby`，所以屏幕阅读器两者都会读。
-4. `error` 为真值时的 `aria-invalid="true"`。
-5. 设置了 `required` 时标签里的必填标记（控件自己也请加上 `required`）。
+1. 控件的 `id` 由 `useId()` 生成，在服务端和客户端渲染之间保持稳定。
+2. `FieldLabel` 上的 `htmlFor` 与对应控件匹配。
+3. `aria-describedby` 指向提示和错误节点，屏幕阅读器可以读取两者。
+4. `error` 为真值时，控件带有 `aria-invalid="true"`。
+5. 设置 `required` 时，标签显示必填标记。还应在控件上设置 `required`。
 
-这意味着你的表单在无障碍上保持正确，而*不需要*你手动在 `<label>`、`<input>` 和错误节点之间传 ID。
+这样就能在表单中统一处理标签、提示和错误的关联，省去手动管理 `<label>`、`<input>` 与错误节点 ID 的工作。
 
 ## 失焦时的异步校验
 
@@ -214,9 +214,9 @@ async function handleEmailBlur() {
 </Field>
 ```
 
-- 在失焦时触发，而不是每次按键——避免狂轰服务器。
-- 显示一条临时提示（“正在检查是否可用……”），这样键盘用户不用瞎猜。
-- 提示上的 `aria-live="polite"` 保证播报在用户停止输入之后才到。
+- 在字段失焦时发起校验，减少输入期间的重复网络请求。
+- 使用 `validating` 显示临时状态，例如“正在检查是否可用……”，让键盘用户也能了解当前进度。
+- 状态提示使用 `aria-live="polite"`，在合适的时间播报，避免打断正在输入的内容。
 
 ## 表单级提交
 
@@ -265,13 +265,13 @@ function handleSubmit(e: FormEvent<HTMLFormElement>) {
 </form>
 ```
 
-- `<form>` 上的 `noValidate` 关掉浏览器的气泡提示界面，由我们自己负责显示错误。
-- `startTransition` 让按钮保持禁用，而不阻塞输入。
-- `toast.promise` 给出一条 toast，依次经过三种状态。
+- 使用 `<form>` 的 `noValidate` 关闭浏览器默认的气泡提示，由表单统一展示错误并聚焦首个无效字段。
+- 通过 `startTransition` 跟踪提交中的状态，保持提交按钮禁用并允许输入继续响应。
+- `toast.promise` 在一条 Toast 中依次呈现加载、成功或失败状态。
 
 ## react-hook-form 的写法
 
-如果你已经在用 `react-hook-form`，`<Field>` 通过 `register` 就能轻松组合：
+如果项目已使用 `react-hook-form` 管理表单，可以把 `register` 返回的属性传给控件，再将字段错误传给 `<Field>`。
 
 ```tsx
 import { useForm } from "react-hook-form";
@@ -328,19 +328,19 @@ const { register, handleSubmit, formState: { errors } } =
   useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) });
 ```
 
-schema 是唯一的事实来源——`<Field>` 渲染的错误总是与后端会接受的内容一致。对于 Next.js 的 server action，请在服务端用同一个 schema 在写入之前校验。
+使用同一个 schema 定义校验规则，便于保持 `<Field>` 渲染的错误提示与后端接受的数据一致。对于 Next.js 的 Server Action，在写入数据前还应在服务端使用该 schema 校验。
 
 ## 无障碍清单
 
-在发布表单之前，请确认：
+发布表单前，可以按实际填写和提交过程进行核对。
 
-- 每个输入框都在 `<Field>` 里（或者手动关联了标签）。
-- 必填字段在视觉上写明“必填”，*并且*带 `aria-required="true"`。
-- 错误是内联显示的，而不是只出现在远处的汇总里，这样低视力用户在字段旁边就能遇到它。
+- 每个输入控件都通过 `<Field>` 或手动关联的标签获得名称。
+- 必填字段具有可见的必填标记，并设置 `aria-required="true"`。
+- 在对应字段旁边显示错误，方便低视力用户定位问题。
 - 提交失败时，第一个无效字段获得焦点。
-- 异步校验做了防抖 / 在失焦时触发，而不是每次按键。
-- 提交按钮在等待期间被禁用，但仍可聚焦，这样屏幕阅读器会播报状态。
-- 填好了 `autocomplete` 提示：`email`、`new-password`、`current-password`、`name`、`tel`。
-- 用 `inputmode` 提示收窄移动端的软键盘：`numeric`、`tel`、`email`、`url`、`search`。
+- 异步校验采用防抖或在字段失焦时触发，避免每次按键都发起请求。
+- 提交期间禁用按钮的操作能力，并保留焦点和状态播报。
+- 根据字段用途设置 `autocomplete`，例如 `email`、`new-password`、`current-password`、`name`、`tel`。
+- 用 `inputmode` 指定合适的移动端键盘类型，例如 `numeric`、`tel`、`email`、`url`、`search`。
 
-WeiUI 的表单基础组件已经内置了这些默认行为；你只需要记住最后两条。
+WeiUI 的基础表单组件提供了上述无障碍关联与交互机制。业务代码还需接入校验、提交逻辑，并为各字段设置合适的输入提示。

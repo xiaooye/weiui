@@ -7,17 +7,17 @@ import { SkeletonDemo } from "../../../../../components/demos/SkeletonDemo";
 
 # 数据展示
 
-用来呈现信息的静态表面——容器、标签、身份标识和加载占位。
+用 Card 整理一组信息，以 Badge 标记状态和数量，以 Avatar 识别身份。数据尚未加载时，可先用 Skeleton 保留布局。
 
-## Card
+## 卡片（Card）
 
 <Runtimes name="Card" />
 
 <RuntimeTabs component="Card" />
 
-一个容器，带可选的头部、内容和底部插槽。Card 使用 `container-type: inline-size`，所以子布局可以响应卡片的宽度，而不是视口的宽度。
+Card 适用于独立的信息单元，可按需组织头部、正文和底部。通过 `container-type: inline-size`，内部布局能根据卡片自身宽度适应空间。
 
-<Preview label="带头部、内容和底部的 Card">
+<Preview label="卡片标题、正文与操作区">
   <CardDemo />
 </Preview>
 
@@ -48,7 +48,7 @@ import { Card, CardHeader, CardContent, CardFooter, Button } from "@weiui/react"
 
 ### 可交互的卡片
 
-加上 `asChild` 并包住一个链接，整张卡片就可以点击，同时保留语义：
+当整张卡片需要打开一个页面时，可以使用 `asChild` 包裹链接，让卡片保留链接语义：
 
 ```tsx
 <Card variant="outlined" asChild>
@@ -69,15 +69,15 @@ import { Card, CardHeader, CardContent, CardFooter, Button } from "@weiui/react"
 - `asChild` 包住链接或按钮时，焦点环和悬停抬升跟随那个可交互的子元素。
 - 不要在 Card 里嵌套地标——合适的时候优先用 `<section>` / `<article>` 包裹。
 
-## Badge
+## 徽标（Badge）
 
 <Runtimes name="Badge" />
 
 <RuntimeTabs component="Badge" />
 
-紧凑的标签，用于状态、计数或分类。支持三种变体、七种颜色；每种组合用的都是在构建时验证过对比度的令牌配对。
+用于标记状态、计数或分类。支持三种变体和七种颜色，各组合均采用经过对比度验证的令牌。
 
-<Preview label="Badge 的变体和颜色">
+<Preview label="徽标样式与颜色">
   <BadgeDemo />
 </Preview>
 
@@ -120,15 +120,15 @@ import { CheckCircle } from "@weiui/icons/react";
 - 表示通知数量时，优先写成 `<span className="wui-badge"><VisuallyHidden>3 unread messages</VisuallyHidden>3</span>`，这样屏幕阅读器读出的是含义，而不只是数字。
 - 颜色绝不是唯一的区分手段——含义由标签文字承载。
 
-## Avatar
+## 头像（Avatar）
 
 <Runtimes name="Avatar" />
 
 <RuntimeTabs component="Avatar" />
 
-用户或实体的身份标识。按一条链依次回退：`src` → `AvatarFallback` → 由 `name` 得到的首字母 → 由名称派生的背景色。
+用于展示用户或实体的身份。若图片无法使用，按顺序回退至 `AvatarFallback`、由 `name` 生成的首字母，以及根据名称派生的背景色（原始图片由 `src` 指定）。
 
-<Preview label="Avatar 尺寸 + 图片回退">
+<Preview label="头像尺寸与图片加载失败时的替代内容">
   <AvatarDemo />
 </Preview>
 
@@ -144,11 +144,11 @@ import { Avatar, AvatarImage, AvatarFallback } from "@weiui/react";
 <Avatar name="Jane Doe" />
 ```
 
-### AvatarGroup
+### 头像组（AvatarGroup）
 
-把头像叠在一起，其余的用一个 `+N` 溢出标记表示。
+在有限空间内展示多个用户时可使用 AvatarGroup，未能显示的头像数量以 `+N` 标记呈现。
 
-<Preview label="带溢出的 AvatarGroup">
+<Preview label="头像组与剩余人数">
   <AvatarGroupDemo />
 </Preview>
 
@@ -179,21 +179,21 @@ import { Avatar, AvatarGroup } from "@weiui/react";
 - 头像表示实时状态时，请配一个单独的状态圆点，并播报状态，而不是图片。
 - AvatarGroup 会把它的溢出标签（`+3`）播报给屏幕阅读器；请在分组本身上提供类似 `"5 project collaborators"` 的 `aria-label` 作为上下文。
 
-## Skeleton
+## 骨架屏（Skeleton）
 
 <Runtimes name="Skeleton" />
 
 <RuntimeTabs component="Skeleton" />
 
-加载占位，对应最终布局里的矩形、文本行和圆形。通过 background-position 做轻微的动画；动画受 `prefers-reduced-motion` 控制。
+Skeleton 适合数据加载期间，先用矩形、文字行和圆形占位，尽量保留最终布局。动画基于 `background-position`，并遵循 `prefers-reduced-motion` 设置。
 
-<Preview label="Skeleton 加载状态">
+<Preview label="骨架屏加载状态">
   <SkeletonDemo />
 </Preview>
 
 ### 卡片骨架
 
-在数据还在路上时，照着真实的 `<Card>` 摆出骨架：
+请求卡片内容期间，可参照实际 `<Card>` 的布局放置骨架：
 
 ```tsx
 <Card>
@@ -206,7 +206,7 @@ import { Avatar, AvatarGroup } from "@weiui/react";
 </Card>
 ```
 
-### 头像 + 文字骨架
+### 头像与文字骨架
 
 ```tsx
 <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
@@ -240,7 +240,7 @@ import { Avatar, AvatarGroup } from "@weiui/react";
 - 把骨架区域包在带 `aria-busy="true"` 的父元素里，加载完成后换成真实内容；屏幕阅读器会跟踪这个变化。
 - 在 `prefers-reduced-motion: reduce` 下微光动画被禁用——骨架仍以静态矩形显示。
 
-## 什么时候用哪个
+## 使用场景
 
 | 需求                                 | 使用                              |
 |--------------------------------------|----------------------------------|
@@ -251,4 +251,4 @@ import { Avatar, AvatarGroup } from "@weiui/react";
 | 短暂的前景提醒         | 见[反馈](/docs/components/feedback) → Alert |
 | 带操作、可移除的小标签      | 见 [Chip](/docs/components/toast-chip-progress#chip) |
 
-不要把 Card 当页面分节来用——带标题的语义化 `<section>` 更省事，也更无障碍。当你需要“成组的、可分开的单元”这种视觉提示时（例如项目列表、信息流条目），再用 Card。
+项目列表或信息流需要以视觉单元分组时，使用 Card。页面结构中的普通分节建议直接使用带标题的语义化 `<section>`。

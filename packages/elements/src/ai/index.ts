@@ -1,9 +1,11 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e6e88ceae0ae9c84
+// @generated aa22bec8751a85c9
 /*
  * `@weiui/elements/ai`: WeiUI's AI components on plain HTML. Importing registers nothing: call
  * the `define…()` of each element a page uses, or `defineAllAi()`.
  */
+export { connectAiStrings } from "../runtime/ai-strings.js";
+
 import { defineCitations } from "./citations.js";
 import { defineCodeBlock } from "./code-block.js";
 import { defineConfirmation } from "./confirmation.js";

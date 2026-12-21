@@ -2,7 +2,7 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/react";
 import { useEffect, useState } from "react";
-import { useMessages } from "../../i18n/client";
+import { useLocale, useMessages } from "../../i18n/client";
 import { format } from "../../i18n/index";
 import type { BoundPart } from "../../lib/api-reference-types";
 import { readStorage, writeStorage } from "../../lib/safe-storage";
@@ -151,23 +151,36 @@ function Sizes({ size }: { size: RuntimeSize }) {
   );
 }
 
-function Example({ tab }: { tab: RuntimeTab }) {
+function Example({ tab, rows }: { tab: RuntimeTab; rows?: number }) {
+  const t = useMessages().runtimes;
+  const locale = useLocale();
+  const origin =
+    tab.runtime === "elements"
+      ? t.elementsOrigin
+      : tab.runtime === "react"
+        ? t.reactOrigin
+        : format(t.origin, { origin: tab.label });
   return (
     <div data-runtime={tab.runtime} data-gzip={tab.size.bundled.gzipBytes}>
-      <CodeBlock>
+      <CodeBlock
+        style={
+          rows
+            ? { blockSize: `calc(${rows}lh + 2rem)`, overflow: "auto", scrollbarGutter: "stable" }
+            : undefined
+        }
+      >
         <code data-language={tab.language}>{tab.code}</code>
       </CodeBlock>
       <NativeParts parts={tab.parts} />
       <Sizes size={tab.size} />
-      <p lang="en" className="wui-runtime-tabs__origin">
-        {tab.origin}
-      </p>
+      <p className="wui-runtime-tabs__origin">{locale === "zh" ? origin : tab.origin}</p>
     </div>
   );
 }
 
 export function RuntimeTabsView({ component, tabs }: { component: string; tabs: RuntimeTab[] }) {
   const [active, setActive] = useState(tabs[0]?.runtime ?? "react");
+  const [expanded, setExpanded] = useState(false);
   const t = useMessages().runtimes;
 
   useEffect(() => {
@@ -175,15 +188,28 @@ export function RuntimeTabsView({ component, tabs }: { component: string; tabs: 
     setActive(tabs.find((tab) => tab.runtime === stored)?.runtime ?? tabs[0]?.runtime ?? "react");
   }, [tabs]);
 
+  const rows = Math.min(18, Math.max(...tabs.map((tab) => tab.code.split("\n").length)));
   const choose = (runtime: string) => {
     setActive(runtime);
     writeStorage(STORAGE_KEY, runtime);
   };
+  // Keep the runtime switch available even when code is collapsed.
+  const reference = (tab: RuntimeTab) => (
+    <details
+      className="wui-native-reference wui-example-reference"
+      open={expanded}
+      onToggle={(event) => setExpanded(event.currentTarget.open)}
+    >
+      <summary>
+        {format(t.examples, { component })} · {tab.label}
+      </summary>
+      <Example tab={tab} rows={tabs.length > 1 ? rows : undefined} />
+    </details>
+  );
   if (tabs.length === 1 && tabs[0])
     return (
       <div className="wui-runtime-tabs" data-reference={component}>
-        <strong>{tabs[0].label}</strong>
-        <Example tab={tabs[0]} />
+        {reference(tabs[0])}
       </div>
     );
   return (
@@ -202,7 +228,7 @@ export function RuntimeTabsView({ component, tabs }: { component: string; tabs: 
       </TabsList>
       {tabs.map((tab) => (
         <TabsContent key={tab.runtime} value={tab.runtime}>
-          {active === tab.runtime ? <Example tab={tab} /> : null}
+          {active === tab.runtime ? reference(tab) : null}
         </TabsContent>
       ))}
     </Tabs>

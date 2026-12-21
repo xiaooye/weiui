@@ -98,7 +98,7 @@ npx weiui migrate src                # the rename codemod (see "Upgrading")
 |------|--------|
 | `WUI001` | a JSX tag that is no WeiUI component or part, or a slip of one's name |
 | `WUI002` | a prop the component does not have, with the nearest real name |
-| `WUI003` | a part rendered outside the part that must hold it |
+| `WUI003` | A part outside its required parent or conflicting with an occupied part position |
 | `WUI004` | an icon-only button or trigger with no `aria-label`, `aria-labelledby` or text |
 | `WUI005` | Dialog or Drawer content with no title part and no `aria-label` or `aria-labelledby` |
 | `WUI006` | a controlled prop (`value`, `open`, `checked`) without its `on...Change` handler |
@@ -112,6 +112,12 @@ npx weiui migrate src                # the rename codemod (see "Upgrading")
 | `WUI014` | a positive tabindex or a removed focus indicator |
 
 The checker reads React JSX/TSX, Vue, Svelte and HTML. Review its separate analysis limitations and inspect dynamic values and external styles in the running page.
+
+## Fix component structure
+
+For `WUI003`, start at the reported part and find the nearest root of the same family. In nested tabs, the inner `TabsTrigger` needs its own `TabsList`. Give each trigger a unique `value` within that group and use the same value for its panel.
+
+Tool authors can check ancestry with `partPlacement` from `@wx-dev/ui/core/spec` and identify duplicate parts within one group with `partIdentity` from `@wx-dev/ui/core`. Keep branches you cannot resolve statically. Bind callbacks such as outside presses in the host, outside the GenUI JSON document.
 
 ## Diagnostics while it runs
 

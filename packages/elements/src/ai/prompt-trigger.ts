@@ -1,13 +1,13 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-trigger.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated fe2b18cb0d2f2235
+// @generated de9ec69424b3a7b6
 import {
-  AI_STRINGS,
   type CaretMeasure,
   createPromptTriggerController,
   type PromptTriggerDefinition,
   type PromptTriggerItem,
 } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import { effects } from "../runtime/effects.js";
 import {
   type Dyn,
@@ -202,7 +202,7 @@ const family: Family = {
       get measureCaret() {
         return x.p("measureCaret");
       },
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

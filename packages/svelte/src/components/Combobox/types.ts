@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 41dff4913c64f459
+// @generated 39f885e055e1dd37
 import type { ListboxFilter } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -83,7 +83,12 @@ export interface ComboboxProps
 export interface ComboboxInputProps extends Omit<SvelteHTMLElements["input"], "children"> {}
 
 export interface ComboboxContentProps
-  extends Omit<SvelteHTMLElements["div"], "children" | "child"> {
+  extends Omit<SvelteHTMLElements["div"], "children" | "onInteractOutside" | "child"> {
+  /**
+   * Called when a press lands outside the list and its field. Call `event.preventDefault()` to
+   * keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /** The content. */
   children?: Snippet;
   /**

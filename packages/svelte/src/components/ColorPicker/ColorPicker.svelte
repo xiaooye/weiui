@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/color-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7b3adf48fb480f90 -->
+<!-- @generated 8a9618df44aa2b1b -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -30,12 +30,17 @@ let {
   showFormatToggle = false,
   name,
   form,
-  variant = "popover",
+  variant: explicitVariant,
   onValueChange,
   class: className,
   ...rest
 }: ColorPickerProps = $props();
 const env = useConfig();
+const variant = $derived(
+  explicitVariant === undefined
+    ? (env().defaults?.ColorPicker?.variant ?? "popover")
+    : explicitVariant,
+);
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();

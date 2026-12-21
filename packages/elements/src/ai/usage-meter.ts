@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/ai/usage-meter.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c1c89a215d43aeb8
-import { AI_STRINGS, createUsageMeterController, type UsageThresholds } from "@weiui/core/ai";
+// @generated a700178a0a23c9b0
+import { createUsageMeterController, type UsageThresholds } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import {
   type Dyn,
   define,
@@ -112,7 +113,7 @@ const family: Family = {
       thresholds: () => x.p("thresholds"),
       valueText: () => x.p("valueText"),
       compact: () => x.p("compact"),
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

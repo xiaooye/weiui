@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 58b2ebceee6119d3
+// @generated 0c90368a8deefb6b
 import type { CollectionItem, ListboxFilter } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -29,6 +29,7 @@ export interface AutoCompleteProps
     | "label"
     | "placeholder"
     | "clearable"
+    | "onInteractOutside"
     | "onInputValueChange"
     | "onValueChange"
     | "onOpenChange"
@@ -96,6 +97,11 @@ export interface AutoCompleteProps
   placeholder?: string;
   /** Offers a button that empties the field while it holds text. */
   clearable?: boolean;
+  /**
+   * Called when a press lands outside both the list and its field (including the clear button).
+   * Call `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /** Called with the inputValue an interaction asks for. */
   onInputValueChange?: (inputValue: string) => void;
   /** Called with the value an interaction asks for. */

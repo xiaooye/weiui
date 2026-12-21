@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2d220c13f1b1bb96
+// @generated 2c11ce6384eff9d3
 import {
   type ComboboxController,
   createComboboxController,
@@ -215,6 +215,11 @@ export const ComboboxContent = /* @__PURE__ */ defineComponent({
   inheritAttrs: false,
   props: {
     /**
+     * Called when a press lands outside the list and its field. Call `event.preventDefault()` to
+     * keep it open.
+     */
+    onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
+    /**
      * Render the single child element in place of this part's own element, with the part's props
      * merged onto it; what the part would render inside it is the child's own.
      */
@@ -228,6 +233,7 @@ export const ComboboxContent = /* @__PURE__ */ defineComponent({
       () => [content.value, root.input.value],
       root.controller,
       () => root.read().isOpen(),
+      () => props.onInteractOutside,
     );
     useOverlayLayer(
       () => root.read().isOpen(),

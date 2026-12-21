@@ -48,6 +48,8 @@ Verify public availability before directing consumers to migrate to registry ins
 
 ## Every later release
 
+Use the [compatibility boundaries](VERSIONING.md#01x-compatibility-and-release-decisions) before selecting a bump. Link any relevant architecture decision, release note, migration and reversal in the change description. Keep an approved candidate immutable while preparing another release line. The 0.1.x development branch is independent of the first publication. A completed milestone does not trigger a release.
+
 1. A pull request with a user-visible change adds a changeset: `pnpm changeset`, choose `@wx-dev/ui`, `patch` / `minor` / `major`, and one or two sentences for the changelog. (The `@weiui/*` packages are ignored: name `@wx-dev/ui` even for a CLI or MCP change.)
 2. Merged to `main`, the Publish workflow updates the "chore: version packages" pull request. Check its version and changelog.
 3. Merge it. The workflow runs `pnpm verify`, then `pnpm release`: builds, packs, publishes the three tarballs with npm trusted publishing and provenance (`latest` tag; a prerelease version such as `0.3.0-next.1` goes to the `next` tag), and pushes the tag `@wx-dev/ui@<version>`. Check: `npm view @wx-dev/ui dist-tags` and the "Provenance" badge on the package page.

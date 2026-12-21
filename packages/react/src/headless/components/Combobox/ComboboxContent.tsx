@@ -9,15 +9,17 @@ import { useComboboxContext } from "./ComboboxContext";
 
 export interface ComboboxContentProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
+  /** A press outside the list and its field. Call `event.preventDefault()` to keep it open. */
+  onInteractOutside?: (event: MouseEvent) => void;
 }
 
-export function ComboboxContent({ children, ...props }: ComboboxContentProps) {
+export function ComboboxContent({ children, onInteractOutside, ...props }: ComboboxContentProps) {
   const { controller, options, inputRef } = useComboboxContext();
   const ref = useRef<HTMLDivElement>(null);
   const isOpen = controller.isOpen();
 
   // The input's own events drive the list: a press on it is not one outside.
-  useOutsidePress([ref, inputRef], controller, isOpen, undefined, "release");
+  useOutsidePress([ref, inputRef], controller, isOpen, onInteractOutside, "release");
   // In the top layer, anchored below the field and at least as wide, where the browser can do
   // both; in the page's flow otherwise.
   useOverlayLayer(ref, isOpen, {

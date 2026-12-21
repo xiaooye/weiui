@@ -1,8 +1,10 @@
 "use client";
 
 import { Button } from "@weiui/react";
+import { useMessages } from "../../i18n/client";
 
 export function ButtonVariantsDemo() {
+  const labels = useMessages().buttonDemo;
   return (
     <div
       style={{
@@ -12,11 +14,11 @@ export function ButtonVariantsDemo() {
         alignItems: "center",
       }}
     >
-      <Button variant="solid">Solid</Button>
-      <Button variant="outline">Outline</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="soft">Soft</Button>
-      <Button variant="link">Link</Button>
+      <Button variant="solid">{labels.solid}</Button>
+      <Button variant="outline">{labels.outline}</Button>
+      <Button variant="ghost">{labels.ghost}</Button>
+      <Button variant="soft">{labels.soft}</Button>
+      <Button variant="link">{labels.link}</Button>
     </div>
   );
 }

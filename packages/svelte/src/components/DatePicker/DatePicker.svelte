@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 72bbba2ad651e748 -->
+<!-- @generated b109c3489e929528 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -45,6 +45,7 @@ let {
   name,
   form,
   locale,
+  onInteractOutside,
   onValueChange,
   topSlot,
   "aria-label": ariaLabelAttribute,
@@ -142,6 +143,9 @@ DatePickerContext.set(
     },
     get locale() {
       return locale;
+    },
+    get onInteractOutside() {
+      return onInteractOutside;
     },
   }),
 );

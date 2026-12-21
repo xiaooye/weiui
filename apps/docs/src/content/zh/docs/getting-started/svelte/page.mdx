@@ -2,15 +2,15 @@ import { PackageManagerTabs } from "../../../../../components/docs/PackageManage
 
 # Svelte 快速上手
 
-面向 Svelte 5 的 WeiUI。与框架无关的核心负责行为（状态、键盘、ARIA），CSS 包负责外观；这个包用 runes 把核心绑定到 Svelte，并用同一套类名渲染出来。它通过的行为场景与 React 完全相同。目前 Svelte 有 <RuntimeCoverage runtime="svelte" /> 个组件（具体哪些见[组件总览](/docs/components)）；其余组件暂时只有 React 版。AI 组件在 `@weiui/svelte/ai`。
+WeiUI 支持 Svelte 5，使用原生响应式机制连接统一的核心逻辑，并采用与其他运行时一致的组件样式及交互规范。目前 Svelte 运行时提供 <RuntimeCoverage runtime="svelte" /> 个组件，支持情况见[组件总览](/docs/components)。AI 组件通过 `@weiui/svelte/ai` 导入。
 
 ## 1. 安装
 
-需要 Svelte 5.29 或更高版本（runes、snippet、`$props.id()`、attachment）。
+需要 Svelte 5.29 或更高版本，组件依赖该版本提供的响应式符文（runes）、代码片段（snippet）、`$props.id()` 及附件（attachment）机制。
 
 <PackageManagerTabs command="@weiui/svelte svelte" />
 
-和其他 Svelte 库一样，这个包以 `.svelte` 源码的形式发布组件（`<script lang="ts">` 里是 TypeScript），放在 `svelte` 导出条件之下：由你项目里的 Svelte 把它们和应用的其余部分一起编译。SvelteKit 和 `@sveltejs/vite-plugin-svelte` 会自动识别这个条件。
+组件以 `.svelte` 源码形式发布，采用 TypeScript，并通过 `svelte` 导出条件供项目编译。SvelteKit 和 `@sveltejs/vite-plugin-svelte` 会自动识别此条件。
 
 ## 2. 导入令牌和样式
 
@@ -33,9 +33,9 @@ import { PackageManagerTabs } from "../../../../../components/docs/PackageManage
 <Button variant="solid">Save</Button>
 ```
 
-## 4. 由你持有的状态：`bind:`
+## 4. 受控与非受控状态
 
-可以由你持有的状态是 `x` / `defaultX` / `onXChange` 这一组，与核心一致：绑定 `x` 表示由你持有，传 `defaultX` 表示交给组件持有，两种情况都可以用 `onXChange` 监听。
+组件遵循 `x`、`defaultX`、`onXChange` 的状态命名约定。通过 `bind:x` 双向绑定状态，或通过 `defaultX` 指定由组件自行管理的初始值，两种方式均可使用 `onXChange` 监听变化。
 
 ```svelte
 <script lang="ts">
@@ -57,11 +57,11 @@ import { PackageManagerTabs } from "../../../../../components/docs/PackageManage
 <Checkbox bind:checked={agreed} label="Accept the terms" />
 ```
 
-`bind:value` 可用于 Accordion（`string[]`）、Tabs、Select 和 Combobox（后者还有 `bind:inputValue`，即输入框里的文字）；`bind:open` 可用于 Dialog 和 Popover；`bind:checked` 可用于 Checkbox、Switch 和 MenuCheckboxItem；`bind:indeterminate` 可用于 Checkbox。
+`bind:value` 用于绑定选中值或展开值（折叠面板使用 `string[]`），`bind:open` 用于绑定浮层打开状态，`bind:checked` 用于绑定选中状态。此外，组合框支持 `bind:inputValue` 绑定输入文本，复选框支持 `bind:indeterminate` 绑定半选状态。
 
-## 5. 复合部件与 snippet
+## 5. 复合部件与代码片段
 
-和 React 一样，每个部件都是一个独立的组件；根通过 Svelte 的 context 把控制器共享给它的部件。内容就是 snippet：写在标签之间的子内容。
+复合部件以独立组件的形式实现，根组件通过 Svelte 上下文向子部件提供共享控制器。通过代码片段（snippet）或标签中的子内容可以提供自定义内容。
 
 ```svelte
 <script lang="ts">
@@ -83,7 +83,7 @@ import { PackageManagerTabs } from "../../../../../components/docs/PackageManage
 </Dialog>
 ```
 
-触发器会渲染它自己的 `<button>`。想换成别的元素，就传一个 `child` snippet，并把它收到的 props 展开到那个元素上：
+触发器默认渲染 `<button>`。如需替换为其他元素，可传入 `child` 代码片段，并将收到的属性展开至自定义元素。
 
 ```svelte
 <TooltipTrigger>
@@ -93,14 +93,16 @@ import { PackageManagerTabs } from "../../../../../components/docs/PackageManage
 </TooltipTrigger>
 ```
 
-每个部件都会把你给它的属性和事件处理函数传到它的元素上。你的优先于核心的，但值为 `undefined` 的那一项保留核心的；对同一个事件，你的处理函数先执行，在其中调用 `event.preventDefault()` 会让核心的处理函数不再执行。
+传入的属性及事件处理函数会透传至对应部件的原生元素。显式提供的属性优先于核心属性，值为 `undefined` 时保留核心属性。用户提供的事件处理函数先执行，可通过 `event.preventDefault()` 阻止组件继续处理该事件。
 
 ## 服务端渲染
 
-每个组件都能用 `svelte/server` 的 `render` 渲染，渲染过程中不读取任何浏览器全局对象：ID 来自 `$props.id()`（服务端和水合后的页面上相同），所有需要页面环境的事情（焦点、外部按压、按页面顺序读取 select 的选项）都在 effect 里执行。Dialog、Popover 和 Tooltip 的内容只在打开时渲染；关闭状态的 Select、Combobox 或 Menu 列表以 `hidden` 渲染。与浏览器里有一处不同：在服务端，`SelectValue` 排在它要读取文字的选项之前，所以带有已选值的 select 在水合之前显示的是占位文字（它的选项和提交的值从一开始就是对的）。
+组件支持通过 `svelte/server` 的 `render` 进行服务端渲染，通过 `$props.id()` 保证标识符在服务端和水合后保持一致。焦点控制、外部指针操作和按文档顺序读取选项等操作均在副作用函数中执行。
+
+对话框、弹出框和提示框仅在打开时渲染内容。选择框、组合框和菜单在关闭时使用 `hidden` 隐藏列表。服务端渲染时，如选择框已有选中值，`SelectValue` 在水合前会显示占位文字，因为此时尚未读取对应选项的文字。选项和表单提交值在服务端渲染时已经正确设置。
 
 ## 接下来
 
 - [主题定制](/docs/theming)、[无障碍声明](/docs/accessibility-statement)和[浏览器支持](/docs/browser-support)。
-- 在核心的控制器之上编写自己的部件：`@weiui/svelte` 导出了 `bindController` 和 `partProps`。
-- 仓库自己的类型检查还没有运行 `svelte-check`：这些组件在 CI 里会被编译并做行为测试，但它们的属性类型没有经过 Svelte 语言工具的检查。如果在编辑器里发现某个属性类型不对，请反馈。
+- 如需基于核心控制器编写自定义部件，可使用 `@weiui/svelte` 导出的 `bindController` 和 `partProps`。
+- 目前仓库 CI 已覆盖组件编译及行为验证，尚未使用 `svelte-check` 检查组件属性类型。如果编辑器报告类型问题，欢迎反馈。

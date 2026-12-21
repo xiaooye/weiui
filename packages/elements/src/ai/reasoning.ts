@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/ai/reasoning.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 901731ab8f7ea5f6
-import { AI_STRINGS, createReasoningController } from "@weiui/core/ai";
+// @generated 14cc0097e93eb57b
+import { createReasoningController } from "@weiui/core/ai";
 import { active } from "../runtime/active.js";
 import { announcer } from "../runtime/ai.js";
+import { aiStringsFor } from "../runtime/ai-strings.js";
 import { checks } from "../runtime/checks.js";
 import {
   type Dyn,
@@ -142,7 +143,7 @@ const family: Family = {
       defaultOpen: x.p("defaultOpen"),
       onOpenChange: (v: unknown) => ch(x.s, undefined, "open", v),
       closedContent: "unmounted",
-      strings: () => AI_STRINGS,
+      strings: () => aiStringsFor(x.s.h),
       locale: () => locale(x.s.h),
       announcer: announcer(x),
       reducedMotion: () => reducedMotion(),

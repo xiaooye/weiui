@@ -7,6 +7,7 @@ WuiSelectElement.open	open: boolean
 WuiSelectElement.required	required: boolean
 WuiSelectElement.value	value: string
 WuiSelectEventMap	interface WuiSelectEventMap extends HTMLElementEventMap
+WuiSelectEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiSelectEventMap."open-change"	"open-change": CustomEvent<boolean>
 WuiSelectEventMap."value-change"	"value-change": CustomEvent<string>
 defineSelect	function defineSelect(): void

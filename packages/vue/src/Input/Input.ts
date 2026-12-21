@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 21f842df28066ebc
+// @generated 3f4a900c6e4e39cc
 import { createInputController, type InputController, type InputPurpose } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { useConfig } from "../binding/config";
@@ -50,7 +50,7 @@ export const Input = /* @__PURE__ */ defineComponent({
     disabled: { type: Boolean, default: undefined },
     readOnly: Boolean,
     /** @remarks Height, padding and typography scale of the input. */
-    size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
+    size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
   },
   emits: { "update:modelValue": (_value: string) => true },
   slots: Object as SlotsType<{
@@ -59,8 +59,19 @@ export const Input = /* @__PURE__ */ defineComponent({
     suffix?: () => VNode[];
     endAddon?: () => VNode[];
   }>,
-  setup(props, { attrs, emit, slots }) {
+  setup(supplied, { attrs, emit, slots }) {
     const env = useConfig();
+    const fallback = { size: "md" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.Input?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     const field = FieldContext.optional();
     const input = ref<HTMLElement | null>(null);
     ownerHeld("Input", props, ["modelValue"]);

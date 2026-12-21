@@ -9,19 +9,19 @@ import { SplitterDemo } from "../../../../../components/demos/SplitterDemo";
 
 # 布局
 
-Container、Stack、Grid、Divider、Spacer、AspectRatio 和 Splitter——七个用来搭建页面结构的布局基础组件。
+从整页的内容宽度，到一组按钮的间距，再到允许用户拖动的分栏，均可使用这里的布局组件组织。
 
 ---
 
-## Container
+## 容器（Container）
 
 <Runtimes name="Container" />
 
 <RuntimeTabs component="Container" />
 
-用最大宽度和水平内边距把内容水平居中。
+居中展示正文或页面主体时，用 Container 限制内容最大宽度，并保留两侧内边距。
 
-<Preview label="Container——默认、窄、阅读宽度">
+<Preview label="容器宽度对比">
   <ContainerDemo />
 </Preview>
 
@@ -42,19 +42,25 @@ import { Container } from "@weiui/react";
 
 ---
 
-## Stack
+## 弹性布局（Stack）
 
 <Runtimes name="Stack" />
 
 <RuntimeTabs component="Stack" />
 
-一个 flex 容器（CSS 弹性盒布局），把子元素纵向（默认）或横向堆叠。每个属性就是同名的 CSS 属性，取值与 CSS 一致：`direction` 即 `flex-direction`，`wrap` 即 `flex-wrap`（`"nowrap"`、`"wrap"`、`"wrap-reverse"`），`gap` / `rowGap` / `columnGap` 取间距刻度的一档（`0`、`0.5`、`1` … `24`），`justifyContent`、`alignItems`、`alignContent` 是对齐属性，`inline` 让它成为 `inline-flex`。只有要设置某个子项自己的 `grow`、`shrink`、`basis` 或 `alignSelf` 时，才用 `StackItem` 包住它。
+Stack 基于 CSS 弹性盒布局，默认纵向排列子元素，也适合横向工具栏和按钮组。
 
-这些属性写成样式表选择的 `data-*` 属性（`data-direction="row"`），所以每个运行时的布局都一样，`<wui-stack>` 在脚本运行之前就已排好。`row`、`start`、`end` 跟随页面的方向，与 CSS 一致：在从右到左的页面里，一行从右边开始。
+- `direction` 对应 `flex-direction`，`wrap` 对应 `flex-wrap`（`"nowrap"`、`"wrap"`、`"wrap-reverse"`）。
+- `gap`、`rowGap`、`columnGap` 从间距标度选择档位（`0`、`0.5`、`1` … `24`）。
+- `justifyContent`、`alignItems`、`alignContent` 调整对齐方式，`inline` 使用 `inline-flex`。
 
-`direction="row-reverse"` 和 `"column-reverse"` 让子元素的显示顺序与书写顺序相反，但阅读顺序和 Tab 仍按书写顺序（WCAG 1.3.2、2.4.3）：只在顺序没有意义的地方使用。
+需要单独设置某个子项的 `grow`、`shrink`、`basis` 或 `alignSelf` 时，用 StackItem 包裹该子项即可。
 
-<Preview label="Stack——纵向、横向、换行">
+各运行时使用同一套布局样式，通过 `data-*` 表达配置（例如 `data-direction="row"`）。Web Component 的 `<wui-stack>` 在脚本运行前也能完成布局。`row`、`start`、`end` 遵循 CSS 书写方向，从右到左的页面自然从右侧开始排列。
+
+`direction="row-reverse"` 和 `"column-reverse"` 会反转视觉排列，屏幕阅读器和 Tab 导航仍遵循文档顺序（WCAG 1.3.2、2.4.3）。仅在排列顺序不影响理解时使用。
+
+<Preview label="纵向排列、横向排列与换行">
   <StackDemo />
 </Preview>
 
@@ -100,27 +106,32 @@ import { Stack, StackItem } from "@weiui/react";
 
 ---
 
-## Grid
+## 网格布局（Grid）
 
 <Runtimes name="Grid" />
 
 <RuntimeTabs component="Grid" />
 
-一个网格容器（CSS 网格布局），把子元素排成行和列。每个属性就是同名的 CSS 属性，取值与 CSS 一致：
+卡片墙、仪表盘等需要同时控制行与列的界面可使用 Grid。其属性与 CSS Grid 对应：
 
-- `columns` / `rows` 取等宽轨道的个数（正整数），即 `repeat(n, minmax(0, 1fr))`：每列分得相同的宽度，内容很长时溢出自己那一列，而不会把列撑宽。
-- `templateColumns`、`templateRows`、`templateAreas` 即 `grid-template-columns`、`-rows`、`-areas`，按 CSS 的写法原样传入（`minmax()`、`repeat(auto-fill, …)` / `auto-fit`、命名网格线、`subgrid`）。同时给了个数和模板时用模板：`columns={2} templateColumns="1fr 3fr"` 就是 `1fr 3fr`。
+- `columns` 和 `rows` 指定等尺寸轨道数量（正整数），生成 `repeat(n, minmax(0, 1fr))`。长内容可能在自身轨道内溢出，其他列的宽度保持不变。
+- `templateColumns`、`templateRows`、`templateAreas` 分别对应 `grid-template-columns`、`-rows`、`-areas`。可直接使用 CSS 写法，如 `minmax()`、`repeat(auto-fill, …)` / `auto-fit`、命名网格线和 `subgrid`。模板优先于轨道数量，例如 `columns={2} templateColumns="1fr 3fr"` 采用 `1fr 3fr`。
 - `autoFlow` 即 `grid-auto-flow`（`"row"`、`"column"`、`"dense"`、`"row dense"`、`"column dense"`）；`autoColumns` / `autoRows` 决定模板之外自动生成的轨道的尺寸（`"min-content"`、`"10rem"`、`"minmax(0, 1fr)"`）。
 - `gap` / `rowGap` / `columnGap` 取间距刻度的一档（`0`、`0.5`、`1` … `24`）。
 - `justifyItems` / `alignItems` 决定每个子项在自己区域里的位置（`"stretch"`、`"start"`、`"end"`、`"center"`、`"baseline"` …）；`justifyContent` / `alignContent` 决定轨道总尺寸小于网格时轨道放在哪里（含 `"stretch"` 和 `space-*` 分布）；`inline` 让它成为 `inline-grid`。
 
-网格的子元素就是它的子项。只有要单独定位或对齐某一个时，才用 `GridItem` 包住它：`column` / `row` 即 `grid-column` / `grid-row`，按 CSS 写法传入（`"2"`、`"span 2"`、`"1 / -1"`、`"2 / span 3"`）；`columnSpan` / `rowSpan` 是跨越的轨道数（`span n`），只在没给 `column` / `row` 时生效；`area` 是网格 `templateAreas` 里的一个区域名，给了它就不再看前两组；`justifySelf` / `alignSelf` 覆盖网格的 `justifyItems` / `alignItems`。
+Grid 的直接子元素就是网格项。需要单独控制某个位置或对齐方式时，用 GridItem 包裹：
 
-关键字和间距档位写成样式表选择的 `data-*` 属性（`data-auto-flow="column"`），所以 `<wui-grid>` 在脚本运行之前就按它们排好。CSS 允许自由书写的值（模板、轨道尺寸、网格线、区域名）写成该属性自己的内联样式；值里含 `;`、`{` 或 `}` 时整个忽略，免得它变成第二条声明。`start`、`end` 和列的先后跟随页面的方向：在从右到左的页面里，第一列在右边。
+- `column`、`row` 对应 `grid-column`、`grid-row`，可传入 `"2"`、`"span 2"`、`"1 / -1"`、`"2 / span 3"` 等 CSS 值。
+- `columnSpan`、`rowSpan` 指定跨越的轨道数量（`span n`），在未设置 `column`、`row` 时生效。
+- `area` 指定网格 `templateAreas` 的命名区域，优先于上述定位属性。
+- `justifySelf`、`alignSelf` 覆盖容器设置的 `justifyItems`、`alignItems`。
 
-`autoFlow="dense"`（以及 `"row dense"` / `"column dense"`），和用 `area`、`column`、`row` 指定位置一样，可能让子元素的显示顺序与书写顺序不同，但阅读顺序和 Tab 仍按书写顺序（WCAG 1.3.2、2.4.3）：只在顺序没有意义的地方使用。
+关键字和间距档位通过 `data-*` 属性应用样式，如 `data-auto-flow="column"`，因此 Web Component 的 `<wui-grid>` 在脚本运行前即可完成布局。模板、轨道尺寸、网格线及区域名使用对应的内联 CSS 属性。包含 `;`、`{` 或 `}` 的值会被忽略，以防插入额外声明。`start`、`end` 及列的排列顺序遵循页面书写方向。
 
-<Preview label="Grid——等宽列 + 自定义模板">
+使用 `autoFlow="dense"`（含 `"row dense"` / `"column dense"`）或通过 `area`、`column`、`row` 单独定位时，可能改变视觉顺序。屏幕阅读器和 Tab 导航仍遵循文档顺序（WCAG 1.3.2、2.4.3），因此仅在顺序不影响理解时使用。
+
+<Preview label="等宽网格与自定义列">
   <GridDemo />
 </Preview>
 
@@ -166,7 +177,7 @@ import { Grid, GridItem } from "@weiui/react";
 
 ---
 
-## Divider
+## 分隔线（Divider）
 
 <Runtimes name="Divider" />
 
@@ -174,7 +185,7 @@ import { Grid, GridItem } from "@weiui/react";
 
 水平或垂直的分隔线。
 
-<Preview label="Divider——水平 + 垂直">
+<Preview label="水平与垂直分隔线">
   <DividerDemo />
 </Preview>
 
@@ -196,15 +207,15 @@ import { Divider } from "@weiui/react";
 
 ---
 
-## Spacer
+## 弹性间隔（Spacer）
 
 <Runtimes name="Spacer" />
 
 <RuntimeTabs component="Spacer" />
 
-一个弹性的空白元素，填满可用的 flex 空间。
+在弹性布局中插入 Spacer，可以占用剩余空间，例如将工具栏右侧的操作推向末端。
 
-<Preview label="Spacer——在条目之间弹性填充">
+<Preview label="弹性间距">
   <SpacerDemo />
 </Preview>
 
@@ -220,13 +231,13 @@ import { Stack, Spacer } from "@weiui/react";
 
 ### 属性
 
-Spacer 不接收属性——它渲染一个带 `flex: 1 1 auto` 的 `<div>`，吸收剩余的空间。
+Spacer 无需配置属性，渲染带 `flex: 1 1 auto` 的 `<div>` 以占用剩余空间。
 
 ---
 
 <ApiReference component="Spacer" />
 
-## AspectRatio
+## 宽高比容器（AspectRatio）
 
 <Runtimes name="AspectRatio" />
 
@@ -234,7 +245,7 @@ Spacer 不接收属性——它渲染一个带 `flex: 1 1 auto` 的 `<div>`，�
 
 把子元素约束在给定的宽高比内。
 
-<Preview label="AspectRatio——16:9、4:3、1:1">
+<Preview label="宽高比对比">
   <AspectRatioDemo />
 </Preview>
 
@@ -261,15 +272,15 @@ import { AspectRatio } from "@weiui/react";
 
 ---
 
-## Splitter
+## 可调分栏（Splitter）
 
 <Runtimes name="Splitter" />
 
 <RuntimeTabs component="Splitter" />
 
-可调整大小的分栏，水平或垂直。每一栏是一个 `SplitterPanel`；除最后一栏外，每一栏后面都有一个可拖动、也支持方向键的手柄。用于代码编辑器、带有希望用户能拉宽的侧栏的仪表盘，或者与源码并排的预览。
+代码编辑区与预览区并排、仪表盘侧栏需要由用户自行拉宽时，可使用 Splitter。它支持水平或垂直分栏，每栏使用一个 `SplitterPanel`，相邻窗格之间的分隔条支持拖动和方向键操作。
 
-<Preview label="Splitter——水平分栏">
+<Preview label="水平分栏">
   <SplitterDemo />
 </Preview>
 
@@ -291,7 +302,7 @@ import { Splitter, SplitterPanel } from "@weiui/react";
 
 ### 受控的尺寸
 
-两栏都可以通过 `sizes` + `onSizesChange` 从外部控制。尺寸是一个百分比数组，总和必须是 100。
+需要保存或同步分栏比例时，传入 `sizes` 和 `onSizesChange` 控制各栏尺寸。尺寸为百分比数组，总和必须是 100。
 
 ```tsx
 import { useState } from "react";
@@ -314,14 +325,14 @@ const [sizes, setSizes] = useState<number[]>([30, 70]);
 - 手柄带 `role="separator"`，以及 `aria-orientation`、`aria-valuenow`、`aria-valuemin`、`aria-valuemax`。
 - 方向键以 5% 为一步调整大小（水平用 Left/Right；垂直用 Up/Down）。
 - 每个 `SplitterPanel` 的 `minSize`（默认 10）和 `maxSize` 限定它的尺寸——分隔条会停在允许的范围内。
-- 手柄上会画出焦点环，所以键盘用户能看到拖动的目标。
+- 分隔条聚焦时显示焦点环，方便键盘用户定位当前操作目标。
 
 ---
 
 ## 无障碍
 
-- 七个基础组件都渲染语义化的 HTML 并透传 `...props`，所以可以直接传入 `role`、`aria-*` 和 `data-*` 属性。
+- 七个布局组件采用语义化 HTML，并透传 `...props`，可直接设置 `role`、`aria-*` 和 `data-*`。
 - `Divider` 是一个 `<hr>`：它有 `separator` 角色，`aria-orientation` 跟随 `orientation`。要让一条纯视觉的线不进入无障碍树，请传 `role="presentation"`（属性会透传到元素上）。
 - 布局基础组件使用 CSS 逻辑属性（`padding-inline-*`、`margin-block-*`），所以 RTL 文档不需要额外配置就能正确镜像。
-- `AspectRatio` 使用原生的 `aspect-ratio` CSS 属性，而不是 padding 的技巧，所以里面的媒体在任何缩放级别下都保持清晰。
-- `Splitter` 可以用键盘调整大小；不用鼠标的用户不会被困在默认的分栏比例上。
+- AspectRatio 采用原生 CSS `aspect-ratio`，缩放时仍保持媒体的宽高比例和清晰度。
+- Splitter 支持键盘调整窗格比例。

@@ -6,17 +6,17 @@ import { EmptyStateDemo } from "../../../../../components/demos/EmptyStateDemo";
 
 # 反馈
 
-用来传达状态、加载和空内容的组件。每个基础组件都很小，默认无障碍，并且能与 Card、Dialog 和布局容器干净地组合。
+操作发生后，用户需要知道结果、进展及下一步能做什么。根据消息是否需要保留、任务是否仍在进行以及内容是否为空来选择反馈组件。
 
-## Alert
+## 提示消息（Alert）
 
 <Runtimes name="Alert" />
 
 <RuntimeTabs component="Alert" />
 
-不赶时间的行内消息——确认、警告或解释。每个变体都自带默认图标（可自定义，或设为 `null`），每个变体的文字用的都是在构建时验证过对比度的令牌配对。
+Alert 适合在当前页面中展示确认信息、警告或说明。各变体自带图标，可自定义或传入 `null` 隐藏，文本颜色已通过对比度验证。
 
-<Preview label="Alert 变体">
+<Preview label="警告提示样式">
   <AlertDemo />
 </Preview>
 
@@ -29,11 +29,11 @@ import { Alert, AlertTitle, AlertDescription } from "@weiui/react";
 </Alert>
 ```
 
-### 带操作 + 可关闭
+### 带操作与关闭按钮
 
-给消息提供一条补救的路（例如“撤销”），并让用户读完后可以关掉。
+消息需要用户进一步处理时，可以加入“撤销”等操作，也可提供关闭按钮，在阅读后移除消息。
 
-<Preview label="带操作 + 可关闭的 Alert">
+<Preview label="带操作的可关闭提示">
   <AlertDismissibleDemo />
 </Preview>
 
@@ -88,15 +88,15 @@ import { Zap } from "@weiui/icons/react";
 - 破坏性变体同时带图标*和*标题，所以含义绝不只靠颜色传达。
 - 关闭按钮使用 `aria-label="Dismiss"`，按 Enter/Space 即可用键盘关闭。
 
-## Spinner
+## 加载指示器（Spinner）
 
 <Runtimes name="Spinner" />
 
 <RuntimeTabs component="Spinner" />
 
-不确定进度的加载指示。短操作进行中时用它（加载表格、保存表单）。耗时长或分多步的操作，优先用 `<ProgressBar>`。
+用于反馈进度无法量化的短时操作，例如加载表格或保存表单。耗时较长或分阶段的操作可使用 `<ProgressBar>`。
 
-<Preview label="Spinner 尺寸">
+<Preview label="加载指示器尺寸">
   <SpinnerDemo />
 </Preview>
 
@@ -108,7 +108,7 @@ import { Spinner } from "@weiui/react";
 <Spinner size="lg" />
 ```
 
-### 内联在按钮里
+### 按钮内的加载指示
 
 ```tsx
 <Button disabled>
@@ -151,15 +151,15 @@ const ProjectList = ({ data }: { data: string[] }) => (
 - 可见标签保留在 DOM 里（在 `wui-sr-only` 中），所以仍然能到达屏幕阅读器；它不会在视觉上渲染出来。
 - 在 `prefers-reduced-motion: reduce` 下，圆圈不再转动，改为在原地脉动；状态仍会被播报。
 
-## EmptyState
+## 空状态（EmptyState）
 
 <Runtimes name="EmptyState" />
 
 <RuntimeTabs component="EmptyState" />
 
-有目的地传达“没有数据”——告诉用户缺了什么、该做什么。每个空状态都需要标题；说明、插图和操作是可选的，但建议提供。
+列表尚无数据、搜索没有结果等场景，可以用 EmptyState 说明原因并告知用户下一步。组件需要标题，也可增加说明、插图和操作按钮。
 
-<Preview label="带插图 + 操作的空状态">
+<Preview label="带插图和操作的空状态">
   <EmptyStateDemo />
 </Preview>
 
@@ -198,7 +198,7 @@ import { EmptyState, Button } from "@weiui/react";
 - 操作插槽接受任何可聚焦的元素——优先用 Button，这样补救的路在无障碍树里一目了然。
 - 空的数据区域应该包上 `role="region"`，并带上与它所替代的列表一致的 `aria-label`（例如 `"Projects"`），这样屏幕阅读器能播报这个变化。
 
-## 什么时候用哪个
+## 使用场景
 
 | 情形                                   | 组件                    |
 |--------------------------------------------|------------------------------|
@@ -209,4 +209,4 @@ import { EmptyState, Button } from "@weiui/react";
 | 可度量的多步进度              | ProgressBar                  |
 | 列表没有条目                         | **EmptyState**               |
 
-经验法则：如果用户可以把它关掉然后继续干活，用 Alert。如果反馈绑定在某一个进行中的操作上，用 Spinner。如果屏幕上没有任何数据可显示，用 EmptyState——绝不要只放一段孤零零的“没有结果”。
+可关闭的页面消息用 Alert；尚在进行的任务用 Spinner；没有可展示数据时用 EmptyState，并在必要时给出原因和后续操作。

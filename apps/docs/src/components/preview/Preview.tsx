@@ -15,12 +15,14 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  WeiUIProvider,
 } from "@weiui/react";
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { useLocale, useMessages } from "../../i18n/client";
 import { localizePath } from "../../i18n/config";
 import { format } from "../../i18n/index";
+import { lightTokens } from "../../lib/light-tokens";
 import { playgroundHref } from "../../lib/playground";
 import { PreviewFrame } from "./PreviewFrame";
 
@@ -36,6 +38,14 @@ type TabId = "preview" | "code";
 
 export function Preview({ children, code, label, component }: PreviewProps) {
   const [tab, setTab] = useState<TabId>("preview");
+  const stage = useRef<HTMLDivElement>(null);
+  const [codeHeight, setCodeHeight] = useState<number>();
+  const showTab = (next: string) => {
+    // Capture the live example before Tabs hides it. Long snippets scroll inside the same space.
+    if (next === "code" && tab === "preview")
+      setCodeHeight(stage.current?.getBoundingClientRect().height);
+    setTab(next as TabId);
+  };
   const [copied, setCopied] = useState(false);
   const [theme, setTheme] = useState<"inherit" | "light" | "dark">("inherit");
   const [dir, setDir] = useState<"ltr" | "rtl">("ltr");
@@ -61,11 +71,12 @@ export function Preview({ children, code, label, component }: PreviewProps) {
     }
   };
 
-  const isolated = theme !== "inherit" || dir !== "ltr" || viewport !== "100%";
+  // Changing colors must keep the demo mounted and preserve its available space.
+  const demo = <WeiUIProvider dir={dir}>{children}</WeiUIProvider>;
 
   return (
     <div className="wui-preview">
-      <Tabs value={tab} onValueChange={(v) => setTab(v as TabId)}>
+      <Tabs value={tab} onValueChange={showTab}>
         <Stack direction="row" gap={3} wrap="wrap" className="wui-preview__header">
           {label && (
             <Text as="span" size="sm" weight="medium" className="wui-preview__label">
@@ -79,48 +90,50 @@ export function Preview({ children, code, label, component }: PreviewProps) {
             </TabsList>
           ) : null}
           <Stack direction="row" gap={2} wrap="wrap" className="wui-preview__actions">
-            {tab === "preview" && (
-              <>
-                <ToggleGroup
-                  type="single"
-                  value={theme}
-                  onValueChange={(v) => {
-                    const next = Array.isArray(v) ? v[0] : v;
-                    if (next) setTheme(next as "inherit" | "light" | "dark");
-                  }}
-                  label={t.theme}
-                >
-                  <ToggleGroupItem value="inherit">{t.themeAuto}</ToggleGroupItem>
-                  <ToggleGroupItem value="light">{t.themeLight}</ToggleGroupItem>
-                  <ToggleGroupItem value="dark">{t.themeDark}</ToggleGroupItem>
-                </ToggleGroup>
-                <ToggleGroup
-                  type="single"
-                  value={dir}
-                  onValueChange={(v) => {
-                    const next = Array.isArray(v) ? v[0] : v;
-                    if (next) setDir(next as "ltr" | "rtl");
-                  }}
-                  label={t.direction}
-                >
-                  <ToggleGroupItem value="ltr">LTR</ToggleGroupItem>
-                  <ToggleGroupItem value="rtl">RTL</ToggleGroupItem>
-                </ToggleGroup>
-                <ToggleGroup
-                  type="single"
-                  value={viewport}
-                  onValueChange={(v) => {
-                    const next = Array.isArray(v) ? v[0] : v;
-                    if (next) setViewport(next as ViewportPreset);
-                  }}
-                  label={t.viewport}
-                >
-                  <ToggleGroupItem value="100%">{t.viewportFull}</ToggleGroupItem>
-                  <ToggleGroupItem value="768">768</ToggleGroupItem>
-                  <ToggleGroupItem value="375">375</ToggleGroupItem>
-                </ToggleGroup>
-              </>
-            )}
+            <div
+              className="wui-preview__controls"
+              inert={tab !== "preview"}
+              style={{ display: "contents", visibility: tab === "preview" ? "visible" : "hidden" }}
+            >
+              <ToggleGroup
+                type="single"
+                value={theme}
+                onValueChange={(v) => {
+                  const next = Array.isArray(v) ? v[0] : v;
+                  if (next) setTheme(next as "inherit" | "light" | "dark");
+                }}
+                label={t.theme}
+              >
+                <ToggleGroupItem value="inherit">{t.themeAuto}</ToggleGroupItem>
+                <ToggleGroupItem value="light">{t.themeLight}</ToggleGroupItem>
+                <ToggleGroupItem value="dark">{t.themeDark}</ToggleGroupItem>
+              </ToggleGroup>
+              <ToggleGroup
+                type="single"
+                value={dir}
+                onValueChange={(v) => {
+                  const next = Array.isArray(v) ? v[0] : v;
+                  if (next) setDir(next as "ltr" | "rtl");
+                }}
+                label={t.direction}
+              >
+                <ToggleGroupItem value="ltr">LTR</ToggleGroupItem>
+                <ToggleGroupItem value="rtl">RTL</ToggleGroupItem>
+              </ToggleGroup>
+              <ToggleGroup
+                type="single"
+                value={viewport}
+                onValueChange={(v) => {
+                  const next = Array.isArray(v) ? v[0] : v;
+                  if (next) setViewport(next as ViewportPreset);
+                }}
+                label={t.viewport}
+              >
+                <ToggleGroupItem value="100%">{t.viewportFull}</ToggleGroupItem>
+                <ToggleGroupItem value="768">768</ToggleGroupItem>
+                <ToggleGroupItem value="375">375</ToggleGroupItem>
+              </ToggleGroup>
+            </div>
             {code && (
               <Tooltip>
                 <TooltipTrigger>
@@ -146,24 +159,34 @@ export function Preview({ children, code, label, component }: PreviewProps) {
             ) : null}
           </Stack>
         </Stack>
-        <TabsContent value="preview" className="wui-preview__stage-wrap">
-          {isolated ? (
+        <TabsContent value="preview" ref={stage} className="wui-preview__stage-wrap">
+          {viewport !== "100%" ? (
             <div className="wui-preview__stage wui-preview__stage--frame">
               <PreviewFrame
-                theme={theme === "inherit" ? "system" : theme}
+                theme={theme}
                 dir={dir}
                 title={label ? `${t.frameTitle}: ${label}` : t.frameTitle}
-                width={viewport === "100%" ? "100%" : Number(viewport)}
+                width={Number(viewport)}
               >
-                {children}
+                {demo}
               </PreviewFrame>
             </div>
           ) : (
-            <div className="wui-preview__stage">{children}</div>
+            <div
+              dir={dir}
+              className={theme === "dark" ? "wui-preview__stage dark" : "wui-preview__stage"}
+              style={theme === "light" ? { ...lightTokens(), colorScheme: "light" } : undefined}
+            >
+              {demo}
+            </div>
           )}
         </TabsContent>
         {code && (
-          <TabsContent value="code" className="wui-preview__code-wrap">
+          <TabsContent
+            value="code"
+            className="wui-preview__code-wrap"
+            style={{ blockSize: codeHeight }}
+          >
             <pre className="wui-preview__code">
               <Code>{code}</Code>
             </pre>

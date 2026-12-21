@@ -1,118 +1,50 @@
-# 组件
+# 组件总览
 
-每个组件，以及它有哪些运行时可用。除了 <ReactOnlyList />（它们是 React 生态库的集成，只有 React 版）之外，每个组件在 React、Vue、Svelte 和 Elements 里都有：四个运行时都有的组件是 <RuntimeCoverage form="of-total" />。样式表不需要任何运行时，无样式的 React 层是 `@weiui/react/headless`。
+按要完成的任务选择组件。使用前，可以展开下表确认当前框架是否支持该组件。
+
+<details className="wui-native-reference">
+<summary>查看各框架支持的组件</summary>
+
+<ReactOnlyList /> 仅支持 React。<RuntimeCoverage form="of-total" /> 组件可在四种运行时中使用。
 
 <RuntimeMatrix />
 
-下面的列表按你要做的东西把页面分了组。
+</details>
 
 ## 表单
 
-输入、选择和表单控件。
+用[表单控件](/docs/components/form)关联标签和错误提示，用[文本输入框](/docs/components/input)收集内容，用[按钮](/docs/components/button)提交表单。
 
-- [Button](/docs/components/button) —— 操作与提交
-- [Input](/docs/components/input) —— 带附加元素的文本输入
-- [Textarea](/docs/components/input) —— 多行文本
-- [Checkbox](/docs/components/form) —— 三态，含不确定状态
-- [Switch](/docs/components/form) —— 开/关切换
-- [RadioGroup](/docs/components/form) —— 单选
-- [Select](/docs/components/form) —— 下拉列表框
-- [Field](/docs/components/form) —— 标签 + 说明 + 错误的关联
-- [Slider](/docs/components/advanced-inputs) —— 范围输入
-- [Rating](/docs/components/advanced-inputs) —— 星级评分
-- [InputNumber](/docs/components/advanced-inputs) —— 带本地化格式的数字步进框
-- [InputOTP](/docs/components/advanced-inputs) —— 一次性验证码输入格
-- [AutoComplete](/docs/components/advanced-inputs) —— 带筛选的组合框
-- [MultiSelect](/docs/components/advanced-inputs) —— 多值列表框
-- [FileUpload](/docs/components/advanced-inputs) —— 拖放文件输入
-- [ColorPicker](/docs/components/color-picker) —— HSV + hex/OKLCH 输入
-- [Editor](/docs/components/editor) —— 富文本编辑器
+需要验证码、文件上传或多选时，查看[高级输入](/docs/components/advanced-inputs)。编辑颜色或富文本可直接使用[颜色选择器](/docs/components/color-picker)或[富文本编辑器](/docs/components/editor)。
 
-## 覆盖层
+## 浮层
 
-浮动界面——对话框、弹出层、Tooltip 和命令界面。
-
-- [Dialog](/docs/components/overlays) —— 带焦点陷阱的模态框
-- [Drawer](/docs/components/sidebar-drawer) —— 滑入面板
-- [Popover](/docs/components/overlays) —— 贴着锚点的可交互覆盖层
-- [Tooltip](/docs/components/overlays) —— 悬停 / 聚焦提示
-- [Menu](/docs/components/overlays) —— 带预输入的下拉菜单
-- [Toast](/docs/components/toast-chip-progress) —— 短暂的通知
-- [CommandPalette](/docs/components/command-palette) —— Cmd+K 模糊搜索
+需要用户确认操作时，用[对话框](/docs/components/overlays)。需要在侧面展示详情时，用[抽屉](/docs/components/sidebar-drawer)。提供全局搜索和快捷操作时，用[命令面板](/docs/components/command-palette)。
 
 ## 数据展示
 
-呈现内容、表格和图表。
-
-- [Card](/docs/components/data-display) —— 承载成组内容的表面
-- [Badge](/docs/components/data-display) —— 状态标签
-- [Avatar](/docs/components/data-display) —— 用户或实体的图像
-- [Skeleton](/docs/components/data-display) —— 加载占位
-- [DataTable](/docs/components/data) —— 可排序 / 可筛选的表格
-- [Chart](/docs/components/data) —— 柱状、折线、面积、饼图、环形、雷达
-- [TreeView](/docs/components/data) —— 可递归展开的树
-- [Transfer](/docs/components/data) —— 双列表穿梭选择
-- [Code](/docs/components/code) —— 行内或块级代码片段
-- [Calendar](/docs/components/date-time) —— 月历网格
-- [DatePicker](/docs/components/date-time) —— 日历下拉
+用[卡片、头像和徽标](/docs/components/data-display)展示摘要。需要对比多条记录时，查看[表格和图表](/docs/components/data)。日期筛选可搭配[日期选择器](/docs/components/date-time)。
 
 ## 导航
 
-寻路、结构和进度指示。
-
-- [Tabs](/docs/components/navigation) —— 用方向键游走的标签面板
-- [Breadcrumb](/docs/components/navigation) —— 层级路径
-- [Link](/docs/components/navigation) —— 带样式的链接，处理外部链接
-- [Sidebar](/docs/components/sidebar-drawer) —— 可折叠的导航栏
-- [Pagination](/docs/components/data) —— 带省略号的分页导航
-- [AppBar](/docs/components/navigation) —— 吸顶的顶部栏
-- [BottomNav](/docs/components/navigation) —— 移动端底部栏
-- [Stepper](/docs/components/stepper-timeline) —— 多步骤进度
-- [Timeline](/docs/components/stepper-timeline) —— 按时间排列的事件
+在多个视图之间切换时，查看[导航组件](/docs/components/navigation)。多层级页面适合用[侧边栏](/docs/components/sidebar-drawer)。有先后顺序的流程可以用[步骤条或时间线](/docs/components/stepper-timeline)。
 
 ## 反馈
 
-状态、加载和空状态。
-
-- [Alert](/docs/components/feedback) —— 行内的信息 / 成功 / 警告 / 错误
-- [Spinner](/docs/components/feedback) —— 加载指示
-- [EmptyState](/docs/components/feedback) —— “这里什么都没有”的占位
-- [ProgressBar](/docs/components/toast-chip-progress) —— 进度条和不确定进度条
-- [Chip](/docs/components/toast-chip-progress) —— 可移除的标签
+页面加载中、没有数据或操作失败时，查看[反馈组件](/docs/components/feedback)。需要短暂提示或持续显示进度时，查看[通知与进度条](/docs/components/toast-chip-progress)。
 
 ## 布局
 
-用于组合的结构性基础组件。
-
-- [Container](/docs/components/layout) —— 居中的最大宽度容器
-- [Stack](/docs/components/layout) —— 纵向或横向的 flex 堆叠
-- [Grid](/docs/components/layout) —— 带列模板的 CSS 网格
-- [Divider](/docs/components/layout) —— 水平或垂直分隔线
-- [Spacer](/docs/components/layout) —— 弹性的间隙填充
-- [AspectRatio](/docs/components/layout) —— 固定宽高比的容器
+从[布局指南](/docs/components/layout)选择单列排列、网格或可拖动分栏，并设置容器宽度和间距。
 
 ## 交互
 
-展开/收起、成组的切换按钮和操作入口。
+在同一页按需展开详细内容时，使用[折叠面板](/docs/components/accordion)。如果需要在多个选项中切换状态，使用[切换按钮组](/docs/components/form)。
 
-- [Accordion](/docs/components/accordion) —— 可折叠的分节
-- [Splitter](/docs/components/layout) —— 可调整大小的分栏
-- [SpeedDial](/docs/components/navigation) —— 浮动操作按钮
-- [ToggleGroup](/docs/components/form) —— 单选或多选的切换按钮组
-- [ButtonGroup](/docs/components/button) —— 连在一起的按钮组
+## 文本与排版
 
-## 字体排印
-
-文字、标签和键盘按键。
-
-- [Heading](/docs/components/typography) —— 语义化的 h1–h6
-- [Text](/docs/components/typography) —— 正文文字，可设字号 / 颜色 / 字重
-- [Label](/docs/components/typography) —— 带必填标记的表单标签
-- [Kbd](/docs/components/kbd) —— 键盘快捷键标记
+用[标题与正文](/docs/components/typography)建立阅读层次，用[行内代码或代码块](/docs/components/code)展示命令，用[按键标记](/docs/components/kbd)说明快捷键。
 
 ## 工具
 
-其他组件用到的底层基础组件。
-
-- [Portal](/docs/components/portal) —— 把子内容渲染到 DOM 树之外
-- [VisuallyHidden](/docs/components/visually-hidden) —— 只给屏幕阅读器的文字
+用[传送容器](/docs/components/portal)避免弹出内容被父容器裁切。图标按钮没有可见文字时，可以添加[仅供读屏软件读取的文本](/docs/components/visually-hidden)。

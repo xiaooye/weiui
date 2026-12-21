@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { FormatQueue } from "../../core/scripts/format-files";
+import { collectOutput, FormatQueue, generatorMode as mode } from "../../core/scripts/format-files";
 import { type CoreTypes, coreTypes } from "../../core/src/blueprint/core-types";
 import {
   BlueprintError,
@@ -26,6 +26,7 @@ import {
   classTemplate,
   type Expr,
   exprType,
+  isConfigurableVariant,
   isRef,
   isUniqueValuePart,
   type ModelPlan,
@@ -51,7 +52,6 @@ const components =
   out === undefined ? join(src, "components") : isAbsolute(out) ? out : join(process.cwd(), out);
 /** Where the AI components go (`@weiui/react/ai`): `src/ai/components`, or `<out>/ai`. */
 const aiComponents = out === undefined ? join(src, "ai", "components") : join(components, "ai");
-const mode = process.argv.includes("--check") ? "check" : "write";
 const MARK = "// @generated ";
 
 /**
@@ -180,6 +180,28 @@ interface Hook {
 
 const kebab = (text: string) => text.replace(/(?<=[a-z0-9])(?=[A-Z])/g, "-").toLowerCase();
 
+// Resolve all hooks against one program per generator process. Keep the
+// same module resolution and inspect each hook at its original source path.
+const hookProgram = ts.createProgram(
+  [join(headless, "components"), aiHeadless].flatMap((dir) =>
+    ts.sys.readDirectory(dir, [".ts"], ["**/__tests__/**", "**/*.test.ts"], ["**/use-*.ts"]),
+  ),
+  {
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    target: ts.ScriptTarget.ES2022,
+    jsx: ts.JsxEmit.ReactJSX,
+    strict: true,
+    skipLibCheck: true,
+    noEmit: true,
+    baseUrl: react,
+    paths: {
+      "@weiui/core": [join(core, "src", "index.ts")],
+      "@weiui/core/ai": [join(core, "src", "ai", "index.ts")],
+    },
+  },
+);
+
 /**
  * The headless hook of a component: `use-accordion.ts`'s `useAccordion`, else the one named for
  * its controller (Form's `use-form-validation.ts`'s `useFormValidation`); or why there is none.
@@ -208,20 +230,7 @@ function readHook(component: string, controller: string, ai = false): Hook | str
       : `no headless hook: src/headless/components/${component}/use-${kebab(component)}.ts does not exist`;
   const { root, stem, dir, base } = found;
   const file = join(root.at, dir, `use-${base}.ts`);
-  const program = ts.createProgram([file], {
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    target: ts.ScriptTarget.ES2022,
-    jsx: ts.JsxEmit.ReactJSX,
-    strict: true,
-    skipLibCheck: true,
-    noEmit: true,
-    baseUrl: react,
-    paths: {
-      "@weiui/core": [join(core, "src", "index.ts")],
-      "@weiui/core/ai": [join(core, "src", "ai", "index.ts")],
-    },
-  });
+  const program = hookProgram;
   const checker = program.getTypeChecker();
   const source = program.getSourceFile(file.replace(/\\/g, "/"));
   if (source === undefined) return `could not read ${file}`;
@@ -2012,6 +2021,7 @@ return ${body};
 
     // Props: destructured, with their defaults.
     const destructured: string[] = [];
+    const variantDefaults: string[] = [];
     const fields: string[] = [];
     const omitted = new Set<string>(["children"]);
     for (const prop of part.props) {
@@ -2027,7 +2037,14 @@ return ${body};
       const slotNamed = part.uses.slots.some(
         (each) => each.name !== "default" && camel(each.name) === prop.name,
       );
-      destructured.push(`${prop.name}${fallback}`);
+      if (isConfigurableVariant(part, prop)) {
+        this.from("../../provider/config", "useProvided");
+        const supplied = "supplied" + prop.name[0]?.toUpperCase() + prop.name.slice(1);
+        destructured.push(`${prop.name}: ${supplied}`);
+        variantDefaults.push(
+          `const ${prop.name}=${supplied} === undefined ? (configured?.${prop.name} ?? ${JSON.stringify(prop.default)}) : ${supplied};`,
+        );
+      } else destructured.push(`${prop.name}${fallback}`);
       const description = prop.model
         ? `${prop.description} With \`${changeOf(prop.name)}\`, the owner holds it.`
         : prop.description;
@@ -2149,7 +2166,11 @@ return ${body};
       ? `${doc(part.description)}export interface ${propsType}${generic} {\n${fields.join("\n")}\n}`
       : `${doc(part.description)}export interface ${propsType}${generic} extends Omit<${base}, ${omit.join(" | ")}> {\n${fields.join("\n")}\n}`;
     // A statement two elements need alike (a form reset of the one input either branch renders) is said once.
-    const statements = [...new Set([...this.prelude, ...setup, ...diagnostics])].join("\n");
+    if (variantDefaults.length)
+      variantDefaults.unshift(`const configured = useProvided().defaults?.${part.name};`);
+    const statements = [
+      ...new Set([...variantDefaults, ...this.prelude, ...setup, ...diagnostics]),
+    ].join("\n");
     let cast = "";
     if (generic !== "") {
       this.react("ReactElement", true);
@@ -2468,11 +2489,12 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
         }),
       ];
       const ask = this.askOf(part, "outsidePress");
+      const callback = ask !== undefined && part.asksFromRoot?.includes(ask) ? `root.${ask}` : ask;
       // What it gives the overlays opened inside it, where it has content of its consumer's.
       const holds =
         part.uses.slots.some((each) => each.name === "default") && !handsSlotOn(part.render);
       lines.push(
-        `${holds ? "const overlay = " : ""}useOutsidePress([${inside.join(", ")}], controller, ${openText} ,${ask ?? "undefined"}, "release");`,
+        `${holds ? "const overlay = " : ""}useOutsidePress([${inside.join(", ")}], controller, ${openText} ,${callback ?? "undefined"}, "release");`,
       );
     }
     if (part.scrollOutside !== undefined && main !== undefined && openText !== undefined) {
@@ -2928,7 +2950,7 @@ try {
   // The overwrite guard: a file is written only if it is missing or its second line carries the
   // generated mark. A hand-written file, tracked or not, is never replaced: nothing is written
   // until whoever owns it deletes it on purpose.
-  if (mode === "write") {
+  if (mode !== "check") {
     const refused = [...files.keys()].filter(
       (path) =>
         existsSync(path) && !(readFileSync(path, "utf8").split("\n", 2)[1] ?? "").startsWith(MARK),
@@ -2944,6 +2966,7 @@ try {
     const shown = relative(repo, path).replace(/\\/g, "/");
     const current = existsSync(path) ? readFileSync(path, "utf8") : undefined;
     if (current === text) continue;
+    if (collectOutput(path, current, text)) continue;
     if (mode === "write") {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, text);

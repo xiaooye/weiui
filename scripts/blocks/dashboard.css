@@ -1,0 +1,41 @@
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--wui-spacing-4);
+}
+.metrics > div {
+  padding: var(--wui-spacing-5);
+}
+.metrics dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+}
+.metrics meter {
+  display: block;
+  inline-size: 100%;
+}
+#block button[aria-pressed="true"] {
+  background: var(--wui-color-primary);
+  color: var(--wui-color-primary-foreground);
+  text-decoration: underline;
+}
+@media (forced-colors: active) {
+  #block button[aria-pressed="true"] {
+    border: double 4px;
+  }
+}
+#block details {
+  margin-block-start: 1.5rem;
+}
+#block summary {
+  cursor: pointer;
+  min-block-size: 44px;
+}
+#block details button {
+  margin-inline-end: 0.5rem;
+  margin-block-end: 0.5rem;
+}
+#block button[hidden] {
+  display: none;
+}
