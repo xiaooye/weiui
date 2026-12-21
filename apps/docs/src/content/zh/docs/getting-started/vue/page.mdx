@@ -2,7 +2,9 @@ import { PackageManagerTabs } from "../../../../../components/docs/PackageManage
 
 # Vue 快速上手
 
-WeiUI 支持 Vue 3.5，提供原生 Vue 组件，使用统一的核心逻辑处理状态、无障碍属性及键盘交互。目前 Vue 运行时提供 <RuntimeCoverage runtime="vue" /> 个组件，支持情况见[组件总览](/docs/components)。AI 组件通过 `@weiui/vue/ai` 导入。
+在 Vue 3.5 中使用 WeiUI，可以用原生插槽组合组件，用 `v-model` 同步状态。本页用复选框和对话框演示双向绑定，并介绍服务端渲染。
+
+目前 Vue 运行时提供 <RuntimeCoverage runtime="vue" /> 个组件，支持情况见[组件总览](/docs/components)。AI 组件通过 `@weiui/vue/ai` 导入。
 
 ## 1. 安装
 
@@ -30,6 +32,8 @@ import { Button } from "@weiui/vue";
 ```
 
 ## 4. `v-model`
+
+用 `v-model:open` 控制 Vue 对话框。将绑定值设为 `true` 即可打开对话框，按 Escape 关闭时绑定值也会更新。在 `DialogContent` 内放置 `DialogTitle`，为对话框提供可访问名称。
 
 组件的主要状态（如选中的标签页）通过 `v-model`（`modelValue`）双向绑定。弹出状态、选中状态和输入文本分别使用具名绑定 `v-model:open`、`v-model:checked` 和 `v-model:inputValue`。如果未绑定对应状态，组件会自行管理，初始值可通过 `default-value`、`default-open` 或 `default-checked` 指定。
 

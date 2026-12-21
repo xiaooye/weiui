@@ -158,8 +158,23 @@ export default function remarkPageMetadata(options = {}) {
     const description = summarize(
       publicText(summary || (chinese ? "WeiUI 设计系统文档" : FALLBACK)),
     );
-    tree.children.push(
-      metadataNode(title, description, alternatesOf(file?.path, options.languages)),
-    );
+    const alternates = alternatesOf(file?.path, options.languages);
+    tree.children.push(metadataNode(title, description, alternates));
+    // Attach the same public heading and summary to the rendered article.
+    const route = chinese
+      ? path
+          .slice(path.indexOf("/src/content/") + "/src/content".length)
+          .replace(/\/page\.mdx$/, "")
+      : alternates?.canonical;
+    if (name && route && /^\/(?:zh\/)?docs(?:\/|$)/.test(route)) {
+      tree.children.push({
+        type: "mdxJsxFlowElement",
+        name: "DocStructuredData",
+        attributes: Object.entries({ route, headline: publicText(name), description }).map(
+          ([name, value]) => ({ type: "mdxJsxAttribute", name, value }),
+        ),
+        children: [],
+      });
+    }
   };
 }

@@ -25,6 +25,7 @@ export interface SearchHit {
   /** How many of the query's words the page holds. */
   matched: number;
   score: number;
+  relevance: number;
 }
 
 /** Prefer full coverage, then exact headings and route names over repeated body matches. */
@@ -51,19 +52,32 @@ export function rankEntries(
     const topic = entry.href.split(/[/#]/).at(-1)?.replaceAll("-", " ").toLowerCase();
     if (title === original || title === phrase || topic === phrase) score += 24;
     else if (title.startsWith(phrase)) score += 8;
-    hits.push({ entry, matched, score });
+    // Coverage comes first. Within the same coverage, an exact component
+    // name should outrank a guide that merely mentions it in a heading.
+    const named = entry.group === "Component" && terms.includes(title);
+    const maxScore = 15 * terms.length + 24;
+    const relevance = matched + (named ? 0.5 : 0) + score / (2 * (maxScore + 1));
+    hits.push({ entry, matched, score, relevance });
   }
-  return hits.sort(
-    (a, b) =>
-      b.matched - a.matched || b.score - a.score || a.entry.href.localeCompare(b.entry.href),
-  );
+  return hits.sort((a, b) => b.relevance - a.relevance || a.entry.href.localeCompare(b.entry.href));
 }
 
-/** The text around the first of the words, on word boundaries. */
+/** Prefer a passage that covers the query terms together. */
 export function excerpt(content: string, terms: readonly string[]): string {
   const lower = content.toLowerCase();
-  const at = Math.min(...terms.map((term) => lower.indexOf(term)).filter((index) => index >= 0));
-  const from = Number.isFinite(at) ? Math.max(0, at - EXCERPT / 4) : 0;
+  let from = 0;
+  let coverage = 0;
+  for (const term of terms) {
+    const at = lower.indexOf(term);
+    if (at < 0) continue;
+    const start = Math.max(0, at - EXCERPT / 4);
+    const span = lower.slice(start, start + EXCERPT);
+    const count = terms.filter((word) => span.includes(word)).length;
+    if (count > coverage) {
+      coverage = count;
+      from = start;
+    }
+  }
   let text = content.slice(from, from + EXCERPT);
   const han = /\p{Script=Han}/u.test(text);
   if (han)
@@ -75,6 +89,17 @@ export function excerpt(content: string, terms: readonly string[]): string {
 
 const FILLER = new Set([
   "weiui",
+  "which",
+  "what",
+  "is",
+  "has",
+  "are",
+  "and",
+  "with",
+  "an",
+  "of",
+  "哪个",
+  "哪些",
   "how",
   "can",
   "the",
@@ -106,8 +131,27 @@ export function searchMarkdown(
   // A repeated brand name or a conversational prefix is weak evidence of subject matter.
   const specific = all.filter((word) => !FILLER.has(word));
   const terms = specific.length ? specific : all;
-  const hits = rankEntries(entries, terms, query.trim().toLowerCase()).slice(0, limit);
-  const top = Math.max(1, ...hits.map((hit) => hit.score));
+  const candidates = entries.flatMap((page) => [
+    page,
+    ...(page.sections ?? []).map((part) => ({
+      title: `${page.title} · ${part.title}`,
+      href: `${page.href}#${part.id}`,
+      content: part.content,
+      group: page.group,
+    })),
+  ]);
+  // Show one passage per guide. Component anchors still identify distinct APIs.
+  const guides = new Set<string>();
+  const hits = rankEntries(candidates, terms, query.trim().toLowerCase())
+    .filter(({ entry }) => {
+      if (entry.group !== "Guide") return true;
+      const page = entry.href.split("#")[0] ?? entry.href;
+      if (guides.has(page)) return false;
+      guides.add(page);
+      return true;
+    })
+    .slice(0, limit);
+  const top = hits[0]?.relevance ?? 1;
   const lines = [`# Search results for: ${JSON.stringify(query.replace(/\s+/g, " "))}`, ""];
   if (hits.length === 0) {
     lines.push(
@@ -125,7 +169,7 @@ export function searchMarkdown(
       "",
       `- Source: ${siteUrl}${entry.href}`,
       ...(hasMarkdownTwin(page) ? [`- Markdown: ${siteUrl}${markdownPathOf(page)}`] : []),
-      `- Relevance: ${(hit.score / top).toFixed(2)}`,
+      `- Relevance: ${(hit.relevance / top).toFixed(2)}`,
       "",
       `> ${excerpt(entry.content, terms)}`,
       "",

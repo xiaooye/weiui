@@ -1,10 +1,16 @@
 # 为什么选择 WeiUI
 
-对比 WeiUI、shadcn/ui、HeroUI、Headless UI 和 Radix。WeiUI 以 WCAG 2.2 AA 为目标，提供独立 CSS、设计令牌、React Headless 和面向 AI 工具审批的组件。
+WeiUI 是面向 React、Vue、Svelte 和 Web Components 的无障碍组件库。它以 WCAG 2.2 AA 为目标，构建时检查主题对比度，还提供 MCP 服务，让编程助手查询组件、检查用法。
+
+## 多个框架如何共用一套设计？
+
+假设项目里有 Vue 后台、React 聊天面板和静态帮助页。用[设计令牌](/docs/tokens)统一颜色和间距，后台和聊天面板分别用 [Vue](/docs/getting-started/vue) 和 [React](/docs/getting-started/react) 的原生组件实现对话框。帮助页只需引入[纯 CSS](/docs/css)。如果聊天面板已有自己的视觉规范，可用 `@wx-dev/ui/react/headless` 接入交互逻辑。
+
+选型时可查阅[组件对照表](/docs/components)。<ReactOnlyList /> 是 React 专用集成。聊天面板需要的[流式输出、引用和工具审批](/docs/ai-components)目前处于预览阶段。
 
 ## 组件库特性对比
 
-WeiUI 将默认主题的对比度检查、可单独使用的交互与样式、AI 工作流组件放在同一套设计系统里。点击 WeiUI 列中的特性可以查看具体用法。
+对比 WeiUI、shadcn/ui、HeroUI、Headless UI 和 Radix。点击 WeiUI 列中的特性，查看对应的接入方法。
 
 <LibraryComparison />
 

@@ -194,7 +194,7 @@ function runtimeProse(text: string, locale: Locale) {
 }
 
 /** Strip MDX-specific JSX + imports so the body is plain markdown; fenced code is left alone. */
-function stripMdxJsx(raw: string, locale: Locale): string {
+export function stripMdxJsx(raw: string, locale: Locale): string {
   const prose = (text: string) =>
     runtimeProse(text, locale)
       // Drop `import ... from "...";` lines.

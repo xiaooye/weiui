@@ -1,8 +1,12 @@
 # 用 MCP 和 CLI 让编程助手正确使用 WeiUI
 
-先让编程助手读取已安装版本的组件 API。注册表说明可用的组件和部件，用法检查器定位代码中的误用，运行时诊断解释浏览器里发生的问题。
+用 `@wx-dev/ui-mcp` 把 WeiUI 接入编程助手。在终端里，用 `@wx-dev/ui-cli` 查询组件 API、检查生成的代码。工具版本应与项目安装的组件版本一致。
 
-以对话框为例。用 `get_component` 查找部件，再用 `check_usage` 检查是否缺少标题。如果浏览器报告 WUI102，用 `get_diagnostic` 查看原因，并给对话框补上可访问名称。
+## 编程助手如何检查组件用法？
+
+以[对话框](/docs/components/overlays#dialog)为例。先用 `get_component` 查部件，再用 `get_example` 取当前框架的示例。把生成的代码交给 `check_usage`。如果对话框缺少标题或可访问标签，可能收到 `WUI005`。在 `DialogContent` 内补上 `DialogTitle`，再检查一次。
+
+在应用里打开对话框。如果浏览器报告 `WUI102`，用 `get_diagnostic` 查原因，检查标题是否实际渲染、是否与对话框关联。再按 Escape，确认焦点回到触发按钮。
 
 先用[发布信息与框架矩阵](/facts.json)核对安装版本，再看[验证范围](/docs/verification)，确认哪些操作需要人工复核。
 

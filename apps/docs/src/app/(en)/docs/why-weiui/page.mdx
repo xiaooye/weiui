@@ -1,10 +1,16 @@
 # Why choose WeiUI
 
-Compare WeiUI with shadcn/ui, HeroUI, Headless UI and Radix. WeiUI targets WCAG 2.2 AA and combines standalone CSS, design tokens, React Headless and AI tool approval.
+WeiUI is an accessible component library for React, Vue, Svelte and Web Components. It targets WCAG 2.2 AA, checks theme contrast at build time and gives coding agents an MCP server for component lookup and usage checks.
+
+## When does one library help across frameworks?
+
+Consider a Vue dashboard, a React chat panel and a static help page. Give all three the same [design tokens](/docs/tokens). Use the native [Vue](/docs/getting-started/vue) and [React](/docs/getting-started/react) controls for dialogs, then apply [plain CSS](/docs/css) to the help page without loading a UI runtime. If the React panel already has its own visual design, use `@wx-dev/ui/react/headless` for behavior.
+
+Check [component support](/docs/components) before sharing a design. <ReactOnlyList /> are React integrations. For the chat panel, [streaming, citations and tool approval](/docs/ai-components) are available as Preview APIs.
 
 ## Compare component libraries
 
-WeiUI combines build-time theme checks, independent styling and behavior layers, and AI workflow components. Follow a link in the WeiUI column for the implementation details.
+Compare WeiUI with shadcn/ui, HeroUI, Headless UI and Radix. The links in the WeiUI column open implementation guides.
 
 <LibraryComparison />
 

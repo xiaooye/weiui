@@ -1,8 +1,12 @@
 # Coding agents, MCP and CLI diagnostics
 
-Give your coding assistant the APIs for your installed version. The registry describes each component, the usage checker flags mistakes in code and runtime diagnostics explain what happened in the browser.
+Connect your coding agent to WeiUI with `@wx-dev/ui-mcp`. Use `@wx-dev/ui-cli` in a terminal to look up component APIs and check generated code.
 
-For example, ask an agent to build a dialog. Use `get_component` to find its parts, then `check_usage` to catch a missing title. If the browser reports WUI102, use `get_diagnostic` and provide an accessible name.
+## How can an AI coding agent check component usage?
+
+For a [dialog](/docs/components/overlays#dialog), call `get_component` to look up the parts and `get_example` for your framework. Pass the generated source to `check_usage`. A missing dialog title or accessible label can produce `WUI005`. Put `DialogTitle` inside `DialogContent` and run the check again.
+
+Open the dialog in your application. If the mounted dialog has no accessible name, use `get_diagnostic` with the runtime code `WUI102`. Inspect the rendered title and its association with the dialog. Check that Escape returns focus to the trigger.
 
 Compare your installed package with the [release and framework data](/facts.json). Read the [verification scope](/docs/verification) to see what still needs a human review.
 

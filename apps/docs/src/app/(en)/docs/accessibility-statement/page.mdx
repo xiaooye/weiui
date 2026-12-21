@@ -6,8 +6,6 @@ WeiUI targets WCAG 2.2 AA. To assess your application, check a complete task suc
 
 Automated checks cover 21 criteria in the component states exercised. They check keyboard access, focus, accessible names, roles, states, live messages, text spacing and reflow. Use the [component checklist](/docs/accessibility) to check your own implementation.
 
-Each default color scheme is checked against 106 color pairs. The targets are 7∶1 for text, 4.5∶1 for fills and their foregrounds, and 3∶1 for control borders and focus rings. [Check custom themes](/docs/theming) after changing colors.
-
 <details className="wui-native-reference">
 <summary>WCAG criteria covered by automation</summary>
 
@@ -16,6 +14,12 @@ Each default color scheme is checked against 106 color pairs. The targets are 7�
 **AA** · 1.3.4, 1.4.3, 1.4.4, 1.4.10, 1.4.12, 1.4.13, 2.4.7, 2.5.7, 4.1.3
 
 </details>
+
+## How does WeiUI check color contrast?
+
+WeiUI checks 106 foreground and background pairs in each default theme at build time. Its design targets are 7∶1 for body text, 4.5∶1 for text on filled controls and 3∶1 for borders and focus rings.
+
+After changing a brand color, [check your theme](/docs/theming) in light and dark mode. Check focus rings against the surfaces they actually touch, including dialogs and sticky headers. Passing the palette checks alone cannot establish WCAG 2.2 AA conformance for a page.
 
 ## Partial support and manual observations (7)
 

@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 9
+          fetch-depth: 15
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -70,7 +70,7 @@ jobs:
             if [[ "$GITHUB_EVENT_NAME" == push ]]; then
               revisions=(HEAD)
             else
-              mapfile -t revisions < <(git rev-list --first-parent --max-count=6 "$BASE")
+              mapfile -t revisions < <(git rev-list --first-parent --max-count=12 "$BASE")
             fi
           fi
           for revision in "${revisions[@]}"; do
