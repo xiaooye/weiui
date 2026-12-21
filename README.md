@@ -83,7 +83,7 @@ npx @wx-dev/ui-cli describe Dialog
 npx @wx-dev/ui-cli examples Dialog
 ```
 
-Connect [`@wx-dev/ui-mcp`](https://ui.wei-dev.com/docs/ai-guide) to your editor for component lookup and usage guidance. For a text index of the documentation, start with [llms.txt](https://ui.wei-dev.com/llms.txt).
+Connect [`@wx-dev/ui-mcp`](https://ui.wei-dev.com/docs/ai-guide) to your editor for component lookup and usage guidance. A2A clients can discover the read-only documentation search through the [Agent Card](https://ui.wei-dev.com/.well-known/agent-card.json). For a text index, start with [llms.txt](https://ui.wei-dev.com/llms.txt).
 
 ## Project guide
 

@@ -4,18 +4,9 @@
 
 ## 现在的状态
 
-- **FLOW-03 后续整合**　integrate/m1-m2-m3 合并 M1 3c6dc871 和 M2/M3 e0d49f98。M1 的 RC-08 已签收，证据在 C:/Code/weiui-m1-evidence/rc-3c6dc871/。整合提交单独检查，见 [交接记录](docs/milestones/m3/handoff.md)。EVAL-02 待样本预算和授权，EVAL-03、04 顺延。0.1.0 首发与 CI/CD 合入 [#70](https://github.com/xiaooye/weiui/pull/70)。已授权一次集中验收。下一步是核对 GitHub 结果、三个 npm 包的完整性和 Worker 部署状态。
-- Q6 基点 5a61996b。编辑器、主题由 gpt-6.2-sol medium 分别预算 25 次和实际约 9 次，图册 gpt-6.3-astra high 预算 24 次，峰值 3，实际 token 不可得。
-- Q5 基点 f798f16，设置区块 gpt-6.2-sol medium 约 22 次调用，对话区块 gpt-6.3-astra high 约 25 次，峰值 2，实际 token 不可得。
-- Q4 基点 a5529397。ENV-01 盘点由 gpt-6.2-sol medium 约 16 次调用，ENV-04 生成器由 gpt-6.3-astra high 约 23 次调用，峰值 1，实际 token 不可得。
-- Q3 基点 e9e69d03，gpt-6.2-sol medium，峰值 3，宿主说明、外部交互、MCP、GenUI 分别约 11、39、16、12 次工具调用，实际 token 不可得。
-- Q3 文档反馈与本地化由 gpt-6.2-sol medium 分工，峰值 3。交互说明 5、9、4 次，属性说明 4、8、4、4 次，指南及迁移约 12、15、9、9 次，首轮上手和组件标题及 EXT-02、05 委派调用数不可得。实际 token 不可得。
-- Q6 按用户要求以免费、本地可复现的开源交付为准，外部适配单列。Q1 工程历史、人工底表和 Q2 的 DEV-03 由 gpt-6.2-sol medium 分担，峰值 2，调用数与实际 token 不可得。
-
-- **首轮 RC-04**　C:/Code/weiui-p1，integrate/m1-core。P4 实现 8956fdf0，22 项门禁通过，见 [LAY-07](docs/milestones/0.1.0/layout.md)。SPEC-05、06 已在 72e5c8fc 通过 21 项受影响检查。SAFE-01、02 已核对四端导出和工具链，7247ad65 通过 14 项门禁。SAFE-03 修复 Editor 四处名称和强制颜色边界，2702c6cc。P5 在 b12cb50 生成中英声明，9 项通过。DOC-01 在 41b3cb4e 生成 363 个支持组合。DOC-02、05 于 d1eee683 完成 API 和体积清单，8 项通过。DOC-03、PIPE-10 于 cada6258 完成，15 项通过。DOC-04 已签收，DOC-06、07、09 已签收。DOC-07 使用 gpt-6.2-sol medium，峰值 2，约 29 次工具，实际 token 不可得。DOC-08 于 946a099f 完成 P6，P7 以 25a8cd72 的三包完成。RC-02、DEP-11 分别委派 gpt-6.2-sol medium 约 15、27 次工具调用，峰值 2，实际 token 不可得。RC-01 前置已核。RC-04 起外置记录，见 C:/Code/weiui-m1-evidence/p8current.json。集中验收依次 RC-05、06、07，结论 RC-08。P6 同批委派 gpt-6.2-sol medium，峰值 4，React 示例约 27、源码说明约 40、PR 体积约 20 次工具调用，实际 token 不可得。DOC-05 委派 gpt-6.2-sol medium，峰值 2，约 15 次工具调用，实际 token 不可得。P4 委派 gpt-6.2-sol medium，峰值 3，动效 16、原生包装不可得、目录约 20、焦点规则约 39 次，实际 token 不可得。本轮仅运行既有检查。
-- P2/P3 委派均为 gpt-6.2-sol medium，峰值 3。WCAG、SSR、原生声明、键表、选项、Svelte、Vue、指针审计、拖动控制器调用分别约 13、22、不可得、25、17、15、12、17、24 次，静态诊断委派约 13 次，PIPE-13 上游核对调用数不可得，同一模型档位，实际 token 不可得。开发期沿用 Biome 2.6.11，冻结已复核，2026-12-26 14:35 UTC 后在新输入撤销临时版本放行。DEP-10 独立委派 gpt-6.2-sol medium 约 14 次调用，实际 token 不可得。证据见 [P0](docs/milestones/0.1.0/pipeline.md)。P0 三次独立委派均为 gpt-6.2-sol medium，峰值并行 2，轻项调度、报告、归档各约 10、13、8 次工具调用，实际 token 不可得。
-- [M1 冻结交接](docs/milestones/0.1.0/candidate.md)。保留原冻结分支和验收记录。此次放行范围仅限 #70 首发与交付自动化。付费评测仍待单独授权。
-- 依任务表的直接前置找下一行。用 `rg -n -F " ID " docs/milestones` 定位跨表引用，替换其中 ID。只看相关行。Composer 旧树保留，Card.footer 截图仅记录。
+- **0.1.0 已发布。** [首发归档](https://github.com/xiaooye/weiui/releases/tag/%40wx-dev/ui%400.1.0)对应 `be01dd89`。主包、CLI 和 MCP 的 npm 完整性摘要均与同一份 [CI 构建产物](https://github.com/xiaooye/weiui/actions/runs/50760618832)一致。
+- **站点与工具。** [#75](https://github.com/xiaooye/weiui/pull/75) 将只读 A2A 文档检索合入 `126f7ea8`。站点可独立部署，npm 首发标签保持不变。
+- **下一步。** 单独审阅版本 PR 的版本号和变更日志。[Q7](docs/milestones/0.1.x/quality.md) 的真实读屏复核与 [Q8](docs/milestones/0.1.x/evaluation.md) 的样本评测仍待外部条件。详见[交接清单](docs/milestones/external.md)。
 
 ## 模型与思考档位
 
@@ -42,5 +33,5 @@
 ## 验证与交接
 
 - 开发中先用 `node scripts/check-changed.mjs --plan --json --no-browser --files a,b` 看本批范围，需核对浏览器影响时去掉 `--no-browser`。若接近全仓，先分辨无关改动和真实共享依赖。只运行必要的现有检查，Vitest 走仓库 guard，退出 124 先查停滞原因。保留缓存和预算，不放宽豁免。
-- 提交前按完整改动看计划，再跑 `pnpm check:changed --bail`。不得用手选文件代替提交验收。记录运行、跳过与失败，未通过不得报完成。全量 verify、浏览器矩阵和文档站端到端只在 M1 的 P8 获明确放行后对同一候选集中执行。本次 #70 经用户确认改为验收后先合并到 main，待主分支 CI 和 Worker 部署通过后，使用同一合并提交的验证产物首次发布三个 0.1.0 包。下一版 Changesets PR 单独审阅。其他外部发布须另行确认。模型评测另计预算。
+- 提交前按完整改动看计划，再跑 `pnpm check:changed --bail`。不得用手选文件代替提交验收。记录运行、跳过与失败，未通过不得报完成。全量 verify、浏览器矩阵和文档站端到端只在 M1 的 P8 获明确放行后对同一候选集中执行。发布步骤见 [RELEASING.md](RELEASING.md)。下一版 Changesets PR 单独审阅。其他外部发布须另行确认。模型评测另计预算。
 - 每批更新对应任务单的状态与证据，覆盖本文的当前 ID、基点、阻塞与下一步。阶段结论变化时再同步 ROADMAP。委派另记并发、模型、档位、工具调用和可得用量，不追加整段日志。
