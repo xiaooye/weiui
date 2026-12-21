@@ -51,6 +51,7 @@ export function Footer() {
   ];
   const PROJECT_LINKS: FooterLink[] = [
     { href: siteConfig.githubUrl, label: t.github, external: true },
+    { href: "/docs/verification#who-publishes-weiui-under-wx-dev", label: t.publisher },
     { href: "/docs/changelog", label: t.changelog },
     { href: "/docs/migration", label: t.migration },
   ];

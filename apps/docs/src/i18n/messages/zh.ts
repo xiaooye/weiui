@@ -8,7 +8,7 @@ export const zh: Messages = {
   site: {
     title: "WeiUI · 无障碍优先的 AI 原生组件库 | React、Vue、Svelte 与 Web Components",
     description:
-      "WeiUI 以 WCAG 2.2 AA 为目标，提供设计令牌、纯 CSS 和 React Headless 交互。查看 React、Vue、Svelte 与 Web Components 示例，搭建表单、对话和 AI 工具审批流程。",
+      "WeiUI 是 Wei Dev 发布的 AI 原生组件库，以 WCAG 2.2 AA 为目标。安装 @wx-dev/ui，用设计令牌、纯 CSS 或 React Headless 构建表单、对话和 AI 工具审批流程。",
   },
   composer: {
     title: "组件设计器",
@@ -847,7 +847,8 @@ export const zh: Messages = {
       changelog: "更新日志",
       migration: "迁移",
       copyright: "© 2026 WeiUI。BSD 署名许可证。",
-      madeWith: "本站由 WeiUI 构建。",
+      publisher: "发布方与安装包",
+      madeWith: "本站使用 @wx-dev/ui 构建。",
     },
   },
   themes: {

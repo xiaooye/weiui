@@ -20,6 +20,11 @@ export function DocStructuredData({ route, headline, description }: Props) {
     description,
     inLanguage: LOCALE_INFO[localeOfPath(route)].lang,
     mainEntityOfPage: url,
+    publisher: {
+      "@id": `${site}/#publisher`,
+      "@type": "Organization",
+      ...siteConfig.publisher,
+    },
     isPartOf: { "@id": `${site}/#website` },
     about: {
       "@type": "SoftwareSourceCode",

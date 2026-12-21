@@ -4,7 +4,7 @@
 
 <h1 align="center">WeiUI</h1>
 
-<p align="center"><strong>An accessible, AI-native design system for the web.</strong></p>
+<p align="center"><strong>An accessible, AI-native design system by Wei Dev.</strong></p>
 <p align="center">React, Vue, Svelte and Web Components.<br />From a single CSS variable to a complete tool approval flow.</p>
 
 <p align="center">

@@ -9,13 +9,21 @@ export function HomeStructuredData({ locale }: { locale: Locale }) {
   const url = `${siteConfig.url}${localizePath("/", locale)}`;
   const websiteId = `${siteConfig.url}/#website`;
   const projectId = `${siteConfig.url}/#project`;
+  const publisher = { "@id": `${siteConfig.url}/#publisher` };
   const { title, description } = messagesOf(locale).site;
   const data = {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "Organization",
+        ...publisher,
+        ...siteConfig.publisher,
+      },
+      {
         "@type": "WebSite",
         "@id": websiteId,
+        publisher,
+        about: { "@id": projectId },
         name: siteConfig.name,
         url: `${siteConfig.url}/`,
         inLanguage: LOCALES.map((each) => LOCALE_INFO[each].lang),
@@ -43,6 +51,8 @@ export function HomeStructuredData({ locale }: { locale: Locale }) {
       {
         "@type": "SoftwareSourceCode",
         "@id": projectId,
+        identifier: packageName,
+        publisher,
         name: siteConfig.name,
         url: `${siteConfig.url}/`,
         codeRepository: siteConfig.githubUrl,
