@@ -4,5 +4,5 @@
   "scripts": { "build": "node ./scripts/build.cjs", "test": "node ./scripts/contract-test.mjs && node ./scripts/runtime-test.mjs", "typecheck": "node --check ./src/index.js" },
   "dependencies": { "@weiui/core": "workspace:*", "@weiui/css": "workspace:*" },
   "peerDependencies": { "vue": "^3.5.0" }, "peerDependenciesMeta": { "vue": { "optional": true } },
-  "devDependencies": { "vue": "^3.5.0", "@vue/server-renderer": "^3.5.0" }
+  "devDependencies": { "vue": "^3.5.0", "@vue/server-renderer": "^3.5.42" }
 }
