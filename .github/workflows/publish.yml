@@ -38,6 +38,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The PR merge commit's first parent is the exact base being checked.
+          fetch-depth: 2
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
@@ -75,10 +77,21 @@ jobs:
       - name: Validate the shared release plan
         run: pnpm exec changeset status --since HEAD
 
-      - name: What a release would publish
+      - name: Inspect archives and rehearse version changes
         run: |
+          set -euo pipefail
+          before=$(git show HEAD^1:packages/ui/package.json | jq -er .version)
+          after=$(jq -er .version packages/ui/package.json)
+          # npm rejects existing versions even in dry runs. Only version PRs
+          # need registry conflict checks, but inspect every candidate archive.
           for tarball in packages/ui/dist/tarballs/*.tgz; do
-            npm publish "$tarball" --dry-run --access public
+            npm pack "$tarball" --ignore-scripts --dry-run --json |
+              jq -e --arg v "$after" '.[0] | select(.version == $v) | {id, size, integrity}'
+            if [[ "$before" != "$after" ]]; then
+              flags=()
+              if [[ "$after" == *-* ]]; then flags+=(--tag next); fi
+              npm publish "$tarball" --dry-run --access public "${flags[@]}"
+            fi
           done
 
   stop-preflight:
