@@ -63,16 +63,22 @@ jobs:
           # For a follow-up PR, compare all engines with the merged base.
           # Only the same repository's successful CI for that exact tree
           # can supply the original blobs. A main push checks its own tree.
-          revision=HEAD
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            revision=
-            if [[ "$browsers" == true ]]; then
-              match=$(node scripts/previous-browser-inputs.mjs --merged-base "$BASE")
-              if [[ "$match" == equivalent ]]; then revision=$BASE; fi
+          # A reassembled report contains HTML, not a second copy of the blobs.
+          # Walk a bounded first-parent chain and compare directly to each source.
+          revisions=()
+          if [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$browsers" == true ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+              revisions=(HEAD)
+            else
+              mapfile -t revisions < <(git rev-list --first-parent --max-count=3 "$BASE")
             fi
           fi
-          if [[ -n "$revision" && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-            head=$(git rev-parse --verify --quiet "$revision^2"); then
+          for revision in "${revisions[@]}"; do
+            head=$(git rev-parse --verify --quiet "$revision^2") || continue
+            if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+              match=$(node scripts/previous-browser-inputs.mjs --merged-base "$revision")
+              [[ "$match" == equivalent ]] || break
+            fi
             source_tree=$(git rev-parse "$revision^{tree}")
             api="repos/$GITHUB_REPOSITORY/actions"
             if run=$(gh api "$api/workflows/ci.yml/runs?event=pull_request&head_sha=$head&per_page=10" |
@@ -92,10 +98,11 @@ jobs:
                 if jq -e '[.artifacts[] | select(.expired == false and (.name | startswith("browser-blob-")))] | length == 16' <<< "$artifacts" >/dev/null; then
                   echo "report-run=$run" >> "$GITHUB_OUTPUT"
                   echo "All browser inputs match $source_tree. Reassemble [CI $run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run) shards." >> "$GITHUB_STEP_SUMMARY"
+                  break
                 fi
               fi
             fi
-          fi
+          done
           echo "browsers=$browsers" >> "$GITHUB_OUTPUT"
           fingerprint=$(node scripts/browser-inputs.mjs)
           [[ "$fingerprint" =~ ^[a-f0-9]{64}$ ]]
