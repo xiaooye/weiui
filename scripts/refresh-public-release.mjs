@@ -5,7 +5,7 @@ const path = (file) => new URL(`../${file}`, import.meta.url);
 const { name, version } = JSON.parse(await readFile(path("packages/ui/package.json"), "utf8"));
 const packages = await Promise.all(
   [name, `${name}-cli`, `${name}-mcp`].map(async (id) => {
-    const url = `https://registry.npmjs.org/${id.replace("/", "%2f")}`;
+    const url = `https://registry.npmjs.org/${encodeURIComponent(id)}`;
     const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(`${id}: npm HTTP ${response.status}`);
     const data = await response.json();
