@@ -1,0 +1,3 @@
+WuiLabelElement	value
+WuiLabelEventMap	type
+defineLabel	value

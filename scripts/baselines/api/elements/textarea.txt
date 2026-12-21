@@ -1,0 +1,3 @@
+WuiTextareaElement	value
+WuiTextareaEventMap	type
+defineTextarea	value

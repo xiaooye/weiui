@@ -1,0 +1,56 @@
+/* WorkingStatus (group C): rules on [data-wui-component="working-status"], inside
+   @layer wui-elements. No percentage and no bar: it cannot say how long. */
+@layer wui-elements {
+  [data-wui-component="working-status"][data-part="root"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-sm);
+  }
+
+  [data-wui-component="working-status"][data-part="indicator"] {
+    display: inline-block;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    border-radius: var(--wui-shape-radius-full);
+    background: var(--wui-color-primary);
+  }
+
+  [data-wui-component="working-status"][data-part="indicator"][hidden] {
+    display: none;
+  }
+
+  [data-wui-component="working-status"][data-part="elapsed"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* With reduced motion the dot stays still; the label says it is working. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-wui-component="working-status"][data-part="indicator"] {
+      animation: wui-working-status-pulse 1.4s var(--wui-motion-easing-standard) 3;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-wui-component="working-status"][data-part="indicator"] {
+      background: CanvasText;
+    }
+  }
+}
+
+/* The last frame is the resting state (full size, opaque). */
+@keyframes wui-working-status-pulse {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

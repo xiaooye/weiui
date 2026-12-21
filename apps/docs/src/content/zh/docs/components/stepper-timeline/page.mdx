@@ -1,0 +1,206 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { StepperDemo } from "../../../../../components/demos/StepperDemo";
+import { StepperClickableDemo } from "../../../../../components/demos/StepperClickableDemo";
+import { TimelineDemo } from "../../../../../components/demos/TimelineDemo";
+import { TimelineAlternateDemo } from "../../../../../components/demos/TimelineAlternateDemo";
+
+# 步骤条与时间轴
+
+用 Stepper 展示用户正在办理的多步流程，用 Timeline 查看按时间排列的通知、操作或历史记录。
+
+---
+
+## 步骤条（Stepper）
+
+<Runtimes name="Stepper" />
+
+<RuntimeTabs component="Stepper" />
+
+展示多步流程中的当前位置，支持水平和垂直排列、已完成、当前、待办及错误状态，并可通过点击跳转至指定步骤。
+
+<Preview label="逐步操作">
+  <StepperDemo />
+</Preview>
+
+```tsx
+import { Stepper, Step, StepSeparator } from "@weiui/react";
+
+<Stepper activeStep={1}>
+  <Step label="Account" description="Create your account" />
+  <StepSeparator />
+  <Step label="Profile" description="Fill in details" />
+  <StepSeparator />
+  <Step label="Review" description="Confirm setup" />
+</Stepper>
+```
+
+`Stepper` 会按子元素顺序自动为每个 `<Step>` 分配序号，可在需要时通过显式 `index` 覆盖。
+
+### 可点击的步骤与错误状态
+
+对于允许返回已完成步骤的向导，可开启步骤导航，并使用 `error` 标记存在错误的步骤。
+
+<Preview label="步骤切换与错误提示">
+  <StepperClickableDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Stepper, Step, StepSeparator } from "@weiui/react";
+
+const [active, setActive] = useState(2);
+
+<Stepper activeStep={active} onActiveStepChange={setActive}>
+  <Step label="Plan" description="Pick a plan" />
+  <StepSeparator />
+  <Step label="Billing" description="Payment details" />
+  <StepSeparator />
+  <Step label="Review" description="Confirm &amp; pay" error />
+  <StepSeparator />
+  <Step label="Done" description="Receipt" />
+</Stepper>
+```
+
+### 垂直方向
+
+侧栏空间有限或在移动端横向空间不足时，可以采用垂直步骤条：
+
+```tsx
+<Stepper activeStep={1} orientation="vertical">
+  <Step label="Source" description="Choose repo or template" />
+  <StepSeparator />
+  <Step label="Configure" description="Build + env vars" />
+  <StepSeparator />
+  <Step label="Deploy" description="Ship it" />
+</Stepper>
+```
+
+### 可编辑、可恢复的流程
+
+如果某一步完成后仍允许修改，例如修改支付方式，可以在 Step 的说明区域放置专门的操作按钮，方便用户直接找到该操作：
+
+```tsx
+import { Stepper, Step, Button } from "@weiui/react";
+
+<Stepper activeStep={0}>
+  <Step
+    label="Payment"
+    description={
+      <span>
+        Visa •••• 4242 <Button size="sm" variant="ghost">Change</Button>
+      </span>
+    }
+  />
+</Stepper>
+```
+
+### Stepper 属性
+
+<ApiReference component="Stepper" />
+
+### Step / StepSeparator 属性
+
+<ApiReference component="Step" />
+
+<ApiReference component="StepSeparator" />
+
+### Stepper 无障碍
+
+- 当前步骤带 `aria-current="step"`，符合 WAI-ARIA Authoring Practices 的模式。
+- 已完成 / 当前 / 错误状态通过 `data-completed` / `data-active` / `data-error` 表达，所以屏幕阅读器只读标签 + 说明，不读装饰性的符号。
+- 连接线带 `aria-hidden="true"`——它们是视觉元素，不是内容。
+- 提供了 `onActiveStepChange` 时，指示器变成带 `tabIndex="0"` 的 `role="button"`，可以用键盘激活（Enter + Space）。
+- 请用 `aria-label`（例如 `"Signup progress"`）给整个界面命名，让屏幕阅读器有一个有意义的名称。
+
+---
+
+## 时间轴（Timeline）
+
+<Runtimes name="Timeline" />
+
+<RuntimeTabs component="Timeline" />
+
+按时间组织通知、活动记录、审计日志或版本历史，支持条目单侧排列或左右交替排列。
+
+<Preview label="垂直时间线">
+  <TimelineDemo />
+</Preview>
+
+```tsx
+import { Timeline, TimelineItem } from "@weiui/react";
+
+<Timeline>
+  <TimelineItem
+    title="Application submitted"
+    description="Your application was received"
+    time="Jan 15, 2026"
+  />
+  <TimelineItem
+    title="Under review"
+    description="Currently being reviewed by our team"
+    time="Jan 20, 2026"
+  />
+</Timeline>
+```
+
+### 带颜色的交替布局
+
+<Preview label="交替布局与状态颜色">
+  <TimelineAlternateDemo />
+</Preview>
+
+```tsx
+<Timeline mode="alternate">
+  <TimelineItem title="Deployed" color="success" time="2h ago" />
+  <TimelineItem title="Merged PR" color="info" time="5h ago" />
+  <TimelineItem title="Build failed" color="destructive" time="Yesterday" />
+</Timeline>
+```
+
+### 点击展开（按需显示详情）
+
+如果某些历史条目包含大量细节，可将 `TimelineItem` 的内容放进受控展开组件，供用户按需查看：
+
+```tsx
+import { useState } from "react";
+import { Timeline, TimelineItem } from "@weiui/react";
+
+const [expanded, setExpanded] = useState(false);
+
+<Timeline>
+  <TimelineItem
+    title={
+      <button type="button" onClick={() => setExpanded((open) => !open)} className="wui-link">
+        Deploy succeeded
+      </button>
+    }
+    description={expanded ? <p>Build 482 shipped to production.</p> : null}
+    time={<time dateTime="2026-04-18T10:32Z">10:32</time>}
+  />
+</Timeline>
+```
+
+### Timeline 属性
+
+<ApiReference component="Timeline" />
+
+### Timeline 无障碍
+
+- 渲染为 `<ol>` + `<li>`，所以屏幕阅读器会读出“列表，4 项”——时间顺序是有语义的。
+- 连接线是 `aria-hidden="true"`——纯装饰。
+- 时间戳优先用 `<time dateTime="…">`，这样辅助技术能拿到机器可读的日期。
+- 每个条目是一个列表项：不需要额外的 ARIA。
+
+---
+
+## 步骤条、标签页与时间轴的选用
+
+| 如果你需要……                                             | 使用           |
+|----------------------------------------------------------|---------------|
+| 引导用户走完一次性的流程（结账、注册）  | **Stepper**   |
+| 在用户随时可能回看的平级视图之间切换  | Tabs          |
+| 展示已经发生的事件的时间记录 | **Timeline** |
+| 渲染步骤之间带校验的向导            | 带 `error` 属性的 **Stepper** |
+| 展示通知流，最新的在前               | **Timeline**  |
+
+有明确先后步骤的办理流程适合 Stepper，已经发生的事件记录适合 Timeline。如果用户可自由切换多个内容面板，无需按步骤完成，可以选择 Tabs。

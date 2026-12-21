@@ -1,0 +1,77 @@
+@layer wui-elements {
+  .wui-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: var(--wui-shape-radius-full);
+    background-color: var(--wui-color-muted);
+    color: var(--wui-color-muted-foreground);
+    font-weight: var(--wui-font-weight-medium);
+    font-size: var(--wui-font-size-sm);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--wui-color-foreground) 6%, transparent);
+  }
+  .wui-avatar__image {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .wui-avatar__fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .wui-avatar--sm {
+    inline-size: 2rem;
+    block-size: 2rem;
+    font-size: var(--wui-font-size-xs);
+  }
+  .wui-avatar--lg {
+    inline-size: 3rem;
+    block-size: 3rem;
+    font-size: var(--wui-font-size-base);
+  }
+  .wui-avatar--xl {
+    inline-size: 4rem;
+    block-size: 4rem;
+    font-size: var(--wui-font-size-lg);
+  }
+
+  .wui-avatar--primary {
+    background-color: color-mix(in oklch, var(--wui-color-primary) 18%, transparent);
+    color: var(--wui-color-primary-text);
+  }
+  .wui-avatar--success {
+    background-color: color-mix(in oklch, var(--wui-color-success) 18%, transparent);
+    color: var(--wui-color-success-text);
+  }
+  .wui-avatar--warning {
+    background-color: color-mix(in oklch, var(--wui-color-warning) 18%, transparent);
+    color: var(--wui-color-warning-text);
+  }
+  .wui-avatar--destructive {
+    background-color: color-mix(in oklch, var(--wui-color-destructive) 18%, transparent);
+    color: var(--wui-color-destructive-text);
+  }
+
+  .wui-avatar-group {
+    display: inline-flex;
+    align-items: center;
+  }
+  .wui-avatar-group > .wui-avatar {
+    box-shadow: 0 0 0 2px var(--wui-color-background);
+  }
+  .wui-avatar-group > .wui-avatar + .wui-avatar {
+    margin-inline-start: calc(var(--wui-spacing-2) * -1);
+  }
+  .wui-avatar--overflow {
+    background-color: var(--wui-color-muted);
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+  }
+}

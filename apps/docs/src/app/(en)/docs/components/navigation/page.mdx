@@ -1,0 +1,373 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { TabsDemo } from "../../../../../components/demos/TabsDemo";
+import { LinkDemo } from "../../../../../components/demos/LinkDemo";
+import { BreadcrumbDemo } from "../../../../../components/demos/BreadcrumbDemo";
+import { MenuDemo } from "../../../../../components/demos/MenuDemo";
+import { PaginationDemo } from "../../../../../components/demos/PaginationDemo";
+import { AppBarDemo } from "../../../../../components/demos/AppBarDemo";
+import { BottomNavDemo } from "../../../../../components/demos/BottomNavDemo";
+import { SpeedDialDemo } from "../../../../../components/demos/SpeedDialDemo";
+
+# Navigation
+
+Primitives for structuring movement through your app — in-page tabs, hierarchical breadcrumbs, action menus, links, pagination, top app bars, bottom navigation, and floating action menus. All follow WAI-ARIA Authoring Practices for keyboard navigation.
+
+## Breadcrumb
+
+<Runtimes name="Breadcrumb" />
+
+<RuntimeTabs component="Breadcrumb" />
+
+Hierarchical "you are here" trail. The root renders as `<nav aria-label="Breadcrumb">`. Supports collapse via `<BreadcrumbEllipsis>` when a trail is too deep to fit.
+
+<Preview label="Breadcrumb">
+  <BreadcrumbDemo />
+</Preview>
+
+```tsx
+import {
+  Breadcrumb, BreadcrumbItem, BreadcrumbSeparator, BreadcrumbEllipsis,
+} from "@weiui/react";
+
+<Breadcrumb>
+  <BreadcrumbItem><a href="/">Home</a></BreadcrumbItem>
+  <BreadcrumbSeparator />
+  <BreadcrumbItem><a href="/products">Products</a></BreadcrumbItem>
+  <BreadcrumbSeparator />
+  <BreadcrumbItem active>Detail</BreadcrumbItem>
+</Breadcrumb>
+```
+
+### Collapsed middle with ellipsis
+
+For deep hierarchies, collapse everything except the first and last two segments:
+
+```tsx
+<Breadcrumb>
+  <BreadcrumbItem><a href="/">Home</a></BreadcrumbItem>
+  <BreadcrumbSeparator />
+  <BreadcrumbEllipsis />
+  <BreadcrumbSeparator />
+  <BreadcrumbItem><a href="/products/electronics/audio">Audio</a></BreadcrumbItem>
+  <BreadcrumbSeparator />
+  <BreadcrumbItem active>Pro Headphones</BreadcrumbItem>
+</Breadcrumb>
+```
+
+The ellipsis accepts `onClick` and can expand into a Menu showing the collapsed crumbs.
+
+### Breadcrumb accessibility
+
+- Wrapped in `<nav aria-label="Breadcrumb">` for screen-reader discovery.
+- Active item carries `aria-current="page"`.
+- Separators are `aria-hidden="true"`.
+- The ellipsis button is named "More items".
+
+---
+
+<ApiReference component="Breadcrumb" />
+
+## Tabs
+
+<Runtimes name="Tabs" />
+
+<RuntimeTabs component="Tabs" />
+
+In-page content switcher. Supports horizontal + vertical orientation, arrow-key roving focus with optional loop, and controlled / uncontrolled state.
+
+<Preview label="Tabs">
+  <TabsDemo />
+</Preview>
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
+
+<Tabs defaultValue="overview">
+  <TabsList>
+    <TabsTrigger value="overview">Overview</TabsTrigger>
+    <TabsTrigger value="features">Features</TabsTrigger>
+    <TabsTrigger value="pricing">Pricing</TabsTrigger>
+  </TabsList>
+  <TabsContent value="overview">Overview content</TabsContent>
+  <TabsContent value="features">Features content</TabsContent>
+  <TabsContent value="pricing">Pricing content</TabsContent>
+</Tabs>
+```
+
+### Vertical orientation
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
+
+<Tabs defaultValue="profile" orientation="vertical">
+  <TabsList>
+    <TabsTrigger value="profile">Profile</TabsTrigger>
+    <TabsTrigger value="security">Security</TabsTrigger>
+    <TabsTrigger value="billing">Billing</TabsTrigger>
+  </TabsList>
+  <TabsContent value="profile">Profile settings</TabsContent>
+  <TabsContent value="security">Security settings</TabsContent>
+  <TabsContent value="billing">Billing settings</TabsContent>
+</Tabs>
+```
+
+Arrow-key axis follows orientation: Left/Right for horizontal, Up/Down for vertical.
+
+### Tabs props
+
+<ApiReference component="Tabs" />
+
+### Tabs keyboard + accessibility
+
+- Left/Right (or Up/Down for vertical): move focus between tabs.
+- Home / End: jump to first / last.
+- Enter / Space: activate focused tab.
+- `role="tablist"`, `role="tab"`, `role="tabpanel"` with `aria-selected`, `aria-controls`, `aria-labelledby` wired.
+- Roving `tabindex` — only the active tab is in the Tab sequence.
+
+---
+
+## Menu
+
+<Runtimes name="Menu" />
+
+<RuntimeTabs component="Menu" />
+
+Floating action menu anchored to a trigger. Shown in the top layer (portaled where there is none) and placed by Core. Supports checkbox and radio items, separators, labels, and keyboard shortcuts.
+
+<Preview label="Menu">
+  <MenuDemo />
+</Preview>
+
+```tsx
+import { Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from "@weiui/react";
+
+const edit = () => console.log("edit");
+const duplicate = () => console.log("duplicate");
+const remove = () => console.log("remove");
+
+<Menu>
+  <MenuTrigger className="wui-button wui-button--outline">Actions</MenuTrigger>
+  <MenuContent>
+    <MenuItem onSelect={() => edit()}>Edit</MenuItem>
+    <MenuItem onSelect={() => duplicate()}>Duplicate</MenuItem>
+    <MenuSeparator />
+    <MenuItem onSelect={() => remove()}>Delete</MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+### Positioning
+
+```tsx
+import { Menu, MenuTrigger, MenuContent, MenuItem } from "@weiui/react";
+
+<Menu side="right" align="start" offset={8}>
+  <MenuTrigger>Open</MenuTrigger>
+  <MenuContent>
+    <MenuItem>Item</MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+Menu falls back to another side if it collides with the viewport — flip and shift are built in.
+
+### Menu props
+
+<ApiReference component="Menu" />
+
+### Menu accessibility + keyboard
+
+- `role="menu"` / `role="menuitem"`.
+- Arrow keys navigate between items; Home/End jump to extremes.
+- Typeahead: press any letter to jump to the next item whose label starts with it.
+- Disabled items are skipped.
+- Escape closes.
+- Content is shown in the top layer (portaled where there is none) so it never clips inside scrolling ancestors.
+
+---
+
+## Pagination
+
+<Runtimes name="Pagination" />
+
+<RuntimeTabs component="Pagination" />
+
+Paged navigation for long lists. Supports controlled current page, configurable sibling + boundary counts, and compact / default variants.
+
+<Preview label="Pagination">
+  <PaginationDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Pagination } from "@weiui/react";
+
+const [page, setPage] = useState(1);
+
+<Pagination page={page} totalPages={40} onPageChange={setPage} />
+```
+
+### Pagination props
+
+<ApiReference component="Pagination" />
+
+### Pagination accessibility
+
+- Wrapped in `<nav aria-label="Pagination">`.
+- Current page carries `aria-current="page"`.
+- Prev / Next buttons are `aria-label`-ed and disabled at the boundaries (no focus trap).
+
+---
+
+## AppBar
+
+<Runtimes name="AppBar" />
+
+<RuntimeTabs component="AppBar" />
+
+Top-of-page chrome with a title, optional toolbar, and sticky behaviour. Renders a `<header>`, which is the page's banner landmark when it is the page-level AppBar.
+
+<Preview label="AppBar">
+  <AppBarDemo />
+</Preview>
+
+```tsx
+import { AppBar, Button } from "@weiui/react";
+
+<AppBar position="sticky">
+  <strong>Acme</strong>
+  <nav>
+    <Button variant="ghost">Docs</Button>
+    <Button variant="ghost">Pricing</Button>
+  </nav>
+  <Button>Sign in</Button>
+</AppBar>
+```
+
+### AppBar props
+
+<ApiReference component="AppBar" />
+
+---
+
+## BottomNav
+
+<Runtimes name="BottomNav" />
+
+<RuntimeTabs component="BottomNav" />
+
+Mobile-first bottom navigation. Five-icon limit, one active at a time, designed for thumb reach.
+
+<Preview label="Bottom navigation">
+  <BottomNavDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { BottomNav, BottomNavItem } from "@weiui/react";
+import { Home, Search, User } from "@weiui/icons/react";
+
+const [tab, setTab] = useState("home");
+
+<BottomNav value={tab} onValueChange={setTab}>
+  <BottomNavItem value="home" icon={<Home />} label="Home" />
+  <BottomNavItem value="search" icon={<Search />} label="Search" />
+  <BottomNavItem value="profile" icon={<User />} label="Profile" />
+</BottomNav>
+```
+
+---
+
+<ApiReference component="BottomNav" />
+
+## SpeedDial
+
+<Runtimes name="SpeedDial" />
+
+<RuntimeTabs component="SpeedDial" />
+
+A floating action button (FAB) that expands into a cluster of secondary actions. Ideal for "compose", "add new", or quick shortcuts on mobile.
+
+<Preview label="SpeedDial">
+  <SpeedDialDemo />
+</Preview>
+
+```tsx
+import { SpeedDial, SpeedDialAction } from "@weiui/react";
+import { Plus, Edit, Share } from "@weiui/icons/react";
+
+<SpeedDial icon={<Plus />}>
+  <SpeedDialAction label="Edit" onClick={() => console.log("edit")}>
+    <Edit />
+  </SpeedDialAction>
+  <SpeedDialAction label="Share" onClick={() => console.log("share")}>
+    <Share />
+  </SpeedDialAction>
+</SpeedDial>
+
+// Controlled: open / onOpenChange; closeDelay (ms) sets how long a hover dial waits before closing
+```
+
+---
+
+<ApiReference component="SpeedDial" />
+
+## Link
+
+<Runtimes name="Link" />
+
+<RuntimeTabs component="Link" />
+
+Styled anchor with optional external-link semantics.
+
+<Preview label="Link — internal + external">
+  <LinkDemo />
+</Preview>
+
+```tsx
+import { Link } from "@weiui/react";
+
+<Link href="/docs">Documentation</Link>
+<Link href="https://github.com/weiui" external>GitHub</Link>
+```
+
+### Link props
+
+<ApiReference component="Link" />
+
+---
+
+## SPA-router integration
+
+All link-accepting components use the native `<a>` underneath. To swap in Next.js `<Link>`, React Router's `<NavLink>`, or TanStack Router's `<Link>`, use the `asChild` pattern where available or render the router link as the child of a `Button variant="link"` / `Link`:
+
+```tsx
+import { Link as WuiLink } from "@weiui/react";
+import NextLink from "next/link";
+
+{/* Next.js — prefetch + client nav */}
+<WuiLink asChild>
+  <NextLink href="/docs">Documentation</NextLink>
+</WuiLink>
+
+{/* React Router */}
+import { NavLink } from "react-router-dom";
+
+<Button variant="link" asChild>
+  <NavLink to="/settings">Settings</NavLink>
+</Button>
+```
+
+The router controls navigation (prefetch, scroll restoration, nested layouts) while WeiUI contributes the visual and a11y contract. With `asChild`, the child keeps its own content and no external-link icon is added; whether a link is external is told from `Link`'s own `href` only.
+
+---
+
+## Responsive patterns
+
+- **Breadcrumb → Menu on narrow viewports:** collapse all but the last crumb into an `<BreadcrumbEllipsis>` that opens a Menu with the rest.
+- **Tabs → Select on mobile:** below 480 px, render the same state machine as a `<Select>` — identical keyboard semantics, far better thumb ergonomics.
+- **Top nav → Drawer on mobile:** hide the AppBar links behind a Drawer (see [Sidebar & Drawer](/docs/components/sidebar-drawer)).
+- **Pagination → "Load more" on mobile:** swap to a single `<Button>` that appends the next page to the list; keeps thumb effort low.
+
+Use container queries (every WeiUI Card supports them) to switch patterns at the right *component* width, not viewport width.

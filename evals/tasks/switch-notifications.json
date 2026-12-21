@@ -1,0 +1,36 @@
+{
+  "id": "switch-notifications",
+  "category": "single-component",
+  "runtime": "react",
+  "prompt": "One setting: a switch for email notifications, off by default. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Switch"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "switch",
+          "name": "Email notifications",
+          "checked": false
+        }
+      },
+      {
+        "click": {
+          "role": "switch",
+          "name": "Email notifications"
+        }
+      },
+      {
+        "expect": {
+          "role": "switch",
+          "name": "Email notifications",
+          "checked": true
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,189 @@
+@layer wui-elements {
+  /* Seven day columns of the target size and the padding; narrower where the container is (a
+     320px viewport, large text): the columns then share the width, and the days and weekday names
+     take the text size their column has room for. */
+  .wui-calendar {
+    container: wui-calendar / inline-size;
+    box-sizing: border-box;
+    inline-size: calc(7 * max(var(--wui-size-target), 2.75rem) + 2 * var(--wui-spacing-3));
+    max-inline-size: 100%;
+    padding-block: var(--wui-spacing-3);
+    padding-inline: var(--wui-spacing-3);
+  }
+  .wui-calendar__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: var(--wui-spacing-3);
+  }
+  .wui-calendar__title {
+    font-weight: var(--wui-font-weight-semibold);
+    font-size: var(--wui-font-size-sm);
+  }
+  .wui-calendar__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
+    border-radius: var(--wui-shape-radius-md);
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: var(--wui-color-foreground);
+  }
+  @media (hover: hover) {
+    .wui-calendar__nav:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+      color: var(--wui-color-primary-text);
+    }
+  }
+  .wui-calendar__nav:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  .wui-calendar__grid {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+  .wui-calendar__weekday {
+    font-size: min(var(--wui-font-size-xs), 5.5cqi);
+    font-weight: var(--wui-font-weight-medium);
+    color: var(--wui-color-muted-foreground);
+    text-align: center;
+    padding-block-end: var(--wui-spacing-1);
+  }
+  .wui-calendar__day {
+    text-align: center;
+    padding: 0;
+  }
+  /* As wide as its column, up to the target size, and square; never under the compact target. */
+  .wui-calendar__day-btn {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: max(var(--wui-size-target), 2.75rem);
+    min-inline-size: var(--wui-size-target-compact);
+    aspect-ratio: 1;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--wui-shape-radius-md);
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: min(var(--wui-font-size-sm), 7.5cqi);
+    color: var(--wui-color-foreground);
+  }
+  @media (hover: hover) {
+    .wui-calendar__day-btn:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+      color: var(--wui-color-primary-text);
+    }
+  }
+  .wui-calendar__day-btn:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  .wui-calendar__day-btn[data-selected] {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.15em;
+    background-color: var(--wui-color-primary);
+    color: var(--wui-color-primary-foreground);
+    box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.12);
+  }
+  .wui-calendar__day-btn[data-today] {
+    border: 1px solid var(--wui-color-primary);
+  }
+  /* A day of the month before or after: told apart by the muted text color alone, which holds its
+     contrast (a fade would take it under). */
+  .wui-calendar__day-btn[data-outside] {
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-calendar__day-btn[data-disabled] {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-calendar__nav,
+    .wui-calendar__day-btn {
+      transition-property: background-color, color, box-shadow;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+
+  /* Year + month dropdowns */
+  .wui-calendar__dropdowns {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--wui-spacing-1);
+    align-items: center;
+    min-inline-size: 0;
+  }
+  /* No room between the two month buttons: the choices take a line of their own below them. */
+  @container wui-calendar (inline-size < 18rem) {
+    .wui-calendar__dropdowns {
+      order: 1;
+      flex-basis: 100%;
+    }
+  }
+  .wui-calendar__select {
+    max-inline-size: 100%;
+    padding-inline: var(--wui-spacing-2);
+    padding-block: var(--wui-spacing-1);
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-medium);
+    background: transparent;
+    color: var(--wui-color-foreground);
+    border: 1px solid transparent;
+    border-radius: var(--wui-shape-radius-sm);
+    cursor: pointer;
+    min-block-size: max(32px, var(--wui-size-target));
+  }
+  @media (hover: hover) {
+    .wui-calendar__select:hover {
+      border-color: var(--wui-color-border);
+      background-color: var(--wui-color-muted);
+    }
+  }
+  .wui-calendar__select:focus-visible {
+    outline: 2px solid var(--wui-color-ring);
+    outline-offset: 1px;
+  }
+
+  /* Range mode */
+  .wui-calendar__day-btn[data-in-range] {
+    background-color: color-mix(in oklch, var(--wui-color-primary) 12%, transparent);
+    border-radius: 0;
+  }
+  .wui-calendar__day-btn[data-range-start] {
+    border-start-start-radius: var(--wui-shape-radius-md);
+    border-end-start-radius: var(--wui-shape-radius-md);
+    background-color: var(--wui-color-primary);
+    color: var(--wui-color-primary-foreground);
+  }
+  .wui-calendar__day-btn[data-range-end] {
+    border-start-end-radius: var(--wui-shape-radius-md);
+    border-end-end-radius: var(--wui-shape-radius-md);
+    background-color: var(--wui-color-primary);
+    color: var(--wui-color-primary-foreground);
+  }
+
+  @media (forced-colors: active) {
+    /* Selected and in-range days are fills, today a colored border: the selection colors, and a
+       border in the text color. */
+    .wui-calendar__day-btn:is([data-selected], [data-in-range]) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .wui-calendar__day-btn[data-today] {
+      border: 2px solid CanvasText;
+    }
+  }
+}

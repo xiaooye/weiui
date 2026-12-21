@@ -1,0 +1,28 @@
+{
+  "id": "dashboard-cards",
+  "category": "composition",
+  "runtime": "react",
+  "prompt": "A dashboard row of three stat cards: Revenue $12,400 (up), Orders 318, Refunds 4 (a warning). Each card has a small status badge. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Card", "Badge"],
+    "scenario": [
+      {
+        "expectText": "Revenue"
+      },
+      {
+        "expectText": "$12,400"
+      },
+      {
+        "expectText": "Orders"
+      },
+      {
+        "expectText": "Refunds"
+      }
+    ]
+  }
+}

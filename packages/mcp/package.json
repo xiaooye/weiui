@@ -1,0 +1,124 @@
+{
+  "name": "@weiui/mcp",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Model Context Protocol server for framework-neutral WeiUI component metadata and examples.",
+  "author": "Wei",
+  "license": "BSD-3-Clause-Attribution",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaooye/weiui.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://ui.wei-dev.com/",
+  "keywords": [
+    "weiui",
+    "mcp",
+    "ai",
+    "agent",
+    "components",
+    "react",
+    "vue",
+    "svelte",
+    "web-components"
+  ],
+  "type": "module",
+  "bin": {
+    "weiui-mcp": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tools/list-components": {
+      "types": "./dist/tools/list-components.d.ts",
+      "import": "./dist/tools/list-components.js"
+    },
+    "./tools/get-component": {
+      "types": "./dist/tools/get-component.d.ts",
+      "import": "./dist/tools/get-component.js"
+    },
+    "./tools/search-components": {
+      "types": "./dist/tools/search-components.d.ts",
+      "import": "./dist/tools/search-components.js"
+    },
+    "./tools/get-example": {
+      "types": "./dist/tools/get-example.d.ts",
+      "import": "./dist/tools/get-example.js"
+    },
+    "./tools/check-usage": {
+      "types": "./dist/tools/check-usage.d.ts",
+      "import": "./dist/tools/check-usage.js"
+    },
+    "./registry-loader": {
+      "types": "./dist/registry-loader.d.ts",
+      "import": "./dist/registry-loader.js"
+    },
+    "./lint": {
+      "types": "./dist/lint.d.ts",
+      "import": "./dist/lint.js"
+    },
+    "./tools/get-diagnostic": {
+      "types": "./dist/tools/get-diagnostic.d.ts",
+      "import": "./dist/tools/get-diagnostic.js"
+    },
+    "./tools/get-migration": {
+      "types": "./dist/tools/get-migration.d.ts",
+      "import": "./dist/tools/get-migration.js"
+    },
+    "./tools/get-tokens": {
+      "types": "./dist/tools/get-tokens.d.ts",
+      "import": "./dist/tools/get-tokens.js"
+    },
+    "./docs": {
+      "types": "./dist/docs-build.d.ts",
+      "import": "./dist/docs-build.js"
+    },
+    "./migration": {
+      "types": "./dist/migration/index.d.ts",
+      "import": "./dist/migration/index.js"
+    },
+    "./component-facts": {
+      "types": "./dist/component-facts.d.ts",
+      "import": "./dist/component-facts.js"
+    },
+    "./diagnostics": {
+      "types": "./dist/diagnostics-table.d.ts",
+      "import": "./dist/diagnostics-table.js"
+    }
+  },
+  "files": [
+    "dist",
+    "registry",
+    "data",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/bundle-data.mjs && tsup",
+    "test": "node ../../scripts/vitest-guard.mjs",
+    "typecheck": "tsc --noEmit",
+    "prepack": "node -e \"try { require('fs').cpSync('../../apps/docs/public/registry', './registry', { recursive: true }) } catch (e) {}\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@vue/compiler-dom": "^3.5.47",
+    "@weiui/core": "workspace:*",
+    "@weiui/genui": "workspace:*",
+    "parse5": "^8.1.1",
+    "svelte": "^5.60.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@weiui/composer-engine": "workspace:*",
+    "@weiui/tokens": "workspace:*",
+    "terser": "5.51.4",
+    "tsup": "9.0.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,65 @@
+@layer wui-elements {
+  .wui-combobox {
+    position: relative;
+    inline-size: 100%;
+  }
+
+  .wui-combobox__input {
+    inline-size: 100%;
+    min-block-size: var(--wui-size-target);
+    padding-inline: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-2);
+    font: inherit;
+    color: var(--wui-color-foreground);
+    background: var(--wui-color-background);
+    border: 1px solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-md);
+  }
+
+  /* Every runtime's input, the unstyled React part's included: never wider than its container
+     (a bare input is as wide as 20 characters, past a narrow viewport at a large text size). */
+  :where([data-wui-component="combobox"][data-part="input"]) {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+  }
+
+  .wui-combobox__input:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+
+  /* The list's surface: every runtime's, the unstyled React parts' included (it is in the top layer). */
+  .wui-combobox__content,
+  [data-wui-component="combobox"][data-part="content"] {
+    box-sizing: border-box;
+    color: var(--wui-color-foreground);
+    margin-block-start: var(--wui-spacing-1);
+    padding: var(--wui-spacing-1);
+    max-block-size: 240px;
+    overflow: auto;
+    background: var(--wui-color-background);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    box-shadow: var(--wui-elevation-2);
+  }
+
+  .wui-combobox__item {
+    min-block-size: var(--wui-size-target);
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    display: flex;
+    align-items: center;
+    border-radius: var(--wui-shape-radius-sm);
+    cursor: pointer;
+  }
+  /* An option the text filters out: `display: flex` above would show it all the same. */
+  .wui-combobox__item[hidden] {
+    display: none;
+  }
+
+  .wui-combobox__item[data-highlighted],
+  .wui-combobox__item[data-selected] {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.15em;
+    background: color-mix(in oklch, var(--wui-color-primary) 12%, transparent);
+  }
+}

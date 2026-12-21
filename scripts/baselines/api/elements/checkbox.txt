@@ -1,0 +1,3 @@
+WuiCheckboxElement	value
+WuiCheckboxEventMap	type
+defineCheckbox	value

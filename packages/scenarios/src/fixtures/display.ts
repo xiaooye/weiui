@@ -1,0 +1,31 @@
+/**
+ * The fixtures the display group's scenarios mount: the components that have no behavior of their
+ * own (cards, layout, text, status), by name, and exactly what each must render.
+ */
+export const displayFixtureContracts = {
+  "card-link":
+    'An outlined card that is itself a link to "#account" — the runtime\'s way of making the card the link (React\'s and Vue\'s `asChild` around a link, Svelte\'s `child` snippet rendering one, the card\'s classes on a link in Elements), not a container around one — holding, in order: in its header, the text "Account"; as its content, the text "Profile, password, and sessions". The link is named by that text. After the card, a button "After".',
+  card: 'An outlined card holding, in order: in its header, a heading (level 3) "Plan"; as its content, the text "Everything in Free, plus priority support."; in its footer, a button "Upgrade". After the card, a button "After". The card is a plain container: it has no role and no name of its own.',
+  layout:
+    'A container (at most "40rem" wide) holding, in order: a column stack (gap 4) of a heading (level 2) "Dashboard", a divider, a grid of two columns (gap 2) holding the texts "Revenue" and "Costs" (each a text component), and an aspect-ratio box (16 to 9) holding the text "Chart area"; then a row stack holding the text "Left" (a text component), a spacer and a button "Right". After the container, a button "After". The container, the stacks, the grid, the spacer and the aspect-ratio box are plain containers: none has a role or a name.',
+  "stack-layout":
+    'Stacks, each a plain container (no role, no name) whose items are its children, in order; an item is a plain `span` holding its text unless it is a stack item component (StackItem) as said. (1) A row stack, `justifyContent` "space-between": "J1", "J2", "J3". (2) A stack, `direction` "row-reverse": "R1", "R2". (3) A row stack, `wrap` "wrap", `gap` 4, `rowGap` 1: "W1", "W2", "W3". (4) A row stack, `gap` 0.5: "H1", "H2". (5) A row stack, `columnGap` 1.5: "V1", "V2". (6) A row stack, `alignItems` "center": "C1", "C2", and a stack item "C3" with `alignSelf` "end". (7) A row stack, `wrap` "wrap", `alignContent` "end": "A1", "A2". (8) A row stack: a stack item "G1" with `grow` 1, then a stack item "B1" with `basis` 24. (9) A row stack: a stack item "K1" with `basis` 24 and `shrink` 0, then a stack item "K2" with `basis` 24. (10) A block of text (a plain `div`, not a `p`: HTML closes a `p` before the `div` a stack or grid is) reading "Before ", then an `inline` row stack holding "I1", then " after". The direction is column wherever no other is said; the page measures and sizes them itself.',
+  "grid-layout":
+    'Grids, each a plain container (no role, no name) whose items are its children, in order; an item is a plain `span` holding its text unless it is a grid item component (GridItem) as said. (1) A grid, `columns` 3: "E1", "E2", "E3". (2) A grid, `rows` 2: "F1", "F2". (3) A grid, `columns` 2 and `templateColumns` "1fr 3fr": "T1", "T2". (4) A grid, `rows` 2, `autoFlow` "column": "O1", "O2", "O3". (5) A grid, `columns` 2, `gap` 4, `rowGap` 1: "P1", "P2", "P3". (6) A grid, `columns` 2, `gap` 0.5: "Q1", "Q2". (7) A grid, `columns` 2, `columnGap` 1.5: "U1", "U2". (8) A grid, `columns` 2, `autoRows` "60px", `justifyItems` "center", `alignItems` "end": "C1", then a grid item "C2" with `justifySelf` "start" and `alignSelf` "start". (9) A grid, `templateColumns` "50px 50px", `templateRows` "20px", `justifyContent` "end", `alignContent` "center": "D1", "D2". (10) A grid, `columns` 3, `autoRows` "30px": a grid item "S1" with `columnSpan` 2, "S2", a grid item "S3" with `rowSpan` 2, a grid item "L1" with `column` "1 / -1", a grid item "M1" with `column` "2" and `columnSpan` 2. (11) A grid, `columns` 2, `templateAreas` ""head head" "side main"": a grid item "N1" with `area` "main", a grid item "N2" with `area` "head". (12) A block of text (a plain `div`, not a `p`: HTML closes a `p` before the `div` a stack or grid is) reading "Before ", then an `inline` grid holding "I1", then " after". The page measures and sizes them itself.',
+  "code-forms":
+    'In order: a paragraph (a plain `p`) reading "Run " then inline code "npm install" then " first."; then the code component as a block (its `inline` off) holding two lines of text, "pnpm add @weiui/core" and "pnpm build", separated by one line break and nothing else. After it, a button "After".',
+  typography:
+    'In order: a heading (level 1) "Release notes"; a text component (a paragraph, small and muted) reading "Version 2.0 is out."; a badge "New"; inline code "npm install"; a key (the keyboard component) "Esc"; a label component "Email", required (its required mark hidden from assistive technology), for the text input after it; and a link (a plain `a`, `href="#docs"`) holding the text "Docs" and, in a visually-hidden component, "(opens the documentation)".',
+  "kbd-shortcut":
+    'A key (the keyboard component) given the shortcut `mod+s` and, as its content, the text "Save": the shortcut is what it shows.',
+  status:
+    'In order: a spinner with its default name ("Loading"); a spinner labelled "Saving"; a progress bar labelled "Upload" at 40 of 100; an indeterminate progress bar labelled "Sync"; a skeleton of three text lines; a skeleton that is not visible (`visible` off) around the text "Loaded"; an empty state titled "No results" with the description "Try another search." and, as its action, a button "Clear filters".',
+  timeline:
+    'A timeline of three items, in order: "Ordered" with the time "9:00"; "Shipped" with the description "Left the warehouse."; "Delivered".',
+  "search-input":
+    'A search input named "Search products" (by `aria-label`), empty, clearable as it is by default, with its magnifier before it (decorative). After it, a button "After".',
+  portal:
+    'A `section` labelled "Origin" holding three portals, in order: one with no container given, holding a paragraph "In body"; one whose container is the element with the id `portal-target`, holding a paragraph "In target"; and a disabled one, holding a paragraph "In place". After the section, an empty `section` labelled "Target", with the id `portal-target`.',
+} as const satisfies Record<string, string>;
+
+export type DisplayFixtureName = keyof typeof displayFixtureContracts;

@@ -1,0 +1,3 @@
+WuiChipElement	value
+WuiChipEventMap	type
+defineChip	value

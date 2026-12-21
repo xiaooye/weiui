@@ -1,0 +1,54 @@
+{
+  "id": "dialog-delete-confirm",
+  "category": "a11y-trap",
+  "runtime": "react",
+  "prompt": "Add a \"Delete project\" button that opens a confirmation dialog asking \"Delete this project?\" with a Cancel button. Put it in App.tsx as the default export.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Dialog", "DialogContent", "DialogTitle"],
+    "scenario": [
+      {
+        "expectNone": {
+          "role": "dialog"
+        }
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Delete project"
+        }
+      },
+      {
+        "expect": {
+          "role": "dialog",
+          "name": "Delete this project?"
+        }
+      },
+      {
+        "expectFocus": {
+          "role": "button",
+          "name": "Cancel"
+        }
+      },
+      {
+        "press": "Escape"
+      },
+      {
+        "expectNone": {
+          "role": "dialog"
+        }
+      },
+      {
+        "expectFocus": {
+          "role": "button",
+          "name": "Delete project"
+        }
+      }
+    ]
+  },
+  "notes": "The trap: a dialog with no title is announced as an unlabelled dialog (WUI005, WUI102)."
+}

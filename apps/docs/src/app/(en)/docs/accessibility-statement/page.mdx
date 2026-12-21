@@ -1,0 +1,76 @@
+# Accessibility statement and WCAG 2.2 AA checks
+
+WeiUI targets WCAG 2.2 AA. To assess your application, check a complete task such as filling in a form, correcting an error and submitting it using only the keyboard.
+
+## Verified behavior in the checked states
+
+Automated checks cover 21 criteria in the component states exercised. They check keyboard access, focus, accessible names, roles, states, live messages, text spacing and reflow. Use the [component checklist](/docs/accessibility) to check your own implementation.
+
+<details className="wui-native-reference">
+<summary>WCAG criteria covered by automation</summary>
+
+**A** · 1.3.1, 2.1.1, 2.1.2, 2.1.4, 2.3.1, 2.4.3, 2.5.1, 2.5.3, 2.5.4, 3.2.1, 3.2.2, 4.1.2
+
+**AA** · 1.3.4, 1.4.3, 1.4.4, 1.4.10, 1.4.12, 1.4.13, 2.4.7, 2.5.7, 4.1.3
+
+</details>
+
+## How does WeiUI check color contrast?
+
+WeiUI checks 106 foreground and background pairs in each default theme at build time. Its design targets are 7∶1 for body text, 4.5∶1 for text on filled controls and 3∶1 for borders and focus rings.
+
+After changing a brand color, [check your theme](/docs/theming) in light and dark mode. Check focus rings against the surfaces they actually touch, including dialogs and sticky headers. Passing the palette checks alone cannot establish WCAG 2.2 AA conformance for a page.
+
+## Partial support and manual observations (7)
+
+The following observations apply only to the examples reviewed. Repeat the checks on your own pages and devices.
+
+- **1.3.2** · Reading order was compared with visual order in both directions. Check custom grid placement and reordering.
+- **1.4.1** · Selected and invalid states use marks, movement or patterns in the sampled controls. Keep cues beyond color in your graphics.
+- **2.2.2** · The seven automatic effects reviewed stop within five seconds. Let people pause or stop ongoing updates and streams.
+- **2.5.2** · Controls activate on release or allow cancellation of a preview. Check custom handlers and physical touch devices.
+- **1.4.11** · Sampled control boundaries and state marks meet 3∶1. Check custom themes and overlays against the actual background.
+- **2.4.11** · Keyboard focus stayed visible past fixed bars, toasts and a sticky table header in the layouts checked. Retest your own scroll containers.
+- **2.5.8** · The default target is 44×44 CSS pixels. Compact density permits 24×24 only without a coarse pointer. Check actual hit areas, including labels.
+
+## Page responsibilities
+
+Give controls clear labels, supply alternative text and explain how to recover from errors. Include timing controls when needed. [Diagnostics](/docs/diagnostics) can flag omissions. Set the page language and title, provide media alternatives, and keep navigation and help consistent.
+
+Review headings, link text and time limits across the entire user journey.
+
+<details className="wui-native-reference">
+<summary>Page-level criteria</summary>
+
+Of 55 A and AA criteria, WeiUI controls 28.
+
+**Component support, application content (12)**
+
+1.1.1, 2.2.1, 2.4.1, 2.4.4, 3.3.1, 3.3.2, 1.3.5, 2.4.6, 3.2.4, 3.3.3, 3.3.4, 3.3.8
+
+**Page content (15)**
+
+1.2.1, 1.2.2, 1.2.3, 1.3.3, 1.4.2, 2.4.2, 3.1.1, 3.2.6, 3.3.7, 1.2.4, 1.2.5, 1.4.5, 2.4.5, 3.1.2, 3.2.3
+
+</details>
+
+## Level AAA
+
+WeiUI makes no overall AAA claim. Selected components offer additional keyboard support, reduced motion, larger targets and multiple input methods.
+
+<details className="wui-native-reference">
+<summary>AAA criteria</summary>
+
+The reviewed components support 4 of 31 criteria (2.1.3, 2.3.3, 2.5.5, 2.5.6). Retired criterion 4.1.1 is excluded from all counts.
+
+</details>
+
+## What is not verified
+
+Real screen reader output remains unverified. Check speech, reading order, zoom and translated labels with NVDA, JAWS, VoiceOver, TalkBack or Narrator on the devices you support.
+
+Chromium emulation covers selected examples of dark mode, right-to-left layout, forced colors, reduced motion, high contrast, touch and reflow. WebKit checks do not verify Safari under load. See [browser support](/docs/browser-support).
+
+## Reporting a problem
+
+Include the component, runtime, browser, assistive technology and steps to reproduce when [reporting a barrier](https://github.com/xiaooye/weiui/issues).

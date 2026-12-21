@@ -1,0 +1,161 @@
+# 用 MCP 和 CLI 让编程助手正确使用 WeiUI
+
+用 `@wx-dev/ui-mcp` 把 WeiUI 接入编程助手。在终端里，用 `@wx-dev/ui-cli` 查询组件 API、检查生成的代码。工具版本应与项目安装的组件版本一致。
+
+## 编程助手如何检查组件用法？
+
+以[对话框](/docs/components/overlays#dialog)为例。先用 `get_component` 查部件，再用 `get_example` 取当前框架的示例。把生成的代码交给 `check_usage`。如果对话框缺少标题或可访问标签，可能收到 `WUI005`。在 `DialogContent` 内补上 `DialogTitle`，再检查一次。
+
+在应用里打开对话框。如果浏览器报告 `WUI102`，用 `get_diagnostic` 查原因，检查标题是否实际渲染、是否与对话框关联。再按 Escape，确认焦点回到触发按钮。
+
+先用[发布信息与框架矩阵](/facts.json)核对安装版本，再看[验证范围](/docs/verification)，确认哪些操作需要人工复核。
+
+需要示例时，可以直接检索 WeiUI 的[中文文档](https://ui.wei-dev.com/api/docs/search?lang=zh&q=Dialog)或[英文文档](https://ui.wei-dev.com/api/docs/search?q=Dialog)。两个索引分别返回对应语言的原文链接。
+
+如果你要构建聊天界面、流式输出或工具调用审批，请阅读 [AI 组件](/docs/ai-components)。
+
+## 怎么让编程助手生成 Vue 示例？
+
+WeiUI 的 MCP 工具 `get_example` 默认返回 React 示例。要生成 Vue 对话框，请在调用 `get_example` 时指定框架。
+
+```json
+{ "name": "Dialog", "runtime": "vue" }
+```
+
+检查 Vue 片段时，把源码传给 `check_usage` 的 `code` 参数，把 `syntax` 设为 `vue`。如果组件已经保存到文件，可以在项目根目录运行同一项检查。
+
+```bash
+npx @wx-dev/ui-cli check-usage src/ConfirmDialog.vue
+```
+
+在 [Vue 指南](/docs/getting-started/vue) 里查看如何绑定应用状态。浏览器控制台出现诊断编号时，可以查阅[诊断指南](/docs/diagnostics)。
+
+## 开始：`weiui init`
+
+在项目中安装 WeiUI 后，运行以下命令初始化代理配置。
+
+```bash
+npx weiui init
+```
+
+命令从 `package.json` 识别项目的运行时（React、Vue、Svelte 或用于纯 HTML 的 Elements），也可以通过 `--framework` 手动指定。生成的文件如下。
+
+| 文件 | 用途 |
+|------|-----|
+| `weiui.config.json` | 运行时及生成的令牌文件位置，`$schema` 对应 [`/schema.json`](/schema.json) |
+| `AGENTS.md` | 通用代理规则，使用有标记的区块以保留已有说明 |
+| `CLAUDE.md` | Claude Code 使用的简明规则 |
+| `.cursor/rules/weiui.mdc` | 给 Cursor 的规则文件，作用范围限定为你的运行时对应的文件类型 |
+| `.github/copilot-instructions.md` | 给 GitHub Copilot 的指令 |
+| `.claude/skills/weiui/` | Claude skill，包含使用规则、组件参考、AI 组件说明及验证方法 |
+
+可以重复执行该命令，它仅更新自己生成的文件和带标记的区块，并输出修改记录。使用 `--dry-run` 预览操作而不写文件，使用 `--agents agents,claude` 限定生成哪些代理文件。`--no-agent-kit` 只生成项目配置，`weiui agent-kit` 只生成代理文件。
+
+生成的规则要求代理在写代码前查询组件真实的属性与导入路径，随后通过组件属性和 `--wui-*` 令牌设置样式，避免对组件使用工具类。规则也要求为图标按钮等控件提供名称、为对话框提供标题，并为受控属性提供相应的变更回调。
+
+## MCP 服务器
+
+如果代理支持 Model Context Protocol（MCP），可以配置 WeiUI 的服务器，在生成或修改代码时直接查询 API、示例和设计令牌。以下配置适用于支持 MCP 的 Claude Desktop、Claude Code、Cursor、Windsurf 和 Copilot 等工具。
+
+```json
+{
+  "mcpServers": {
+    "weiui": {
+      "command": "npx",
+      "args": ["-y", "@weiui/mcp"]
+    }
+  }
+}
+```
+
+WeiUI MCP 提供 14 个工具，可以按开发步骤选择使用。
+
+| 工具 | 代理在什么时候调用 |
+|------|-------------------------|
+| `list_components` | 浏览组件，可按 `category`、`runtime` 或 `stability` 筛选 |
+| `search_components` | 根据需求搜索合适的组件 |
+| `get_component` | 编写代码前查询导入路径、部件、选项、无障碍说明和示例 |
+| `get_example` | 获取标准代码示例 |
+| `check_usage` | 检查完成后的 `code` 字符串或多个 `files`，获取行号与修复建议 |
+| `get_diagnostic` | 查询 `WUI` 用法规则或开发期诊断的含义与修改方法 |
+| `get_migration` | 查询旧名称或属性对应的新 API |
+| `get_tokens` | 查询颜色、间距、圆角及阴影对应的 `--wui-*` 变量 |
+| `start_design` | 新建 Composer 设计，支持空白、模板（登录、设置）或已有 Composer 链接 |
+| `describe_design` | 编辑前查询 Composer 支持的组件、字段和命令 |
+| `read_design` | 读取设计或单个节点、获取编辑所需修订号，也支持通过 `link` 读取 Composer 链接 |
+| `edit_design` | 批量编辑设计，命令全部成功后才生效，并返回修改记录 |
+| `export_design` | 将完成的设计导出为 React、Vue、Svelte、自定义元素代码或 JSON |
+| `open_in_composer` | 生成可供用户在 Composer 中预览和编辑的链接 |
+
+代理与 Composer 使用链接交换设计，设计数据保存在 `#` 后面的片段中，浏览器不会将该数据发送给服务器。代理通过 `open_in_composer` 生成预览链接后，你可以打开并修改设计，再从 Composer 的“设计”菜单选择**复制给代理**。复制内容包括链接、读取方法和设计修订号。代理通过 `read_design` 的 `link` 参数读取修改后的设计，或通过 `start_design` 保存到文件。链接按不可信输入处理，限制长度及解压后的大小，读取时无需发送网络请求。`weiui-mcp` 默认指向线上 Composer，可通过 `WEIUI_COMPOSER_URL` 或 `base` 指定本地 Composer。
+
+还可以直接读取 MCP 文档资源（`weiui://docs/index`、`weiui://docs/migration`、`weiui://docs/diagnostics`、`weiui://docs/tokens` 和 `weiui://docs/components/{name}`）。需要离线查询时，使用下文中的 CLI。
+
+支持 WebMCP 注册接口的浏览器可以直接使用页面提供的 `search_components`、`get_component`、`get_example` 和 `open_playground`。前三个工具调用本站 MCP 端点，最后一个在当前标签页打开演练场。通过 MCP 的 `tools/list` 可以获取完整工具列表。
+
+## `llms.txt` 与 Markdown
+
+如果代理主要通过读取网页获取文档，可以为其提供以下入口。
+
+- [`/llms.txt`](/llms.txt) 提供文档索引、导入规则、机器可读端点和 CLI 内置逐组件 Markdown 的说明。
+- [`/llms-full.txt`](/llms-full.txt) 将所有文档页合并到同一个文件中。
+- [`/schema.json`](/schema.json)、[`/custom-elements.json`](/custom-elements.json)、[`/tokens.dtcg.json`](/tokens.dtcg.json)、`/registry/<Name>.json` 提供结构化的配置、Elements 清单、设计令牌及各组件注册表条目和规范。
+
+## 命令行
+
+CLI 在构建时打包组件数据，因此也能离线查询 API、示例及迁移说明，或检查生成代码的组件用法。
+
+```bash
+npx weiui list                       # the components, with their runtimes
+npx weiui describe Dialog            # props, parts, accessibility, an example: what get_component returns
+npx weiui docs Dialog                # the component's Markdown page; `weiui docs` lists them
+npx weiui examples Dialog            # a canonical code sample
+npx weiui check-usage src/**/*.tsx   # the usage rules below, with line numbers
+npx weiui migrate src                # the rename codemod (see "Upgrading")
+```
+
+`check-usage` 发现违规时返回非零退出码，可接入 pre-commit 钩子或 CI。
+
+## 用法规则
+
+`check_usage` 和 `weiui check-usage` 使用相同的规则代码报告问题、行号和修复建议。
+
+| 代码 | 检查什么 |
+|------|--------|
+| `WUI001` | JSX 标签使用了未知或拼写错误的 WeiUI 组件或部件名称 |
+| `WUI002` | 使用了组件不支持的属性，并提示最接近的有效属性名称 |
+| `WUI003` | 部件放错了位置，或同一组件内的部件标识重复 |
+| `WUI004` | 纯图标按钮或触发器缺少 `aria-label`、`aria-labelledby` 或文字 |
+| `WUI005` | Dialog 或 Drawer 的内容没有标题部件，也没有 `aria-label` 或 `aria-labelledby` |
+| `WUI006` | 受控属性（`value`、`open`、`checked`）没有对应的 `on...Change` 处理函数 |
+| `WUI007` | 内联样式里的原始颜色值或物理方向属性 |
+| `WUI008` | `className` 里的 Tailwind 工具类 |
+| `WUI009` | 重型组件应从对应的子路径导入 |
+| `WUI010` | 表单控件没有关联的标签或明确的无障碍名称 |
+| `WUI011` | 无障碍名称遗漏了控件可见标签中的文字 |
+| `WUI012` | 图片或头像缺少替代文本、名称或装饰性标记 |
+| `WUI013` | 带操作或长消息的 Toast 会自动消失 |
+| `WUI014` | 正数 tabindex 或移除了焦点指示器 |
+
+检查支持 React JSX/TSX、Vue、Svelte 和 HTML。动态值及外部样式受静态分析能力限制，需要结合实际页面核对。
+
+## 修复组件结构
+
+遇到 `WUI003`，先从出错部件向上查找最近的同类组件。例如，嵌套标签页时，内层的 `TabsTrigger` 需要自己的 `TabsList`。同一组中每个触发器的 `value` 应唯一，并与对应面板一致。
+
+编写工具时，可用 `@wx-dev/ui/core/spec` 的 `partPlacement` 检查父子关系，用 `@wx-dev/ui/core` 的 `partIdentity` 识别同一组内的重复部件。无法静态确定的分支请保留。GenUI 的 JSON 只描述界面，外部点击等回调由宿主绑定。
+
+## 运行时的诊断
+
+开发环境中，组件会报告无法自动修正的用法，例如可访问名称缺失、受控属性缺少变更回调、消息 ID 重复或确认组件缺少播报器。诊断信息包含代码、问题说明、修复建议和[对应条目](/docs/diagnostics)的链接。常规组件使用 `WUI101` 至 `WUI108`，AI 组件使用 `WUI201` 至 `WUI210`。生产构建会移除这些诊断，`WUI101`（部件位于根组件之外）例外，仍会抛出错误。开发环境中可通过 `configureDiagnostics` 禁用指定诊断。代理可以从开发服务器及检查流程读取这些信息，并使用 `get_diagnostic` 查询修复建议。
+
+## 评估集
+
+`evals/` 包含 48 个面向代理的开发任务，例如实现删除确认对话框及带校验的设置表单。配套评分器无需模型即可执行答案的类型检查（React 和 Vue）、React `check-usage`、原始颜色值检查、物理方向属性检查和非公开导入检查，并在 jsdom 中按语义角色走查任务交互步骤。任何开发期诊断都会使对应检查失败，评分依据检查通过的比例计算。任务可在四种条件下运行：`bare`、`kit`（代理文件）、`mcp`（服务器）及 `kit+mcp`。任务集和评分器已提供并完成验证，目前尚无实际模型运行结果，暂无法量化工具对代理表现的影响。
+
+## 延伸阅读
+
+- [组件](/docs/components)：目录，以及每个组件有哪些运行时。
+- [诊断信息](/docs/diagnostics)：每一个 `WUI` 代码。
+- [升级到一致的 API](/docs/migration/upgrading)：重命名和 codemod。
+- [CLI 参考](/docs/cli)。

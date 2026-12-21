@@ -1,0 +1,6 @@
+# Built fixture pages, Playwright's output, and the screenshots `pnpm shots` writes: never committed.
+dist/
+test-results/
+playwright-report/
+screenshots/
+.findings/

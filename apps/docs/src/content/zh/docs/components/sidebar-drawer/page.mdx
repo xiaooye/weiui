@@ -1,0 +1,284 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { DrawerDemo } from "../../../../../components/demos/DrawerDemo";
+import { SidebarDemo } from "../../../../../components/demos/SidebarDemo";
+import { SidebarGroupedDemo } from "../../../../../components/demos/SidebarGroupedDemo";
+
+# 侧边栏与抽屉
+
+桌面端的常驻导航和辅助内容适合 Sidebar，需要由用户按需打开的临时面板适合 Drawer，也可以在不同屏幕尺寸下组合使用。
+
+---
+
+## 侧边栏（Sidebar）
+
+<Runtimes name="Sidebar" />
+
+<RuntimeTabs component="Sidebar" />
+
+Sidebar 位于视口的行内起始侧（`inline-start`），用于常驻导航，支持折叠为图标模式、嵌套子菜单、条目分组和内置切换控件。
+
+<Preview label="单层侧边栏">
+  <SidebarDemo />
+</Preview>
+
+```tsx
+import {
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarItem,
+} from "@weiui/react";
+
+<Sidebar aria-label="Main navigation">
+  <SidebarHeader>App Name</SidebarHeader>
+  <SidebarContent>
+    <SidebarItem active>Dashboard</SidebarItem>
+    <SidebarItem>Settings</SidebarItem>
+  </SidebarContent>
+  <SidebarFooter>v1.0.0</SidebarFooter>
+</Sidebar>
+```
+
+### 带子菜单的分组侧边栏
+
+条目较多时，可使用 `SidebarGroup` 和 `SidebarGroupLabel` 按类别分组；需要一层可折叠的下级导航时，用 `SidebarSubMenu` 嵌套子项。
+
+<Preview label="带嵌套子菜单的分组侧边栏">
+  <SidebarGroupedDemo />
+</Preview>
+
+```tsx
+import {
+  Sidebar, SidebarContent, SidebarHeader,
+  SidebarGroup, SidebarGroupLabel, SidebarSubMenu, SidebarItem,
+} from "@weiui/react";
+
+<Sidebar aria-label="Admin navigation">
+  <SidebarHeader>Admin</SidebarHeader>
+  <SidebarContent>
+    <SidebarGroup>
+      <SidebarGroupLabel>Overview</SidebarGroupLabel>
+      <SidebarItem active>Dashboard</SidebarItem>
+      <SidebarItem>Reports</SidebarItem>
+    </SidebarGroup>
+    <SidebarGroup>
+      <SidebarGroupLabel>People</SidebarGroupLabel>
+      <SidebarItem>Users</SidebarItem>
+      <SidebarSubMenu label="Teams">
+        <SidebarItem>Engineering</SidebarItem>
+        <SidebarItem>Design</SidebarItem>
+      </SidebarSubMenu>
+    </SidebarGroup>
+  </SidebarContent>
+</Sidebar>
+```
+
+### 折叠模式与文字提示
+
+折叠模式仅隐藏标签的视觉展示，文字仍保留在 DOM 中供屏幕阅读器读取。可为条目添加 `Tooltip`，方便用户悬停图标时理解其含义：
+
+```tsx
+import { Sidebar, SidebarContent, SidebarItem } from "@weiui/react";
+import { Home, Settings } from "@weiui/icons/react";
+
+<Sidebar defaultCollapsed={false} aria-label="App">
+  <SidebarContent>
+    <SidebarItem icon={<Home />} tooltip="Dashboard" active>Dashboard</SidebarItem>
+    <SidebarItem icon={<Settings />} tooltip="Settings">Settings</SidebarItem>
+  </SidebarContent>
+</Sidebar>
+```
+
+折叠条目未设置 `tooltip` 时，采用标签文本作为 title。`SidebarItem` 必须位于 `Sidebar` 内部，否则会抛出 WUI101。接入应用路由时使用 `asChild`（下例以普通链接演示，路由 `Link` 用法相同），在链接子元素内自行放置图标和标签。
+
+```tsx
+import { Sidebar, SidebarContent, SidebarItem } from "@weiui/react";
+import { Settings } from "@weiui/icons/react";
+
+<Sidebar aria-label="App">
+  <SidebarContent>
+    <SidebarItem asChild active>
+      <a href="/settings"><Settings /> Settings</a>
+    </SidebarItem>
+  </SidebarContent>
+</Sidebar>
+```
+
+### 移动端侧边栏抽屉
+
+在较窄的屏幕上，可将 Sidebar 放进从左侧滑出的 Drawer，通过菜单按钮按需打开，为正文留出空间：
+
+```tsx
+<Drawer side="left">
+  <DrawerTrigger aria-label="Open menu">
+    <Menu />
+  </DrawerTrigger>
+  <DrawerContent aria-label="Mobile navigation">
+    <Sidebar aria-label="Mobile navigation">
+      ...
+    </Sidebar>
+  </DrawerContent>
+</Drawer>
+```
+
+### 侧边栏与抽屉组合布局
+
+```tsx
+import {
+  AppBar, Drawer, DrawerTrigger, DrawerContent, DrawerHeader,
+  Sidebar, SidebarContent, SidebarItem,
+} from "@weiui/react";
+import { Menu as MenuIcon } from "@weiui/icons/react";
+
+<AppBar position="sticky">
+  <strong>Acme Dashboard</strong>
+  <Drawer side="right">
+    <DrawerTrigger aria-label="Notifications">
+      <MenuIcon />
+    </DrawerTrigger>
+    <DrawerContent aria-label="Notifications">
+      <DrawerHeader>Notifications</DrawerHeader>
+      <p>Latest activity</p>
+    </DrawerContent>
+  </Drawer>
+</AppBar>
+
+<div style={{ display: "grid", gridTemplateColumns: "240px 1fr" }}>
+  <Sidebar aria-label="Dashboard navigation">
+    <SidebarContent>
+      <SidebarItem active>Overview</SidebarItem>
+      <SidebarItem>Reports</SidebarItem>
+    </SidebarContent>
+  </Sidebar>
+  <main>Page content</main>
+</div>
+```
+
+### Sidebar 属性
+
+<ApiReference component="Sidebar" />
+
+### 子组件属性
+
+<RuntimeTabs component="SidebarSubMenu" />
+
+<ApiReference component="SidebarSubMenu" />
+
+### Sidebar 无障碍
+
+- 根元素是语义化的 `<aside>`——请始终传 `aria-label`，这样多个 aside 才能区分开。
+- 当前项带 `aria-current="page"`，符合 ARIA Authoring Practices。
+- 即使折叠，标签也留在 DOM 里（通过 `wui-sr-only` 视觉隐藏）。
+- 子菜单的开关带 `aria-expanded` + `aria-controls`；Enter/Space 展开和收起。
+- Tab 顺序跟随 DOM 顺序。
+
+---
+
+## 抽屉（Drawer）
+
+<Runtimes name="Drawer" />
+
+<RuntimeTabs component="Drawer" />
+
+Drawer 用于从页面边缘滑入临时面板。打开后限制焦点，支持通过 Escape 或点击遮罩关闭，内容优先显示在顶层，无顶层支持时使用 Portal。支持物理方向 `left`、`right`、`top`、`bottom` 和遵循书写方向的逻辑方向 `start`、`end`（从左到右时分别为左、右，从右到左时分别为右、左），也支持嵌套。
+
+<Preview label="右侧抽屉">
+  <DrawerDemo />
+</Preview>
+
+```tsx
+import {
+  Drawer, DrawerTrigger, DrawerContent,
+  DrawerHeader, DrawerClose,
+} from "@weiui/react";
+
+<Drawer side="right">
+  <DrawerTrigger>Open Drawer</DrawerTrigger>
+  <DrawerContent aria-label="Settings">
+    <DrawerHeader>Settings</DrawerHeader>
+    <p>Your drawer content.</p>
+    <DrawerClose>Close</DrawerClose>
+  </DrawerContent>
+</Drawer>
+```
+
+### 所有方向
+
+```tsx
+import { Drawer, DrawerContent } from "@weiui/react";
+
+<Drawer side="left"><DrawerContent aria-label="Left">Left</DrawerContent></Drawer>
+<Drawer side="right"><DrawerContent aria-label="Right">Right (default)</DrawerContent></Drawer>
+<Drawer side="top"><DrawerContent aria-label="Top">Top</DrawerContent></Drawer>
+<Drawer side="bottom"><DrawerContent aria-label="Bottom">Bottom</DrawerContent></Drawer>
+<Drawer side="start"><DrawerContent aria-label="Start">Start (left in LTR, right in RTL)</DrawerContent></Drawer>
+<Drawer side="end"><DrawerContent aria-label="End">End (right in LTR, left in RTL)</DrawerContent></Drawer>
+```
+
+### 嵌套抽屉
+
+嵌套的抽屉会叠起来——里层打开时，外层仍然可见，并稍微后退（CSS 的露边效果）。关闭会向外冒泡：
+
+```tsx
+import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react";
+
+<Drawer side="right">
+  <DrawerTrigger>Filters</DrawerTrigger>
+  <DrawerContent aria-label="Filters">
+    <DrawerHeader>Filters</DrawerHeader>
+    <Drawer side="right">
+      <DrawerTrigger>Advanced</DrawerTrigger>
+      <DrawerContent aria-label="Advanced filters">
+        <DrawerHeader>Advanced filters</DrawerHeader>
+        <p>Advanced options</p>
+      </DrawerContent>
+    </Drawer>
+  </DrawerContent>
+</Drawer>
+```
+
+### 拦截关闭
+
+填过的内容还未保存时，可通过 `onInteractOutside` 和 `onEscapeKeyDown` 拦截关闭操作并提示用户：
+
+```tsx
+<DrawerContent
+  aria-label="Unsaved changes"
+  onEscapeKeyDown={(e) => {
+    if (dirty) e.preventDefault();
+  }}
+  onInteractOutside={(e) => {
+    if (dirty) e.preventDefault();
+  }}
+>
+  ...
+</DrawerContent>
+```
+
+### Drawer 属性
+
+<ApiReference component="Drawer" />
+
+### Drawer 无障碍
+
+- 内容上是 `role="dialog"` + `aria-modal="true"`。
+- 打开时有焦点陷阱；Escape 关闭（除非被阻止）。
+- 关闭时焦点回到触发器。
+- body 滚动被锁定；抽屉内部的滚动不受影响。
+- 在 `prefers-reduced-motion: reduce` 下抽屉不滑动：它在原地淡入。
+- 显示在顶层（没有顶层时用 portal），所以抽屉绝不会被滚动的或 `overflow: hidden` 的祖先裁剪。
+
+---
+
+## 侧边栏与抽屉的选用
+
+| 需求                                              | 使用                |
+|---------------------------------------------------|--------------------|
+| 常驻的主导航                     | **Sidebar**        |
+| 由按钮触发的临时面板             | **Drawer**         |
+| 移动端导航菜单                                   | Drawer 里的 Sidebar |
+| 盖在页面上的筛选 / 设置托盘     | **Drawer**         |
+| 选中列表项的详情视图（替换，而不是覆盖） | 面板 / 路由——不是 Drawer |
+
+希望用户始终看到导航和辅助内容时，用 Sidebar；需要时才打开面板、处理一件任务后返回当前页面时，用 Drawer。

@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "dist",
+    "src/**/*.test.ts",
+    "src/**/__tests__/**",
+    "src/spec/samples.ts",
+    "src/spec/sample.ts",
+    "src/ai/*/spec-samples.ts",
+    "src/spec/introspect.ts",
+    "src/spec/facts.ts",
+    "src/blueprint/core-types.ts"
+  ]
+}

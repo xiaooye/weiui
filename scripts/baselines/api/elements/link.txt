@@ -1,0 +1,3 @@
+WuiLinkElement	value
+WuiLinkEventMap	type
+defineLink	value

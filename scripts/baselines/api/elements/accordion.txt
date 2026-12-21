@@ -1,0 +1,3 @@
+WuiAccordionElement	value
+WuiAccordionEventMap	type
+defineAccordion	value

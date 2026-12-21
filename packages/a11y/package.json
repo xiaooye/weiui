@@ -1,0 +1,52 @@
+{
+  "name": "@weiui/a11y",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Build-time accessibility helpers for WeiUI — OKLCH contrast scoring for WCAG AAA compliance.",
+  "author": "WeiUI Contributors",
+  "license": "BSD-3-Clause-Attribution",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://ui.wei-dev.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaooye/weiui.git",
+    "directory": "packages/a11y"
+  },
+  "bugs": {
+    "url": "https://github.com/xiaooye/weiui/issues"
+  },
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "wcag",
+    "contrast",
+    "oklch",
+    "weiui",
+    "design-system"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts",
+    "typecheck": "tsc --noEmit",
+    "test": "node ../../scripts/vitest-guard.mjs"
+  },
+  "dependencies": {
+    "colorjs.io": "^0.7.1"
+  },
+  "devDependencies": {
+    "tsup": "9.0.0",
+    "vitest": "5.1.2"
+  }
+}

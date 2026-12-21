@@ -1,0 +1,121 @@
+<!-- Generated from packages/core/src/blueprint/components/button.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 06a1b2ee461f9ce7 -->
+<script lang="ts">
+import {
+  announceOnPage,
+  preparePageAnnouncer,
+  semanticPart,
+  spinnerStrings as spinnerDefaults,
+} from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
+import { refuse } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
+import { onRise, whileOn } from "../../binding/page.svelte.ts";
+import { ButtonGroupContext } from "../ButtonGroup/context.ts";
+import Spinner from "../Spinner/Spinner.svelte";
+import { type ButtonProps } from "./types.ts";
+
+let {
+  size,
+  disabled = false,
+  loading,
+  iconOnly = false,
+  variant: explicitVariant,
+  color: explicitColor,
+  fullWidth: explicitFullWidth,
+  startIcon,
+  children,
+  endIcon,
+  child,
+  class: className,
+  ...rest
+}: ButtonProps = $props();
+const env = useConfig();
+const variant = $derived(
+  explicitVariant === undefined ? (env().defaults?.Button?.variant ?? "solid") : explicitVariant,
+);
+const color = $derived(
+  explicitColor === undefined ? (env().defaults?.Button?.color ?? "primary") : explicitColor,
+);
+const fullWidth = $derived(
+  explicitFullWidth === undefined
+    ? (env().defaults?.Button?.fullWidth ?? false)
+    : explicitFullWidth,
+);
+const buttonGroupContext = ButtonGroupContext.optional();
+whileOn(
+  () => loading !== undefined,
+  () => preparePageAnnouncer(document),
+);
+onRise(
+  () => loading,
+  () => {
+    announceOnPage(document, stringsOf(env, "spinner", spinnerDefaults)?.label);
+  },
+);
+/** The classes of its variants, by prop and value. */
+const variants = {
+  variant: {
+    solid: "wui-button--solid",
+    outline: "wui-button--outline",
+    ghost: "wui-button--ghost",
+    soft: "wui-button--soft",
+    link: "wui-button--link",
+  },
+  color: { primary: "", destructive: "wui-button--destructive", success: "", warning: "" },
+} as const;
+</script>
+
+{#if child}
+  {@render child({ props: { ...semanticPart("button", "root", { variant, size: size ?? buttonGroupContext?.size ?? "md", disabled: disabled || loading }), ...refuse(rest, "onclick", () => loading), disabled: disabled, "aria-busy": loading ? "true" : undefined, "aria-disabled": (disabled || loading) ? "true" : undefined, "data-loading": loading ? "" : undefined, class: [
+    "wui-button",
+    ((size ?? buttonGroupContext?.size ?? "md") === "sm") && "wui-button--sm",
+    ((size ?? buttonGroupContext?.size ?? "md") === "lg") && "wui-button--lg",
+    ((size ?? buttonGroupContext?.size ?? "md") === "xl") && "wui-button--xl",
+    ((size ?? buttonGroupContext?.size ?? "md") === "icon") && "wui-button--icon",
+    iconOnly && "wui-button--icon-only",
+    variants.variant[variant],
+    variants.color[color],
+    fullWidth && "wui-button--full-width",
+    className,
+  ] } })}
+{:else}
+  <button
+    type="button"
+    {...semanticPart("button", "root", { variant, size: size ?? buttonGroupContext?.size ?? "md", disabled: disabled || loading })}
+    {...refuse(rest, "onclick", () => loading)}
+    disabled={disabled}
+    aria-busy={loading ? "true" : undefined}
+    aria-disabled={(disabled || loading) ? "true" : undefined}
+    data-loading={loading ? "" : undefined}
+    class={[
+      "wui-button",
+      ((size ?? buttonGroupContext?.size ?? "md") === "sm") && "wui-button--sm",
+      ((size ?? buttonGroupContext?.size ?? "md") === "lg") && "wui-button--lg",
+      ((size ?? buttonGroupContext?.size ?? "md") === "xl") && "wui-button--xl",
+      ((size ?? buttonGroupContext?.size ?? "md") === "icon") && "wui-button--icon",
+      iconOnly && "wui-button--icon-only",
+      variants.variant[variant],
+      variants.color[color],
+      fullWidth && "wui-button--full-width",
+      className,
+    ]}
+    {@attach diagnosed({"name":"Button","visible":"Button"}, child !== undefined)}
+  >
+    {#if loading}
+      <span aria-hidden="true" class="wui-button-icon">
+        <Spinner size={((size ?? buttonGroupContext?.size ?? "md") === "lg") ? "md" : "sm"} label="" />
+      </span>
+    {/if}{#if (!loading) && startIcon !== undefined}
+      <span aria-hidden="true" class="wui-button-icon">
+        {@render startIcon?.()}
+      </span>
+    {/if}<span class="wui-button-label">
+      {@render children?.()}
+    </span>{#if endIcon !== undefined}
+      <span aria-hidden="true" class="wui-button-icon">
+        {@render endIcon?.()}
+      </span>
+    {/if}
+  </button>
+{/if}

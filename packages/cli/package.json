@@ -1,0 +1,54 @@
+{
+  "name": "@weiui/cli",
+  "version": "0.0.1",
+  "private": true,
+  "description": "WeiUI multi-runtime CLI — detect projects, initialize runtimes, scaffold components, and manage tokens.",
+  "author": "WeiUI Contributors",
+  "license": "BSD-3-Clause-Attribution",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://ui.wei-dev.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaooye/weiui.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/xiaooye/weiui/issues"
+  },
+  "keywords": [
+    "cli",
+    "weiui",
+    "design-system",
+    "scaffold",
+    "tokens",
+    "react",
+    "vue",
+    "svelte",
+    "web-components"
+  ],
+  "type": "module",
+  "bin": {
+    "weiui": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build-docs.mjs && tsup src/index.ts --format esm --dts --shims --minify",
+    "test": "node ../../scripts/vitest-guard.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@weiui/core": "workspace:*",
+    "@weiui/mcp": "workspace:*",
+    "commander": "^14.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "tsup": "9.0.0"
+  }
+}

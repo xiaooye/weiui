@@ -1,0 +1,2 @@
+chartAdapters	value
+chartComponents	value

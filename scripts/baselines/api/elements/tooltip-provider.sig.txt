@@ -1,0 +1,8 @@
+WuiTooltipProviderElement	class WuiTooltipProviderElement extends WuiElement<WuiTooltipProviderEventMap>
+WuiTooltipProviderElement.family	static readonly family: Family
+WuiTooltipProviderElement.openDelay	openDelay: number
+WuiTooltipProviderElement.skipDelayDuration	skipDelayDuration: number
+WuiTooltipProviderEventMap	interface WuiTooltipProviderEventMap extends HTMLElementEventMap
+defineTooltipProvider	function defineTooltipProvider(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

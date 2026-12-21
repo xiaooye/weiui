@@ -1,0 +1,772 @@
+/*
+ * Layers. The library declares `wui-reset, wui-tokens, wui-theme, wui-base, wui-elements,
+ * wui-utilities`. The site's own chrome lives in `wui-docs`, which is declared after them and so
+ * wins over a component's defaults: an application styles the components it uses, as any consumer's
+ * CSS does. Only typography for raw content (`.wui-prose`, fonts, code blocks) stays in `wui-base`,
+ * below the components, so that a component placed inside prose keeps its own look.
+ */
+@layer wui-docs {
+  /*
+   * The sticky header's height (the library's AppBar minimum), one number for the header and for the
+   * scroll padding below. Nothing else is stuck to the top of the page on top of it.
+   */
+  :root {
+    --wui-docs-header-block-size: 56px;
+  }
+
+  /* Keep the reading column in place across routes and panels with different heights. */
+  html {
+    scrollbar-gutter: stable;
+    scroll-padding-block-start: calc(
+      var(--wui-docs-header-block-size) +
+      3px +
+      2px +
+      var(--wui-spacing-6)
+    );
+  }
+
+  /* Docs AppBar (thin polish overlay on top of @weiui/react AppBar) */
+  .wui-docs-app-bar {
+    min-block-size: var(--wui-docs-header-block-size);
+    background-color: color-mix(in oklch, var(--wui-color-background) 80%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding-inline: var(--wui-spacing-6);
+    gap: var(--wui-spacing-4);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-docs-app-bar {
+      transition-property: box-shadow, background-color;
+      transition-duration: var(--wui-motion-duration-base);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+  .wui-docs-app-bar[data-scrolled] {
+    box-shadow: var(--wui-elevation-2);
+    background-color: color-mix(in oklch, var(--wui-color-background) 92%, transparent);
+  }
+  .wui-docs-app-bar__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+    text-decoration: none;
+    color: inherit;
+  }
+  .wui-docs-app-bar__logo {
+    font-size: var(--wui-font-size-lg);
+    color: var(--wui-color-primary);
+  }
+  .wui-docs-app-bar__divider {
+    block-size: 20px;
+  }
+  .wui-docs-app-bar__github-glyph {
+    font-size: 1.1em;
+  }
+  .wui-docs-app-bar__github-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* The head script picks a single keycap before the static header paints. */
+  html:not([data-apple]) .wui-search-shortcut span:last-child,
+  html[data-apple] .wui-search-shortcut span:first-child,
+  html:not([data-preference="dark"]) .wui-theme-symbol [data-mode="dark"],
+  html:not([data-preference="light"]) .wui-theme-symbol [data-mode="light"],
+  html:is([data-preference="light"], [data-preference="dark"])
+    .wui-theme-symbol
+    [data-mode="system"] {
+    display: none;
+  }
+  .wui-theme-symbol {
+    display: inline-flex;
+  }
+  /* Search trigger */
+  .wui-docs-search-trigger {
+    min-inline-size: 220px;
+    justify-content: flex-start;
+    gap: var(--wui-spacing-3);
+    padding-inline-end: var(--wui-spacing-2);
+  }
+  .wui-docs-search-trigger .wui-button-label {
+    flex: 1;
+    text-align: start;
+  }
+
+  /* Mobile hamburger — shown only on narrow viewports */
+  .wui-docs-app-bar__menu {
+    display: none;
+  }
+
+  @media (max-width: 60rem) {
+    .wui-docs-app-bar {
+      padding-inline: var(--wui-spacing-4);
+      gap: var(--wui-spacing-2);
+    }
+    .wui-docs-app-bar .wui-app-bar__nav {
+      display: none;
+    }
+    .wui-docs-app-bar .wui-docs-app-bar__divider {
+      display: none;
+    }
+    .wui-docs-app-bar .wui-docs-app-bar__github {
+      display: none;
+    }
+    .wui-docs-app-bar__menu {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 23rem) {
+    .wui-docs-app-bar .wui-app-bar__brand {
+      margin-inline-end: 0;
+    }
+    .wui-docs-app-bar__brand .wui-docs-app-bar__logo + span {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  /* Keep all five links and actions visible before switching to the drawer. */
+  @media (max-width: 70rem) {
+    .wui-docs-search-trigger {
+      min-inline-size: var(--wui-size-target);
+      justify-content: center;
+      padding-inline: var(--wui-spacing-2);
+    }
+    .wui-docs-search-trigger .wui-button-label {
+      display: none;
+    }
+    .wui-docs-search-trigger .wui-button-icon:last-child {
+      display: none;
+    }
+  }
+  @media (max-width: 25rem) {
+    .wui-docs-app-bar__brand .wui-badge {
+      display: none;
+    }
+    .wui-docs-app-bar {
+      padding-inline: var(--wui-spacing-2);
+    }
+    .wui-docs-app-bar .wui-app-bar__actions {
+      gap: var(--wui-spacing-1);
+    }
+  }
+}
+
+@layer wui-docs {
+  /* Mobile nav drawer */
+  .wui-docs-mobile-nav {
+    inline-size: min(20rem, 85vw);
+  }
+  .wui-docs-mobile-nav__title {
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-docs-mobile-nav__body {
+    flex: 1;
+    overflow-y: auto;
+    padding-block: var(--wui-spacing-4);
+  }
+  /* The primary links are a list of destinations, not a row of actions: start-aligned, in the
+     text colour, like the sidebar below them. */
+  .wui-docs-mobile-nav__primary .wui-button {
+    justify-content: flex-start;
+    color: var(--wui-color-foreground);
+    font-weight: var(--wui-font-weight-medium);
+  }
+  .wui-docs-mobile-nav__primary {
+    padding-inline: var(--wui-spacing-4);
+    padding-block-end: var(--wui-spacing-4);
+    border-block-end: 1px solid var(--wui-color-border);
+    margin-block-end: var(--wui-spacing-4);
+  }
+  /* mobile-nav body sidebar override moved to @layer wui-elements at end of file */
+}
+
+@layer wui-docs {
+  .wui-code-block {
+    position: relative;
+  }
+  .wui-code-block__copy {
+    position: absolute;
+    inset-block-start: var(--wui-spacing-2);
+    inset-inline-end: var(--wui-spacing-2);
+    inline-size: 32px;
+    block-size: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: color-mix(in oklch, var(--wui-surface-overlay) 80%, transparent);
+    color: var(--wui-color-muted-foreground);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-base);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .wui-code-block:hover .wui-code-block__copy,
+  .wui-code-block:focus-within .wui-code-block__copy {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .wui-code-block__copy:hover {
+    color: var(--wui-color-foreground);
+    background-color: var(--wui-color-muted);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-code-block__copy {
+      transition: opacity var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+  }
+}
+
+@layer wui-docs {
+  /* Shared shell for tool pages (Composer and its playground / Themes) */
+  .wui-tool-shell {
+    padding-inline: var(--wui-spacing-6);
+    padding-block: var(--wui-spacing-8);
+  }
+  .wui-tool-shell__title {
+    font-family: var(--wui-font-family-display);
+    font-size: var(--wui-font-size-4xl);
+    font-weight: var(--wui-font-weight-bold);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--wui-color-foreground);
+    margin: 0;
+  }
+  .wui-tool-shell__sub {
+    max-inline-size: 44rem;
+  }
+
+  @media (max-width: 768px) {
+    .wui-tool-shell {
+      padding-inline: var(--wui-spacing-4);
+    }
+  }
+
+  .wui-docs-shell {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr) 14rem;
+    max-inline-size: 90rem;
+    margin-inline: auto;
+    padding-inline: var(--wui-spacing-6);
+    gap: var(--wui-spacing-6);
+    min-block-size: 100vh;
+  }
+  @media (max-width: 1024px) {
+    .wui-docs-shell {
+      grid-template-columns: 16rem minmax(0, 1fr);
+    }
+    .wui-docs-toc {
+      display: none;
+    }
+  }
+  @media (max-width: 768px) {
+    .wui-docs-shell {
+      grid-template-columns: minmax(0, 1fr);
+      padding-inline: var(--wui-spacing-4);
+      gap: var(--wui-spacing-4);
+    }
+    .wui-docs-sidebar {
+      display: none;
+    }
+  }
+  .wui-docs-main {
+    padding-block: var(--wui-spacing-8);
+    max-inline-size: 48rem;
+    min-inline-size: 0;
+  }
+
+  /* Docs sidebar overrides moved to @layer wui-elements at end of file
+     (needs higher cascade-layer priority than library's .wui-sidebar). */
+
+  /* TOC */
+  .wui-docs-toc {
+    scrollbar-gutter: stable;
+    position: sticky;
+    inset-block-start: calc(var(--wui-spacing-3) * 2 + 36px + 1px);
+    max-block-size: calc(100vh - (var(--wui-spacing-3) * 2 + 36px + 1px));
+    overflow-y: auto;
+    padding-block: var(--wui-spacing-6);
+    padding-inline-start: var(--wui-spacing-6);
+    inline-size: 14rem;
+    align-self: flex-start;
+  }
+  .wui-docs-toc__title {
+    font-size: var(--wui-font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--wui-color-muted-foreground);
+    font-weight: var(--wui-font-weight-semibold);
+    margin-block-end: var(--wui-spacing-2);
+  }
+  .wui-docs-toc__list {
+    border-inline-start: 1px solid var(--wui-color-border);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .wui-docs-toc__link {
+    display: block;
+    padding-inline: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-1);
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-muted-foreground);
+    margin-inline-start: -1px;
+    border-inline-start: 1px solid transparent;
+  }
+  .wui-docs-toc__link[data-level="3"] {
+    padding-inline-start: var(--wui-spacing-6);
+  }
+  .wui-docs-toc__link:hover {
+    color: var(--wui-color-foreground);
+  }
+  .wui-docs-toc__link[data-active] {
+    color: var(--wui-color-primary);
+    border-inline-start-color: var(--wui-color-primary);
+    font-weight: var(--wui-font-weight-medium);
+  }
+
+  /* Docs breadcrumbs (minor spacing tweaks on @weiui/react Breadcrumb) */
+  .wui-docs-breadcrumbs {
+    margin-block-end: var(--wui-spacing-6);
+  }
+
+  .wui-docs-edit-link {
+    margin-block-start: var(--wui-spacing-8);
+  }
+
+  .wui-not-found {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 70vh;
+    padding-inline: var(--wui-spacing-4);
+  }
+  .wui-not-found__stack {
+    align-items: center;
+    text-align: center;
+    max-inline-size: 42rem;
+  }
+  .wui-not-found__code {
+    font-family: var(--wui-font-family-display);
+    font-size: var(--wui-font-size-5xl);
+    line-height: 1;
+  }
+  .wui-not-found__body {
+    align-items: center;
+  }
+  .wui-not-found__title {
+    font-family: var(--wui-font-family-display);
+    font-size: var(--wui-font-size-4xl);
+    line-height: 1.1;
+    margin: 0;
+  }
+  .wui-not-found__actions {
+    justify-content: center;
+  }
+
+  /* Pager — Grid+Card stack (styled primitives) */
+  .wui-docs-pager {
+    margin-block-start: var(--wui-spacing-12);
+    padding-block-start: var(--wui-spacing-6);
+    border-block-start: 1px solid var(--wui-color-border);
+  }
+  .wui-docs-pager__card {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    padding: var(--wui-spacing-4);
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .wui-docs-pager__card--next {
+    text-align: end;
+  }
+  @media (min-width: 769px) {
+    .wui-docs-pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .wui-docs-pager__card:only-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 768px) {
+    .wui-docs-pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wui-docs-pager__card--next {
+      text-align: start;
+    }
+  }
+  .wui-docs-pager__card:hover {
+    border-color: var(--wui-color-primary);
+    background-color: color-mix(in oklch, var(--wui-color-primary) 4%, transparent);
+  }
+}
+
+/* Prose typography for MDX pages */
+@layer wui-base {
+  .wui-prose {
+    color: var(--wui-color-foreground);
+    font-size: var(--wui-font-size-base);
+    line-height: 1.7;
+  }
+
+  /* Anchored headings clear the sticky header through the root's scroll-padding-block-start. */
+  .wui-prose :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--wui-color-foreground);
+    font-weight: var(--wui-font-weight-semibold);
+    letter-spacing: -0.015em;
+  }
+  .wui-prose h1 {
+    font-size: var(--wui-font-size-4xl);
+    line-height: 1.15;
+    margin-block: 0 var(--wui-spacing-6);
+    letter-spacing: -0.025em;
+    font-weight: var(--wui-font-weight-bold);
+  }
+  .wui-prose h2 {
+    font-size: var(--wui-font-size-2xl);
+    line-height: 1.25;
+    margin-block: var(--wui-spacing-10) var(--wui-spacing-4);
+    padding-block-end: var(--wui-spacing-2);
+    border-block-end: 1px solid var(--wui-color-border);
+  }
+  .wui-prose h3 {
+    font-size: var(--wui-font-size-xl);
+    line-height: 1.3;
+    margin-block: var(--wui-spacing-8) var(--wui-spacing-3);
+  }
+  .wui-prose h4 {
+    font-size: var(--wui-font-size-lg);
+    line-height: 1.4;
+    margin-block: var(--wui-spacing-6) var(--wui-spacing-2);
+  }
+
+  .wui-prose p {
+    margin-block: var(--wui-spacing-4);
+  }
+  .wui-prose p:first-child {
+    margin-block-start: 0;
+  }
+  .wui-prose p:last-child {
+    margin-block-end: 0;
+  }
+
+  .wui-prose a {
+    color: var(--wui-color-primary);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .wui-prose a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .wui-prose strong {
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  .wui-prose em {
+    font-style: italic;
+  }
+
+  .wui-prose ul,
+  .wui-prose ol {
+    margin-block: var(--wui-spacing-4);
+    padding-inline-start: var(--wui-spacing-6);
+  }
+  .wui-prose ul {
+    list-style: disc;
+  }
+  .wui-prose ol {
+    list-style: decimal;
+  }
+  .wui-prose li {
+    margin-block: var(--wui-spacing-1);
+  }
+  .wui-prose li::marker {
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-prose ul ul,
+  .wui-prose ul ol,
+  .wui-prose ol ul,
+  .wui-prose ol ol {
+    margin-block: var(--wui-spacing-1);
+  }
+
+  .wui-prose blockquote {
+    margin-block: var(--wui-spacing-4);
+    padding-inline-start: var(--wui-spacing-4);
+    border-inline-start: 3px solid var(--wui-color-primary);
+    color: var(--wui-color-muted-foreground);
+    font-style: italic;
+  }
+
+  .wui-prose hr {
+    border: 0;
+    border-block-start: 1px solid var(--wui-color-border);
+    margin-block: var(--wui-spacing-8);
+  }
+
+  /* Inline code */
+  .wui-prose :not(pre) > code {
+    font-family: var(--wui-font-family-mono);
+    font-size: 0.875em;
+    padding-inline: 0.35em;
+    padding-block: 0.15em;
+    background-color: var(--wui-surface-sunken);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-sm);
+    color: var(--wui-color-foreground);
+  }
+
+  /* Code blocks — give them breathing room */
+  .wui-prose pre,
+  .wui-prose .wui-code-block {
+    margin-block: var(--wui-spacing-4);
+  }
+
+  /* Tables */
+  /* The page's own tables: not a table inside a live example, which keeps its component's styles. */
+  .wui-prose table:not(.wui-preview table) {
+    inline-size: 100%;
+    margin-block: var(--wui-spacing-4);
+    border-collapse: collapse;
+    font-size: var(--wui-font-size-sm);
+    display: block;
+    overflow-x: auto;
+  }
+  .wui-prose thead {
+    background-color: var(--wui-surface-sunken);
+  }
+  .wui-prose th {
+    text-align: start;
+    font-weight: var(--wui-font-weight-semibold);
+    padding-inline: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-2);
+    border-block-end: 1px solid var(--wui-color-border);
+    color: var(--wui-color-foreground);
+  }
+  .wui-prose td {
+    padding-inline: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-2);
+    border-block-end: 1px solid var(--wui-color-border);
+    vertical-align: top;
+  }
+  .wui-prose tr:last-child td {
+    border-block-end: 0;
+  }
+
+  .wui-prose kbd {
+    font-family: var(--wui-font-family-mono);
+    font-size: 0.85em;
+    padding-inline: 0.45em;
+    padding-block: 0.1em;
+    background-color: var(--wui-surface-sunken);
+    border: 1px solid var(--wui-color-border);
+    border-block-end-width: 2px;
+    border-radius: var(--wui-shape-radius-sm);
+    color: var(--wui-color-foreground);
+  }
+}
+
+/*
+ * Docs-specific Sidebar overrides.
+ * The library's .wui-sidebar rules live in @layer wui-elements — higher
+ * cascade-layer priority than @layer wui-base — so docs overrides must
+ * also live in @layer wui-elements to actually win. Without this, the
+ * library's position:sticky / 100vh / inline-size:16rem / shadow / border
+ * always apply and the docs sidebar renders at viewport top, always
+ * visible, with chrome that doesn't match the grid layout.
+ */
+@layer wui-docs {
+  .wui-docs-sidebar {
+    position: sticky;
+    inset-block-start: calc(var(--wui-spacing-3) * 2 + 36px + 1px);
+    block-size: calc(100vh - (var(--wui-spacing-3) * 2 + 36px + 1px));
+    inline-size: 100%;
+    overflow-y: auto;
+    box-shadow: none;
+    border-inline-end: 0;
+    background-color: transparent;
+  }
+  .wui-docs-sidebar summary {
+    cursor: pointer;
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-semibold);
+    min-block-size: 44px;
+    padding: var(--wui-spacing-3);
+    border-radius: var(--wui-shape-radius-md);
+  }
+  .wui-docs-sidebar summary:hover {
+    background: var(--wui-surface-sunken);
+  }
+  .wui-docs-sidebar summary:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  .wui-docs-sidebar__links {
+    display: grid;
+    padding-inline-start: var(--wui-spacing-3);
+    gap: var(--wui-spacing-1);
+  }
+  .wui-docs-sidebar .wui-sidebar__item {
+    min-block-size: 44px;
+    font-size: var(--wui-font-size-sm);
+    text-decoration: none;
+  }
+  .wui-docs-sidebar .wui-sidebar__group + .wui-sidebar__group {
+    margin-block-start: 0;
+    padding-block-start: 0;
+  }
+  @media (max-width: 768px) {
+    .wui-docs-shell .wui-docs-sidebar {
+      display: none;
+    }
+  }
+  /* Inside the mobile nav drawer, force the sidebar to render as normal flow */
+  .wui-docs-mobile-nav__body .wui-docs-sidebar {
+    display: flex;
+    position: static;
+    block-size: auto;
+    border-inline-end: none;
+    padding-block: 0;
+    padding-inline: var(--wui-spacing-2);
+    overflow-y: visible;
+    inline-size: 100%;
+  }
+}
+
+/* The generated API reference and the per-runtime example tabs */
+@layer wui-docs {
+  .wui-api {
+    margin-block: var(--wui-spacing-6);
+  }
+  .wui-api__summary {
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-api__required {
+    color: var(--wui-color-muted-foreground);
+    font-size: 0.85em;
+  }
+  .wui-api td[data-generated="true"] {
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-runtime-tabs {
+    min-inline-size: 0;
+    margin-block: var(--wui-spacing-4);
+  }
+  .wui-native-reference {
+    border-block-start: 1px solid var(--wui-color-border);
+    overflow-wrap: anywhere;
+  }
+  .wui-native-reference td:is(:first-child, :nth-child(3)) code {
+    white-space: nowrap;
+  }
+  .wui-native-reference > summary {
+    cursor: pointer;
+    font-weight: 600;
+    min-block-size: 44px;
+    padding-block: var(--wui-spacing-3);
+    font-size: var(--wui-font-size-sm);
+  }
+  .wui-native-reference > summary:hover {
+    color: var(--wui-color-primary);
+  }
+  .wui-example-reference {
+    margin-block: var(--wui-spacing-4);
+    padding-inline: var(--wui-spacing-4);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+  }
+  .wui-api > details:last-child {
+    border-block-end: 1px solid var(--wui-color-border);
+  }
+  .wui-native-reference > summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  .wui-runtime-tabs [role="tablist"] {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+  .wui-runtime-tabs__origin {
+    min-block-size: 2lh;
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-sm);
+  }
+}
+
+/* Languages and the page's own accessibility (src/i18n). */
+@layer wui-docs {
+  /* The skip link: the first stop of the Tab key, shown only while it has the focus. */
+  .wui-skip-link {
+    position: fixed;
+    inset-block-start: var(--wui-spacing-2);
+    inset-inline-start: var(--wui-spacing-2);
+    z-index: 1000;
+    padding: var(--wui-spacing-3) var(--wui-spacing-4);
+    min-block-size: 44px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--wui-shape-radius-md, 0.5rem);
+    background-color: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+    border: 1px solid var(--wui-color-border);
+    font-weight: var(--wui-font-weight-medium);
+    text-decoration: underline;
+    transform: translateY(-200%);
+  }
+  .wui-skip-link:focus,
+  .wui-skip-link:focus-visible {
+    transform: none;
+    outline: 2px solid var(--wui-color-ring, currentColor);
+    outline-offset: 2px;
+  }
+  /* The skip link's target takes the focus so the next Tab starts in the page; it is not a control. */
+  #main-content:focus {
+    outline: none;
+  }
+
+  .wui-docs-language__glyph {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+    font-weight: var(--wui-font-weight-medium);
+  }
+  .wui-docs-language__glyph-latin {
+    font-size: 0.8em;
+  }
+
+  .wui-docs-fallback {
+    margin-block-end: var(--wui-spacing-6);
+  }
+}
+
+/* Chinese has no italics and no use for the display serif's Latin fallbacks: headings take the
+   text face, upright, without Latin tracking. */
+@layer wui-base {
+  :lang(zh) {
+    --wui-font-family-display: var(--wui-font-family-sans);
+  }
+  :lang(zh) :is(h1, h2, h3, em, i, .wui-display) {
+    font-style: normal;
+    letter-spacing: normal;
+  }
+}

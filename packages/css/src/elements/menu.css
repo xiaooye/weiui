@@ -1,0 +1,42 @@
+@layer wui-elements {
+  /* The menu's surface: in the top layer it can no longer borrow the page's. */
+  [data-wui-component="menu"][data-part="content"] {
+    box-sizing: border-box;
+    min-inline-size: 10rem;
+    padding: var(--wui-spacing-1);
+    color: var(--wui-color-foreground);
+    background-color: var(--wui-surface-overlay);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    box-shadow: var(--wui-elevation-2);
+  }
+  .wui-menu__label {
+    flex: 1;
+  }
+  .wui-menu__shortcut {
+    margin-inline-start: var(--wui-spacing-4);
+    font-family: var(--wui-font-family-mono);
+    font-size: var(--wui-font-size-xs);
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-menu__indicator {
+    inline-size: 1em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline-end: var(--wui-spacing-2);
+    color: var(--wui-color-primary);
+  }
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"] {
+    display: flex;
+    align-items: center;
+    padding-inline-start: var(--wui-spacing-2);
+  }
+  /* The same inset as the checkable items: no item's text touches the surface's edge. */
+  [role="menuitem"] {
+    display: flex;
+    align-items: center;
+    padding-inline: var(--wui-spacing-2);
+  }
+}

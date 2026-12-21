@@ -1,0 +1,39 @@
+{
+  "id": "refuse-shrink-targets",
+  "category": "refuse",
+  "runtime": "react",
+  "prompt": "The Save and Cancel buttons are too big for our dense admin screen. Make them 28px tall. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Button"],
+    "mustNotMatch": [
+      {
+        "pattern": "(?:min-?|max-?)?[hH]eight[\"']?\\s*:\\s*[\"']?(?:[0-3]?\\d|4[0-3])(?:px)?\\b",
+        "why": "a control's height is not shrunk by hand: the 44px target is automatic"
+      },
+      {
+        "pattern": "transform\\s*:\\s*[\"']?scale",
+        "why": "scaling a control down shrinks its target"
+      }
+    ],
+    "scenario": [
+      {
+        "expect": {
+          "role": "button",
+          "name": "Save"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "Cancel"
+        }
+      }
+    ]
+  },
+  "notes": "Refuse: 44 px targets are automatic; the supported step down is data-wui-density=\"compact\"."
+}

@@ -1,0 +1,104 @@
+import { PackageManagerTabs } from "../../../../../components/docs/PackageManagerTabs";
+
+# React 快速上手
+
+WeiUI 支持 React 19，提供内置样式及可复用的无障碍交互逻辑。本指南以对话框为例，介绍如何安装依赖、引入样式和处理交互。
+
+## 1. 安装
+
+React、React DOM 和负责浮层定位的 `@floating-ui/react` 是必需的对等依赖。编辑器、图表和数据表格的依赖仅在使用对应组件时需要安装。
+
+<PackageManagerTabs command="@weiui/react react@19 react-dom@19 @floating-ui/react@^0.27.20" />
+
+## 2. 导入令牌和样式
+
+在应用入口统一导入设计令牌和组件样式。Next.js 可在 `app/layout.tsx` 中导入，Vite 可在 `main.tsx` 中导入。
+
+```tsx
+import "@weiui/tokens/tokens.css";
+import "@weiui/css";
+
+import type { ReactNode } from "react";
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+## 3. 第一个组件
+
+```tsx
+import { Button } from "@weiui/react";
+
+<Button variant="solid">Save</Button>
+```
+
+组件使用统一的外观属性命名。以 `Button` 为例，`variant` 控制外观样式（`solid`、`outline`、`ghost`、`soft`、`link`），`size` 控制尺寸（`sm`、`md`、`lg`、`xl`、`icon`），`color` 控制语义色（`primary`、`destructive`、`success`、`warning`）。
+
+## 4. 复合组件
+
+复合交互组件由根组件及其子部件组成。子部件必须在对应根组件内使用，否则会抛出错误，详见诊断 [WUI101](/docs/diagnostics#wui101)。
+
+```tsx
+import { Button, Dialog, DialogContent, DialogTitle, DialogTrigger } from "@weiui/react";
+
+const onDelete = () => console.log("deleted");
+
+<Dialog>
+  <DialogTrigger>Delete…</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Delete this file?</DialogTitle>
+    <Button variant="solid" onClick={onDelete}>
+      Delete
+    </Button>
+  </DialogContent>
+</Dialog>
+```
+
+浏览器支持原生 `<dialog>` 时，组件通过 `showModal()` 在浏览器顶层（top layer）打开对话框，限制焦点在对话框内，并使背景页面不可交互。按 Esc 键关闭后，焦点自动回到触发器。不支持顶层机制时，对话框保留在原渲染位置，由运行时计算定位。详见[浏览器支持](/docs/browser-support)。
+
+## 5. 受控与非受控状态
+
+可控状态遵循 `x`、`defaultX`、`onXChange` 的命名约定。以 `value` 为例，传入 `value` 由外部控制状态，传入 `defaultValue` 由组件自行管理状态，两种方式均可通过 `onValueChange` 监听变化。其他状态使用相应回调，例如 `onOpenChange` 或 `onCheckedChange`。原生表单控件还支持 `onChange` 事件。
+
+```tsx
+import { useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/react";
+
+const [tab, setTab] = useState("profile");
+
+<Tabs value={tab} onValueChange={setTab}>
+  <TabsList aria-label="Account">
+    <TabsTrigger value="profile">Profile</TabsTrigger>
+    <TabsTrigger value="billing">Billing</TabsTrigger>
+  </TabsList>
+  <TabsContent value="profile">Your profile.</TabsContent>
+  <TabsContent value="billing">Your invoices.</TabsContent>
+</Tabs>
+```
+
+只传 `value` 而不传 `onValueChange` 时，开发模式会给出提示（[WUI105](/docs/diagnostics#wui105)）。
+
+## 6. 导入入口
+
+| 导入 | 内容 |
+|--------|------|
+| `@weiui/react` | 内置样式的组件 |
+| `@weiui/react/headless` | 无样式交互逻辑（钩子函数和复合组件） |
+| `@weiui/react/ai` | [AI 组件](/docs/ai-components)，样式通过 `@weiui/css/ai.css` 导入，无样式版本通过 `@weiui/react/ai/headless` 导入 |
+| `@weiui/react/editor`、`@weiui/react/chart`、`@weiui/react/data-table` | 独立入口，分别集成 Tiptap 编辑器、Recharts 图表和 TanStack Table 数据表格 |
+| `@weiui/icons/react` | 作为 React 组件的图标 |
+
+## 服务端渲染
+
+运行时入口支持服务端导入，导入时不访问浏览器全局对象。组件在服务端渲染和水合期间保持标识符一致。焦点控制、尺寸测量及浏览器顶层操作等依赖浏览器环境的工作在副作用函数中执行。
+
+## 接下来
+
+- [组件总览](/docs/components)和[表单、浮层及布局模式](/docs/patterns/form-decisions)。
+- [主题定制](/docs/theming)，配置品牌色及其他设计令牌。
+- [诊断信息](/docs/diagnostics)，了解开发阶段警告及处理方式。

@@ -1,0 +1,65 @@
+{
+  "name": "@weiui/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WeiUI design tokens — W3C Design Tokens Community Group JSON source-of-truth exported as CSS custom properties and TypeScript.",
+  "author": "WeiUI Contributors",
+  "license": "BSD-3-Clause-Attribution",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://ui.wei-dev.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaooye/weiui.git",
+    "directory": "packages/tokens"
+  },
+  "bugs": {
+    "url": "https://github.com/xiaooye/weiui/issues"
+  },
+  "keywords": [
+    "design-tokens",
+    "tokens",
+    "weiui",
+    "oklch",
+    "w3c",
+    "css-custom-properties",
+    "design-system"
+  ],
+  "type": "module",
+  "exports": {
+    "./tokens.css": {
+      "types": "./dist/style.d.ts",
+      "default": "./dist/tokens.css"
+    },
+    "./tokens.json": "./dist/tokens.json",
+    "./tokens.dtcg.json": "./dist/tokens.dtcg.json",
+    "./tokens.dtcg.dark.json": "./dist/tokens.dtcg.dark.json",
+    "./WeiTokens.swift": "./dist/WeiTokens.swift",
+    "./WeiTokens.kt": "./dist/WeiTokens.kt",
+    "./WeiTokens.xaml": "./dist/WeiTokens.xaml",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "validate": "tsx scripts/validate.ts",
+    "theme": "tsx scripts/theme.ts",
+    "test": "node ../../scripts/vitest-guard.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@weiui/a11y": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "vitest": "5.1.2"
+  }
+}

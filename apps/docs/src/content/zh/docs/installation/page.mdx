@@ -1,0 +1,33 @@
+import { PackageManagerTabs } from "../../../../components/docs/PackageManagerTabs";
+
+# 安装 @wx-dev/ui 与选择导入路径
+
+WeiUI 的组件运行时、样式、图标和设计令牌统一通过 `@wx-dev/ui` 的各个子路径导出。
+
+<PackageManagerTabs command="@weiui/react" />
+
+## 导入路径
+
+| 导入路径 | 内容 |
+|--------|------|
+| `@weiui/react` | React 组件。无样式版本通过 `@weiui/react/headless` 导入，AI 组件通过 `@weiui/react/ai` 和 `@weiui/react/ai/headless` 导入 |
+| `@weiui/vue`、`@weiui/svelte`、`@weiui/elements` | Vue、Svelte 和原生 HTML 自定义元素运行时，共同支持 <RuntimeCoverage /> 个组件，详见[组件总览](/docs/components) |
+| `@weiui/css` | 可独立使用的组件样式表，AI 组件样式通过 `@weiui/css/ai.css` 导入 |
+| `@weiui/tokens` | 设计令牌、主题样式表（`tokens.css`）、DTCG 格式文件及 `createTheme` 主题创建接口 |
+| `@weiui/icons` | 跨框架图标，提供 React、Vue 和 Svelte 渲染器 |
+| `@weiui/core` | 与框架无关的核心交互逻辑，适合实现自定义框架绑定 |
+
+**框架依赖**
+
+按所选运行时安装依赖。
+
+- React 运行时需要 React 19、React DOM 19 及 `@floating-ui/react@^0.27.20`。
+- Vue 运行时需要 Vue 3.5。
+- Svelte 运行时需要 Svelte 5.29 或更高版本。
+- Elements 和纯 CSS 用法无需框架依赖。
+
+编辑器、图表和数据表格分别通过独立子路径 `@weiui/react/editor`、`@weiui/react/chart` 和 `@weiui/react/data-table` 导入。对应的 Tiptap、Recharts 和 TanStack Table 为可选对等依赖，仅在使用相关组件时安装。开发工具链需要 Node 20.19 或更高版本。
+
+## 下一步
+
+通过[快速上手指南](/docs/getting-started)了解各运行时的安装及基础用法，通过[主题定制](/docs/theming)配置组件样式和暗色主题。

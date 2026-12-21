@@ -1,0 +1,187 @@
+@layer wui-elements {
+  .wui-app-bar {
+    display: flex;
+    align-items: center;
+    min-block-size: 56px;
+    padding-inline: var(--wui-spacing-4);
+    background-color: var(--wui-color-background);
+    border-block-end: 1px solid var(--wui-color-border);
+    box-shadow: var(--wui-elevation-2);
+    z-index: var(--wui-zIndex-sticky);
+  }
+  .wui-app-bar[data-position="sticky"] {
+    position: sticky;
+    inset-block-start: 0;
+  }
+  .wui-app-bar[data-position="fixed"] {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+  }
+  /* At the top edge of the screen: clear of a notch or rounded corners (with
+     viewport-fit=cover), its content in the safe area, its background to the edge. */
+  .wui-app-bar:is([data-position="sticky"], [data-position="fixed"]) {
+    padding-block-start: env(safe-area-inset-top, 0px);
+    padding-inline: max(
+      var(--wui-spacing-4),
+      env(safe-area-inset-left, 0px),
+      env(safe-area-inset-right, 0px)
+    );
+  }
+  /* A separate drag strip leaves every action below the system buttons.
+     The titlebar rectangle uses physical window coordinates, including in RTL. */
+  @media (display-mode: window-controls-overlay) {
+    .wui-app-bar[data-window-controls]:is([data-position="sticky"], [data-position="fixed"]) {
+      --wui-titlebar-end: max(
+        env(safe-area-inset-top, 0px),
+        calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px))
+      );
+      padding-block-start: var(--wui-titlebar-end);
+      min-block-size: calc(56px + var(--wui-titlebar-end));
+    }
+    .wui-app-bar[data-window-controls]:is(
+      [data-position="sticky"],
+      [data-position="fixed"]
+    )::before {
+      content: "";
+      position: absolute;
+      inset: env(titlebar-area-y, 0px) auto auto env(titlebar-area-x, 0px);
+      inline-size: env(titlebar-area-width, 0px);
+      block-size: env(titlebar-area-height, 0px);
+      -webkit-app-region: drag;
+      app-region: drag;
+    }
+    :root:has(
+      .wui-app-bar[data-window-controls]:is([data-position="sticky"], [data-position="fixed"])
+    ) {
+      scroll-padding-block-start: calc(
+        64px +
+        max(
+          env(safe-area-inset-top, 0px),
+          env(titlebar-area-y, 0px) +
+          env(titlebar-area-height, 0px)
+        )
+      );
+    }
+  }
+  .wui-app-bar[data-position="static"] {
+    position: static;
+  }
+  .wui-app-bar[data-color="primary"] {
+    background-color: var(--wui-color-primary);
+    color: var(--wui-color-primary-foreground);
+    border-block-end-color: color-mix(in oklch, var(--wui-color-primary) 60%, transparent);
+  }
+  /* Links keep the full on-color (a faded one falls under 4.5:1), and the hover/active fill moves
+     the primary away from the on-color's lightness, so the label gains contrast instead of losing it. */
+  .wui-app-bar[data-color="primary"] .wui-app-bar__link {
+    color: var(--wui-color-primary-foreground);
+  }
+  .wui-app-bar[data-color="primary"] .wui-app-bar__link[data-active] {
+    color: var(--wui-color-primary-foreground);
+    background-color: color-mix(
+      in oklch,
+      var(--wui-color-primary) 85%,
+      oklch(from var(--wui-color-primary-foreground) calc(1 - l) 0 0)
+    );
+  }
+  @media (hover: hover) {
+    .wui-app-bar[data-color="primary"] .wui-app-bar__link:hover {
+      color: var(--wui-color-primary-foreground);
+      background-color: color-mix(
+        in oklch,
+        var(--wui-color-primary) 85%,
+        oklch(from var(--wui-color-primary-foreground) calc(1 - l) 0 0)
+      );
+    }
+  }
+  .wui-app-bar[data-color="transparent"] {
+    background-color: transparent;
+    border-block-end: 0;
+    box-shadow: none;
+  }
+  .wui-app-bar__brand {
+    font-weight: var(--wui-font-weight-bold);
+    font-size: var(--wui-font-size-lg);
+    margin-inline-end: var(--wui-spacing-6);
+    white-space: nowrap;
+  }
+  .wui-app-bar__nav {
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    flex: 1;
+  }
+  .wui-app-bar__link {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--wui-size-target);
+    padding-inline: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-2);
+    font-size: var(--wui-font-size-sm);
+    border-radius: var(--wui-shape-radius-md);
+    color: var(--wui-color-muted-foreground);
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+  @media (hover: hover) {
+    .wui-app-bar__link:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+      color: var(--wui-color-primary-text);
+    }
+  }
+  .wui-app-bar__link[data-active] {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.15em;
+    background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
+    color: var(--wui-color-primary-text);
+    font-weight: var(--wui-font-weight-medium);
+  }
+  .wui-app-bar__link:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  .wui-app-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+    margin-inline-start: auto;
+  }
+
+  /* Responsive: on a narrow screen the links stay (a navigation that vanishes leaves the page
+     without one) and scroll along the bar when they do not fit, instead of widening the page. A
+     page that prefers a Drawer menu there hides the links itself. */
+  @media (max-width: 48rem) {
+    .wui-app-bar__nav {
+      min-inline-size: 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .wui-app-bar__link {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .wui-app-bar__brand {
+      flex-shrink: 0;
+      margin-inline-end: var(--wui-spacing-3);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-app-bar__link {
+      transition-property: background-color, color;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* The current link is a tint: it is underlined instead. */
+    .wui-app-bar__link[data-active] {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+    }
+  }
+}

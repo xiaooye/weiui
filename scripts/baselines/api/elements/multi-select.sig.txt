@@ -1,0 +1,24 @@
+WuiMultiSelectElement	class WuiMultiSelectElement extends WuiElement<WuiMultiSelectEventMap>
+WuiMultiSelectElement.creatable	creatable: boolean
+WuiMultiSelectElement.disabled	disabled: boolean
+WuiMultiSelectElement.family	static readonly family: Family
+WuiMultiSelectElement.form	form: string | undefined
+WuiMultiSelectElement.grouped	grouped: boolean
+WuiMultiSelectElement.label	label: string | undefined
+WuiMultiSelectElement.loading	loading: boolean
+WuiMultiSelectElement.loop	loop: boolean
+WuiMultiSelectElement.max	max: number | undefined
+WuiMultiSelectElement.name	name: string | undefined
+WuiMultiSelectElement.onCreate	onCreate: ((value: string) => void) | undefined
+WuiMultiSelectElement.options	options: readonly MultiSelectOption[]
+WuiMultiSelectElement.placeholder	placeholder: string | undefined
+WuiMultiSelectElement.required	required: boolean
+WuiMultiSelectElement.selectAll	selectAll: boolean
+WuiMultiSelectElement.value	value: readonly string[]
+WuiMultiSelectEventMap	interface WuiMultiSelectEventMap extends HTMLElementEventMap
+WuiMultiSelectEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
+WuiMultiSelectEventMap."value-change"	"value-change": CustomEvent<readonly string[]>
+defineMultiSelect	function defineMultiSelect(): void
+internal:Family	as in elements/index.sig.txt
+internal:MultiSelectOption	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

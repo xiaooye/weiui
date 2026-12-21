@@ -1,0 +1,3 @@
+WuiPromptAttachmentsElement	value
+WuiPromptAttachmentsEventMap	type
+definePromptAttachments	value

@@ -1,0 +1,3 @@
+WuiRadioGroupElement	value
+WuiRadioGroupEventMap	type
+defineRadioGroup	value

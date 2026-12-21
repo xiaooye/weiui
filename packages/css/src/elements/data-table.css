@@ -1,0 +1,438 @@
+@layer wui-elements {
+  .wui-data-table {
+    inline-size: 100%;
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-lg);
+    box-shadow: var(--wui-elevation-1);
+    overflow: hidden;
+  }
+  .wui-data-table__wrapper {
+    /* overflow-inline is not in every engine yet: the physical axis, horizontal writing assumed. */
+    overflow-x: auto;
+    overflow-inline: auto;
+    /* A sideways scroll that hits the end does not become the browser's back gesture. */
+    overscroll-behavior-inline: contain;
+    position: relative;
+  }
+  .wui-data-table--sticky .wui-data-table__wrapper {
+    overflow-y: auto;
+    max-block-size: 600px;
+    /* Rows filtered in and out do not shift the columns as the scrollbar comes and goes. */
+    scrollbar-gutter: stable;
+    scroll-padding-block-start: 4.5rem;
+  }
+  .wui-data-table--sticky .wui-data-table__wrapper:has(.wui-data-table__filter-row) {
+    scroll-padding-block-start: 8rem;
+  }
+  .wui-data-table table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--wui-font-size-sm);
+  }
+  .wui-data-table th {
+    text-align: start;
+    font-weight: var(--wui-font-weight-semibold);
+    padding-block: var(--wui-spacing-3);
+    padding-inline: var(--wui-spacing-4);
+    background-color: var(--wui-surface-sunken);
+    border-block-end: 1px solid var(--wui-color-border);
+    white-space: nowrap;
+    user-select: none;
+    position: relative;
+  }
+  .wui-data-table--sticky thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+  }
+  .wui-data-table__th-content {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+  }
+  /* The sort button fills its header cell's height: a press anywhere on the label sorts. */
+  .wui-data-table__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
+    margin-block: calc(-1 * var(--wui-spacing-3));
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .wui-data-table th[data-sortable]:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 4%, var(--wui-surface-sunken));
+    }
+  }
+  .wui-data-table__sort-icon {
+    display: inline-flex;
+    margin-inline-start: var(--wui-spacing-1);
+    opacity: 0.4;
+    font-size: 0.875em;
+    line-height: 1;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-data-table__sort-icon[data-active] {
+    opacity: 1;
+    color: var(--wui-color-primary);
+    font-weight: var(--wui-font-weight-bold);
+  }
+  .wui-data-table td {
+    padding-block: var(--wui-spacing-3);
+    padding-inline: var(--wui-spacing-4);
+    border-block-end: 1px solid var(--wui-color-border);
+    color: var(--wui-color-foreground);
+  }
+  .wui-data-table--dense th,
+  .wui-data-table--dense td {
+    padding-block: var(--wui-spacing-2);
+    padding-inline: var(--wui-spacing-3);
+  }
+  @media (hover: hover) {
+    .wui-data-table tbody tr[data-wui-row]:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 4%, transparent);
+    }
+  }
+  .wui-data-table tbody tr[data-selected] {
+    background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+  }
+  .wui-data-table tbody tr[data-clickable] {
+    cursor: pointer;
+  }
+  .wui-data-table td[data-wui-cell]:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  .wui-data-table th[data-pinned="left"],
+  .wui-data-table td[data-pinned="left"] {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background-color: var(--wui-color-background);
+    box-shadow: 2px 0 4px -2px oklch(0 0 0 / 0.1);
+  }
+  .wui-data-table th[data-pinned="right"],
+  .wui-data-table td[data-pinned="right"] {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+    background-color: var(--wui-color-background);
+    box-shadow: -2px 0 4px -2px oklch(0 0 0 / 0.1);
+  }
+  .wui-data-table th[data-pinned="left"] {
+    background-color: var(--wui-surface-sunken);
+  }
+  .wui-data-table th[data-pinned="right"] {
+    background-color: var(--wui-surface-sunken);
+  }
+  .wui-data-table__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-3);
+    padding-inline: var(--wui-spacing-4);
+    border-block-end: 1px solid var(--wui-color-border);
+    background-color: var(--wui-surface-sunken);
+  }
+  .wui-data-table__search {
+    min-block-size: var(--wui-size-target);
+    padding-inline: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-2);
+    border: 1px solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-md);
+    font-size: var(--wui-font-size-sm);
+    background: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+    flex: 1;
+    max-inline-size: 320px;
+    box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
+  }
+  .wui-data-table__search:focus {
+    border-color: var(--wui-color-ring);
+    outline: 3px solid var(--wui-color-ring-soft);
+    outline-offset: 0;
+  }
+  .wui-data-table__visibility {
+    position: relative;
+  }
+  .wui-data-table__visibility-trigger {
+    min-block-size: var(--wui-size-target);
+    padding-inline: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-2);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    font-size: var(--wui-font-size-sm);
+    background: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+    cursor: pointer;
+  }
+  .wui-data-table__visibility-trigger:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  .wui-data-table__visibility-menu {
+    position: absolute;
+    inset-block-start: calc(100% + 4px);
+    inset-inline-end: 0;
+    background: var(--wui-color-background);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    box-shadow: var(--wui-elevation-2);
+    padding-block: var(--wui-spacing-2);
+    min-inline-size: 180px;
+    z-index: 20;
+  }
+  .wui-data-table__visibility-item {
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+    padding-block: var(--wui-spacing-2);
+    padding-inline: var(--wui-spacing-3);
+    cursor: pointer;
+    font-size: var(--wui-font-size-sm);
+  }
+  @media (hover: hover) {
+    .wui-data-table__visibility-item:hover {
+      background: color-mix(in oklch, var(--wui-color-primary) 6%, transparent);
+    }
+  }
+  .wui-data-table__pagination {
+    display: flex;
+    /* On a narrow page the page size, the count and the buttons take a line each. */
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-2) var(--wui-spacing-4);
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--wui-spacing-3);
+    padding-inline: var(--wui-spacing-4);
+    border-block-start: 1px solid var(--wui-color-border);
+    background-color: var(--wui-surface-sunken);
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-data-table__page-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-1);
+  }
+  .wui-data-table__page-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    background: var(--wui-color-background);
+    cursor: pointer;
+    color: var(--wui-color-foreground);
+    font-size: var(--wui-font-size-sm);
+  }
+  @media (hover: hover) {
+    .wui-data-table__page-btn:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+      color: var(--wui-color-primary-text);
+    }
+  }
+  .wui-data-table__page-btn:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  .wui-data-table__page-btn[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .wui-data-table__empty {
+    padding-block: var(--wui-spacing-8);
+    padding-inline: var(--wui-spacing-4);
+    text-align: center;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-data-table__loading {
+    padding-block: var(--wui-spacing-8);
+    padding-inline: var(--wui-spacing-4);
+    text-align: center;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-data-table__page-size {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+  }
+  .wui-data-table__page-size-select {
+    min-block-size: var(--wui-size-target);
+    padding-inline: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-2);
+    border: 1px solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-md);
+    font-size: var(--wui-font-size-sm);
+    background: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+    cursor: pointer;
+  }
+  .wui-data-table__page-size-select:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  /* The select cell is its label: a --wui-size-target square (the compact density's target under
+     it), the box centred in it. One a row, side by side down the column: hit areas that never
+     overlap, so a row is at least the target tall. */
+  .wui-data-table th[data-select-col],
+  .wui-data-table td[data-select-col] {
+    inline-size: var(--wui-size-target);
+    padding: 0;
+  }
+  .wui-data-table__select {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--wui-size-target);
+    min-block-size: var(--wui-size-target);
+    cursor: pointer;
+  }
+  .wui-data-table__select:has(:disabled) {
+    cursor: not-allowed;
+  }
+  .wui-data-table__checkbox {
+    margin: 0;
+    cursor: inherit;
+  }
+  .wui-data-table__checkbox:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  .wui-data-table th[data-expander-col],
+  .wui-data-table td[data-expander-col] {
+    inline-size: 44px;
+    padding-inline: var(--wui-spacing-2);
+    text-align: center;
+  }
+  .wui-data-table__expander-btn {
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
+    border: 0;
+    background: transparent;
+    color: var(--wui-color-foreground);
+    cursor: pointer;
+    font-size: var(--wui-font-size-md);
+  }
+  .wui-data-table__expander-btn:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+    border-radius: var(--wui-shape-radius-sm);
+  }
+  .wui-data-table__subrow td {
+    background-color: color-mix(in oklch, var(--wui-color-primary) 3%, transparent);
+  }
+  /* An `<hr>` (a separator): the rule's own margin and border are not the handle's. */
+  .wui-data-table__resizer {
+    margin: 0;
+    border: 0;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    block-size: 100%;
+    inline-size: 6px;
+    cursor: col-resize;
+    user-select: none;
+    touch-action: none;
+    background: transparent;
+  }
+  .wui-data-table__resizer[data-resizing] {
+    background: var(--wui-color-primary);
+    opacity: 0.6;
+  }
+  @media (hover: hover) {
+    .wui-data-table__resizer:hover {
+      background: var(--wui-color-primary);
+      opacity: 0.6;
+    }
+  }
+  .wui-data-table__pin-actions {
+    display: inline-flex;
+    gap: 2px;
+    margin-inline-start: var(--wui-spacing-1);
+  }
+  /* Side by side, so each is a laid-out --wui-size-target box: hit areas that never overlap. */
+  .wui-data-table__pin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--wui-size-target);
+    min-block-size: var(--wui-size-target);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--wui-color-muted-foreground);
+    cursor: pointer;
+    font-size: 0.7em;
+    border-radius: var(--wui-shape-radius-sm);
+  }
+  .wui-data-table__pin-btn[aria-pressed="true"] {
+    color: var(--wui-color-primary);
+    background: color-mix(in oklch, var(--wui-color-primary) 12%, transparent);
+  }
+  .wui-data-table__pin-btn:focus-visible {
+    outline: 2px solid var(--wui-color-ring);
+    outline-offset: 1px;
+  }
+  .wui-data-table__filter-row th {
+    padding-block: var(--wui-spacing-2);
+    background-color: var(--wui-color-background);
+    position: sticky;
+  }
+  .wui-data-table--sticky .wui-data-table__filter-row th {
+    inset-block-start: 44px;
+    z-index: 2;
+  }
+  .wui-data-table__column-filter {
+    inline-size: 100%;
+    min-block-size: 32px;
+    padding-inline: var(--wui-spacing-2);
+    padding-block: var(--wui-spacing-1);
+    border: 1px solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-sm);
+    font-size: var(--wui-font-size-sm);
+    background: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+  }
+  .wui-data-table__column-filter:focus {
+    outline: 2px solid var(--wui-color-ring);
+    outline-offset: 0;
+    border-color: var(--wui-color-ring);
+  }
+  .wui-data-table[data-loading] {
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-data-table th[data-sortable],
+    .wui-data-table tbody tr,
+    .wui-data-table__page-btn,
+    .wui-data-table__search,
+    .wui-data-table__resizer {
+      transition-property: background-color, color, border-color, outline-color, box-shadow;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* A selected row and a pressed pin are tints: they get the system's selection colors. */
+    .wui-data-table tbody tr[data-selected],
+    .wui-data-table__pin-btn[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

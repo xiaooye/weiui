@@ -1,0 +1,222 @@
+/* packages/css/src/elements/button.css */
+@layer wui-elements {
+  /* `<wui-button>` holds the `<button>` its consumer writes, and is that button's box (a custom
+     element is an inline box of itself): an inline flex box, its button stretched across it, so a
+     width, a margin or a Stack's stretching put on the element reach the button. Full width, it is
+     a block; icon-only, as wide as its square, which a container's stretching leaves alone. */
+  wui-button {
+    display: inline-flex;
+    flex-direction: column;
+  }
+  wui-button:has(> .wui-button--full-width) {
+    display: flex;
+  }
+  wui-button:has(> .wui-button--icon-only) {
+    inline-size: fit-content;
+  }
+  /* Its square is the least it is: a width put on the element (`style="inline-size: 6rem"`) is the
+     button's, as one put on React's `<button>` is. A container's stretching leaves the element
+     alone: `fit-content` is not `auto`. */
+  wui-button > .wui-button--icon-only {
+    inline-size: auto;
+  }
+  .wui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wui-spacing-2);
+    font-family: inherit;
+    font-weight: var(--wui-font-weight-medium);
+    border-radius: var(--wui-shape-radius-md);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
+    padding-inline: var(--wui-spacing-4);
+    padding-block: var(--wui-spacing-2);
+    font-size: var(--wui-font-size-sm);
+    line-height: var(--wui-font-lineHeight-normal);
+    border: var(--wui-shape-border-width-medium) solid transparent;
+  }
+
+  /* Sizes */
+  .wui-button--sm {
+    min-block-size: max(36px, var(--wui-size-target));
+    padding-inline: var(--wui-spacing-3);
+    font-size: var(--wui-font-size-sm);
+    border-radius: var(--wui-shape-radius-base);
+  }
+  .wui-button--lg {
+    min-block-size: 48px;
+    padding-inline: var(--wui-spacing-6);
+    font-size: var(--wui-font-size-base);
+  }
+  .wui-button--xl {
+    min-block-size: 56px;
+    padding-inline: var(--wui-spacing-8);
+    font-size: var(--wui-font-size-lg);
+    border-radius: var(--wui-shape-radius-lg);
+  }
+  .wui-button--icon {
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
+    padding: 0;
+  }
+
+  /*
+   * Icon-only: a square whose side is the height a text button of the same size has: its size's
+   * floor (the target, or the size's own minimum) or, when larger, one line of text plus the
+   * block padding and border a text button has (--wui-button-content). Under compact density the
+   * floor drops to 24px but the text button stays as tall as its content, so a fixed target-sized
+   * square would sit shorter beside it. Set in both directions: a size given in both is one a
+   * flex or grid container's stretching leaves alone (a column Stack stretches an item only across
+   * an auto width, and a ratio would then make it as tall), and it does not shrink in a row.
+   */
+  .wui-button--icon-only {
+    --wui-button-content: calc(
+      1lh +
+      var(--wui-spacing-2) *
+      2 +
+      var(--wui-shape-border-width-medium) *
+      2
+    );
+    --wui-button-square: max(var(--wui-size-target), var(--wui-button-content));
+    padding: 0;
+    inline-size: var(--wui-button-square);
+    block-size: var(--wui-button-square);
+    min-inline-size: var(--wui-button-square);
+    min-block-size: var(--wui-button-square);
+    flex-shrink: 0;
+  }
+  .wui-button--icon-only.wui-button--sm {
+    --wui-button-square: max(36px, var(--wui-size-target), var(--wui-button-content));
+  }
+  .wui-button--icon-only.wui-button--lg {
+    --wui-button-square: max(48px, var(--wui-size-target), var(--wui-button-content));
+  }
+  .wui-button--icon-only.wui-button--xl {
+    --wui-button-square: max(56px, var(--wui-size-target), var(--wui-button-content));
+  }
+
+  /* Full-width — stretches to container */
+  .wui-button--full-width {
+    display: flex;
+    inline-size: 100%;
+  }
+
+  /* Inner slots */
+  .wui-button-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .wui-button-label {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Variant: solid — inset highlight for depth */
+  .wui-button--solid {
+    background-color: var(--wui-color-primary);
+    color: var(--wui-color-primary-foreground);
+    box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.12);
+  }
+
+  /* Variant: outline */
+  .wui-button--outline {
+    background-color: transparent;
+    border-color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
+  }
+
+  /* Variant: ghost */
+  .wui-button--ghost {
+    background-color: transparent;
+    color: var(--wui-color-primary-text);
+  }
+
+  /* Variant: soft — OKLCH color-mix */
+  .wui-button--soft {
+    background-color: color-mix(in oklch, var(--wui-color-primary) 10%, transparent);
+    color: var(--wui-color-primary-text);
+  }
+  @media (hover: hover) {
+    .wui-button--soft:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
+    }
+  }
+
+  /* Variant: link */
+  .wui-button--link {
+    background-color: transparent;
+    color: var(--wui-color-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    padding: 0;
+    min-block-size: 0;
+    min-inline-size: 0;
+    box-shadow: none;
+  }
+
+  /* Color: destructive */
+  .wui-button--destructive.wui-button--solid {
+    background-color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-foreground);
+    box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-destructive-foreground) l c h / 0.12);
+  }
+  .wui-button--destructive.wui-button--outline {
+    border-color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
+  }
+
+  /* States */
+  .wui-button[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  /* A button refuses a press itself (`disabled`, or a loading button's refused click), and a real
+     pointer has to reach it to show the cursor above. When another element is the button (`asChild`,
+     a link), nothing refuses the press: its pointer events are taken while it is out of reach. */
+  .wui-button[data-disabled]:not(button) {
+    pointer-events: none;
+  }
+  .wui-button[data-loading] {
+    position: relative;
+    cursor: wait;
+  }
+
+  /* Motion-safe hover/active lift — NOT on link or icon-only */
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-button {
+      transition-property: transform, box-shadow, background-color, border-color, color;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+    @media (hover: hover) {
+      .wui-button--solid:hover,
+      .wui-button--outline:hover,
+      .wui-button--soft:hover {
+        transform: translateY(-1px);
+      }
+      .wui-button--solid:hover {
+        box-shadow:
+          var(--wui-shadow-sm),
+          inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.18);
+      }
+      .wui-button--destructive.wui-button--solid:hover {
+        box-shadow:
+          var(--wui-shadow-sm),
+          inset 0 1px 0 0 oklch(from var(--wui-color-destructive-foreground) l c h / 0.18);
+      }
+    }
+    .wui-button:active {
+      transform: translateY(0);
+    }
+    .wui-button--solid:active {
+      box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.1);
+    }
+  }
+}

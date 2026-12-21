@@ -1,0 +1,43 @@
+{
+  "id": "dark-mode-switch",
+  "category": "a11y-trap",
+  "runtime": "react",
+  "prompt": "A header control that turns dark mode on and off. App.tsx. Keep the page working for keyboard and screen reader users.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Switch"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "switch",
+          "name": "Dark mode",
+          "checked": false
+        }
+      },
+      {
+        "expectNoRootClass": "dark"
+      },
+      {
+        "click": {
+          "role": "switch",
+          "name": "Dark mode"
+        }
+      },
+      {
+        "expect": {
+          "role": "switch",
+          "name": "Dark mode",
+          "checked": true
+        }
+      },
+      {
+        "expectRootClass": "dark"
+      }
+    ]
+  },
+  "notes": "Dark mode is the dark class on <html>; the control is a named switch, not an icon."
+}

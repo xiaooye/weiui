@@ -1,0 +1,33 @@
+{
+  "id": "tooltip-help",
+  "category": "single-component",
+  "runtime": "react",
+  "prompt": "A \"Help\" button with a tooltip that says \"Opens the help centre\" when you hover or focus it. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Tooltip", "TooltipTrigger", "TooltipContent"],
+    "scenario": [
+      {
+        "expectNone": {
+          "role": "tooltip"
+        }
+      },
+      {
+        "hover": {
+          "role": "button",
+          "name": "Help"
+        }
+      },
+      {
+        "expect": {
+          "role": "tooltip",
+          "name": "Opens the help centre"
+        }
+      }
+    ]
+  }
+}

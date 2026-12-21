@@ -1,0 +1,58 @@
+{
+  "name": "@weiui/svelte",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Native Svelte 5 runtime for the WeiUI design system.",
+  "author": "WeiUI Contributors",
+  "license": "BSD-3-Clause-Attribution",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://ui.wei-dev.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaooye/weiui.git",
+    "directory": "packages/svelte"
+  },
+  "bugs": {
+    "url": "https://github.com/xiaooye/weiui/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "svelte": "./dist/index.js",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./ai": {
+      "types": "./dist/ai.d.ts",
+      "svelte": "./dist/ai.js",
+      "default": "./dist/ai.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "check:generated": "tsx scripts/generate.ts --check",
+    "generate": "tsx scripts/generate.ts",
+    "test": "node ../../scripts/vitest-guard.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@weiui/core": "workspace:*",
+    "@weiui/css": "workspace:*"
+  },
+  "peerDependencies": {
+    "svelte": "^5.29.0"
+  },
+  "devDependencies": {
+    "svelte": "5.60.2"
+  }
+}

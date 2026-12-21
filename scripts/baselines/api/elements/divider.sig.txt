@@ -1,0 +1,6 @@
+WuiDividerElement	class WuiDividerElement extends WuiVisualElement
+WuiDividerElement.family	static readonly family: VisualFamily
+WuiDividerElement.orientation	orientation: "horizontal" | "vertical"
+defineDivider	function defineDivider(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

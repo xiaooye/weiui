@@ -1,0 +1,17 @@
+ImportRename	type
+ManualChange	type
+MemberRename	type
+MigrationEntry	type
+OptionRename	type
+PropRename	type
+ValueRename	type
+findMigration	value
+importRenames	value
+manualChanges	value
+memberRenames	value
+migrationEntries	value
+optionRenames	value
+propRenames	value
+renderMigrationDoc	value
+renderMigrationLine	value
+valueRenames	value

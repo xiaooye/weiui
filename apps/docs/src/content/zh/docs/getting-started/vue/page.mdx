@@ -1,0 +1,99 @@
+import { PackageManagerTabs } from "../../../../../components/docs/PackageManagerTabs";
+
+# Vue 快速上手
+
+在 Vue 3.5 中使用 WeiUI，可以用原生插槽组合组件，用 `v-model` 同步状态。本页用复选框和对话框演示双向绑定，并介绍服务端渲染。
+
+目前 Vue 运行时提供 <RuntimeCoverage runtime="vue" /> 个组件，支持情况见[组件总览](/docs/components)。AI 组件通过 `@weiui/vue/ai` 导入。
+
+## 1. 安装
+
+<PackageManagerTabs command="@weiui/vue vue" />
+
+## 2. 导入令牌和样式
+
+在应用入口 `main.ts` 中统一导入设计令牌和组件样式：
+
+```ts
+import "@weiui/tokens/tokens.css";
+import "@weiui/css";
+```
+
+## 3. 第一个组件
+
+```vue
+<script setup lang="ts">
+import { Button } from "@weiui/vue";
+</script>
+
+<template>
+  <Button variant="solid">Save</Button>
+</template>
+```
+
+## 4. `v-model`
+
+用 `v-model:open` 控制 Vue 对话框。将绑定值设为 `true` 即可打开对话框，按 Escape 关闭时绑定值也会更新。在 `DialogContent` 内放置 `DialogTitle`，为对话框提供可访问名称。
+
+组件的主要状态（如选中的标签页）通过 `v-model`（`modelValue`）双向绑定。弹出状态、选中状态和输入文本分别使用具名绑定 `v-model:open`、`v-model:checked` 和 `v-model:inputValue`。如果未绑定对应状态，组件会自行管理，初始值可通过 `default-value`、`default-open` 或 `default-checked` 指定。
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { Checkbox, Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@weiui/vue";
+
+const open = ref(false);
+const accepted = ref(false);
+</script>
+
+<template>
+  <Checkbox v-model:checked="accepted" label="Accept the terms" name="terms" />
+  <Dialog v-model:open="open">
+    <DialogTrigger>Edit profile</DialogTrigger>
+    <DialogContent>
+      <DialogTitle>Edit profile</DialogTitle>
+      <DialogClose>Done</DialogClose>
+    </DialogContent>
+  </Dialog>
+</template>
+```
+
+## 5. 复合部件与插槽
+
+复合交互组件由根组件及其子部件组成，命名与 React 一致。根组件提供共享控制器，子部件必须在对应根组件内使用。每个部件均支持默认插槽，根组件及具有状态的部件还会通过插槽参数提供当前状态。
+
+```vue
+<template>
+  <Accordion type="multiple" v-slot="{ value }">
+    <p>{{ value.length }} open</p>
+    <AccordionItem value="shipping" v-slot="{ open }">
+      <AccordionTrigger>Shipping {{ open ? "−" : "+" }}</AccordionTrigger>
+      <AccordionContent>Ships in two days.</AccordionContent>
+    </AccordionItem>
+  </Accordion>
+
+  <Select v-model="fruit" name="fruit">
+    <SelectTrigger aria-label="Fruit"><SelectValue placeholder="Pick a fruit" /></SelectTrigger>
+    <SelectContent>
+      <SelectItem v-for="f in fruits" :key="f" :value="f">{{ f }}</SelectItem>
+    </SelectContent>
+  </Select>
+</template>
+```
+
+## 6. 属性与事件
+
+传入的属性会透传至对应部件的原生元素，优先于 WeiUI 的默认属性。`class` 会与组件类名合并。对于 `style`，WeiUI 计算的样式属性优先。用户提供的事件处理函数先执行，可以调用 `event.preventDefault()` 阻止组件继续处理该事件。
+
+`Checkbox` 和 `Switch` 将 `class`、`style` 应用于根元素，将 `name`、`value`、`required` 等表单属性应用于原生输入控件。
+
+## 服务端渲染
+
+Vue 运行时支持通过 `renderToString` 进行服务端渲染。组件通过 `useId()` 在服务端渲染和水合期间保持标识符一致，依赖浏览器环境的操作在挂载后执行。
+
+对于 `DialogContent`、`DrawerContent`、`MenuContent`、`TooltipContent` 和 `CommandPalette`，打开的浮层在不支持浏览器顶层机制（top layer）时，会在挂载后通过 Teleport 移至 `to` 指定的位置，默认为 `body`。设置 `inline` 可使其保留在原位置。服务端及首次水合渲染均保留浮层在原位置，包括设置了 `defaultOpen` 的浮层。
+
+## 接下来
+
+- [主题定制](/docs/theming)、[无障碍声明](/docs/accessibility-statement)和[浏览器支持](/docs/browser-support)。
+- 如需基于核心控制器编写自定义部件，可使用 `@weiui/vue` 导出的 `useCoreController` 和 `partProps`。

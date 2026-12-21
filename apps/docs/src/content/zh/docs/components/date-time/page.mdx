@@ -1,0 +1,123 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { CalendarDemo } from "../../../../../components/demos/CalendarDemo";
+import { DatePickerDemo } from "../../../../../components/demos/DatePickerDemo";
+
+# 日期与时间
+
+需要展示整月行程时可直接使用 Calendar；在表单中选择日期时，可使用紧凑的 DatePicker。两者均支持本地化的日历规则。
+
+---
+
+## 日历（Calendar）
+
+<Runtimes name="Calendar" />
+
+<RuntimeTabs component="Calendar" />
+
+以月视图展示日期，支持日期选择、月份切换及 `min`、`max` 范围限制。
+
+<Preview label="日历">
+  <CalendarDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Calendar } from "@weiui/react";
+
+const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+
+<Calendar onValueChange={(date) => console.log(date)} />
+<Calendar value={selectedDate} onValueChange={setSelectedDate} />
+<Calendar min={new Date(2026, 0, 1)} max={new Date(2026, 11, 31)} />
+```
+
+### 区域与每周第一天
+
+传入 BCP-47 格式的 `locale` 即可本地化月名和星期表头，组件通过 `Intl.DateTimeFormat` 生成文字。`firstDayOfWeek` 可设置一周的第一天（0 为周日，1 为周一，依此类推）。
+
+```tsx
+<Calendar locale="fr-FR" firstDayOfWeek={1} />
+<Calendar locale="ja-JP" />
+<Calendar locale="ar-EG" firstDayOfWeek={6} />
+```
+
+### 月份和年份选择、自定义日期格
+
+`monthChoice` 把月份标题换成月份选择和年份选择（`yearRange={[1990, 2040]}` 设置可选的年份）。`day` 插槽替换日期格里显示的内容：一个节点，或者 `{ date, state }` 的函数，其中 `state` 有 `today`、`selected`、`outside`、`disabled`、`inRange`、`rangeStart` 和 `rangeEnd`。
+
+```tsx
+<Calendar monthChoice yearRange={[1990, 2040]} />
+<Calendar day={({ date, state }) => <span data-today={state.today}>{date.getDate()}</span>} />
+```
+
+### 键盘
+
+整个月份网格支持键盘导航：
+
+- ArrowLeft / ArrowRight 移动一天
+- ArrowUp / ArrowDown 移动一周
+- Home / End 跳到本周的第一天 / 最后一天
+- PageUp / PageDown 切换到上一个 / 下一个月
+- Shift+PageUp / Shift+PageDown 切换年份
+- Enter / Space 选择获得焦点的日期
+- 导航时跳过 `min` / `max` 之外的日期
+
+<ApiReference component="Calendar" />
+
+### 无障碍
+
+- 日历网格使用 `role="grid"`，`aria-labelledby` 指向月份标题。
+- 每个日期按钮带完整的 `aria-label`（例如 `"Wednesday, April 15, 2026"`），所以即使只显示日期数字，屏幕阅读器也会读出完整日期。
+- 上一月/下一月的导航按钮带 `aria-label="Previous month"` / `"Next month"`。
+- 游走焦点——只有获得焦点的那一天可以用 Tab 到达，符合 ARIA 的 grid 模式。
+- 日期按钮和导航箭头的默认目标尺寸为 44×44 CSS 像素。
+- 键盘导航时跳过 `min` / `max` 之外或被 `isDateDisabled` 拒绝的日期。
+
+---
+
+## 日期选择器（DatePicker）
+
+<Runtimes name="DatePicker" />
+
+<RuntimeTabs component="DatePicker" />
+
+DatePicker 用按钮打开包含日历的下拉面板。浏览器支持顶层时，面板可避开滚动容器的裁剪；其他情况下在原位置测量定位，靠近视口边缘时自动翻转。它保留在原有 DOM 位置，因此放在对话框中时仍处于其焦点限制范围。可直接配置 `monthChoice`、`min`、`max`、`locale` 和 `topSlot`（预设上方的内容）。
+
+<Preview
+  label="日期选择器"
+  code={`import { useState } from "react";
+import { DatePicker } from "@weiui/react";
+
+const [date, setDate] = useState<Date | undefined>(new Date());
+
+<DatePicker label="Start date" placeholder="Pick a date" onValueChange={(date) => console.log(date)} />
+<DatePicker label="Due date" value={date} onValueChange={(next) => setDate(next ?? undefined)} min={new Date()} />
+
+{/* Localised */}
+<DatePicker label="Date du rendez-vous" locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />`}
+>
+  <DatePickerDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { DatePicker } from "@weiui/react";
+
+const [date, setDate] = useState<Date | undefined>(new Date());
+
+<DatePicker label="Start date" placeholder="Pick a date" onValueChange={(date) => console.log(date)} />
+<DatePicker label="Due date" value={date} onValueChange={(next) => setDate(next ?? undefined)} min={new Date()} />
+
+{/* Localised */}
+<DatePicker label="Date du rendez-vous" locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />
+```
+
+<ApiReference component="DatePicker" />
+
+### 无障碍
+
+- 日历使用 `role="grid"`，用 `aria-labelledby` 关联月份标题
+- 每一天带完整的 `aria-label`（例如 "Wednesday, April 15, 2026"）
+- 导航按钮：`aria-label="Previous month"` / `"Next month"`
+- DatePicker 触发器：`aria-haspopup="dialog"`、`aria-expanded`
+- 日期按钮和导航箭头的默认目标尺寸为 44×44 CSS 像素。

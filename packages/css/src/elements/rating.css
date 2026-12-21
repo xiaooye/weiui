@@ -1,0 +1,75 @@
+@layer wui-elements {
+  .wui-rating {
+    display: inline-flex;
+    gap: var(--wui-spacing-0\.5);
+  }
+  .wui-rating__star {
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    color: color-mix(in oklch, var(--wui-color-foreground) 20%, transparent);
+    font-size: 24px;
+    line-height: 1;
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wui-rating__star[data-filled],
+  .wui-rating__star[data-hover] {
+    color: var(--wui-color-warning);
+    text-shadow: 0 1px 0 oklch(from var(--wui-color-warning-foreground) l c h / 0.12);
+  }
+  /* Hover preview is slightly lighter than the committed fill so users can
+   * tell "this is what you'd get" from "this is your current value". */
+  .wui-rating__star[data-hover]:not([data-filled]) {
+    color: color-mix(in oklch, var(--wui-color-warning) 75%, transparent);
+  }
+  .wui-rating__star[data-half] {
+    background: linear-gradient(
+      to right,
+      var(--wui-color-warning) 50%,
+      color-mix(in oklch, var(--wui-color-foreground) 20%, transparent) 50%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .wui-rating__star:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+    border-radius: var(--wui-shape-radius-sm);
+  }
+  .wui-rating[data-disabled] .wui-rating__star {
+    cursor: default;
+    opacity: 0.5;
+  }
+  .wui-rating[data-readonly] .wui-rating__star {
+    cursor: default;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-rating__star {
+      transition-property: color, text-shadow;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* Filled stars differ from empty ones by color alone: filled in the selection color, empty
+       in the disabled text color. */
+    .wui-rating__star {
+      forced-color-adjust: none;
+      color: GrayText;
+    }
+    .wui-rating__star:is([data-filled], [data-hover]) {
+      color: Highlight;
+    }
+    .wui-rating__star:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

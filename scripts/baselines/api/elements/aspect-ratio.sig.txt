@@ -1,0 +1,6 @@
+WuiAspectRatioElement	class WuiAspectRatioElement extends WuiVisualElement
+WuiAspectRatioElement.family	static readonly family: VisualFamily
+WuiAspectRatioElement.ratio	ratio: number
+defineAspectRatio	function defineAspectRatio(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

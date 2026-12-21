@@ -1,0 +1,58 @@
+name: Worker deployment
+
+# Workers Builds is the sole deployer. A deployment succeeds only once the
+# public Worker serves the build stamped with this main commit.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-production-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  production:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://ui.wei-dev.com
+    steps:
+      - name: Wait for Workers Builds to serve this revision
+        env:
+          SITE: https://ui.wei-dev.com
+          WORKER: https://weiui.cool-meadow-eb73.workers.dev
+        run: |
+          set -euo pipefail
+          origin=$SITE
+          marker="$RUNNER_TEMP/weiui-build.json"
+          for attempt in {1..75}; do
+            status=$(curl -sS --connect-timeout 4 --max-time 8 -H 'Cache-Control: no-cache' \
+              -o "$marker" -w '%{http_code}' "$origin/weiui-build.json?sha=$GITHUB_SHA&attempt=$attempt")
+            if [[ "$origin" == "$SITE" && "$status" == 403 ]]; then
+              echo "::warning::The custom domain denied this runner. Checking the same production Worker directly."
+              echo "Custom domain returned 403 to this runner. Verify [the public site]($SITE) separately." >> "$GITHUB_STEP_SUMMARY"
+              origin=$WORKER
+              continue
+            fi
+            if [[ "$status" != 200 ]]; then
+              echo "::error::Build marker on $origin returned HTTP $status"
+              exit 1
+            fi
+            if jq -e --arg sha "$GITHUB_SHA" '.commit == $sha' "$marker" >/dev/null; then
+              for path in / /zh /sitemap.xml; do
+                code=$(curl -fsS --max-time 20 "$origin$path" -o /dev/null -w '%{http_code}')
+                [[ "$code" == 200 ]] || exit 1
+              done
+              echo "Worker [weiui]($origin) serves $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::The production Worker did not serve $GITHUB_SHA. Check Workers Builds for weiui."
+          exit 1

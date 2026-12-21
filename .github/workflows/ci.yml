@@ -1,0 +1,689 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    permissions:
+      contents: read
+      actions: read
+    if: github.event_name == 'push' || github.event.pull_request.user.login != 'dependabot[bot]'
+    name: Lint & Format
+    runs-on: ubuntu-latest
+    outputs:
+      tree: ${{ steps.scope.outputs.tree }}
+      browsers: ${{ steps.scope.outputs.browsers }}
+      warm-main: ${{ steps.scope.outputs.warm-main }}
+      report-run: ${{ steps.scope.outputs.report-run }}
+      fingerprint: ${{ steps.scope.outputs.fingerprint }}
+      other-engines: ${{ steps.previous.outputs.fingerprint || steps.scope.outputs.fingerprint }}
+      firefox: ${{ steps.previous.outputs.firefox || steps.scope.outputs.fingerprint }}
+      replay-keys: ${{ steps.previous.outputs.replay-keys || '[]' }}
+      checked-base: ${{ steps.previous.outputs.checked-base }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 15
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.23.0
+          cache: "pnpm"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Determine browser scope and verify previous PR results
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # An uncertain comparison always runs the matrix.
+          browsers=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" != release/* &&
+                "$GITHUB_HEAD_REF" != integrate/* && "$GITHUB_HEAD_REF" != changeset-release/* ]] &&
+            git diff --quiet "$BASE" HEAD -- . ':(exclude,top,glob)docs/**/*.md' \
+              ':(exclude,top)README.md' ':(exclude,top)CONTRIBUTING.md' \
+              ':(exclude,top)ROADMAP.md' ':(exclude,top)SUBAGENT-PLAN.md'; then
+            browsers=false
+            echo 'Only repository Markdown changed. No browser inputs changed.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          # Only docs and CI maintenance can reuse a previous main build.
+          # Compare the full push, including every commit in a fast-forward.
+          if [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" =~ ^[a-f0-9]{40}$ ]] &&
+            git diff --quiet "$BEFORE" HEAD -- . ':(exclude,top)apps/docs/**' \
+              ':(exclude,top,glob)docs/**/*.md' ':(exclude,top)SUBAGENT-PLAN.md' \
+              ':(exclude,top)README.md' \
+              ':(exclude,top).github/workflows/ci.yml' ':(exclude,top)scripts/vitest-guard.mjs' \
+              ':(exclude,top)scripts/previous-browser-inputs.mjs'; then
+            echo 'warm-main=true' >> "$GITHUB_OUTPUT"
+          fi
+          tree=$(git rev-parse 'HEAD^{tree}')
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          # For a follow-up PR, compare all engines with the merged base.
+          # Only the same repository's successful CI for that exact tree
+          # can supply the original blobs. A main push checks its own tree.
+          # A reassembled report contains HTML, not a second copy of the blobs.
+          # Walk a bounded first-parent chain and compare directly to each source.
+          revisions=()
+          if [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$browsers" == true ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+              revisions=(HEAD)
+            else
+              mapfile -t revisions < <(git rev-list --first-parent --max-count=12 "$BASE")
+            fi
+          fi
+          for revision in "${revisions[@]}"; do
+            head=$(git rev-parse --verify --quiet "$revision^2") || continue
+            if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+              match=$(node scripts/previous-browser-inputs.mjs --merged-base "$revision")
+              [[ "$match" == equivalent ]] || break
+            fi
+            source_tree=$(git rev-parse "$revision^{tree}")
+            api="repos/$GITHUB_REPOSITORY/actions"
+            if run=$(gh api "$api/workflows/ci.yml/runs?event=pull_request&head_sha=$head&per_page=10" |
+              jq -er --arg repo "$GITHUB_REPOSITORY" --arg sha "$head" '
+                [.workflow_runs[] | select(.head_repository.full_name == $repo and
+                  .head_sha == $sha and .event == "pull_request")][0] |
+                  select(.conclusion == "success") | .id') &&
+              [[ "$run" =~ ^[0-9]+$ ]] &&
+              gh api "$api/runs/$run/jobs?per_page=100" |
+                jq -e --arg name "Browser report for $source_tree" '
+                  any(.jobs[]; .name == $name and .conclusion == "success")' >/dev/null; then
+              if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+                browsers=false
+                echo "Verified identical tree $tree in [CI $run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run)." >> "$GITHUB_STEP_SUMMARY"
+              else
+                artifacts=$(gh api "$api/runs/$run/artifacts?per_page=100")
+                if jq -e '[.artifacts[] | select(.expired == false and (.name | startswith("browser-blob-")))] | length == 16' <<< "$artifacts" >/dev/null; then
+                  echo "report-run=$run" >> "$GITHUB_OUTPUT"
+                  echo "All browser inputs match $source_tree. Reassemble [CI $run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run) shards." >> "$GITHUB_STEP_SUMMARY"
+                  break
+                fi
+              fi
+            fi
+          done
+          echo "browsers=$browsers" >> "$GITHUB_OUTPUT"
+          fingerprint=$(node scripts/browser-inputs.mjs)
+          [[ "$fingerprint" =~ ^[a-f0-9]{64}$ ]]
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+      - name: Lint, format and import order (warnings fail)
+        run: pnpm exec biome ci --error-on-warnings .
+      - name: Check previous browser inputs and available report keys
+        if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          parent=$(git rev-parse --verify --quiet HEAD^2^1) || exit 0
+          api="repos/$GITHUB_REPOSITORY/actions"
+          refs=$(git rev-list --first-parent --max-count=3 "$parent")
+          BROWSER_CACHE_KEYS=$(gh api -X GET "$api/caches" -f ref="refs/pull/$PR/merge" -F per_page=100 |
+            jq -c '[.actions_caches[].key | select(startswith("browser-v1-"))]')
+          common=$(xargs node scripts/previous-browser-inputs.mjs "$BROWSER_CACHE_KEYS" <<< "$refs")
+          firefox=$(xargs node scripts/previous-browser-inputs.mjs --firefox "$BROWSER_CACHE_KEYS" <<< "$refs")
+          common=${common#fingerprint=}
+          firefox=${firefox#fingerprint=}
+          echo "fingerprint=$common" >> "$GITHUB_OUTPUT"
+          echo "firefox=$firefox" >> "$GITHUB_OUTPUT"
+          keys=$(jq -c --arg common "-$common" --arg firefox "-$firefox" '[.[] |
+              (if contains("-firefox-") then $firefox else $common end) as $suffix |
+              select(endswith($suffix)) | rtrimstr($suffix)]' <<< "$BROWSER_CACHE_KEYS")
+          echo "replay-keys=$keys" >> "$GITHUB_OUTPUT"
+          # Only use a previous incremental gate on this PR and the same base.
+          # Both OS verification jobs still run against the actual merge tree.
+          for ref in $refs; do
+            run=$(gh api -X GET "$api/workflows/ci.yml/runs" -f event=pull_request -f head_sha="$ref" |
+              jq -r --arg base "$BASE" --argjson pr "$PR" --arg repo "$GITHUB_REPOSITORY" '
+                [.workflow_runs[] | select(.head_repository.full_name == $repo and
+                  any(.pull_requests[]; .number == $pr and .base.sha == $base))][0].id // empty')
+            [[ "$run" =~ ^[0-9]+$ ]] || continue
+            if gh api "$api/runs/$run/jobs?per_page=100" | jq -e '
+              any(.jobs[]; .name == "What the change affects (check:changed)" and .conclusion == "success")' >/dev/null; then
+              echo "checked-base=$ref" >> "$GITHUB_OUTPUT"
+              echo "Incremental base $ref passed check:changed in run $run." >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+          done
+
+  # Reuse the verified portion of the PR in this incremental gate. Full
+  # verification is independent, as are the browser result fingerprints.
+  changed:
+    needs: lint
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    name: What the change affects (check:changed)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # `--base origin/<target>` diffs from the merge base: it needs the history.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.23.0
+          cache: "pnpm"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Restore the PR or main Turbo cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
+            turbo-${{ runner.os }}-
+      - name: The checks the change can affect
+        env:
+          BASE: ${{ needs.lint.outputs.checked-base || github.event.pull_request.base.sha }}
+        run: pnpm check:changed --base "$BASE" --no-browser --bail
+
+  verify:
+    needs: lint
+    if: github.event_name == 'push' || github.event.pull_request.user.login != 'dependabot[bot]'
+    name: Build, Types, Tests & Contracts (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.23.0
+          cache: "pnpm"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      # GitHub isolates PR merge caches from main. Use only main's own
+      # OS + lockfile + Turbo config family for documentation maintenance.
+      - name: Restore successful main task outputs for docs and CI
+        id: main-turbo
+        if: github.event_name == 'push' && needs.lint.outputs.warm-main == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
+      # Turbo checks each task's own hash (including outputs) before replay.
+      - name: Restore turbo's cache (pull requests)
+        id: turbo
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
+            turbo-${{ runner.os }}-
+      # Next's compiler cache: it makes `next build` faster and decides nothing a check reads.
+      - name: Next's build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/docs/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: Exemptions only go down
+        run: pnpm check:exemptions
+      - name: Enforce package boundaries
+        run: pnpm check:boundaries
+      - name: Build all packages and docs
+        run: pnpm build
+      - name: Published packages (from their tarballs) hold what they should
+        run: pnpm check:package
+      - name: Component specification matches the controllers
+        run: pnpm check:spec
+      - name: Generated components match their blueprints
+        run: pnpm check:generated
+      - name: Public API matches its snapshots
+        run: pnpm check:api
+      - name: Component contracts and interaction coverage
+        run: pnpm check:contract && pnpm check:coverage
+      - name: Public props and options follow the naming rules
+        run: pnpm check:consistency
+      - name: Entry points within their size budgets
+        run: pnpm check:size
+      - name: One import costs one component (tree-shaking budgets)
+        run: pnpm check:treeshake
+      - name: Type-check every package and the docs app
+        run: pnpm typecheck
+      - name: Run unit, adapter contract and docs tests
+        run: pnpm test
+      - name: Repository script tests
+        run: pnpm test:scripts
+      - name: Evaluation grader self-test
+        run: pnpm evals:test
+      - name: Verify required cross-runtime parity
+        run: pnpm check:parity
+      - name: Verify SSR/import safety
+        run: pnpm check:ssr
+      - name: Verify public consumption fixtures
+        run: pnpm check:fixtures
+      - name: Agent readiness of the built docs site
+        run: pnpm check:agents
+      - name: Validate token contrast (WCAG AAA/AA)
+        run: pnpm --filter @weiui/tokens validate
+      - name: Report bundle sizes
+        if: runner.os == 'Linux'
+        run: |
+          echo "=== Package sizes ==="
+          wc -c packages/tokens/dist/tokens.css
+          wc -c packages/css/dist/weiui.css packages/css/dist/weiui.min.css
+          wc -c packages/core/dist/index.js
+          wc -c packages/react/dist/index.js
+          wc -c packages/vue/dist/index.js
+          wc -c packages/svelte/dist/index.js
+          wc -c packages/elements/dist/index.js
+          wc -c packages/icons/dist/index.js packages/icons/dist/react.js packages/icons/dist/vue.js
+          wc -c packages/a11y/dist/index.js
+          wc -c packages/cli/dist/index.js
+          wc -c packages/mcp/dist/index.js
+          wc -c packages/ui/dist/tarballs/*.tgz
+      - name: Keep the verified npm archives for trusted publishing
+        if: github.event_name == 'push' && runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-npm
+          path: packages/ui/dist/tarballs/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save successful Turbo outputs for the next revision
+        if: >-
+          success() && ((github.event_name == 'push' && steps.main-turbo.outputs.cache-hit != 'true') ||
+          (github.event.pull_request.head.repo.full_name == github.repository &&
+          steps.turbo.outputs.cache-hit != 'true'))
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
+
+  browser:
+    needs: [lint, size-revision]
+    if: >-
+      !cancelled() && needs.lint.result == 'success' && needs.lint.outputs.browsers == 'true' &&
+      needs.lint.outputs.report-run == '' &&
+      (needs.size-revision.result == 'success' ||
+       (github.event_name == 'push' && needs.size-revision.result == 'skipped'))
+    name: Real browsers (${{ matrix.engine }}, part ${{ matrix.shard }}/${{ matrix.total }})
+    runs-on: ubuntu-24.04
+    # Published Playwright v1.65.2-noble image, pinned by OCI index digest.
+    # Each shard starts with browsers, fonts and native libraries already installed.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --shm-size=2g
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: true
+      matrix:
+        # Chromium includes touch, reflow and preference variants. Split its
+        # 12,569 cases separately from the two smaller engine suites.
+        engine: [firefox, webkit]
+        shard: [1, 2, 3, 4]
+        total: [4]
+        include:
+          - { engine: chromium, shard: 1, total: 8 }
+          - { engine: chromium, shard: 2, total: 8 }
+          - { engine: chromium, shard: 3, total: 8 }
+          - { engine: chromium, shard: 4, total: 8 }
+          - { engine: chromium, shard: 5, total: 8 }
+          - { engine: chromium, shard: 6, total: 8 }
+          - { engine: chromium, shard: 7, total: 8 }
+          - { engine: chromium, shard: 8, total: 8 }
+    steps:
+      # No prefix match. Only PRs may replay successful blobs. Main is the
+      # trusted source for subsequent PRs when a fresh matrix is needed.
+      - name: Restore an identical browser result
+        id: blob
+        if: github.event_name == 'pull_request' && github.run_attempt == 1
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/browser-blob
+          # A proven, previously cached shard must not turn into a fresh
+          # browser run if its cache is evicted after the scope check.
+          fail-on-cache-miss: ${{ contains(fromJSON(needs.lint.outputs.replay-keys), format('browser-v1-{0}-{1}-{2}-{3}-of-{4}', runner.os, runner.arch, matrix.engine, matrix.shard, matrix.total)) }}
+          key: browser-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.engine }}-${{ matrix.shard }}-of-${{ matrix.total }}-${{ matrix.engine == 'firefox' && needs.lint.outputs.firefox || needs.lint.outputs.other-engines }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.blob.outputs.cache-hit != 'true'
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.blob.outputs.cache-hit != 'true'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.blob.outputs.cache-hit != 'true'
+        with:
+          node-version: 24.23.0
+          cache: "pnpm"
+      - name: Install dependencies
+        if: steps.blob.outputs.cache-hit != 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Playwright's version
+        if: steps.blob.outputs.cache-hit != 'true'
+        id: playwright
+        working-directory: packages/browser-tests
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Build the CSS and tokens the fixture pages load
+        if: steps.blob.outputs.cache-hit != 'true'
+        run: pnpm exec turbo run build --filter=@weiui/css --filter=@weiui/tokens
+      # On a Playwright upgrade, install the matching engines until the image is repinned.
+      - name: Install a newer browser when the workspace and image versions differ
+        if: steps.blob.outputs.cache-hit != 'true' && steps.playwright.outputs.version != '1.65.2'
+        run: pnpm --filter @weiui/browser-tests exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Cache the verified Firefox update
+        if: steps.blob.outputs.cache-hit != 'true' && matrix.engine == 'firefox' && steps.playwright.outputs.version == '1.65.2'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright/firefox-1575.zip
+          key: firefox-linux-amd64-1575-026c3861
+      # Firefox 159 build 1572 crashes on role queries after an axe scan (Playwright #44135).
+      - name: Install Firefox 159 build 1575 with the upstream fix
+        if: steps.blob.outputs.cache-hit != 'true' && matrix.engine == 'firefox' && steps.playwright.outputs.version == '1.65.2'
+        run: |
+          archive="$HOME/.cache/ms-playwright/firefox-1575.zip"
+          mkdir -p "$(dirname "$archive")"
+          if [[ ! -f "$archive" ]]; then
+            curl -fsSL --connect-timeout 10 --max-time 120 --retry 3 https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1575/firefox-ubuntu-24.04.zip -o "$archive"
+          fi
+          echo "026c3861bbbb863848cb6ac3eb7ffdd6443dde790038c2832441e3edb71a2c74  $archive" | sha256sum --check
+          if ! command -v unzip >/dev/null; then
+            apt-get update -qq
+            apt-get install --no-install-recommends -y unzip
+          fi
+          unzip -q "$archive" -d "$RUNNER_TEMP"
+          echo "PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH=$RUNNER_TEMP/firefox/firefox" >> "$GITHUB_ENV"
+      - name: Use the Firefox process owner's home in the container
+        if: matrix.engine == 'firefox'
+        run: |
+          home=$(getent passwd "$(id -u)" | cut -d: -f6)
+          test -O "$home"
+          echo "HOME=$home" >> "$GITHUB_ENV"
+      # Through scripts/playwright-guard.mjs, which passes `--shard` on to Playwright.
+      - name: Part ${{ matrix.shard }}/${{ matrix.total }} of every scenario, audit and matrix point in ${{ matrix.engine }}
+        if: steps.blob.outputs.cache-hit != 'true'
+        # WebKit runs the full audit with less contention on shared runners.
+        run: pnpm --filter @weiui/browser-tests test:browser --workers=${{ matrix.engine == 'webkit' && 2 || 4 }} --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/${{ matrix.total }} --reporter=list,html,blob --max-failures=1
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_BLOB_OUTPUT_FILE: ${{ runner.temp }}/browser-blob/results-${{ matrix.engine }}-${{ matrix.shard }}.zip
+      - name: Verify the report and record its origin
+        env:
+          REPORT: results-${{ matrix.engine }}-${{ matrix.shard }}.zip
+          REUSED: ${{ steps.blob.outputs.cache-hit }}
+        run: |
+          cd "$RUNNER_TEMP/browser-blob"
+          test -s "$REPORT"
+          if [[ "$REUSED" == true ]]; then
+            sha256sum -c SHA256SUMS
+            echo "Reused $REPORT from $(cat origin.txt)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            sha256sum "$REPORT" > SHA256SUMS
+            echo "$GITHUB_SHA ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" > origin.txt
+            echo "Ran $REPORT on $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Save a passing report only for the pinned environment
+        if: >-
+          success() && steps.blob.outputs.cache-hit != 'true' &&
+          steps.playwright.outputs.version == '1.65.2' &&
+          (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/browser-blob
+          key: browser-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.engine }}-${{ matrix.shard }}-of-${{ matrix.total }}-${{ needs.lint.outputs.fingerprint }}
+      - name: Collect each shard, including failures
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-blob-${{ matrix.engine }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/browser-blob/results-*.zip
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ matrix.engine }}-${{ matrix.shard }}
+          path: packages/browser-tests/playwright-report
+          retention-days: 14
+
+  browser-report:
+    name: Browser report for ${{ needs.lint.outputs.tree }}
+    needs: [lint, browser]
+    permissions:
+      contents: read
+      actions: read
+    if: >-
+      !cancelled() && needs.lint.result == 'success' &&
+      (needs.browser.result == 'success' ||
+       (needs.browser.result == 'skipped' && needs.lint.outputs.report-run != ''))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.23.0
+          cache: "pnpm"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter @weiui/browser-tests...
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.lint.outputs.report-run || github.run_id }}
+          pattern: browser-blob-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/shards
+      - name: Require all shards and merge the reports
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_HTML_OUTPUT_DIR: ${{ runner.temp }}/merged-report
+        run: |
+          for engine in chromium firefox webkit; do
+            total=4
+            if [[ "$engine" == chromium ]]; then total=8; fi
+            for ((shard=1; shard<=total; shard++)); do
+              test -s "$RUNNER_TEMP/shards/results-$engine-$shard.zip"
+            done
+          done
+          pnpm --filter @weiui/browser-tests exec playwright merge-reports --reporter html "$RUNNER_TEMP/shards"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-all-engines
+          path: ${{ runner.temp }}/merged-report
+          if-no-files-found: error
+          retention-days: 14
+
+  size-revision:
+    needs: lint
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    name: Measure PR package sizes (${{ matrix.side }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - side: base
+            revision: ${{ github.event.pull_request.base.sha }}
+          - side: head
+            revision: ${{ github.event.pull_request.head.sha }}
+    steps:
+      # The verify jobs still validate the merge result. This independent comparison measures the
+      # actual revisions with their own locks; no PR code runs in a privileged pull_request_target.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - name: Identify the revision and package layout
+        id: revision
+        env:
+          SIZE_REVISION: ${{ matrix.revision }}
+          SIZE_SIDE: ${{ matrix.side }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SIZE_REVISION"
+          mkdir -p "$RUNNER_TEMP/size"
+          printf '%s\n' "$SIZE_REVISION" > "$RUNNER_TEMP/size/revision.txt"
+          if test -f packages/ui/package.json; then
+            echo 'assembled=true' >> "$GITHUB_OUTPUT"
+          elif test "$SIZE_SIDE" = base; then
+            echo 'assembled=false' >> "$GITHUB_OUTPUT"
+            echo 'This revision predates the public assembled package.' > "$RUNNER_TEMP/size/unavailable.txt"
+          else
+            echo 'Candidate has no public assembled package.' >&2
+            exit 1
+          fi
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.revision.outputs.assembled == 'true'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.revision.outputs.assembled == 'true'
+        with:
+          node-version: 24.23.0
+          cache: "pnpm"
+      - name: Install the revision's dependencies
+        if: steps.revision.outputs.assembled == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Restore turbo's build cache
+        if: steps.revision.outputs.assembled == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ matrix.revision }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
+            turbo-${{ runner.os }}-
+      - name: Assemble the public package and its dependencies
+        if: steps.revision.outputs.assembled == 'true'
+        run: pnpm exec turbo run build --filter=@wx-dev/ui
+      - name: Read the candidate's measurement methods for both revisions
+        if: matrix.side == 'base' && steps.revision.outputs.assembled == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: .size-method
+          persist-credentials: false
+      - name: Apply the same measurements to the base build
+        if: matrix.side == 'base' && steps.revision.outputs.assembled == 'true'
+        run: |
+          cp .size-method/scripts/check-size.mjs scripts/check-size.mjs
+          cp .size-method/apps/docs/scripts/{measure-components,component-sizes,runtime-matrix}.ts apps/docs/scripts/
+          cp .size-method/packages/mcp/src/component-export.ts packages/mcp/src/component-export.ts
+          node scripts/check-size.mjs --measure-only --out "$RUNNER_TEMP/size/entries.json"
+      - name: Measure and enforce the candidate's export budgets
+        if: matrix.side == 'head' && steps.revision.outputs.assembled == 'true'
+        run: node scripts/check-size.mjs --out "$RUNNER_TEMP/size/entries.json"
+      - name: Measure every assembled component import
+        if: steps.revision.outputs.assembled == 'true'
+        run: |
+          pnpm exec tsx apps/docs/scripts/measure-components.ts --out "$RUNNER_TEMP/size/components.json"
+          if test -f apps/docs/src/lib/component-sizes.jsonl; then
+            cp apps/docs/src/lib/component-sizes.jsonl "$RUNNER_TEMP/size/"
+          fi
+          test -s "$RUNNER_TEMP/size/entries.json"
+      - name: Upload the measured sizes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: size-${{ matrix.side }}
+          path: ${{ runner.temp }}/size
+          if-no-files-found: error
+          retention-days: 14
+
+  size-report:
+    if: github.event_name == 'pull_request' && needs.size-revision.result == 'success'
+    name: Compare base and head package sizes
+    needs: size-revision
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.23.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: size-*
+          path: ${{ runner.temp }}/size-revisions
+      - name: Write the PR comparison
+        run: |
+          node scripts/compare-size.mjs "$RUNNER_TEMP/size-revisions/size-base" "$RUNNER_TEMP/size-revisions/size-head" > "$RUNNER_TEMP/size-report.md"
+          cat "$RUNNER_TEMP/size-report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: size-report
+          path: ${{ runner.temp }}/size-report.md
+          if-no-files-found: error
+          retention-days: 14
+
+  # Separate dependencies are intentional. One fan-in job would wait for
+  # unrelated matrices to finish before it could request cancellation.
+  stop-lint:
+    needs: lint
+    if: failure() && !cancelled() && needs.lint.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
+  stop-changed:
+    needs: changed
+    if: failure() && !cancelled() && needs.changed.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
+  stop-verify:
+    needs: verify
+    if: failure() && !cancelled() && needs.verify.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
+  stop-browser:
+    needs: browser
+    if: failure() && !cancelled() && needs.browser.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
+  stop-browser-report:
+    needs: browser-report
+    if: failure() && !cancelled() && needs.browser-report.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
+  stop-size-revision:
+    needs: size-revision
+    if: failure() && !cancelled() && needs.size-revision.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml
+
+  stop-size-report:
+    needs: size-report
+    if: failure() && !cancelled() && needs.size-report.result == 'failure'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/stop-on-failure.yml

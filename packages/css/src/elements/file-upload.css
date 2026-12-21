@@ -1,0 +1,163 @@
+@layer wui-elements {
+  .wui-file-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wui-spacing-2);
+    padding-block: var(--wui-spacing-8);
+    padding-inline: var(--wui-spacing-8);
+    border: 2px dashed var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-lg);
+    text-align: center;
+    min-block-size: 120px;
+    box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
+  }
+  @media (hover: hover) {
+    .wui-file-upload:hover {
+      border-color: var(--wui-color-primary);
+      background-color: var(--wui-color-muted);
+    }
+  }
+  .wui-file-upload:focus-within {
+    border-color: var(--wui-color-ring);
+    outline: 3px solid var(--wui-color-ring-soft);
+    outline-offset: 0;
+  }
+  .wui-file-upload[data-dragover] {
+    border-color: var(--wui-color-primary);
+    background-color: color-mix(in oklch, var(--wui-color-primary) 5%, transparent);
+  }
+  /* The button that opens the chooser: the zone's label and hint. The files' own buttons sit
+     beside it, in the zone, not in it. */
+  .wui-file-upload__dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wui-spacing-2);
+    align-self: stretch;
+    min-block-size: var(--wui-size-target);
+    border-radius: var(--wui-shape-radius-md);
+    cursor: pointer;
+  }
+  .wui-file-upload__dropzone:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  .wui-file-upload__dropzone[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    /* The button in the zone draws nothing of its own: an outline gives it a button's shape. */
+    .wui-file-upload__dropzone:not(:focus-visible) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+    .wui-file-upload__dropzone[aria-disabled="true"]:not(:focus-visible) {
+      outline-color: GrayText;
+    }
+  }
+  .wui-file-upload__text {
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-file-upload__hint {
+    font-size: var(--wui-font-size-xs);
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-file-upload__list {
+    inline-size: 100%;
+    margin-block-start: var(--wui-spacing-3);
+  }
+  .wui-file-upload__file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--wui-spacing-2);
+    padding-inline: var(--wui-spacing-3);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    font-size: var(--wui-font-size-sm);
+    margin-block-end: var(--wui-spacing-1);
+  }
+  .wui-file-upload__file-remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--wui-color-destructive-text);
+    font-size: var(--wui-font-size-sm);
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wui-file-upload[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-file-upload {
+      transition-property: border-color, outline-color, background-color, box-shadow;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+}
+
+@layer wui-elements {
+  .wui-file-upload__errors {
+    inline-size: 100%;
+    margin-block-start: var(--wui-spacing-3);
+    padding: var(--wui-spacing-3);
+    background-color: color-mix(
+      in oklch,
+      var(--wui-color-destructive) 5%,
+      var(--wui-color-background)
+    );
+    border: 1px solid color-mix(in oklch, var(--wui-color-destructive) 40%, var(--wui-color-border));
+    color: var(--wui-color-destructive-text);
+    border-radius: var(--wui-shape-radius-base);
+    font-size: var(--wui-font-size-sm);
+    text-align: start;
+  }
+  .wui-file-upload__error + .wui-file-upload__error {
+    margin-block-start: var(--wui-spacing-1);
+  }
+  .wui-file-upload__file-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-1);
+    flex: 1 1 auto;
+    text-align: start;
+    min-inline-size: 0;
+  }
+  .wui-file-upload__file-name {
+    font-weight: var(--wui-font-weight-medium);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wui-file-upload__thumb {
+    inline-size: 40px;
+    block-size: 40px;
+    object-fit: cover;
+    border-radius: var(--wui-shape-radius-sm);
+    flex: 0 0 auto;
+    margin-inline-end: var(--wui-spacing-3);
+  }
+  .wui-file-upload__progress {
+    inline-size: 100%;
+    block-size: 4px;
+    background-color: var(--wui-color-muted);
+    border-radius: var(--wui-shape-radius-full);
+    overflow: hidden;
+  }
+  .wui-file-upload__progress-bar {
+    block-size: 100%;
+    background-color: var(--wui-color-primary);
+    transition: inline-size var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+  }
+}

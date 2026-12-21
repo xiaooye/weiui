@@ -1,0 +1,6 @@
+WuiCardElement	class WuiCardElement extends WuiVisualElement
+WuiCardElement.family	static readonly family: VisualFamily
+WuiCardElement.variant	variant: "elevated" | "outlined" | "filled"
+defineCard	function defineCard(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

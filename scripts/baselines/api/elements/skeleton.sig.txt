@@ -1,0 +1,11 @@
+WuiSkeletonElement	class WuiSkeletonElement extends WuiElement<WuiSkeletonEventMap>
+WuiSkeletonElement.count	count: number
+WuiSkeletonElement.family	static readonly family: Family
+WuiSkeletonElement.height	height: string | number | undefined
+WuiSkeletonElement.variant	variant: "text" | "circle" | "rect"
+WuiSkeletonElement.visible	visible: boolean
+WuiSkeletonElement.width	width: string | number | undefined
+WuiSkeletonEventMap	interface WuiSkeletonEventMap extends HTMLElementEventMap
+defineSkeleton	function defineSkeleton(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

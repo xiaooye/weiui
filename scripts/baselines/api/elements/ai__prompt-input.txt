@@ -1,0 +1,3 @@
+WuiPromptInputElement	value
+WuiPromptInputEventMap	type
+definePromptInput	value

@@ -1,0 +1,3 @@
+GetDiagnosticInput	interface GetDiagnosticInput
+GetDiagnosticInput.code	code: string
+getDiagnostic	function getDiagnostic(input: GetDiagnosticInput): string

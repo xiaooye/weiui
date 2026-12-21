@@ -1,0 +1,1403 @@
+@layer wui-docs {
+  .wc-editor {
+    --wc-line: 1px solid var(--wui-color-border);
+    --wc-radius: var(--wui-shape-radius-md);
+    --wc-focus: 2px solid var(--wui-color-primary);
+    color: var(--wui-color-foreground);
+  }
+  .wc-editor .wc-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-2);
+  }
+  .wc-editor .wc-top,
+  .wc-editor .wc-bar {
+    justify-content: space-between;
+  }
+  .wc-editor .wc-top {
+    margin-block-end: var(--wui-spacing-4);
+  }
+  .wc-editor .wc-bar {
+    padding-block: var(--wui-spacing-3);
+    border-block: var(--wc-line);
+  }
+  .wc-editor button:not(.wc-design *),
+  .wc-editor input:not([type="checkbox"], .wc-design *),
+  .wc-editor .wui-select__trigger:not(.wc-design *) {
+    min-block-size: 44px;
+  }
+  .wc-editor button:not(.wc-board *) {
+    min-inline-size: 44px;
+  }
+  .wc-visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wc-editor :focus-visible {
+    outline: var(--wc-focus);
+    outline-offset: 2px;
+  }
+
+  /* Three panels: palette, canvas, layers with the inspector. */
+  .wc-layout {
+    display: grid;
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 3fr) minmax(16rem, 1.2fr);
+    min-block-size: 32rem;
+    border-block-end: var(--wc-line);
+  }
+  /* The playground: one component, so the canvas and the inspector only. */
+  .wc-layout[data-solo] {
+    grid-template-columns: minmax(0, 3fr) minmax(16rem, 1.2fr);
+  }
+  .wc-layout[data-solo] .wc-board-area {
+    border-inline-start: 0;
+  }
+  .wc-editor .wc-solo-pick {
+    font-weight: 600;
+  }
+  .wc-editor .wc-panel {
+    /* Holds what is placed absolutely inside it (visually hidden labels): they scroll and clip
+       with the panel, instead of making the page as long as the panel's content. */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-4);
+    padding: var(--wui-spacing-4);
+    min-inline-size: 0;
+    max-block-size: 80vh;
+    overflow: auto;
+  }
+  .wc-panel h2 {
+    font-size: 1rem;
+    line-height: 1.5;
+    margin: 0;
+    font-weight: 600;
+  }
+  .wc-panel h3 {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin: 0;
+    font-weight: 600;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wc-panel section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-2);
+    min-inline-size: 0;
+  }
+  .wc-panel section + section {
+    border-block-start: var(--wc-line);
+    padding-block-start: var(--wui-spacing-4);
+  }
+  .wc-panel ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .wc-label,
+  .wc-json {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .wc-editor textarea:not(.wc-design *) {
+    font: inherit;
+    padding: var(--wui-spacing-2);
+    color: inherit;
+    background: var(--wui-color-background);
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
+    inline-size: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+  }
+
+  /* Palette */
+  .wc-palette .wc-group ul {
+    display: grid;
+    gap: var(--wui-spacing-1);
+  }
+  .wc-palette .wc-group.wc-group-context {
+    padding: var(--wui-spacing-2);
+    border: 1px dashed var(--wui-color-primary);
+    border-radius: var(--wc-radius);
+  }
+  .wc-editor .wc-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    inline-size: 100%;
+    block-size: auto;
+    padding-block: var(--wui-spacing-1);
+    text-align: start;
+    white-space: normal;
+    touch-action: pan-x pan-y;
+    cursor: grab;
+  }
+  .wc-entry .wui-button-label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-inline-size: 0;
+  }
+  .wc-entry-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .wc-entry-name [aria-hidden] {
+    color: var(--wui-color-primary);
+  }
+  .wc-entry-description {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--wui-color-muted-foreground);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  /* Canvas */
+  .wc-board {
+    min-inline-size: 0;
+    padding: clamp(0.5rem, 3vw, 2.5rem);
+    border-inline: var(--wc-line);
+    overflow: auto;
+    max-block-size: 80vh;
+    background-color: var(--wui-color-muted);
+    background-image: radial-gradient(var(--wui-color-border) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .wc-board-area {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    border-inline: var(--wc-line);
+  }
+  .wc-board-area .wc-board {
+    border-inline: 0;
+    flex: 1;
+  }
+  .wc-board[data-panning] .wc-overlay {
+    cursor: move;
+  }
+  .wc-viewbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-2) var(--wui-spacing-4);
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    border-block-end: var(--wc-line);
+  }
+  /* The zoom's percentage is as wide at 25 % as at 400 %. */
+  .wc-viewbar [data-zoom] {
+    display: inline-block;
+    min-inline-size: 4ch;
+    font-variant-numeric: tabular-nums;
+  }
+  .wc-choices {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+  .wc-choices .wc-row {
+    gap: var(--wui-spacing-1);
+  }
+  .wc-editor .wc-width {
+    inline-size: 6.5rem;
+  }
+  .wc-actions {
+    padding-block: var(--wui-spacing-2);
+  }
+  /* The stage is as wide as the design at its zoom; the board scrolls around it. */
+  .wc-canvas-row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    justify-content: center;
+  }
+  .wc-stage {
+    flex: none;
+    min-inline-size: 0;
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
+    box-shadow: var(--wui-shadow-sm);
+  }
+  /* Clipped, not a scroll container: a sticky element of the design sticks as the board scrolls. */
+  .wc-surface {
+    position: relative;
+    overflow: clip;
+  }
+  /*
+   * The design at its own width, scaled; a container, so it reflows as it would at that width.
+   * Always transformed (also at 100 %): the containing block of the design's `fixed` elements, so
+   * an overlay, a toast or a bottom bar is placed in the frame, never on the page.
+   */
+  .wc-frame {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    min-block-size: 20rem;
+    padding: var(--wui-spacing-4);
+    container-type: inline-size;
+    transform-origin: top left;
+    color: var(--wui-color-foreground);
+    background: var(--wui-color-background);
+  }
+  .wc-surface:dir(rtl) > .wc-frame {
+    transform-origin: top right;
+  }
+  .wc-design {
+    overflow-wrap: anywhere;
+  }
+  /* An empty container still has room to drop into. */
+  .wc-design div[data-genui-node]:empty,
+  .wc-design [data-wc-empty] {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    outline: 1px dashed var(--wui-color-border);
+    outline-offset: -1px;
+    background-image: repeating-linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--wui-color-muted-foreground) 22%, transparent) 0 1px,
+      transparent 1px 8px
+    );
+  }
+  .wc-design [data-wc-empty="inline"] {
+    display: inline-block;
+  }
+  .wc-editor .wc-resize {
+    flex: none;
+    align-self: stretch;
+    inline-size: 44px;
+    min-inline-size: 44px;
+    padding: 0;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .wc-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    cursor: grab;
+    /* A finger pans the page until a drag has really started (a held press, or the handle). */
+    touch-action: pan-x pan-y;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  [data-lifted] .wc-overlay,
+  [data-lifted] .wc-layer-row,
+  [data-lifted] .wc-entry {
+    touch-action: none;
+  }
+  .wc-overlay .wc-handle {
+    display: none;
+    place-items: center;
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-end: -2px;
+    inline-size: 44px;
+    block-size: 44px;
+    pointer-events: auto;
+    touch-action: none;
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+    border-radius: var(--wc-radius) var(--wc-radius) 0 0;
+    cursor: grab;
+  }
+  @media (any-pointer: coarse) {
+    .wc-overlay .wc-handle {
+      display: grid;
+    }
+  }
+  .wc-selection[data-extra] {
+    outline-style: dashed;
+  }
+  .wc-changed {
+    outline: 2px dotted var(--wui-color-primary);
+    outline-offset: 3px;
+  }
+  .wc-mark {
+    position: absolute;
+    inset-block-start: -0.75rem;
+    inset-inline-end: -0.75rem;
+    min-inline-size: 1.25rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    text-align: center;
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+    border-radius: 999px;
+  }
+  .wc-marquee {
+    outline: 1px dashed var(--wui-color-primary);
+    background: color-mix(in srgb, var(--wui-color-primary) 10%, transparent);
+  }
+  .wc-gap {
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--wui-color-background);
+    background: var(--wui-color-foreground);
+    border-radius: var(--wc-radius);
+  }
+  .wc-size {
+    font-weight: 400;
+  }
+
+  /* What a load changed */
+  .wc-changes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-2);
+    margin-block: var(--wui-spacing-3);
+    padding: var(--wui-spacing-3);
+    border: var(--wc-line);
+    border-inline-start: 3px solid var(--wui-color-primary);
+    border-radius: var(--wc-radius);
+    /* The panel scrolls, not its list: what a load removed is no button, and its Close button
+       always is, so a keyboard scrolls it (WCAG 2.1.1). */
+    max-block-size: 24rem;
+    overflow: auto;
+  }
+  .wc-changes-head {
+    justify-content: space-between;
+  }
+  .wc-changes h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  /* Focus lands here when the panel opens: always shown, whatever moved it. */
+  .wc-changes h2:focus {
+    outline: var(--wc-focus);
+    outline-offset: 2px;
+  }
+  .wc-changes ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .wc-editor .wc-change {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    padding-block: var(--wui-spacing-1);
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
+  }
+  [data-dragging] .wc-overlay {
+    cursor: grabbing;
+  }
+  .wc-overlay > * {
+    position: absolute;
+    box-sizing: border-box;
+    pointer-events: none;
+    border-radius: var(--wc-radius);
+  }
+  .wc-hover {
+    outline: 1px dashed var(--wui-color-primary);
+  }
+  .wc-selection {
+    outline: 2px solid var(--wui-color-primary);
+    outline-offset: 1px;
+  }
+  .wc-drop {
+    outline: 2px dashed var(--wui-color-primary);
+    background: color-mix(in srgb, var(--wui-color-primary) 8%, transparent);
+  }
+  .wc-line {
+    background: var(--wui-color-primary);
+  }
+  .wc-tag {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: -2px;
+    padding-inline: 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+    border-radius: var(--wc-radius) var(--wc-radius) 0 0;
+  }
+  .wc-editor .wc-inline-edit {
+    position: absolute;
+    z-index: 2;
+    max-inline-size: 100%;
+    box-shadow: var(--wui-shadow-md);
+    border: 2px solid var(--wui-color-primary);
+  }
+  .wc-stage:focus-visible {
+    outline: var(--wc-focus);
+    outline-offset: 3px;
+  }
+
+  /* Direct manipulation (Canvas.tsx, Handles.tsx): resize handles, alignment guides, the readout */
+  .wc-handles {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+  }
+  /*
+   * A 24 × 24 px target (WCAG 2.5.8), placed and sized by `handleTargets` (resize-model.ts): outside
+   * its edge but for 6 px, so targets never overlap and a press on the node itself reaches the
+   * node. The site's buttons take 44 px at least; these are exactly their target, so that goes.
+   */
+  .wc-editor .wc-handles .wc-handle-point {
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: 24px;
+    block-size: 24px;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    appearance: none;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .wc-editor .wc-handles[data-leaving] .wc-handle-point {
+    pointer-events: none;
+  }
+  /* The visible square, centred on the edge or corner point the handle moves. */
+  .wc-handle-mark {
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: 10px;
+    block-size: 10px;
+    translate: -50% -50%;
+    background: var(--wui-color-background);
+    border: 2px solid var(--wui-color-primary);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  .wc-handle-point:hover .wc-handle-mark,
+  .wc-handle-point:focus-visible .wc-handle-mark {
+    background: var(--wui-color-primary);
+  }
+  .wc-handle-point:focus-visible {
+    outline: var(--wc-focus);
+    outline-offset: 0;
+    border-radius: var(--wc-radius);
+  }
+  .wc-guide {
+    outline: 1px solid var(--wui-color-primary);
+  }
+  .wc-readout {
+    display: flex;
+    flex-direction: column;
+    padding: 0.125rem 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--wui-color-background);
+    background: var(--wui-color-foreground);
+  }
+  .wc-readout[data-snapped] {
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+  }
+  .wc-readout-hint {
+    font-size: 0.6875rem;
+  }
+  @keyframes wc-settle {
+    50% {
+      outline-offset: 4px;
+    }
+  }
+  @keyframes wc-handles-in {
+    from {
+      opacity: 0;
+      scale: 0.5;
+    }
+  }
+  @keyframes wc-handles-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes wc-snap {
+    50% {
+      scale: 1.08;
+    }
+  }
+  @keyframes wc-fold {
+    to {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--wui-spacing-1)));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Handles follow the selection from node to node; they appear and go with a fade. */
+    .wc-handles {
+      transition-property: left, top, width, height;
+      transition-duration: var(--wui-motion-duration-base);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+    .wc-handles .wc-handle-point {
+      transition-property: left, top;
+      transition-duration: var(--wui-motion-duration-base);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+    .wc-handles:not([data-leaving]) .wc-handle-mark {
+      animation: wc-handles-in var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    .wc-handles[data-leaving] {
+      animation: wc-handles-out var(--wui-motion-duration-fast) var(--wui-motion-easing-standard)
+        forwards;
+    }
+    .wc-selection[data-settled] {
+      animation: wc-settle var(--wui-motion-duration-base) var(--wui-motion-easing-standard);
+    }
+    .wc-guide {
+      animation: wc-appear var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    /* A layer branch folds away as it closes (it opens with wc-unfold below). */
+    .wc-layer > .wc-layer-closing {
+      animation: wc-fold var(--wui-motion-duration-fast) var(--wui-motion-easing-standard) forwards;
+    }
+    .wc-readout[data-snapped] {
+      animation: wc-snap var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    /* Mid-drag the outline and the handles are where the pointer puts them, with no delay. */
+    .wc-surface[data-gesture] .wc-selection,
+    .wc-surface[data-gesture] .wc-handles,
+    .wc-surface[data-gesture] .wc-handles .wc-handle-point {
+      transition: none;
+    }
+  }
+  /* End of direct manipulation */
+
+  /* Layer tree */
+  .wc-layers [role="tree"] {
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
+    padding-block: var(--wui-spacing-1);
+  }
+  .wc-layer:focus-visible {
+    outline: none;
+  }
+  .wc-layer:focus-visible > .wc-layer-row {
+    outline: var(--wc-focus);
+    outline-offset: -2px;
+  }
+  .wc-layer-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    min-block-size: 44px;
+    padding-inline-end: var(--wui-spacing-2);
+    border-inline-start: 3px solid transparent;
+    cursor: pointer;
+    touch-action: pan-x pan-y;
+    user-select: none;
+    font-size: 0.875rem;
+  }
+  .wc-layer-row:hover {
+    background: var(--wui-color-muted);
+  }
+  .wc-layer[aria-selected="true"] > .wc-layer-row {
+    background: var(--wui-color-muted);
+    border-inline-start-color: var(--wui-color-primary);
+    font-weight: 600;
+  }
+  .wc-twisty {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wc-layer-name {
+    flex: none;
+    font-size: 0.8rem;
+  }
+  .wc-layer-caption {
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--wui-color-muted-foreground);
+    font-weight: 400;
+  }
+  .wc-layer-slot {
+    flex: none;
+    margin-inline-start: var(--wui-spacing-1);
+    padding-inline: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
+  }
+  .wc-layer-row[data-drop]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+    background: var(--wui-color-primary);
+    block-size: 3px;
+  }
+  .wc-layer-row[data-drop="before"]::after {
+    inset-block-start: -1px;
+  }
+  .wc-layer-row[data-drop="after"]::after {
+    inset-block-end: -1px;
+  }
+  .wc-layer-row[data-drop="into"] {
+    outline: 2px dashed var(--wui-color-primary);
+    outline-offset: -2px;
+  }
+  .wc-layer-row[data-drop="into"]::after {
+    content: none;
+  }
+
+  /* Inspector */
+  .wc-inspector h2 code,
+  .wc-inspector h3 {
+    overflow-wrap: anywhere;
+  }
+  .wc-field {
+    display: grid;
+    gap: var(--wui-spacing-1);
+    padding-block: var(--wui-spacing-2);
+    border-block-start: var(--wc-line);
+  }
+  .wc-field[data-invalid] {
+    border-inline-start: 3px solid var(--wui-color-destructive);
+    padding-inline-start: var(--wui-spacing-2);
+  }
+  .wc-field-state {
+    justify-content: space-between;
+  }
+  /* Rows as JSON: a table's or a chart's data, a table's columns. */
+  .wc-field .wc-rows,
+  .wc-field textarea.wc-rows {
+    font: 0.85rem / 1.5 var(--wui-font-mono, monospace);
+    max-block-size: 40vh;
+  }
+  .wc-field .wc-rows-apply {
+    justify-self: start;
+  }
+  .wc-help,
+  .wc-hint {
+    margin: 0;
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .wc-hint {
+    margin-block: var(--wui-spacing-2);
+  }
+  .wc-issue,
+  .wc-refused {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--wui-color-destructive);
+    overflow-wrap: anywhere;
+  }
+  .wc-refused {
+    padding: var(--wui-spacing-3);
+    border: 1px solid currentColor;
+    border-radius: var(--wc-radius);
+  }
+  .wc-refused ul {
+    margin: 0;
+    padding-inline-start: var(--wui-spacing-5);
+  }
+  .wc-notice {
+    margin: 0;
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    font-size: 0.875rem;
+    border: 1px solid var(--wui-color-border);
+    border-inline-start: 3px solid var(--wui-color-primary);
+    border-radius: var(--wc-radius);
+    background: var(--wui-color-muted);
+  }
+
+  /* Other modes */
+  .wc-preview {
+    display: block;
+    inline-size: min(100%, 42rem);
+    block-size: 65vh;
+    min-block-size: 20rem;
+    margin-inline: auto;
+    border: 0;
+  }
+  .wc-code,
+  .wc-json {
+    margin-block: var(--wui-spacing-4);
+  }
+  .wc-editor textarea.wc-code,
+  .wc-editor .wc-json textarea {
+    font: 0.9rem / 1.6 monospace;
+    padding: var(--wui-spacing-4);
+    max-block-size: 60vh;
+    overflow: auto;
+    background: var(--wui-color-muted);
+    border-radius: var(--wc-radius);
+  }
+  /* Two lines kept for what the workbench says, so a shorter message does not shorten the page. */
+  .wc-status {
+    margin-block: var(--wui-spacing-2) 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    min-block-size: 3lh;
+    overflow-wrap: anywhere;
+  }
+
+  /* The open design: its name, its actions, whether it is saved */
+  .wc-editor .wc-docbar {
+    margin: 0 0 var(--wui-spacing-3);
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+  .wc-editor .wc-name {
+    inline-size: min(20rem, 100%);
+    font-weight: 600;
+  }
+  /*
+   * Whether the design is saved changes on its own as it is edited: it has a slot of its own, as
+   * tall as a button and of a width set here, not by its words, so the bar breaks its lines the
+   * same whatever it says (two lines of it fit in the slot).
+   */
+  .wc-save {
+    display: flex;
+    align-items: center;
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+    max-inline-size: 36rem;
+    min-block-size: 44px;
+    font-size: 0.875rem;
+    color: var(--wui-color-muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .wc-save[data-state="quota"],
+  .wc-save[data-state="unavailable"],
+  .wc-save[data-state="conflict"] {
+    color: var(--wui-color-destructive);
+  }
+  /*
+   * With folder sync the slot holds two lines, the save state and the sync state, each cut short
+   * rather than wrapped (the whole text stays the element's, and its title), and Stop syncing beside
+   * them: the slot is as tall as it was, whatever they say.
+   */
+  .wc-save[data-sync] {
+    gap: var(--wui-spacing-2);
+    block-size: var(--wui-size-target, 44px);
+    overflow-wrap: normal;
+  }
+  .wc-save-lines {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    line-height: 1.25;
+  }
+  .wc-save-line {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .wc-save[data-sync="unreadable"] .wc-sync-line,
+  .wc-save[data-sync="conflict"] .wc-sync-line,
+  .wc-save[data-sync="refused"] .wc-sync-line,
+  .wc-save[data-sync="stopped"]:not(
+      [data-reason="user"],
+      [data-reason="switched"],
+      [data-reason="deleted"]
+    )
+    .wc-sync-line {
+    color: var(--wui-color-destructive);
+  }
+  .wc-save .wc-sync-stop {
+    flex: none;
+  }
+  .wc-menu-hinted {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .wc-menu-hint {
+    max-inline-size: 22rem;
+    font-size: 0.8125rem;
+    color: var(--wui-color-muted-foreground);
+    white-space: normal;
+  }
+  /*
+   * A file the Composer refused: held at the viewport's bottom until it is closed, wherever the page
+   * is scrolled, instead of pushing the workbench down where the design bar is.
+   */
+  .wc-file-refused {
+    position: fixed;
+    inset-block-end: var(--wui-spacing-4);
+    inset-inline-end: var(--wui-spacing-4);
+    z-index: var(--wui-zIndex-toast);
+    box-sizing: border-box;
+    inline-size: min(32rem, calc(100vw - 2 * var(--wui-spacing-4)));
+    max-block-size: 50vh;
+    overflow: auto;
+    background: var(--wui-color-background);
+    box-shadow: var(--wui-shadow-md);
+  }
+  .wc-refused .wui-button {
+    margin-block-start: var(--wui-spacing-2);
+  }
+  .wc-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--wui-spacing-2);
+    margin-block-start: var(--wui-spacing-4);
+  }
+  .wc-docmenu {
+    max-block-size: min(70vh, 32rem);
+    overflow: auto;
+  }
+
+  /* A design file dragged over the page */
+  .wc-editor[data-dropping] {
+    outline: 3px dashed var(--wui-color-primary);
+    outline-offset: -3px;
+  }
+  .wc-drop-files {
+    position: fixed;
+    inset-block-start: var(--wui-spacing-4);
+    inset-inline: 0;
+    z-index: 10;
+    inline-size: fit-content;
+    margin-inline: auto;
+    padding: var(--wui-spacing-2) var(--wui-spacing-4);
+    border-radius: var(--wc-radius);
+    background: var(--wui-color-primary);
+    color: var(--wui-color-primary-foreground);
+    pointer-events: none;
+  }
+
+  /* The design's theme */
+  .wc-theme {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-2);
+    margin-block: var(--wui-spacing-3);
+    padding: var(--wui-spacing-3);
+    border: var(--wc-line);
+    border-inline-start: 3px solid var(--wui-color-primary);
+    border-radius: var(--wc-radius);
+  }
+  .wc-theme h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .wc-theme-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+    gap: var(--wui-spacing-3);
+  }
+  .wc-theme-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-1);
+    min-inline-size: 0;
+  }
+  .wc-field-error {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--wui-color-destructive);
+    overflow-wrap: anywhere;
+  }
+  .wc-theme ul {
+    margin: 0;
+    padding-inline-start: var(--wui-spacing-5);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 64rem) {
+    .wc-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .wc-layout[data-solo] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wc-board-area {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      border-inline: 0;
+      border-block-end: var(--wc-line);
+    }
+    .wc-editor .wc-panel {
+      max-block-size: 70vh;
+    }
+  }
+  @media (max-width: 40rem) {
+    .wc-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wc-frame {
+      min-block-size: 12rem;
+      padding: var(--wui-spacing-2);
+    }
+    .wc-editor .wc-panel {
+      max-block-size: none;
+      padding-inline: 0;
+    }
+  }
+
+  /* Placing in two dimensions */
+  .wc-half {
+    background: color-mix(in srgb, var(--wui-color-primary) 28%, transparent);
+    outline: 2px solid var(--wui-color-primary);
+    outline-offset: -2px;
+  }
+  .wc-lifted {
+    background: color-mix(in srgb, var(--wui-color-background) 60%, transparent);
+    outline: 1px dashed var(--wui-color-muted-foreground);
+  }
+  .wc-ghost {
+    position: fixed;
+    z-index: 10;
+    translate: 12px 12px;
+    padding: var(--wui-spacing-1) var(--wui-spacing-2);
+    font-family: var(--wui-font-mono, monospace);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    pointer-events: none;
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+    border-radius: var(--wc-radius);
+    box-shadow: var(--wui-shadow-md);
+  }
+  /* An empty container says it takes a drop. */
+  .wc-empty-hint {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wc-layer-row[data-drop-target] {
+    outline: 2px dashed var(--wui-color-primary);
+    outline-offset: -2px;
+  }
+  .wc-layer-target {
+    margin-inline-start: auto;
+    padding-inline: 0.375rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+    border-radius: var(--wc-radius);
+  }
+  .wc-layer-empty {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--wui-color-muted-foreground);
+  }
+
+  /* The workbench's own motion; with reduced motion everything is instant. */
+  @keyframes wc-appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes wc-unfold {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--wui-spacing-1)));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Selection follows moving nodes. The insertion line must mark the current
+       drop position immediately, with only the fade-in below. */
+    .wc-selection,
+    .wc-drop,
+    .wc-half,
+    .wc-changed {
+      transition-property: left, top, width, height, opacity;
+      transition-duration: var(--wui-motion-duration-base);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+    .wc-hover {
+      transition-property: left, top, width, height;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+    .wc-drop,
+    .wc-line,
+    .wc-half,
+    .wc-lifted,
+    .wc-ghost:not([data-landing]),
+    .wc-layer-target {
+      animation: wc-appear var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    .wc-layer > [role="group"],
+    .wc-changes {
+      animation: wc-unfold var(--wui-motion-duration-base) var(--wui-motion-easing-standard);
+    }
+    .wc-layer-row[data-drop]::after,
+    .wc-layer-row {
+      transition: background-color var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+  }
+}
+
+/* Layout fields and layout bar (LayoutFields.tsx, LayoutBar.tsx): one section, kept at the end. */
+@layer wui-docs {
+  /*
+   * The layout bar is one line of a fixed height, whatever is selected and however wide the
+   * page: its row is a label's line over a 44px control, and room below it for the scrollbar it
+   * shows when its content is wider than the board (it never wraps). Choosing another node changes
+   * what is on it, never its height, so the canvas under it stays where it is.
+   */
+  .wc-layoutbar {
+    --wc-bar-label: 1.25rem;
+    --wc-bar-row: calc(var(--wc-bar-label) + var(--wui-spacing-1) + 44px);
+    --wc-bar-scroll: var(--wui-spacing-4);
+    position: relative;
+    border-block-end: var(--wc-line);
+  }
+  .wc-layoutbar-strip {
+    box-sizing: border-box;
+    block-size: calc(var(--wc-bar-row) + 2 * var(--wui-spacing-2) + var(--wc-bar-scroll));
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    overflow: auto hidden;
+    scrollbar-width: thin;
+  }
+  .wc-layoutbar-row {
+    /* Holds the visually hidden legends, so they scroll and clip with the strip. */
+    position: relative;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: var(--wui-spacing-4);
+    block-size: var(--wc-bar-row);
+    min-inline-size: max-content;
+  }
+  .wc-layoutbar .wc-label {
+    line-height: var(--wc-bar-label);
+    white-space: nowrap;
+  }
+  .wc-layoutbar-target {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    white-space: nowrap;
+  }
+  .wc-layoutbar-item {
+    display: grid;
+    align-content: end;
+    gap: var(--wui-spacing-1);
+    min-inline-size: 0;
+  }
+  .wc-layoutbar-size {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--wui-spacing-4);
+  }
+  .wc-layoutbar-wrap {
+    margin-inline-start: auto;
+  }
+  .wc-layoutbar-row .wc-seg {
+    flex-wrap: nowrap;
+  }
+  /* A refusal floats under the bar, over the canvas, instead of making the bar taller. */
+  .wc-layoutbar-refusal {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: var(--wui-spacing-3);
+    z-index: var(--wui-zIndex-dropdown);
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    color: var(--wui-color-destructive);
+    border: 1px solid currentColor;
+    border-radius: var(--wc-radius);
+    background: var(--wui-color-background);
+    box-shadow: var(--wui-shadow-md);
+  }
+  .wc-align-trigger {
+    gap: var(--wui-spacing-2);
+    white-space: nowrap;
+  }
+  .wc-align-glyph {
+    display: grid;
+    grid-template-columns: repeat(3, 4px);
+    gap: 2px;
+  }
+  .wc-align-glyph > span {
+    inline-size: 4px;
+    block-size: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.35;
+  }
+  .wc-align-glyph > span[data-on] {
+    opacity: 1;
+    scale: 1.5;
+  }
+  .wc-align-pop {
+    display: grid;
+    gap: var(--wui-spacing-3);
+    padding: var(--wui-spacing-3);
+    color: var(--wui-color-foreground);
+    background: var(--wui-surface-overlay);
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
+    box-shadow: var(--wui-shadow-md);
+  }
+  .wc-seg-field,
+  .wc-pad-field,
+  .wc-layoutbar-item {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .wc-seg-field,
+  .wc-pad-field {
+    display: grid;
+    gap: var(--wui-spacing-1);
+    min-inline-size: 0;
+  }
+  .wc-seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-1);
+  }
+  .wc-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    gap: var(--wui-spacing-1);
+  }
+  .wc-editor .wc-pad-cell {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
+    background: var(--wui-color-background);
+    color: var(--wui-color-muted-foreground);
+    cursor: pointer;
+  }
+  .wc-editor .wc-pad-cell:hover {
+    background: var(--wui-color-muted);
+  }
+  .wc-editor .wc-pad-cell:focus-visible {
+    outline: var(--wc-focus);
+    outline-offset: 2px;
+  }
+  .wc-editor .wc-pad-cell[aria-pressed="true"] {
+    border-color: var(--wui-color-primary);
+    background: var(--wui-color-primary);
+    color: var(--wui-color-primary-foreground);
+  }
+  .wc-pad-dot {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .wc-length {
+    display: grid;
+    gap: var(--wui-spacing-1);
+    min-inline-size: 0;
+  }
+  .wc-length[data-invalid],
+  .wc-pad-field[data-invalid] {
+    border-inline-start: 3px solid var(--wui-color-destructive);
+    padding-inline-start: var(--wui-spacing-2);
+  }
+  .wc-length-row {
+    gap: var(--wui-spacing-1);
+  }
+  .wc-editor .wc-length-amount {
+    inline-size: 6rem;
+  }
+  .wc-layout-more > summary {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* What the bar holds fades in as the selection changes; its box stays as it is. */
+    .wc-layoutbar-row {
+      animation: wc-appear var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    .wc-editor .wc-pad-cell {
+      transition: background-color var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+  }
+
+  /* Accessibility diagnostics (Diagnostics.tsx): Core's findings on the canvas, the layers, the panel. */
+  /* On the canvas: a dashed outline and a sign with its number, inside the node's box past the 6 px a
+   * corner handle reaches into it, under the handles; drawn over the design, so no box moves. */
+  .wc-flagged {
+    outline: 2px dashed var(--wui-color-warning-text);
+    outline-offset: 1px;
+  }
+  .wc-flag {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    color: var(--wui-color-warning-foreground);
+    background: var(--wui-color-warning);
+    border-radius: var(--wc-radius);
+  }
+  .wc-layer-issues {
+    flex: none;
+    margin-inline-start: auto;
+    padding-inline: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    white-space: nowrap;
+    color: var(--wui-color-warning-text);
+    border: 1px solid currentColor;
+    border-radius: var(--wc-radius);
+  }
+  .wc-layer-issues[data-inside] {
+    border-style: dashed;
+  }
+  /* The entry: every text it can say is laid in one cell, so it is as wide as the widest of them. */
+  .wc-diagnostics-face {
+    display: inline-grid;
+    justify-items: start;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .wc-diagnostics-reserve,
+  .wc-diagnostics-label {
+    grid-area: 1 / 1;
+  }
+  .wc-diagnostics-reserve {
+    display: grid;
+    visibility: hidden;
+    block-size: 0;
+  }
+  .wc-diagnostics-reserve > * {
+    grid-area: 1 / 1;
+  }
+  .wc-diagnostics-entry[data-checked="issues"] .wc-diagnostics-label {
+    color: var(--wui-color-warning-text);
+  }
+  /*
+   * Checked again after a change: the count and the list stay as they are; a thin line over the
+   * entry's lower edge says a newer result is coming. It is laid over the entry, so it takes no
+   * room and the entry keeps its size.
+   */
+  .wc-diagnostics-entry {
+    position: relative;
+  }
+  .wc-diagnostics[aria-busy="true"] .wc-diagnostics-entry::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--wui-spacing-3);
+    inset-block-end: var(--wui-spacing-1);
+    block-size: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wc-diagnostics[aria-busy="true"] .wc-diagnostics-entry::after {
+      animation: wc-diagnostics-busy var(--wui-motion-duration-slower)
+        var(--wui-motion-easing-standard) 2 alternate;
+    }
+  }
+  @keyframes wc-diagnostics-busy {
+    from {
+      opacity: 0.15;
+    }
+    to {
+      opacity: 0.6;
+    }
+  }
+  .wc-diagnostics-pop {
+    display: grid;
+    gap: var(--wui-spacing-2);
+    inline-size: min(28rem, calc(100vw - 2 * var(--wui-spacing-4)));
+    max-block-size: min(28rem, 70vh);
+    overflow: auto;
+    padding: var(--wui-spacing-3);
+    color: var(--wui-color-foreground);
+    background: var(--wui-surface-overlay);
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
+    box-shadow: var(--wui-shadow-md);
+  }
+  .wc-diagnostics-pop p {
+    margin: 0;
+  }
+  .wc-diagnostics-list,
+  .wc-node-diagnostics ul {
+    display: grid;
+    gap: var(--wui-spacing-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wc-editor .wc-diagnostic-item {
+    justify-content: start;
+    align-items: baseline;
+    gap: var(--wui-spacing-2);
+    inline-size: 100%;
+    block-size: auto;
+    white-space: normal;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .wc-diagnostic-item code,
+  .wc-node-diagnostics code {
+    flex: none;
+    white-space: nowrap;
+  }
+  .wc-node-diagnostics {
+    margin-block: var(--wui-spacing-3);
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    border: var(--wc-line);
+    border-inline-start: 3px solid var(--wui-color-warning-text);
+    border-radius: var(--wc-radius);
+  }
+  .wc-node-diagnostics h3 {
+    margin-block: 0 var(--wui-spacing-2);
+    color: var(--wui-color-warning-text);
+  }
+  .wc-node-diagnostics li + li {
+    padding-block-start: var(--wui-spacing-2);
+    border-block-start: var(--wc-line);
+  }
+  .wc-node-diagnostics p {
+    margin-block: 0 var(--wui-spacing-1);
+    overflow-wrap: anywhere;
+  }
+  .wc-diagnostic-docs {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--wui-color-primary);
+  }
+}

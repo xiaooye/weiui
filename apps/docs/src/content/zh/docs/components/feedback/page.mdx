@@ -1,0 +1,212 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { AlertDemo } from "../../../../../components/demos/AlertDemo";
+import { AlertDismissibleDemo } from "../../../../../components/demos/AlertDismissibleDemo";
+import { SpinnerDemo } from "../../../../../components/demos/SpinnerDemo";
+import { EmptyStateDemo } from "../../../../../components/demos/EmptyStateDemo";
+
+# 反馈
+
+操作发生后，用户需要知道结果、进展及下一步能做什么。根据消息是否需要保留、任务是否仍在进行以及内容是否为空来选择反馈组件。
+
+## 提示消息（Alert）
+
+<Runtimes name="Alert" />
+
+<RuntimeTabs component="Alert" />
+
+Alert 适合在当前页面中展示确认信息、警告或说明。各变体自带图标，可自定义或传入 `null` 隐藏，文本颜色已通过对比度验证。
+
+<Preview label="警告提示样式">
+  <AlertDemo />
+</Preview>
+
+```tsx
+import { Alert, AlertTitle, AlertDescription } from "@weiui/react";
+
+<Alert color="info">
+  <AlertTitle>Info</AlertTitle>
+  <AlertDescription>We just updated our terms.</AlertDescription>
+</Alert>
+```
+
+### 带操作与关闭按钮
+
+消息需要用户进一步处理时，可以加入“撤销”等操作，也可提供关闭按钮，在阅读后移除消息。
+
+<Preview label="带操作的可关闭提示">
+  <AlertDismissibleDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Alert, AlertTitle, AlertDescription, Button } from "@weiui/react";
+
+const [shown, setShown] = useState(true);
+
+<>
+  {shown && (
+    <Alert
+      color="info"
+      dismissible
+      onDismiss={() => setShown(false)}
+      action={<Button size="sm" variant="outline">Undo</Button>}
+    >
+      <AlertTitle>Draft saved</AlertTitle>
+      <AlertDescription>Autosaved 12 seconds ago.</AlertDescription>
+    </Alert>
+  )}
+</>
+```
+
+### 隐藏或替换图标
+
+```tsx
+import { Alert, AlertTitle, AlertDescription } from "@weiui/react";
+import { Zap } from "@weiui/icons/react";
+
+{/* Remove the default icon */}
+<Alert color="warning" icon={null}>
+  <AlertTitle>Heads up</AlertTitle>
+  <AlertDescription>No icon in this one.</AlertDescription>
+</Alert>
+
+{/* Swap in your own */}
+<Alert color="info" icon={<Zap size={18} aria-hidden />}>
+  <AlertTitle>New feature</AlertTitle>
+  <AlertDescription>Workflows ship today.</AlertDescription>
+</Alert>
+```
+
+### Alert 属性
+
+<ApiReference component="Alert" />
+
+### Alert 无障碍
+
+- 根元素带 `role="alert"`，所以 Alert 挂载时屏幕阅读器会播报。如果 Alert 在加载时就已存在（不是动态插入的），可以考虑改用普通的 Card。
+- `<AlertTitle>` 是 `<h5>`——请保持简短，把重点放在前面。
+- 破坏性变体同时带图标*和*标题，所以含义绝不只靠颜色传达。
+- 关闭按钮使用 `aria-label="Dismiss"`，按 Enter/Space 即可用键盘关闭。
+
+## 加载指示器（Spinner）
+
+<Runtimes name="Spinner" />
+
+<RuntimeTabs component="Spinner" />
+
+用于反馈进度无法量化的短时操作，例如加载表格或保存表单。耗时较长或分阶段的操作可使用 `<ProgressBar>`。
+
+<Preview label="加载指示器尺寸">
+  <SpinnerDemo />
+</Preview>
+
+```tsx
+import { Spinner } from "@weiui/react";
+
+<Spinner size="sm" />
+<Spinner size="md" label="Saving changes" />
+<Spinner size="lg" />
+```
+
+### 按钮内的加载指示
+
+```tsx
+<Button disabled>
+  <Spinner size="sm" label="Submitting" /> Submitting…
+</Button>
+```
+
+### 覆盖在加载区域上
+
+```tsx
+import { Spinner } from "@weiui/react";
+
+const loading = true;
+const data = ["Alpha", "Beta"];
+const ProjectList = ({ data }: { data: string[] }) => (
+  <ul>
+    {data.map((name) => (
+      <li key={name}>{name}</li>
+    ))}
+  </ul>
+);
+
+<div style={{ position: "relative", minHeight: 240 }} aria-busy={loading}>
+  {loading && (
+    <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
+      <Spinner size="lg" label="Loading projects" />
+    </div>
+  )}
+  <ProjectList data={data} />
+</div>
+```
+
+### Spinner 属性
+
+<ApiReference component="Spinner" />
+
+### Spinner 无障碍
+
+- 渲染时带 `role="status"` + `aria-label={label}`。对辅助技术是礼貌的播报，不会打断。
+- 可见标签保留在 DOM 里（在 `wui-sr-only` 中），所以仍然能到达屏幕阅读器；它不会在视觉上渲染出来。
+- 在 `prefers-reduced-motion: reduce` 下，圆圈不再转动，改为在原地脉动；状态仍会被播报。
+
+## 空状态（EmptyState）
+
+<Runtimes name="EmptyState" />
+
+<RuntimeTabs component="EmptyState" />
+
+列表尚无数据、搜索没有结果等场景，可以用 EmptyState 说明原因并告知用户下一步。组件需要标题，也可增加说明、插图和操作按钮。
+
+<Preview label="带插图和操作的空状态">
+  <EmptyStateDemo />
+</Preview>
+
+```tsx
+import { EmptyState, Button } from "@weiui/react";
+
+<EmptyState
+  title="No projects yet"
+  description="Create your first project to start collaborating with your team."
+  icon={<img src="/illustrations/empty.svg" alt="" />}
+  action={<Button>Create project</Button>}
+/>
+```
+
+### 尺寸和方向
+
+```tsx
+<EmptyState size="sm" title="Nothing here" description="Add items to get started." />
+<EmptyState size="lg" title="No matches" description="Try different filters." />
+<EmptyState
+  orientation="horizontal"
+  title="Connect a repo"
+  description="Import a Git repository to deploy automatically."
+  action={<Button>Connect</Button>}
+/>
+```
+
+### EmptyState 属性
+
+<ApiReference component="EmptyState" />
+
+### EmptyState 无障碍
+
+- `title` 渲染为 `<h3>`，所以屏幕阅读器用户可以用标题快捷键导航到空状态。
+- 装饰性插图应该以 `<img alt="" aria-hidden />` 传入。让标题来承载含义。
+- 操作插槽接受任何可聚焦的元素——优先用 Button，这样补救的路在无障碍树里一目了然。
+- 空的数据区域应该包上 `role="region"`，并带上与它所替代的列表一致的 `aria-label`（例如 `"Projects"`），这样屏幕阅读器能播报这个变化。
+
+## 使用场景
+
+| 情形                                   | 组件                    |
+|--------------------------------------------|------------------------------|
+| 短暂的确认（“已保存”）          | Toast（→ [toast-chip-progress](/docs/components/toast-chip-progress)） |
+| 行内、不阻塞的消息             | **Alert**                    |
+| 破坏性操作的确认                  | Dialog（→ [overlays](/docs/components/overlays)） |
+| 短操作进行中                 | **Spinner**                  |
+| 可度量的多步进度              | ProgressBar                  |
+| 列表没有条目                         | **EmptyState**               |
+
+可关闭的页面消息用 Alert；尚在进行的任务用 Spinner；没有可展示数据时用 EmptyState，并在必要时给出原因和后续操作。

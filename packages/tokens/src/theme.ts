@@ -1,0 +1,680 @@
+/**
+ * `createTheme`: a complete WeiUI token set, light and dark, from a brand color and a few options,
+ * in which every contrast pair the components rely on meets its target by construction — each
+ * foreground's lightness is solved against its surfaces instead of being checked afterwards.
+ */
+import {
+  ACCEPTED_COLOR_SYNTAX,
+  compositeOver,
+  formatOklch,
+  formatSrgb,
+  gamutMapOklch,
+  limitChromaToP3,
+  type Oklch,
+  parseColor,
+  relativeLuminance,
+  srgbLuminance,
+} from "./color";
+import { CASCADE_LAYER_ORDER, COLOR_SCHEME, pathToCssVar } from "./generate-css";
+import { sourceTokens } from "./sources";
+import type { FlatToken } from "./types";
+
+export type Density = "compact" | "comfortable" | "spacious";
+export type Scheme = "light" | "dark";
+
+export interface ThemeFonts {
+  /** CSS font-family list for body text. Default `'Inter', system-ui, sans-serif`. */
+  sans?: string;
+  /** CSS font-family list for code. Default `'JetBrains Mono', monospace`. */
+  mono?: string;
+  /** CSS font-family list for headings. Defaults to `sans` (as today, where both are Inter). */
+  display?: string;
+}
+
+export interface ThemeInput {
+  /** The brand color, any syntax in `ACCEPTED_COLOR_SYNTAX`. Becomes `color.primary` (adjusted if it must be). */
+  brand: string;
+  /** A color whose hue and chroma tint the gray ramp; its lightness is ignored. Default `oklch(0.551 0.018 240)`. */
+  neutral?: string;
+  /** Scale factor for the corner radii, 0–4; 1 keeps today's radii, 0 squares every corner. */
+  radius?: number;
+  /** Spacing scale: `compact` ×0.75, `comfortable` ×1 (today), `spacious` ×1.25, rounded to 0.5px. */
+  density?: Density;
+  fonts?: ThemeFonts;
+}
+
+/**
+ * - `text` — body-size text, WCAG 1.4.6 AAA, 7:1: the foregrounds, and each accent's text step
+ *   (`color.primary-text`, …) on the surfaces and on the accent's own tint.
+ * - `ui-text` — the on-colors on the accent fills (solid buttons, badges), and the fills themselves
+ *   on the surfaces, held to 4.5:1, WeiUI's contract for accent fills.
+ * - `non-text` — borders that identify a control (`color.border-control`) and focus indicators,
+ *   WCAG 1.4.11 / 2.4.13, 3:1. `color.border` is decorative (cards, dividers) and has no target.
+ */
+export type ContrastKind = "text" | "ui-text" | "non-text";
+
+export const CONTRAST_TARGETS: Readonly<Record<ContrastKind, number>> = {
+  text: 7,
+  "ui-text": 4.5,
+  "non-text": 3,
+};
+
+export interface ThemePair {
+  scheme: Scheme;
+  fg: string;
+  /**
+   * A token, or an accent tint on a surface written `<accent> 20% over <surface>` — what
+   * `color-mix(in oklch, <accent> 20%, transparent)` shows on that surface (see `ACCENT_TINT`).
+   */
+  bg: string;
+  kind: ContrastKind;
+  target: number;
+  ratio: number;
+}
+
+export interface ThemeAdjustment {
+  scheme: Scheme;
+  token: string;
+  /** The value the inputs asked for. */
+  from: string;
+  /** The value emitted. */
+  to: string;
+  reason: string;
+}
+
+export interface Theme {
+  /** Every token the package emits, with the light scheme's values. */
+  light: FlatToken[];
+  /** Every token the package emits, with the dark scheme's values. */
+  dark: FlatToken[];
+  /** Every enforced pair, measured on the emitted values. */
+  pairs: ThemePair[];
+  /** Where an emitted color differs from what the inputs asked for, and why. */
+  adjustments: ThemeAdjustment[];
+}
+
+export class ThemeInputError extends Error {
+  constructor(message: string) {
+    super(`createTheme: ${message}`);
+    this.name = "ThemeInputError";
+  }
+}
+
+/** The inputs that reproduce today's shipped tokens. */
+export const DEFAULT_THEME_INPUT: Readonly<Required<Omit<ThemeInput, "fonts">>> & {
+  fonts: Readonly<Required<ThemeFonts>>;
+} = {
+  brand: "oklch(0.546 0.245 263)",
+  neutral: "oklch(0.551 0.018 240)",
+  radius: 1,
+  density: "comfortable",
+  fonts: {
+    sans: "'Inter', system-ui, sans-serif",
+    mono: "'JetBrains Mono', monospace",
+    display: "'Inter', system-ui, sans-serif",
+  },
+};
+
+const DENSITY_SCALE: Record<Density, number> = { compact: 0.75, comfortable: 1, spacious: 1.25 };
+const INPUT_KEYS = ["brand", "neutral", "radius", "density", "fonts"];
+const FONT_KEYS = ["sans", "mono", "display"] as const;
+/** Solved ratios clear their target by this much, so rounding in any consumer's math cannot tip them under. */
+const MARGIN = 0.01;
+
+/**
+ * The surfaces everything is drawn on. `color.muted` is one too: panels and read-only or disabled
+ * fields are filled with it, so text, control borders and rings sit on it.
+ */
+const SURFACES = [
+  "color.background",
+  "color.card",
+  "color.muted",
+  "surface.raised",
+  "surface.overlay",
+  "surface.sunken",
+];
+
+/** Accent fills, the on-color for each, and each accent's body-size text step. */
+const FILLS = [
+  ["color.primary", "color.primary-foreground", "color.primary-text"],
+  ["color.destructive", "color.destructive-foreground", "color.destructive-text"],
+  ["color.success", "color.success-foreground", "color.success-text"],
+  ["color.warning", "color.warning-foreground", "color.warning-text"],
+] as const;
+
+/**
+ * The strongest tint of an accent the stylesheets put under that accent's text: hover, selected
+ * and soft states are `color-mix(in oklch, <accent> N%, transparent)` with N up to 20.
+ */
+export const ACCENT_TINT = 0.2;
+
+const tintOf = (fill: string, surface: string) =>
+  `${fill} ${Math.round(ACCENT_TINT * 100)}% over ${surface}`;
+const TINT = /^(\S+) (\d+(?:\.\d+)?)% over (\S+)$/;
+
+/** Every pair the generator enforces, the same in both schemes. */
+export const ENFORCED_PAIRS: readonly { fg: string; bg: string; kind: ContrastKind }[] = [
+  ...["color.foreground", "color.card-foreground", "color.muted-foreground"].flatMap((fg) =>
+    SURFACES.map((bg) => ({ fg, bg, kind: "text" as const })),
+  ),
+  ...SURFACES.map((bg) => ({ fg: "color.border-control", bg, kind: "non-text" as const })),
+  ...SURFACES.map((bg) => ({ fg: "color.ring", bg, kind: "non-text" as const })),
+  ...FILLS.flatMap(([fill, onFill, text]) => [
+    ...SURFACES.map((bg) => ({ fg: fill, bg, kind: "ui-text" as const })),
+    { fg: onFill, bg: fill, kind: "ui-text" as const },
+    ...SURFACES.flatMap((bg) => [
+      { fg: text, bg, kind: "text" as const },
+      { fg: text, bg: tintOf(fill, bg), kind: "text" as const },
+    ]),
+  ]),
+];
+
+/**
+ * The CSS color a pair's side stands for, given a scheme's token values: the token's value, or
+ * for a tint (`<accent> 20% over <surface>`) the composited color as `rgb()`.
+ */
+export function pairColor(values: ReadonlyMap<string, string | number>, name: string): string {
+  const tint = TINT.exec(name);
+  if (!tint) return String(values.get(name));
+  const [, fill, percent, surface] = tint as unknown as [string, string, string, string];
+  return formatSrgb(
+    compositeOver(
+      parseColor(String(values.get(fill))) as Oklch,
+      Number(percent) / 100,
+      parseColor(String(values.get(surface))) as Oklch,
+    ),
+  );
+}
+
+interface Normalized {
+  brand: Oklch;
+  neutral: Oklch;
+  radius: number;
+  density: Density;
+  fonts: Required<ThemeFonts>;
+}
+
+/** Generates the full token set for light and dark from `input`; throws `ThemeInputError` on bad input. */
+export function createTheme(input: ThemeInput): Theme {
+  const options = normalize(input);
+  const base = sourceTokens();
+  const template = new Map(base.map((t) => [t.path.join("."), t.token.$value]));
+  const ramps = buildRamps(options, template);
+  const adjustments: ThemeAdjustment[] = [];
+  const pairs: ThemePair[] = [];
+  const schemes = {} as Record<Scheme, Map<string, string>>;
+  for (const scheme of ["light", "dark"] as const) {
+    const preferred = preferredColors(scheme, ramps, template);
+    schemes[scheme] = solveScheme(scheme, preferred, adjustments, pairs);
+  }
+  const radiusTokens = new Set(["shape.radius.none", "shape.radius.full"]);
+  const build = (scheme: Scheme): FlatToken[] =>
+    base.map(({ path, token }) => {
+      const key = path.join(".");
+      const solved = schemes[scheme].get(key);
+      if (solved !== undefined)
+        return { path, token: { ...token, $value: solved, $type: "color" } };
+      const ramp = ramps.values.get(key);
+      if (ramp !== undefined) return { path, token: { ...token, $value: formatOklch(ramp) } };
+      const value = token.$value;
+      if (path[0] === "spacing" && typeof value === "string") {
+        return {
+          path,
+          token: { ...token, $value: scalePx(value, DENSITY_SCALE[options.density]) },
+        };
+      }
+      if (key.startsWith("shape.radius.") && !radiusTokens.has(key) && typeof value === "string") {
+        return { path, token: { ...token, $value: scalePx(value, options.radius) } };
+      }
+      if (key.startsWith("font.family.")) {
+        const font = options.fonts[path[2] as keyof ThemeFonts];
+        if (font !== undefined) return { path, token: { ...token, $value: font } };
+      }
+      return { path, token: { ...token } };
+    });
+  return { light: build("light"), dark: build("dark"), pairs, adjustments };
+}
+
+// --- input ------------------------------------------------------------------------------------
+
+function normalize(input: unknown): Normalized {
+  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+    throw new ThemeInputError(
+      `pass an options object with at least a brand color, e.g. createTheme({ brand: "#155dfc" })`,
+    );
+  }
+  const record = input as Record<string, unknown>;
+  for (const key of Object.keys(record)) {
+    if (!INPUT_KEYS.includes(key)) {
+      throw new ThemeInputError(
+        `unknown option "${key}" — the options are ${INPUT_KEYS.join(", ")}`,
+      );
+    }
+  }
+  if (record.brand === undefined) {
+    throw new ThemeInputError(`"brand" is required — pass a CSS color: ${ACCEPTED_COLOR_SYNTAX}`);
+  }
+  const brand = readColor("brand", record.brand);
+  const neutral = readColor("neutral", record.neutral ?? DEFAULT_THEME_INPUT.neutral);
+
+  const radius = record.radius ?? DEFAULT_THEME_INPUT.radius;
+  if (typeof radius !== "number" || !Number.isFinite(radius) || radius < 0 || radius > 4) {
+    throw new ThemeInputError(
+      `"radius" must be a scale factor from 0 to 4 (1 keeps today's radii, 0 squares the corners); got ${describe(radius)}`,
+    );
+  }
+  const density = record.density ?? DEFAULT_THEME_INPUT.density;
+  if (typeof density !== "string" || !(density in DENSITY_SCALE)) {
+    throw new ThemeInputError(
+      `"density" must be "compact", "comfortable" or "spacious"; got ${describe(density)}`,
+    );
+  }
+
+  const fontsInput = record.fonts ?? {};
+  if (typeof fontsInput !== "object" || fontsInput === null || Array.isArray(fontsInput)) {
+    throw new ThemeInputError(`"fonts" must be an object like { sans: "'Inter', sans-serif" }`);
+  }
+  const fontRecord = fontsInput as Record<string, unknown>;
+  for (const key of Object.keys(fontRecord)) {
+    if (!(FONT_KEYS as readonly string[]).includes(key)) {
+      throw new ThemeInputError(`unknown font "${key}" — the fonts are ${FONT_KEYS.join(", ")}`);
+    }
+  }
+  const font = (key: (typeof FONT_KEYS)[number], fallback: string): string => {
+    const value = fontRecord[key];
+    if (value === undefined) return fallback;
+    if (typeof value !== "string" || value.trim() === "" || /[;{}<>\r\n]/.test(value)) {
+      throw new ThemeInputError(
+        `"fonts.${key}" must be a CSS font-family list such as "'Inter', system-ui, sans-serif" (no ; { } < > or line breaks); got ${describe(value)}`,
+      );
+    }
+    return value.trim();
+  };
+  const sans = font("sans", DEFAULT_THEME_INPUT.fonts.sans);
+  const fonts = {
+    sans,
+    mono: font("mono", DEFAULT_THEME_INPUT.fonts.mono),
+    display: font(
+      "display",
+      fontRecord.sans === undefined ? DEFAULT_THEME_INPUT.fonts.display : sans,
+    ),
+  };
+  return { brand, neutral, radius, density: density as Density, fonts };
+}
+
+function readColor(name: string, value: unknown): Oklch {
+  const parsed = typeof value === "string" ? parseColor(value) : undefined;
+  if (!parsed) {
+    throw new ThemeInputError(
+      `"${name}" must be a CSS color string — ${ACCEPTED_COLOR_SYNTAX}; got ${describe(value)}`,
+    );
+  }
+  if (parsed.alpha < 1) {
+    throw new ThemeInputError(
+      `"${name}" must be opaque — contrast against a translucent color depends on what is behind it; got ${describe(value)}`,
+    );
+  }
+  return parsed;
+}
+
+function describe(value: unknown): string {
+  return typeof value === "string" ? JSON.stringify(value) : String(value);
+}
+
+function scalePx(value: string, factor: number): string {
+  const match = /^(-?\d*\.?\d+)px$/.exec(value);
+  if (!match || factor === 1) return value;
+  const scaled = Math.round(Number(match[1]) * factor * 2) / 2;
+  return `${scaled}px`;
+}
+
+// --- ramps --------------------------------------------------------------------------------------
+
+interface Ramps {
+  /** `color.neutral.*` and `color.blue.*` (the brand ramp; the name is kept for compatibility). */
+  values: Map<string, Oklch>;
+  neutral: (step: string) => Oklch;
+  /** A neutral at a lightness off the ramp, with the template's chroma at that point. */
+  neutralAt: (l: number, templateChroma: number) => Oklch;
+  /** The brand step, `offset` steps toward the light end (negative) or the dark end (positive). */
+  brand: (offset: number) => Oklch;
+}
+
+function buildRamps(options: Normalized, template: Map<string, string | number>): Ramps {
+  const steps = (family: string) =>
+    [...template.keys()]
+      .filter((k) => k.startsWith(`color.${family}.`))
+      .map((k) => ({ key: k, color: parseColor(String(template.get(k))) as Oklch }));
+  const values = new Map<string, Oklch>();
+
+  const neutralSteps = steps("neutral");
+  const refChroma = Math.max(...neutralSteps.map((s) => s.color.c));
+  const tint = (l: number, templateChroma: number): Oklch =>
+    limitChromaToP3({
+      l,
+      c: refChroma > 0 ? (templateChroma * options.neutral.c) / refChroma : 0,
+      h: options.neutral.h,
+      alpha: 1,
+    });
+  for (const { key, color } of neutralSteps) values.set(key, tint(color.l, color.c));
+
+  // The brand takes the place of the template step nearest its lightness; the other steps keep the
+  // template's lightness, and its chroma and hue curve relative to that step.
+  const blueSteps = steps("blue");
+  let anchor = 0;
+  blueSteps.forEach((s, i) => {
+    const best = blueSteps[anchor] as (typeof blueSteps)[number];
+    if (Math.abs(s.color.l - options.brand.l) < Math.abs(best.color.l - options.brand.l))
+      anchor = i;
+  });
+  const anchorColor = (blueSteps[anchor] as (typeof blueSteps)[number]).color;
+  // Chroma is held to the Display P3 boundary — times the template step's own excess over it, where
+  // the shipped ramp reaches past P3 (blue.400), so the default brand reproduces it exactly.
+  const p3Max = (l: number, h: number) => limitChromaToP3({ l, c: 0.5, h, alpha: 1 }).c;
+  const brandSteps = blueSteps.map(({ key, color }, i) => {
+    const scaled: Oklch = {
+      l: i === anchor ? options.brand.l : color.l,
+      c: anchorColor.c > 0 ? (options.brand.c * color.c) / anchorColor.c : options.brand.c,
+      h: options.brand.h + (color.h - anchorColor.h),
+      alpha: 1,
+    };
+    const allowance = Math.max(1, color.c / Math.max(p3Max(color.l, color.h), 1e-6));
+    const value = { ...scaled, c: Math.min(scaled.c, p3Max(scaled.l, scaled.h) * allowance) };
+    values.set(key, value);
+    return value;
+  });
+
+  return {
+    values,
+    neutral: (step) => values.get(`color.neutral.${step}`) as Oklch,
+    neutralAt: tint,
+    brand: (offset) =>
+      brandSteps[Math.min(brandSteps.length - 1, Math.max(0, anchor + offset))] as Oklch,
+  };
+}
+
+/** What each semantic color would be if contrast needed no adjustment: today's mapping, re-tinted. */
+function preferredColors(
+  scheme: Scheme,
+  ramps: Ramps,
+  template: Map<string, string | number>,
+): Map<string, Oklch> {
+  const n = ramps.neutral;
+  const status = (key: string) => parseColor(String(template.get(key))) as Oklch;
+  const light = scheme === "light";
+  const entries: [string, Oklch][] = [
+    ["color.background", light ? n("0") : n("950")],
+    ["color.foreground", light ? n("950") : n("50")],
+    ["color.card", light ? n("0") : n("900")],
+    ["color.card-foreground", light ? n("950") : n("50")],
+    ["color.muted", light ? n("100") : n("800")],
+    ["color.muted-foreground", light ? n("600") : ramps.neutralAt(0.732, 0.015)],
+    ["color.border", light ? n("200") : n("700")],
+    // Solved to 3:1; it starts from the ramp step nearest that, so it changes as little as it can.
+    ["color.border-control", light ? n("400") : n("500")],
+    ["surface.raised", light ? n("0") : n("900")],
+    ["surface.overlay", light ? n("0") : n("900")],
+    ["surface.sunken", light ? n("50") : n("950")],
+    // Today: light primary is the brand (blue.600), dark primary one step lighter (blue.500).
+    ["color.primary", ramps.brand(light ? 0 : -1)],
+    ["color.primary-foreground", light ? n("0") : n("950")],
+    ["color.destructive", status("color.destructive")],
+    ["color.destructive-foreground", n("0")],
+    ["color.success", status("color.success")],
+    ["color.success-foreground", n("0")],
+    ["color.warning", status("color.warning")],
+    ["color.warning-foreground", n("950")],
+  ];
+  return new Map(entries);
+}
+
+// --- solving ------------------------------------------------------------------------------------
+
+interface Emitted {
+  value: string;
+  luminance: number;
+}
+
+function emit(color: Oklch): Emitted {
+  const value = formatOklch(gamutMapOklch(color));
+  // Measure what is written, after rounding, exactly as a reader of the token would.
+  return { value, luminance: relativeLuminance(parseColor(value) as Oklch) };
+}
+
+function ratioOf(a: number, b: number): number {
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+/**
+ * The lightness nearest the preferred one at which the color clears `target` against every
+ * surface (and `extra`, if given), hue and chroma kept (chroma reduced where sRGB requires).
+ */
+function solveLightness(
+  preferred: Oklch,
+  surfaces: number[],
+  target: number,
+  extra: (candidate: Emitted) => boolean = () => true,
+): Emitted {
+  const passes = (e: Emitted) =>
+    surfaces.every((s) => ratioOf(e.luminance, s) >= target + MARGIN) && extra(e);
+  for (let step = 0; step <= 1000; step++) {
+    for (const l of new Set([preferred.l - step / 1000, preferred.l + step / 1000])) {
+      if (l < 0 || l > 1) continue;
+      const candidate = emit({ ...preferred, l });
+      if (passes(candidate)) return candidate;
+    }
+  }
+  // Unreachable: black or white clears 7:1 against any surface set of one scheme, and a fill is
+  // only accepted where they also clear it on the fill's tints. Fail loudly.
+  throw new Error(`createTheme: no lightness reaches ${target}:1 for ${formatOklch(preferred)}`);
+}
+
+function solveScheme(
+  scheme: Scheme,
+  preferred: Map<string, Oklch>,
+  adjustments: ThemeAdjustment[],
+  pairs: ThemePair[],
+): Map<string, string> {
+  const out = new Map<string, Emitted>();
+  const want = (key: string) => preferred.get(key) as Oklch;
+  const got = (key: string) => out.get(key) as Emitted;
+  const note = (key: string, from: Oklch, reason: string) => {
+    const to = got(key).value;
+    if (to !== formatOklch(from)) {
+      adjustments.push({ scheme, token: key, from: formatOklch(from), to, reason });
+    }
+  };
+  const describeShortfall = (key: string, bgs: string[], target: number) => {
+    const before = emit(want(key));
+    const worst = bgs
+      .map((bg) => ({ bg, ratio: ratioOf(before.luminance, got(bg).luminance) }))
+      .sort((a, b) => a.ratio - b.ratio)[0] as { bg: string; ratio: number };
+    if (worst.ratio >= target + MARGIN) return "mapped into the sRGB gamut before measuring";
+    return `${worst.ratio.toFixed(2)}:1 on ${worst.bg} is under ${target}:1; lightness solved to ${parseColor(got(key).value)?.l.toFixed(3)}`;
+  };
+
+  // Surfaces are the fixed points; everything drawn on them is solved against them.
+  for (const key of SURFACES) {
+    out.set(key, emit(want(key)));
+    note(key, want(key), "mapped into the sRGB gamut");
+  }
+  const lum = (keys: string[]) => keys.map((k) => got(k).luminance);
+
+  const solve = (
+    key: string,
+    bgs: string[],
+    kind: ContrastKind,
+    extra?: (candidate: Emitted) => boolean,
+  ) => {
+    const target = CONTRAST_TARGETS[kind];
+    out.set(key, solveLightness(want(key), lum(bgs), target, extra));
+    note(key, want(key), describeShortfall(key, bgs, target));
+  };
+
+  for (const key of ["color.foreground", "color.card-foreground", "color.muted-foreground"]) {
+    solve(key, SURFACES, "text");
+  }
+  // Decorative (cards, dividers): kept as asked for. Controls draw their boundary with
+  // `color.border-control`, which holds 3:1 on every surface.
+  out.set("color.border", emit(want("color.border")));
+  note("color.border", want("color.border"), "mapped into the sRGB gamut");
+  solve("color.border-control", SURFACES, "non-text");
+
+  const uiText = CONTRAST_TARGETS["ui-text"];
+  for (const [fill, onFill, text] of FILLS) {
+    // On-colors in order of preference: today's, the scheme's neutral at the other end, then
+    // pure white and black.
+    const preferredOn = emit(want(onFill));
+    const darkNeutral = scheme === "light" ? got("color.foreground") : got("color.background");
+    const lightNeutral = scheme === "light" ? got("color.background") : got("color.foreground");
+    const candidates: Emitted[] = [
+      preferredOn,
+      (parseColor(preferredOn.value)?.l ?? 1) > 0.5 ? darkNeutral : lightNeutral,
+      { value: "oklch(1 0 0)", luminance: 1 },
+      { value: "oklch(0 0 0)", luminance: 0 },
+    ];
+    const readable = (fillLum: number) =>
+      candidates.find((c) => ratioOf(c.luminance, fillLum) >= uiText + MARGIN);
+    // The fill's tint on each surface, the backgrounds of hover, selected and soft states.
+    const tintsOf = (fillValue: string) =>
+      SURFACES.map((s) =>
+        srgbLuminance(
+          compositeOver(
+            parseColor(fillValue) as Oklch,
+            ACCENT_TINT,
+            parseColor(got(s).value) as Oklch,
+          ),
+        ),
+      );
+    // Whether some text color (white or black, the extremes) holds 7:1 on all of `backgrounds`.
+    const textTarget = CONTRAST_TARGETS.text + MARGIN;
+    const textPossible = (backgrounds: number[]) =>
+      backgrounds.every((b) => ratioOf(1, b) >= textTarget) ||
+      backgrounds.every((b) => ratioOf(0, b) >= textTarget);
+    // A fill holds 4.5:1 on the surfaces (large text, icons, outlines), some on-color has to
+    // read on it, and its text step has to be able to reach 7:1 on its tints.
+    solve(
+      fill,
+      SURFACES,
+      "ui-text",
+      (e) =>
+        readable(e.luminance) !== undefined &&
+        textPossible([...lum(SURFACES), ...tintsOf(e.value)]),
+    );
+    const chosen = readable(got(fill).luminance) as Emitted;
+    out.set(onFill, chosen);
+    const fromOn = want(onFill);
+    if (chosen.value !== formatOklch(fromOn)) {
+      const ratio = ratioOf(preferredOn.luminance, got(fill).luminance);
+      adjustments.push({
+        scheme,
+        token: onFill,
+        from: formatOklch(fromOn),
+        to: chosen.value,
+        reason: `${ratio.toFixed(2)}:1 on ${fill} is under ${uiText}:1; on-color switched`,
+      });
+    }
+    // The accent as body-size text (links, field messages, text buttons): the fill's hue and
+    // chroma at the lightness nearest it that holds 7:1 on every surface and on the accent's tint.
+    out.set(
+      text,
+      solveLightness(
+        parseColor(got(fill).value) as Oklch,
+        [...lum(SURFACES), ...tintsOf(got(fill).value)],
+        CONTRAST_TARGETS.text,
+      ),
+    );
+  }
+
+  // The focus ring follows the primary color, as today, and must hold 3:1 on every surface.
+  const ring = solveLightness(
+    parseColor(got("color.primary").value) as Oklch,
+    lum(SURFACES),
+    CONTRAST_TARGETS["non-text"],
+  );
+  out.set("color.ring", ring);
+  if (ring.value !== formatOklch(want("color.primary"))) {
+    adjustments.push({
+      scheme,
+      token: "color.ring",
+      from: formatOklch(want("color.primary")),
+      to: ring.value,
+      reason: "follows color.primary",
+    });
+  }
+
+  const values = new Map([...out].map(([k, v]) => [k, v.value]));
+  const luminanceOf = (name: string) => {
+    const color = pairColor(values, name);
+    const rgb = /^rgb\((.*)\)$/.exec(color);
+    if (!rgb) return relativeLuminance(parseColor(color) as Oklch);
+    const channels = (rgb[1] as string).split(" ").map((v) => Number(v) / 255);
+    return srgbLuminance(channels as [number, number, number]);
+  };
+  for (const { fg, bg, kind } of ENFORCED_PAIRS) {
+    pairs.push({
+      scheme,
+      fg,
+      bg,
+      kind,
+      target: CONTRAST_TARGETS[kind],
+      ratio: ratioOf(luminanceOf(fg), luminanceOf(bg)),
+    });
+  }
+  return values;
+}
+
+/**
+ * Audit the resolved custom properties of one mounted theme, e.g. getComputedStyle(panel).
+ * Unlike createTheme this never changes a color. A null ratio needs manual inspection
+ * (missing token, transparency, or color syntax outside the theme parser).
+ */
+export function inspectTheme(style: {
+  getPropertyValue(name: string): string;
+}): Array<Omit<ThemePair, "scheme" | "ratio"> & { ratio: number | null }> {
+  const values = new Map<string, string>();
+  const read = (name: string) => {
+    if (!values.has(name))
+      values.set(name, style.getPropertyValue(pathToCssVar(name.split("."))).trim());
+    return parseColor(values.get(name) ?? "")?.alpha === 1;
+  };
+  const color = (name: string) => {
+    const tint = TINT.exec(name);
+    if (tint ? !read(tint[1] as string) || !read(tint[3] as string) : !read(name)) return;
+    return parseColor(pairColor(values, name));
+  };
+  return ENFORCED_PAIRS.map(({ fg, bg, kind }) => {
+    const a = color(fg);
+    const b = color(bg);
+    return {
+      fg,
+      bg,
+      kind,
+      target: CONTRAST_TARGETS[kind],
+      ratio: a && b ? ratioOf(relativeLuminance(a), relativeLuminance(b)) : null,
+    };
+  });
+}
+
+// --- output -------------------------------------------------------------------------------------
+
+/**
+ * The theme as a stylesheet of `--wui-*` custom properties in the `wui-theme` layer: every token
+ * on `:root` (light), and on `.dark` each token whose dark value differs.
+ */
+export function themeToCss(theme: Theme, comment?: string): string {
+  const light = new Map(theme.light.map((t) => [t.path.join("."), t.token.$value]));
+  const lines: string[] = [];
+  if (comment) lines.push(`/* ${comment.replace(/\*\//g, "* /")} */`);
+  lines.push(CASCADE_LAYER_ORDER, "", "@layer wui-theme {", COLOR_SCHEME.light);
+  for (const { path, token } of theme.light)
+    lines.push(`    ${pathToCssVar(path)}: ${token.$value};`);
+  lines.push("  }", "", COLOR_SCHEME.dark);
+  for (const { path, token } of theme.dark) {
+    if (light.get(path.join(".")) !== token.$value) {
+      lines.push(`    ${pathToCssVar(path)}: ${token.$value};`);
+    }
+  }
+  lines.push("  }", "}", "");
+  return lines.join("\n");
+}

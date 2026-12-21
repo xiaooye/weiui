@@ -1,0 +1,400 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`native snapshots > Kotlin 1`] = `
+"/*
+ * Generated from the WeiUI design tokens — do not edit.
+ * Colors: OKLCH sources gamut-mapped to sRGB (CSS Color 4, chroma reduction, ΔEOK 0.02), 8 bits per channel.
+ * Lengths: CSS px, rem converted at 16px per rem; 1 pt / dp / sp / DIP = 1 CSS px at default scale.
+ */
+package com.weiui.tokens
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/** A color in both schemes. */
+data class WeiColor(val light: Color, val dark: Color)
+
+object WeiTokens {
+    object Colors {
+        val neutral0 = WeiColor(light = Color(0xFFFFFFFF), dark = Color(0xFFFFFFFF))
+        val neutral50 = WeiColor(light = Color(0xFFF9FAFB), dark = Color(0xFFF9FAFB))
+        val neutral100 = WeiColor(light = Color(0xFFF2F4F6), dark = Color(0xFFF2F4F6))
+        val neutral200 = WeiColor(light = Color(0xFFE4E8EB), dark = Color(0xFFE4E8EB))
+        val neutral300 = WeiColor(light = Color(0xFFCFD6DB), dark = Color(0xFFCFD6DB))
+        val neutral400 = WeiColor(light = Color(0xFF99A2A9), dark = Color(0xFF99A2A9))
+        val neutral500 = WeiColor(light = Color(0xFF69747C), dark = Color(0xFF69747C))
+        val neutral600 = WeiColor(light = Color(0xFF4B565D), dark = Color(0xFF4B565D))
+        val neutral700 = WeiColor(light = Color(0xFF384249), dark = Color(0xFF384249))
+        val neutral800 = WeiColor(light = Color(0xFF222A2F), dark = Color(0xFF222A2F))
+        val neutral900 = WeiColor(light = Color(0xFF13191D), dark = Color(0xFF13191D))
+        val neutral950 = WeiColor(light = Color(0xFF070B0E), dark = Color(0xFF070B0E))
+        val neutral1000 = WeiColor(light = Color(0xFF000000), dark = Color(0xFF000000))
+        val blue50 = WeiColor(light = Color(0xFFEEF6FE), dark = Color(0xFFEEF6FE))
+        val blue100 = WeiColor(light = Color(0xFFDBEAFE), dark = Color(0xFFDBEAFE))
+        val blue200 = WeiColor(light = Color(0xFFC1DAFF), dark = Color(0xFFC1DAFF))
+        val blue300 = WeiColor(light = Color(0xFF99C2FF), dark = Color(0xFF99C2FF))
+        val blue400 = WeiColor(light = Color(0xFF63A0FF), dark = Color(0xFF63A0FF))
+        val blue500 = WeiColor(light = Color(0xFF387DFF), dark = Color(0xFF387DFF))
+        val blue600 = WeiColor(light = Color(0xFF175DFC), dark = Color(0xFF175DFC))
+        val blue700 = WeiColor(light = Color(0xFF1048E6), dark = Color(0xFF1048E6))
+        val blue800 = WeiColor(light = Color(0xFF163CB8), dark = Color(0xFF163CB8))
+        val blue900 = WeiColor(light = Color(0xFF1D388E), dark = Color(0xFF1D388E))
+        val blue950 = WeiColor(light = Color(0xFF12235E), dark = Color(0xFF12235E))
+        val primary = WeiColor(light = Color(0xFF175DFC), dark = Color(0xFF4A8CFF))
+        val primaryForeground = WeiColor(light = Color(0xFFFFFFFF), dark = Color(0xFF070B0E))
+        val primaryText = WeiColor(light = Color(0xFF0022C6), dark = Color(0xFFAFD2FF))
+        val background = WeiColor(light = Color(0xFFFFFFFF), dark = Color(0xFF070B0E))
+        val foreground = WeiColor(light = Color(0xFF070B0E), dark = Color(0xFFF9FAFB))
+        val muted = WeiColor(light = Color(0xFFF2F4F6), dark = Color(0xFF222A2F))
+        val mutedForeground = WeiColor(light = Color(0xFF4A545C), dark = Color(0xFFABB5BC))
+        val card = WeiColor(light = Color(0xFFFFFFFF), dark = Color(0xFF13191D))
+        val cardForeground = WeiColor(light = Color(0xFF070B0E), dark = Color(0xFFF9FAFB))
+        val border = WeiColor(light = Color(0xFFE4E8EB), dark = Color(0xFF384249))
+        val borderControl = WeiColor(light = Color(0xFF858E95), dark = Color(0xFF69747C))
+        val ring = WeiColor(light = Color(0xFF175DFC), dark = Color(0xFF4A8CFF))
+        val ringSoft = WeiColor(light = Color(0x59175DFC), dark = Color(0x594A8CFF))
+        val destructive = WeiColor(light = Color(0xFFE20001), dark = Color(0xFFFF5148))
+        val destructiveForeground = WeiColor(light = Color(0xFFFFFFFF), dark = Color(0xFF070B0E))
+        val destructiveText = WeiColor(light = Color(0xFF7F0100), dark = Color(0xFFFFB9AF))
+        val success = WeiColor(light = Color(0xFF008125), dark = Color(0xFF00A549))
+        val successForeground = WeiColor(light = Color(0xFFFFFFFF), dark = Color(0xFF070B0E))
+        val successText = WeiColor(light = Color(0xFF004D00), dark = Color(0xFF65E686))
+        val warning = WeiColor(light = Color(0xFF9D6301), dark = Color(0xFFD18700))
+        val warningForeground = WeiColor(light = Color(0xFFFFFFFF), dark = Color(0xFF070B0E))
+        val warningText = WeiColor(light = Color(0xFF653701), dark = Color(0xFFFFC66E))
+        val surfaceRaised = WeiColor(light = Color(0xFFFFFFFF), dark = Color(0xFF13191D))
+        val surfaceOverlay = WeiColor(light = Color(0xFFFFFFFF), dark = Color(0xFF13191D))
+        val surfaceSunken = WeiColor(light = Color(0xFFF9FAFB), dark = Color(0xFF070B0E))
+    }
+
+    object Spacing {
+        val space0: Dp = 0.dp
+        val space1: Dp = 4.dp
+        val space2: Dp = 8.dp
+        val space3: Dp = 12.dp
+        val space4: Dp = 16.dp
+        val space5: Dp = 20.dp
+        val space6: Dp = 24.dp
+        val space8: Dp = 32.dp
+        val space10: Dp = 40.dp
+        val space12: Dp = 48.dp
+        val space16: Dp = 64.dp
+        val space20: Dp = 80.dp
+        val space24: Dp = 96.dp
+        val space0_5: Dp = 2.dp
+        val space1_5: Dp = 6.dp
+        val space2_5: Dp = 10.dp
+        val space3_5: Dp = 14.dp
+    }
+
+    object Radius {
+        val none: Dp = 0.dp
+        val sm: Dp = 4.dp
+        val base: Dp = 6.dp
+        val md: Dp = 8.dp
+        val lg: Dp = 12.dp
+        val xl: Dp = 16.dp
+        val radius2xl: Dp = 24.dp
+        val full: Dp = 9999.dp
+    }
+
+    object FontSize {
+        val xs: TextUnit = 12.sp
+        val sm: TextUnit = 14.sp
+        val base: TextUnit = 16.sp
+        val lg: TextUnit = 18.sp
+        val xl: TextUnit = 20.sp
+        val size2xl: TextUnit = 24.sp
+        val size3xl: TextUnit = 30.sp
+        val size4xl: TextUnit = 36.sp
+        val size5xl: TextUnit = 48.sp
+        val size6xl: TextUnit = 60.sp
+    }
+}
+"
+`;
+
+exports[`native snapshots > Swift 1`] = `
+"// Generated from the WeiUI design tokens — do not edit.
+// Colors: OKLCH sources gamut-mapped to sRGB (CSS Color 4, chroma reduction, ΔEOK 0.02), 8 bits per channel.
+// Lengths: CSS px, rem converted at 16px per rem; 1 pt / dp / sp / DIP = 1 CSS px at default scale.
+
+/// sRGB color, components 0–1.
+public struct WeiRGBA: Equatable, Sendable {
+    public let red: Double
+    public let green: Double
+    public let blue: Double
+    public let alpha: Double
+    public init(red: Double, green: Double, blue: Double, alpha: Double) {
+        self.red = red
+        self.green = green
+        self.blue = blue
+        self.alpha = alpha
+    }
+}
+
+/// A color in both schemes.
+public struct WeiColor: Equatable, Sendable {
+    public let light: WeiRGBA
+    public let dark: WeiRGBA
+    public init(light: WeiRGBA, dark: WeiRGBA) {
+        self.light = light
+        self.dark = dark
+    }
+}
+
+public enum WeiTokens {
+    /// Semantic and palette colors, light and dark.
+    public enum Colors {
+        public static let neutral0 = WeiColor(light: WeiRGBA(red: 1, green: 1, blue: 1, alpha: 1), dark: WeiRGBA(red: 1, green: 1, blue: 1, alpha: 1))
+        public static let neutral50 = WeiColor(light: WeiRGBA(red: 0.9765, green: 0.9804, blue: 0.9843, alpha: 1), dark: WeiRGBA(red: 0.9765, green: 0.9804, blue: 0.9843, alpha: 1))
+        public static let neutral100 = WeiColor(light: WeiRGBA(red: 0.949, green: 0.9569, blue: 0.9647, alpha: 1), dark: WeiRGBA(red: 0.949, green: 0.9569, blue: 0.9647, alpha: 1))
+        public static let neutral200 = WeiColor(light: WeiRGBA(red: 0.8941, green: 0.9098, blue: 0.9216, alpha: 1), dark: WeiRGBA(red: 0.8941, green: 0.9098, blue: 0.9216, alpha: 1))
+        public static let neutral300 = WeiColor(light: WeiRGBA(red: 0.8118, green: 0.8392, blue: 0.8588, alpha: 1), dark: WeiRGBA(red: 0.8118, green: 0.8392, blue: 0.8588, alpha: 1))
+        public static let neutral400 = WeiColor(light: WeiRGBA(red: 0.6, green: 0.6353, blue: 0.6627, alpha: 1), dark: WeiRGBA(red: 0.6, green: 0.6353, blue: 0.6627, alpha: 1))
+        public static let neutral500 = WeiColor(light: WeiRGBA(red: 0.4118, green: 0.4549, blue: 0.4863, alpha: 1), dark: WeiRGBA(red: 0.4118, green: 0.4549, blue: 0.4863, alpha: 1))
+        public static let neutral600 = WeiColor(light: WeiRGBA(red: 0.2941, green: 0.3373, blue: 0.3647, alpha: 1), dark: WeiRGBA(red: 0.2941, green: 0.3373, blue: 0.3647, alpha: 1))
+        public static let neutral700 = WeiColor(light: WeiRGBA(red: 0.2196, green: 0.2588, blue: 0.2863, alpha: 1), dark: WeiRGBA(red: 0.2196, green: 0.2588, blue: 0.2863, alpha: 1))
+        public static let neutral800 = WeiColor(light: WeiRGBA(red: 0.1333, green: 0.1647, blue: 0.1843, alpha: 1), dark: WeiRGBA(red: 0.1333, green: 0.1647, blue: 0.1843, alpha: 1))
+        public static let neutral900 = WeiColor(light: WeiRGBA(red: 0.0745, green: 0.098, blue: 0.1137, alpha: 1), dark: WeiRGBA(red: 0.0745, green: 0.098, blue: 0.1137, alpha: 1))
+        public static let neutral950 = WeiColor(light: WeiRGBA(red: 0.0275, green: 0.0431, blue: 0.0549, alpha: 1), dark: WeiRGBA(red: 0.0275, green: 0.0431, blue: 0.0549, alpha: 1))
+        public static let neutral1000 = WeiColor(light: WeiRGBA(red: 0, green: 0, blue: 0, alpha: 1), dark: WeiRGBA(red: 0, green: 0, blue: 0, alpha: 1))
+        public static let blue50 = WeiColor(light: WeiRGBA(red: 0.9333, green: 0.9647, blue: 0.9961, alpha: 1), dark: WeiRGBA(red: 0.9333, green: 0.9647, blue: 0.9961, alpha: 1))
+        public static let blue100 = WeiColor(light: WeiRGBA(red: 0.8588, green: 0.9176, blue: 0.9961, alpha: 1), dark: WeiRGBA(red: 0.8588, green: 0.9176, blue: 0.9961, alpha: 1))
+        public static let blue200 = WeiColor(light: WeiRGBA(red: 0.7569, green: 0.8549, blue: 1, alpha: 1), dark: WeiRGBA(red: 0.7569, green: 0.8549, blue: 1, alpha: 1))
+        public static let blue300 = WeiColor(light: WeiRGBA(red: 0.6, green: 0.7608, blue: 1, alpha: 1), dark: WeiRGBA(red: 0.6, green: 0.7608, blue: 1, alpha: 1))
+        public static let blue400 = WeiColor(light: WeiRGBA(red: 0.3882, green: 0.6275, blue: 1, alpha: 1), dark: WeiRGBA(red: 0.3882, green: 0.6275, blue: 1, alpha: 1))
+        public static let blue500 = WeiColor(light: WeiRGBA(red: 0.2196, green: 0.4902, blue: 1, alpha: 1), dark: WeiRGBA(red: 0.2196, green: 0.4902, blue: 1, alpha: 1))
+        public static let blue600 = WeiColor(light: WeiRGBA(red: 0.0902, green: 0.3647, blue: 0.9882, alpha: 1), dark: WeiRGBA(red: 0.0902, green: 0.3647, blue: 0.9882, alpha: 1))
+        public static let blue700 = WeiColor(light: WeiRGBA(red: 0.0627, green: 0.2824, blue: 0.902, alpha: 1), dark: WeiRGBA(red: 0.0627, green: 0.2824, blue: 0.902, alpha: 1))
+        public static let blue800 = WeiColor(light: WeiRGBA(red: 0.0863, green: 0.2353, blue: 0.7216, alpha: 1), dark: WeiRGBA(red: 0.0863, green: 0.2353, blue: 0.7216, alpha: 1))
+        public static let blue900 = WeiColor(light: WeiRGBA(red: 0.1137, green: 0.2196, blue: 0.5569, alpha: 1), dark: WeiRGBA(red: 0.1137, green: 0.2196, blue: 0.5569, alpha: 1))
+        public static let blue950 = WeiColor(light: WeiRGBA(red: 0.0706, green: 0.1373, blue: 0.3686, alpha: 1), dark: WeiRGBA(red: 0.0706, green: 0.1373, blue: 0.3686, alpha: 1))
+        public static let primary = WeiColor(light: WeiRGBA(red: 0.0902, green: 0.3647, blue: 0.9882, alpha: 1), dark: WeiRGBA(red: 0.2902, green: 0.549, blue: 1, alpha: 1))
+        public static let primaryForeground = WeiColor(light: WeiRGBA(red: 1, green: 1, blue: 1, alpha: 1), dark: WeiRGBA(red: 0.0275, green: 0.0431, blue: 0.0549, alpha: 1))
+        public static let primaryText = WeiColor(light: WeiRGBA(red: 0, green: 0.1333, blue: 0.7765, alpha: 1), dark: WeiRGBA(red: 0.6863, green: 0.8235, blue: 1, alpha: 1))
+        public static let background = WeiColor(light: WeiRGBA(red: 1, green: 1, blue: 1, alpha: 1), dark: WeiRGBA(red: 0.0275, green: 0.0431, blue: 0.0549, alpha: 1))
+        public static let foreground = WeiColor(light: WeiRGBA(red: 0.0275, green: 0.0431, blue: 0.0549, alpha: 1), dark: WeiRGBA(red: 0.9765, green: 0.9804, blue: 0.9843, alpha: 1))
+        public static let muted = WeiColor(light: WeiRGBA(red: 0.949, green: 0.9569, blue: 0.9647, alpha: 1), dark: WeiRGBA(red: 0.1333, green: 0.1647, blue: 0.1843, alpha: 1))
+        public static let mutedForeground = WeiColor(light: WeiRGBA(red: 0.2902, green: 0.3294, blue: 0.3608, alpha: 1), dark: WeiRGBA(red: 0.6706, green: 0.7098, blue: 0.7373, alpha: 1))
+        public static let card = WeiColor(light: WeiRGBA(red: 1, green: 1, blue: 1, alpha: 1), dark: WeiRGBA(red: 0.0745, green: 0.098, blue: 0.1137, alpha: 1))
+        public static let cardForeground = WeiColor(light: WeiRGBA(red: 0.0275, green: 0.0431, blue: 0.0549, alpha: 1), dark: WeiRGBA(red: 0.9765, green: 0.9804, blue: 0.9843, alpha: 1))
+        public static let border = WeiColor(light: WeiRGBA(red: 0.8941, green: 0.9098, blue: 0.9216, alpha: 1), dark: WeiRGBA(red: 0.2196, green: 0.2588, blue: 0.2863, alpha: 1))
+        public static let borderControl = WeiColor(light: WeiRGBA(red: 0.5216, green: 0.5569, blue: 0.5843, alpha: 1), dark: WeiRGBA(red: 0.4118, green: 0.4549, blue: 0.4863, alpha: 1))
+        public static let ring = WeiColor(light: WeiRGBA(red: 0.0902, green: 0.3647, blue: 0.9882, alpha: 1), dark: WeiRGBA(red: 0.2902, green: 0.549, blue: 1, alpha: 1))
+        public static let ringSoft = WeiColor(light: WeiRGBA(red: 0.0902, green: 0.3647, blue: 0.9882, alpha: 0.349), dark: WeiRGBA(red: 0.2902, green: 0.549, blue: 1, alpha: 0.349))
+        public static let destructive = WeiColor(light: WeiRGBA(red: 0.8863, green: 0, blue: 0.0039, alpha: 1), dark: WeiRGBA(red: 1, green: 0.3176, blue: 0.2824, alpha: 1))
+        public static let destructiveForeground = WeiColor(light: WeiRGBA(red: 1, green: 1, blue: 1, alpha: 1), dark: WeiRGBA(red: 0.0275, green: 0.0431, blue: 0.0549, alpha: 1))
+        public static let destructiveText = WeiColor(light: WeiRGBA(red: 0.498, green: 0.0039, blue: 0, alpha: 1), dark: WeiRGBA(red: 1, green: 0.7255, blue: 0.6863, alpha: 1))
+        public static let success = WeiColor(light: WeiRGBA(red: 0, green: 0.5059, blue: 0.1451, alpha: 1), dark: WeiRGBA(red: 0, green: 0.6471, blue: 0.2863, alpha: 1))
+        public static let successForeground = WeiColor(light: WeiRGBA(red: 1, green: 1, blue: 1, alpha: 1), dark: WeiRGBA(red: 0.0275, green: 0.0431, blue: 0.0549, alpha: 1))
+        public static let successText = WeiColor(light: WeiRGBA(red: 0, green: 0.302, blue: 0, alpha: 1), dark: WeiRGBA(red: 0.3961, green: 0.902, blue: 0.5255, alpha: 1))
+        public static let warning = WeiColor(light: WeiRGBA(red: 0.6157, green: 0.3882, blue: 0.0039, alpha: 1), dark: WeiRGBA(red: 0.8196, green: 0.5294, blue: 0, alpha: 1))
+        public static let warningForeground = WeiColor(light: WeiRGBA(red: 1, green: 1, blue: 1, alpha: 1), dark: WeiRGBA(red: 0.0275, green: 0.0431, blue: 0.0549, alpha: 1))
+        public static let warningText = WeiColor(light: WeiRGBA(red: 0.3961, green: 0.2157, blue: 0.0039, alpha: 1), dark: WeiRGBA(red: 1, green: 0.7765, blue: 0.4314, alpha: 1))
+        public static let surfaceRaised = WeiColor(light: WeiRGBA(red: 1, green: 1, blue: 1, alpha: 1), dark: WeiRGBA(red: 0.0745, green: 0.098, blue: 0.1137, alpha: 1))
+        public static let surfaceOverlay = WeiColor(light: WeiRGBA(red: 1, green: 1, blue: 1, alpha: 1), dark: WeiRGBA(red: 0.0745, green: 0.098, blue: 0.1137, alpha: 1))
+        public static let surfaceSunken = WeiColor(light: WeiRGBA(red: 0.9765, green: 0.9804, blue: 0.9843, alpha: 1), dark: WeiRGBA(red: 0.0275, green: 0.0431, blue: 0.0549, alpha: 1))
+    }
+
+    /// Spacing scale, points.
+    public enum Spacing {
+        public static let space0: Double = 0
+        public static let space1: Double = 4
+        public static let space2: Double = 8
+        public static let space3: Double = 12
+        public static let space4: Double = 16
+        public static let space5: Double = 20
+        public static let space6: Double = 24
+        public static let space8: Double = 32
+        public static let space10: Double = 40
+        public static let space12: Double = 48
+        public static let space16: Double = 64
+        public static let space20: Double = 80
+        public static let space24: Double = 96
+        public static let space0_5: Double = 2
+        public static let space1_5: Double = 6
+        public static let space2_5: Double = 10
+        public static let space3_5: Double = 14
+    }
+
+    /// Corner radii, points.
+    public enum Radius {
+        public static let none: Double = 0
+        public static let sm: Double = 4
+        public static let base: Double = 6
+        public static let md: Double = 8
+        public static let lg: Double = 12
+        public static let xl: Double = 16
+        public static let radius2xl: Double = 24
+        public static let full: Double = 9999
+    }
+
+    /// Type sizes, points.
+    public enum FontSize {
+        public static let xs: Double = 12
+        public static let sm: Double = 14
+        public static let base: Double = 16
+        public static let lg: Double = 18
+        public static let xl: Double = 20
+        public static let size2xl: Double = 24
+        public static let size3xl: Double = 30
+        public static let size4xl: Double = 36
+        public static let size5xl: Double = 48
+        public static let size6xl: Double = 60
+    }
+}
+"
+`;
+
+exports[`native snapshots > XAML 1`] = `
+"<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Generated from the WeiUI design tokens — do not edit.
+  Colors: OKLCH sources gamut-mapped to sRGB (CSS Color 4, chroma reduction, ΔEOK 0.02), 8 bits per channel.
+  Lengths: CSS px, rem converted at 16px per rem; 1 pt / dp / sp / DIP = 1 CSS px at default scale.
+  Keys: WeiColor.<Name>.Light / WeiColor.<Name>.Dark (#AARRGGBB), WeiSpacing.<Name>,
+  WeiRadius.<Name>, WeiFontSize.<Name> (x:Double). x:Double is WinUI/UWP; for WPF use sys:Double
+  with xmlns:sys="clr-namespace:System;assembly=mscorlib".
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Color x:Key="WeiColor.Neutral0.Light">#FFFFFFFF</Color>
+  <Color x:Key="WeiColor.Neutral0.Dark">#FFFFFFFF</Color>
+  <Color x:Key="WeiColor.Neutral50.Light">#FFF9FAFB</Color>
+  <Color x:Key="WeiColor.Neutral50.Dark">#FFF9FAFB</Color>
+  <Color x:Key="WeiColor.Neutral100.Light">#FFF2F4F6</Color>
+  <Color x:Key="WeiColor.Neutral100.Dark">#FFF2F4F6</Color>
+  <Color x:Key="WeiColor.Neutral200.Light">#FFE4E8EB</Color>
+  <Color x:Key="WeiColor.Neutral200.Dark">#FFE4E8EB</Color>
+  <Color x:Key="WeiColor.Neutral300.Light">#FFCFD6DB</Color>
+  <Color x:Key="WeiColor.Neutral300.Dark">#FFCFD6DB</Color>
+  <Color x:Key="WeiColor.Neutral400.Light">#FF99A2A9</Color>
+  <Color x:Key="WeiColor.Neutral400.Dark">#FF99A2A9</Color>
+  <Color x:Key="WeiColor.Neutral500.Light">#FF69747C</Color>
+  <Color x:Key="WeiColor.Neutral500.Dark">#FF69747C</Color>
+  <Color x:Key="WeiColor.Neutral600.Light">#FF4B565D</Color>
+  <Color x:Key="WeiColor.Neutral600.Dark">#FF4B565D</Color>
+  <Color x:Key="WeiColor.Neutral700.Light">#FF384249</Color>
+  <Color x:Key="WeiColor.Neutral700.Dark">#FF384249</Color>
+  <Color x:Key="WeiColor.Neutral800.Light">#FF222A2F</Color>
+  <Color x:Key="WeiColor.Neutral800.Dark">#FF222A2F</Color>
+  <Color x:Key="WeiColor.Neutral900.Light">#FF13191D</Color>
+  <Color x:Key="WeiColor.Neutral900.Dark">#FF13191D</Color>
+  <Color x:Key="WeiColor.Neutral950.Light">#FF070B0E</Color>
+  <Color x:Key="WeiColor.Neutral950.Dark">#FF070B0E</Color>
+  <Color x:Key="WeiColor.Neutral1000.Light">#FF000000</Color>
+  <Color x:Key="WeiColor.Neutral1000.Dark">#FF000000</Color>
+  <Color x:Key="WeiColor.Blue50.Light">#FFEEF6FE</Color>
+  <Color x:Key="WeiColor.Blue50.Dark">#FFEEF6FE</Color>
+  <Color x:Key="WeiColor.Blue100.Light">#FFDBEAFE</Color>
+  <Color x:Key="WeiColor.Blue100.Dark">#FFDBEAFE</Color>
+  <Color x:Key="WeiColor.Blue200.Light">#FFC1DAFF</Color>
+  <Color x:Key="WeiColor.Blue200.Dark">#FFC1DAFF</Color>
+  <Color x:Key="WeiColor.Blue300.Light">#FF99C2FF</Color>
+  <Color x:Key="WeiColor.Blue300.Dark">#FF99C2FF</Color>
+  <Color x:Key="WeiColor.Blue400.Light">#FF63A0FF</Color>
+  <Color x:Key="WeiColor.Blue400.Dark">#FF63A0FF</Color>
+  <Color x:Key="WeiColor.Blue500.Light">#FF387DFF</Color>
+  <Color x:Key="WeiColor.Blue500.Dark">#FF387DFF</Color>
+  <Color x:Key="WeiColor.Blue600.Light">#FF175DFC</Color>
+  <Color x:Key="WeiColor.Blue600.Dark">#FF175DFC</Color>
+  <Color x:Key="WeiColor.Blue700.Light">#FF1048E6</Color>
+  <Color x:Key="WeiColor.Blue700.Dark">#FF1048E6</Color>
+  <Color x:Key="WeiColor.Blue800.Light">#FF163CB8</Color>
+  <Color x:Key="WeiColor.Blue800.Dark">#FF163CB8</Color>
+  <Color x:Key="WeiColor.Blue900.Light">#FF1D388E</Color>
+  <Color x:Key="WeiColor.Blue900.Dark">#FF1D388E</Color>
+  <Color x:Key="WeiColor.Blue950.Light">#FF12235E</Color>
+  <Color x:Key="WeiColor.Blue950.Dark">#FF12235E</Color>
+  <Color x:Key="WeiColor.Primary.Light">#FF175DFC</Color>
+  <Color x:Key="WeiColor.Primary.Dark">#FF4A8CFF</Color>
+  <Color x:Key="WeiColor.PrimaryForeground.Light">#FFFFFFFF</Color>
+  <Color x:Key="WeiColor.PrimaryForeground.Dark">#FF070B0E</Color>
+  <Color x:Key="WeiColor.PrimaryText.Light">#FF0022C6</Color>
+  <Color x:Key="WeiColor.PrimaryText.Dark">#FFAFD2FF</Color>
+  <Color x:Key="WeiColor.Background.Light">#FFFFFFFF</Color>
+  <Color x:Key="WeiColor.Background.Dark">#FF070B0E</Color>
+  <Color x:Key="WeiColor.Foreground.Light">#FF070B0E</Color>
+  <Color x:Key="WeiColor.Foreground.Dark">#FFF9FAFB</Color>
+  <Color x:Key="WeiColor.Muted.Light">#FFF2F4F6</Color>
+  <Color x:Key="WeiColor.Muted.Dark">#FF222A2F</Color>
+  <Color x:Key="WeiColor.MutedForeground.Light">#FF4A545C</Color>
+  <Color x:Key="WeiColor.MutedForeground.Dark">#FFABB5BC</Color>
+  <Color x:Key="WeiColor.Card.Light">#FFFFFFFF</Color>
+  <Color x:Key="WeiColor.Card.Dark">#FF13191D</Color>
+  <Color x:Key="WeiColor.CardForeground.Light">#FF070B0E</Color>
+  <Color x:Key="WeiColor.CardForeground.Dark">#FFF9FAFB</Color>
+  <Color x:Key="WeiColor.Border.Light">#FFE4E8EB</Color>
+  <Color x:Key="WeiColor.Border.Dark">#FF384249</Color>
+  <Color x:Key="WeiColor.BorderControl.Light">#FF858E95</Color>
+  <Color x:Key="WeiColor.BorderControl.Dark">#FF69747C</Color>
+  <Color x:Key="WeiColor.Ring.Light">#FF175DFC</Color>
+  <Color x:Key="WeiColor.Ring.Dark">#FF4A8CFF</Color>
+  <Color x:Key="WeiColor.RingSoft.Light">#59175DFC</Color>
+  <Color x:Key="WeiColor.RingSoft.Dark">#594A8CFF</Color>
+  <Color x:Key="WeiColor.Destructive.Light">#FFE20001</Color>
+  <Color x:Key="WeiColor.Destructive.Dark">#FFFF5148</Color>
+  <Color x:Key="WeiColor.DestructiveForeground.Light">#FFFFFFFF</Color>
+  <Color x:Key="WeiColor.DestructiveForeground.Dark">#FF070B0E</Color>
+  <Color x:Key="WeiColor.DestructiveText.Light">#FF7F0100</Color>
+  <Color x:Key="WeiColor.DestructiveText.Dark">#FFFFB9AF</Color>
+  <Color x:Key="WeiColor.Success.Light">#FF008125</Color>
+  <Color x:Key="WeiColor.Success.Dark">#FF00A549</Color>
+  <Color x:Key="WeiColor.SuccessForeground.Light">#FFFFFFFF</Color>
+  <Color x:Key="WeiColor.SuccessForeground.Dark">#FF070B0E</Color>
+  <Color x:Key="WeiColor.SuccessText.Light">#FF004D00</Color>
+  <Color x:Key="WeiColor.SuccessText.Dark">#FF65E686</Color>
+  <Color x:Key="WeiColor.Warning.Light">#FF9D6301</Color>
+  <Color x:Key="WeiColor.Warning.Dark">#FFD18700</Color>
+  <Color x:Key="WeiColor.WarningForeground.Light">#FFFFFFFF</Color>
+  <Color x:Key="WeiColor.WarningForeground.Dark">#FF070B0E</Color>
+  <Color x:Key="WeiColor.WarningText.Light">#FF653701</Color>
+  <Color x:Key="WeiColor.WarningText.Dark">#FFFFC66E</Color>
+  <Color x:Key="WeiColor.SurfaceRaised.Light">#FFFFFFFF</Color>
+  <Color x:Key="WeiColor.SurfaceRaised.Dark">#FF13191D</Color>
+  <Color x:Key="WeiColor.SurfaceOverlay.Light">#FFFFFFFF</Color>
+  <Color x:Key="WeiColor.SurfaceOverlay.Dark">#FF13191D</Color>
+  <Color x:Key="WeiColor.SurfaceSunken.Light">#FFF9FAFB</Color>
+  <Color x:Key="WeiColor.SurfaceSunken.Dark">#FF070B0E</Color>
+  <x:Double x:Key="WeiSpacing.Space0">0</x:Double>
+  <x:Double x:Key="WeiSpacing.Space1">4</x:Double>
+  <x:Double x:Key="WeiSpacing.Space2">8</x:Double>
+  <x:Double x:Key="WeiSpacing.Space3">12</x:Double>
+  <x:Double x:Key="WeiSpacing.Space4">16</x:Double>
+  <x:Double x:Key="WeiSpacing.Space5">20</x:Double>
+  <x:Double x:Key="WeiSpacing.Space6">24</x:Double>
+  <x:Double x:Key="WeiSpacing.Space8">32</x:Double>
+  <x:Double x:Key="WeiSpacing.Space10">40</x:Double>
+  <x:Double x:Key="WeiSpacing.Space12">48</x:Double>
+  <x:Double x:Key="WeiSpacing.Space16">64</x:Double>
+  <x:Double x:Key="WeiSpacing.Space20">80</x:Double>
+  <x:Double x:Key="WeiSpacing.Space24">96</x:Double>
+  <x:Double x:Key="WeiSpacing.Space0_5">2</x:Double>
+  <x:Double x:Key="WeiSpacing.Space1_5">6</x:Double>
+  <x:Double x:Key="WeiSpacing.Space2_5">10</x:Double>
+  <x:Double x:Key="WeiSpacing.Space3_5">14</x:Double>
+  <x:Double x:Key="WeiRadius.None">0</x:Double>
+  <x:Double x:Key="WeiRadius.Sm">4</x:Double>
+  <x:Double x:Key="WeiRadius.Base">6</x:Double>
+  <x:Double x:Key="WeiRadius.Md">8</x:Double>
+  <x:Double x:Key="WeiRadius.Lg">12</x:Double>
+  <x:Double x:Key="WeiRadius.Xl">16</x:Double>
+  <x:Double x:Key="WeiRadius.Radius2xl">24</x:Double>
+  <x:Double x:Key="WeiRadius.Full">9999</x:Double>
+  <x:Double x:Key="WeiFontSize.Xs">12</x:Double>
+  <x:Double x:Key="WeiFontSize.Sm">14</x:Double>
+  <x:Double x:Key="WeiFontSize.Base">16</x:Double>
+  <x:Double x:Key="WeiFontSize.Lg">18</x:Double>
+  <x:Double x:Key="WeiFontSize.Xl">20</x:Double>
+  <x:Double x:Key="WeiFontSize.Size2xl">24</x:Double>
+  <x:Double x:Key="WeiFontSize.Size3xl">30</x:Double>
+  <x:Double x:Key="WeiFontSize.Size4xl">36</x:Double>
+  <x:Double x:Key="WeiFontSize.Size5xl">48</x:Double>
+  <x:Double x:Key="WeiFontSize.Size6xl">60</x:Double>
+</ResourceDictionary>
+"
+`;

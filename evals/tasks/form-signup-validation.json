@@ -1,0 +1,72 @@
+{
+  "id": "form-signup-validation",
+  "category": "composition",
+  "runtime": "react",
+  "prompt": "Build a signup form: name, email and password (at least 8 characters). Pressing \"Create account\" with bad values shows an error under each wrong field (\"Enter a valid email address\", \"Use at least 8 characters\"); with good values it shows \"Account created\". App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Field", "FieldLabel", "Input", "Button"],
+    "scenario": [
+      {
+        "click": {
+          "role": "button",
+          "name": "Create account"
+        }
+      },
+      {
+        "expect": {
+          "role": "textbox",
+          "name": "Email",
+          "invalid": true
+        }
+      },
+      {
+        "expectText": "Enter a valid email address"
+      },
+      {
+        "expectText": "Use at least 8 characters"
+      },
+      {
+        "fill": {
+          "target": {
+            "role": "textbox",
+            "name": "Name"
+          },
+          "text": "Ada"
+        }
+      },
+      {
+        "fill": {
+          "target": {
+            "role": "textbox",
+            "name": "Email"
+          },
+          "text": "ada@example.com"
+        }
+      },
+      {
+        "fill": {
+          "target": {
+            "role": "textbox",
+            "name": "Password"
+          },
+          "text": "correct horse"
+        }
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Create account"
+        }
+      },
+      {
+        "expectText": "Account created"
+      }
+    ]
+  },
+  "notes": "Labels via Field, errors via Field's error prop, a handler for every owner-held value."
+}

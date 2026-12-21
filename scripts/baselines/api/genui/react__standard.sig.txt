@@ -1,0 +1,2 @@
+standardComponents	const standardComponents: ReactComponents
+internal:ReactComponents	as in genui/react.sig.txt

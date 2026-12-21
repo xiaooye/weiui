@@ -1,0 +1,379 @@
+ALL_COMPONENTS	const ALL_COMPONENTS: readonly string[]
+ActionContext	interface ActionContext
+ActionContext.action	readonly action: string
+ActionContext.data	readonly data: JsonObject
+ActionContext.event	readonly event: GenEvent
+ActionContext.itemKey	readonly itemKey?: string
+ActionContext.nodeId	readonly nodeId: string
+ActionContext.values	readonly values?: JsonObject
+ActionDefinition	interface ActionDefinition
+ActionDefinition.confirm	readonly confirm?: { readonly title: string; readonly description?: string; readonly approveLabel?: string; readonly denyLabel?: string; }
+ActionDefinition.description	readonly description?: string
+ActionDefinition.destructive	readonly destructive?: boolean
+ActionDefinition.params	readonly params?: ParamsSchema
+ActionDispatcher	interface ActionDispatcher
+ActionDispatcher.approve	approve(id: number): DispatchResult
+ActionDispatcher.deny	deny(id: number): void
+ActionDispatcher.dispatch	dispatch(node: GenNode, event: GenEvent, data: JsonObject, where?: DispatchWhere): DispatchResult
+ActionDispatcher.getState	getState(): ActionDispatcherState
+ActionDispatcher.subscribe	subscribe(listener: () => void): () => void
+ActionDispatcherOptions	interface ActionDispatcherOptions
+ActionDispatcherOptions.catalog	readonly catalog: Catalog
+ActionDispatcherOptions.handlers	readonly handlers?: Readonly<Record<string, ActionHandler>>
+ActionDispatcherOptions.onAction	readonly onAction?: (action: string, params: JsonObject, context: ActionContext) => unknown
+ActionDispatcherOptions.onReject	readonly onReject?: (errors: readonly GenError[]) => void
+ActionDispatcherState	interface ActionDispatcherState
+ActionDispatcherState.request	readonly request: ConfirmationRequest | undefined
+ActionHandler	type ActionHandler = (params: JsonObject, context: ActionContext) => unknown
+Anchor	interface Anchor
+Anchor.at	readonly at: number
+Anchor.key	readonly key: string
+Anchor.keyPointer	readonly keyPointer: readonly string[]
+CanonicalizeOptions	interface CanonicalizeOptions
+CanonicalizeOptions.pretty	readonly pretty?: boolean
+Catalog	interface Catalog
+Catalog.actions	readonly actions: ReadonlyMap<string, ActionDefinition>
+Catalog.allowImage	readonly allowImage: ((url: URL) => boolean) | undefined
+Catalog.components	readonly components: ReadonlyMap<string, CatalogComponent>
+Catalog.layout	readonly layout: boolean
+Catalog.limits	readonly limits: GenLimits
+Catalog.links	readonly links: Required<LinkPolicy>
+CatalogComponent	interface CatalogComponent extends Omit<CatalogComponentData, "accepts" | "slots">
+CatalogComponent.accepts	readonly accepts: ReadonlySet<string>
+CatalogComponent.slots	readonly slots: Readonly<Record<string, ReadonlySet<string>>>
+CatalogOptions	interface CatalogOptions
+CatalogOptions.actions	readonly actions?: Readonly<Record<string, ActionDefinition>>
+CatalogOptions.allowImage	readonly allowImage?: (url: URL) => boolean
+CatalogOptions.components	readonly components?: readonly string[]
+CatalogOptions.extend	readonly extend?: readonly CatalogComponentData[]
+CatalogOptions.layout	readonly layout?: boolean
+CatalogOptions.limits	readonly limits?: Partial<GenLimits>
+CatalogOptions.links	readonly links?: LinkPolicy
+CatalogOptions.preview	readonly preview?: boolean
+ChildrenRule	type ChildrenRule = "none" | "text" | "nodes" | "text-or-nodes" | "node"
+CollectedForm	interface CollectedForm
+CollectedForm.invalid	readonly invalid: readonly InvalidControl[]
+CollectedForm.values	readonly values: JsonObject
+CollectedItem	interface CollectedItem
+CollectedItem.children	readonly children: readonly string[]
+CollectedItem.id	readonly id: string
+CollectedItem.items	readonly items: readonly CollectedItem[]
+CollectedItem.key	readonly key: string
+CollectedItem.props	readonly props: Readonly<Record<string, JsonValue>>
+CollectedItem.scope	readonly scope?: Scope
+CollectedItem.text	readonly text?: string
+ComponentKind	type ComponentKind = "layout" | "content" | "inline" | "control" | "action" | "part"
+ConfirmationRequest	interface ConfirmationRequest
+ConfirmationRequest.action	readonly action: string
+ConfirmationRequest.approveLabel	readonly approveLabel?: string
+ConfirmationRequest.context	readonly context: ActionContext
+ConfirmationRequest.denyLabel	readonly denyLabel?: string
+ConfirmationRequest.description	readonly description?: string
+ConfirmationRequest.id	readonly id: number
+ConfirmationRequest.params	readonly params: JsonObject
+ConfirmationRequest.status	readonly status: "pending" | "approved" | "denied"
+ConfirmationRequest.title	readonly title: string
+DATE_PATTERN	const DATE_PATTERN
+DEFAULT_COMPONENTS	const DEFAULT_COMPONENTS: readonly string[]
+DEFAULT_LIMITS	const DEFAULT_LIMITS: GenLimits
+DataRef	type DataRef = { readonly kind: "absolute"; readonly segments: readonly string[]; } | { readonly kind: "relative"; readonly up: number; readonly segments: readonly string[]; readonly index: boolean; } | { readonly kind: "named"; readonly name: string; readonly segments: readonly string[]; readonly index: boolean; }
+DataStore	interface DataStore
+DataStore.get	get(): JsonObject
+DataStore.read	read(pointer: string): JsonValue | undefined
+DataStore.setBase	setBase(base: JsonObject): void
+DataStore.subscribe	subscribe(listener: () => void): () => void
+DataStore.write	write(pointer: string, value: JsonValue, anchors?: readonly Anchor[]): void
+DateRange	interface DateRange
+DateRange.end	readonly end: string
+DateRange.start	readonly start: string
+DispatchResult	type DispatchResult = { readonly status: "none"; } | { readonly status: "ran"; readonly result: unknown; } | { readonly status: "confirming"; readonly request: ConfirmationRequest; } | { readonly status: "busy"; } | { readonly status: "rejected"; readonly errors: readonly GenError[]; }
+DispatchWhere	interface DispatchWhere
+DispatchWhere.locale	readonly locale?: string
+DispatchWhere.scope	readonly scope?: Scope
+DispatchWhere.timeZone	readonly timeZone?: string
+DispatchWhere.values	readonly values?: JsonObject
+DocumentHeader	interface DocumentHeader
+DocumentHeader.lenient	readonly lenient: boolean
+DocumentHeader.locale	readonly locale?: string
+DocumentHeader.minor	readonly minor: number
+DocumentHeader.unsupported	readonly unsupported: boolean
+EVALUATION_BUDGET	const EVALUATION_BUDGET
+EXPRESSION_OPS	const EXPRESSION_OPS: readonly string[]
+Expansion	interface Expansion
+Expansion.caps	readonly caps: ReadonlyMap<string, number>
+Expansion.count	readonly count: number
+Expansion.errors	readonly errors: readonly GenError[]
+Expansion.root	readonly root: Instance | undefined
+Expansion.shown	readonly shown: ReadonlyMap<string, number>
+ExprContext	interface ExprContext
+ExprContext.data	readonly data: JsonValue
+ExprContext.locale	readonly locale: string
+ExprContext.maxString	readonly maxString: number
+ExprContext.scope	readonly scope: Scope | undefined
+ExprContext.timeZone	readonly timeZone?: string
+GENUI_FORMAT	const GENUI_FORMAT
+GENUI_MINOR_VERSION	const GENUI_MINOR_VERSION
+GENUI_VERSION	const GENUI_VERSION
+GEN_EVENTS	const GEN_EVENTS: readonly GenEvent[]
+GEN_FIELDS	const GEN_FIELDS: readonly GenField[]
+GEN_OPS	const GEN_OPS: readonly [ "add", "set", "text", "append", "child", "remove", "data", "move", "root", "bind", "on", "field" ]
+GenBinding	type GenBinding = string | Exclude<GenExpr, string | number | boolean | null | GenExpr[]>
+GenDocumentInput	interface GenDocumentInput
+GenDocumentInput.data	data?: JsonObject
+GenDocumentInput.locale	locale?: string
+GenDocumentInput.nodes	nodes: GenNodeInput[]
+GenDocumentInput.root	root: string
+GenDocumentInput.version	version: GenVersion
+GenError	interface GenError
+GenError.code	readonly code: GenErrorCode
+GenError.hint	readonly hint: string
+GenError.message	readonly message: string
+GenError.nodeId	readonly nodeId?: string
+GenError.path	readonly path: string
+GenError.severity	readonly severity: "error" | "warning"
+GenErrorCode	type GenErrorCode = "invalid-json" | "invalid-document" | "invalid-id" | "duplicate-id" | "unknown-component" | "unknown-prop" | "invalid-prop" | "missing-prop" | "invalid-children" | "disallowed-child" | "unknown-slot" | "dangling-child" | "multiple-parents" | "cycle" | "missing-root" | "unreachable" | "too-many-nodes" | "too-many-children" | "too-deep" | "too-long" | "document-too-large" | "unsafe-key" | "unsafe-url" | "invalid-binding" | "invalid-event" | "unknown-action" | "invalid-params" | "invalid-data" | "invalid-op" | "invalid-expression" | "invalid-repeat" | "too-many-items" | "unsupported-version" | "unknown-field" | "invalid-layout"
+GenEvent	type GenEvent = "press" | "change" | "submit"
+GenExpr	type GenExpr = string | number | boolean | null | GenExpr[] | { ref: string; } | { op: string; args?: GenExpr[]; options?: JsonObject; } | { literal: JsonValue; }
+GenField	type GenField = "when" | "each" | "loading" | "error" | "live" | "slot" | "layout"
+GenHandler	interface GenHandler
+GenHandler.action	readonly action: string
+GenHandler.params	readonly params?: JsonObject
+GenLimits	interface GenLimits
+GenLimits.maxChildren	readonly maxChildren: number
+GenLimits.maxDataChars	readonly maxDataChars: number
+GenLimits.maxDepth	readonly maxDepth: number
+GenLimits.maxDocumentChars	readonly maxDocumentChars: number
+GenLimits.maxExpressionSize	readonly maxExpressionSize: number
+GenLimits.maxItems	readonly maxItems: number
+GenLimits.maxNodes	readonly maxNodes: number
+GenLimits.maxRenderedNodes	readonly maxRenderedNodes: number
+GenLimits.maxRepeatDepth	readonly maxRepeatDepth: number
+GenLimits.maxStringLength	readonly maxStringLength: number
+GenLimits.maxTextLength	readonly maxTextLength: number
+GenLive	type GenLive = "polite" | "assertive"
+GenNode	interface GenNode
+GenNode.bind	readonly bind: Readonly<Record<string, GenBinding>>
+GenNode.children	readonly children: readonly string[] | string
+GenNode.component	readonly component: string
+GenNode.each	readonly each?: GenRepeat
+GenNode.error	readonly error?: GenBinding
+GenNode.id	readonly id: string
+GenNode.layout	readonly layout?: GenLayout
+GenNode.live	readonly live?: GenLive
+GenNode.loading	readonly loading?: GenBinding
+GenNode.on	readonly on: Readonly<Partial<Record<GenEvent, GenHandler>>>
+GenNode.props	readonly props: Readonly<Record<string, JsonValue>>
+GenNode.slot	readonly slot?: string
+GenNode.slots	readonly slots: Readonly<Record<string, readonly string[]>>
+GenNode.streaming	readonly streaming: boolean
+GenNode.when	readonly when?: GenBinding
+GenNodeInput	interface GenNodeInput
+GenNodeInput.bind	bind?: Record<string, GenBinding>
+GenNodeInput.children	children?: string[] | string
+GenNodeInput.component	component: string
+GenNodeInput.each	each?: GenRepeat
+GenNodeInput.error	error?: GenBinding
+GenNodeInput.id	id: string
+GenNodeInput.layout	layout?: GenLayout
+GenNodeInput.live	live?: GenLive
+GenNodeInput.loading	loading?: GenBinding
+GenNodeInput.on	on?: Partial<Record<GenEvent, GenHandler>>
+GenNodeInput.props	props?: Record<string, JsonValue>
+GenNodeInput.slot	slot?: string
+GenNodeInput.when	when?: GenBinding
+GenOp	type GenOp = { op: "add"; node: Record<string, unknown>; parent?: string; index?: number; } | { op: "set"; id: string; prop: string; value: JsonValue | null; } | { op: "text"; id: string; text: string; } | { op: "append"; id: string; text: string; } | { op: "child"; id: string; child: string; index?: number; } | { op: "remove"; id: string; } | { op: "data"; path: string; value: JsonValue | null; } | { op: "root"; id: string; } | { op: "bind"; id: string; prop: string; path: string | null; } | { op: "on"; id: string; event: GenEvent; action: string | null; params?: JsonObject; } | { op: "move"; from: string; path: string; } | { op: "field"; id: string; field: GenField; value: JsonValue | null; }
+GenPatchStream	interface GenPatchStream extends GenStream
+GenPatchStream.apply	apply(op: unknown): GenTree
+GenRepeat	interface GenRepeat
+GenRepeat.as	readonly as?: string
+GenRepeat.empty	readonly empty?: string
+GenRepeat.in	readonly in: string
+GenRepeat.key	readonly key?: string
+GenSource	interface GenSource
+GenSource.getSnapshot	getSnapshot(): GenTree
+GenSource.subscribe	subscribe(listener: () => void): () => void
+GenStream	interface GenStream extends GenSource
+GenStream.end	end(): GenTree
+GenStream.push	push(chunk: string): GenTree
+GenTree	interface GenTree
+GenTree.data	readonly data: JsonObject
+GenTree.errors	readonly errors: readonly GenError[]
+GenTree.locale	readonly locale?: string
+GenTree.minor	readonly minor?: number
+GenTree.nodes	readonly nodes: ReadonlyMap<string, GenNode>
+GenTree.root	readonly root: string | undefined
+GenTree.status	readonly status: "streaming" | "complete"
+GenVersion	type GenVersion = typeof GENUI_VERSION | `${typeof GENUI_VERSION}.${number}`
+ID_PATTERN	const ID_PATTERN
+Instance	interface Instance
+Instance.children	readonly children: readonly Instance[]
+Instance.key	readonly key: string
+Instance.node	readonly node: GenNode
+Instance.resolved	readonly resolved: ResolvedNode
+Instance.scope	readonly scope: Scope | undefined
+Instance.slots	readonly slots: Readonly<Record<string, readonly Instance[]>>
+InvalidControl	interface InvalidControl
+InvalidControl.key	readonly key: string
+InvalidControl.name	readonly name: string
+InvalidControl.nodeId	readonly nodeId: string
+InvalidControl.reason	readonly reason: "required" | "invalid"
+JsonObject	interface JsonObject
+JsonObject.[string]	[key: string]: JsonValue
+JsonValue	type JsonValue = string | number | boolean | null | JsonValue[] | JsonObject
+NestedNode	interface NestedNode
+NestedNode.children	readonly children?: readonly NestedNode[]
+NestedNode.id	readonly id: string
+NestedNode.props	readonly props?: Readonly<Record<string, unknown>>
+NestedNode.text	readonly text?: string
+NestedNode.type	readonly type: string
+ParamsSchema	interface ParamsSchema
+ParamsSchema.additionalProperties	readonly additionalProperties?: boolean
+ParamsSchema.const	readonly const?: JsonValue
+ParamsSchema.description	readonly description?: string
+ParamsSchema.enum	readonly enum?: readonly JsonValue[]
+ParamsSchema.items	readonly items?: ParamsSchema
+ParamsSchema.maxItems	readonly maxItems?: number
+ParamsSchema.maxLength	readonly maxLength?: number
+ParamsSchema.maximum	readonly maximum?: number
+ParamsSchema.minItems	readonly minItems?: number
+ParamsSchema.minLength	readonly minLength?: number
+ParamsSchema.minimum	readonly minimum?: number
+ParamsSchema.pattern	readonly pattern?: string
+ParamsSchema.properties	readonly properties?: Readonly<Record<string, ParamsSchema>>
+ParamsSchema.required	readonly required?: readonly string[]
+ParamsSchema.title	readonly title?: string
+ParamsSchema.type	readonly type?: "string" | "number" | "integer" | "boolean" | "object" | "array" | "null"
+PatchStreamOptions	interface PatchStreamOptions
+PatchStreamOptions.initial	readonly initial?: GenDocumentInput
+PatchStreamOptions.version	readonly version?: GenDocumentInput["version"]
+PlainTextOptions	interface PlainTextOptions
+PlainTextOptions.data	readonly data?: JsonObject
+PlainTextOptions.errorText	readonly errorText?: string
+PlainTextOptions.loadingText	readonly loadingText?: string
+PlainTextOptions.locale	readonly locale?: string
+PlainTextOptions.timeZone	readonly timeZone?: string
+PropDef	interface PropDef
+PropDef.description	readonly description?: string
+PropDef.required	readonly required?: true
+PropDef.source	readonly source: "spec" | "runtime" | "adapter"
+PropDef.type	readonly type: PropType
+PropType	type PropType = { readonly type: "string"; readonly enum?: readonly string[]; readonly pattern?: string; readonly maxLength?: number; readonly format?: "url" | "image" | "date"; } | { readonly type: "number" | "integer"; readonly minimum?: number; readonly maximum?: number; readonly enum?: readonly number[]; } | { readonly type: "boolean"; } | { readonly type: "array"; readonly items: PropType; readonly maxItems?: number; } | { readonly type: "record"; readonly fields?: Readonly<Record<string, PropType>>; readonly required?: readonly string[]; } | { readonly type: "dateOrRange"; }
+REF_PATTERN	const REF_PATTERN
+RenderEnv	interface RenderEnv
+RenderEnv.data	readonly data: JsonObject
+RenderEnv.local	readonly local?: (key: string, own: JsonValue | undefined) => JsonValue | undefined
+RenderEnv.locale	readonly locale: string
+RenderEnv.timeZone	readonly timeZone?: string
+RepeatList	interface RepeatList
+RepeatList.items	readonly items: readonly JsonValue[] | undefined
+RepeatList.keyPointer	readonly keyPointer: readonly string[] | undefined
+RepeatList.keys	readonly keys: readonly string[]
+RepeatList.path	readonly path: readonly string[] | undefined
+Resolved	interface Resolved
+Resolved.path	readonly path: readonly string[] | undefined
+Resolved.value	readonly value: JsonValue | undefined
+ResolvedNode	interface ResolvedNode
+ResolvedNode.error	readonly error: string | true | undefined
+ResolvedNode.loading	readonly loading: boolean
+ResolvedNode.props	readonly props: Readonly<Record<string, JsonValue>>
+ResolvedNode.shown	readonly shown: boolean
+ResolvedNode.statePath	readonly statePath: readonly string[] | undefined
+ResolvedNode.text	readonly text: string | undefined
+SchemaOptions	interface SchemaOptions
+SchemaOptions.compact	readonly compact?: boolean
+Scope	interface Scope
+Scope.key	readonly key: string
+Scope.keyPointer	readonly keyPointer: readonly string[] | undefined
+Scope.list	readonly list: DataRef
+Scope.name	readonly name: string | undefined
+Scope.parent	readonly parent: Scope | undefined
+ValidateOptions	interface ValidateOptions
+ValidateOptions.mode	readonly mode?: "strict" | "tolerant"
+ValidationResult	interface ValidationResult
+ValidationResult.errors	readonly errors: readonly GenError[]
+ValidationResult.ok	readonly ok: boolean
+ValidationResult.tree	readonly tree: GenTree | undefined
+anchorsOf	function anchorsOf(scope: Scope | undefined, path: readonly string[], data: JsonValue): Anchor[]
+applyOp	function applyOp(state: PatchState, raw: unknown, catalog: Catalog, at: string, errors: GenError[], partial?: { incomplete?: Incomplete; streaming?: boolean; lenient?: boolean; }): PatchState
+buildTree	function buildTree(nodes: ReadonlyMap<string, GenNode>, root: string | undefined, catalog: Catalog, partial: boolean): { readonly nodes: Map<string, GenNode>; readonly errors: GenError[]; }
+canonicalJson	function canonicalJson(value: unknown, pretty?: boolean): string
+canonicalLocale	function canonicalLocale(locale: unknown): string | undefined
+canonicalize	function canonicalize(input: unknown, catalog: Catalog, options?: CanonicalizeOptions): string | undefined
+collectForm	function collectForm(form: Instance, catalog: Catalog): CollectedForm
+collectItems	function collectItems(instance: Instance, component: string, inner?: string): CollectedItem[]
+contextOf	function contextOf(env: RenderEnv, scope: Scope | undefined, catalog: Catalog): ExprContext
+createActionDispatcher	function createActionDispatcher(options: ActionDispatcherOptions): ActionDispatcher
+createCatalog	function createCatalog(options?: CatalogOptions): Catalog
+createDataStore	function createDataStore(base: JsonObject, onChange?: (data: JsonObject) => void): DataStore
+createDocumentStream	function createDocumentStream(catalog: Catalog): GenStream
+createPatchStream	function createPatchStream(catalog: Catalog, options?: PatchStreamOptions): GenPatchStream
+describeCatalog	function describeCatalog(catalog: Catalog): string
+describeOps	function describeOps(): string[]
+documentSchema	function documentSchema(catalog: Catalog, options?: SchemaOptions): JsonObject
+evaluate	function evaluate(expr: unknown, context: ExprContext): JsonValue
+expandTree	function expandTree(tree: GenTree, catalog: Catalog, env: RenderEnv): Expansion
+findInstance	function findInstance(root: Instance | undefined, key: string): Instance | undefined
+formatDates	function formatDates(value: JsonValue | undefined, locale: string): string | undefined
+fromLocalDate	function fromLocalDate(date: Date): string
+fromNestedTree	function fromNestedTree(tree: readonly NestedNode[], rootId?: string): GenDocumentInput
+getAt	function getAt(root: JsonValue | undefined, segments: readonly string[]): JsonValue | undefined
+instanceKey	function instanceKey(id: string, scope: Scope | undefined): string
+isCalendarDate	function isCalendarDate(value: unknown): value is string
+isComputed	function isComputed(value: unknown): boolean
+isDateRange	function isDateRange(value: unknown): value is DateRange & JsonObject
+isValidId	function isValidId(value: unknown): value is string
+itemKeys	function itemKeys(items: readonly JsonValue[], keyPointer: readonly string[] | undefined): string[]
+itemScope	function itemScope(node: GenNode, key: string, keyPointer: readonly string[] | undefined, parent: Scope | undefined): Scope | undefined
+parsePointer	function parsePointer(pointer: unknown): string[] | undefined
+parseRef	function parseRef(text: unknown): DataRef | undefined
+parseVersion	function parseVersion(value: unknown): { major: number; minor: number; } | undefined
+patchSchema	function patchSchema(catalog: Catalog, options?: SchemaOptions & { readonly list?: boolean; }): JsonObject
+readBinding	function readBinding(binding: GenBinding, scope: Scope | undefined, env: RenderEnv, catalog: Catalog): Resolved
+readHeader	function readHeader(input: Record<string, unknown>, errors: GenError[]): DocumentHeader
+readList	function readList(node: GenNode, scope: Scope | undefined, env: RenderEnv): RepeatList
+resolveNode	function resolveNode(node: GenNode, entry: CatalogComponent | undefined, scope: Scope | undefined, env: RenderEnv, catalog: Catalog): ResolvedNode
+resolveRef	function resolveRef(ref: DataRef, scope: Scope | undefined, data: JsonValue): Resolved
+sameNode	function sameNode(a: GenNode, b: GenNode): boolean
+staticSource	function staticSource(tree: GenTree): GenSource
+toDocument	function toDocument(tree: GenTree): GenDocumentInput
+toLocalDate	function toLocalDate(value: JsonValue | undefined): Date | undefined
+toPlainText	function toPlainText(input: unknown, catalog: Catalog, options?: PlainTextOptions): string
+truthy	function truthy(value: JsonValue | undefined): boolean
+validateDocument	function validateDocument(input: unknown, catalog: Catalog, options?: ValidateOptions): ValidationResult
+validateNode	function validateNode(raw: unknown, catalog: Catalog, path: string, options?: NodeOptions): { readonly node: GenNode | undefined; readonly errors: readonly GenError[]; }
+walkInstances	function walkInstances(instance: Instance): Generator<Instance>
+internal:CatalogComponentData	interface CatalogComponentData
+internal:CatalogComponentData.accepts	readonly accepts: readonly string[]
+internal:CatalogComponentData.children	readonly children: ChildrenRule
+internal:CatalogComponentData.component	readonly component: string
+internal:CatalogComponentData.description	readonly description: string
+internal:CatalogComponentData.events	readonly events: readonly GenEvent[]
+internal:CatalogComponentData.example	readonly example?: Readonly<Record<string, JsonValue>>
+internal:CatalogComponentData.flow	readonly flow?: FlowKind
+internal:CatalogComponentData.kind	readonly kind: ComponentKind
+internal:CatalogComponentData.name	readonly name: string
+internal:CatalogComponentData.optIn	readonly optIn?: { readonly risk: string; }
+internal:CatalogComponentData.parent	readonly parent?: string
+internal:CatalogComponentData.part	readonly part?: string
+internal:CatalogComponentData.props	readonly props: Readonly<Record<string, PropDef>>
+internal:CatalogComponentData.reactOnly	readonly reactOnly?: true
+internal:CatalogComponentData.requires	readonly requires?: readonly string[]
+internal:CatalogComponentData.slots	readonly slots: Readonly<Record<string, readonly string[]>>
+internal:CatalogComponentData.state	readonly state?: string
+internal:CatalogComponentData.status	readonly status: "stable" | "preview" | "ecosystem"
+internal:GenLayout	as in genui/layout.sig.txt
+internal:Incomplete	interface Incomplete
+internal:Incomplete.component	readonly component?: boolean
+internal:Incomplete.id	readonly id?: boolean
+internal:Incomplete.props	readonly props?: ReadonlySet<string>
+internal:Incomplete.text	readonly text?: boolean
+internal:LinkPolicy	as in core/ai.sig.txt
+internal:NodeOptions	interface NodeOptions
+internal:NodeOptions.incomplete	readonly incomplete?: Incomplete
+internal:NodeOptions.lenient	readonly lenient?: boolean
+internal:NodeOptions.streaming	readonly streaming?: boolean
+internal:PatchState	interface PatchState
+internal:PatchState.data	readonly data: JsonObject
+internal:PatchState.nodes	readonly nodes: ReadonlyMap<string, GenNode>
+internal:PatchState.root	readonly root: string | undefined
+internal:FlowKind	as in genui/layout.sig.txt

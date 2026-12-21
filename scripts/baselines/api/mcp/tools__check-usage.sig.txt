@@ -1,0 +1,23 @@
+CheckUsageDeps	interface CheckUsageDeps
+CheckUsageDeps.loadComponent	loadComponent?: (name: string) => Promise<RegistryComponentSchema>
+CheckUsageDeps.loadIndex	loadIndex?: () => Promise<RegistryIndex>
+CheckUsageFilesOutput	interface CheckUsageFilesOutput
+CheckUsageFilesOutput.files	files: Array<{ path: string; } & CheckUsageOutput>
+CheckUsageInput	interface CheckUsageInput
+CheckUsageInput.code	code: string
+CheckUsageInput.path	path?: string
+CheckUsageInput.syntax	syntax?: UsageSyntax
+CheckUsageOutput	interface CheckUsageOutput
+CheckUsageOutput.limitations	limitations?: Array<{ line: number; message: string; }>
+CheckUsageOutput.warnings	warnings: LintWarning[]
+UsageFile	interface UsageFile
+UsageFile.code	code: string
+UsageFile.path	path: string
+UsageFile.syntax	syntax?: UsageSyntax
+UsageSyntax	type UsageSyntax = "jsx" | "vue" | "svelte" | "html"
+checkUsage	function checkUsage(deps: CheckUsageDeps, input: CheckUsageInput): Promise<CheckUsageOutput>
+checkUsageFiles	function checkUsageFiles(deps: CheckUsageDeps, input: { files: readonly UsageFile[]; }): Promise<CheckUsageFilesOutput>
+renderUsage	function renderUsage(output: CheckUsageFilesOutput): string
+internal:LintWarning	as in mcp/lint.sig.txt
+internal:RegistryComponentSchema	as in mcp/registry-loader.sig.txt
+internal:RegistryIndex	as in mcp/registry-loader.sig.txt

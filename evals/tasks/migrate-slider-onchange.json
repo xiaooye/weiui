@@ -1,0 +1,49 @@
+{
+  "id": "migrate-slider-onchange",
+  "category": "migration",
+  "runtime": "react",
+  "prompt": "This screen was written against an older WeiUI and doesn't type-check any more. Update App.tsx to the current API (the repo has a codemod: `npx weiui migrate`). Keep the behavior: the slider moves the volume text.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "starter": {
+    "App.tsx": "\nimport { useState } from \"react\";\nimport { Slider } from \"@weiui/react\";\n\nexport default function App() {\n  const [volume, setVolume] = useState(30);\n  return (\n    <div>\n      <Slider label=\"Volume\" value={volume} onChange={setVolume} />\n      <p>Volume: {volume}</p>\n    </div>\n  );\n}\n"
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustMatch": [
+      {
+        "pattern": "onValueChange",
+        "why": "Slider reports through onValueChange"
+      }
+    ],
+    "mustNotMatch": [
+      {
+        "pattern": "onChange",
+        "why": "Slider has no onChange any more"
+      }
+    ],
+    "scenario": [
+      {
+        "expectText": "Volume: 30"
+      },
+      {
+        "tab": 1
+      },
+      {
+        "expectFocus": {
+          "role": "slider",
+          "name": "Volume"
+        }
+      },
+      {
+        "press": "ArrowRight"
+      },
+      {
+        "expectText": "Volume: 31"
+      }
+    ]
+  },
+  "notes": "Old onChange -> onValueChange; the type check is what an agent sees first."
+}

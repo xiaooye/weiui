@@ -1,0 +1,16 @@
+SearchComponentsDeps	interface SearchComponentsDeps
+SearchComponentsDeps.loadIndex	loadIndex: () => Promise<RegistryIndex>
+SearchComponentsInput	interface SearchComponentsInput
+SearchComponentsInput.limit	limit?: number
+SearchComponentsInput.query	query: string
+SearchComponentsOutput	interface SearchComponentsOutput
+SearchComponentsOutput.results	results: SearchResultEntry[]
+SearchResultEntry	interface SearchResultEntry
+SearchResultEntry.category	category: string
+SearchResultEntry.description	description: string
+SearchResultEntry.name	name: string
+SearchResultEntry.score	score: number
+SearchResultEntry.url	url: string
+renderSearchResults	function renderSearchResults(query: string, output: SearchComponentsOutput): string
+searchComponents	function searchComponents(deps: SearchComponentsDeps, input: SearchComponentsInput): Promise<SearchComponentsOutput>
+internal:RegistryIndex	as in mcp/registry-loader.sig.txt

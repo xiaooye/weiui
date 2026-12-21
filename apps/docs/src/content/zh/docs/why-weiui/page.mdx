@@ -1,0 +1,54 @@
+# 为什么选择 WeiUI
+
+WeiUI 是支持 React、Vue、Svelte 和 Web Components 的无障碍组件库，目标是 WCAG 2.2 AA。构建时会自动检查主题对比度。编程助手可以通过 MCP 查询组件 API、获取各框架的示例并检查组件用法。
+
+## 多个框架如何共用一套设计？
+
+假设项目里有 Vue 后台、React 聊天面板和静态帮助页。用[设计令牌](/docs/tokens)统一颜色和间距，后台和聊天面板分别用 [Vue](/docs/getting-started/vue) 和 [React](/docs/getting-started/react) 的原生组件实现对话框。帮助页只需引入[纯 CSS](/docs/css)。如果聊天面板已有自己的视觉规范，可用 `@wx-dev/ui/react/headless` 接入交互逻辑。
+
+选型时可查阅[组件对照表](/docs/components)。<ReactOnlyList /> 是 React 专用集成。聊天面板需要的[流式输出、引用和工具审批](/docs/ai-components)目前处于预览阶段。
+
+## 组件库特性对比
+
+对比 WeiUI、shadcn/ui、HeroUI、Headless UI 和 Radix。点击 WeiUI 列中的特性，查看对应的接入方法。
+
+<LibraryComparison />
+
+## 在什么情况下选择 WeiUI 替代 shadcn/ui？
+
+如果团队希望通过升级一个包同步组件修复，并在 React、Vue、Svelte 和 Web Components 中保持一致的键盘交互，可以选 WeiUI。[shadcn/ui](https://ui.shadcn.com/docs) 把组件源码交给项目维护。使用 WeiUI 时，可以先用原生组件，通过设计令牌和属性调整外观。需要自己设计控件时，React 项目还可以直接用 Headless 层。
+
+例如，同一个确认弹窗要同时在 React 应用和 Vue 后台上线。让 [WeiUI MCP 服务](/docs/ai-guide) 分别提供两端的 Dialog 示例，用 `check_usage` 检查生成的文件，再实际打开两个弹窗，确认关闭后焦点都能回到触发按钮。两端代码各自遵循框架习惯，验收要求可以共用。
+
+## 把无障碍做进组件
+
+试试用键盘打开[对话框](/docs/components/overlays#dialog)。焦点会进入弹窗，按 Tab 在弹窗内移动，按 Escape 关闭后回到触发按钮。使用默认交互时，你只需为对话框写清标题、操作内容和后果。
+
+主题也有可检查的标准。WeiUI 在构建时分别检查浅色和深色主题的 106 组配色。正文与背景的目标对比度为 7:1，按钮文字与填充色为 4.5:1，边框和焦点环为 3:1。
+
+换上品牌色后，可以用[主题生成器](/themes)检查对比度。[无障碍声明](/docs/accessibility-statement)列出了组件已验证的行为，以及在实际页面中还需验证的键盘和读屏体验。
+
+## 按项目需要选择接入层
+
+| 你要做什么 | 使用哪一层 |
+| --- | --- |
+| 给已有页面统一颜色、间距和圆角 | [设计令牌](/docs/tokens)提供 JSON 和 CSS 变量，设计工具与应用可以使用相同的值。 |
+| 给静态 HTML 加上组件样式 | [纯 CSS](/docs/css)可直接用于原生元素。加载样式无需 JavaScript。 |
+| 保留自有设计，复用键盘交互和焦点管理 | [React Headless](/docs/getting-started/react) 提供无样式的钩子和复合组件。 |
+| 直接交付完整界面 | [原生组件](/docs/components)将交互和样式组合好，按项目选择 React、Vue、Svelte 或自定义元素。 |
+
+这些层可以在同一页面组合使用。例如，保留现有表单的布局和配色，用 Headless 实现自定义下拉框，再用带样式的对话框确认提交。
+
+## 让用户看清 AI 在做什么
+
+在文档助手里，用户关心答案从哪里来，也关心模型接下来要做什么。[AI 组件](/docs/ai-components)把这个过程拆成可操作的步骤。
+
+1. 用 `StreamingText` 逐段显示回答，用 `Citations` 关联原文。
+2. 用 `ToolCall` 展示即将调用的工具和参数。
+3. 用 `Confirmation` 让用户批准或拒绝。应用收到决定后，再检查权限并执行操作。
+
+写代码时，[编码助手](/docs/ai-guide)也可以通过 MCP 查询组件属性和示例。想先试布局，可以在 [Composer](/composer) 里组合组件，再导出原生代码或 GenUI JSON。
+
+## 从第一个组件开始
+
+打开[快速上手](/docs/getting-started)，选择项目所用的框架。也可以直接在 [Playground](/playground) 里试用组件，切换主题和运行时，查看对应的代码。

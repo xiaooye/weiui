@@ -1,0 +1,3 @@
+WuiCitationsElement	value
+WuiCitationsEventMap	type
+defineCitations	value

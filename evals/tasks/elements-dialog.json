@@ -1,0 +1,44 @@
+{
+  "id": "elements-dialog",
+  "category": "runtime",
+  "runtime": "elements",
+  "prompt": "Plain HTML with WeiUI's web components: an \"Edit profile\" button that opens a dialog titled \"Edit profile\" with a Cancel button. index.html, markup only.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "index.html",
+  "acceptance": {
+    "mustMatch": [
+      {
+        "pattern": "<wui-dialog",
+        "why": "use the wui-dialog element"
+      }
+    ],
+    "scenario": [
+      {
+        "click": {
+          "role": "button",
+          "name": "Edit profile"
+        }
+      },
+      {
+        "expect": {
+          "role": "dialog",
+          "name": "Edit profile"
+        }
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Cancel"
+        }
+      },
+      {
+        "expectNone": {
+          "role": "dialog"
+        }
+      }
+    ]
+  }
+}

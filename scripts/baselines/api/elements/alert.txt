@@ -1,0 +1,3 @@
+WuiAlertElement	value
+WuiAlertEventMap	type
+defineAlert	value

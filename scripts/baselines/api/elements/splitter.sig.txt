@@ -1,0 +1,10 @@
+WuiSplitterElement	class WuiSplitterElement extends WuiElement<WuiSplitterEventMap>
+WuiSplitterElement.family	static readonly family: Family
+WuiSplitterElement.orientation	orientation: SplitterOrientation
+WuiSplitterElement.sizes	sizes: readonly number[]
+WuiSplitterEventMap	interface WuiSplitterEventMap extends HTMLElementEventMap
+WuiSplitterEventMap."sizes-change"	"sizes-change": CustomEvent<readonly number[]>
+defineSplitter	function defineSplitter(): void
+internal:Family	as in elements/index.sig.txt
+internal:SplitterOrientation	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

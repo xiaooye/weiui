@@ -1,0 +1,10 @@
+WuiStepElement	class WuiStepElement extends WuiElement<WuiStepEventMap>
+WuiStepElement.activeStep	activeStep: number
+WuiStepElement.family	static readonly family: Family
+WuiStepElement.orientation	orientation: StepperOrientation
+WuiStepEventMap	interface WuiStepEventMap extends HTMLElementEventMap
+WuiStepEventMap."active-step-change"	"active-step-change": CustomEvent<number>
+defineStep	function defineStep(): void
+internal:Family	as in elements/index.sig.txt
+internal:StepperOrientation	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

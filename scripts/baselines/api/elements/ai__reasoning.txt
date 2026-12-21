@@ -1,0 +1,3 @@
+WuiReasoningElement	value
+WuiReasoningEventMap	type
+defineReasoning	value

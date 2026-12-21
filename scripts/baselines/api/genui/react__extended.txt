@@ -1,0 +1,2 @@
+extendedAdapters	value
+extendedComponents	value

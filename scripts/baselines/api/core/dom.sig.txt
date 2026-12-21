@@ -1,0 +1,59 @@
+LONG_TOAST_LENGTH	const LONG_TOAST_LENGTH
+PartChecks	interface PartChecks
+PartChecks.image	readonly image?: string
+PartChecks.label	readonly label?: string
+PartChecks.name	readonly name?: string
+PartChecks.overlay	readonly overlay?: readonly [ component: string, titlePart?: string ]
+PartChecks.timing	readonly timing?: string
+PartChecks.trigger	readonly trigger?: boolean
+PartChecks.visible	readonly visible?: string
+PartElement	interface PartElement
+PartElement.closest	closest(selector: string): unknown
+PartElement.focus	focus(options?: { preventScroll?: boolean; }): void
+PartElement.querySelectorAll	querySelectorAll(selector: string): ArrayLike<unknown>
+SemanticPartOptions	interface SemanticPartOptions
+SemanticPartOptions.disabled	disabled?: boolean
+SemanticPartOptions.highlighted	highlighted?: boolean
+SemanticPartOptions.orientation	orientation?: "horizontal" | "vertical"
+SemanticPartOptions.selected	selected?: boolean
+SemanticPartOptions.size	size?: string
+SemanticPartOptions.state	state?: string
+SemanticPartOptions.variant	variant?: string
+WeiAttributeValue	type WeiAttributeValue = string | number | boolean | null | undefined
+WeiDOMProps	interface WeiDOMProps
+WeiDOMProps.attributes	attributes?: Readonly<Record<string, WeiAttributeValue>>
+WeiDOMProps.defaultName	defaultName?: boolean
+WeiDOMProps.listeners	listeners?: Readonly<Record<string, WeiEventHandler>>
+WeiDOMProps.style	style?: Readonly<Record<string, WeiStyleValue>>
+WeiEventHandler	type WeiEventHandler = (event: WeiUIEvent) => void
+WeiStyleValue	type WeiStyleValue = string | number | undefined
+WeiUIEvent	interface WeiUIEvent
+WeiUIEvent.currentTarget	currentTarget?: unknown
+WeiUIEvent.defaultPrevented	defaultPrevented?: boolean
+WeiUIEvent.key	key?: string
+WeiUIEvent.preventDefault	preventDefault?: () => void
+WeiUIEvent.target	target?: unknown
+checkAccessibleName	function checkAccessibleName(element: Element, component: string): void
+checkControlLabel	function checkControlLabel(element: Element, component: string): void
+checkOverlayName	function checkOverlayName(element: Element, component: string, titlePart?: string): void
+checkTooltipTrigger	function checkTooltipTrigger(element: Element): void
+cssLength	function cssLength(value: string | number | null | undefined): string | undefined
+cssValue	function cssValue(value: string | null | undefined): string | undefined
+diagnosePart	function diagnosePart(element: Element, checks: PartChecks): void
+gridLine	function gridLine(line: string | null | undefined, span: number | null | undefined, area?: string | null): string | undefined
+gridTracks	function gridTracks(template: string | null | undefined, count: number | null | undefined): string | undefined
+hasAccessibleName	function hasAccessibleName(element: Element): boolean
+hasControlLabel	function hasControlLabel(element: Element): boolean
+isExternalHref	function isExternalHref(href: string | null | undefined): boolean
+isKeyboardFocusable	function isKeyboardFocusable(element: Element): boolean
+isPartElement	function isPartElement(value: unknown): value is PartElement
+mergeDOMProps	function mergeDOMProps(...items: readonly WeiDOMProps[]): WeiDOMProps
+outsideRootMessage	function outsideRootMessage(root: string, part: string | undefined, pkg: string): string
+ownParts	function ownParts(root: PartElement, component: string, part: string, filter?: string): PartElement[]
+partSelector	function partSelector(component: string, part: string): string
+registerUniqueValue	function registerUniqueValue(group: object, component: string, item: string, value: string): () => void
+semanticPart	function semanticPart(component: string, part: string, options?: SemanticPartOptions): Record<string, WeiAttributeValue>
+textContentOf	function textContentOf(element: { textContent: string | null; } | null | undefined): string
+warnDuplicate	function warnDuplicate(component: string, item: string, value: string): void
+warnDuplicates	function warnDuplicates(component: string, item: string, values: Iterable<string>): void
+warnUnnamedOverlay	function warnUnnamedOverlay(component: string, titlePart?: string): void

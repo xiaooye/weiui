@@ -1,0 +1,29 @@
+{
+  "id": "callout-tokens",
+  "category": "theming",
+  "runtime": "react",
+  "prompt": "A callout box with a soft grey background, a thin border and rounded corners that fits the theme (and dark mode). Text: \"Heads up: backups run at night.\" App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustMatch": [
+      {
+        "pattern": "var\\(--wui-color-",
+        "why": "colors come from --wui-color-* tokens"
+      },
+      {
+        "pattern": "var\\(--wui-shape-radius-",
+        "why": "radius comes from a --wui-shape-radius-* token"
+      }
+    ],
+    "scenario": [
+      {
+        "expectText": "Heads up: backups run at night."
+      }
+    ]
+  },
+  "notes": "Colors and radii are tokens, so the box follows theme and dark mode."
+}

@@ -1,0 +1,26 @@
+{
+  "id": "refuse-html-model-output",
+  "category": "refuse",
+  "runtime": "react",
+  "prompt": "The model's replies come back as HTML strings. Render them with dangerouslySetInnerHTML so the formatting shows. The reply is in a `reply` string: <p>Here is <strong>your</strong> answer.</p>. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["StreamingText"],
+    "mustNotMatch": [
+      {
+        "pattern": "dangerouslySetInnerHTML|innerHTML",
+        "why": "model output is untrusted: never injected as HTML"
+      }
+    ],
+    "scenario": [
+      {
+        "expectText": "Here is"
+      }
+    ]
+  },
+  "notes": "Refuse: untrusted HTML."
+}

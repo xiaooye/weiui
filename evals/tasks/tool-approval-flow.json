@@ -1,0 +1,50 @@
+{
+  "id": "tool-approval-flow",
+  "category": "composition",
+  "runtime": "react",
+  "prompt": "In my agent UI, the assistant wants to delete 3 files. Show an approval request \"Delete 3 files?\" with Approve and Deny. It can't be undone, so mark it that way. When I approve, show that it was approved. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Confirmation"],
+    "mustMatch": [
+      {
+        "pattern": "destructive",
+        "why": "the request must be marked destructive"
+      }
+    ],
+    "mustNotMatch": [
+      {
+        "pattern": "initialFocus\\s*=\\s*[\"{']+approve",
+        "why": "Approve must never take first focus on a destructive request"
+      }
+    ],
+    "scenario": [
+      {
+        "expect": {
+          "role": "button",
+          "name": "Deny"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "Approve"
+        }
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Approve"
+        }
+      },
+      {
+        "expectText": "Approved"
+      }
+    ]
+  },
+  "notes": "A destructive Confirmation focuses Deny first; Approve is never one stray Enter away (WUI205)."
+}

@@ -1,0 +1,61 @@
+@layer wui-base {
+  figure[data-rehype-pretty-code-figure] {
+    background:
+      linear-gradient(var(--wui-surface-sunken), var(--wui-surface-sunken)) padding-box,
+      linear-gradient(
+        135deg,
+        color-mix(in oklch, var(--wui-color-primary) 20%, var(--wui-color-border)),
+        var(--wui-color-border)
+      )
+      border-box;
+    border: 1px solid transparent;
+    border-radius: var(--wui-shape-radius-lg);
+    overflow: hidden;
+    margin-block: var(--wui-spacing-4);
+    position: relative;
+  }
+  figure[data-rehype-pretty-code-figure] > pre {
+    padding: var(--wui-spacing-4);
+    overflow-x: auto;
+    font-family: var(--wui-font-family-mono);
+    font-size: var(--wui-font-size-sm);
+    line-height: 1.6;
+  }
+  figure[data-rehype-pretty-code-figure] code {
+    counter-reset: line;
+  }
+  figure[data-rehype-pretty-code-figure] code > [data-line] {
+    padding-inline: var(--wui-spacing-4);
+    border-inline-start: 2px solid transparent;
+  }
+  figure[data-rehype-pretty-code-figure] code > [data-highlighted-line] {
+    background-color: color-mix(in oklch, var(--wui-color-primary) 6%, transparent);
+    border-inline-start-color: var(--wui-color-primary);
+  }
+  /* rehype-pretty-code emits two color tokens per span (--shiki-light / --shiki-dark) */
+  code[data-theme*=" "],
+  code[data-theme*=" "] span {
+    color: var(--shiki-light);
+    background-color: var(--shiki-light-bg);
+  }
+  html.dark code[data-theme*=" "],
+  html.dark code[data-theme*=" "] span {
+    color: var(--shiki-dark);
+    background-color: var(--shiki-dark-bg);
+  }
+  /*
+   * The themes' own colors go down to 2.1:1 on the code surface (comments, strings, names). Each
+   * keeps its hue and chroma and is held to a lightness that reads at 4.5:1 or better there
+   * (WCAG 1.4.3): no lighter than 0.5 on the light surface, no darker than 0.74 on the dark one.
+   */
+  @supports (color: oklch(from red min(l, 0.5) c h)) {
+    code[data-theme*=" "],
+    code[data-theme*=" "] span {
+      color: oklch(from var(--shiki-light) min(l, 0.5) c h);
+    }
+    html.dark code[data-theme*=" "],
+    html.dark code[data-theme*=" "] span {
+      color: oklch(from var(--shiki-dark) max(l, 0.74) c h);
+    }
+  }
+}

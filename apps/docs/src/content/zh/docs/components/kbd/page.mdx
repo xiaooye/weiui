@@ -1,0 +1,35 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { KbdDemo } from "../../../../../components/demos/KbdDemo";
+
+# 键盘按键（Kbd）
+
+<Runtimes name="Kbd" />
+
+<RuntimeTabs component="Kbd" />
+
+在菜单、帮助提示和文档中展示单个按键或键盘快捷键时，可使用 Kbd。它渲染为原生 `<kbd>` 元素，样式使用设计令牌。
+
+<Preview label="键盘按键">
+  <KbdDemo />
+</Preview>
+
+---
+
+```tsx
+import { Kbd } from "@weiui/react";
+
+<p>Open the command palette with <Kbd>⌘K</Kbd>.</p>
+
+<p>Submit without closing: <Kbd>Shift</Kbd> + <Kbd>Enter</Kbd></p>
+```
+
+### 属性
+
+接受所有原生 `<kbd>` 的 HTML 属性。
+
+<ApiReference component="Kbd" />
+
+### 无障碍
+
+- 原生 `<kbd>` 提供键盘输入语义，屏幕阅读器可识别。
+- 表示组合键时，在两个 `<Kbd>` 之间放一个分隔符（比如字面的 `+`），这样读出来才自然。

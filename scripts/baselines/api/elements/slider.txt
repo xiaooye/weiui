@@ -1,0 +1,3 @@
+WuiSliderElement	value
+WuiSliderEventMap	type
+defineSlider	value

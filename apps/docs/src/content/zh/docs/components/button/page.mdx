@@ -1,0 +1,90 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { ButtonVariantsDemo } from "../../../../../components/demos/ButtonVariantsDemo";
+import { ButtonSizesDemo } from "../../../../../components/demos/ButtonSizesDemo";
+import { ButtonDestructiveDemo } from "../../../../../components/demos/ButtonDestructiveDemo";
+import { ButtonStatesDemo } from "../../../../../components/demos/ButtonStatesDemo";
+import { ButtonLoadingDemo } from "../../../../../components/demos/ButtonLoadingDemo";
+
+# 按钮（Button）
+
+<Runtimes name="Button" />
+
+<RuntimeTabs component="Button" />
+
+用按钮执行保存、提交或删除等操作。跳转到其他页面时，请使用链接。
+
+## 变体
+
+<Preview label="按钮样式">
+  <ButtonVariantsDemo />
+</Preview>
+
+```tsx
+<Button variant="solid">Solid</Button>
+<Button variant="outline">Outline</Button>
+<Button variant="ghost">Ghost</Button>
+<Button variant="soft">Soft</Button>
+<Button variant="link">Link</Button>
+```
+
+## 尺寸
+
+<Preview label="按钮尺寸">
+  <ButtonSizesDemo />
+</Preview>
+
+## 破坏性操作
+
+<Preview label="破坏性操作按钮">
+  <ButtonDestructiveDemo />
+</Preview>
+
+## 状态
+
+<Preview label="按钮状态">
+  <ButtonStatesDemo />
+</Preview>
+
+<Preview label="按钮加载状态">
+  <ButtonLoadingDemo />
+</Preview>
+
+## 用法
+
+```tsx
+import { Button } from "@weiui/react";
+
+<Button variant="solid" size="md" color="primary">Click me</Button>
+```
+
+如果只需要按钮的外观，可以直接在原生按钮上使用 CSS 类。
+
+```html
+<button class="wui-button wui-button--solid">Click me</button>
+```
+
+<ApiReference component="Button" />
+
+### 加载指示
+
+异步请求期间设置 `loading`。按钮会保留原有文字，显示 `Spinner` 并设置 `aria-busy="true"`，直到请求结束才允许再次操作。
+
+```tsx
+<Button loading>Saving…</Button>
+```
+
+### 默认按钮类型
+
+按钮默认使用 `type="button"`。要提交所在表单，请显式设置 `type="submit"`。
+
+```tsx
+<Button type="submit">Create account</Button>
+```
+
+## 无障碍
+
+- 默认点击区域至少为 44 × 44 CSS 像素。只有所有指针设备都支持精确定位时，紧凑模式才允许缩小至 24 × 24。
+- 加载时保留按钮文字，避免用 `<Spinner>` 替换按钮的可访问名称。
+- 禁用按钮后，辅助技术可以获取其禁用状态。
+- 按 Enter 或 Space 触发按钮。
+- 键盘聚焦时，按钮外侧显示 3 px 宽的焦点环，间距为 2 px。

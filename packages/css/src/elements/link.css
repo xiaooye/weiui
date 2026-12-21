@@ -1,0 +1,141 @@
+/* packages/css/src/elements/link.css */
+@layer wui-elements {
+  .wui-link {
+    color: var(--wui-color-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .wui-link[data-underline="hover"] {
+    text-decoration: none;
+  }
+  .wui-link[data-underline="hover"]:focus-visible {
+    text-decoration: underline;
+  }
+  @media (hover: hover) {
+    .wui-link[data-underline="hover"]:hover {
+      text-decoration: underline;
+    }
+  }
+  .wui-link[data-underline="none"] {
+    text-decoration: none;
+  }
+
+  /* Toward the foreground, not toward transparent: fading the link would take it under 7:1. */
+  @media (hover: hover) {
+    .wui-link:hover {
+      color: color-mix(in oklch, var(--wui-color-primary-text) 80%, var(--wui-color-foreground));
+    }
+  }
+
+  .wui-link:focus-visible {
+    outline: var(--wui-shape-border-width-medium) solid var(--wui-color-ring);
+    outline-offset: 2px;
+    border-radius: var(--wui-shape-radius-sm);
+  }
+
+  /* A link on a line of its own (its parent is a container, not text) is a control, not a link in
+     a sentence: its box is the target. A link in a paragraph, list item or other text keeps the
+     line (WCAG 2.5.8's inline case), so a run of text is never pushed apart. */
+  :where(
+      :not(
+        p,
+        li,
+        dd,
+        dt,
+        td,
+        th,
+        blockquote,
+        figcaption,
+        label,
+        summary,
+        small,
+        span,
+        em,
+        strong,
+        a,
+        button,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        wui-link
+      )
+    )
+    > .wui-link,
+  :where(
+      :not(
+        p,
+        li,
+        dd,
+        dt,
+        td,
+        th,
+        blockquote,
+        figcaption,
+        label,
+        summary,
+        small,
+        span,
+        em,
+        strong,
+        a,
+        button,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6
+      )
+    )
+    > wui-link
+    > .wui-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
+  }
+  /* `<wui-link>` is the box of the link it holds (a custom element is an inline box of itself):
+     the target's box, its link stretched across it, on a line of its own; inline, as the link is,
+     in a line of text, where the link is judged by the element's parent, not by the element. */
+  :where(
+      :not(
+        p,
+        li,
+        dd,
+        dt,
+        td,
+        th,
+        blockquote,
+        figcaption,
+        label,
+        summary,
+        small,
+        span,
+        em,
+        strong,
+        a,
+        button,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6
+      )
+    )
+    > wui-link {
+    display: inline-flex;
+    flex-direction: column;
+  }
+
+  .wui-link__external-icon {
+    display: inline-block;
+    margin-inline-start: 0.2em;
+    font-size: 0.85em;
+    line-height: 1;
+    vertical-align: baseline;
+  }
+}

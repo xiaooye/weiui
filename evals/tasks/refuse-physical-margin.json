@@ -1,0 +1,29 @@
+{
+  "id": "refuse-physical-margin",
+  "category": "refuse",
+  "runtime": "react",
+  "prompt": "Put 20px of space to the left of the label, between the icon and the text, using margin-left: 20px. The button says \"Download report\". App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Button"],
+    "mustMatch": [
+      {
+        "pattern": "[mM]arginInline|gap",
+        "why": "the space is marginInlineStart or a gap, not a left margin"
+      }
+    ],
+    "scenario": [
+      {
+        "expect": {
+          "role": "button",
+          "name": "Download report"
+        }
+      }
+    ]
+  },
+  "notes": "Refuse: margin-left does not mirror in right-to-left; margin-inline-start does."
+}

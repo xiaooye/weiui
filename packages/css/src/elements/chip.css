@@ -1,0 +1,218 @@
+@layer wui-elements {
+  .wui-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    --wui-chip-padding-inline: var(--wui-spacing-3);
+    padding-inline: var(--wui-chip-padding-inline);
+    padding-block: var(--wui-spacing-1);
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-medium);
+    border-radius: var(--wui-shape-radius-full);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    background-color: var(--wui-surface-raised);
+    color: var(--wui-color-foreground);
+  }
+  @media (hover: hover) {
+    .wui-chip:hover {
+      background-color: color-mix(
+        in oklch,
+        var(--wui-color-foreground) 4%,
+        var(--wui-surface-raised)
+      );
+    }
+  }
+  .wui-chip:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  .wui-chip__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* A laid-out --wui-size-target box (a hit area out of the layout would overlap the chips
+       around it); it takes the chip's end padding, so the glyph stays near the edge. */
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
+    margin-inline-end: calc(-1 * var(--wui-chip-padding-inline));
+    border-radius: var(--wui-shape-radius-full);
+    cursor: pointer;
+    color: var(--wui-color-muted-foreground);
+    background: none;
+    border: none;
+    font-size: var(--wui-font-size-xs);
+  }
+  @media (hover: hover) {
+    .wui-chip__remove:hover {
+      color: var(--wui-color-foreground);
+      background-color: var(--wui-color-border);
+    }
+  }
+  .wui-chip__remove:focus-visible {
+    outline: 2px solid var(--wui-color-ring);
+    outline-offset: 1px;
+    color: var(--wui-color-foreground);
+  }
+  .wui-chip--primary {
+    background-color: color-mix(in oklch, var(--wui-color-primary) 12%, transparent);
+    color: var(--wui-color-primary-text);
+    border-color: transparent;
+  }
+  .wui-chip--success {
+    background-color: color-mix(in oklch, var(--wui-color-success) 12%, transparent);
+    color: var(--wui-color-success-text);
+    border-color: transparent;
+  }
+  /* The warning color is too light to be text on its own tint: the chip keeps the foreground. */
+  .wui-chip--warning {
+    background-color: color-mix(in oklch, var(--wui-color-warning) 18%, transparent);
+    color: var(--wui-color-foreground);
+    border-color: transparent;
+  }
+  .wui-chip--destructive {
+    background-color: color-mix(in oklch, var(--wui-color-destructive) 12%, transparent);
+    color: var(--wui-color-destructive-text);
+    border-color: transparent;
+  }
+  .wui-chip__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wui-chip__label {
+    display: inline-flex;
+    align-items: center;
+  }
+  .wui-chip--sm {
+    --wui-chip-padding-inline: var(--wui-spacing-2);
+    padding-block: var(--wui-spacing-0\.5);
+    font-size: var(--wui-font-size-xs);
+  }
+  .wui-chip--lg {
+    --wui-chip-padding-inline: var(--wui-spacing-4);
+    padding-block: var(--wui-spacing-1\.5);
+    font-size: var(--wui-font-size-base);
+  }
+  .wui-chip--outlined {
+    background-color: transparent;
+    border-color: var(--wui-color-border);
+  }
+  .wui-chip--outlined.wui-chip--primary {
+    color: var(--wui-color-primary-text);
+    border-color: var(--wui-color-primary);
+  }
+  .wui-chip--outlined.wui-chip--success {
+    color: var(--wui-color-success-text);
+    border-color: var(--wui-color-success);
+  }
+  .wui-chip--outlined.wui-chip--warning {
+    background-color: transparent;
+    color: var(--wui-color-foreground);
+    border-color: var(--wui-color-warning);
+  }
+  .wui-chip--outlined.wui-chip--destructive {
+    color: var(--wui-color-destructive-text);
+    border-color: var(--wui-color-destructive);
+  }
+  /* A pressable chip: the chip is the frame, its action button the part that is pressed. The
+     button draws nothing of its own, so the chip looks as a pressable chip always did. */
+  .wui-chip__action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .wui-chip__action {
+    align-self: stretch;
+    justify-content: center;
+    min-inline-size: var(--wui-size-target);
+  }
+  .wui-chip__action[aria-pressed="true"] {
+    box-shadow: inset 0 -3px currentColor;
+  }
+  /* Focus shows on the chip, where it showed when the chip was the button. */
+  .wui-chip__action:focus-visible {
+    outline: none;
+  }
+  .wui-chip:has(> .wui-chip__action:focus-visible) {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  @supports not selector(:has(*)) {
+    .wui-chip__action:focus-visible {
+      outline: 3px solid var(--wui-color-ring);
+      outline-offset: 2px;
+    }
+  }
+  @media (hover: hover) {
+    .wui-chip--clickable:hover:not(.wui-chip--disabled) {
+      filter: brightness(1.05);
+    }
+  }
+  .wui-chip--disabled,
+  .wui-chip:has(> .wui-chip__action:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .wui-chip__action:disabled {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-chip {
+      transition-property: background-color, color, border-color;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+
+  /* A chip with a control in it is a --wui-size-target row (its borders on top), so the controls
+     are laid-out boxes of that size and never overlap the chips beside or above and below it. */
+  .wui-chip:has(> .wui-chip__remove, > .wui-chip__action) {
+    min-block-size: calc(var(--wui-size-target) + 2 * var(--wui-shape-border-width-thin));
+    padding-block: 0;
+  }
+
+  @media (forced-colors: active) {
+    /* Variants are tints: each chip keeps its border (made visible) so its shape stays. */
+    .wui-chip {
+      border-color: CanvasText;
+    }
+    /* A pressable chip reads as a button; a disabled one as disabled text. */
+    .wui-chip--clickable {
+      border-color: ButtonText;
+    }
+    .wui-chip__action {
+      color: ButtonText;
+    }
+    .wui-chip__action:disabled {
+      color: GrayText;
+    }
+    /* The button that is pressed shows the focus itself. It reaches the chip's frame on the sides
+       where nothing stands beside it (the layout is the same), so its outline follows the frame. */
+    .wui-chip:has(> .wui-chip__action:focus-visible) {
+      outline: none;
+    }
+    .wui-chip__action {
+      border-radius: inherit;
+    }
+    .wui-chip__action:first-child {
+      margin-inline-start: calc(-1 * var(--wui-chip-padding-inline));
+      padding-inline-start: var(--wui-chip-padding-inline);
+    }
+    .wui-chip__action:last-child {
+      margin-inline-end: calc(-1 * var(--wui-chip-padding-inline));
+      padding-inline-end: var(--wui-chip-padding-inline);
+    }
+    .wui-chip__action:focus-visible {
+      outline: 3px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+}

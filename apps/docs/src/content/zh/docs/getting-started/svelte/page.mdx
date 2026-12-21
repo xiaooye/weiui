@@ -1,0 +1,110 @@
+import { PackageManagerTabs } from "../../../../../components/docs/PackageManagerTabs";
+
+# Svelte 快速上手
+
+WeiUI 为 Svelte 5 提供原生组件，支持 runes 和 snippets。用 `bind:value` 同步当前标签页，用 `bind:checked` 同步复选框，用 `bind:open` 控制对话框。
+
+目前 Svelte 运行时提供 <RuntimeCoverage runtime="svelte" /> 个组件，支持情况见[组件总览](/docs/components)。AI 组件通过 `@weiui/svelte/ai` 导入。
+
+## 1. 安装
+
+需要 Svelte 5.29 或更高版本，组件依赖该版本提供的响应式符文（runes）、代码片段（snippet）、`$props.id()` 及附件（attachment）机制。
+
+<PackageManagerTabs command="@weiui/svelte svelte" />
+
+组件以 `.svelte` 源码形式发布，采用 TypeScript，并通过 `svelte` 导出条件供项目编译。SvelteKit 和 `@sveltejs/vite-plugin-svelte` 会自动识别此条件。
+
+## 2. 导入令牌和样式
+
+在根布局里导入一次：
+
+```svelte
+<script lang="ts">
+  import "@weiui/tokens/tokens.css";
+  import "@weiui/css";
+</script>
+```
+
+## 3. 第一个组件
+
+```svelte
+<script lang="ts">
+  import { Button } from "@weiui/svelte";
+</script>
+
+<Button variant="solid">Save</Button>
+```
+
+## 4. 受控与非受控状态
+
+组件遵循 `x`、`defaultX`、`onXChange` 的状态命名约定。通过 `bind:x` 双向绑定状态，或通过 `defaultX` 指定由组件自行管理的初始值，两种方式均可使用 `onXChange` 监听变化。
+
+```svelte
+<script lang="ts">
+  import { Checkbox, Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/svelte";
+
+  let tab = $state("profile");
+  let agreed = $state(false);
+</script>
+
+<Tabs bind:value={tab} onValueChange={(value) => console.log(value)}>
+  <TabsList aria-label="Account">
+    <TabsTrigger value="profile">Profile</TabsTrigger>
+    <TabsTrigger value="billing">Billing</TabsTrigger>
+  </TabsList>
+  <TabsContent value="profile">…</TabsContent>
+  <TabsContent value="billing">…</TabsContent>
+</Tabs>
+
+<Checkbox bind:checked={agreed} label="Accept the terms" />
+```
+
+`bind:value` 用于绑定选中值或展开值（折叠面板使用 `string[]`），`bind:open` 用于绑定浮层打开状态，`bind:checked` 用于绑定选中状态。此外，组合框支持 `bind:inputValue` 绑定输入文本，复选框支持 `bind:indeterminate` 绑定半选状态。
+
+## 5. 复合部件与代码片段
+
+复合部件以独立组件的形式实现，根组件通过 Svelte 上下文向子部件提供共享控制器。通过代码片段（snippet）或标签中的子内容可以提供自定义内容。
+
+```svelte
+<script lang="ts">
+  import {
+    Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
+  } from "@weiui/svelte";
+
+  let open = $state(false);
+</script>
+
+<Dialog bind:open>
+  <DialogTrigger>Edit profile</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Edit profile</DialogTitle>
+    <DialogDescription>Change your name, then save.</DialogDescription>
+    <label>Name <input type="text" /></label>
+    <DialogClose>Cancel</DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+触发器默认渲染 `<button>`。如需替换为其他元素，可传入 `child` 代码片段，并将收到的属性展开至自定义元素。
+
+```svelte
+<TooltipTrigger>
+  {#snippet child({ props })}
+    <a href="/help" {...props}>Help</a>
+  {/snippet}
+</TooltipTrigger>
+```
+
+传入的属性及事件处理函数会透传至对应部件的原生元素。显式提供的属性优先于核心属性，值为 `undefined` 时保留核心属性。用户提供的事件处理函数先执行，可通过 `event.preventDefault()` 阻止组件继续处理该事件。
+
+## 服务端渲染
+
+组件支持通过 `svelte/server` 的 `render` 进行服务端渲染，通过 `$props.id()` 保证标识符在服务端和水合后保持一致。焦点控制、外部指针操作和按文档顺序读取选项等操作均在副作用函数中执行。
+
+对话框、弹出框和提示框仅在打开时渲染内容。选择框、组合框和菜单在关闭时使用 `hidden` 隐藏列表。服务端渲染时，如选择框已有选中值，`SelectValue` 在水合前会显示占位文字，因为此时尚未读取对应选项的文字。选项和表单提交值在服务端渲染时已经正确设置。
+
+## 接下来
+
+- [主题定制](/docs/theming)、[无障碍声明](/docs/accessibility-statement)和[浏览器支持](/docs/browser-support)。
+- 如需基于核心控制器编写自定义部件，可使用 `@weiui/svelte` 导出的 `bindController` 和 `partProps`。
+- 目前仓库 CI 已覆盖组件编译及行为验证，尚未使用 `svelte-check` 检查组件属性类型。如果编辑器报告类型问题，欢迎反馈。

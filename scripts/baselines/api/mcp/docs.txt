@@ -1,0 +1,10 @@
+BuildDocsOptions	type
+DocsFiles	type
+MAX_COMPONENT_LINES	value
+buildDocs	value
+findDoc	value
+findDocsDir	value
+findRegistryDir	value
+loadDocs	value
+readDocsDir	value
+writeDocs	value

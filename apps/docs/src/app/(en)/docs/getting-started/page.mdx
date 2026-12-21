@@ -1,0 +1,72 @@
+import { PackageManagerTabs } from "../../../../components/docs/PackageManagerTabs";
+
+# Getting started with React, Vue, Svelte or Web Components
+
+Install `@wx-dev/ui` and choose the import path for your project. All four runtimes share the same design tokens and component styles.
+
+| Runtime | Import from | Components | Guide |
+|---------|-------------|------------|-------|
+| React 19 | `@weiui/react` | <RuntimeCoverage runtime="react" /> | [Getting started with React](/docs/getting-started/react) |
+| Vue 3.5 | `@weiui/vue` | <RuntimeCoverage runtime="vue" /> | [Getting started with Vue](/docs/getting-started/vue) |
+| Svelte 5 | `@weiui/svelte` | <RuntimeCoverage runtime="svelte" /> | [Getting started with Svelte](/docs/getting-started/svelte) |
+| Web Components | `@weiui/elements` | <RuntimeCoverage runtime="elements" /> | [Getting started with Elements](/docs/getting-started/elements) |
+
+See the [component overview](/docs/components) for support by runtime.
+
+## What every runtime does the same
+
+1. **Install the one package**, and the framework you use beside it. React, Vue and Svelte are optional peers: install only yours.
+
+<PackageManagerTabs command="@weiui/react" />
+
+For React entries, also install `react@19`, `react-dom@19` and `@floating-ui/react@^0.27.20`.
+
+2. **Load the tokens and the styles once.** The tokens are CSS custom properties (`--wui-*`); the stylesheet holds every component's styles, in cascade layers, with logical properties only.
+
+```ts
+import "@weiui/tokens/tokens.css";
+import "@weiui/css";
+```
+
+The AI components have their own stylesheet, `@weiui/css/ai.css`, so an app without a chat pays nothing for it. With no bundler, link the files the site serves: `/tokens.css` and `/weiui.min.css` (see [CSS layer](/docs/css)).
+
+3. **Dark mode is a class.** Tokens declare light on `:root` and dark on `.dark`, with `color-scheme` set for each, so native fields and scrollbars follow. Put `class="dark"` on `<html>` (or any subtree) to switch; nothing follows `prefers-color-scheme` by itself, so a page that wants to follow the system sets the class from a media query. See [Theming](/docs/theming).
+
+4. **Interactive targets default to at least 44×44 CSS pixels.** Opt into compact density with `data-wui-density="compact"` on an ancestor to allow 24×24 targets on devices with fine pointers only.
+
+## CSS only
+
+No framework at all? The CSS needs no JavaScript:
+
+```html
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/weiui.min.css">
+<button class="wui-button wui-button--solid">Hello WeiUI</button>
+```
+
+Without the elements or a runtime, anything that needs behavior (an open dialog, a roving tab list) is yours to script; the classes only style it.
+
+## What an import costs
+
+The package tree-shakes: an import brings in what it uses. CI bundles apps that import one thing from the packed package (minified, frameworks left out, third-party dependencies counted) and holds each to a budget. The budgets, in bytes, from `scripts/baselines/treeshake.txt`:
+
+| Import | Budget |
+|--------|--------|
+| React `Button` | 6,100 |
+| React `Dialog` | 5,000 |
+| React `Select` | 12,000 |
+| React headless `useDialog` | 4,500 |
+| Core `createAccordionController` | 3,500 |
+| Icons for React, `Check` | 800 |
+| Vue `Button` | 6,700 |
+| Elements `defineButton` | 21,000 |
+
+These are CI limits; your bundler's output can differ, and the shared parts are counted in each entry, so two imports may share code.
+
+## Next steps
+
+- [Components](/docs/components): every component, its props, keyboard behavior and the runtimes it is in.
+- [Theming](/docs/theming): your brand color, density, motion, dark mode.
+- [AI components](/docs/ai-components): conversation, prompt input, tool calls and confirmations.
+- [Building with AI agents](/docs/ai-guide): `weiui init`, the MCP server, `llms.txt`.
+- [Accessibility statement](/docs/accessibility-statement) and [browser support](/docs/browser-support).

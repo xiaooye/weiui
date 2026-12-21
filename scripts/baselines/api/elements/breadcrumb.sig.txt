@@ -1,0 +1,7 @@
+WuiBreadcrumbElement	class WuiBreadcrumbElement extends WuiElement<WuiBreadcrumbEventMap>
+WuiBreadcrumbElement.family	static readonly family: Family
+WuiBreadcrumbElement.maxItems	maxItems: number | undefined
+WuiBreadcrumbEventMap	interface WuiBreadcrumbEventMap extends HTMLElementEventMap
+defineBreadcrumb	function defineBreadcrumb(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

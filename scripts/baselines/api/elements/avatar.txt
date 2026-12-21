@@ -1,0 +1,3 @@
+WuiAvatarElement	value
+WuiAvatarEventMap	type
+defineAvatar	value

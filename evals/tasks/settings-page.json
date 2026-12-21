@@ -1,0 +1,70 @@
+{
+  "id": "settings-page",
+  "category": "composition",
+  "runtime": "react",
+  "prompt": "A settings page: a \"Display name\" text field, an \"Email notifications\" switch, a \"Theme\" select (Light, Dark, System) and a Save button. After Save show \"Settings saved\". Group it sensibly and keep everything labelled. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Field", "Switch", "Select", "Button"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "textbox",
+          "name": "Display name"
+        }
+      },
+      {
+        "expect": {
+          "role": "switch",
+          "name": "Email notifications"
+        }
+      },
+      {
+        "expect": {
+          "role": "combobox",
+          "name": "Theme"
+        }
+      },
+      {
+        "fill": {
+          "target": {
+            "role": "textbox",
+            "name": "Display name"
+          },
+          "text": "Ada"
+        }
+      },
+      {
+        "click": {
+          "role": "switch",
+          "name": "Email notifications"
+        }
+      },
+      {
+        "click": {
+          "role": "combobox",
+          "name": "Theme"
+        }
+      },
+      {
+        "click": {
+          "role": "option",
+          "name": "Dark"
+        }
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Save"
+        }
+      },
+      {
+        "expectText": "Settings saved"
+      }
+    ]
+  }
+}

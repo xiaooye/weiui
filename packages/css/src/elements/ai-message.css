@@ -1,0 +1,123 @@
+/* Message (group A): rules on [data-wui-component="message"], inside @layer wui-elements. */
+@layer wui-elements {
+  [data-wui-component="message"][data-part="root"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--wui-spacing-3);
+    row-gap: var(--wui-spacing-1);
+    align-items: start;
+    border-radius: var(--wui-shape-radius-md);
+    color: var(--wui-color-foreground);
+  }
+
+  /* A message that arrives fades in; one that streams never animates its text (§9). */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-wui-component="message"][data-part="root"] {
+      animation: wui-message-in var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+  }
+
+  @keyframes wui-message-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  [data-wui-component="message"][data-part="root"]:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+
+  [data-wui-component="message"][data-part="root"] > :not([data-part="avatar"]) {
+    grid-column: 2;
+  }
+
+  [data-wui-component="message"][data-part="avatar"] {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    overflow: hidden;
+    border-radius: var(--wui-shape-radius-full);
+    background: var(--wui-color-muted);
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+    object-fit: cover;
+  }
+
+  [data-wui-component="message"][data-part="author"] {
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-semibold);
+  }
+
+  /* The user's own messages: the name stays for screen readers, the bubble says who it is. */
+  [data-wui-component="message"][data-part="root"][data-role="user"] {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: end;
+  }
+
+  [data-wui-component="message"][data-part="root"][data-role="user"] > * {
+    grid-column: 1;
+  }
+
+  [data-wui-component="message"][data-part="root"][data-role="user"] > [data-part="author"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-wui-component="message"][data-part="root"][data-role="user"] > [data-part="body"] {
+    max-inline-size: min(100%, 40rem);
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    border-radius: var(--wui-shape-radius-lg);
+    background: var(--wui-color-muted);
+  }
+
+  [data-wui-component="message"][data-part="body"] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-wui-component="message"][data-part="status"] {
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+  }
+
+  [data-wui-component="message"][data-part="root"][data-state="error"] > [data-part="status"] {
+    color: var(--wui-color-destructive-text);
+    font-weight: var(--wui-font-weight-medium);
+  }
+
+  [data-wui-component="message"][data-part="actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-1);
+  }
+
+  /* What an owner puts in the actions (Copy, Retry…): each reaches a 44 × 44 target. */
+  [data-wui-component="message"][data-part="actions"] :is(button, [role="button"], a[href]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  [data-wui-component="message"][data-part="actions"]:empty {
+    display: none;
+  }
+
+  [data-wui-component="message"][data-part="time"] {
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+  }
+}

@@ -1,0 +1,22 @@
+WuiConfirmationElement	class WuiConfirmationElement extends WuiElement<WuiConfirmationEventMap>
+WuiConfirmationElement.announce	announce: boolean
+WuiConfirmationElement.approveLabel	approveLabel: string | undefined
+WuiConfirmationElement.confirmationTitle	confirmationTitle: string
+WuiConfirmationElement.denyLabel	denyLabel: string | undefined
+WuiConfirmationElement.description	description: string | undefined
+WuiConfirmationElement.destructive	destructive: boolean
+WuiConfirmationElement.editLabel	editLabel: string | undefined
+WuiConfirmationElement.family	static readonly family: Family
+WuiConfirmationElement.focusOnAppear	focusOnAppear: boolean
+WuiConfirmationElement.initialFocus	initialFocus: "deny" | "approve"
+WuiConfirmationElement.presentation	presentation: "inline" | "dialog"
+WuiConfirmationElement.status	status: ConfirmationStatus
+WuiConfirmationElement.streaming	streaming: boolean
+WuiConfirmationEventMap	interface WuiConfirmationEventMap extends HTMLElementEventMap
+WuiConfirmationEventMap.approve	approve: CustomEvent<unknown>
+WuiConfirmationEventMap.deny	deny: CustomEvent<unknown>
+WuiConfirmationEventMap.edit	edit: CustomEvent<unknown>
+defineConfirmation	function defineConfirmation(): void
+internal:ConfirmationStatus	as in core/ai.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

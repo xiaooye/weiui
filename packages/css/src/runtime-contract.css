@@ -1,0 +1,105 @@
+@layer wui-base {
+  /* Give keyboard scrolling room for the default fixed chrome. The host owns
+     document padding at the two scroll limits and any unusually tall stacks. */
+  :where(:root:has(.wui-app-bar:is([data-position="fixed"], [data-position="sticky"]))) {
+    scroll-padding-block-start: calc(64px + env(safe-area-inset-top, 0px));
+  }
+  :where(:root:has(.wui-bottom-nav)) {
+    scroll-padding-block-end: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  :where(:root:has([class*="wui-toaster--top-"] .wui-toast)) {
+    scroll-padding-block-start: calc(min(40vh, 10rem) + env(safe-area-inset-top, 0px));
+  }
+  :where(:root:has([class*="wui-toaster--bottom-"] .wui-toast)) {
+    scroll-padding-block-end: calc(min(40vh, 10rem) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /*
+   * Target size, decided once: every WeiUI control's own box (or, for a checkbox, radio or switch,
+   * its label's, which the browser joins to it) is at least --wui-size-target (44×44 CSS px, WCAG
+   * 2.5.5 AAA) on every pointer. The visible part may stay compact inside that box (a 20px check
+   * box in a 44px-tall label row; a transparent trigger around its text); boxes are laid out, so
+   * neighbouring hit areas never overlap. A glyph button inside a dense component (a close, remove
+   * or clear button, a splitter handle) keeps its drawn size and reaches the target with an
+   * `::after` centred on it, out of the layout. `size="sm"` variants and other compact visuals take
+   * effect only under the opt-in compact density: `data-wui-density="compact"` on any ancestor,
+   * honoured only where every pointer is fine (no touch screen), lowers the target to
+   * --wui-size-target-compact (24px, WCAG 2.5.8 AA) — a documented step down from AAA.
+   */
+  @media (any-pointer: fine) and (not (any-pointer: coarse)) {
+    [data-wui-density="compact"] {
+      --wui-size-target: var(--wui-size-target-compact);
+    }
+  }
+}
+
+@layer wui-elements {
+  /* Cross-runtime semantic contract. Framework adapters may differ in syntax,
+     but these WeiUI-owned attributes are stable styling and test hooks. */
+  [data-wui-component][hidden],
+  [data-wui-component] [data-part][hidden] {
+    display: none !important;
+  }
+
+  [data-wui-component][data-disabled],
+  [data-wui-component] [data-part][data-disabled] {
+    cursor: not-allowed;
+  }
+
+  [data-wui-component] [data-part="trigger"][aria-expanded="true"] {
+    z-index: 1;
+  }
+
+  [data-wui-component] [data-part="content"]:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+
+  /* The item `aria-activedescendant` points at shows the keyboard's place as focus does: a tint
+     alone is under 3:1 (WCAG 2.4.7, 1.4.11). */
+  [data-wui-component]:is([data-highlighted], [data-focused]) {
+    outline: 2px solid var(--wui-color-ring);
+    outline-offset: -2px;
+  }
+  @media (forced-colors: active) {
+    [data-wui-component]:is([data-highlighted], [data-focused]) {
+      outline-color: Highlight;
+    }
+  }
+
+  /* The target-size floor for every WeiUI part that is itself a control, styled or headless
+     (triggers, close buttons, tabs, options, menu items, combobox inputs). No specificity: a
+     component's own sizing wins where it sets one. Text in a taller option or item stays
+     centred. Checkboxes, radios and switches reach the target through their labels. */
+  :where(
+    [data-wui-component]:is(
+      button,
+      select,
+      textarea,
+      input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"])
+    ),
+    [data-wui-component]:is(
+      [role="button"],
+      [role="tab"],
+      [role="option"],
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"],
+      [role="combobox"],
+      [role="spinbutton"]
+    )
+  ) {
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
+  }
+  :where(
+    [data-wui-component]:is(
+      [role="option"],
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"]
+    )
+  ) {
+    align-content: center;
+  }
+}

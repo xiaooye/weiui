@@ -1,0 +1,19 @@
+/*
+ * More contrast (`prefers-contrast: more`): every border at control strength or stronger, the focus
+ * ring solid, no see-through surfaces (each translucent component turns opaque in its own file).
+ * Declared on `:root` and on `.dark`, so a dark subtree mixes from its own colors.
+ */
+@layer wui-base {
+  @media (prefers-contrast: more) {
+    :root,
+    .dark {
+      --wui-color-border-control: color-mix(
+        in oklch,
+        var(--wui-color-foreground) 65%,
+        var(--wui-color-background)
+      );
+      --wui-color-border: var(--wui-color-border-control);
+      --wui-color-ring-soft: var(--wui-color-ring);
+    }
+  }
+}

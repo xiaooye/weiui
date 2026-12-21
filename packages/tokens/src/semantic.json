@@ -1,0 +1,39 @@
+{
+  "color": {
+    "primary": { "$value": "{color.blue.600}" },
+    "primary-foreground": { "$value": "{color.neutral.0}" },
+    "primary-text": { "$value": "{color.primary}" },
+    "background": { "$value": "{color.neutral.0}" },
+    "foreground": { "$value": "{color.neutral.950}" },
+    "muted": { "$value": "{color.neutral.100}" },
+    "muted-foreground": { "$value": "{color.neutral.600}" },
+    "card": { "$value": "{color.neutral.0}" },
+    "card-foreground": { "$value": "{color.neutral.950}" },
+    "border": { "$value": "{color.neutral.200}" },
+    "border-control": { "$value": "{color.neutral.400}" },
+    "ring": { "$value": "{color.blue.600}" },
+    "ring-soft": { "$value": "oklch(from var(--wui-color-ring) l c h / 0.35)" },
+    "destructive": { "$value": "oklch(0.577 0.245 27.33)" },
+    "destructive-foreground": { "$value": "{color.neutral.0}" },
+    "destructive-text": { "$value": "{color.destructive}" },
+    "success": { "$value": "oklch(0.517 0.176 149.57)" },
+    "success-foreground": { "$value": "{color.neutral.0}" },
+    "success-text": { "$value": "{color.success}" },
+    "warning": { "$value": "oklch(0.681 0.162 75.83)" },
+    "warning-foreground": { "$value": "{color.neutral.950}" },
+    "warning-text": { "$value": "{color.warning}" }
+  },
+  "surface": {
+    "raised": { "$value": "{color.neutral.0}" },
+    "overlay": { "$value": "{color.neutral.0}" },
+    "sunken": { "$value": "{color.neutral.50}" }
+  },
+  "elevation": {
+    "0": { "$value": "none" },
+    "1": { "$value": "{shadow.xs}" },
+    "2": { "$value": "{shadow.sm}" },
+    "3": { "$value": "{shadow.md}" },
+    "4": { "$value": "{shadow.lg}" },
+    "5": { "$value": "{shadow.xl}" }
+  }
+}

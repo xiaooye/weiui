@@ -1,0 +1,3 @@
+WuiSidebarElement	value
+WuiSidebarEventMap	type
+defineSidebar	value

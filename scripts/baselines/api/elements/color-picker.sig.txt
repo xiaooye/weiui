@@ -1,0 +1,19 @@
+WuiColorPickerElement	class WuiColorPickerElement extends WuiElement<WuiColorPickerEventMap>
+WuiColorPickerElement.disabled	disabled: boolean
+WuiColorPickerElement.family	static readonly family: Family
+WuiColorPickerElement.form	form: string | undefined
+WuiColorPickerElement.format	format: ColorPickerFormat | undefined
+WuiColorPickerElement.label	label: string | undefined
+WuiColorPickerElement.name	name: string | undefined
+WuiColorPickerElement.onFormatChange	onFormatChange: ((format: ColorPickerFormat) => void) | undefined
+WuiColorPickerElement.showAlpha	showAlpha: boolean
+WuiColorPickerElement.showFormatToggle	showFormatToggle: boolean
+WuiColorPickerElement.swatches	swatches: readonly string[] | undefined
+WuiColorPickerElement.value	value: string
+WuiColorPickerElement.variant	variant: "popover" | "inline"
+WuiColorPickerEventMap	interface WuiColorPickerEventMap extends HTMLElementEventMap
+WuiColorPickerEventMap."value-change"	"value-change": CustomEvent<string>
+defineColorPicker	function defineColorPicker(): void
+internal:ColorPickerFormat	as in core/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

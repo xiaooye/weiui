@@ -1,0 +1,457 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { DataTableDemo } from "../../../../../components/demos/DataTableDemo";
+import { ChartBarDemo } from "../../../../../components/demos/ChartBarDemo";
+import { ChartLineDemo } from "../../../../../components/demos/ChartLineDemo";
+import { ChartAreaPieRadarDemo } from "../../../../../components/demos/ChartAreaPieRadarDemo";
+import { TreeViewDemo } from "../../../../../components/demos/TreeViewDemo";
+import { PaginationDemo } from "../../../../../components/demos/PaginationDemo";
+import { TransferDemo } from "../../../../../components/demos/TransferDemo";
+
+# 数据处理
+
+用表格查询和操作成批数据，用图表观察趋势，用树形视图呈现层级，或用穿梭框在两组条目间进行选择。
+
+---
+
+## 数据表格（DataTable）
+
+<Runtimes name="DataTable" />
+
+<RuntimeTabs component="DataTable" />
+
+基于 `@tanstack/react-table` 的数据表格，支持排序、筛选、分页和行选择。
+
+<Preview
+  label="数据表格"
+  code={`import { DataTable, type ColumnDef } from "@weiui/react/data-table";
+
+type User = { name: string; email: string; role: string };
+
+const columns: ColumnDef<User>[] = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "email", header: "Email" },
+  { accessorKey: "role", header: "Role" },
+];
+
+const users: User[] = [{ name: "Ada Lovelace", email: "ada@example.com", role: "Admin" }];
+
+<DataTable data={users} columns={columns} searchable pageSize={5} />`}
+>
+  <DataTableDemo />
+</Preview>
+
+```tsx
+import { DataTable, createColumnHelper } from "@weiui/react/data-table";
+
+type User = { name: string; email: string; role: string };
+
+const columnHelper = createColumnHelper<User>();
+const columns = [
+  columnHelper.accessor("name", { header: "Name" }),
+  columnHelper.accessor("email", { header: "Email" }),
+  columnHelper.accessor("role", { header: "Role" }),
+];
+const users: User[] = [{ name: "Ada Lovelace", email: "ada@example.com", role: "Admin" }];
+
+<DataTable data={users} columns={columns} searchable pageSize={10} />
+```
+
+### 行选择
+
+启用 `selectable` 后，每行会出现复选框，表头提供当前页的全选和取消全选按钮。使用 `onRowSelectionChange` 处理选择变化，其参数可以直接交给 TanStack Table 的 `OnChangeFn<RowSelectionState>`。
+
+```tsx
+import { useState } from "react";
+import type { RowSelectionState } from "@tanstack/react-table";
+import { DataTable, type ColumnDef } from "@weiui/react/data-table";
+
+type User = { name: string; email: string; role: string };
+
+const users: User[] = [{ name: "Ada Lovelace", email: "ada@example.com", role: "Admin" }];
+const columns: ColumnDef<User, unknown>[] = [{ accessorKey: "name", header: "Name" }];
+const [selection, setSelection] = useState<RowSelectionState>({});
+
+<DataTable
+  data={users}
+  columns={columns}
+  selectable
+  onRowSelectionChange={setSelection}
+/>
+```
+
+### 加载状态
+
+请求数据时开启 `loading`，表格行会替换为骨架屏，避免内容加载期间布局突然收缩。
+
+```tsx
+import { DataTable, type ColumnDef } from "@weiui/react/data-table";
+
+type User = { name: string };
+
+const columns: ColumnDef<User, unknown>[] = [{ accessorKey: "name", header: "Name" }];
+
+<DataTable data={[]} columns={columns} loading />
+```
+
+### 每页条数选择器
+
+配置 `pageSizeOptions` 后，用户可以通过分页栏的下拉选择框切换每页行数。
+
+```tsx
+import { DataTable, type ColumnDef } from "@weiui/react/data-table";
+
+type User = { name: string; email: string; role: string };
+
+const users: User[] = [{ name: "Ada Lovelace", email: "ada@example.com", role: "Admin" }];
+const columns: ColumnDef<User, unknown>[] = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "email", header: "Email" },
+  { accessorKey: "role", header: "Role" },
+];
+
+<DataTable
+  data={users}
+  columns={columns}
+  pageSize={10}
+  pageSizeOptions={[10, 25, 50, 100]}
+/>
+```
+
+### 服务端数据
+
+数据由服务端分页、排序或筛选时，可通过对应的 `manual*` 配置关闭客户端处理。传入 `rowCount`，并在状态变化回调中发起相应的数据请求。
+
+```tsx
+import { DataTable, type ColumnDef } from "@weiui/react/data-table";
+
+type User = { name: string };
+
+const pageRows: User[] = [{ name: "Ada Lovelace" }];
+const totalRowCount = 240;
+const columns: ColumnDef<User, unknown>[] = [{ accessorKey: "name", header: "Name" }];
+const fetchPage = (pageIndex: number, pageSize: number) => console.log(pageIndex, pageSize);
+const fetchSorted = (sorting: unknown) => console.log(sorting);
+const fetchSearch = (query: string) => console.log(query);
+
+<DataTable
+  data={pageRows}
+  columns={columns}
+  manualPagination
+  manualSorting
+  manualFiltering
+  rowCount={totalRowCount}
+  onPaginationChange={(updater) => {
+    const next = typeof updater === "function" ? updater({ pageIndex: 0, pageSize: 10 }) : updater;
+    fetchPage(next.pageIndex, next.pageSize);
+  }}
+  onSortingChange={(updater) => fetchSorted(updater)}
+  onGlobalFilterChange={(query) => fetchSearch(String(query))}
+/>
+```
+
+<ApiReference component="DataTable" />
+
+### 无障碍
+
+- 渲染的是语义化的 `<table>`，带 `<thead>` / `<tbody>` / `<th scope="col">`，所以屏幕阅读器会播报行列关系。
+- 可排序的列头使用 `aria-sort`（`"ascending"`、`"descending"`、`"none"`），并提供一个可点击的按钮，满足 44px 的最小触控目标。
+- 行选择的复选框带有描述该行的 `aria-label`——表头复选框会播报全选 / 取消全选的状态。
+- 分页栏带 `aria-label="Pagination"`，上一页/下一页按钮有清楚的标签；每页条数选择器是标准的 `<select>`，所以键盘和屏幕阅读器的交互遵循原生语义。
+- 空状态渲染在 tbody 区域内——数据一变空，`emptyText` 就会被播报。
+
+---
+
+## 图表（Charts）
+
+提供六类基于 Recharts 的图表，颜色和视觉样式随 WeiUI 设计令牌变化。
+
+<Preview label="柱状图">
+  <ChartBarDemo />
+</Preview>
+
+<Preview label="折线图">
+  <ChartLineDemo />
+</Preview>
+
+<Preview label="面积图、饼图、环形图与雷达图">
+  <ChartAreaPieRadarDemo />
+</Preview>
+
+```tsx
+import { BarChart, LineChart, AreaChart, PieChart, DonutChart, RadarChart } from "@weiui/react/chart";
+
+const data = [
+  { name: "Jan", revenue: 4000, expenses: 2400 },
+  { name: "Feb", revenue: 3000, expenses: 1398 },
+  { name: "Mar", revenue: 2000, expenses: 9800 },
+];
+
+<BarChart data={data} dataKeys={["revenue", "expenses"]} title="Revenue vs Expenses" />
+<LineChart data={data} dataKeys={["revenue"]} title="Revenue Trend" />
+<AreaChart data={data} dataKeys={["revenue"]} title="Revenue Area" />
+```
+
+```tsx
+import { PieChart, DonutChart } from "@weiui/react/chart";
+
+const pieData = [
+  { name: "Desktop", value: 400 },
+  { name: "Mobile", value: 300 },
+  { name: "Tablet", value: 100 },
+];
+
+<PieChart data={pieData} title="Traffic Sources" />
+<DonutChart data={pieData} title="Traffic (Donut)" />
+```
+
+<RuntimeTabs component="Chart" />
+
+<ApiReference component="Chart" />
+
+### 坐标轴格式化
+
+通过 `xAxisFormatter` 和 `yAxisFormatter` 可将坐标轴数据格式化为货币、百分比、紧凑数字或日期。纵轴刻度和默认提示框共用 `yAxisFormatter`。
+
+```tsx
+import { BarChart } from "@weiui/react/chart";
+
+const data = [
+  { name: "Jan", revenue: 4000 },
+  { name: "Feb", revenue: 3000 },
+];
+const currency = (v: unknown) => `$${Number(v).toLocaleString()}`;
+
+<BarChart
+  data={data}
+  dataKeys={["revenue"]}
+  yAxisFormatter={currency}
+/>
+```
+
+### 堆叠与范围刷选
+
+启用 `stacked`，各数据系列共用一个 `stackId` 实现堆叠。需要缩放或调整查看范围时开启 `showBrush`，图表下方会显示 Recharts 的 `<Brush>`，手柄颜色随主题的 `var(--wui-color-primary)` 更新。
+
+```tsx
+import { BarChart, AreaChart } from "@weiui/react/chart";
+
+const data = [
+  { name: "Jan", revenue: 4000, expenses: 2400, a: 1, b: 2 },
+  { name: "Feb", revenue: 3000, expenses: 1398, a: 2, b: 3 },
+];
+
+<BarChart data={data} dataKeys={["revenue", "expenses"]} stacked showBrush />
+<AreaChart data={data} dataKeys={["a", "b"]} stacked="totals" />
+```
+
+### 自定义图例与提示插槽
+
+将 Recharts 的 `<Legend>` 或 `<Tooltip>` 作为 `legend` 或 `tooltip` 属性传入，即可替换默认图例或提示框。传入 `null` 可以隐藏对应区域。
+
+```tsx
+import { Legend, Tooltip } from "recharts";
+
+<BarChart
+  data={data}
+  dataKeys={["revenue"]}
+  legend={<Legend verticalAlign="top" iconType="circle" />}
+  tooltip={<Tooltip cursor={{ fill: "var(--wui-color-muted)" }} />}
+/>
+
+// Hide the default legend
+<LineChart data={data} dataKeys={["visits"]} legend={null} />
+```
+
+### 空状态
+
+`data` 为空数组或 undefined 时，图表区域会显示默认的 EmptyState，可通过 `emptyState` 更换文案。
+
+```tsx
+import { EmptyState } from "@weiui/react";
+import { LineChart } from "@weiui/react/chart";
+
+<LineChart data={[]} dataKeys={["visits"]} />
+{/* or */}
+<LineChart
+  data={[]}
+  dataKeys={["visits"]}
+  emptyState={<EmptyState title="Waiting for data" description="Check back soon." />}
+/>
+```
+
+### 暗色模式
+
+坐标轴刻度、网格线及极坐标轴分别使用 `var(--wui-color-muted-foreground)` 和 `var(--wui-color-border)`，启用 `.dark` 主题类时会自动更新，无需另写图表暗色样式。
+
+### 无障碍
+
+为了让屏幕阅读器用户也能获取完整数据，图表会在 `<svg>` 旁生成视觉隐藏的 `<table>`。表格标题来自 `title` 或 `description`，各 `<th>` 设置相应的行列 scope。
+
+```html
+<!-- Rendered next to the chart SVG -->
+<table class="wui-sr-only">
+  <caption>Revenue vs Expenses</caption>
+  <thead><tr><th>Month</th><th>Revenue</th><th>Expenses</th></tr></thead>
+  <tbody><tr><td>Jan</td><td>4000</td><td>2400</td></tr>…</tbody>
+</table>
+```
+
+当用户启用减少动态效果偏好时，图表会关闭入场和过渡动画，直接呈现最终数据。
+
+---
+
+## 树形视图（TreeView）
+
+<Runtimes name="TreeView" />
+
+<RuntimeTabs component="TreeView" />
+
+以递归树结构呈现层级数据，支持展开、收起、键盘导航和选项选择。
+
+<Preview label="树形视图">
+  <TreeViewDemo />
+</Preview>
+
+```tsx
+import { TreeView, type TreeNode } from "@weiui/react";
+
+const nodes: TreeNode[] = [
+  {
+    id: "src",
+    label: "src",
+    children: [
+      { id: "src/components", label: "components", children: [
+        { id: "src/components/Button.tsx", label: "Button.tsx" },
+        { id: "src/components/Input.tsx", label: "Input.tsx" },
+      ]},
+      { id: "src/index.ts", label: "index.ts" },
+    ],
+  },
+  { id: "package.json", label: "package.json" },
+];
+
+<TreeView nodes={nodes} onSelectedChange={(id) => console.log(id)} />
+```
+
+### 受控展开状态
+
+需要把展开状态保存到 URL、localStorage，或与其他视图同步时，可搭配使用 `expanded` 和 `onExpandedChange` 从外部控制。
+
+```tsx
+import { useState } from "react";
+import { TreeView, type TreeNode } from "@weiui/react";
+
+const nodes: TreeNode[] = [{ id: "src", label: "src", children: [{ id: "src/index.ts", label: "index.ts" }] }];
+const [expanded, setExpanded] = useState<string[]>(["src"]);
+
+<TreeView
+  nodes={nodes}
+  expanded={expanded}
+  onExpandedChange={setExpanded}
+  onSelectedChange={(id) => console.log(id)}
+/>
+```
+
+<ApiReference component="TreeView" />
+
+### 无障碍
+
+- `role="tree"`，每个节点是 `role="treeitem"`
+- 分支节点带 `aria-expanded`
+- 键盘：ArrowDown/Up 导航，ArrowRight 展开，ArrowLeft 收起，Home/End，Enter/Space 选择
+- 每个节点的触控目标至少 44px
+
+---
+
+## 分页（Pagination）
+
+<Runtimes name="Pagination" />
+
+<RuntimeTabs component="Pagination" />
+
+用于长列表分页，在页数较多时自动省略部分页码。既可独立使用，也可配合 `<DataTable manualPagination>` 实现服务端分页。
+
+<Preview label="分页">
+  <PaginationDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Pagination } from "@weiui/react";
+
+const [page, setPage] = useState(3);
+
+<Pagination page={3} totalPages={20} onPageChange={setPage} />
+<Pagination page={1} totalPages={100} onPageChange={setPage} siblingCount={2} />
+```
+
+### Pagination 属性
+
+<ApiReference component="Pagination" />
+
+### Pagination 无障碍
+
+- 根元素是 `<nav aria-label="Pagination">`。
+- 当前页的按钮带 `aria-current="page"`。
+- 上一页 / 下一页带 `aria-label`，所以屏幕阅读器读出的是操作，而不是那个符号。
+- 省略号仅供视觉参考，设置为 `aria-hidden="true"`。
+
+---
+
+## 穿梭框（Transfer）
+
+<Runtimes name="Transfer" />
+
+<RuntimeTabs component="Transfer" />
+
+通过双列表在候选项和已选项之间移动条目，适用于权限配置、播放列表和功能选择等需同时查看两组条目的场景。
+
+<Preview label="穿梭框">
+  <TransferDemo />
+</Preview>
+
+```tsx
+import { Transfer } from "@weiui/react";
+
+<Transfer
+  sourceItems={[
+    { value: "react", label: "React" },
+    { value: "vue", label: "Vue" },
+    { value: "angular", label: "Angular" },
+  ]}
+  onTargetValuesChange={(values, { source, target }) => console.log({ values, source, target })}
+/>
+```
+
+### 受控的目标值
+
+需要从应用中维护已选项时，搭配使用 `targetValues` 和 `onTargetValuesChange` 控制目标侧：
+
+```tsx
+import { useState } from "react";
+import { Transfer } from "@weiui/react";
+
+const allFrameworks = [
+  { value: "react", label: "React" },
+  { value: "vue", label: "Vue" },
+  { value: "angular", label: "Angular" },
+];
+const [selected, setSelected] = useState<string[]>(["react"]);
+
+<Transfer
+  sourceItems={allFrameworks}
+  targetValues={selected}
+  onTargetValuesChange={setSelected}
+/>
+```
+
+### Transfer 属性
+
+<ApiReference component="Transfer" />
+
+### Transfer 无障碍
+
+- 每个列表是 `role="listbox"` + `aria-multiselectable="true"`；各行是 `role="option"`，带 `aria-selected`。
+- 两个列表分别带 `aria-label="Available items"` / `"Selected items"`，所以屏幕阅读器会播报当前在哪一侧。
+- 外面包着 `role="group"`，带 `aria-label="Transfer list"`，构成一个有名称的分组。
+- 移动按钮：`aria-label="Move selected to target"` / `"Move selected to source"`。

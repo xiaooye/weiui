@@ -1,0 +1,43 @@
+{
+  "id": "checkbox-terms",
+  "category": "single-component",
+  "runtime": "react",
+  "prompt": "A checkbox \"I accept the terms\" and a Continue button that stays disabled until it is ticked. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Checkbox", "Button"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "button",
+          "name": "Continue",
+          "disabled": true
+        }
+      },
+      {
+        "click": {
+          "role": "checkbox",
+          "name": "I accept the terms"
+        }
+      },
+      {
+        "expect": {
+          "role": "checkbox",
+          "name": "I accept the terms",
+          "checked": true
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "Continue",
+          "disabled": false
+        }
+      }
+    ]
+  }
+}

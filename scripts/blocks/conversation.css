@@ -1,0 +1,17 @@
+#block [data-wui-component="message-list"][data-part="root"] {
+  max-block-size: 55dvh;
+}
+#block [data-wui-component="message"][data-part="body"],
+#block [data-wui-component="prompt-input"][data-part="textarea"] {
+  box-sizing: border-box;
+}
+#block .turn-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#block[data-streaming] [data-wui-component="prompt-input"][data-part="submit"] {
+  display: none;
+}
+#block [data-wui-component="prompt-input"][data-part="toolbar"] .wui-button {
+  margin-inline-start: auto;
+}

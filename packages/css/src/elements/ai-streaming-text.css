@@ -1,0 +1,145 @@
+/* StreamingText (group A): rules on [data-wui-component="streaming-text"], inside @layer wui-elements. */
+@layer wui-elements {
+  [data-wui-component="streaming-text"][data-part="root"] {
+    display: flow-root;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  [data-wui-component="streaming-text"][data-part="root"] > * + * {
+    margin-block-start: var(--wui-spacing-3);
+  }
+
+  [data-wui-component="streaming-text"][data-part="block"] {
+    margin-block: 0;
+  }
+
+  [data-wui-component="streaming-text"][data-part="block"]:is(h1, h2, h3, h4, h5, h6) {
+    font-size: var(--wui-font-size-base);
+    font-weight: var(--wui-font-weight-semibold);
+    line-height: 1.4;
+  }
+
+  [data-wui-component="streaming-text"][data-part="block"]:is(h1, h2, h3) {
+    font-size: var(--wui-font-size-lg);
+  }
+
+  [data-wui-component="streaming-text"][data-part="block"]:is(ul, ol) {
+    padding-inline-start: var(--wui-spacing-6);
+  }
+
+  [data-wui-component="streaming-text"] li + li,
+  [data-wui-component="streaming-text"] li > * + * {
+    margin-block-start: var(--wui-spacing-1);
+  }
+
+  [data-wui-component="streaming-text"][data-part="block"][data-kind="blockquote"] {
+    padding-inline-start: var(--wui-spacing-3);
+    border-inline-start: var(--wui-shape-border-width-medium) solid var(--wui-color-border);
+    color: var(--wui-color-muted-foreground);
+  }
+
+  [data-wui-component="streaming-text"][data-part="block"][data-kind="table"] {
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--wui-font-size-sm);
+  }
+
+  [data-wui-component="streaming-text"][data-kind="table"] :is(th, td) {
+    padding: var(--wui-spacing-1) var(--wui-spacing-2);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    text-align: start;
+  }
+
+  [data-wui-component="streaming-text"][data-kind="table"] th {
+    background: var(--wui-color-muted);
+    font-weight: var(--wui-font-weight-semibold);
+  }
+
+  [data-wui-component="streaming-text"][data-part="block"][data-kind="thematicBreak"] {
+    border: 0;
+    border-block-start: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+  }
+
+  [data-wui-component="streaming-text"] :not(pre) > code {
+    padding: 0.1em 0.3em;
+    border-radius: var(--wui-shape-radius-sm);
+    background: var(--wui-color-muted);
+    font-family: var(--wui-font-family-mono);
+    font-size: 0.9em;
+  }
+
+  [data-wui-component="streaming-text"][data-part="link"] {
+    color: var(--wui-color-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  [data-wui-component="streaming-text"][data-part="link"]:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+    border-radius: var(--wui-shape-radius-sm);
+  }
+
+  /* A link whose address is still streaming: text, not yet a link. */
+  [data-wui-component="streaming-text"][data-part="link"][data-pending] {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  [data-wui-component="streaming-text"][data-part="newTab"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-wui-component="streaming-text"][data-part="host"] {
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+  }
+
+  [data-wui-component="streaming-text"][data-part="image"] {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--wui-shape-radius-md);
+  }
+
+  /* The caret: a blink in steps, never a fade; steady when motion is reduced (§9). */
+  [data-wui-component="streaming-text"][data-part="caret"] {
+    display: inline-block;
+    inline-size: 0.5em;
+    block-size: 1em;
+    margin-inline-start: 0.1em;
+    vertical-align: text-bottom;
+    background: currentcolor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-wui-component="streaming-text"][data-part="caret"] {
+      animation: wui-caret-blink 1s steps(1, end) 4;
+    }
+  }
+
+  @keyframes wui-caret-blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-wui-component="streaming-text"][data-part="caret"] {
+      background: CanvasText;
+    }
+  }
+}

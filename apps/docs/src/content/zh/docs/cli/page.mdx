@@ -1,0 +1,66 @@
+# WeiUI 命令行工具（CLI）
+
+使用 `weiui` 命令行初始化项目、离线查询组件 API 和示例、检查代码用法或执行 API 迁移。CLI 以 `@wx-dev/ui-cli` 发布，与 [MCP 服务器](/docs/ai-guide) 共用组件数据。
+
+## 安装
+
+```bash
+pnpm add -D @weiui/cli
+# or run ad hoc
+pnpm dlx @weiui/cli --help
+```
+
+## 命令
+
+### `init`
+
+识别项目所用的运行时（React、Vue、Svelte 或纯 HTML 的 Elements），生成 `weiui.config.json` 以及供编码代理使用的配置，包括 `AGENTS.md`、`CLAUDE.md`、Cursor 规则、Copilot 指令和 Claude skill。可重复运行以更新生成内容。
+
+```bash
+pnpm dlx @weiui/cli init
+pnpm dlx @weiui/cli init --framework vue --agents agents,claude --dry-run
+```
+
+需要单独生成项目配置时使用 `--no-agent-kit`，只生成代理文件时使用 `weiui agent-kit`。详见[与 AI 代理一起构建](/docs/ai-guide)。
+
+### `list`、`describe`、`docs`、`examples`
+
+使用这些命令离线查找组件、参数和用法示例。所需数据已随 CLI 打包。
+
+```bash
+pnpm dlx @weiui/cli list --category overlay   # the components, with runtimes
+pnpm dlx @weiui/cli describe Dialog           # import, parts, options, accessibility notes, example
+pnpm dlx @weiui/cli docs Dialog               # the component's Markdown page; `docs` alone is the index
+pnpm dlx @weiui/cli examples Dialog           # a canonical code sample
+```
+
+`docs` 也可查询 `migration`、`diagnostics` 和 `tokens`。
+
+### `add`
+
+运行 `add` 可以获取适用于当前运行时的组件导入、样式导入和最小示例。命令仅将结果输出到终端，不写入文件或复制组件源码。带样式组件依赖库内部的辅助函数，直接复制源码会影响后续修复和更新。需要定制外观时，请覆盖[令牌](/docs/theming)或 `wui-*` 类。需要重新设计组件时，可从无样式层开始实现。
+
+```bash
+pnpm dlx @weiui/cli add Dialog --framework svelte
+```
+
+### `check-usage`
+
+检查 React JSX/TSX、Vue、Svelte 和 HTML 文件是否符合用法规则（`WUI001` 至 `WUI014`）。静态分析的限制会单独报告。发现规则违规时以退出码 1 结束，可接入 CI。
+
+```bash
+pnpm dlx @weiui/cli check-usage src/app/page.tsx
+```
+
+### `migrate`
+
+用于批量迁移旧 API 名称。默认预览变更，添加 `--write` 后才会修改文件。使用 `--package-names` 可同时将 <code>{"@weiui/*"}</code> 的导入改为已发布的包名。完整迁移说明见[升级](/docs/migration/upgrading)。
+
+### `tokens build` 和 `tokens validate`
+
+```bash
+pnpm dlx @weiui/cli tokens build --brand "#155dfc" --density compact --out theme.css --dtcg theme.dtcg.json
+pnpm dlx @weiui/cli tokens validate
+```
+
+指定 `--brand` 时，`tokens build` 会生成符合对比度要求的主题。主题生成方式见[主题定制](/docs/theming)。这两个命令通过 `pnpm --filter` 调用 WeiUI 的 tokens 包脚本，目前适用于 WeiUI 仓库内部。在自己的应用中生成主题时，请直接使用 `@weiui/tokens` 的 `createTheme`。

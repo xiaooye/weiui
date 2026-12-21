@@ -1,0 +1,9 @@
+WuiStackItemElement	class WuiStackItemElement extends WuiVisualElement
+WuiStackItemElement.alignSelf	alignSelf: "auto" | "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "flex-start" | "flex-end" | "baseline" | "first baseline" | "last baseline" | undefined
+WuiStackItemElement.basis	basis: "auto" | "content" | "max-content" | "min-content" | "fit-content" | 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
+WuiStackItemElement.family	static readonly family: VisualFamily
+WuiStackItemElement.grow	grow: number | undefined
+WuiStackItemElement.shrink	shrink: number | undefined
+defineStackItem	function defineStackItem(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

@@ -1,0 +1,3 @@
+WuiAvatarGroupElement	value
+WuiAvatarGroupEventMap	type
+defineAvatarGroup	value

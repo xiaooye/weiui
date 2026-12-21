@@ -1,0 +1,40 @@
+ColumnDef	from @tanstack/table-core
+DataTable	const DataTable: <TData>(props: DataTableProps<TData> & { ref?: React.Ref<HTMLDivElement>; }) => React.ReactElement
+DataTableProps	interface DataTableProps<TData>
+DataTableProps."data-testid"	"data-testid"?: string
+DataTableProps.className	className?: string
+DataTableProps.columns	columns: DataTableColumn<TData>[]
+DataTableProps.data	data: TData[]
+DataTableProps.density	density?: DataTableDensity
+DataTableProps.emptyText	emptyText?: ReactNode
+DataTableProps.enableColumnFilters	enableColumnFilters?: boolean
+DataTableProps.enableColumnPinning	enableColumnPinning?: boolean
+DataTableProps.enableColumnResizing	enableColumnResizing?: boolean
+DataTableProps.enableColumnVisibility	enableColumnVisibility?: boolean
+DataTableProps.enableExpanding	enableExpanding?: boolean
+DataTableProps.estimatedRowHeight	estimatedRowHeight?: number
+DataTableProps.getRowCanExpand	getRowCanExpand?: (row: Row<TData>) => boolean
+DataTableProps.getRowId	getRowId?: (row: TData, index: number) => string
+DataTableProps.loading	loading?: boolean
+DataTableProps.loadingText	loadingText?: string
+DataTableProps.manualFiltering	manualFiltering?: boolean
+DataTableProps.manualPagination	manualPagination?: boolean
+DataTableProps.manualSorting	manualSorting?: boolean
+DataTableProps.onGlobalFilterChange	onGlobalFilterChange?: OnChangeFn<string>
+DataTableProps.onPaginationChange	onPaginationChange?: OnChangeFn<PaginationState>
+DataTableProps.onRowClick	onRowClick?: (row: TData, event: MouseEvent<HTMLTableRowElement>) => void
+DataTableProps.onRowSelectionChange	onRowSelectionChange?: OnChangeFn<RowSelectionState>
+DataTableProps.onSortingChange	onSortingChange?: OnChangeFn<SortingState>
+DataTableProps.pageSize	pageSize?: number
+DataTableProps.pageSizeOptions	pageSizeOptions?: number[]
+DataTableProps.renderSubRow	renderSubRow?: (row: Row<TData>) => ReactNode
+DataTableProps.rowCount	rowCount?: number
+DataTableProps.searchPlaceholder	searchPlaceholder?: string
+DataTableProps.searchable	searchable?: boolean
+DataTableProps.selectable	selectable?: boolean
+DataTableProps.stickyHeader	stickyHeader?: boolean
+DataTableProps.virtualHeight	virtualHeight?: number
+DataTableProps.virtualize	virtualize?: boolean
+createColumnHelper	from @tanstack/table-core
+internal:DataTableColumn	type internal:DataTableColumn<TData> = ColumnDef<TData, never> | ColumnDef<TData, unknown>
+internal:DataTableDensity	type internal:DataTableDensity = "comfortable" | "dense"

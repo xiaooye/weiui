@@ -1,0 +1,234 @@
+# Upgrading to the consistent API
+
+The first release of WeiUI as `@wx-dev/ui` makes the public names follow one set of rules, once. There are no aliases and no deprecation period: the old names are gone, and one codemod rewrites them. (For moving to WeiUI from shadcn/ui, Material UI or Radix, see [Migrating to WeiUI](/docs/migration).)
+
+```bash
+npx weiui migrate src                          # dry run: lists every rewrite, and what it could not rewrite
+npx weiui migrate src --write                  # applies them
+npx weiui migrate src --write --package-names  # also moves the old package names to @wx-dev/ui/*
+```
+
+The codemod reads `.ts`, `.tsx`, `.mts`, `.cts` and `.jsx` files (and the code blocks of `.md` and `.mdx` pages) with your project's own TypeScript compiler. It rewrites JSX props of components imported from WeiUI, the options object given to WeiUI hooks and controller factories, and import paths, and it changes nothing else in the file. What it cannot rewrite safely it prints with file and line, for you to finish by hand: props passed through a spread, options passed as a variable, a value given as an expression, a change that is more than a new name. The same table answers the `get_migration` tool of the [MCP server](/docs/ai-guide).
+
+## The rules
+
+Every Core option and every React prop is checked against these in CI:
+
+- **State** a consumer can own is `x`, `defaultX` and `onXChange`: the same names in Core and in React.
+- State changes use callbacks named for that state, such as **`onValueChange`** and `onCheckedChange`. Native form controls also expose the platform's `onChange` event.
+- **Callbacks** are `on<Thing>`, the value first, at most a details object second.
+- **Booleans** are bare adjectives (`disabled`, `readOnly`, `required`, `invalid`, `loop`, `modal`) or base-form verbs (`allowClear`, `showCount`), never `isX`, `hasX` or `allowsX`.
+- **`orientation`** is `"horizontal"` or `"vertical"`.
+- **Placement** is `side` (`top`, `bottom`, `start`, `end`; `start` and `end` follow the writing direction) and `align` (`start`, `center`, `end`).
+- **Sizes** are `sm`, `md`, `lg`, with `xs` and `xl` where a scale goes further.
+- **Intent** is `color`, with values such as `primary`, `success`, `warning` and `destructive`. Refer to each component's API for its supported values.
+- **Time**: a wait is `...Delay`, a length `...Duration`, both in milliseconds.
+
+## Renamed props (React)
+
+| Component | Old | New |
+|-----------|-----|-----|
+| `Accordion` | `defaultExpanded` | `defaultValue` |
+| `Alert` | `variant` | `color` |
+| `AppBar` (CSS) | At 48rem and narrower the stylesheet hid the navigation (`.wui-app-bar__nav`) | The links stay and scroll along the bar; nothing is hidden for you. A page that shows a Drawer menu there hides the links itself: `@media (max-width: 48rem) { .wui-app-bar__nav { display: none } }` |
+| `AutoComplete` | `onChange` | `onValueChange` |
+| `AutoComplete` | `onInputChange` | `onInputValueChange` |
+| `AutoComplete` | `allowsCustomValue` | `allowCustomValue` |
+| `Calendar` | `onChange` | `onValueChange` |
+| `Calendar` | `rangeValue` | `range` |
+| `ColorPicker` | `onChange` | `onValueChange` |
+| `DataTable` | `size` | `density` |
+| `DatePicker` | `onChange` | `onValueChange` |
+| `DatePicker` | `rangeValue` | `range` |
+| `Editor` | `onChange` | `onValueChange` |
+| `Editor` | `onChangeMarkdown` | `onMarkdownChange` |
+| `FileUpload` | `onChange` | `onFilesChange` |
+| `InputNumber` | `onChange` | `onValueChange` |
+| `InputOTP` | `onChange` | `onValueChange` |
+| `MultiSelect` | `onChange` | `onValueChange` |
+| `Rating` | `onChange` | `onValueChange` |
+| `Sidebar` | `defaultOpen` | `defaultCollapsed` |
+| `Sidebar` | `open` | `collapsed` |
+| `Sidebar` | `onOpenChange` | `onCollapsedChange` |
+| `Slider` | `onChange` | `onValueChange` |
+| `Slider` | `onRangeChange` | `onValueChange` |
+| `Stepper` | `onStepClick` | `onActiveStepChange` |
+| `ToggleGroup` | `onChange` | `onValueChange` |
+| `Tooltip` | `delay` | `openDelay` |
+| `TooltipProvider` | `delayDuration` | `openDelay` |
+
+Notes. The `Sidebar` `open` prop always meant collapsed: the values are the same, the name now says so. `Slider` given a list value (`defaultValue={[20, 80]}`) passes the `[low, high]` pair to `onValueChange`; there is no `mode` prop. `DataTable`'s root attribute `data-size` is now `data-density`, with the values `"comfortable"` and `"dense"`. `Alert` keeps `data-variant` on its root. `FileUpload`'s `onChange` and `onFilesChange` were the same callback.
+
+## Renamed values and members
+
+| Where | Old | New |
+|-------|-----|-----|
+| `TimelineItem` `color` | `"danger"` | `"destructive"` |
+| `toast` | `toast.error(...)` | `toast.destructive(...)` |
+
+`toast.promise({ error })` is unchanged: it names the promise's outcome.
+
+## Renamed options (hooks and controllers)
+
+The options of the hooks of `@weiui/react/headless` and of the controller factories of `@weiui/core`:
+
+| Function | Old | New |
+|----------|-----|-----|
+| `useAlert`, `createAlertController` | `variant` | `color` |
+| `useAutoComplete`, `createAutocompleteController`, `createComboboxController` | `allowsCustomValue` | `allowCustomValue` |
+| `useCalendar`, `useDatePicker` | `onChange` | `onValueChange` |
+| `useCalendar`, `useDatePicker` | `rangeValue` | `range` |
+| `useColorPicker`, `createColorPickerController` | `onChange` | `onValueChange` |
+| `useFileUpload`, `createFileUploadController` | `onChange` | `onFilesChange` |
+| `useInputOTP`, `createInputOTPController` | `onChange` | `onValueChange` |
+| `useStepper` | `onStepClick` | `onActiveStepChange` |
+| `createStepperController` | `onStepSelect` | `onActiveStepChange` |
+| `useTreeView`, `createTreeViewController` | `onSelect` | `onSelectedChange` |
+| `useTooltip`, `createTooltipController` | `delay` | `openDelay` |
+
+## Changes the codemod reports instead of making
+
+| Where | Old | New |
+|-------|-----|-----|
+| `Transfer`, `useTransfer`, `createTransferController` | `onChange(source, target)` | `onTargetValuesChange(values, { source, target })`: one callback, the lists in its second argument |
+| `useFloatingMenu` | `placement: "bottom-start"` | `side: "bottom", align: "start"` |
+
+## Changes that come with generated components
+
+Runtime components are generated from Core blueprints, which aligned each runtime with the same parts and props. Where React's old hand-written API was the odd one out, it gave way. These are not made by the codemod. The table is React unless the first column says otherwise; it lists what a consumer can observe.
+
+| Where                                                                                        | Old                                                                                                                                                   | New                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Alert`                                                                                      | The dismiss button draws "✕"                                                                                                                          | It draws the close icon (an SVG). Style it as an icon, not as text                                                                                                                                                                                                                                                                                                                                    |
+| `AutoComplete`                                                                               | `renderOption={(option) => …}`                                                                                                                        | `option={({ option }) => …}`: a slot, so a node, or a function of the scope. `emptyState` stays a node prop and `emptyText` a string. `openOnFocus`, `autoHighlight` and `loop` are props (same defaults as before)                                                                                                                                                                                   |
+| `AvatarGroup`, `Breadcrumb`                                                                  | The server rendered the collapsed list                                                                                                                | The server renders every avatar / item; hydration agrees, then the list collapses. Nothing to change; server-markup snapshots now list every item                                                                                                                                                                                                                                                     |
+| `Calendar`                                                                                   | `minDate`, `maxDate`, `showYearMonthDropdowns`                                                                                                        | `min`, `max`, `monthChoice`                                                                                                                                                                                                                                                                                                                                                                           |
+| `Calendar`                                                                                   | `renderDay={(date, info) => …}`; `CalendarDayInfo` (`isToday`, …)                                                                                     | The `day` slot: `day={({ date, state }) => …}`, where `state` has `today`, `selected`, `outside`, `disabled`, `inRange`, `rangeStart`, `rangeEnd`                                                                                                                                                                                                                                                     |
+| `Calendar`, `DatePicker`                                                                     | `value` / `defaultValue` without `null`; `onRangeChange` given the readonly tuple                                                                     | Both take `null`; `onRangeChange` gives you your own mutable `[Date, Date]`, so `onRangeChange={setRange}` type-checks. `yearRange` is `readonly [number, number]`                                                                                                                                                                                                                                    |
+| `Checkbox`                                                                                   | With an owner-held `indeterminate`, a click cleared the input's mixed state while `aria-checked` stayed `"mixed"`                                     | The input keeps showing `indeterminate` until you change the prop. Clear it in `onCheckedChange` if you relied on the old behavior                                                                                                                                                                                                                                                                    |
+| `Chip`                                                                                       | A pressable chip was `button.wui-chip` with the remove button inside it                                                                               | `span.wui-chip.wui-chip--clickable > button.wui-chip__action` with the remove button beside it: your `onClick`, `ref` and other props go on the inner button. Re-aim CSS that targeted `button.wui-chip` / `.wui-chip[disabled]` at `.wui-chip__action`. The remove button's name is read from the label once the page has loaded (the server writes "Remove ")                                       |
+| `CommandPalette`                                                                             | `type CommandItem`                                                                                                                                    | `CommandPaletteItem` (same fields; `icon` is a `ReactNode`)                                                                                                                                                                                                                                                                                                                                |
+| `CommandPalette`                                                                             | `id` turned on recent commands in `localStorage`                                                                                                      | `recent={storedRecent("wui-cp-recent-<id>")}`, with `storedRecent` from `@weiui/core` (same key)                                                                                                                                                                                                                                                                                                      |
+| `CommandPalette`                                                                             | Search ranked by match-sorter                                                                                                                         | Core's `commandContains` narrows the list; give `filter` for a fuzzy ranking. The fallback overlay (no top layer) is the dialog's sibling, not its wrapper, so `.wui-command-overlay > .wui-command` no longer matches. No WUI102 is raised without `label`: the dialog is named by the strings table                                                                                                 |
+| `Confirmation`                                                                               | `useConfirmation()` returned `{ controller, rootRef }`; `UseConfirmationResult`                                                                       | It returns the controller. The page work (announce, focus, trap) is in the components                                                                                                                                                                                                                                                                                                                 |
+| `Confirmation`                                                                               | `ConfirmationButtonProps` for Deny, Edit and Approve                                                                                                  | `ConfirmationDenyProps`, `ConfirmationEditProps`, `ConfirmationApproveProps`. `details={null}` renders no details wrapper                                                                                                                                                                                                                                                                             |
+| `DatePicker`                                                                                 | `minDate`, `maxDate`, `showYearMonthDropdowns`; the popup portaled to the body                                                                        | `min`, `max`, `monthChoice`; the popup stays where it is written (placed by measuring where there is no top layer), so inside a dialog it stays in the dialog's focus trap. `form` is a prop                                                                                                                                                                                                          |
+| `DatePicker`                                                                                 | The form value is an ISO date-time                                                                                                                    | The form value is `YYYY-MM-DD`                                                                                                                                                                                                                                                                                                                                                                        |
+| `Dialog`                                                                                     | `DialogOverlay` rendered on its own                                                                                                                   | It must be inside a `Dialog`, like every dialog part (WUI101 otherwise)                                                                                                                                                                                                                                                                                                                               |
+| Elements | `<wui-badge>`, `<wui-card>`, `<wui-divider>`, `<wui-skeleton>`, `<wui-spinner>`, `<wui-container>`, `<wui-stack>`, `<wui-grid>`, `<wui-aspect-ratio>` were removed: plain HTML with the WeiUI class only | They are elements again, and so is every other component without behavior (`<wui-heading>`, `<wui-text>`, `<wui-label>`, `<wui-link>`, `<wui-code>`, `<wui-kbd>`, `<wui-progress-bar>`, `<wui-empty-state>`, `<wui-timeline>`, `<wui-app-bar>`, `<wui-button-group>`, `<wui-spacer>`, `<wui-visually-hidden>`, `<wui-search-input>`): each writes its component's classes and attributes on itself and on the consumer's nodes, from its attributes (see the Elements README). Plain HTML with the WeiUI classes is styled the same, and still works |
+| `Portal` | React only | Vue (`Portal`), Svelte (`Portal`) and Elements (`<wui-portal>`, its target by the `to` attribute or the `container` property) have it too; `disabled` is new in all four: the content is rendered where it is written |
+| Elements: `<wui-accordion>` | Items are `<wui-accordion-item value="…" open disabled>` | Items are plain elements inside `<wui-accordion>`: `<div data-part="item" data-value="…">`, with `data-open` and `data-disabled`. The trigger and the panel keep `data-part="trigger"` and `data-part="content"`. `<wui-accordion-item>` is no longer registered |
+| `FileUpload`                                                                                 | The drop zone's id was `file-upload-…`                                                                                                                | A plain `useId()` value. The required form anchor is hidden by `wui-sr-only`, not an inline style. `onFilesAdd(accepted, { rejections })` is new                                                                                                                                                                                                                                                      |
+| `FileUpload`                                                                                 | The root has the button role                                                                                                                          | The dropzone part does (`getDropzoneProps`); the root is a plain container                                                                                                                                                                                                                                                                                                                            |
+| Generated `asChild` parts (`Button`, `AppBar`, `Dialog`, `Drawer` and `Popover` triggers, …) | The button's own `type="button"` was put on a child link                                                                                              | It is left off the child: a link no longer gets `type="button"`                                                                                                                                                                                                                                                                                                                                       |
+| `Link`                                                                                       | With `asChild`, the child's content was wrapped and an external icon added; external was also read from the child's `href`                            | The child keeps its own content, no icon is added, and external is told from `Link`'s own `href` only                                                                                                                                                                                                                                                                                                 |
+| `Menu`, `Popover`                                                                            | `MenuContent` / `PopoverContent` went to the body (`PopoverContent` always), placed by Floating UI as `position: absolute`                            | Shown in the top layer where the browser has one, else portaled to `to` (default `body`; `inline` keeps them where written); placed by Core as `position: fixed`. `MenuTrigger` has the class `wui-menu__trigger`. A `MenuLabel` inside a `MenuGroup` names it                                                                                                                                        |
+| `Message`                                                                                    | `MessageBody` `render={{ "tool-call": (part) => … }}`                                                                                                 | `part={({ part, index }) => …}`: a node, or a function, for every part that is not text. `MessagePartRenderers` is no longer exported from `@weiui/react/ai` (still from `/ai/headless`, whose `MessageBody` keeps `render`). The styled `MessageBody` no longer reports WUI204. A `Message` arriving live in a list needs its `index`                                                                |
+| `MessageList`                                                                                | `scrollerProps`, `jumpToLatestProps`; `useMessageList(options, leave)`                                                                                | The jump button's label is the `jumpToLatest` prop (a node); style the scroller with `[data-part=scroller]`. The hook takes `options` only                                                                                                                                                                                                                                                            |
+| `MultiSelect`                                                                                | `useMultiSelect({ options })`                                                                                                                         | `useMultiSelect({ items })`. The `MultiSelect` component keeps its `options` prop; `loop` is a prop. A click in its search field now bubbles                                                                                                                                                                                                                                                          |
+| `Pagination`                                                                                 | `page` required; `showTotal` a function `(total, range) => ReactNode`                                                                                 | `page` optional (`defaultPage`, `defaultPageSize`); `showTotal` is a boolean and the range text comes from the strings table (`pagination.range`)                                                                                                                                                                                                                                                     |
+| `PromptInput`                                                                                | `usePromptInput` defaulted `attached` / `attachmentsPending` to false and took no controllers                                                         | It takes `attachments` and `trigger` controllers, `onSubmit` receives `{ attachments }`, and Core derives `attached` / `attachmentsPending`. The attach, send, stop, retry and remove icons come from Core's icon set                                                                                                                                                                                 |
+| `PromptTrigger`                                                                              | `PromptTriggerPopup` with function children `(item, index) => …`                                                                                      | `item={({ item, index }) => …}`: a node, or a function, replacing each item's content                                                                                                                                                                                                                                                                                                                 |
+| `Select`                                                                                     | `placeholder` defaulted to a hard-coded "Select…"                                                                                                     | It defaults to the strings table's `select.placeholder` (same English)                                                                                                                                                                                                                                                                                                                                |
+| `SidebarItem`                                                                                | `SidebarItem asChild` put the icon and label wrapper inside your child; items outside a `Sidebar` rendered uncollapsed                                | The child keeps its own content (put the icon and label in it yourself). A collapsed item without `tooltip` is titled by its label once the page has loaded. `SidebarItem` and groups outside a `Sidebar` throw WUI101                                                                                                                                                                                |
+| `Slider`                                                                                     | `mode="range"`, `formatTooltip`, `marks={[{ value, label }]}`, `data-mode`                                                                            | No `mode`: a number (or nothing) is a single slider, a list (`defaultValue={[20, 80]}`) one thumb per value, and `onValueChange` reports the same shape. `formatValueText`; `<SliderMark value={0}>Low</SliderMark>` children; no `data-mode`. A range with no `defaultValue` no longer starts at `[min, max]`: give the pair. A single slider starts at `min` (it started at 0) and reports a number |
+| `SpeedDial`                                                                                  | `actions={[{ id, icon, label, onClick }]}`; the `SpeedDialAction` data type                                                                           | `SpeedDialAction` children: `<SpeedDialAction label onClick>{icon}</SpeedDialAction>`. An action's label is its `title`; `.wui-speed-dial__tooltip` is not rendered. `open` / `defaultOpen` / `onOpenChange` and `closeDelay` are new; `trigger` is Core's `SpeedDialTriggerMode`                                                                                                                     |
+| `Splitter`                                                                                   | Raw children, the root `minSize`, `SplitterSizes`; `id` ignored                                                                                       | `SplitterPanel` children, each with its own `minSize` (default 10); `sizes` is `number[]`; `id` is used                                                                                                                                                                                                                                                                                               |
+| `StreamingText`                                                                              | `renderCitation`, `renderCode`                                                                                                                        | The `citation` and `code` props: a node, or a function of `{ citation }` / `{ code, language, streaming }`                                                                                                                                                                                                                                                                                            |
+| Strings                                                                                      | `InputStrings.hidePassword`; `ChipStrings.remove` a string                                                                                            | The reveal button keeps one name and reports its state with `aria-pressed`; `ChipStrings.remove(label)` is a function                                                                                                                                                                                                                                                                                 |
+| `Tabs`                                                                                       | `orientation`, `loop`, `activationMode` on `TabsList`                                                                                                 | The same props on `Tabs`                                                                                                                                                                                                                                                                                                                                                                              |
+| `TabsContent`                                                                                | An inactive panel is unmounted                                                                                                                        | An inactive panel stays in the document with `hidden`; state inside it is kept                                                                                                                                                                                                                                                                                                                        |
+| `Textarea`                                                                                   | With `showCount`, `className` went on the wrapper and `style` on the textarea                                                                         | Both go on the wrapper. `onValueChange(value)` is new                                                                                                                                                                                                                                                                                                                                                 |
+| `ToggleGroup`                                                                                | `id` ignored                                                                                                                                          | `id` is the group's id. Each value's hidden input carries `aria-hidden="true"`                                                                                                                                                                                                                                                                                                                        |
+| `ToolCall`                                                                                   | `ToolCallSectionProps` for input and output; `approval={null}` rendered an empty wrapper                                                              | `ToolCallInputProps`, `ToolCallOutputProps`; no wrapper                                                                                                                                                                                                                                                                                                                                               |
+| `Tooltip`                                                                                    | `TooltipTrigger` wrapped a text child in a non-focusable span                                                                                         | `TooltipTrigger` puts its props and ref on its single element child (`<TooltipTrigger><button>…</button></TooltipTrigger>`) and throws for a text child. `TooltipContent` is rendered only while open (top layer, or portaled to `to`; `inline` keeps it in place). `TooltipProvider` has its own module (same root export)                                                                           |
+| `Transfer`                                                                                   | The root took `className` only                                                                                                                        | The root takes the div's props. `onTargetValuesChange(values, details)` keeps the details                                                                                                                                                                                                                                                                                                             |
+| `TreeView`                                                                                   | `onSelect`; `TreeNode` with mutable `children`                                                                                                        | `onSelectedChange`; `TreeNode` is Core's `TreeNode<ReactNode>` with `readonly` children and an `icon`. The root takes the `ul`'s attributes                                                                                                                                                                                                                                                           |
+| Touch targets (CSS) | Several controls were smaller than 44×44px to the touch: the slider thumb, a chip's remove button, a tree row's checkbox, a link that stands alone, breadcrumb links, date-picker presets, the color picker's format buttons | Each takes a 44×44px target. A tree row's checkbox occupies the full 44px, so rows with checkboxes are wider than before; a chip with a button is 44px tall |
+| `Slider` (Svelte, Elements) | The thumbs and the filled range were not placed: all sat at the start of the track | They are placed at their values. In Core, the `style` of `getRangeProps` / `getThumbProps` / `getMarkProps` names CSS properties as CSS does (`inset-inline-start`, `inline-size`, `inset-block-end`, `block-size`), not in camel case; code that read those keys reads the new names |
+| `Slider` (CSS) | In a right-to-left page the thumbs, marks and tooltip sat one thumb's width off; a vertical slider's root filled its container | They are centred in both directions; a vertical slider is as wide as it needs (at least 44px), its track centred |
+| `Calendar` (CSS) | A fixed 320px wide | Seven targets wide plus padding (332px by default), never wider than its container; in a narrow container the columns share the width (a day is at least 24px) and the month and year choices move under the navigation buttons |
+| `InputOTP`, `ButtonGroup`, `ToggleGroup`, `RadioGroup`, `Breadcrumb`, horizontal `Stepper`, `Sidebar`, `Toaster` (CSS) | Wider than a narrow container or viewport: the page scrolled sideways at 320px | They fit: OTP cells narrow (at least 24px), groups and breadcrumbs wrap, the sidebar and the toaster never exceed the width they are in |
+| `Transfer` (CSS) | Two lists side by side at any width | In a container narrower than 28rem the lists stack and the move buttons lie in a row. The root is a size container: inside a parent sized by its content, give it a width. A long list scrolls in every browser (it was cut off outside Chromium) |
+| Forced colors (CSS) | Some controls had no boundary or no focus indicator of their own in Windows high-contrast themes: inputs in a group, `InputNumber`, a pressable `Chip`, `FileUpload`'s drop zone, a clickable step, `ColorPicker`'s sliders | Each has an outline or border there; `ColorPicker` keeps its real colours |
+| `Tooltip`, `Citations` | Closed the moment the pointer left the trigger (`closeDelay` 0), so the content could not be hovered; against the viewport's edge it covered its trigger | `closeDelay` defaults to 150 ms and the pointer may move onto the content, which stays while it is hovered (WCAG 1.4.13); `closeDelay={0}` gives the old timing. Against an edge it opens on the other side. Under one `TooltipProvider`, one tooltip shows at a time |
+| `DatePicker` | An empty picker's button was named by its label alone ("Start date") | Its name is the label and what it shows ("Start date, Select date…"), as it already was with a date chosen: a test that finds the empty button by its exact name needs the new one. Core: `placeholder` is an option of `createDatePickerController` (`getPlaceholder()`) |
+| `CodeBlock` | The copy button's accessible name stayed "Copy code" while it showed "Copied" | The name follows what the button shows |
+| `Field` | `FieldLabel` named native controls only; a `Select`, `DatePicker` or `Slider` in a field needed its own `aria-label` | The field's label names every control in it (`aria-labelledby`); an `aria-label` added only for that can go, and one that repeats the label should: a group or part with a name of its own is named by the label and then by that name. A slider's default name "Value" gives way to the label |
+| `Splitter` | A click on the separator did nothing | A click on either side of the separator moves it one step that way, so one pointer can resize without dragging (WCAG 2.5.7); a double click still collapses |
+| `DataTable` (React) | A sortable column sorted by a click on its header cell only; the page-size select had the fixed ID `wui-data-table-page-size` | The header holds a button (`.wui-data-table__sort`), so the keyboard sorts too; a click anywhere in the cell still does. The select's ID is generated; the pagination wraps on a narrow page |
+| `Editor`, charts (React) | The editable area had no accessible name; a chart with `showBrush` was an image holding focusable handles | The area is a `textbox` named by `label` ("Rich text editor" without one), and toolbar glyphs are hidden from assistive technology. A chart with a brush is `role="group"`, not `img` |
+| Diagnostics (Vue, Svelte, Elements) | Only React warned in development | Every runtime raises `WUI102`, `WUI103`, `WUI104`, `WUI107`, `WUI108` (Vue also `WUI105`, `WUI106`). In Vue and Svelte a part outside its root throws `[WeiUI WUI101] …` instead of `<Part> must be rendered inside <Root>` |
+
+### Examples where the fix is not obvious
+
+```diff
+ // SpeedDial: actions are children
+-<SpeedDial icon={<Plus />} actions={[{ id: "edit", label: "Edit", icon: <Edit />, onClick: edit }]} />
++<SpeedDial icon={<Plus />}>
++  <SpeedDialAction label="Edit" onClick={edit}><Edit /></SpeedDialAction>
++</SpeedDial>
+
+ // Splitter: every pane is a SplitterPanel; minSize moves onto it
+-<Splitter minSize={15}><Nav /><Editor /></Splitter>
++<Splitter><SplitterPanel minSize={15}><Nav /></SplitterPanel><SplitterPanel><Editor /></SplitterPanel></Splitter>
+
+ // Slider: the value's shape is the mode; marks are children
+-<Slider mode="range" defaultValue={[20, 80]} marks={[{ value: 0, label: "Low" }]} formatTooltip={(v) => `$${v}`} />
++<Slider defaultValue={[20, 80]} formatValueText={(v) => `$${v}`}><SliderMark value={0}>Low</SliderMark></Slider>
+
+ // Calendar: renderDay becomes the day slot
+-<Calendar minDate={min} renderDay={(date, info) => (info.isToday ? <b>{date.getDate()}</b> : date.getDate())} />
++<Calendar min={min} day={({ date, state }) => (state.today ? <b>{date.getDate()}</b> : date.getDate())} />
+
+ // MessageBody: render map becomes the part prop
+-<MessageBody parts={parts} render={{ "tool-call": (part) => <ToolCall … /> }} />
++<MessageBody parts={parts} part={({ part }) => (part.type === "tool-call" ? <ToolCall … /> : null)} />
+
+ // CommandPalette: recents and ranking are props
+-<CommandPalette id="main" items={items} />
++<CommandPalette items={items} recent={storedRecent("wui-cp-recent-main")} filter={fuzzyRank} />
+```
+
+### New with generated components
+
+Nothing to change; these are additions.
+
+- **Parts**: many parts gain `asChild` (`DialogContent`, `DialogClose`, `PopoverContent`, `PopoverClose`, `DrawerContent`, `DrawerTrigger`, `DrawerClose`, `TooltipContent`, `ToggleGroupItem`, `Splitter`, `SidebarItem`, `Reasoning`). `DialogContent`, `PopoverContent`, `MenuContent`, `TooltipContent`, `DrawerContent` take `to` / `inline` (where the content goes if the browser has no top layer). Every AI part forwards a ref.
+- **Props**: `Accordion` items take `open`; `CommandPalette` takes `loadingLabel`; `BottomNav` `defaultValue`; `Rating` `icon` also takes a function `({ star, filled, half, hovered }) => …`; `Stepper` `activeStep` is optional with `defaultActiveStep`, and `Step` `label` may be a node; `TimelineItem` `title` is optional; `MenuCheckboxItem` `checked` is optional with `defaultChecked`; `Combobox` `open` / `onOpenChange` and `filter` (items the filter leaves out are not rendered; the text starts as the label of `defaultValue`); `Transfer` `defaultTargetValues` and `filter`; `Toaster` takes the div's props.
+- **Exports**: `Toast`, `SliderMark`, `SpeedDialMenu` and the parts' `…Props` types (`AlertTitleProps`, `DrawerHeaderProps`, …); `Spacer` / `VisuallyHidden` props types; most component props types now extend the element's own props, and `children` is optional where it was required.
+- **Values**: `ColorPicker` `value` / `defaultValue` also accept `rgb()`, `rgba()`, `hsl()` and `hsla()`, so the reported `rgba()` can be given back.
+- **Hooks of `@weiui/react/headless`**: `useAutoComplete({ items })` takes `openOnFocus`, `autoHighlight`, `loop`; `useCalendar` / `useDatePicker` take `min` / `max`; `useSpeedDial` takes `open`, `closeDelay`.
+
+## Added, not renamed
+
+- `Menu`, `Popover` and `Tooltip`: `side` also takes `start` and `end`, which follow the writing direction.
+- `Checkbox` and `Switch`: `onCheckedChange(checked)` beside the platform's `onChange(event)`.
+- `SelectItem` and `ComboboxItem` (unstyled layer): `disabled`.
+- Unstyled `Accordion`: `value` and `onValueChange` beside `defaultValue`.
+- Unstyled `Select` keeps focus on its trigger while the list is open; the trigger points at the highlighted option with `aria-activedescendant`, as the combobox pattern does.
+
+## Package names
+
+`--package-names` covers known packages in static imports, exports, type imports and literal paths in dynamic imports, `require()` and supported mock loaders. Verify preserved suffixes against the new package’s `exports`.
+
+| Old | New |
+|-----|-----|
+| <code>{"@weiui/react"}</code> | `@wx-dev/ui/react` |
+| <code>{"@weiui/react/headless"}</code> | `@wx-dev/ui/react/headless` |
+| <code>{"@weiui/react/editor"}</code>, <code>{"/data-table"}</code>, <code>{"/chart"}</code> | `@wx-dev/ui/react/editor`, `/data-table`, `/chart` |
+| <code>{"@weiui/core"}</code> and its subpaths | `@wx-dev/ui/core` and the same subpaths |
+| <code>{"@weiui/css"}</code> | `@wx-dev/ui/css` |
+| <code>{"@weiui/tokens"}</code> | `@wx-dev/ui/tokens` |
+| <code>{"@weiui/icons"}</code> | `@wx-dev/ui/icons` |
+| <code>{"@weiui/vue"}</code>, <code>{"@weiui/svelte"}</code>, <code>{"@weiui/elements"}</code> | `@wx-dev/ui/vue`, `@wx-dev/ui/svelte`, `@wx-dev/ui/elements` |
+| <code>{"@weiui/a11y"}</code>, <code>{"@weiui/genui"}</code> | `@wx-dev/ui/a11y`, `@wx-dev/ui/genui` |
+| <code>{"@weiui/cli"}</code>, <code>{"@weiui/mcp"}</code> | `@wx-dev/ui-cli`, `@wx-dev/ui-mcp` |
+
+Back up the application and lockfile before the dry run. Update manifests, Vue, Svelte, HTML, standalone JS and styles by hand. Use `--package-names` once the matching packages are installed. To roll back, restore source, configuration and the lockfile together and reinstall the prior versions.
+
+### Manual behavior review
+
+- Rename `onSelect` to `onSelectedChange` manually in `TreeView`, `useTreeView` and `createTreeViewController`.
+- Review pointer release and cancellation, narrow AppBar navigation, compact targets, focus placement and status text with motion off.
+- Preserve native controls and lists in Elements. See [WUI112](/docs/diagnostics#wui112) for missing nodes and [Installation](/docs/installation) for peer versions.

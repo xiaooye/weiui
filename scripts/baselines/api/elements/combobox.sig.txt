@@ -1,0 +1,21 @@
+WuiComboboxElement	class WuiComboboxElement extends WuiFormElement<WuiComboboxEventMap>
+WuiComboboxElement.autoHighlight	autoHighlight: boolean
+WuiComboboxElement.disabled	disabled: boolean
+WuiComboboxElement.family	static readonly family: Family
+WuiComboboxElement.filter	filter: ListboxFilter | undefined
+WuiComboboxElement.inputValue	inputValue: string
+WuiComboboxElement.loop	loop: boolean
+WuiComboboxElement.name	name: string | undefined
+WuiComboboxElement.open	open: boolean
+WuiComboboxElement.openOnFocus	openOnFocus: boolean
+WuiComboboxElement.required	required: boolean
+WuiComboboxElement.value	value: string
+WuiComboboxEventMap	interface WuiComboboxEventMap extends HTMLElementEventMap
+WuiComboboxEventMap."input-value-change"	"input-value-change": CustomEvent<string>
+WuiComboboxEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
+WuiComboboxEventMap."open-change"	"open-change": CustomEvent<boolean>
+WuiComboboxEventMap."value-change"	"value-change": CustomEvent<string>
+defineCombobox	function defineCombobox(): void
+internal:Family	as in elements/index.sig.txt
+internal:ListboxFilter	as in core/index.sig.txt
+internal:WuiFormElement	as in elements/index.sig.txt

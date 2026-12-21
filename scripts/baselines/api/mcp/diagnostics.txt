@@ -1,0 +1,6 @@
+DIAGNOSTIC_FIXES	value
+DiagnosticEntry	type
+diagnosticEntries	value
+findDiagnostic	value
+renderDiagnostic	value
+renderDiagnosticsDoc	value

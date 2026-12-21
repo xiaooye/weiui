@@ -1,0 +1,27 @@
+# 图标
+
+在按钮、菜单或导航中使用内置图标时，可以从 `@weiui/icons` 获取与框架无关的数据，或使用 React（`@weiui/icons/react`）、Vue、Svelte 对应的渲染器。需要 SVG 文件时，使用 `@weiui/icons/svg`。内置图标集规模较小，也可以搭配其他图标库。
+
+## 推荐搭配
+
+- **Lucide** —— 线条简洁、圆润，适合搭配 Inter。`pnpm add lucide-react`
+- **Tabler** —— 图标种类丰富，并提供多种变体。`pnpm add @tabler/icons-react`
+- **Phosphor** —— 提供多种线条粗细。`pnpm add @phosphor-icons/react`
+
+这些图标库支持 `currentColor` 和 `em` 尺寸。用于组件内时，可以随文字颜色和字号自动调整。
+
+## 示例
+
+```tsx
+import { Button } from "@weiui/react";
+import { Download } from "lucide-react";
+
+<Button>
+  <Download size="1em" />
+  Download
+</Button>
+```
+
+## 之后
+
+目前可从图标包的导出列表中查找图标名称。本站尚未提供可搜索的图标浏览器。

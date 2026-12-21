@@ -1,0 +1,131 @@
+# Theming
+
+Make WeiUI yours without giving up what it guarantees: your brand color, your corner radius, your density and fonts, light and dark, and the contrast, target size and motion rules that go with them. There are three ways, from smallest to largest: override a few tokens, generate a whole theme, or switch environment levels on a subtree.
+
+## Override a few tokens
+
+The canonical cascade order is registered once, and has a slot for you, `wui-theme`, between the generated tokens and the components:
+
+```css
+@layer wui-reset, wui-tokens, wui-theme, wui-base, wui-elements, wui-utilities;
+```
+
+Put your product's identity in `wui-theme`; keep component structure, touch sizing, focus treatment and motion safety in WeiUI.
+
+```css
+@layer wui-theme {
+  :root {
+    --wui-color-primary: oklch(0.62 0.16 332);
+    --wui-color-ring: var(--wui-color-primary);
+  }
+
+  .dark {
+    --wui-color-primary: oklch(0.74 0.13 332);
+  }
+}
+```
+
+Overriding by hand puts the contrast checking on you: a primary that is too light makes the text on the solid button unreadable. That is what the generator is for.
+
+## Generate a theme: `createTheme`
+
+`createTheme` builds the complete token set, light and dark, from a brand color and a few options.
+
+```ts
+import { createTheme, themeToCss } from "@weiui/tokens";
+
+const theme = createTheme({
+  brand: "#155dfc", // any CSS color syntax: hex, rgb(), hsl(), oklch()
+  neutral: "oklch(0.551 0.018 240)", // tints the gray ramp; its lightness is ignored
+  radius: 1, // 0 squares every corner, 1 is the default, up to 4
+  density: "comfortable", // "compact" | "comfortable" | "spacious"
+  fonts: { sans: "'Inter', system-ui, sans-serif" },
+});
+
+const css = themeToCss(theme); // :root and .dark, in @layer wui-theme
+```
+
+`theme.light` and `theme.dark` are every token the package emits with its value; `theme.pairs` are the contrast pairs it enforced, with the ratio measured on the emitted values; `theme.adjustments` says where an emitted color differs from what you asked for and why (for example, the on-color of a solid button is switched when the one the inputs imply does not reach its ratio on the fill). Bad input throws `ThemeInputError`.
+
+From the command line, inside the repository: `weiui tokens build --brand "#155dfc" --density compact --out theme.css --dtcg theme.dtcg.json`. That command runs the generator of the workspace's tokens package, so for a project outside it, call `createTheme` from a script of your own as above.
+
+The shipped tokens are themselves `createTheme` with its default input, so the default theme and yours are produced by the same code and held to the same checks.
+
+### Contrast by construction
+
+The generator does not check contrast after the fact: each foreground's lightness is solved against its surfaces. Every pair it enforces meets its target, in both schemes:
+
+| Pairs | Target | What it covers |
+|-------|--------|----------------|
+| Body text | 7:1 (WCAG 1.4.6, AAA) | the three foregrounds on the six surfaces; each accent's text step on every surface and on that accent's 20% tint |
+| Accent fills | 4.5:1 | each accent fill on the surfaces, and the on-color text on the fill (solid buttons, badges) |
+| Control boundaries and focus rings | 3:1 (WCAG 1.4.11, 2.4.13) | the control border and the ring on the surfaces |
+
+That is 106 pairs per scheme, 212 across light and dark: 132 at 7:1, 56 at 4.5:1 and 24 at 3:1. Only the first group is AAA contrast; the others are the thresholds WeiUI sets for fills and for non-text, stated as such. `color.border`, the decorative border of cards and dividers, has no target: it is not what identifies a control.
+
+Two tokens exist because of this:
+
+- **`--wui-color-border-control`** is the border of anything the user operates (inputs, checkboxes, buttons); it meets 3:1 on every surface. Use it for any custom control you build, and `--wui-color-border` only for decoration.
+- **`--wui-color-primary-text`**, `-destructive-text`, `-success-text` and `-warning-text` are the accent colors as body-size text (links, status text): solved for 7:1, where the fill itself (`--wui-color-primary`) only reaches 4.5:1 and is for fills.
+
+`pnpm --filter @weiui/tokens validate` in the repository measures every pair on the built stylesheet and fails on any below its target.
+
+## Density and the 44 px target
+
+Two different things are called density, and they are independent.
+
+- **Spacing density** is a theme input: `compact` multiplies the spacing scale by 0.75, `comfortable` by 1, `spacious` by 1.25 (rounded to half a pixel).
+- **Target size** defaults to `--wui-size-target` (44×44 CSS pixels). Labels and expanded hit areas help keep small controls easy to activate.
+
+```html
+<section data-wui-density="compact">…</section>
+```
+
+`data-wui-density="compact"` on any ancestor lowers the target to `--wui-size-target-compact` (24 px, WCAG 2.5.8 AA), and only where every pointer is fine: a device with a touch screen keeps 44. Use it for dense, mouse-driven tools such as data tables; never as the default.
+
+## Motion: full, reduced, off
+
+| Level | How | What happens |
+|-------|-----|--------------|
+| Full | the default | components animate with the motion tokens, each inside `@media (prefers-reduced-motion: no-preference)` |
+| Reduced | `prefers-reduced-motion: reduce`, or `data-wui-motion="reduced"` on any ancestor | nothing moves or scales; colors and opacity fade in at most `--wui-motion-duration-fast`; keyframe animations stop except progress cues (the spinner and the indeterminate bar), which pulse in place |
+| Off | `data-wui-motion="off"` on any ancestor | no transitions or animations at all |
+
+A component of yours keeps an essential cue under reduced motion by naming a non-moving animation in `--wui-motion-reduced-animation` (`wui-motion-pulse`, opacity only). The durations and easings are tokens (`--wui-motion-duration-*`, `--wui-motion-easing-*`), so one change retimes everything.
+
+## Dark mode and `color-scheme`
+
+The tokens declare light on `:root` and dark on `.dark`, and each declares `color-scheme` (`light`, `dark`), so native form fields, scrollbars and the canvas follow the theme. Dark is a class, on `<html>` for the page or on any subtree (a dark panel in a light page works):
+
+```html
+<html class="dark">
+```
+
+Nothing follows `prefers-color-scheme` on its own. To follow the system, set the class from a script that runs before first paint, as this site does:
+
+```js
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+document.documentElement.classList.toggle("dark", dark);
+```
+
+Type tokens are in `rem`, so the browser's text-size setting scales them. `prefers-contrast: more` strengthens every border and makes the focus ring solid, `prefers-reduced-transparency: reduce` makes translucent surfaces (toast, color picker) opaque, and in forced-colors mode every control keeps a border or outline and states shown by a fill use the system's `Highlight` and `HighlightText`.
+
+## DTCG output
+
+The tokens are published in the Design Tokens Community Group format, for design tools and other platforms to read: `@weiui/tokens/tokens.dtcg.json` (light) and `@weiui/tokens/tokens.dtcg.dark.json` (dark), and the same file at [`/tokens.dtcg.json`](/tokens.dtcg.json) on this site. Values with no DTCG type (CSS shadows, relative colors, `em` lengths) keep their CSS text and are flagged in `$extensions`; a `.` in a name becomes `_` (`spacing.0_5`). The theme generator writes the pair for a generated theme: with `--dtcg theme.dtcg.json` it writes that file for the light scheme and `theme.dtcg.dark.json` for the dark one, next to the stylesheet. (`createTheme` itself returns the tokens as data, `theme.light` and `theme.dark`; the DTCG converter is not a public export of the package.)
+
+The [theme builder](/themes) on this site shows a generated theme live.
+
+## Export a wide-gamut theme
+
+From a WeiUI checkout, generate one stylesheet and separate light and dark design token files.
+
+```sh
+pnpm --dir packages/tokens run theme --brand "#155dfc" --p3 --out theme.css --dtcg theme.json
+```
+
+Load `theme.css` after the base styles. It uses sRGB by default and switches to Display P3 only on a supporting browser and display with forced colors off. Design tools can read the sRGB fallback from the DTCG `$value` and the wide-gamut color from `$extensions["com.wei-dev.weiui"].displayP3`. Omit `--p3` to keep the original OKLCH output.
+
+## Related
+
+[Design tokens](/docs/tokens), [Colors](/docs/colors), the [CSS layer](/docs/css) and the [accessibility statement](/docs/accessibility-statement).

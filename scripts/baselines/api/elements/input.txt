@@ -1,0 +1,3 @@
+WuiInputElement	value
+WuiInputEventMap	type
+defineInput	value

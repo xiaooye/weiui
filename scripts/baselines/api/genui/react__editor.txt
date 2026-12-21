@@ -1,0 +1,2 @@
+editorAdapters	value
+editorComponents	value

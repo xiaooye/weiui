@@ -1,0 +1,241 @@
+@layer wui-elements {
+  /* The announcer speaks for the polite toasts: every runtime's, hidden from sight only. */
+  [data-wui-component="toast"][data-part="announcer"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Each edge offset clears the safe area (a notch, the home indicator), both inline sides alike
+     so that it holds in either direction. */
+  .wui-toaster {
+    --wui-toaster-block-start: calc(var(--wui-spacing-4) + env(safe-area-inset-top, 0px));
+    --wui-toaster-block-end: calc(var(--wui-spacing-4) + env(safe-area-inset-bottom, 0px));
+    --wui-toaster-inline: calc(
+      var(--wui-spacing-4) +
+      max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
+    );
+    position: fixed;
+    z-index: var(--wui-zIndex-toast);
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-2);
+    max-inline-size: 420px;
+    /* The viewport's width less the offset on both sides: it stays inside a narrow viewport. */
+    inline-size: calc(100% - 2 * var(--wui-toaster-inline));
+    pointer-events: none;
+  }
+  .wui-toaster > * {
+    pointer-events: auto;
+  }
+  .wui-toaster--top-left {
+    inset-block-start: var(--wui-toaster-block-start);
+    inset-inline-start: var(--wui-toaster-inline);
+    align-items: flex-start;
+  }
+  .wui-toaster--top-center {
+    inset-block-start: var(--wui-toaster-block-start);
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    align-items: center;
+  }
+  .wui-toaster--top-right {
+    inset-block-start: var(--wui-toaster-block-start);
+    inset-inline-end: var(--wui-toaster-inline);
+    align-items: flex-end;
+  }
+  .wui-toaster--bottom-left {
+    inset-block-end: var(--wui-toaster-block-end);
+    inset-inline-start: var(--wui-toaster-inline);
+    align-items: flex-start;
+  }
+  .wui-toaster--bottom-center {
+    inset-block-end: var(--wui-toaster-block-end);
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    align-items: center;
+  }
+  .wui-toaster--bottom-right {
+    inset-block-end: var(--wui-toaster-block-end);
+    inset-inline-end: var(--wui-toaster-inline);
+    align-items: flex-end;
+  }
+
+  .wui-toast {
+    display: flex;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+    align-items: flex-start;
+    gap: var(--wui-spacing-3);
+    padding: var(--wui-spacing-4);
+    background-color: var(--wui-surface-overlay);
+    color: var(--wui-color-card-foreground);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-lg);
+    box-shadow: var(--wui-elevation-4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .wui-toast[data-dragging] {
+    transition: none;
+  }
+  @supports not (backdrop-filter: blur(8px)) {
+    .wui-toast {
+      background-color: var(--wui-color-card);
+    }
+  }
+
+  .wui-toast--success {
+    border-inline-start: 3px solid var(--wui-color-success);
+    background-color: color-mix(in oklch, var(--wui-color-success) 6%, var(--wui-surface-overlay));
+  }
+  .wui-toast--success .wui-toast__title {
+    color: var(--wui-color-success-text);
+  }
+  .wui-toast--destructive {
+    border-inline-start: 3px solid var(--wui-color-destructive);
+    background-color: color-mix(
+      in oklch,
+      var(--wui-color-destructive) 6%,
+      var(--wui-surface-overlay)
+    );
+  }
+  .wui-toast--destructive .wui-toast__title {
+    color: var(--wui-color-destructive-text);
+  }
+  .wui-toast--warning {
+    border-inline-start: 3px solid var(--wui-color-warning);
+    background-color: color-mix(in oklch, var(--wui-color-warning) 6%, var(--wui-surface-overlay));
+  }
+  .wui-toast--warning .wui-toast__title {
+    color: var(--wui-color-warning-text);
+  }
+
+  .wui-toast__content {
+    flex: 1 1 10ch;
+    min-inline-size: 0;
+  }
+  .wui-toast__title {
+    font-weight: var(--wui-font-weight-semibold);
+    font-size: var(--wui-font-size-sm);
+  }
+  .wui-toast__description {
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-muted-foreground);
+    margin-block-start: var(--wui-spacing-1);
+  }
+  .wui-toast__action {
+    flex-shrink: 0;
+    max-inline-size: 100%;
+    align-self: center;
+    padding-inline: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-1);
+    background-color: color-mix(in oklch, var(--wui-color-primary) 10%, transparent);
+    color: var(--wui-color-primary-text);
+    border: 1px solid color-mix(in oklch, var(--wui-color-primary) 30%, transparent);
+    border-radius: var(--wui-shape-radius-base);
+    font-size: var(--wui-font-size-xs);
+    font-weight: var(--wui-font-weight-medium);
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .wui-toast__action:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 20%, transparent);
+    }
+  }
+  .wui-toast__close {
+    flex-shrink: 0;
+    min-block-size: 24px;
+    min-inline-size: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--wui-shape-radius-sm);
+    cursor: pointer;
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-lg);
+    background: none;
+    border: none;
+  }
+  @media (hover: hover) {
+    .wui-toast__close:hover {
+      color: var(--wui-color-foreground);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-toast {
+      animation: wui-toast-slide-in var(--wui-motion-duration-base)
+        var(--wui-motion-easing-emphasized);
+      transition-property: transform, opacity;
+      transition-duration: var(--wui-motion-duration-base);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+  @keyframes wui-toast-slide-in {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  .wui-toast--loading {
+    background-color: var(--wui-surface-raised);
+    border: 1px solid var(--wui-color-border);
+    color: var(--wui-color-foreground);
+  }
+  .wui-toast--loading .wui-toast__title::before {
+    content: "";
+    display: inline-block;
+    inline-size: 12px;
+    block-size: 12px;
+    margin-inline-end: var(--wui-spacing-2);
+    border: 2px solid var(--wui-color-muted-foreground);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: wui-toast-spin 0.8s linear 6;
+    --wui-motion-reduced-animation: wui-motion-pulse;
+    vertical-align: middle;
+  }
+  @keyframes wui-toast-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Hit area: the 24px glyph stays as drawn; its ::after reaches --wui-size-target, centred
+     on it and out of the layout (runtime-contract.css). A toast behind another in the stack is
+     drawn smaller (0.92 with two behind it), and its area with it: the area is 10% larger so that
+     it still reaches the target there. It stays inside the toast's own padding. */
+  .wui-toast__close {
+    position: relative;
+  }
+  .wui-toast__close::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--wui-size-target) * 1.1) / 2));
+  }
+
+  /* No see-through surface when the user asks for less transparency or more contrast. */
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .wui-toast {
+      background-color: var(--wui-color-card);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+}

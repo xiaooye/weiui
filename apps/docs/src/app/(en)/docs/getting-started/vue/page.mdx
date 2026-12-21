@@ -1,0 +1,95 @@
+import { PackageManagerTabs } from "../../../../../components/docs/PackageManagerTabs";
+
+# Getting started with Vue
+
+WeiUI for Vue 3.5 uses native slots and `v-model`. This guide shows how to bind a checkbox, control a dialog with `v-model:open` and render components on the server.
+
+<RuntimeCoverage runtime="vue" /> components are in Vue so far (the [components overview](/docs/components) shows which); the rest are React-only for now. The AI components are in `@weiui/vue/ai`.
+
+## 1. Install
+
+<PackageManagerTabs command="@weiui/vue vue" />
+
+## 2. Import the tokens and the styles
+
+In `main.ts`, once:
+
+```ts
+import "@weiui/tokens/tokens.css";
+import "@weiui/css";
+```
+
+## 3. Your first component
+
+```vue
+<script setup lang="ts">
+import { Button } from "@weiui/vue";
+</script>
+
+<template>
+  <Button variant="solid">Save</Button>
+</template>
+```
+
+## 4. `v-model`
+
+Use `v-model:open` to control a Vue dialog. Setting the bound value to `true` opens it. Pressing Escape closes it and updates the value. Put `DialogTitle` inside `DialogContent` to give the dialog an accessible name.
+
+The primary state of a component is `v-model` (`modelValue`): the selected tab, the chosen option, the open accordion items. Other state has a named model: `v-model:open` (Dialog, Popover), `v-model:checked` (Checkbox, Switch, MenuCheckboxItem), `v-model:inputValue` (Combobox). Leave a model out and the component keeps that state itself, starting from `default-value`, `default-open` or `default-checked`.
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { Checkbox, Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@weiui/vue";
+
+const open = ref(false);
+const accepted = ref(false);
+</script>
+
+<template>
+  <Checkbox v-model:checked="accepted" label="Accept the terms" name="terms" />
+  <Dialog v-model:open="open">
+    <DialogTrigger>Edit profile</DialogTrigger>
+    <DialogContent>
+      <DialogTitle>Edit profile</DialogTitle>
+      <DialogClose>Done</DialogClose>
+    </DialogContent>
+  </Dialog>
+</template>
+```
+
+## 5. Compound parts and slots
+
+Interactive components are a root and its parts, with the same part names as React. The root provides its controller; a part rendered outside its root throws. Every part takes a default slot, and roots and stateful parts pass their state to it:
+
+```vue
+<template>
+  <Accordion type="multiple" v-slot="{ value }">
+    <p>{{ value.length }} open</p>
+    <AccordionItem value="shipping" v-slot="{ open }">
+      <AccordionTrigger>Shipping {{ open ? "−" : "+" }}</AccordionTrigger>
+      <AccordionContent>Ships in two days.</AccordionContent>
+    </AccordionItem>
+  </Accordion>
+
+  <Select v-model="fruit" name="fruit">
+    <SelectTrigger aria-label="Fruit"><SelectValue placeholder="Pick a fruit" /></SelectTrigger>
+    <SelectContent>
+      <SelectItem v-for="f in fruits" :key="f" :value="f">{{ f }}</SelectItem>
+    </SelectContent>
+  </Select>
+</template>
+```
+
+## 6. Attributes and events
+
+Attributes you set fall through onto the part's own element and win over WeiUI's; `class` is added to WeiUI's. Your event handlers run before WeiUI's, and `event.preventDefault()` in one stops WeiUI's handler for that event. In `style`, the properties WeiUI computes win. Checkbox and Switch put `class` and `style` on their root and every other attribute (`name`, `value`, `required`) on the native input.
+
+## Server rendering
+
+The Vue runtime supports server rendering with `renderToString`. IDs come from Vue's `useId()` and work across server rendering and hydration; browser-dependent work waits until mount. The open content of a `DialogContent`, `DrawerContent`, `MenuContent`, `TooltipContent` and `CommandPalette` is teleported to `to` (`body` by default; `inline` keeps it in place) only where the browser has no top layer, and only once it is mounted. The server, and the render that hydrates, keep it where it is written, including an overlay with `defaultOpen`. The teleport destination is used after mount.
+
+## Next
+
+- [Theming](/docs/theming), [Accessibility statement](/docs/accessibility-statement) (what is verified in Vue, and what is not yet), [Browser support](/docs/browser-support).
+- Writing your own parts on Core's controllers: `useCoreController` and `partProps` are exported from `@weiui/vue`.

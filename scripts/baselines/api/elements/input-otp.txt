@@ -1,0 +1,3 @@
+WuiInputOTPElement	value
+WuiInputOTPEventMap	type
+defineInputOTP	value

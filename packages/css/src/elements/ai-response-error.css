@@ -1,0 +1,86 @@
+/* ResponseError (group C): rules on [data-wui-component="response-error"], inside
+   @layer wui-elements. */
+@layer wui-elements {
+  [data-wui-component="response-error"][data-part="root"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wui-spacing-2) var(--wui-spacing-3);
+    padding: var(--wui-spacing-3);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-danger);
+    border-inline-start-width: 4px;
+    border-radius: var(--wui-shape-radius-md);
+    background: var(--wui-color-card);
+    color: var(--wui-color-card-foreground);
+    font-size: var(--wui-font-size-sm);
+  }
+
+  [data-wui-component="response-error"][data-part="title"] {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--wui-color-destructive-text);
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-semibold);
+  }
+
+  [data-wui-component="response-error"][data-part="message"] {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  [data-wui-component="response-error"][data-part="detailsTrigger"],
+  [data-wui-component="response-error"][data-part="retry"] {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: var(--wui-spacing-4);
+    border: var(--wui-shape-border-width-medium) solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--wui-font-weight-medium);
+    cursor: pointer;
+  }
+
+  [data-wui-component="response-error"][data-part="detailsTrigger"] {
+    border-color: transparent;
+  }
+
+  [data-wui-component="response-error"][data-part="retry"] {
+    order: 1;
+    margin-inline-start: auto;
+  }
+
+  [data-wui-component="response-error"][data-part="retry"][aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  [data-wui-component="response-error"][data-part="details"] {
+    flex-basis: 100%;
+    order: 2;
+    margin: 0;
+    max-block-size: 16rem;
+    overflow: auto;
+    padding: var(--wui-spacing-2);
+    border-radius: var(--wui-shape-radius-sm);
+    background: var(--wui-color-muted);
+    font-family: var(--wui-font-family-mono);
+    font-size: var(--wui-font-size-xs);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-wui-component="response-error"][data-part="details"] {
+      interpolate-size: allow-keywords;
+      transition: block-size var(--wui-motion-duration-base) var(--wui-motion-easing-standard);
+    }
+
+    @starting-style {
+      [data-wui-component="response-error"][data-part="details"] {
+        block-size: 0;
+      }
+    }
+  }
+}

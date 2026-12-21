@@ -1,0 +1,13 @@
+WuiUsageMeterElement	class WuiUsageMeterElement extends WuiElement<WuiUsageMeterEventMap>
+WuiUsageMeterElement.compact	compact: boolean
+WuiUsageMeterElement.family	static readonly family: Family
+WuiUsageMeterElement.label	label: string | undefined
+WuiUsageMeterElement.max	max: number
+WuiUsageMeterElement.thresholds	thresholds: UsageThresholds | undefined
+WuiUsageMeterElement.used	used: number
+WuiUsageMeterElement.valueText	valueText: string | undefined
+WuiUsageMeterEventMap	interface WuiUsageMeterEventMap extends HTMLElementEventMap
+defineUsageMeter	function defineUsageMeter(): void
+internal:Family	as in elements/index.sig.txt
+internal:UsageThresholds	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

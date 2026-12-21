@@ -1,0 +1,19 @@
+WuiMessageListElement	class WuiMessageListElement extends WuiElement<WuiMessageListEventMap>
+WuiMessageListElement.announce	announce: "status" | "sentences" | "complete" | undefined
+WuiMessageListElement.count	count: number
+WuiMessageListElement.family	static readonly family: Family
+WuiMessageListElement.historyThreshold	historyThreshold: number
+WuiMessageListElement.label	label: string | undefined
+WuiMessageListElement.labelledBy	labelledBy: string | undefined
+WuiMessageListElement.loadingHistory	loadingHistory: boolean
+WuiMessageListElement.moreHistory	moreHistory: boolean
+WuiMessageListElement.stickThreshold	stickThreshold: number
+WuiMessageListElement.total	total: number | undefined
+WuiMessageListEventMap	interface WuiMessageListEventMap extends HTMLElementEventMap
+WuiMessageListEventMap.leave	leave: CustomEvent<unknown>
+WuiMessageListEventMap.loadHistory	loadHistory: CustomEvent<unknown>
+WuiMessageListEventMap.requestVisible	requestVisible: CustomEvent<unknown>
+WuiMessageListEventMap.stuckChange	stuckChange: CustomEvent<unknown>
+defineMessageList	function defineMessageList(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

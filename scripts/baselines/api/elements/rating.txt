@@ -1,0 +1,3 @@
+WuiRatingElement	value
+WuiRatingEventMap	type
+defineRating	value

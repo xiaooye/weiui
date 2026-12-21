@@ -1,0 +1,172 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { EditorDemo } from "../../../../../components/demos/EditorDemo";
+
+# 富文本编辑器
+
+需要让用户排版长文本、插入图片或编辑链接时，可使用基于 TipTap 的 Editor。支持撤销与重做、Markdown 导出和自定义工具栏。
+
+<Preview label="富文本编辑器">
+  <EditorDemo />
+</Preview>
+
+---
+
+## 编辑器用法（Editor）
+
+<Runtimes name="Editor" />
+
+<RuntimeTabs component="Editor" />
+
+```tsx
+import { useState } from "react";
+import { Editor } from "@weiui/react/editor";
+
+const [content, setContent] = useState("");
+
+<Editor placeholder="Start writing..." onValueChange={(html) => console.log(html)} />
+<Editor value={content} onValueChange={setContent} />
+<Editor disabled />
+```
+
+### 工具栏操作
+
+加粗、斜体、删除线、H1/H2/H3、无序列表、有序列表、块引用、行内代码、代码块、链接、图片、撤销、重做——每一个的 `title` 和 `aria-label` 里都带快捷键提示。
+
+### 链接
+
+选中文字后点击工具栏的链接按钮并输入 URL，所选文字会被包进 `<a>` 元素。在已有链接上再次点击该按钮即可移除链接。
+
+### 插入图片
+
+如需上传图片，提供 `onImageUpload` 回调。用户点击图片按钮并选择文件后，回调收到所选 `File`，其返回的 Promise 必须解析为图片 URL，编辑器会插入该图片。
+
+```tsx
+import { Editor } from "@weiui/react/editor";
+
+// Your own upload helper: resolves with the public URL of the stored file.
+async function uploadToS3(file: File): Promise<string> {
+  const body = new FormData();
+  body.append("file", file);
+  const res = await fetch("/api/upload", { method: "POST", body });
+  return ((await res.json()) as { url: string }).url;
+}
+
+<Editor
+  onImageUpload={async (file) => {
+    const url = await uploadToS3(file);
+    return url;
+  }}
+/>
+```
+
+未提供 `onImageUpload` 时，图片按钮会提示用户输入图片 URL。
+
+### Markdown 导出
+
+使用 `onValueChange` 和 `onMarkdownChange` 可分别获取 HTML 和 Markdown 源码，也可以通过组件转发的 ref 获取两种格式。
+
+```tsx
+import { useRef } from "react";
+import { Editor, type EditorHandle } from "@weiui/react/editor";
+
+const ref = useRef<EditorHandle>(null);
+
+// Imperatively:
+function logContent() {
+  console.log(ref.current?.getMarkdown(), ref.current?.getHTML());
+}
+
+<Editor
+  ref={ref}
+  onMarkdownChange={(md) => console.log(md)}
+/>
+```
+
+### 气泡菜单
+
+开启 `bubbleMenu` 后，用户选中文本时会在选区上方看到加粗、斜体和链接等常用操作。
+
+```tsx
+import { Editor } from "@weiui/react/editor";
+
+<Editor bubbleMenu />
+```
+
+### 语法高亮的代码块
+
+代码块使用 `@tiptap/extension-code-block-lowlight`，带 lowlight 的 `common` 语言集（JS、TS、Python、CSS、HTML、JSON、Bash 等）。用 `codeHighlighting={false}` 关闭。
+
+### 字符与单词计数
+
+```tsx
+import { Editor } from "@weiui/react/editor";
+
+<Editor showCount />
+```
+
+在编辑器下方渲染一个实时区域，内容是 `{characters} characters · {words} words`，每次事务都会更新。
+
+### 可配置的工具栏
+
+```tsx
+import { Editor } from "@weiui/react/editor";
+
+<Editor toolbar="minimal" />              {/* bold + italic + link */}
+<Editor toolbar={["bold", "italic", "separator", "undo", "redo"]} />
+```
+
+支持的项：`"bold" | "italic" | "strike" | "h1" | "h2" | "h3" | "bulletList" | "orderedList" | "blockquote" | "code" | "codeBlock" | "link" | "image" | "undo" | "redo" | "separator"`。
+
+### 自定义扩展
+
+需要扩展编辑能力时，可通过 `extensions` 传入其他 TipTap 扩展，组件会在内置扩展之后加载它们。
+
+```tsx
+import { Editor } from "@weiui/react/editor";
+import Mention from "@tiptap/extension-mention";
+import Table from "@tiptap/extension-table";
+
+<Editor
+  extensions={[
+    Mention.configure({ suggestion: mentionSuggestion }),
+    Table.configure({ resizable: true }),
+  ]}
+/>
+```
+
+<ApiReference component="Editor" />
+
+### Ref 句柄
+
+```ts
+interface EditorHandle {
+  editor: TipTapEditor | null;
+  getMarkdown(): string;
+  getHTML(): string;
+}
+```
+
+### 无障碍
+
+- 工具栏使用 `role="toolbar"`，带 `aria-label`
+- 每个按钮都有 `aria-label`、`aria-pressed`，以及带快捷键的 `title`
+- 历史为空时，撤销/重做按钮会禁用（`editor.can().undo()` / `.redo()`）
+- 字符/单词计数的实时区域使用 `aria-live="polite"`
+- 所有工具栏按钮的触控目标至少 44px
+- `onMouseDown` 里调用 `preventDefault`，格式化时编辑器不会失去焦点
+- 禁用状态应用 `pointer-events: none` 并降低不透明度
+
+### CSS 类
+
+| 类 | 说明 |
+|-------|-------------|
+| `.wui-editor` | 带边框的容器 |
+| `.wui-editor__toolbar` | 工具栏行 |
+| `.wui-editor__toolbar-btn` | 单个格式按钮 |
+| `.wui-editor__toolbar-btn[data-active]` | 格式已启用的状态 |
+| `.wui-editor__toolbar-sep` | 分组之间的视觉分隔 |
+| `.wui-editor__file-input` | 用于图片上传的、视觉隐藏的 `<input type="file">` |
+| `.wui-editor__content` | 内容编辑区域 |
+| `.wui-editor__bubble` | 浮动选区工具栏的宿主 |
+| `.wui-editor__bubble-inner` | 气泡菜单里的按钮行 |
+| `.wui-editor__count` | 字符/单词计数行 |

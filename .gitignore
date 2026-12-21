@@ -1,0 +1,26 @@
+node_modules/
+dist/
+/packages/ui/dist-debug/
+.turbo/
+*.tsbuildinfo
+.next/
+.next-view/
+.env*.local
+.superpowers/
+apps/docs/public/search-index.json
+apps/docs/public/llms.txt
+apps/docs/public/llms-full.txt
+apps/docs/public/registry/
+apps/docs/public/composer-preview/
+packages/mcp/data/
+packages/cli/docs/
+packages/ui/dist.partial/
+
+# Private planning and local agent instructions
+/AGENTS.md
+/CLAUDE.md
+/ROADMAP*.md
+/SUBAGENT-PLAN*.md
+/PROGRESS*.md
+/docs/milestones/
+/.local/
