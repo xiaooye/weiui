@@ -45,7 +45,12 @@ export function otherChromium(): string | undefined {
 export function engineMissing(browserName: string): string | undefined {
   const engine = engines[browserName];
   if (engine === undefined) return `Playwright has no engine called ${browserName}`;
-  if (existsSync(engine.executablePath())) return undefined;
+  const executable =
+    browserName === "firefox" && process.env.PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH
+      ? process.env.PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH
+      : engine.executablePath();
+  if (existsSync(executable)) return undefined;
   if (browserName === "chromium" && otherChromium() !== undefined) return undefined;
+  if (process.env.CI) throw new Error(`Missing ${browserName} executable in CI: ${executable}`);
   return `${browserName} is not installed here: \`pnpm --filter @weiui/browser-tests exec playwright install ${browserName}\` (CI installs it)`;
 }
