@@ -87,7 +87,12 @@ function previousFingerprint(before) {
     "scripts/check-runtime-fixtures.mjs",
   ]);
   const docsInputs = ["apps/docs/package.json", "pnpm-lock.yaml"];
-  if (mergedBase) for (const path of docsInputs) allowed.add(path);
+  if (mergedBase) {
+    // The local browser fixture server never runs the Cloudflare adapter.
+    allowed.add("apps/docs/open-next.config.ts");
+    allowed.add(".github/workflows/deploy.yml");
+    for (const path of docsInputs) allowed.add(path);
+  }
   const files = git("diff", "--cached", "--no-renames", "--name-only", "-z", before)
     .split("\0")
     .filter(Boolean);
