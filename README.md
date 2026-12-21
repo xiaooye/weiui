@@ -4,8 +4,8 @@
 
 <h1 align="center">WeiUI</h1>
 
-<p align="center"><strong>Accessible components for AI interfaces and everyday apps.</strong></p>
-<p align="center">90 components across React, Vue, Svelte and Web Components.<br />Use the complete design system or bring your own styles.</p>
+<p align="center"><strong>An accessible, AI-native design system for the web.</strong></p>
+<p align="center">90 components across React, Vue, Svelte and Web Components.<br />From a single CSS variable to a complete tool approval flow.</p>
 
 <p align="center">
   <a href="https://ui.wei-dev.com/docs/why-weiui">Why WeiUI</a> ·
@@ -27,9 +27,9 @@
 
 **Accessibility starts in the component.** Open a dialog with the keyboard. Focus moves inside, stays there as you tab, and returns to the trigger when you press Escape. WeiUI targets WCAG 2.2 AA and checks 106 color pairs in each default theme at build time. [See what we verify and what to check in your app.](https://ui.wei-dev.com/docs/accessibility-statement)
 
-**Adopt one layer at a time.** Use [design tokens](https://ui.wei-dev.com/docs/tokens) for a shared palette, [standalone CSS](https://ui.wei-dev.com/docs/css) for existing HTML, or headless React primitives for custom controls. The styled components use each framework’s native rendering model.
+**Adopt one layer at a time.** Use [design tokens](https://ui.wei-dev.com/docs/tokens) for a shared palette, [standalone CSS](https://ui.wei-dev.com/docs/css) for existing HTML, or `@wx-dev/ui/react/headless` for custom controls. The styled components use each framework’s native rendering model.
 
-**Build AI workflows people can follow.** Stream an answer, cite its sources and show the arguments of a tool call before asking for approval. The [AI components](https://ui.wei-dev.com/docs/ai-components) handle the interface. Your app decides whether to run the action.
+**Build AI workflows people can follow.** Pair `StreamingText` with `Citations` to show where an answer came from. Use `ToolCall` and `Confirmation` to let people review a proposed action. The [AI components](https://ui.wei-dev.com/docs/ai-components) handle the interface. Your app checks permissions and runs the action.
 
 ## Try a dialog
 

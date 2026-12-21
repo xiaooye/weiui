@@ -1,6 +1,6 @@
 # Contributing to WeiUI
 
-Please follow the [code of conduct](.github/CODE_OF_CONDUCT.md). Identify the [review areas](.github/MAINTAINERS.md), current [task](ROADMAP.md) and [architecture decision](docs/design/decisions.md). Older [design material](docs/historical-index.md) records context.
+Please follow the [code of conduct](.github/CODE_OF_CONDUCT.md). Identify the [review areas](.github/MAINTAINERS.md), current [task](ROADMAP.md) and [architecture decision](docs/design/decisions.md).
 
 ## Set up
 

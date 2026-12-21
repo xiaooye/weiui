@@ -4,7 +4,7 @@ Source review: 2026-12-20 UTC. The upstream files below are the public default-b
 
 ## Original comparison
 
-The December 17 engineering comparison covered ten libraries. Five names survive in the historical execution plan (G-0, `docs/archive/SUBAGENT-PLAN.history.md:191`), also present in commit `52cf38cf`, `SUBAGENT-PLAN.md:96`. G-0 names Base UI, MUI, React Aria, Primer, and Ant Design.
+The December 17 engineering comparison covered ten libraries. Five names survive in the historical execution plan (G-0, `SUBAGENT-PLAN.history.md:191 at bbb06992`), also present in commit `52cf38cf`, `SUBAGENT-PLAN.md:96`. G-0 names Base UI, MUI, React Aria, Primer, and Ant Design.
 
 The original ten-row comparison could not be recovered. The historical plan's engineering-gap section (line 163) says six of the eleven engineering gaps were in the original comparison document, which had not been received. A search of the tracked documentation and relevant historical Markdown commits (`git log --all -G '工程化差距|对照 10 个|对比过的那 10' -- '*.md'` and targeted `git grep` in `78bf1b97` and `52cf38cf`) found references to it but no full table. The April 16 component parity audit names reference libraries for a different comparison, so membership in the December 17 list cannot be inferred from that audit.
 
