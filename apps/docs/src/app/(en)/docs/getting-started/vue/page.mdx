@@ -2,7 +2,9 @@ import { PackageManagerTabs } from "../../../../../components/docs/PackageManage
 
 # Getting started with Vue
 
-WeiUI for Vue 3.5. State, ARIA and keyboard behavior come from the framework-neutral core; Vue owns rendering, slots, `v-model`, provide/inject and Teleport. <RuntimeCoverage runtime="vue" /> components are in Vue so far (the [components overview](/docs/components) shows which); the rest are React-only for now. The AI components are in `@weiui/vue/ai`.
+WeiUI for Vue 3.5 uses native slots and `v-model`. This guide shows how to bind a checkbox, control a dialog with `v-model:open` and render components on the server.
+
+<RuntimeCoverage runtime="vue" /> components are in Vue so far (the [components overview](/docs/components) shows which); the rest are React-only for now. The AI components are in `@weiui/vue/ai`.
 
 ## 1. Install
 
@@ -30,6 +32,8 @@ import { Button } from "@weiui/vue";
 ```
 
 ## 4. `v-model`
+
+Use `v-model:open` to control a Vue dialog. Setting the bound value to `true` opens it. Pressing Escape closes it and updates the value. Put `DialogTitle` inside `DialogContent` to give the dialog an accessible name.
 
 The primary state of a component is `v-model` (`modelValue`): the selected tab, the chosen option, the open accordion items. Other state has a named model: `v-model:open` (Dialog, Popover), `v-model:checked` (Checkbox, Switch, MenuCheckboxItem), `v-model:inputValue` (Combobox). Leave a model out and the component keeps that state itself, starting from `default-value`, `default-open` or `default-checked`.
 

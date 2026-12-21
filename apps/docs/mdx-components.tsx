@@ -1,5 +1,6 @@
 import type { MDXComponents } from "mdx/types";
 import { ApiReference } from "./src/components/docs/ApiReference";
+import { DocStructuredData } from "./src/components/docs/DocStructuredData";
 import {
   ReactOnlyList,
   RuntimeCoverage,
@@ -17,6 +18,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     ...components,
     ApiReference,
+    DocStructuredData,
     LibraryComparison,
     ReactOnlyList,
     Runtimes,

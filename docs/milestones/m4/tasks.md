@@ -19,6 +19,12 @@
 
 D01：首发提交 `be01dd89` 的三个包与 npm SHA-512 一致。主包 Registry 含 93 项，90 项四端共享，3 项 React 集成。官网曾同时显示 Preview 和发布版本。Cloudflare 托管搜索对 dialog 返回 Quillframe 来源，收窄绑定会使其他主机返回 404，已恢复原绑定。
 
+### AI 引用质量
+
+- [x] D13 · 从实际开发问题检查英语和中文结果，保留 API 标识符，检索正文后半段并链接到准确的章节。
+- [x] D14 · 在现有选型、组件和开发指南中补充可独立引用的答案。为文档标出语言、主项目和原文地址，核对 Markdown 与 HTML。
+- [~] D15 · 用同一批问题复核首条来源、锚点和摘要。上线后对照生产站、外部索引和实际引用，记录还无法观察的结果。
+
 ### 本轮证据
 
 基点为 `eb6f48d9`，工作分支为 `feat/m4-search-discovery`。2026-12-21 在本地记录。旧 Git 标签和已发布 npm 包保持原样。
@@ -29,7 +35,8 @@ D01：首发提交 `be01dd89` 的三个包与 npm SHA-512 一致。主包 Regist
 - D09 · `node scripts/notify-indexnow.mjs` 首次预览 110 条，同一份清单对比结果为 0。未向外提交。增量规则和每月复核方法见[路线图](README.md)。
 - D10 · 以公开搜索查询 `site:ui.wei-dev.com WeiUI @wx-dev/ui React Vue WCAG component library` 复核，返回标为三周前抓取的[入门页](https://ui.wei-dev.com/docs/getting-started)，摘要仍引用旧的 React 包。同期直连 HTML、Markdown 均为 HTTP 200，均包含 `@wx-dev/ui`。未从该次观察推断全站收录率。
 - D11 · 本地构建、类型检查、包边界、三个 tarball 的 148 个类型入口、14 项 agent readiness 通过。CLI 55 项、MCP 306 项通过。文档检查首次发现双语链接不一致和链接分类问题，修正文档后相关 5 个文件 25 项通过。页面标题沿用站点后缀。最终 51 个文档文件共 487 项通过。未修改用例、断言或基线。
-- D12 · 已授权独立 PR 通过后合并部署，届时核对自定义域的 `/facts.json`、`/api/docs/search`、两种 Markdown 响应、`/search-manifest.json` 与 `/.well-known/search`。最后一次实测标准地址仍返回 Quillframe。保留现有 Cloudflare 设置，不把备用入口视为标准地址已恢复。需另行确认 IndexNow 公开验证文件和站长平台访问范围。
+- D12 · [#79](https://github.com/xiaooye/weiui/pull/79) 已部署，生产域和 Workers 域均指向 `76c2fd0e`。公开版本、110 个 Markdown 入口清单、116 条站点地图记录和中英文安装指令已核对。自定义域 `/api/docs/search?q=dialog` 指向 Dialog 章节，`/.well-known/search` 仍返回 Quillframe。保留既有 Cloudflare 设置，单独跟进托管入口与站长平台。
 - D11 · `pnpm check:changed --plan --json` 和 `pnpm check:changed --bail` 共 22 步通过或复用。MCP 包精简为 141,518 字节，上限仍为 142,400。三个包另在空目录组装，SHA-256 与缓存构建一致。CLI 的 docs、MCP 的 data 和站点 registry 均已恢复。未运行全量浏览器矩阵和独立文档 E2E。
 - D12 · [#78](https://github.com/xiaooye/weiui/pull/78) 已合并，13 项检查通过，16 项按条件跳过。[汇总任务](https://github.com/xiaooye/weiui/actions/runs/50779415940/job/156702793414) 复用了全部 16 份浏览器报告。首次 Workers Builds 部署失败，生产站仍返回旧提交。
 - D12 · 修复时发现 Cloudflare 的 [100 条响应头规则上限](https://developers.cloudflare.com/workers/static-assets/headers/)。生成器将 110 条规则合并为 6 条。Wrangler 本地逐页读取 110 个 Markdown 地址，状态、内容类型和规范链接均正确。Linux 下 OpenNext 构建、静态缓存填充、部署预演和中英文搜索通过。线上验收以生产提交、站点响应及实际检索来源为准。
+- D13–D15 · 本地生成 108 篇中英文 TechArticle，规范地址与页面一致。412 个章节链接在 HTML 中均有对应标题。检索时保留 API 名和诊断编号，同等命中时优先展示指定组件。已核对 Dialog 焦点、Vue 对话框、组件用法检查和配色对比度。公开检索来源与第三方引用分开记录。

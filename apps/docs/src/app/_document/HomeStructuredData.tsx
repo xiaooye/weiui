@@ -1,6 +1,7 @@
 import { packageName } from "@weiui/core/distribution";
 import { LOCALE_INFO, LOCALES, type Locale, localizePath } from "../../i18n/config";
 import { messagesOf } from "../../i18n/index";
+import { AGENT_PATHS } from "../../lib/agent-readiness";
 import { siteConfig } from "../../lib/site-config";
 
 /** Describe the public documentation and the source project in the home page's initial HTML. */
@@ -18,6 +19,16 @@ export function HomeStructuredData({ locale }: { locale: Locale }) {
         name: siteConfig.name,
         url: `${siteConfig.url}/`,
         inLanguage: LOCALES.map((each) => LOCALE_INFO[each].lang),
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${siteConfig.url}${AGENT_PATHS.docsSearch}?q={search_term_string}`,
+            httpMethod: "GET",
+            contentType: "text/markdown",
+          },
+          "query-input": "required name=search_term_string",
+        },
       },
       {
         "@type": "WebPage",

@@ -95,6 +95,7 @@ function previousFingerprint(before) {
     for (const path of [
       "apps/docs/.gitignore",
       "apps/docs/next.config.ts",
+      "apps/docs/mdx-components.tsx",
       "packages/mcp/README.md",
       "packages/mcp/src/server.ts",
       "packages/cli/src/agent-kit/content.ts",
