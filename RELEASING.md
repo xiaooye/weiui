@@ -12,6 +12,17 @@ The `@weiui/*` workspace packages are private build units and are never publishe
 
 The name is set in one place, `packages/ui/package.json`'s `"name"`. To rename: change that line, run `pnpm package:sync` (copies it into `packages/core/src/distribution.ts`, from which the docs, the CLI, the MCP server and the build take it), and run `pnpm verify`.
 
+## Default delivery
+
+The owner authorizes the following sequence for this repository whenever completed work is handed off, including a request to push. Respect explicit limits such as branch only, no merge or no publication. This instruction governs agent actions. A branch push alone does not trigger npm publication.
+
+1. Inspect the entire diff, pending changesets, open version PR, npm tags and target branch. Run the changed checks before committing and `pnpm verify` at delivery. Require full browser coverage for the delivery inputs through the CI matrix or its verified reuse of equivalent results. Run the full browser suite locally if coverage is missing. The standing instruction authorizes the owner switch for those individual commands.
+2. Push a branch, open or update its PR and wait for applicable checks. Merge the verified head through the repository rules. Check CI and production deployment on the resulting main commit. Stop on failure, changed release scope or a conflicting tag. Keep the existing retry and approval policies.
+3. Inspect the full Changesets plan on main. With no pending package release, finish after deployment verification. Otherwise let Changesets refresh the version PR. Review the complete changelog and version, verify it includes all intended changes and confirm all three target versions are available. Merge the checked version PR before publishing. Do not hand-edit three manifests or publish a feature branch.
+4. Follow Publish on that exact main revision. Verify the three npm versions, integrity, distribution tags, GitHub Release and assets. Use the [production documentation procedure](#production-documentation) to update published facts and check the deployed site. A docs refresh without package changes needs no additional version.
+
+This authorization does not cover bypassing required checks, changing DNS or Cloudflare rules, buying services or modifying unrelated accounts.
+
 ## Local 0.1.0 candidate
 
 The two initial minor changesets for the private assembly workspace combine into **one** change from 0.0.0 to 0.1.0. Keep internal unit versions private. From the original unversioned branch, run `pnpm run version` once on a local candidate branch. The script runs the installed `biome` executable directly after versioning. This replaces Changesets’ automatic formatter invocation, which asks pnpm for a missing executable named `@biomejs/biome`. Inspect the two consumed notes, the assembly version, the changelog and the lockfile diff. When the assembly already says 0.1.0, reuse that commit. A second versioning pass would consume unrelated pending work.
@@ -39,7 +50,7 @@ Verify public availability before directing consumers to migrate to registry ins
 
 ## Every later release
 
-Use the [compatibility boundaries](VERSIONING.md#01x-compatibility-and-release-decisions) before selecting a bump. Link any relevant architecture decision, release note, migration and reversal in the change description. Keep an approved candidate immutable while preparing another release line. The 0.1.x development branch is independent of the first publication. A completed milestone does not trigger a release.
+Use the [compatibility boundaries](VERSIONING.md#01x-compatibility-and-release-decisions) before selecting a bump. Link any relevant architecture decision, release note, migration and reversal in the change description. Keep an approved candidate immutable while preparing another release line. The 0.1.x development branch is independent of the first publication. The Changesets plan determines the release version independently of milestone numbering.
 
 1. A pull request with a user-visible change adds a changeset: `pnpm changeset`, choose `@wx-dev/ui`, `patch` / `minor` / `major`, and one or two sentences for the changelog. (The `@weiui/*` packages are ignored: name `@wx-dev/ui` even for a CLI or MCP change.)
 2. Merged to `main`, the Publish workflow updates the "chore: version packages" pull request. Check its version and changelog.

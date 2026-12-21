@@ -12,8 +12,8 @@
 //
 // DECISION, in this order:
 //   1. CI is truthy (GitHub Actions sets CI=true): allowed. CI has to run everything.
-//   2. WUI_FULL_RUN=owner: allowed. Only the repository owner, asking in the conversation,
-//      authorises it; an agent must never set it itself.
+//   2. WUI_FULL_RUN=owner: allowed for individual owner-authorized commands, including
+//      the standing delivery instruction in RELEASING.md. Keep the gate for development.
 //   3. An agent session is detected: refused, exit 3, explanation on stderr.
 //   4. Otherwise (a person in their own terminal): allowed, nothing printed.
 //
@@ -91,7 +91,7 @@ export function fullRunGate(name, env = process.env) {
       "would run and why, without running (`--files a,b`, `--base <ref>`, `--no-browser`).",
       'See CLAUDE.md, Required checks, "When to run what". Say in your report what ran and what did not.',
       "",
-      `Only when the repository owner has explicitly asked, in the conversation, for this full run:`,
+      `For an owner-authorized full run, including default delivery (RELEASING.md):`,
       `set ${OWNER_SWITCH}=owner for that one command. Do not set it on your own.`,
     ].join("\n"),
   );

@@ -27,6 +27,10 @@ When the user authorizes delegation, select each subagent's model and reasoning 
 - `npx @wx-dev/ui-cli describe Button`
 - MCP: `@wx-dev/ui-mcp` exposes component metadata and runtime-aware examples.
 
+## Delivery
+
+The owner has authorized full verification, PR merge and publication by default for WeiUI deliveries, including requests to push completed work. Follow [the release procedure](RELEASING.md#default-delivery) through production verification. An explicit narrower request (for example, review only, push only or hold the release) takes precedence. Stop on a failed prerequisite. Never bypass branch rules, publish unverified archives or treat a push as a completed release.
+
 ## Verification
 
 ### CI changes and release retries
@@ -37,6 +41,6 @@ When the user authorizes delegation, select each subagent's model and reasoning 
 - On failure, isolate the earliest failing step and its dependent jobs. Preserve successful artifacts, match input fingerprints and verify report checksums. Retry only affected work. If a fresh push is necessary, account for every triggered workflow and any cancellations first. Keep all acceptance checks and budgets intact.
 - Stop the current pipeline on the first failed gate. Enable matrix fail-fast, cancel independent work for the same event, branch and commit, and keep report, merge and publish jobs behind successful prerequisites. Never cancel a different revision or interrupt an in-flight package upload. Do not restart CI after an explicit stop until the user authorizes it.
 
-Before a commit run `pnpm check:changed`: only the checks the change can affect, from the table in `scripts/lib/checks.mjs`, a check that already passed on the same inputs from its cache (`--plan --json` prints the plan and why, without running; `--no-cache` reruns everything); the whole `pnpm verify` and the full browser suite run once, when a milestone closes and before a push to `main` — see `CLAUDE.md`, Required checks. `scripts/full-run-gate.mjs` enforces it: in an agent environment outside CI, `pnpm verify` and an unscoped `pnpm test:browser` exit with code 3; `WUI_FULL_RUN=owner` releases them only when the repository owner has explicitly asked for the full run in the conversation. Run `pnpm verify` before merging to `main`: lint and format (Biome, warnings fail), package boundaries, build, type checks of every package, tests, runtime parity, SSR import safety, consumption fixtures and token contrast — what CI runs, in its order.
+Before committing, run `pnpm check:changed --plan --json` and `pnpm check:changed --bail` on the complete diff. At delivery run `pnpm verify` and account for the full browser suite once on the release inputs. The owner's standing delivery instruction authorizes `WUI_FULL_RUN=owner` for individual delivery commands only. The full browser matrix in CI or an input-equivalent verified report accepted by CI satisfies the browser gate. Do not repeat it for each commit. See [Required checks](CLAUDE.md) and [Default delivery](RELEASING.md#default-delivery).
 
 Which test files cover a source file: `pnpm test:for <file…>` (the import chain for each with `--json`; `--run` runs just those, per package, through the guard). Outside CI a Vitest run prints one line when it passes and one JSON line per failure (package, file, test, scenario id, component, message, expected / actual, `file:line`, the specification entry, the command that reruns it); `WUI_TEST_OUTPUT=human` or a `--reporter` gives Vitest's own output, `--json-out=<file>` writes the result to a file.
