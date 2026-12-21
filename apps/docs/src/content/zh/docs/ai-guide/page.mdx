@@ -14,6 +14,22 @@
 
 如果你要构建聊天界面、流式输出或工具调用审批，请阅读 [AI 组件](/docs/ai-components)。
 
+## 怎么让编程助手生成 Vue 示例？
+
+WeiUI 的 MCP 工具 `get_example` 默认返回 React 示例。要生成 Vue 对话框，请在调用 `get_example` 时指定框架。
+
+```json
+{ "name": "Dialog", "runtime": "vue" }
+```
+
+检查 Vue 片段时，把源码传给 `check_usage` 的 `code` 参数，把 `syntax` 设为 `vue`。如果组件已经保存到文件，可以在项目根目录运行同一项检查。
+
+```bash
+npx @wx-dev/ui-cli check-usage src/ConfirmDialog.vue
+```
+
+在 [Vue 指南](/docs/getting-started/vue) 里查看如何绑定应用状态。浏览器控制台出现诊断编号时，可以查阅[诊断指南](/docs/diagnostics)。
+
 ## 开始：`weiui init`
 
 在项目中安装 WeiUI 后，运行以下命令初始化代理配置。

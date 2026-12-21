@@ -1,6 +1,6 @@
 # 为什么选择 WeiUI
 
-WeiUI 是面向 React、Vue、Svelte 和 Web Components 的无障碍组件库。它以 WCAG 2.2 AA 为目标，构建时检查主题对比度，还提供 MCP 服务，让编程助手查询组件、检查用法。
+WeiUI 是支持 React、Vue、Svelte 和 Web Components 的无障碍组件库，目标是 WCAG 2.2 AA。构建时会自动检查主题对比度。编程助手可以通过 MCP 查询组件 API、获取各框架的示例并检查组件用法。
 
 ## 多个框架如何共用一套设计？
 
@@ -13,6 +13,12 @@ WeiUI 是面向 React、Vue、Svelte 和 Web Components 的无障碍组件库。
 对比 WeiUI、shadcn/ui、HeroUI、Headless UI 和 Radix。点击 WeiUI 列中的特性，查看对应的接入方法。
 
 <LibraryComparison />
+
+## 在什么情况下选择 WeiUI 替代 shadcn/ui？
+
+如果团队希望通过升级一个包同步组件修复，并在 React、Vue、Svelte 和 Web Components 中保持一致的键盘交互，可以选 WeiUI。[shadcn/ui](https://ui.shadcn.com/docs) 把组件源码交给项目维护。使用 WeiUI 时，可以先用原生组件，通过设计令牌和属性调整外观。需要自己设计控件时，React 项目还可以直接用 Headless 层。
+
+例如，同一个确认弹窗要同时在 React 应用和 Vue 后台上线。让 [WeiUI MCP 服务](/docs/ai-guide) 分别提供两端的 Dialog 示例，用 `check_usage` 检查生成的文件，再实际打开两个弹窗，确认关闭后焦点都能回到触发按钮。两端代码各自遵循框架习惯，验收要求可以共用。
 
 ## 把无障碍做进组件
 

@@ -151,7 +151,11 @@ const [streaming, setStreaming] = useState(false);
 
 ## 工具调用与确认组件
 
-使用 `ToolCall` 显示一次工具调用，用户可查看工具名称与当前状态，也可以展开查看纯文本格式的输入和输出。需要人工批准时，将状态设为 `awaiting-approval`，并通过 `approval` 传入 `Confirmation`。
+给 AI 助手添加工具审批时，把 `ToolCall` 的状态设为 `awaiting-approval`，通过 `approval` 传入 `Confirmation`。在确认界面写清会修改哪个文件或哪条记录。用户可以展开工具调用查看参数。
+
+例如，助手想删除一份报表，确认按钮旁应显示具体文件名。用户批准后，服务端核对用户权限并执行已批准的操作。如果目标文件发生变化，需要重新确认。用户拒绝时，把调用标为 `denied`，保留原文件。
+
+下面的 React 示例只在本地记录用户的决定，不会删除文件。
 
 ```tsx
 import { useState } from "react";

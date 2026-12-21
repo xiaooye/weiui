@@ -14,6 +14,12 @@ Compare WeiUI with shadcn/ui, HeroUI, Headless UI and Radix. The links in the We
 
 <LibraryComparison />
 
+## When is WeiUI a good alternative to shadcn/ui?
+
+Choose WeiUI when you want to update a shared component through a package and keep its keyboard behavior consistent across React, Vue, Svelte and Web Components. [shadcn/ui](https://ui.shadcn.com/docs) gives you component source to edit in your project. With WeiUI, start with the native component and customize it with tokens and props. Use the React Headless entry point to design your own controls.
+
+Consider a team replacing a modal in both a React app and a Vue dashboard. Ask the [WeiUI MCP server](/docs/ai-guide) for a Dialog example in each framework. Check the generated files with `check_usage`, then open each dialog and confirm that focus returns to its trigger on close. You can keep the same accessibility requirements even when the application code differs.
+
 ## Accessibility built into everyday controls
 
 Open the [dialog](/docs/components/overlays#dialog) with your keyboard. Focus moves inside, Tab stays within the dialog, and Escape closes it and returns focus to the trigger. With those defaults in place, you can focus on the title, the action and its consequences.

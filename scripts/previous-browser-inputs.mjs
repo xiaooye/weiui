@@ -87,6 +87,8 @@ function previousFingerprint(before) {
     "scripts/check-changed.mjs",
     "scripts/lib/checks.mjs",
     "scripts/check-runtime-fixtures.mjs",
+    // Vitest runs in verify. Playwright has a separate runner and process guard.
+    "scripts/vitest-guard.mjs",
   ]);
   const docsInputs = ["apps/docs/package.json", "pnpm-lock.yaml"];
   if (mergedBase) {
@@ -121,6 +123,7 @@ function previousFingerprint(before) {
     mergedBase &&
     (path.startsWith("apps/docs/src/") ||
       path.startsWith("apps/docs/scripts/") ||
+      /^apps\/docs\/public\/[a-f0-9]{32}\.txt$/.test(path) || // IndexNow ownership proof
       /^(?:(?:docs\/.*|\.changeset\/[^/]+|\.github\/[^/]+)|[^/]+)\.md$/.test(path));
   if (!files.length || files.some((path) => !allowed.has(path) && !docsOnly(path))) return;
   if (

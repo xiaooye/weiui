@@ -151,7 +151,11 @@ The field stays a `textbox`. Slash-command and mention lists (`PromptTrigger`) a
 
 ## Tool calls and the confirmation component
 
-`ToolCall` shows one invocation: a button naming the tool and its status, and, when opened, the input and output as text. When its status is `awaiting-approval` it shows what you pass as `approval`: your `Confirmation`.
+To build a tool approval UI for an AI assistant, set `ToolCall` to `awaiting-approval` and pass `Confirmation` through its `approval` prop. Show the exact file or record that will change. The user can expand the call to inspect its arguments.
+
+For example, if the assistant proposes deleting a report, name that report in the confirmation. On approval, your server checks the user's permissions and runs the approved operation. If the requested file changes, ask again. On denial, mark the call as `denied` and leave the file alone.
+
+The React example below shows the decision in local state. It does not delete a file.
 
 ```tsx
 import { useState } from "react";
