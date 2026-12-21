@@ -55,11 +55,10 @@
   [data-wui-component="tool-call"][data-part="summary"] {
     flex: 1 1 12ch;
     min-inline-size: 0;
-    overflow: hidden;
     color: var(--wui-color-muted-foreground);
     font-family: var(--wui-font-family-mono);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   [data-wui-component="tool-call"][data-part="status"] {

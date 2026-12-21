@@ -69,6 +69,10 @@
 
   .wui-toast {
     display: flex;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
     align-items: flex-start;
     gap: var(--wui-spacing-3);
     padding: var(--wui-spacing-4);
@@ -118,7 +122,8 @@
   }
 
   .wui-toast__content {
-    flex: 1;
+    flex: 1 1 10ch;
+    min-inline-size: 0;
   }
   .wui-toast__title {
     font-weight: var(--wui-font-weight-semibold);
@@ -131,6 +136,7 @@
   }
   .wui-toast__action {
     flex-shrink: 0;
+    max-inline-size: 100%;
     align-self: center;
     padding-inline: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-1);
