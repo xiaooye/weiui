@@ -82,3 +82,6 @@ export function workflowCatalog(version: string) {
     editor: "/composer",
   } as const;
 }
+
+/** Versioned metadata shared by the registry, CLI and MCP consumers. */
+export type WorkflowCatalog = ReturnType<typeof workflowCatalog>;

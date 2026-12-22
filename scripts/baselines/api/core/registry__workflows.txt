@@ -1,1 +1,2 @@
+WorkflowCatalog	type
 workflowCatalog	value

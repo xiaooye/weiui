@@ -20,7 +20,7 @@ RegistryIndex	interface RegistryIndex
 RegistryIndex.components	components: RegistryIndexEntry[]
 RegistryIndex.generatedAt	generatedAt: string
 RegistryIndex.version	version: string
-RegistryIndex.workflows	workflows?: ReturnType<typeof _weiui_core_registry_workflows.workflowCatalog>
+RegistryIndex.workflows	workflows?: WorkflowCatalog
 RegistryPropSchema	interface RegistryPropSchema
 RegistryPropSchema.default	default?: string
 RegistryPropSchema.description	description: string
@@ -43,4 +43,4 @@ internal:RegistryIndexEntry.name	name: string
 internal:RegistryIndexEntry.runtime	runtime?: RegistryRuntimeMetadata
 internal:RegistryIndexEntry.url	url: string
 internal:WeiFramework	as in core/index.sig.txt
-internal:workflowCatalog	as in core/registry__workflows.sig.txt
+internal:WorkflowCatalog	as in core/registry__workflows.sig.txt
