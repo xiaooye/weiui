@@ -384,9 +384,9 @@ jobs:
         id: playwright
         working-directory: packages/browser-tests
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Build the CSS and tokens the fixture pages load
+      - name: Build Core subpath exports, CSS and tokens for browser pages
         if: steps.blob.outputs.cache-hit != 'true'
-        run: pnpm exec turbo run build --filter=@weiui/css --filter=@weiui/tokens
+        run: pnpm exec turbo run build --filter=@weiui/core --filter=@weiui/css --filter=@weiui/tokens
       # On a Playwright upgrade, install the matching engines until the image is repinned.
       - name: Install a newer browser when the workspace and image versions differ
         if: steps.blob.outputs.cache-hit != 'true' && steps.playwright.outputs.version != '1.65.2'

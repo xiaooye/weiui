@@ -187,3 +187,28 @@ The host supplies an opaque scope, a base revision, a catalog ID and its immutab
 After approval, call `applyProposal(original, currentPolicy, proposal)` on the host. Check external references and commit the returned file only if the revision is still current. On failure keep the original and use the reported node, field and recovery hint. Migrate an unsupported format separately. A successful save can still report missing static mappings. Run the target compiler separately for each framework. Generated source cannot replace a design file.
 
 Read `workflows` in [the registry](/registry/index.json), the unfiltered `describe_design` MCP result, or `weiui context` with matching UI and CLI versions. The installed package determines which Preview entries you can import. See [motion and sample layouts](/docs/patterns/layouts).
+
+### Host policy and editor output
+
+Create the catalog with `createCatalog({ layout: true })` from `@wx-dev/ui/genui` to allow layout fields. Then grant individual fields with `editable`. Keep the original and the policy on the host. Use `protectedNodes` to replace a registered private subtree with a read-only placeholder.
+
+The host supplies `mappings` by component. The editor sees `targets` on each projected node. These describe static export support and confer no editing permission. Only the host decides whether the revised file may be committed.
+
+For example, to accept just the second operation from a candidate file, first check that the proposal matches the current projection. Review the new selection from that same base.
+
+```ts
+import { proposeChanges, readProposal, reviewProposal } from "@wx-dev/ui/genui/exchange";
+
+const incoming = readProposal(projection, proposalFile);
+if (incoming.ok) {
+  const change = incoming.proposal.changes[1];
+  if (change) {
+    const selected = proposeChanges(projection, [change]);
+    const review = reviewProposal(projection, selected);
+    if (review.ok) showForApproval(selected);
+    else showIssues(review.issues);
+  }
+} else {
+  showIssues(incoming.issues);
+}
+```

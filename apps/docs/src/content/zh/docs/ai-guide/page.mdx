@@ -187,3 +187,28 @@ if (opened.ok) {
 批准后，宿主调用 `applyProposal(original, currentPolicy, proposal)`，核对外部引用并确认修订仍然有效，再原子保存返回的文件。失败时保留原件，按提示定位节点和字段。未知格式需单独迁移。设计可保存时，个别框架仍可能缺少静态映射。各端要单独运行编译器，生成的源码无法替代设计文件。
 
 可以从[组件目录](/registry/index.json)、不带筛选的 MCP 工具 `describe_design` 或 UI 与 CLI 版本一致时的 `weiui context` 中读取 `workflows`。以本地安装版本为准。也可以查看[动效与应用布局示例](/docs/patterns/layouts)。
+
+### 宿主策略与编辑器输出
+
+先用 `@wx-dev/ui/genui` 的 `createCatalog({ layout: true })` 开启布局字段，再通过 `editable` 逐项授权。原件和策略由宿主保留。把已注册的私有子树列入 `protectedNodes`，编辑器中就只会出现只读占位。
+
+宿主用 `mappings` 按组件声明静态导出映射，编辑器从投影节点的 `targets` 读取导出目标。这些信息不授予编辑权限。宿主最终决定是否提交修订。
+
+例如，只接受提案里的第二项操作时，先核对提案是否匹配当前投影，再从同一基版重放所选操作。
+
+```ts
+import { proposeChanges, readProposal, reviewProposal } from "@wx-dev/ui/genui/exchange";
+
+const incoming = readProposal(projection, proposalFile);
+if (incoming.ok) {
+  const change = incoming.proposal.changes[1];
+  if (change) {
+    const selected = proposeChanges(projection, [change]);
+    const review = reviewProposal(projection, selected);
+    if (review.ok) showForApproval(selected);
+    else showIssues(review.issues);
+  }
+} else {
+  showIssues(incoming.issues);
+}
+```
