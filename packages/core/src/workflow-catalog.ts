@@ -46,6 +46,7 @@ export function workflowCatalog(version: string) {
       fields: ["props.<name>", "layout.<name>", "children", "remove"],
       host: ["projectDesign", "applyProposal"],
       editor: ["readProjection", "readProposal", "proposeChanges", "reviewProposal"],
+      selection: "reviewSelection",
       rules: [
         "Share projections only. Keep originals, bindings, handlers, private views and live data on the host.",
         "Reorder siblings by ID. Preserve slots. Insert approved nodes. Remove authorized leaves first.",
