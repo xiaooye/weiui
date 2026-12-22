@@ -17,6 +17,9 @@ const { version } = main;
 const tag = `${main.name}@${version}`;
 const prerelease = version.includes("-");
 const channel = prerelease ? "next" : "latest";
+// npm can accept every upload minutes before the new versions and tags are visible.
+// Share one wait budget across the release. Only registry reads are retried.
+const registryDeadline = Date.now() + 10 * 60_000;
 const sums = [];
 for (const pkg of packages) {
   const archive = readFileSync(pkg.tarball);
@@ -32,8 +35,18 @@ for (const pkg of packages) {
       }
       if (published && manifest["dist-tags"]?.[channel] === version) break;
     }
-    if (attempt === 12) throw new Error(`Registry not ready for ${pkg.name}@${version}`);
-    await delay(5000);
+    const remaining = registryDeadline - Date.now();
+    if (remaining <= 0) {
+      throw new Error(
+        `Registry not ready for ${pkg.name}@${version} on ${channel} after 10 minutes`,
+      );
+    }
+    if (attempt === 1 || attempt % 6 === 0) {
+      console.log(
+        `Waiting for npm to serve ${pkg.name}@${version} on ${channel} (HTTP ${response.status})`,
+      );
+    }
+    await delay(Math.min(10_000, remaining));
   }
   sums.push(`${pkg.tarballSha256}  ${basename(pkg.tarball)}`);
 }
