@@ -233,13 +233,13 @@ Back up the application and lockfile before the dry run. Update manifests, Vue, 
 - Review pointer release and cancellation, narrow AppBar navigation, compact targets, focus placement and status text with motion off.
 - Preserve native controls and lists in Elements. See [WUI112](/docs/diagnostics#wui112) for missing nodes and [Installation](/docs/installation) for peer versions.
 
-## Exchange workflow from 0.4 to the 0.5 candidate
+## Exchange workflow from 0.4 to 0.5
 
-The Preview review APIs in `@wx-dev/ui/genui/exchange` from 0.4 continue to work. The upcoming 0.5 minor adds `reviewSelection`; it does not require a rename or a file format migration. Existing callers can keep the 0.4 review sequence. Install matching UI, CLI and MCP versions when trying the new selection workflow. The API is available in the candidate only until the next release is published.
+Version 0.5 adds `reviewSelection` to `@wx-dev/ui/genui/exchange` (Preview). The 0.4 APIs and v1 file format still work. Install matching UI, CLI and MCP versions to use selection review. To roll back, keep the v1 proposal and use `reviewProposal` on 0.4.
 
 - Preserve the original application document and a recoverable copy before upgrading. Verify the exchange format version, catalog ID and catalog revision separately from the installed package version. Refresh the projection and invalidate old grants when permissions or the target change.
-- Review a proposal against the current projection. In the candidate, `reviewSelection` accepts selected operation indices and recalculates the result. An empty array previews the original; MCP `edit_design` continues to reject an empty selection. Composer can paste a successful `edit_design` structured result or its proposal.
+- Review a proposal against the current projection. Pass the selected operation indices to `reviewSelection` to recalculate the result. An empty array previews the original. MCP `edit_design` rejects an empty selection. In Composer, paste the `structuredContent` from a successful `edit_design` call or just its `proposal`.
 - After approval, the host checks current permissions, revisions and references before saving one target. Reopen that target to confirm what was saved. Separate targets may use separate storage and need separate recovery points.
 - To return to 0.4, preserve any newer application data and restore the earlier compatible application and package versions. Review supported fields and allowed values before importing a retained file. Re-export from the restored host to obtain a fresh scope and projection. Keep unsupported files intact; avoid editing their version fields or overwriting them with defaults. The older application may not be able to read all changes enabled by a newer host catalog, so do not assume that rolling back the package restores or downgrades saved data.
 
-See [Host policy and editor output](/docs/ai-guide) for the existing API and the candidate selection review example.
+See [Host policy and editor output](/docs/ai-guide) for the existing API and the selection review example.
