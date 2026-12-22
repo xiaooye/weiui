@@ -24,7 +24,7 @@
 </p>
 
 <!-- weiui:release -->
-**[WeiUI 0.2.0](https://www.npmjs.com/package/@wx-dev/ui/v/0.2.0)** · 93 components · 14 MCP tools
+**[WeiUI 0.3.0](https://www.npmjs.com/package/@wx-dev/ui/v/0.3.0)** · 93 components · 14 MCP tools
 
 React **93** · Vue **90** · Svelte **90** · Web Components **90**
 <!-- /weiui:release -->
@@ -82,6 +82,12 @@ export function AccessDetails() {
 
 [Design a theme](https://ui.wei-dev.com/themes) · [Compose a screen](https://ui.wei-dev.com/composer) · [Compare libraries](https://ui.wei-dev.com/docs/why-weiui)
 
+## Review a layout change
+
+In [Composer](https://ui.wei-dev.com/composer), choose **Host exchange** and **Try music workspace**. In layout B, move the lyrics above the cover. Accept just that edit, save and reopen the layout. The other two views keep their original order.
+
+Use `@wx-dev/ui/genui/exchange` to share only the fields your app authorizes. Your app keeps the original, checks permissions again and saves against the current revision. [Compare the motion presets](https://ui.wei-dev.com/docs/patterns/layouts) with the same layout and with motion turned off.
+
 ## Give your coding agent the component API
 
 Look up the same dialog from your terminal. The CLI ships with the component reference and examples, so you can query them offline after installation.
@@ -99,7 +105,7 @@ Connect [`@wx-dev/ui-mcp`](https://ui.wei-dev.com/docs/ai-guide) to your editor 
 - **Contributing** · [Local setup](CONTRIBUTING.md) · [Architecture](docs/design/multi-runtime.md)
 - **Reporting issues** · [Bug reports](https://github.com/xiaooye/weiui/issues/new/choose) · [Private security reports](.github/SECURITY.md)
 
-Form, AI components and GenUI are in preview. Their APIs may change in a minor release.
+Form, AI components, GenUI (including file exchange), the workflow catalog and motion APIs are in preview. Their APIs may change in a minor release.
 
 ## License
 
