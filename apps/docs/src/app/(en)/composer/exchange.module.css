@@ -41,6 +41,10 @@
   font-size: 1rem;
 }
 
+.exchange :is(button, input, select, textarea, [tabindex]) {
+  scroll-margin-block-start: 5rem;
+}
+
 .metadata {
   display: flex;
   align-items: start;

@@ -25,6 +25,8 @@ export interface ProjectionNode {
   props?: Record<string, JsonValue>;
   layout?: Record<string, JsonValue>;
   editable: string[];
+  /** Closed sets for explicit values on granted paths. Clearing restores host defaults. */
+  choices?: Record<string, (string | number | boolean)[]>;
   locked?: boolean;
   /** Static renderer mappings reported by the host, not a promise of successful export. */
   targets?: string[];
@@ -166,6 +168,7 @@ function validNode(node: unknown): node is ProjectionNode {
       "props",
       "layout",
       "editable",
+      "choices",
       "slot",
       "locked",
       "targets",
@@ -191,7 +194,27 @@ function validNode(node: unknown): node is ProjectionNode {
         p === "remove" ||
         (field.test(p) && isValidId(p.slice(p.indexOf(".") + 1))),
     ) &&
-    (!node.locked || (Array.isArray(node.editable) && node.editable.length === 0))
+    (!node.locked || (Array.isArray(node.editable) && node.editable.length === 0)) &&
+    (node.choices === undefined ||
+      (isPlainObject(node.choices) &&
+        Object.entries(node.choices).every(([path, values]) => {
+          const match = field.exec(path);
+          if (!match?.[2] || !Array.isArray(node.editable) || !node.editable.includes(path))
+            return false;
+          const fields = match[1] === "props" ? node.props : node.layout;
+          return (
+            Array.isArray(values) &&
+            values.length > 0 &&
+            values.length <= 128 &&
+            values.every(
+              (v) => typeof v === "string" || typeof v === "boolean" || Number.isFinite(v),
+            ) &&
+            new Set(values).size === values.length &&
+            (!isPlainObject(fields) ||
+              !Object.hasOwn(fields, match[2]) ||
+              values.includes(fields[match[2]]))
+          );
+        })))
   );
 }
 
@@ -398,6 +421,15 @@ export function reviewProposal(base: Projection, input: unknown): ExchangeResult
       if (!match?.[2] || !node.editable.includes(c.path)) return refuse("This field is read-only.");
       const group = match[1] === "props" ? "props" : "layout";
       if (c.op === "set") {
+        const choices = node.choices?.[c.path];
+        if (choices && !choices.some((value) => value === c.value))
+          return reject(
+            "invalid-choice",
+            `${at}.value`,
+            `Value outside the allowed choices for ${c.path}.`,
+            "Use one of the values listed in choices for this field, or unset the field.",
+            node.id,
+          );
         node[group] ??= {};
         node[group][match[2]] = c.value as JsonValue;
       } else if (node[group]) delete node[group][match[2]];

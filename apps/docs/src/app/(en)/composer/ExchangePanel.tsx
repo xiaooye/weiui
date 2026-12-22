@@ -56,6 +56,7 @@ function NodeCard({
   select,
   t,
   captions,
+  sortable = false,
   depth = 0,
 }: {
   node: ProjectionNode;
@@ -64,6 +65,7 @@ function NodeCard({
   select(id: string): void;
   t: Words;
   captions?: Readonly<Record<string, string>>;
+  sortable?: boolean;
   depth?: number;
 }) {
   const title = captions && Object.hasOwn(captions, node.id) ? captions[node.id] : caption(node);
@@ -83,7 +85,9 @@ function NodeCard({
           <strong>{title ?? node.component}</strong>
           <code>{[node.id, title ? node.component : node.slot].filter(Boolean).join(" · ")}</code>
         </span>
-        {node.locked ? <Badge variant="outline">{t.locked}</Badge> : null}
+        {node.locked ? (
+          <Badge variant="outline">{sortable ? t.reorderOnly : t.locked}</Badge>
+        ) : null}
       </Button>
       {!!node.children?.length && (
         <ul className={styles.tree}>
@@ -93,6 +97,12 @@ function NodeCard({
               <NodeCard
                 key={id}
                 node={child}
+                sortable={
+                  node.editable.includes("children") &&
+                  (node.children?.length ?? 0) > 1 &&
+                  !child.slot &&
+                  child.component !== "ProtectedView"
+                }
                 byId={byId}
                 selected={selected}
                 select={select}
@@ -162,6 +172,10 @@ function FieldEditor({
   invalid(): void;
 }) {
   const original = fieldValue(node, path);
+  const choices = node.choices?.[path];
+  const plainLabels = choices?.every(
+    (item) => typeof item === "string" && item.trim() === item && item !== "",
+  );
   const inputId = useId();
   const [value, setValue] = useState(original === undefined ? "" : JSON.stringify(original));
   return (
@@ -180,17 +194,45 @@ function FieldEditor({
       <label htmlFor={inputId}>
         <code>{path}</code>
         {original === undefined && <span className="wc-help">{t.missing}</span>}
-        <Input
-          id={inputId}
-          value={value}
-          onValueChange={setValue}
-          spellCheck={false}
-          disabled={disabled}
-          placeholder={t.fieldValue}
-        />
+        {choices ? (
+          <select
+            id={inputId}
+            className={styles.select}
+            value={value}
+            onChange={(event) => setValue(event.currentTarget.value)}
+            disabled={disabled}
+          >
+            {original === undefined && (
+              <option value="" disabled>
+                {t.choose}
+              </option>
+            )}
+            {choices.map((choice) => {
+              const encoded = JSON.stringify(choice);
+              return (
+                <option key={encoded} value={encoded}>
+                  {plainLabels ? String(choice) : encoded}
+                </option>
+              );
+            })}
+          </select>
+        ) : (
+          <Input
+            id={inputId}
+            value={value}
+            onValueChange={setValue}
+            spellCheck={false}
+            disabled={disabled}
+            placeholder={t.fieldValue}
+          />
+        )}
       </label>
       <div className="wc-row">
-        <Button type="submit" disabled={disabled || !value.trim()} variant="outline">
+        <Button
+          type="submit"
+          disabled={disabled || !value.trim() || value === JSON.stringify(original)}
+          variant="outline"
+        >
           {t.set}
         </Button>
         {/* Clear an explicit value only. An absent field is already clear. */}
@@ -251,7 +293,9 @@ function Inspector({
         <strong>{node.component}</strong>
         <code>{node.id}</code>
         {node.slot && <code>{node.slot}</code>}
-        {node.locked && <Badge variant="outline">{t.locked}</Badge>}
+        {node.locked && (
+          <Badge variant="outline">{earlier || later ? t.reorderOnly : t.locked}</Badge>
+        )}
       </p>
       <div className="wc-row">
         <Button
@@ -689,6 +733,9 @@ export function ExchangePanel({
                 node.id,
                 node.props,
                 node.layout,
+                node.choices,
+                projection.scope,
+                projection.revision,
                 session.current.changes.length,
               ])}
               projection={projection}

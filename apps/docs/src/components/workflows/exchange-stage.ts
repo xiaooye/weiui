@@ -26,6 +26,12 @@ const gapValues = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 2
 const textSizes = ["xs", "sm", "base", "lg", "xl"] as const;
 const buttonVariants = ["solid", "outline", "ghost", "soft", "link"] as const;
 
+export const musicChoices = {
+  stage: { "props.gap": gapValues },
+  lyrics: { "props.size": textSizes },
+  controls: { "props.variant": buttonVariants },
+};
+
 /** Only this fictional host's public layout fields can influence the local sample. */
 export function musicStage(projection: Projection | undefined): MusicStage {
   if (
@@ -33,7 +39,7 @@ export function musicStage(projection: Projection | undefined): MusicStage {
     projection.version !== 1 ||
     projection.scope !== "B" ||
     projection.catalog !== "music" ||
-    projection.catalogRevision !== "1" ||
+    !["1", "2"].includes(projection.catalogRevision) ||
     projection.root !== "workspace"
   )
     return initialStage;
@@ -58,6 +64,14 @@ export function musicStage(projection: Projection | undefined): MusicStage {
     } else if (nodes.get(key)?.component === "Divider") {
       parts.push({ key, kind: "divider" });
     }
+  }
+  if (projection.catalogRevision === "2") {
+    if (
+      !nodes.get("workspace")?.children?.includes("controls") ||
+      stage.children.includes("controls")
+    )
+      return initialStage;
+    parts.push({ key: "controls", kind: "controls" });
   }
   if (!initialStage.parts.every((part) => parts.some((entry) => entry.kind === part.kind))) {
     return initialStage;
