@@ -9,6 +9,7 @@ ExchangeIssue.target	target?: string
 ExchangePolicy	interface ExchangePolicy
 ExchangePolicy.catalog	catalog: string
 ExchangePolicy.catalogRevision	catalogRevision: string
+ExchangePolicy.choices	choices?: Readonly<Record<string, Readonly<Record<string, readonly (string | number | boolean)[]>>>>
 ExchangePolicy.containers	containers?: string[]
 ExchangePolicy.editable	editable?: Readonly<Record<string, readonly string[]>>
 ExchangePolicy.insertable	insertable?: Record<string, string[]>
@@ -33,6 +34,7 @@ Projection.root	root: string
 Projection.source	source?: { formatVersion: string | number; designVersion?: 1; packageVersion?: string; }
 ProjectionNode	interface ProjectionNode
 ProjectionNode.children	children?: string[]
+ProjectionNode.choices	choices?: Record<string, (string | number | boolean)[]>
 ProjectionNode.component	component: string
 ProjectionNode.editable	editable: string[]
 ProjectionNode.id	id: string

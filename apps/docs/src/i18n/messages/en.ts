@@ -55,6 +55,8 @@ export const en = {
       previewHint:
         "Structural preview of the candidate. Select a node to edit the fields the host has exposed.",
       locked: "Read only",
+      reorderOnly: "Reorder only",
+      choose: "Choose a value",
       noFields: "No editable properties are exposed for this node.",
       structure: "Nodes",
       properties: "Properties",
@@ -77,11 +79,11 @@ export const en = {
       selected: "{count} selected",
       accept: "Accept selected changes",
       discard: "Discard proposal",
-      accepted: "Selected changes accepted. Download a patch when ready.",
+      accepted: "Accepted locally. Download the patch and review it in the host app to save.",
       discarded: "Proposal discarded.",
       proposal: "AI proposal",
       proposalHint:
-        "Give the model the public projection and import a weiui-proposal file, or paste its JSON.",
+        "Share only the public projection. Ask the assistant to inspect it with read_design and return a proposal with edit_design. Open the weiui-proposal file or paste its JSON.",
       exportContext: "Download public projection",
       importProposal: "Open proposal file",
       proposalJson: "Proposal JSON",

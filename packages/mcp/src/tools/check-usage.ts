@@ -40,7 +40,10 @@ export async function checkUsage(
   const used = new Set<string>();
   for (const element of source.elements) {
     const name = source.imports.find((item) => item.local === element.tag)?.imported ?? element.tag;
-    if (/^[A-Z]/.test(name)) used.add(owners.get(name) ?? name);
+    // An indexed loader may fetch missing records. Never send unlisted app or
+    // icon names to the registry, even when the index could not be loaded.
+    const owner = deps.loadIndex ? owners.get(name) : name;
+    if (owner && /^[A-Z]/.test(name)) used.add(owner);
   }
   const props: Record<string, string[]> = Object.create(null);
   const childrenIn: Record<string, readonly string[]> = Object.create(null);

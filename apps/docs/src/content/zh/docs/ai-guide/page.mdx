@@ -89,6 +89,14 @@ WeiUI MCP 提供 14 个工具，可以按开发步骤选择使用。
 
 代理与 Composer 使用链接交换设计，设计数据保存在 `#` 后面的片段中，浏览器不会将该数据发送给服务器。代理通过 `open_in_composer` 生成预览链接后，你可以打开并修改设计，再从 Composer 的“设计”菜单选择**复制给代理**。复制内容包括链接、读取方法和设计修订号。代理通过 `read_design` 的 `link` 参数读取修改后的设计，或通过 `start_design` 保存到文件。链接按不可信输入处理，限制长度及解压后的大小，读取时无需发送网络请求。`weiui-mcp` 默认指向线上 Composer，可通过 `WEIUI_COMPOSER_URL` 或 `base` 指定本地 Composer。
 
+### 只修改应用的一部分
+
+从应用导出公开的 `weiui-projection`。请把原始文件、个人数据和实际操作权限留在应用内。
+
+1. 把投影对象作为 `projection` 传给 `read_design`，查看允许编辑的属性、可选值和可排序的子项。
+2. 向 `edit_design` 传入同一份原始投影和有序的 `changes`。可以通过 `selected` 指定从零开始的操作序号，例如只放大歌词，保留封面位置。
+3. 在 [Composer](/composer) 的“宿主文件交换”中打开返回的 `proposal`，核对差异并下载已接受的补丁。回到原应用导入，由应用复核当前权限与修订号后保存。
+
 还可以直接读取 MCP 文档资源（`weiui://docs/index`、`weiui://docs/migration`、`weiui://docs/diagnostics`、`weiui://docs/tokens` 和 `weiui://docs/components/{name}`）。需要离线查询时，使用下文中的 CLI。
 
 支持 WebMCP 注册接口的浏览器可以直接使用页面提供的 `search_components`、`get_component`、`get_example` 和 `open_playground`。前三个工具调用本站 MCP 端点，最后一个在当前标签页打开演练场。通过 MCP 的 `tools/list` 可以获取完整工具列表。

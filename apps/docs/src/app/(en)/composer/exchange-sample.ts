@@ -8,6 +8,7 @@ import {
   type ExchangeResult,
   projectDesign,
 } from "@weiui/genui/exchange";
+import { musicChoices } from "../../../components/workflows/exchange-stage";
 import { messagesOf } from "../../../i18n";
 import { siteConfig } from "../../../lib/site-config";
 
@@ -38,14 +39,18 @@ export function musicHost(locale: Language): SampleHost {
     locale,
     data: { lyrics: t.sampleLyrics, spectrum: "4 / 8" },
     nodes: [
-      { id: "workspace", component: "Stack", children: ["workspaceA", "stage", "workspaceC"] },
+      {
+        id: "workspace",
+        component: "Stack",
+        children: ["workspaceA", "stage", "controls", "workspaceC"],
+      },
       { id: "workspaceA", component: "Stack", children: ["aTitle"] },
       { id: "aTitle", component: "Text", children: t.sampleA },
       {
         id: "stage",
         component: "Stack",
         props: { gap: 4 },
-        children: ["cover", "lyrics", "spectrum", "controls"],
+        children: ["cover", "lyrics", "spectrum"],
       },
       { id: "cover", component: "Text", children: t.sampleCover },
       { id: "lyrics", component: "Text", props: { size: "lg" }, bind: { children: "/lyrics" } },
@@ -66,7 +71,8 @@ export function musicHost(locale: Language): SampleHost {
     packageVersion: siteConfig.version,
     revision: "17",
     catalog: "music",
-    catalogRevision: "1",
+    catalogRevision: "2",
+    choices: musicChoices,
     rules,
     editable: {
       stage: ["children", "props.gap"],

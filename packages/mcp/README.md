@@ -35,6 +35,16 @@ Use a JSON `file` locally. Over HTTP, pass `document` and save the returned revi
 
 The `layout` command patches sizing, alignment and placement. Set a field to `null` to remove it, or clear the whole layout with `"layout": null`. Lengths accept 0–480 whole spacing units (4px by default) or 0%–100%. Exports use inline styles. The `replace` command preserves ID, content, slot and position. Incompatible replacements return the valid alternatives.
 
+### Review a host projection
+
+Use a public `weiui-projection` object from the host. Keep the original design, session credentials, private content and command handlers in the host.
+
+1. Pass the object as `projection` to `read_design`. Inspect the node IDs, editable paths, choices and movable children. A parent can allow reordering even when a child's fields are read-only.
+2. Pass the same original `projection` and an ordered `changes` array to `edit_design`. Use `set` or `unset` for a field. A `move` names the child, its parent and optionally the ID it goes before. Only use `insert` and `remove` where explicitly permitted. Use `selected` to keep specific zero-based indices in their original order.
+3. Review the returned diff. Give the user the `proposal` object as a JSON file for Composer or the host. Only the host can recheck the current revision and permissions and save the accepted edits.
+
+Keep the projection separate from regular design arguments such as `file`, `link`, `document` and `commands`. Projection mode never reads or writes the host file.
+
 ### Review and diagnose
 
 The URL fragment contains the design. If it exceeds the link limit, import the file instead. Paste **Design → Copy for agent** as `link` to read, edit, export or save the design. The server limits both encoded and decoded sizes and never fetches the link. For a local Composer, set `WEIUI_COMPOSER_URL` or pass `base`.

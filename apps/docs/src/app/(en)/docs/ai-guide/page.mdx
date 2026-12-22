@@ -89,7 +89,15 @@ Fourteen tools:
 
 A design goes between an agent and the Composer as a link, with nothing uploaded: the design itself is in the part after `#`, which a browser sends to no server. `open_in_composer` gives the agent a link to hand over; the person opens it, changes the design, and chooses **Copy for agent** in the Composer's Design menu, which copies the link with a note naming the tool to read it with and the design's revision. The agent reads it with `read_design` (or saves it to a file with `start_design`) by passing it as `link`. A link is read as untrusted input: its length and what it unpacks to are capped, and nothing is fetched. The weiui-mcp command links to the published Composer; set `WEIUI_COMPOSER_URL` (or pass `base`) to use a local one.
 
-The same documents are served as resources (`weiui://docs/index`, `weiui://docs/migration`, `weiui://docs/diagnostics`, `weiui://docs/tokens` and `weiui://docs/components/{name}`), and offline by the CLI below.
+### Edit part of a host app
+
+Export a public `weiui-projection` from the app. Keep the original file, personal data and live actions in the app.
+
+1. Pass the projection object as `projection` to `read_design`. Check which fields, values and child positions are available.
+2. Pass the same original `projection` and an ordered `changes` array to `edit_design`. Use `selected` to review a subset by zero-based index. For example, you can accept a larger lyric size and leave the cover in place.
+3. Open the returned `proposal` in [Composer](/composer) under **Host exchange**. Review the diff, download the accepted patch and import it into the app. The app checks the current permissions and revision before saving.
+
+The server also provides documentation as resources (`weiui://docs/index`, `weiui://docs/migration`, `weiui://docs/diagnostics`, `weiui://docs/tokens` and `weiui://docs/components/{name}`), and offline by the CLI below.
 
 In browsers with a WebMCP registration API, the page offers `search_components`, `get_component`, `get_example` and `open_playground`. The first three call the site’s MCP endpoint. The last opens the playground in the current tab. Use MCP `tools/list` to discover the full server catalog.
 

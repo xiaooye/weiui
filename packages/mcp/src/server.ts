@@ -2,6 +2,7 @@ import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mc
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { templateList, templateNames } from "@weiui/composer-engine";
 import { workflowCatalog } from "@weiui/core/registry/workflows";
+import { DEFAULT_LIMITS } from "@weiui/genui";
 import { z } from "zod";
 import ui from "../../ui/package.json" with { type: "json" };
 import { componentFacts, unknownComponentMessage } from "./component-facts.js";
@@ -26,6 +27,7 @@ import { getExample } from "./tools/get-example.js";
 import { getMigration } from "./tools/get-migration.js";
 import { getTokens } from "./tools/get-tokens.js";
 import { listCategories, listComponents, renderComponentList } from "./tools/list-components.js";
+import { inspectProjection, invalidMode, proposeFromProjection } from "./tools/projection.js";
 import { renderSearchResults, searchComponents } from "./tools/search-components.js";
 
 const runtime = z.enum(["react", "vue", "svelte", "elements"]);
@@ -62,17 +64,18 @@ export interface CreateServerOptions {
 
 /** What the server says about itself when a client connects: where to start and what not to do. */
 export const SERVER_INSTRUCTIONS = [
-  "WeiUI component library. Look a component up before writing it: never guess a name, a part or a prop.",
-  "Start with search_components or list_components, then get_component. Write the code, then run check_usage on it.",
-  "Use design tokens (get_tokens), never raw colors or physical sides; get_diagnostic explains a WUI code; get_migration maps an old name to the new one.",
-  "A Composer design is a JSON file: start_design makes one (blank or from a template), describe_design says what it may hold, read_design reads it, edit_design changes it with commands, export_design gives the code for a runtime.",
-  "To show a person a design, open_in_composer gives a link that opens it in the Composer; a Composer link a person gives you is read as `link` by read_design (with Copy for agent's text, also the accessibility diagnostics of what they see), or saved to a file with start_design.",
+  "WeiUI. Never guess component APIs.",
+  "Use search_components or list_components, get_component, then check_usage on your code.",
+  "Use get_tokens for styles, get_diagnostic for WUI codes and get_migration for renames.",
+  "Composer JSON workflow: start_design, describe_design, read_design, edit_design, export_design.",
+  "For host edits use only the public projection with read_design and edit_design. Never share the private original.",
+  "Share via open_in_composer. Pass Copy for agent text to read_design as link.",
   "Offline docs are also resources: weiui://docs/index.",
 ].join(" ");
 
 /** Said by the tools that write a design: diagnostics go with it only while its revision is theirs. */
 const UNCHECKED =
-  "Accessibility diagnostics given with the design are written only while it keeps their revision (an edit drops them); for current ones, open_in_composer, have the person use Copy for agent, then read_design that.";
+  "Edits invalidate accessibility diagnostics. Refresh via open_in_composer, Copy for agent, then read_design.";
 
 /** Every answer names the published packages, never the internal units. */
 const text = (value: string) => ({ content: [{ type: "text" as const, text: publicText(value) }] });
@@ -97,7 +100,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "List components",
       description:
-        "List WeiUI components, one line each (name | category | stability | runtimes). Call it to see what exists or to narrow by need: category (form, overlay, data, …), runtime (which of react, vue, svelte, elements implements it) or stability (stable is promised, preview may change). To find a component by what it does, use search_components instead.",
+        "Call to list components by category, runtime or stability. Each row gives name, category, stability and runtimes.",
       inputSchema: {
         category: z.string().optional().describe("A category such as form, overlay, data."),
         runtime: runtime.optional().describe("Only components this runtime implements natively."),
@@ -129,7 +132,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "Search components",
       description:
-        'Find components by what they do or what another library calls them ("modal", "date", "toast", "table"). Call it when you know the need but not the WeiUI name. Returns best matches first, one line each; then call get_component.',
+        "Find components by purpose or alias (e.g. modal). Call get_component on the best match.",
       inputSchema: {
         query: z.string().min(1).describe("One or two words."),
         limit: z.number().int().positive().max(50).optional().describe("Default 10."),
@@ -150,7 +153,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "Describe a component",
       description:
-        "The facts to write a component correctly: import line, parts as a tree with roles and state attributes, every option with type and default, keyboard and accessibility notes, one example. Call it BEFORE using any component you have not just looked up, and whenever check_usage reports an unknown part or prop. An unknown name returns the nearest names.",
+        "Call before using a component for imports, parts, roles, state, props, defaults, keyboard behavior and an example. Unknown names return suggestions.",
       inputSchema: { name: z.string().min(1).describe(NAME_HINT) },
       annotations: readOnly,
     },
@@ -162,7 +165,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "Get a code example",
       description:
-        "A working example for a component, for React (default), Vue, Svelte or Elements. Call it when you need code to start from, or the example of another runtime or variant than the one get_component shows. A variant that does not exist lists the ones that do.",
+        "Call for a working example by runtime (default React) and variant. Unknown variants return available labels.",
       inputSchema: {
         name: z.string().min(1).describe(NAME_HINT),
         variant: z.string().optional().describe('An example label, e.g. "Basic".'),
@@ -203,7 +206,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "Check usage",
       description:
-        "Check JSX/TSX, Vue, Svelte or Elements HTML that uses WeiUI against the usage rules, without a browser: unknown parts and props, parts outside their parent, icon-only buttons without a name, dialogs without a title, owner-held values without a change handler, raw colors and physical sides, Tailwind utilities, heavy imports, positive tabindex and removed focus indicators. Call it on every file you write before you say you are done. Pass `code` for a snippet or `files` for several files at once. Each finding has a stable WUI code, its line and the fix.",
+        "Call on every file before delivery. Check code or files (JSX/TSX, Vue, Svelte, Elements HTML) for API, accessibility, styling and import issues. Returns WUI codes, lines and fixes.",
       inputSchema: {
         code: z.string().optional().describe("One UI source snippet."),
         syntax: z
@@ -238,8 +241,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     "get_diagnostic",
     {
       title: "Explain a WUI code",
-      description:
-        "What a WUI code means and how to fix it: WUI001-009 from check_usage, WUI1xx and WUI2xx from the console of a running app. Call it when you meet a code you do not know.",
+      description: "Call to explain and fix a WUI code from check_usage or the console.",
       inputSchema: { code: z.string().min(1).describe("For example WUI102 (any case).") },
       annotations: readOnly,
     },
@@ -251,7 +253,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "Map an old name to the new one",
       description:
-        "What replaces an old prop, option or member name (onChange -> onValueChange, defaultExpanded -> defaultValue, toast.error -> toast.destructive). Call it when code uses a WeiUI name that no longer exists, or before renaming anything. Pass `component` to limit it to one component or hook. To rewrite a whole project use `npx weiui migrate`.",
+        "Call before renaming an obsolete prop, option or member. Filter by component or hook.",
       inputSchema: {
         old: z.string().min(1).describe("The old name: onChange, defaultExpanded, toast.error."),
         component: z.string().optional().describe("Slider, Tooltip, useCalendar…"),
@@ -266,7 +268,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "Design tokens",
       description:
-        "The design tokens as CSS variables with their values, by group (color, spacing, font, shape, size, shadow, motion, zIndex, breakpoint) or a longer prefix (color.primary, font.size). Call it whenever you are about to write a color, a size, a radius or a duration: use the token, never a raw value. Without a group it lists the groups.",
+        "Call before styling for CSS variables and values by group or prefix (e.g. color.primary). Omit group for the list.",
       inputSchema: {
         group: z.string().optional().describe("color, spacing, font.size, shape.radius…"),
       },
@@ -286,6 +288,18 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     content: [{ type: "text" as const, text: JSON.stringify(value) }],
     ...(value.ok ? {} : { isError: true }),
   });
+  const exchange = (value: { ok: boolean } & Record<string, unknown>) => ({
+    ...json(value),
+    structuredContent: value,
+  });
+  // Pass unaltered exchange inputs through the shared, bounded v1 decoder.
+  const projection = z
+    .unknown()
+    .optional()
+    .meta({ type: "object" })
+    .describe(
+      "The complete public weiui-projection v1 JSON object exported by the host. Use this instead of file, document or link.",
+    );
   const access = { files: options.designFiles === true };
   const source = {
     file: z
@@ -304,7 +318,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
       .string()
       .optional()
       .describe(
-        "A Composer link that carries the design (…/composer#design=…), its #design=… part, or the whole text the Composer's Copy for agent gives. Read as untrusted: capped, never fetched.",
+        "Composer link, #design fragment or Copy for agent text. Size limited and never fetched.",
       ),
   };
 
@@ -313,7 +327,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "What a design may hold",
       description:
-        'The components a Composer design may use, each with its fields (type, allowed values, default), whether it holds text or child nodes (`node`: exactly one) and which children it accepts, the parts a part requires, for an opt-in component the risk its host takes on (`optIn`), `flow` for a Stack or Grid (what its children\'s layout resolves against), `noLayout` where a node takes no layout, and the commands edit_design takes: `layout` among them, which sizes and places a node, its lengths a whole number of spacing units (0–480, 4px each by default) or a percentage ("0%"–"100%"), never px. With no filter, also describes motion adapters and the separate preview file exchange protocol. Call it before writing commands; pass `components` to get only the ones you need.',
+        "Call before editing for commands, fields, valid children, optIn risks and layout rules. Omit components for motion adapters and host exchange. Lengths use spacing units (0–480) or percentages.",
       inputSchema: {
         components: z.array(z.string()).optional().describe("Stack, Button… All when left out."),
       },
@@ -336,9 +350,10 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "Read a design",
       description:
-        "A Composer design, or one node of it with `depth` levels under it, and its revision. Call it before edit_design: the revision is what an edit names as `base`. `cut` lists the nodes whose children were left out; read them by their own id. `diagnostics`: the accessibility problems the Composer found as drawn ({ code, nodeId, message, fix, docs }; [] none), when Copy for agent's text or the file carries them for this revision (part of it read: its nodes' only, `diagnosticsTotal` all); otherwise null, and `note` says why.",
-      inputSchema: {
+        "Call with projection alone for editable fields, choices and movable children. For a design, read a subtree and revision (edit base). Read cut nodes separately. `diagnostics` covers this revision or is null.",
+      inputSchema: z.looseObject({
         ...source,
+        projection,
         id: z.string().optional().describe("A node id. The root when left out."),
         depth: z
           .number()
@@ -346,29 +361,54 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
           .min(0)
           .optional()
           .describe("Levels under the node. All by default."),
-      },
+      }),
       annotations: readOnly,
     },
-    async (input) => json(await readDesign(input, access, composer)),
+    async (input) => {
+      if (input.projection !== undefined)
+        return exchange(
+          Object.keys(input).length === 1 ? inspectProjection(input.projection) : invalidMode(),
+        );
+      // Keep the original design tools tolerant of unrelated client arguments.
+      // Projection mode above requires exactly one source.
+      const { file, document, link, id, depth } = input;
+      return json(await readDesign({ file, document, link, id, depth }, access, composer));
+    },
   );
 
   server.registerTool(
     "edit_design",
     {
       title: "Edit a design",
-      description: `Change a Composer design with a batch of commands, all or nothing: one refused command changes nothing, and each issue names the command, the node and what may be written instead. Call it with the revision read_design gave as \`base\`; when the design changed since, nothing is applied and you read again. A \`layout\` command sets a node's box (size, its own alignment, grid span, absolute placement) as a patch, a key set to null removed; how a Stack or a Grid places its children (alignItems, justifyContent, gap…) is its props, set with \`prop\` commands, never its layout; a move, a wrap, a replace or a prop that leaves part of a layout wrong removes that part, and the changes say so. A \`replace\` command turns a node into another component in place (a Stack into a Grid, the root too), its id and children kept; the changes say \`replaced\`. ${
+      description: `Call with projection, changes and optional selected for a diff and weiui-proposal. Only the host can save it. For regular designs, send atomic commands with base from read_design. Re-read on conflict. Use layout for box patches (null removes a key), prop for container flow. replace keeps id and children. ${
         access.files
-          ? "With `file` the file is written and the answer holds the new revision and what changed; a file that does not exist is made."
-          : "The answer holds the new document, its revision and what changed; nothing is stored here."
+          ? "File mode writes the design and returns revision and changes."
+          : "Returns document, revision and changes without saving."
       } ${UNCHECKED}`,
-      inputSchema: {
+      inputSchema: z.looseObject({
         ...source,
+        projection,
+        changes: z
+          .array(z.unknown().meta({ type: "object" }))
+          .max(DEFAULT_LIMITS.maxNodes)
+          .optional()
+          .describe(
+            "Projection only. Operations in order: {op:'set',node,path,value}, {op:'unset',node,path}, {op:'move',node,parent,before?}, {op:'remove',node,parent}, {op:'insert',node:{id,component,props?},parent,before?}. Use IDs and exact editable paths. Omit before to append.",
+          ),
+        selected: z
+          .array(z.number().int().nonnegative())
+          .max(DEFAULT_LIMITS.maxNodes)
+          .optional()
+          .describe(
+            "Projection only. Distinct zero-based indices to keep, replayed in original order. Omit to review all.",
+          ),
         commands: z
           .array(z.object({ type: z.string() }).passthrough())
           .min(1)
+          .optional()
           .describe("See describe_design for each command's shape."),
         base: z.string().optional().describe("The revision the commands were written against."),
-      },
+      }),
       annotations: access.files
         ? {
             readOnlyHint: false,
@@ -378,21 +418,28 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
           }
         : readOnly,
     },
-    async (input) => json(await editDesign(input, access)),
+    async ({ projection, changes, selected, commands, ...input }) => {
+      if (projection !== undefined || changes !== undefined || selected !== undefined) {
+        if (projection === undefined || commands || Object.keys(input).length)
+          return exchange(invalidMode());
+        return exchange(proposeFromProjection(projection, changes, selected));
+      }
+      if (!commands) return exchange(invalidMode());
+      const { file, document, link, base } = input;
+      return json(await editDesign({ file, document, link, base, commands }, access));
+    },
   );
 
   server.registerTool(
     "start_design",
     {
       title: "Start a design",
-      description: `A new Composer design, blank, from a Composer link a person gave you (\`link\`: the design it carries, as it is) or built from a template (${templateList()
+      description: `Call to start a blank design, import a link or use a template (${templateList()
         .map(({ name, description }) => `${name}: ${description}`)
-        .join(
-          " ",
-        )}), with its text in English or Chinese. Call it to begin a design instead of writing every node; then edit it with edit_design. ${
+        .join(" ")}) in English or Chinese. ${
         access.files
-          ? "With `file` the design file is written there; a file that exists is never overwritten."
-          : "The answer holds the design file and its revision; nothing is stored here."
+          ? "File mode creates a new file only."
+          : "Returns document and revision without saving."
       } ${UNCHECKED}`,
       inputSchema: {
         file: source.file,
@@ -423,8 +470,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     "export_design",
     {
       title: "Export a design",
-      description:
-        "A Composer design as code that runs: a React component, a Vue or Svelte single-file component, HTML with WeiUI's custom elements, or the document's canonical JSON. Call it when the design is ready to go into a project.",
+      description: "Call to export React, Vue, Svelte, Elements HTML or canonical JSON.",
       inputSchema: { ...source, target: z.enum(["react", "vue", "svelte", "elements", "json"]) },
       annotations: readOnly,
     },
@@ -435,7 +481,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     "open_in_composer",
     {
       title: "Open a design in the Composer",
-      description: `A link that opens a Composer design in the browser, for a person to see and change: the design itself rides in the link after #, which no browser sends to a server, and opens as an unsaved copy. Call it when a design is ready to show. Answers { url, bytes (the link's length), compressed, revision, note (what to tell the person) }; a design too large for a link is refused with what to do instead. The person hands changes back with the Composer's Copy for agent: read that with read_design's \`link\`. The page is ${composer} unless \`base\` names another.`,
+      description: `Call to share an unsaved copy via the URL fragment at ${composer} or base. Share only with trusted recipients. Return edits via Copy for agent and read_design.`,
       inputSchema: {
         ...source,
         base: z

@@ -134,9 +134,8 @@ export const KIT_TOOLS: Readonly<Record<"code" | "design", Readonly<Record<strin
   design: {
     start_design: "a new Composer design file, blank or from a template",
     describe_design: "what a design may hold",
-    read_design:
-      "with Copy for agent's text, also its accessibility diagnostics; after an edit, open_in_composer and copy again",
-    edit_design: "change it with commands",
+    read_design: "inspect a design and diagnostics or a public `projection` and its choices",
+    edit_design: "edit a design or propose `changes` to a `projection` for host review",
     export_design: "its code for a runtime",
     open_in_composer: "a link that opens it in the Composer; read one back with `link`",
   },

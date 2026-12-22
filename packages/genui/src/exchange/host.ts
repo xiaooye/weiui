@@ -35,6 +35,10 @@ export interface ExchangePolicy {
   rules: Catalog;
   /** Empty by default. Use children, props.<key>, layout.<key>, or remove on a static node once empty. */
   editable?: Readonly<Record<string, readonly string[]>>;
+  /** Optional finite values for editable properties, by node ID and full field path. */
+  choices?: Readonly<
+    Record<string, Readonly<Record<string, readonly (string | number | boolean)[]>>>
+  >;
   /** Replace a registered view and its descendants with a single inert reference. */
   protectedNodes?: readonly string[];
   /** UI version from the host installation, when known. */
@@ -132,11 +136,17 @@ function expose(
     return { id, component: "ProtectedView", locked: true, editable: [], targets: [] };
   const editable = fields(node, policy);
   const result: ProjectionNode = { id, component, editable, locked: !editable.length };
+  const choices =
+    policy.choices && Object.hasOwn(policy.choices, id) ? policy.choices[id] : undefined;
   if (slot) result.slot = slot;
   if (Array.isArray(node.children)) result.children = [...node.children];
   for (const path of editable) {
     const [group, key] = path.split(".");
     if (!key || (group !== "props" && group !== "layout")) continue;
+    if (choices && Object.hasOwn(choices, path)) {
+      result.choices ??= {};
+      result.choices[path] = [...(choices[path] ?? [])];
+    }
     const record = node[group] as Record<string, JsonValue> | undefined;
     if (record && Object.hasOwn(record, key)) {
       result[group] ??= {};
