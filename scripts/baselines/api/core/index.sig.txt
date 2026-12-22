@@ -1840,6 +1840,7 @@ WeiUIEvent.defaultPrevented	defaultPrevented?: boolean
 WeiUIEvent.key	key?: string
 WeiUIEvent.preventDefault	preventDefault?: () => void
 WeiUIEvent.target	target?: unknown
+WorkflowCatalog	type WorkflowCatalog = ReturnType<typeof workflowCatalog>
 alertStrings	const alertStrings: AlertStrings
 anatomy	const anatomy: {…}
 anatomy."code-block"	"code-block": ComponentAnatomy<"code-block", "root" | "header" | "language" | "copy" | "wrap" | "code" | "line">
@@ -2186,6 +2187,7 @@ internal:SuccessResult.value	readonly value: Output
 internal:Types	interface Types<Input = unknown, Output = Input>
 internal:Types.input	readonly input: Input
 internal:Types.output	readonly output: Output
+internal:workflowCatalog	as in core/registry__workflows.sig.txt
 internal:FormLike	interface FormLike
 internal:FormLike.elements	elements: ArrayLike<ControlLike>
 internal:FormLike.requestSubmit	requestSubmit?: (submitter?: unknown) => void

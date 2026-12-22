@@ -1,6 +1,7 @@
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { templateList, templateNames } from "@weiui/composer-engine";
+import { workflowCatalog } from "@weiui/core/registry/workflows";
 import { z } from "zod";
 import ui from "../../ui/package.json" with { type: "json" };
 import { componentFacts, unknownComponentMessage } from "./component-facts.js";
@@ -312,13 +313,20 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "What a design may hold",
       description:
-        'The components a Composer design may use, each with its fields (type, allowed values, default), whether it holds text or child nodes (`node`: exactly one) and which children it accepts, the parts a part requires, for an opt-in component the risk its host takes on (`optIn`), `flow` for a Stack or Grid (what its children\'s layout resolves against), `noLayout` where a node takes no layout, and the commands edit_design takes: `layout` among them, which sizes and places a node, its lengths a whole number of spacing units (0–480, 4px each by default) or a percentage ("0%"–"100%"), never px. Call it before writing commands; pass `components` to get only the ones you need.',
+        'The components a Composer design may use, each with its fields (type, allowed values, default), whether it holds text or child nodes (`node`: exactly one) and which children it accepts, the parts a part requires, for an opt-in component the risk its host takes on (`optIn`), `flow` for a Stack or Grid (what its children\'s layout resolves against), `noLayout` where a node takes no layout, and the commands edit_design takes: `layout` among them, which sizes and places a node, its lengths a whole number of spacing units (0–480, 4px each by default) or a percentage ("0%"–"100%"), never px. With no filter, also describes motion adapters and the separate preview file exchange protocol. Call it before writing commands; pass `components` to get only the ones you need.',
       inputSchema: {
         components: z.array(z.string()).optional().describe("Stack, Button… All when left out."),
       },
       annotations: readOnly,
     },
-    async ({ components }) => json(describeDesign(components ? { components } : {})),
+    async ({ components }) => {
+      const design = describeDesign(components ? { components } : {});
+      const result =
+        design.ok && !components?.length
+          ? { ...design, workflows: workflowCatalog(ui.version) }
+          : design;
+      return json(result);
+    },
   );
 
   /** The Composer page open_in_composer links to; read_design makes diagnostics' docs whole on its site. */

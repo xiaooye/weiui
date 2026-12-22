@@ -1,0 +1,9 @@
+MotionLayoutItem	type
+MotionLayoutSnapshot	type
+PresenceMotionOptions	type
+captureMotionLayout	value
+createPresenceMotion	value
+inheritMotionMode	value
+playMotionLayout	value
+readMotionMode	value
+watchMotionMode	value

@@ -1,0 +1,57 @@
+ExchangeChange	type ExchangeChange = { op: "move"; node: string; parent: string; before?: string; } | { op: "insert"; parent: string; before?: string; node: { id: string; component: string; props?: Record<string, JsonValue>; }; } | { op: "remove"; node: string; parent: string; } | { op: "set"; node: string; path: string; value: JsonValue; } | { op: "unset"; node: string; path: string; }
+ExchangeIssue	interface ExchangeIssue
+ExchangeIssue.code	code: string
+ExchangeIssue.hint	hint: string
+ExchangeIssue.message	message: string
+ExchangeIssue.node	node?: string
+ExchangeIssue.path	path: string
+ExchangeIssue.target	target?: string
+ExchangePolicy	interface ExchangePolicy
+ExchangePolicy.catalog	catalog: string
+ExchangePolicy.catalogRevision	catalogRevision: string
+ExchangePolicy.containers	containers?: string[]
+ExchangePolicy.editable	editable?: Readonly<Record<string, readonly string[]>>
+ExchangePolicy.insertable	insertable?: Record<string, string[]>
+ExchangePolicy.mappings	mappings?: Readonly<Record<string, readonly string[]>>
+ExchangePolicy.packageVersion	packageVersion?: string
+ExchangePolicy.protectedNodes	protectedNodes?: readonly string[]
+ExchangePolicy.revision	revision: string
+ExchangePolicy.rules	rules: Catalog
+ExchangePolicy.scope	scope: string
+ExchangeProposal	interface ExchangeProposal extends Identity
+ExchangeProposal.changes	changes: ExchangeChange[]
+ExchangeProposal.format	format: "weiui-proposal"
+ExchangeResult	type ExchangeResult = { ok: true; projection: Projection; issues: ExchangeIssue[]; } | { ok: false; issues: ExchangeIssue[]; }
+ExchangeSave	type ExchangeSave = { ok: false; issues: ExchangeIssue[]; } | { ok: true; file: JsonObject; projection: Projection; issues: ExchangeIssue[]; changed: string[]; }
+JsonValue	type JsonValue = string | number | boolean | null | JsonValue[] | JsonObject
+Projection	interface Projection extends Identity
+Projection.containers	containers?: string[]
+Projection.format	format: "weiui-projection"
+Projection.insertable	insertable?: Record<string, string[]>
+Projection.nodes	nodes: ProjectionNode[]
+Projection.root	root: string
+Projection.source	source?: { formatVersion: string | number; designVersion?: 1; packageVersion?: string; }
+ProjectionNode	interface ProjectionNode
+ProjectionNode.children	children?: string[]
+ProjectionNode.component	component: string
+ProjectionNode.editable	editable: string[]
+ProjectionNode.id	id: string
+ProjectionNode.layout	layout?: Record<string, JsonValue>
+ProjectionNode.locked	locked?: boolean
+ProjectionNode.props	props?: Record<string, JsonValue>
+ProjectionNode.slot	slot?: string
+ProjectionNode.targets	targets?: string[]
+applyProposal	function applyProposal(input: unknown, policy: ExchangePolicy, proposal: unknown): ExchangeSave
+projectDesign	function projectDesign(input: unknown, policy: ExchangePolicy): ExchangeResult
+proposeChanges	function proposeChanges(base: Projection, changes: ExchangeChange[]): ExchangeProposal
+readProjection	function readProjection(input: unknown): ExchangeResult
+readProposal	function readProposal(projection: Projection, input: unknown): { ok: true; proposal: ExchangeProposal; } | { ok: false; issues: ExchangeIssue[]; }
+reviewProposal	function reviewProposal(base: Projection, input: unknown): ExchangeResult
+internal:Catalog	as in genui/index.sig.txt
+internal:Identity	interface Identity
+internal:Identity.catalog	catalog: string
+internal:Identity.catalogRevision	catalogRevision: string
+internal:Identity.revision	revision: string
+internal:Identity.scope	scope: string
+internal:Identity.version	version: 1
+internal:JsonObject	as in genui/index.sig.txt

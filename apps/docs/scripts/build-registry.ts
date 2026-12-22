@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { publicPackage, publicText } from "@weiui/core/distribution";
+import { workflowCatalog } from "@weiui/core/registry/workflows";
 import { Project, SyntaxKind } from "ts-morph";
 import { type Node as BlueprintNode, blueprints } from "../../../packages/core/src/blueprint";
 import { reactExport } from "../../../packages/mcp/src/component-export";
@@ -629,7 +630,10 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
   }
 
   content.update(`index.json\0${JSON.stringify(indexEntries)}\0${REGISTRY_VERSION}`);
+  const workflows = workflowCatalog(REGISTRY_VERSION);
+  content.update(JSON.stringify(workflows));
   const index: RegistryIndex = {
+    workflows,
     components: indexEntries,
     generatedAt: `sha256-${content.digest("hex").slice(0, 16)}`,
     version: REGISTRY_VERSION,

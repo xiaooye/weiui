@@ -82,6 +82,11 @@ Resolve bare imports through a bundler or an import map. Elements enhance the HT
 
 `@weiui/core` (the framework-neutral controllers, registry and specification), `@weiui/tokens`, `@weiui/icons` (with `/react`, `/vue`, `/svelte` and `/svg` renderers) and `@weiui/a11y` (contrast utilities). Use Node 20.19 or later for server rendering. Register custom elements in the browser.
 
+## Preview workflows
+
+- [Motion and application layouts](https://ui.wei-dev.com/docs/patterns/layouts) use optional `/react/motion`, `/vue/motion`, `/svelte/motion` and `/elements/motion` entries. Reduced motion uses a short fade. Use `data-wui-motion="none"` for immediate updates.
+- [Composer](https://ui.wei-dev.com/composer) can review a restricted projection from `@weiui/genui/exchange`. Keep the original on the host and validate selected edits against its current revision. See the [file exchange guide](https://ui.wei-dev.com/docs/ai-guide).
+
 ## Documentation and agents
 
 - Documentation: https://ui.wei-dev.com

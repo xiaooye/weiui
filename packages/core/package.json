@@ -30,6 +30,10 @@
       "types": "./dist/ai/index.d.ts",
       "import": "./dist/ai/index.js"
     },
+    "./ai/links": {
+      "types": "./dist/ai/links.d.ts",
+      "import": "./dist/ai/links.js"
+    },
     "./anatomy": {
       "types": "./dist/anatomy.d.ts",
       "import": "./dist/anatomy.js"
@@ -51,6 +55,14 @@
       "types": "./dist/environment.d.ts",
       "import": "./dist/environment.js"
     },
+    "./motion": {
+      "types": "./dist/motion.d.ts",
+      "import": "./dist/motion.js"
+    },
+    "./motion-dom": {
+      "types": "./dist/motion-dom.d.ts",
+      "import": "./dist/motion-dom.js"
+    },
     "./internal/notice": {
       "types": "./dist/notice.d.ts",
       "import": "./dist/notice.js"
@@ -70,6 +82,10 @@
     "./registry": {
       "types": "./dist/registry.d.ts",
       "import": "./dist/registry.js"
+    },
+    "./registry/workflows": {
+      "types": "./dist/workflow-catalog.d.ts",
+      "import": "./dist/workflow-catalog.js"
     },
     "./spec": {
       "types": "./dist/spec/index.d.ts",

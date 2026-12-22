@@ -2957,6 +2957,7 @@ function generate(): Map<string, string> {
       ...(ai
         ? []
         : [
+            'export {defineMotionPresence, type MotionPresenceElement} from "./motion.js";',
             "/** Read data-wui-defaults in one light DOM root. Call the returned function to detach. */",
             `export function connectDefaults(root:Element | ShadowRoot):()=>void{return bindScopes(root,${q(scoped)})}`,
           ]),
@@ -3070,6 +3071,7 @@ function generate(): Map<string, string> {
       import: `./dist/${member.file}.js`,
     };
   exports["./ai"] = { types: "./dist/ai/index.d.ts", import: "./dist/ai/index.js" };
+  exports["./motion"] = { types: "./dist/motion.d.ts", import: "./dist/motion.js" };
   exports["./custom-elements.json"] = "./dist/custom-elements.json";
   formatting.set(files, packagePath, `${JSON.stringify({ ...pkg, exports }, null, 2)}\n`);
 

@@ -37,6 +37,10 @@
       "types": "./dist/headless-entry.d.ts",
       "import": "./dist/headless-entry.js"
     },
+    "./motion": {
+      "types": "./dist/motion.d.ts",
+      "import": "./dist/motion.js"
+    },
     "./ai": {
       "types": "./dist/ai-entry.d.ts",
       "import": "./dist/ai-entry.js"

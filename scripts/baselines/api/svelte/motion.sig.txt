@@ -1,0 +1,45 @@
+MotionDirection	type MotionDirection = "inline-start" | "inline-end" | "block-start" | "block-end"
+MotionDuration	type MotionDuration = "instant" | "fast" | "base" | "slow" | "entrance"
+MotionEasing	type MotionEasing = "standard" | "emphasized" | "decelerated" | "accelerated"
+MotionLayoutItem	interface MotionLayoutItem
+MotionLayoutItem.element	element: HTMLElement
+MotionLayoutItem.key	key: string | number
+MotionLayoutSnapshot	interface MotionLayoutSnapshot
+MotionLayoutSnapshot.container	readonly container: HTMLElement
+MotionLayoutSnapshot.items	readonly items: ReadonlyMap<string | number, LayoutPosition>
+MotionMode	type MotionMode = "full" | "reduced" | "none"
+MotionOptions	interface MotionOptions
+MotionOptions.direction	direction?: MotionDirection
+MotionOptions.easing	easing?: MotionEasing
+MotionOptions.mode	mode?: MotionPreference
+MotionOptions.preset	preset?: MotionPreset
+MotionOptions.speed	speed?: MotionDuration
+MotionOptions.startDelay	startDelay?: number
+MotionPhase	type MotionPhase = "enter" | "exit"
+MotionPlan	interface MotionPlan
+MotionPlan.direction	direction: MotionDirection
+MotionPlan.easing	easing: MotionEasing
+MotionPlan.mode	mode: MotionMode
+MotionPlan.preset	preset: MotionPreset
+MotionPlan.speed	speed: MotionDuration
+MotionPlan.startDelay	startDelay: number
+MotionPreference	type MotionPreference = MotionMode | "off"
+MotionPreset	type MotionPreset = "fade" | "slide" | "scale" | "collapse"
+Presence	from svelte
+Presence#2	from svelte
+PresenceMotionOptions	interface PresenceMotionOptions extends MotionOptions
+PresenceMotionOptions.appear	appear?: boolean
+PresenceMotionOptions.returnFocus	returnFocus?: () => HTMLElement | null | undefined
+PresenceMotionOptions.source	source?: Element | null
+captureMotionLayout	function captureMotionLayout(container: HTMLElement, items: readonly MotionLayoutItem[]): MotionLayoutSnapshot | null
+createMotionSequence	function createMotionSequence(): { begin: () => number; cancel: () => void; current: (candidate: number) => boolean; }
+createPresenceMotion	function createPresenceMotion(node: HTMLElement, onExitComplete: () => void): { update: (present: boolean, options?: PresenceMotionOptions) => void; destroy(): void; }
+inheritMotionMode	function inheritMotionMode(node: Element, source: Element): () => void
+motionStagger	function motionStagger(index: number, interval?: number, limit?: number, mode?: MotionPreference): number | null
+motionVector	function motionVector(direction: MotionDirection, rtl?: boolean, writingMode?: string): readonly [ number, number ]
+playMotionLayout	function playMotionLayout(before: MotionLayoutSnapshot | null, container: HTMLElement, items: readonly MotionLayoutItem[], options?: MotionOptions): () => void
+readMotionMode	function readMotionMode(node?: Element | null, local?: MotionPreference, source?: Element | null): MotionMode
+resolveMotionMode	function resolveMotionMode(...preferences: readonly (MotionPreference | undefined)[]): MotionMode
+resolveMotionPlan	function resolveMotionPlan(options?: MotionOptions, phase?: MotionPhase): MotionPlan
+watchMotionMode	function watchMotionMode(node: Element, listener: (mode: MotionMode) => void, local?: MotionPreference, source?: Element | null): () => void
+internal:LayoutPosition	as in core/motion-dom.sig.txt

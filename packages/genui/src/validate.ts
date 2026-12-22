@@ -8,8 +8,8 @@
  * the rest.
  */
 
-import { partIdentity } from "@weiui/core";
-import { checkLink } from "@weiui/core/ai";
+import { checkLink } from "@weiui/core/ai/links";
+import { partIdentity } from "@weiui/core/anatomy";
 import type { Catalog } from "./catalog/catalog";
 import type { CatalogComponent, PropDef, PropType } from "./catalog/types";
 import { isCalendarDate, isDateRange } from "./dates";

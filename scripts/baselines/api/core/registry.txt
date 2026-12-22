@@ -1,6 +1,7 @@
 ComponentRegistryEntry	type
 PortabilityClass	type
 WeiFramework	type
+WorkflowCatalog	type
 componentRegistry	value
 getComponentMetadata	value
 listComponentsForFramework	value

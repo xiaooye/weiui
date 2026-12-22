@@ -1,3 +1,4 @@
+import { Workflows } from "../../../../../components/workflows/Workflows";
 import { AdaptiveSettings } from "../../../../../components/demos/AdaptiveSettings";
 
 # 常见应用布局
@@ -351,3 +352,31 @@ export function LoginPage() {
 6. 完成结构后，使用 Tab、Shift+Tab 和 Escape 体验整个页面的键盘操作，再调整视觉细节。
 
 如果布局需要大量定位或间距特例，可以参考[布局基础组件的选择](/docs/patterns/layout-decisions)，检查是否有更适合当前场景的组件。
+
+## 播放器、搜索与设置
+
+用同一份虚构数据比较宽窄布局。调整播放队列，移除选中项，或在封面切换途中返回。切换搜索结果的分栏时，留意当前文件和焦点。再到设置页切换等待、失败和失去授权的状态。所有操作都在示例内完成。
+
+<Workflows />
+
+## 跨框架动效
+
+从 `@wx-dev/ui/react/motion`、`@wx-dev/ui/vue/motion` 或 `@wx-dev/ui/svelte/motion` 导入 `Presence`。使用自定义元素时，从 `@wx-dev/ui/elements/motion` 导入并调用 `defineMotionPresence()` 来注册 `wui-motion-presence`。这些入口处于预览阶段，无需安装动效引擎。
+
+```tsx
+import { Presence } from "@wx-dev/ui/react/motion";
+
+export function QueueStatus({ loading, label }: { loading: boolean; label: string }) {
+  return (
+    <Presence present={loading} preset="fade">
+      <div role="status">{label}</div>
+    </Presence>
+  );
+}
+```
+
+可选预设有 `fade`、`slide`、`scale` 和 `collapse`。一个元素只交给一套过渡机制处理。局部设置 `data-wui-motion="reduced"` 会缩短为淡入淡出，`none` 则立即完成。上级容器或操作系统可以进一步减少动效。播放、选择和保存直接响应操作，避免依赖动画结束回调。
+
+列表重排前用 `captureMotionLayout` 记录当前位置，更新后把快照和当前项交给 `playMotionLayout`。在同一个容器内使用稳定键。跨父级、虚拟列表或无法可靠测量时，直接显示最终顺序。
+
+继续了解[如何在 Composer 审阅布局修改](/docs/ai-guide)，或查看[带版本的工作流目录](/registry/index.json)。

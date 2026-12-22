@@ -1,0 +1,14 @@
+MotionDirection	type
+MotionDuration	type
+MotionEasing	type
+MotionMode	type
+MotionOptions	type
+MotionPhase	type
+MotionPlan	type
+MotionPreference	type
+MotionPreset	type
+createMotionSequence	value
+motionStagger	value
+motionVector	value
+resolveMotionMode	value
+resolveMotionPlan	value

@@ -188,19 +188,35 @@
     cursor: wait;
   }
 
-  /* Motion-safe hover/active lift — NOT on link or icon-only */
+  /* Press feedback remains visible with every motion preference. */
+  .wui-button:not([data-disabled]):active {
+    filter: brightness(0.92);
+  }
+
+  /* Color transitions and a short press on the content, leaving the hit target in place. */
+  .wui-button {
+    transition-property: box-shadow, background-color, border-color, color;
+    transition-duration: var(--wui-motion-duration-fast);
+    transition-timing-function: var(--wui-motion-easing-standard);
+  }
   @media (prefers-reduced-motion: no-preference) {
-    .wui-button {
-      transition-property: transform, box-shadow, background-color, border-color, color;
+    .wui-button :is(.wui-button-icon, .wui-button-label) {
+      transition-property: translate;
       transition-duration: var(--wui-motion-duration-fast);
       transition-timing-function: var(--wui-motion-easing-standard);
     }
+    .wui-button:where(:not([data-disabled]):active)
+      :is(.wui-button-icon, .wui-button-label):where(
+        :not(
+          [data-wui-motion="reduced"],
+          [data-wui-motion="off"],
+          [data-wui-motion="none"],
+          :is([data-wui-motion="reduced"], [data-wui-motion="off"], [data-wui-motion="none"]) *
+        )
+      ) {
+      translate: 0 1px;
+    }
     @media (hover: hover) {
-      .wui-button--solid:hover,
-      .wui-button--outline:hover,
-      .wui-button--soft:hover {
-        transform: translateY(-1px);
-      }
       .wui-button--solid:hover {
         box-shadow:
           var(--wui-shadow-sm),
@@ -211,9 +227,6 @@
           var(--wui-shadow-sm),
           inset 0 1px 0 0 oklch(from var(--wui-color-destructive-foreground) l c h / 0.18);
       }
-    }
-    .wui-button:active {
-      transform: translateY(0);
     }
     .wui-button--solid:active {
       box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.1);

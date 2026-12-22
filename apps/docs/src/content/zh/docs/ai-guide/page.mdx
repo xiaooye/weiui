@@ -159,3 +159,56 @@ npx weiui migrate src                # the rename codemod (see "Upgrading")
 - [诊断信息](/docs/diagnostics)：每一个 `WUI` 代码。
 - [升级到一致的 API](/docs/migration/upgrading)：重命名和 codemod。
 - [CLI 参考](/docs/cli)。
+
+## 如何让编程助手只移动歌词？
+
+打开 [Composer](/composer) 的文件交换面板，试用音乐示例。只接受布局 B 中将歌词移到封面前的操作。其余两个布局和受保护视图由宿主保留。可以在本地撤销、重做，再下载选中的修改。
+
+预览入口 `@wx-dev/ui/genui/exchange` 无需渲染器。宿主用 GenUI 文档或具名的 Composer v1 文件、`createCatalog` 创建的目录和明确的授权范围调用 `projectDesign(original, policy)`。仅把成功返回的投影交给编辑器。真实数据、权限、处理器和原件都留在宿主。
+
+```ts
+import { proposeChanges, readProjection, reviewProposal } from "@wx-dev/ui/genui/exchange";
+
+const opened = readProjection(publicFile);
+if (opened.ok) {
+  const proposal = proposeChanges(opened.projection, [
+    { op: "move", node: "lyrics", parent: "stage", before: "cover" },
+  ]);
+  const review = reviewProposal(opened.projection, proposal);
+  if (review.ok) showForApproval(proposal);
+  else showIssues(review.issues);
+}
+```
+
+导入提案时，用 `readProposal(opened.projection, input)` 核对格式和基准修订，再按原顺序把选中的操作交给 `reviewProposal`。如果缺少依赖或定位节点，可以取消对应操作，也可以把它依赖的修改一起选上。
+
+宿主提供不含身份信息的范围标识、基准修订、目录 ID 和不可变的目录修订。权限变化时更换范围标识。可按需开放单个 `props` 或 `layout` 字段、父节点的子项顺序，以及静态叶节点的移除。具名插槽保留归属，交互列表需要唯一的稳定键。一份提案可包含多个有序操作。部分接受时，应连同它依赖的修改一起复核。
+
+批准后，宿主调用 `applyProposal(original, currentPolicy, proposal)`，核对外部引用并确认修订仍然有效，再原子保存返回的文件。失败时保留原件，按提示定位节点和字段。未知格式需单独迁移。设计可保存时，个别框架仍可能缺少静态映射。各端要单独运行编译器，生成的源码无法替代设计文件。
+
+可以从[组件目录](/registry/index.json)、不带筛选的 MCP 工具 `describe_design` 或 UI 与 CLI 版本一致时的 `weiui context` 中读取 `workflows`。以本地安装版本为准。也可以查看[动效与应用布局示例](/docs/patterns/layouts)。
+
+### 宿主策略与编辑器输出
+
+先用 `@wx-dev/ui/genui` 的 `createCatalog({ layout: true })` 开启布局字段，再通过 `editable` 逐项授权。原件和策略由宿主保留。把已注册的私有子树列入 `protectedNodes`，编辑器中就只会出现只读占位。
+
+宿主用 `mappings` 按组件声明静态导出映射，编辑器从投影节点的 `targets` 读取导出目标。这些信息不授予编辑权限。宿主最终决定是否提交修订。
+
+例如，只接受提案里的第二项操作时，先核对提案是否匹配当前投影，再从同一基版重放所选操作。
+
+```ts
+import { proposeChanges, readProposal, reviewProposal } from "@wx-dev/ui/genui/exchange";
+
+const incoming = readProposal(projection, proposalFile);
+if (incoming.ok) {
+  const change = incoming.proposal.changes[1];
+  if (change) {
+    const selected = proposeChanges(projection, [change]);
+    const review = reviewProposal(projection, selected);
+    if (review.ok) showForApproval(selected);
+    else showIssues(review.issues);
+  }
+} else {
+  showIssues(incoming.issues);
+}
+```

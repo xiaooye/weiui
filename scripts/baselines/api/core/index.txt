@@ -329,6 +329,7 @@ WeiStrings	type
 WeiStringsOverride	type
 WeiStyleValue	type
 WeiUIEvent	type
+WorkflowCatalog	type
 alertStrings	value
 anatomy	value
 announceFormValue	value

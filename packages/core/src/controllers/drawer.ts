@@ -1,4 +1,5 @@
 import { mergeDOMProps, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import { allowsMotion } from "../motion-preference";
 import { createStore } from "../store";
 import { createDialogController, type DialogController, type DialogOptions } from "./dialog";
 import type { DisclosureState } from "./disclosure";
@@ -115,7 +116,7 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
       const offset = store.getState().offset;
       const listeners = {
         pointerdown: (event: SwipePointerEvent) => {
-          if (drag || options.enabled?.() === false) return;
+          if (drag || options.enabled?.() === false || !allowsMotion(event.currentTarget)) return;
           // A mouse drags with its main button only; touch and pen with any contact.
           if (event.pointerType === "mouse" && event.button !== 0) return;
           const { pointerId, clientX, clientY } = event;
@@ -135,6 +136,10 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
         },
         pointermove: (event: SwipePointerEvent) => {
           if (drag === null || event.pointerId !== drag.pointerId) return;
+          if (!allowsMotion(drag.element)) {
+            end(event, true);
+            return;
+          }
           drag.x = event.clientX ?? drag.x;
           drag.y = event.clientY ?? drag.y;
           drag.time = event.timeStamp ?? drag.time;
@@ -147,7 +152,8 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
           }
           store.setState({ offset: travel(drag) });
         },
-        pointerup: (event: SwipePointerEvent) => end(event),
+        pointerup: (event: SwipePointerEvent) =>
+          end(event, drag !== null && !allowsMotion(drag.element)),
         lostpointercapture: (event: SwipePointerEvent) => end(event, true),
         pointercancel: (event: SwipePointerEvent) => end(event, true),
       };

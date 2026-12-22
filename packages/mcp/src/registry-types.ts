@@ -1,4 +1,4 @@
-import type { PortabilityClass, WeiFramework } from "@weiui/core/registry";
+import type { PortabilityClass, WeiFramework, WorkflowCatalog } from "@weiui/core/registry";
 
 /**
  * The shape of the registry JSON: `<Name>.json` per component and `index.json`. Written by
@@ -88,8 +88,9 @@ export interface RegistryIndexEntry {
 
 /** Summary record emitted as `index.json`. */
 export interface RegistryIndex {
+  workflows?: WorkflowCatalog;
   components: RegistryIndexEntry[];
-  /** ISO timestamp of the build that generated the registry. */
+  /** Content fingerprint of this registry build. */
   generatedAt: string;
   /** Schema/generator version for consumers to detect upgrades. */
   version: string;

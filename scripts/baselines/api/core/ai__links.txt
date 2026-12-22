@@ -1,0 +1,6 @@
+CheckedLink	type
+DEFAULT_ALLOWED_PROTOCOLS	value
+LINK_REL	value
+LinkPolicy	type
+checkLink	value
+linkAttributes	value

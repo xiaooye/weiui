@@ -5,6 +5,8 @@
       "@weiui/core": ["../core/src/index.ts"],
       "@weiui/core/ai": ["../core/src/ai/index.ts"],
       "@weiui/core/environment": ["../core/src/environment.ts"],
+      "@weiui/core/motion": ["../core/src/motion.ts"],
+      "@weiui/core/motion-dom": ["../core/src/motion-dom.ts"],
       "@weiui/core/locales/*": ["../core/src/locales/*.ts"],
       "@weiui/core/spec": ["../core/src/spec/index.ts"],
       "@weiui/scenarios": ["../scenarios/src/index.ts"]

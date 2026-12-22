@@ -91,6 +91,8 @@ import {
   setOpen,
 } from "./designs";
 import { handoffOf } from "./diagnostics-model";
+import { ExchangePanel } from "./ExchangePanel";
+import exchangeStyles from "./exchange.module.css";
 import { pickerOf, SaveSlot, useFolderSync } from "./FolderSync";
 import { type DirectoryPicker, failureOf, isActive, isCancel } from "./folder-sync";
 import {
@@ -226,6 +228,9 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   }));
   const [loaded, setLoaded] = useState<{ changes: Change[]; revision: string }>();
   const [mode, setMode] = useState<Mode>("design");
+  const [exchangeOpen, setExchangeOpen] = useState(false);
+  const [exchangeStarted, setExchangeStarted] = useState(false);
+  const [exchangeFile, setExchangeFile] = useState<File>();
   const [runtime, setRuntime] = useState<Runtime>("react");
   const [draft, setDraft] = useState("");
   const [refused, setRefused] = useState<readonly Issue[]>([]);
@@ -450,9 +455,31 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
     create(design, f.created);
   }
+  function openExchange(file?: File) {
+    setCommands(false);
+    setExchangeStarted(true);
+    setExchangeOpen(true);
+    if (file) setExchangeFile(file);
+  }
   async function importFile(file: File | undefined) {
     if (!file) return;
-    const read = parseDesign(await file.text(), {
+    if (!solo && exchangeOpen) {
+      openExchange(file);
+      return;
+    }
+    const text = await file.text();
+    if (!solo && text.length <= 1_000_000) {
+      try {
+        const input = JSON.parse(text);
+        if (input?.format === "weiui-projection") {
+          openExchange(file);
+          return;
+        }
+      } catch {
+        // The design parser reports invalid JSON through its own diagnostics.
+      }
+    }
+    const read = parseDesign(text, {
       name: file.name.replace(/\.json$/i, "") || f.untitled,
     });
     if (!read.design) {
@@ -980,7 +1007,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     target instanceof Element && !!target.closest(".wc-workbench");
   useEffect(() => {
     function keys(e: KeyboardEvent) {
-      if (e.defaultPrevented || e.isComposing || commands) return;
+      if (exchangeOpen || e.defaultPrevented || e.isComposing || commands) return;
       const typing = isTyping(e.target);
       const popup = e.target instanceof Element && !!e.target.closest(POPUP);
       const mod = e.ctrlKey || e.metaKey;
@@ -1029,7 +1056,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     }
     /** Copy, cut and paste of nodes through the system clipboard, outside text fields. */
     function clipboard(e: ClipboardEvent) {
-      if (mode !== "design" || isTyping(e.target) || !inWorkbench(e.target)) return;
+      if (exchangeOpen || mode !== "design" || isTyping(e.target) || !inWorkbench(e.target)) return;
       const chosen = window.getSelection();
       if (e.type !== "paste" && chosen && !chosen.isCollapsed) return;
       e.preventDefault();
@@ -1101,7 +1128,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   const canUndoLoad = loaded?.revision === revision && state.past.length > 0;
   return (
     <>
-      <Header onLocaleChange={switchLanguage} searchShortcut={mode !== "design"} />
+      <Header onLocaleChange={switchLanguage} searchShortcut={exchangeOpen || mode !== "design"} />
       <main
         lang={locale}
         id="main-content"
@@ -1131,13 +1158,32 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
             {f.dropHere}
           </p>
         )}
-        <Container maxWidth="100rem" className="wui-tool-shell">
-          <div className="wc-row wc-top">
+        <Container
+          maxWidth="100rem"
+          className={
+            exchangeOpen ? `wui-tool-shell ${exchangeStyles.exchangeMode}` : "wui-tool-shell"
+          }
+        >
+          <div className={`wc-row wc-top ${exchangeStyles.top}`}>
             <ComposerIntro zh={zh} playground={solo} />
-            <Button variant="ghost" lang={zh ? "en" : "zh"} onClick={switchLanguage}>
-              {t.switchLanguage}
-            </Button>
+            <div className="wc-row">
+              {!solo && (
+                <Button
+                  variant={exchangeOpen ? "solid" : "outline"}
+                  aria-pressed={exchangeOpen}
+                  onClick={() => (exchangeOpen ? setExchangeOpen(false) : openExchange())}
+                >
+                  {exchangeOpen ? t.exchange.back : t.exchange.entry}
+                </Button>
+              )}
+              <Button variant="ghost" lang={zh ? "en" : "zh"} onClick={switchLanguage}>
+                {t.switchLanguage}
+              </Button>
+            </div>
           </div>
+          {exchangeStarted && (
+            <ExchangePanel locale={locale} visible={exchangeOpen} initialFile={exchangeFile} />
+          )}
           {solo && (
             <CommandPalette
               id="composer-components"
@@ -1623,7 +1669,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
                 themed={!!themed}
                 marked={marked}
                 diagnosed={diagnostics.shown}
-                onDrawn={diagnostics.drawn}
+                onDrawn={exchangeOpen ? undefined : diagnostics.drawn}
                 solo={solo}
                 onView={(next, note) => {
                   setView((last) => ({ ...last, ...next }));

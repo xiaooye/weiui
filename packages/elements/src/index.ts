@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 96b60bd27df4c177
+// @generated e80fe23bf87ccffa
 /*
  * `@weiui/elements`: WeiUI's Core behavior on plain HTML. Importing registers nothing: call the
  * `define…()` of each element a page uses, or `defineAll()`.
@@ -118,6 +118,7 @@ export * from "./kbd.js";
 export * from "./label.js";
 export * from "./link.js";
 export * from "./menu.js";
+export { defineMotionPresence, type MotionPresenceElement } from "./motion.js";
 export * from "./multi-select.js";
 export * from "./pagination.js";
 export * from "./popover.js";

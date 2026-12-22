@@ -2,6 +2,8 @@ import { type CatalogEntry, componentCatalog, coreComponentOf } from "./registry
 import { componentFrameworks } from "./registry-frameworks.generated";
 import { componentParts } from "./spec/parts.generated";
 
+export type { WorkflowCatalog } from "./workflow-catalog";
+
 export type PortabilityClass = "A" | "B" | "C" | "D";
 export type WeiFramework = "react" | "vue" | "svelte" | "elements";
 export interface ComponentRegistryEntry {
