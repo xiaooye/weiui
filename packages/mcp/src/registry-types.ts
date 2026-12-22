@@ -1,5 +1,4 @@
-import type { PortabilityClass, WeiFramework } from "@weiui/core/registry";
-import type { WorkflowCatalog } from "@weiui/core/registry/workflows";
+import type { PortabilityClass, WeiFramework, WorkflowCatalog } from "@weiui/core/registry";
 
 /**
  * The shape of the registry JSON: `<Name>.json` per component and `index.json`. Written by

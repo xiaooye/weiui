@@ -9,6 +9,8 @@ ComponentRegistryEntry.portability	readonly portability: PortabilityClass
 ComponentRegistryEntry.status	readonly status: "stable" | "preview" | "ecosystem"
 PortabilityClass	type PortabilityClass = "A" | "B" | "C" | "D"
 WeiFramework	type WeiFramework = "react" | "vue" | "svelte" | "elements"
+WorkflowCatalog	type WorkflowCatalog = ReturnType<typeof workflowCatalog>
 componentRegistry	const componentRegistry: readonly ComponentRegistryEntry[]
 getComponentMetadata	function getComponentMetadata(name: string): ComponentRegistryEntry | undefined
 listComponentsForFramework	function listComponentsForFramework(framework: WeiFramework): readonly ComponentRegistryEntry[]
+internal:workflowCatalog	as in core/registry__workflows.sig.txt

@@ -43,4 +43,4 @@ internal:RegistryIndexEntry.name	name: string
 internal:RegistryIndexEntry.runtime	runtime?: RegistryRuntimeMetadata
 internal:RegistryIndexEntry.url	url: string
 internal:WeiFramework	as in core/index.sig.txt
-internal:WorkflowCatalog	as in core/registry__workflows.sig.txt
+internal:WorkflowCatalog	as in core/index.sig.txt
