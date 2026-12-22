@@ -88,8 +88,9 @@ export interface RegistryIndexEntry {
 
 /** Summary record emitted as `index.json`. */
 export interface RegistryIndex {
+  workflows?: ReturnType<typeof import("@weiui/core/registry/workflows").workflowCatalog>;
   components: RegistryIndexEntry[];
-  /** ISO timestamp of the build that generated the registry. */
+  /** Content fingerprint of this registry build. */
   generatedAt: string;
   /** Schema/generator version for consumers to detect upgrades. */
   version: string;

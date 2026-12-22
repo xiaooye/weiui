@@ -24,6 +24,10 @@
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.js"
     },
+    "./exchange": {
+      "types": "./dist/exchange.d.ts",
+      "import": "./dist/exchange.js"
+    },
     "./extended": {
       "types": "./dist/extended.d.ts",
       "import": "./dist/extended.js"

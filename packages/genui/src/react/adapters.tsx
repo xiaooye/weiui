@@ -9,7 +9,7 @@
  * (`overlays.tsx`), which only `@weiui/genui/react/extended` brings into a bundle.
  */
 
-import { LINK_REL } from "@weiui/core/ai";
+import { LINK_REL } from "@weiui/core/ai/links";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { fromLocalDate, isDateRange, toLocalDate } from "../dates";
 import type { GenEvent, GenNode, JsonObject, JsonValue } from "../format";

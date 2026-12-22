@@ -1,3 +1,4 @@
+MotionPresenceElement	type
 WuiAccordionElement	value
 WuiAccordionEventMap	type
 WuiAlertElement	value
@@ -167,6 +168,7 @@ defineKbd	value
 defineLabel	value
 defineLink	value
 defineMenu	value
+defineMotionPresence	value
 defineMultiSelect	value
 definePagination	value
 definePopover	value

@@ -1,3 +1,7 @@
+MotionPresenceElement	interface MotionPresenceElement extends HTMLElement
+MotionPresenceElement.motionOptions	motionOptions: PresenceMotionOptions
+MotionPresenceElement.present	present: boolean
+MotionPresenceElement.target	target: HTMLElement | null
 WuiAccordionElement	class WuiAccordionElement extends WuiElement<WuiAccordionEventMap>
 WuiAccordionElement.family	static readonly family: Family
 WuiAccordionElement.type	type: AccordionType
@@ -730,6 +734,7 @@ defineKbd	function defineKbd(): void
 defineLabel	function defineLabel(): void
 defineLink	function defineLink(): void
 defineMenu	function defineMenu(): void
+defineMotionPresence	function defineMotionPresence(registry?: CustomElementRegistry): void
 defineMultiSelect	function defineMultiSelect(): void
 definePagination	function definePagination(): void
 definePopover	function definePopover(): void
@@ -871,6 +876,7 @@ internal:InputPurpose	as in core/index.sig.txt
 internal:ListboxFilter	as in core/index.sig.txt
 internal:MultiSelectOption	as in core/index.sig.txt
 internal:OtpPattern	as in core/index.sig.txt
+internal:PresenceMotionOptions	as in core/motion-dom.sig.txt
 internal:RadioGroupOrientation	as in core/index.sig.txt
 internal:SliderOrientation	as in core/index.sig.txt
 internal:SliderValue	as in core/index.sig.txt

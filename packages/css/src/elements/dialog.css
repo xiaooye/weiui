@@ -122,6 +122,18 @@
         opacity: 0;
       }
     }
+    .wui-dialog__content:is([data-wui-motion="reduced"], [data-wui-motion="reduced"] *) {
+      scale: none;
+      transition-timing-function: linear;
+    }
+    @starting-style {
+      .wui-dialog__content[data-state="open"]:is(
+        [data-wui-motion="reduced"],
+        [data-wui-motion="reduced"] *
+      ) {
+        scale: none;
+      }
+    }
   }
   /* Less motion: a short fade, nothing that moves. */
   @media (prefers-reduced-motion: reduce) {

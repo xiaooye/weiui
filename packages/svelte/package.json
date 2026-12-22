@@ -28,6 +28,11 @@
       "svelte": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./motion": {
+      "types": "./dist/motion.d.ts",
+      "svelte": "./dist/motion.js",
+      "default": "./dist/motion.js"
+    },
     "./ai": {
       "types": "./dist/ai.d.ts",
       "svelte": "./dist/ai.js",

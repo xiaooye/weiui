@@ -1,0 +1,15 @@
+ExchangeChange	type
+ExchangeIssue	type
+ExchangePolicy	type
+ExchangeProposal	type
+ExchangeResult	type
+ExchangeSave	type
+JsonValue	type
+Projection	type
+ProjectionNode	type
+applyProposal	value
+projectDesign	value
+proposeChanges	value
+readProjection	value
+readProposal	value
+reviewProposal	value

@@ -15,13 +15,13 @@ pnpx @weiui/cli <command>
 
 ### `weiui context [components...]`
 
-Run `weiui context Button PromptInput DataTable` in the app directory before selecting imports. It prints one JSON object. Choose a runtime with `--framework vue` when the project has several frameworks. An explicit flag takes precedence over weiui.config.json and local dependency detection. A lone index.html can identify an Elements project.
+Run `weiui context Button PromptInput DataTable` in your app. The JSON reports `runtime`, `installed` and each component's `module` and `status`. The `--framework vue` flag overrides weiui.config.json, then dependency detection. A lone index.html selects Elements.
 
-Check `runtime`, `installed`, and each component's `module` and `status`. A null module means the runtime is unresolved or the component is unavailable. A null installed version means the CLI could not verify a local UI manifest in this directory's node_modules. Hoisted dependencies may need separate verification. The command reads manifests without executing project code or sending data. It omits absolute paths, scripts, and dependency ranges.
+A null module means the runtime is unclear or unsupported. A null version means the local node_modules manifest could not be verified. Check hoisted packages separately. Matching UI and CLI versions include `workflows` with Preview motion and Composer exchange contracts.
 
-For a local review, run `weiui context Dialog --file src/Settings.tsx` with matching UI, CLI and MCP versions. Select a single JSX, TSX, Vue, Svelte or HTML file. The CLI reads its bundled registry offline and adds a `review` with the SHA-256 digest, syntax, warning codes and unresolved locations. It omits source text and filenames. Keep the report local.
+For an offline review, run `weiui context Dialog --file src/Settings.tsx` with matching UI, CLI and MCP versions. The CLI reads one JSX, TSX, Vue, Svelte or HTML file and the bundled registry. It never runs project code or sends data. Keep the `review` local. It includes a SHA-256 digest, syntax, warning codes and unresolved locations. It omits source, filenames, scripts and dependency ranges.
 
-A successful command means the report was produced. Run `weiui check-usage` for detailed findings and a failing exit code on warnings. Inspect unresolved names, spreads and dynamic values in the running app. Regenerate the report after each edit.
+Run `weiui check-usage` for details and a failing exit code on warnings. Check unresolved names, spreads and dynamic values in the app, then regenerate the report.
 
 ### `weiui init`
 

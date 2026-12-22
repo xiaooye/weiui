@@ -4,7 +4,7 @@
  * schema or renders reads this one object.
  */
 
-import { DEFAULT_ALLOWED_PROTOCOLS, type LinkPolicy } from "@weiui/core/ai";
+import { DEFAULT_ALLOWED_PROTOCOLS, type LinkPolicy } from "@weiui/core/ai/links";
 import { DEFAULT_LIMITS, type GenLimits } from "../format";
 import { assertParamsSchema, type ParamsSchema } from "../params";
 import { catalogData } from "./catalog.generated";

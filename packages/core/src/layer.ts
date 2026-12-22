@@ -13,6 +13,7 @@
 
 import { readKeyboardInset, watchKeyboardInset } from "./environment";
 import { listen } from "./listen";
+import { relayMotionScope } from "./motion-scope";
 import {
   type FloatingAlign,
   type FloatingPlacement,
@@ -260,6 +261,8 @@ type Placer = (
 
 /** Content `close()` made inert for its exit: open again, it is made usable again. */
 const exiting = new WeakSet<Element>();
+/** A layer kept for its CSS exit keeps the trigger's scope until that exit settles. */
+const motionScopes = new WeakMap<Element, () => void>();
 
 function open(content: HTMLElement, options: LayerOptions, place: Placer | undefined): Layer {
   const support = layerSupport(content);
@@ -271,6 +274,23 @@ function open(content: HTMLElement, options: LayerOptions, place: Placer | undef
     exiting.delete(content);
     content.removeAttribute("inert");
   }
+
+  motionScopes.get(content)?.();
+  const source =
+    typeof options.anchor === "string"
+      ? document.getElementById(options.anchor)
+      : (options.anchor ?? controlOf(content));
+  const scoped =
+    source && !content.contains(source)
+      ? relayMotionScope(source, content, options.backdrop)
+      : undefined;
+  const releaseMotion = () => {
+    if (motionScopes.get(content) !== releaseMotion) return;
+    motionScopes.delete(content);
+    scoped?.stop();
+    scoped?.restore();
+  };
+  if (scoped) motionScopes.set(content, releaseMotion);
 
   // The top layer.
   let path: Layer["path"] = "fallback";
@@ -345,6 +365,20 @@ function open(content: HTMLElement, options: LayerOptions, place: Placer | undef
       closed = true;
       for (const cleanup of cleanups.splice(0)) cleanup();
       hide();
+      if (scoped) {
+        const effects = content.isConnected
+          ? [content, options.backdrop]
+              .flatMap((element) => element?.getAnimations?.() ?? [])
+              .filter(
+                (effect) =>
+                  effect.playState === "running" &&
+                  Number.isFinite(effect.effect?.getComputedTiming().endTime),
+              )
+          : [];
+        if (effects.length)
+          void Promise.allSettled(effects.map((effect) => effect.finished)).then(releaseMotion);
+        else releaseMotion();
+      }
       // Closed for everyone at once, while it may still be seen going: its exit (a fade, a slide,
       // `display` and `overlay` held by `allow-discrete`) is drawn, but nothing in it takes focus or
       // a press, and it is out of the accessibility tree (`inert`), for as long as the exit runs —
@@ -770,7 +804,7 @@ export function labelOf(control: unknown): ControlLabel {
  */
 export function controlOf(content: Element): Element | null {
   const id = content.id;
-  if (id === "") return null;
+  if (!id) return null;
   const quoted = `"${id.replace(/["\\]/g, "\\$&")}"`;
   const document = content.ownerDocument;
   return (

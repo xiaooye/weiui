@@ -159,3 +159,31 @@ In development, the components report what they cannot fix themselves: a missing
 - [Diagnostics](/docs/diagnostics): every `WUI` code.
 - [Upgrading to the consistent API](/docs/migration/upgrading): the renames and the codemod.
 - [CLI reference](/docs/cli).
+
+## How can an agent move only the lyrics?
+
+Open the file exchange panel in [Composer](/composer) and try the music sample. Select the change that moves the lyrics before the cover in layout B. The two sibling layouts and the protected view remain with the host. Undo or redo locally, then download the selected changes.
+
+The Preview entry `@wx-dev/ui/genui/exchange` works without a renderer. A host calls `projectDesign(original, policy)` with a GenUI document or a named Composer v1 file, a catalog from `createCatalog`, and explicit grants. Send only a successful projection to the editor. Never share real data, permissions, handlers or the original file with a model.
+
+```ts
+import { proposeChanges, readProjection, reviewProposal } from "@wx-dev/ui/genui/exchange";
+
+const opened = readProjection(publicFile);
+if (opened.ok) {
+  const proposal = proposeChanges(opened.projection, [
+    { op: "move", node: "lyrics", parent: "stage", before: "cover" },
+  ]);
+  const review = reviewProposal(opened.projection, proposal);
+  if (review.ok) showForApproval(proposal);
+  else showIssues(review.issues);
+}
+```
+
+For an incoming proposal, use `readProposal(opened.projection, input)` to check its format and base revision. Keep selected operations in order and call `reviewProposal` on that subset. A missing dependency or invalid anchor blocks the selection. You can deselect that operation or restore its prerequisite.
+
+The host supplies an opaque scope, a base revision, a catalog ID and its immutable revision. Rotate the scope when access changes. Grant individual `props` or `layout` fields, child order on a parent, or removal on a static leaf. Named slots stay attached and interactive lists need unique stable keys. A proposal can contain several ordered changes. Review each selected subset with its dependencies.
+
+After approval, call `applyProposal(original, currentPolicy, proposal)` on the host. Check external references and commit the returned file only if the revision is still current. On failure keep the original and use the reported node, field and recovery hint. Migrate an unsupported format separately. A successful save can still report missing static mappings. Run the target compiler separately for each framework. Generated source cannot replace a design file.
+
+Read `workflows` in [the registry](/registry/index.json), the unfiltered `describe_design` MCP result, or `weiui context` with matching UI and CLI versions. The installed package determines which Preview entries you can import. See [motion and sample layouts](/docs/patterns/layouts).

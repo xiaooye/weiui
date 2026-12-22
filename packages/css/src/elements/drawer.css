@@ -170,6 +170,23 @@
         opacity: 0;
       }
     }
+    .wui-drawer:is([data-wui-motion="reduced"], [data-wui-motion="reduced"] *) {
+      transition-timing-function: linear;
+    }
+    .wui-drawer[data-state="closed"]:is(
+      [data-wui-motion="reduced"],
+      [data-wui-motion="reduced"] *
+    ) {
+      opacity: 0;
+    }
+    @starting-style {
+      .wui-drawer[data-state="open"]:is(
+        [data-wui-motion="reduced"],
+        [data-wui-motion="reduced"] *
+      ) {
+        opacity: 0;
+      }
+    }
   }
   /* Less motion: a short fade, nothing that slides. */
   @media (prefers-reduced-motion: reduce) {

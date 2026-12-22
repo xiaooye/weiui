@@ -1,3 +1,4 @@
+import { Workflows } from "../../../../../components/workflows/Workflows";
 import { AdaptiveSettings } from "../../../../../components/demos/AdaptiveSettings";
 
 # Layout Recipes
@@ -351,3 +352,31 @@ For an installed desktop app with [Window Controls Overlay](https://developer.mo
 6. Every new layout should pass keyboard-only navigation — Tab, Shift+Tab, Escape — before any visual polish.
 
 If a layout is fighting you, the primitive you reached for is probably wrong. Use the [Layout Decisions](/docs/patterns/layout-decisions) page to double-check.
+
+## Music, search and settings
+
+Use the same sample data to compare wide and narrow layouts. Move a track, remove the selected row or interrupt a cover transition. In the search view, keep the selected file in view as the panes change. In settings, compare pending, failed and revoked states. Everything here runs on fictional data.
+
+<Workflows />
+
+## Motion across runtimes
+
+Import `Presence` from `@wx-dev/ui/react/motion`, `@wx-dev/ui/vue/motion` or `@wx-dev/ui/svelte/motion`. For Custom Elements, call `defineMotionPresence()` from `@wx-dev/ui/elements/motion` to register `wui-motion-presence`. These entries are in Preview. They do not require an animation engine.
+
+```tsx
+import { Presence } from "@wx-dev/ui/react/motion";
+
+export function QueueStatus({ loading, label }: { loading: boolean; label: string }) {
+  return (
+    <Presence present={loading} preset="fade">
+      <div role="status">{label}</div>
+    </Presence>
+  );
+}
+```
+
+Choose `fade`, `slide`, `scale` or `collapse`. Give each element one transition owner. A local `data-wui-motion="reduced"` requests a short fade and `none` completes immediately. An ancestor or the operating system can reduce motion further. Keep playback, selection and persistence independent of animation callbacks.
+
+For reordering, capture the current layout with `captureMotionLayout` and pass the snapshot and updated items to `playMotionLayout`. Use stable keys within one container. Keep the final order visible without interpolation across parents, during virtualization or when measurements are unreliable.
+
+See [how to review a layout change in Composer](/docs/ai-guide) and the [versioned workflow catalog](/registry/index.json).

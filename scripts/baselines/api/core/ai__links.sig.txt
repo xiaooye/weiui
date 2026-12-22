@@ -1,0 +1,12 @@
+CheckedLink	interface CheckedLink
+CheckedLink.external	readonly external: boolean
+CheckedLink.host	readonly host: string
+CheckedLink.href	readonly href: string
+CheckedLink.protocol	readonly protocol: string
+DEFAULT_ALLOWED_PROTOCOLS	const DEFAULT_ALLOWED_PROTOCOLS: readonly string[]
+LINK_REL	const LINK_REL
+LinkPolicy	interface LinkPolicy
+LinkPolicy.allowedProtocols	allowedProtocols?: readonly string[]
+checkLink	function checkLink(raw: string, policy?: LinkPolicy): CheckedLink | undefined
+linkAttributes	function linkAttributes(link: CheckedLink, target?: "_blank" | "_self"): Record<string, WeiAttributeValue>
+internal:WeiAttributeValue	as in core/index.sig.txt

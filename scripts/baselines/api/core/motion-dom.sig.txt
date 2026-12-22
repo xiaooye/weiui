@@ -1,0 +1,24 @@
+MotionLayoutItem	interface MotionLayoutItem
+MotionLayoutItem.element	element: HTMLElement
+MotionLayoutItem.key	key: string | number
+MotionLayoutSnapshot	interface MotionLayoutSnapshot
+MotionLayoutSnapshot.container	readonly container: HTMLElement
+MotionLayoutSnapshot.items	readonly items: ReadonlyMap<string | number, LayoutPosition>
+PresenceMotionOptions	interface PresenceMotionOptions extends MotionOptions
+PresenceMotionOptions.appear	appear?: boolean
+PresenceMotionOptions.returnFocus	returnFocus?: () => HTMLElement | null | undefined
+PresenceMotionOptions.source	source?: Element | null
+captureMotionLayout	function captureMotionLayout(container: HTMLElement, items: readonly MotionLayoutItem[]): MotionLayoutSnapshot | null
+createPresenceMotion	function createPresenceMotion(node: HTMLElement, onExitComplete: () => void): { update: (present: boolean, options?: PresenceMotionOptions) => void; destroy(): void; }
+inheritMotionMode	function inheritMotionMode(node: Element, source: Element): () => void
+playMotionLayout	function playMotionLayout(before: MotionLayoutSnapshot | null, container: HTMLElement, items: readonly MotionLayoutItem[], options?: MotionOptions): () => void
+readMotionMode	function readMotionMode(node?: Element | null, local?: MotionPreference, source?: Element | null): MotionMode
+watchMotionMode	function watchMotionMode(node: Element, listener: (mode: MotionMode) => void, local?: MotionPreference, source?: Element | null): () => void
+internal:LayoutPosition	interface LayoutPosition extends MotionLayoutItem
+internal:LayoutPosition.height	height: number
+internal:LayoutPosition.width	width: number
+internal:LayoutPosition.x	x: number
+internal:LayoutPosition.y	y: number
+internal:MotionMode	as in core/motion.sig.txt
+internal:MotionOptions	as in core/motion.sig.txt
+internal:MotionPreference	as in core/motion.sig.txt

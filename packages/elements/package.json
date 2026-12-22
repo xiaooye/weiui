@@ -391,6 +391,10 @@
       "types": "./dist/ai/index.d.ts",
       "import": "./dist/ai/index.js"
     },
+    "./motion": {
+      "types": "./dist/motion.d.ts",
+      "import": "./dist/motion.js"
+    },
     "./custom-elements.json": "./dist/custom-elements.json"
   },
   "files": [

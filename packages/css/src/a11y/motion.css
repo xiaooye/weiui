@@ -9,7 +9,7 @@
  *            `fast`). Keyframe animations stop, except an essential progress cue (spinner,
  *            indeterminate progress), which a component keeps by naming a non-moving replacement
  *            in `--wui-motion-reduced-animation` (`wui-motion-pulse`: opacity only).
- *   off      `data-wui-motion="off"` on any ancestor: no transitions and no animations at all,
+ *   none     `data-wui-motion="none"` (or the existing `off`) on any ancestor: no transitions and no animations at all,
  *            progress cues included (they stay drawn, still).
  *
  * The user's `reduce` always wins: no attribute turns motion back on under it.
@@ -20,14 +20,35 @@
 }
 
 @layer wui-base {
+  wui-motion-presence:not([hidden]) {
+    display: block;
+  }
+  wui-motion-presence[hidden],
+  wui-motion-presence [hidden] {
+    display: none !important;
+  }
+
   @keyframes wui-motion-pulse {
     50% {
       opacity: 0.4;
     }
   }
 
-  /* Reduced, asked for by the user. */
+  /* Suspend an inline swipe transform immediately, even if the pointer is stationary. */
+  .wui-drawer:is(
+    [data-wui-motion="reduced"],
+    [data-wui-motion="off"],
+    [data-wui-motion="none"],
+    :is([data-wui-motion="reduced"], [data-wui-motion="off"], [data-wui-motion="none"]) *
+  ) {
+    transform: none !important;
+  }
+
+  /* Keep display and overlay for discrete top-layer exits during a fade. */
   @media (prefers-reduced-motion: reduce) {
+    .wui-drawer {
+      transform: none !important;
+    }
     :root {
       --wui-motion-duration-base: var(--wui-motion-duration-fast);
       --wui-motion-duration-normal: var(--wui-motion-duration-fast);
@@ -40,8 +61,8 @@
     *::after,
     ::backdrop {
       transition-property:
-        opacity, color, background-color, border-color, outline-color, text-decoration-color, fill,
-        stroke !important;
+        opacity, display, overlay, color, background-color, border-color, outline-color,
+        text-decoration-color, fill, stroke !important;
       animation-name: var(--wui-motion-reduced-animation, none) !important;
       scroll-behavior: auto !important;
     }
@@ -58,16 +79,18 @@
   [data-wui-motion="reduced"],
   [data-wui-motion="reduced"] *,
   [data-wui-motion="reduced"] *::before,
-  [data-wui-motion="reduced"] *::after {
+  [data-wui-motion="reduced"] *::after,
+  [data-wui-motion="reduced"]::backdrop,
+  [data-wui-motion="reduced"] ::backdrop {
     transition-property:
-      opacity, color, background-color, border-color, outline-color, text-decoration-color, fill,
-      stroke !important;
+      opacity, display, overlay, color, background-color, border-color, outline-color,
+      text-decoration-color, fill, stroke !important;
     animation-name: var(--wui-motion-reduced-animation, none) !important;
     scroll-behavior: auto !important;
   }
 
   /* Keep the activity label while hiding the optional ticking readout. */
-  [data-wui-motion="off"]
+  :is([data-wui-motion="off"], [data-wui-motion="none"])
     :is(
       [data-wui-component="reasoning"],
       [data-wui-component="working-status"]
@@ -76,7 +99,7 @@
   }
 
   /* Off, opted into by a page section. */
-  [data-wui-motion="off"] {
+  :is([data-wui-motion="off"], [data-wui-motion="none"]) {
     --wui-motion-duration-fast: 0ms;
     --wui-motion-duration-base: 0ms;
     --wui-motion-duration-normal: 0ms;
@@ -84,10 +107,12 @@
     --wui-motion-duration-slower: 0ms;
     --wui-motion-duration-entrance: 0ms;
   }
-  [data-wui-motion="off"],
-  [data-wui-motion="off"] *,
-  [data-wui-motion="off"] *::before,
-  [data-wui-motion="off"] *::after {
+  :is([data-wui-motion="off"], [data-wui-motion="none"]),
+  :is([data-wui-motion="off"], [data-wui-motion="none"]) *,
+  :is([data-wui-motion="off"], [data-wui-motion="none"]) *::before,
+  :is([data-wui-motion="off"], [data-wui-motion="none"]) *::after,
+  :is([data-wui-motion="off"], [data-wui-motion="none"])::backdrop,
+  :is([data-wui-motion="off"], [data-wui-motion="none"]) ::backdrop {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { getComponentMetadata } from "@weiui/core/registry";
+import { workflowCatalog } from "@weiui/core/registry/workflows";
 import { IMPORT_SUBPATHS } from "@weiui/mcp/component-facts";
 import type { RegistryIndex } from "@weiui/mcp/registry-loader";
 import { checkUsage, type UsageSyntax } from "@weiui/mcp/tools/check-usage";
@@ -49,7 +50,7 @@ export function context(cwd: string, version: string, names: string[], override?
     /^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(local.version)
       ? local.version
       : null;
-  const components = Array.from(new Set(names)).map((request) => {
+  const components = [...new Set(names)].map((request) => {
     const entry = getComponentMetadata(request);
     if (!entry) return { name: request, status: "unknown", runtimes: [], module: null };
     const { name, frameworks, status } = entry;
@@ -71,6 +72,7 @@ export function context(cwd: string, version: string, names: string[], override?
     package: packageName,
     declared: Object.hasOwn(deps, packageName),
     installed,
+    workflows: installed === version ? workflowCatalog(version) : undefined,
     runtime,
     source,
     candidates,
