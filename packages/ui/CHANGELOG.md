@@ -1,5 +1,11 @@
 # @wx-dev/ui
 
+## 0.5.0
+
+### Minor Changes
+
+- df3ca2a: Review a selection of host edits with `reviewSelection` from `@wx-dev/ui/genui/exchange` (Preview). Composer and MCP now use the same ordered replay and report the net changes to each field. The exchange v1 file format and host save permissions are unchanged.
+
 ## 0.4.0
 
 ### Minor Changes
