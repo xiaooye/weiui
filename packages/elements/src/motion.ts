@@ -16,14 +16,16 @@ export function defineMotionPresence(registry?: CustomElementRegistry): void {
   if (typeof HTMLElement === "undefined") return;
   const elements = registry ?? globalThis.customElements;
   if (!elements || elements.get("wui-motion-presence")) return;
+  const owners = new WeakMap<HTMLElement, PresenceElement>();
   class PresenceElement extends HTMLElement implements MotionPresenceElement {
     static observedAttributes = ["present"];
     private view: HTMLElement | null = null;
-    private concealed: HTMLElement | null = null;
+    private concealed = false;
     private options: PresenceMotionOptions = {};
     private motion: ReturnType<typeof createPresenceMotion> | undefined;
-    private childrenObserver: MutationObserver | undefined;
-    private entered = false;
+    private observer = new MutationObserver(() => {
+      if (this.contains(this.view) !== !!this.motion) this.sync();
+    });
 
     get present() {
       return this.hasAttribute("present");
@@ -36,9 +38,9 @@ export function defineMotionPresence(registry?: CustomElementRegistry): void {
     }
     set target(value) {
       if (value === this.view) return;
-      this.releaseView(true);
+      this.disconnectedCallback();
       this.view = value;
-      if (this.isConnected) this.sync();
+      if (this.isConnected) this.connectedCallback();
     }
     get motionOptions() {
       return this.options;
@@ -49,23 +51,23 @@ export function defineMotionPresence(registry?: CustomElementRegistry): void {
     }
 
     connectedCallback() {
+      if (this.view) this.observer.observe(this, { childList: true, subtree: true });
       this.sync();
     }
     disconnectedCallback() {
-      this.releaseView(true);
+      this.observer.disconnect();
+      this.release();
     }
-    private releaseView(disconnect = false) {
-      if (disconnect) {
-        this.childrenObserver?.disconnect();
-        this.childrenObserver = undefined;
-      }
-      this.motion?.destroy();
+    private release() {
+      const motion = this.motion;
+      if (!motion) return;
+      const node = this.view ?? this;
+      owners.delete(node);
       this.motion = undefined;
-      this.entered = false;
-      if (this.concealed) {
-        this.concealed.hidden = false;
-        this.concealed = null;
-      }
+      const hidden = this.concealed;
+      this.concealed = false;
+      motion.destroy();
+      if (hidden && !owners.has(node)) node.hidden = false;
     }
     attributeChangedCallback() {
       if (this.isConnected) this.sync();
@@ -73,34 +75,27 @@ export function defineMotionPresence(registry?: CustomElementRegistry): void {
 
     private sync() {
       const node = this.view ?? this;
-      if (node !== this && !this.childrenObserver) {
-        // An explicit target can leave or return without disconnecting the host.
-        this.childrenObserver = new MutationObserver(() => {
-          if (this.contains(node) !== !!this.motion) this.sync();
-        });
-        this.childrenObserver.observe(this, { childList: true, subtree: true });
-      }
-      if (!this.contains(node)) return this.releaseView();
-      const initial = !this.motion;
-      if (!this.motion)
+      if (!this.contains(node)) return this.release();
+      // Only the first, synchronous closed render suppresses exit-complete.
+      let initial = true;
+      if (!this.motion) {
+        // The old host's observer may not have seen the move yet.
+        owners.get(node)?.release();
+        owners.set(node, this);
         this.motion = createPresenceMotion(node, () => {
           if (this.present || !this.isConnected) return;
-          if (!this.contains(node)) return this.releaseView();
+          if (!this.contains(node)) return this.release();
+          this.concealed = true;
           node.hidden = true;
-          this.concealed = node;
-          const entered = this.entered;
-          this.entered = false;
-          if (entered) this.dispatchEvent(new Event("exit-complete"));
+          if (!initial && this.concealed) this.dispatchEvent(new Event("exit-complete"));
         });
-      if (this.present) {
-        this.entered = true;
-        node.hidden = false;
-        this.concealed = null;
       }
-      this.motion.update(this.present, {
-        ...this.options,
-        appear: !initial || this.options.appear === true,
-      });
+      if (this.present) {
+        this.concealed = false;
+        node.hidden = false;
+      }
+      if (owners.get(node) === this) this.motion.update(this.present, this.options);
+      initial = false;
     }
   }
   elements.define("wui-motion-presence", PresenceElement);
