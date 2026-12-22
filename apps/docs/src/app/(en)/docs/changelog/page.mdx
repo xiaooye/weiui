@@ -2,6 +2,11 @@
 
 See the [confirmed npm releases](/facts.json) for package versions and the [package changelog](https://github.com/xiaooye/weiui/blob/main/packages/ui/CHANGELOG.md) for upgrade notes.
 
+## 0.5.1
+
+- If a focus handler reopens a view as it closes, the interrupted exit no longer leaves the view `inert` or `aria-hidden`.
+- When you move an explicit target between `wui-motion-presence` elements, the previous host releases it before the new host takes control. The [motion APIs](/docs/patterns/layouts#motion-across-runtimes) are unchanged.
+
 ## 0.5.0
 
 - Load the original projection in [Composer](/composer), then paste the `structuredContent` from `edit_design` or just its `proposal`. Select the edits you want and review the net change to each field.

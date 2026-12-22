@@ -1,23 +1,23 @@
 {
-  "version": "0.5.0",
+  "version": "0.5.1",
   "packages": [
     {
       "name": "@wx-dev/ui",
-      "publishedAt": "2026-12-22T19:36:00.702Z",
-      "integrity": "sha512-CNKki8Qh6xE8LIA22MqjJAaS5bTQRNuUTkuuYbh59mx1Hk7hSQ5GZuRP6JMHxSiTbSSpajpkk3XxLAT5I4FK+w==",
-      "url": "https://www.npmjs.com/package/@wx-dev/ui/v/0.5.0"
+      "publishedAt": "2026-12-22T23:04:05.668Z",
+      "integrity": "sha512-9HitCtoXl6FvfNlTg0FfBFyXM9VlFONykL6U1Dv0q0fxm+C1Y3iiQLSx7SnUc29CeRKZtX/uGfZSaQ8I786QaA==",
+      "url": "https://www.npmjs.com/package/@wx-dev/ui/v/0.5.1"
     },
     {
       "name": "@wx-dev/ui-cli",
-      "publishedAt": "2026-12-22T19:35:39.266Z",
-      "integrity": "sha512-0BPVRA/c1gZhH7VNN8pFxLteJq3vtj6kBX2Q1G2L9VK1Jj75MdC2wKrvsOGVzoRxdxLdnSn2du2oa4VyeqbnDQ==",
-      "url": "https://www.npmjs.com/package/@wx-dev/ui-cli/v/0.5.0"
+      "publishedAt": "2026-12-22T23:05:14.014Z",
+      "integrity": "sha512-DN2FnXcFzRfa3YjsKfQLCtO0GWH9syVu4TKBTP0kxA1uoxgRA0Xnq57GOx1t4vwOuRgliHddDHPOKbrpUsFISA==",
+      "url": "https://www.npmjs.com/package/@wx-dev/ui-cli/v/0.5.1"
     },
     {
       "name": "@wx-dev/ui-mcp",
-      "publishedAt": "2026-12-22T19:34:33.691Z",
-      "integrity": "sha512-HhgUzfELWO30iMTsrdb8NibePKCOe6OknsOCZhkKoi5sMjZKP8tVexd5wyoMEcskwefXQ5jZKb643tf6ndcBBg==",
-      "url": "https://www.npmjs.com/package/@wx-dev/ui-mcp/v/0.5.0"
+      "publishedAt": "2026-12-22T23:03:38.500Z",
+      "integrity": "sha512-Q94vyVJzr3wBepBd1fLYm4oelXe3V/QG/UunCw8jwZ8f+kcFi26D+wBUq3HMG/8/WnkVbF4HriuzgdS/PY6sMw==",
+      "url": "https://www.npmjs.com/package/@wx-dev/ui-mcp/v/0.5.1"
     }
   ]
 }

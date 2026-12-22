@@ -2,6 +2,11 @@
 
 查看[已在 npm 发布的版本](/facts.json)和[各版本的升级说明](https://github.com/xiaooye/weiui/blob/main/packages/ui/CHANGELOG.md)。
 
+## 0.5.1
+
+- 如果焦点处理函数在关闭过程中重新打开视图，被中断的退出动效不会再给视图留下 `inert` 或 `aria-hidden` 属性。
+- 将指定的动效目标移到另一个 `wui-motion-presence` 元素时，原宿主会先释放目标，再由新宿主接管。现有[动效接口](/docs/patterns/layouts#motion-across-runtimes)无须迁移。
+
 ## 0.5.0
 
 - 在 [Composer](/composer) 中载入原始投影后，可粘贴 `edit_design` 的结构化结果或其中的提案。勾选要采纳的修改，即可查看每个字段的最终变化。
