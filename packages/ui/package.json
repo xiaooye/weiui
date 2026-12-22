@@ -1,6 +1,6 @@
 {
   "name": "@wx-dev/ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "WeiUI: an accessible design system for React, Vue, Svelte and Web Components on one framework-neutral core, with its CSS, design tokens, icons and AI interface components.",
   "keywords": [
