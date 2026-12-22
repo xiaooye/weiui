@@ -62,7 +62,7 @@ The Model Context Protocol server lets an agent ask while it works. Add it to yo
   "mcpServers": {
     "weiui": {
       "command": "npx",
-      "args": ["-y", "@weiui/mcp"]
+      "args": ["-y", "@wx-dev/ui-mcp"]
     }
   }
 }
@@ -96,6 +96,10 @@ Export a public `weiui-projection` from the app. Keep the original file, persona
 1. Pass the projection object as `projection` to `read_design`. Check which fields, values and child positions are available.
 2. Pass the same original `projection` and an ordered `changes` array to `edit_design`. Use `selected` to review a subset by zero-based index. For example, you can accept a larger lyric size and leave the cover in place.
 3. Open the returned `proposal` in [Composer](/composer) under **Host exchange**. Review the diff, download the accepted patch and import it into the app. The app checks the current permissions and revision before saving.
+
+In the 0.5 candidate, the Host exchange panel also accepts a pasted `proposal` or the successful `structuredContent` from `edit_design`. Load the original projection first. Composer recalculates the selected changes and their differences from that base. Errors refer to the original zero-based operation indices. An empty selection previews the original in Composer, while the MCP tool rejects it. These are local editing and review tools. WeiUI does not automatically call a model.
+
+Review and approve one target at a time. A layout, an application order or an appearance preference may have different permissions and storage. Each target has its own approval, save and recovery. Permission does not transfer to another target, and a combined preview provides no atomic write across stores. For appearance, let the host expose only the permitted theme and preference values. Arbitrary CSS is not an appearance exchange format.
 
 The server also provides documentation as resources (`weiui://docs/index`, `weiui://docs/migration`, `weiui://docs/diagnostics`, `weiui://docs/tokens` and `weiui://docs/components/{name}`), and offline by the CLI below.
 
@@ -220,3 +224,20 @@ if (incoming.ok) {
   showIssues(incoming.issues);
 }
 ```
+
+### Preview selection API in the 0.5 candidate
+
+The 0.4 API still includes `readProposal`, `proposeChanges`, `reviewProposal` and `applyProposal`. The upcoming 0.5 minor adds `reviewSelection` to the Preview exchange entry. Check the installed package before using it.
+
+```ts
+import { reviewSelection } from "@wx-dev/ui/genui/exchange";
+
+const review = reviewSelection(projection, proposalFile, [1]);
+if (review.ok) {
+  showForApproval(review.proposal, review.diff);
+} else {
+  showIssues(review.issues);
+}
+```
+
+Review all operations by omitting the indices. Provide distinct zero-based indices for a subset, or an empty array to review the unchanged projection. Selected changes are replayed in their original order. The result includes the selected indices, the candidate projection and net field differences, including child order. An issue can identify the original change index, node, field and the allowed values when available. The returned proposal is for approval. The host must still validate its current grants and revision and commit through its own save operation.

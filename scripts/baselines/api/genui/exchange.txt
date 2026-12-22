@@ -1,4 +1,5 @@
 ExchangeChange	type
+ExchangeDiff	type
 ExchangeIssue	type
 ExchangePolicy	type
 ExchangeProposal	type
@@ -7,9 +8,12 @@ ExchangeSave	type
 JsonValue	type
 Projection	type
 ProjectionNode	type
+SelectionIssue	type
+SelectionResult	type
 applyProposal	value
 projectDesign	value
 proposeChanges	value
 readProjection	value
 readProposal	value
 reviewProposal	value
+reviewSelection	value

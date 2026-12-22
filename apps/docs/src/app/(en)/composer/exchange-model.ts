@@ -6,6 +6,7 @@ import {
   type ProjectionNode,
   proposeChanges,
   reviewProposal,
+  reviewSelection,
 } from "@weiui/genui/exchange";
 import { format, type Messages } from "../../../i18n";
 
@@ -71,11 +72,34 @@ export function selectedProposal(
   proposal: ExchangeProposal,
   indexes: readonly number[],
 ) {
-  const chosen = proposal.changes.filter((_, index) => indexes.includes(index));
+  const chosen = reviewSelection(session.current.projection, proposal, indexes);
+  if (!chosen.ok) return chosen;
   // Check the subset as part of the entire chain that the host will receive.
-  const changes = [...session.current.changes, ...chosen];
+  const changes = [...session.current.changes, ...chosen.proposal.changes];
   const result = reviewProposal(session.base, proposeChanges(session.base, changes));
-  return result.ok ? { ...result, revision: { projection: result.projection, changes } } : result;
+  return result.ok
+    ? { ...result, diff: chosen.diff, revision: { projection: result.projection, changes } }
+    : result;
+}
+
+// Only accept the structured edit_design result. Text, tool annotations and the
+// supplied diff are never instructions. The v1 reader still checks the proposal.
+export function unpackProposal(input: unknown) {
+  const plain = (data: unknown): data is Record<string, unknown> =>
+    typeof data === "object" && data !== null && !Array.isArray(data);
+  if (plain(input) && !("format" in input) && !input.isError) {
+    const result = "structuredContent" in input ? input.structuredContent : input;
+    if (
+      plain(result) &&
+      result.ok === true &&
+      "proposal" in result &&
+      Array.isArray(result.selected) &&
+      Array.isArray(result.diff)
+    ) {
+      return { input: result.proposal, mcp: true };
+    }
+  }
+  return { input, mcp: false };
 }
 
 export function parentOf(projection: Projection, id: string) {

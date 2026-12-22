@@ -62,7 +62,7 @@ npx weiui init
   "mcpServers": {
     "weiui": {
       "command": "npx",
-      "args": ["-y", "@weiui/mcp"]
+      "args": ["-y", "@wx-dev/ui-mcp"]
     }
   }
 }
@@ -96,6 +96,10 @@ WeiUI MCP 提供 14 个工具，可以按开发步骤选择使用。
 1. 把投影对象作为 `projection` 传给 `read_design`，查看允许编辑的属性、可选值和可排序的子项。
 2. 向 `edit_design` 传入同一份原始投影和有序的 `changes`。可以通过 `selected` 指定从零开始的操作序号，例如只放大歌词，保留封面位置。
 3. 在 [Composer](/composer) 的“宿主文件交换”中打开返回的 `proposal`，核对差异并下载已接受的补丁。回到原应用导入，由应用复核当前权限与修订号后保存。
+
+在 0.5 候选版中，宿主文件交换面板还支持粘贴 `proposal`，或 `edit_design` 成功返回的 `structuredContent`。先加载原始投影，Composer 会从该基准重新计算所选操作及差异，错误定位使用原提案中从零开始的操作序号。空选择在 Composer 中预览原样，MCP 工具仍会拒绝空选择。编辑与审阅均在本地进行，WeiUI 不会自动调用模型。
+
+每次审阅并批准一个目标。布局、应用排序和外观偏好可能使用不同权限和存储。每个目标分别批准、保存和恢复，权限不会继承到另一个目标，联合预览也不提供跨存储原子写入。外观只接受宿主开放的主题和偏好值，不支持导入任意 CSS 作为外观交换数据。
 
 还可以直接读取 MCP 文档资源（`weiui://docs/index`、`weiui://docs/migration`、`weiui://docs/diagnostics`、`weiui://docs/tokens` 和 `weiui://docs/components/{name}`）。需要离线查询时，使用下文中的 CLI。
 
@@ -220,3 +224,20 @@ if (incoming.ok) {
   showIssues(incoming.issues);
 }
 ```
+
+### 0.5 候选版的选择审阅 API
+
+0.4 的 `readProposal`、`proposeChanges`、`reviewProposal`、`applyProposal` 继续可用。即将发布的 0.5 次版本候选为 Preview 交换入口增加了 `reviewSelection`。使用前请核对本地安装的版本。
+
+```ts
+import { reviewSelection } from "@wx-dev/ui/genui/exchange";
+
+const review = reviewSelection(projection, proposalFile, [1]);
+if (review.ok) {
+  showForApproval(review.proposal, review.diff);
+} else {
+  showIssues(review.issues);
+}
+```
+
+省略操作序号可审阅全部操作，提供互不重复且从零开始的序号可选择部分操作，空数组则审阅原始投影。所选操作按原顺序重放。结果包含所选序号、候选投影和字段的净差异（含子项顺序）。错误可定位到原提案的操作序号、节点、字段，并在有可选值时提供这些值。返回的提案供用户批准，宿主仍需核实当前授权、修订号，并通过自身的保存操作提交。

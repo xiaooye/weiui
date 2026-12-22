@@ -21,35 +21,33 @@ For Claude Desktop, add this entry to `claude_desktop_config.json` and restart t
 
 ## Find and check a component
 
-1. Call `list_components` with optional `category`, `runtime` and `stability` filters, or describe the task to `search_components`.
-2. Ask `get_component` for imports, props, parts and accessibility guidance. Request a runtime example with `get_example` and CSS variables with `get_tokens`.
-3. Send `code` or `files` to `check_usage`. Look up a WUI code with `get_diagnostic` or a renamed API with `get_migration`.
+1. Filter `list_components` by category, runtime or stability, or describe a task to `search_components`.
+2. Use `get_component` for the API, parts and accessibility, `get_example` for code and `get_tokens` for CSS variables.
+3. Pass `code` or `files` to `check_usage`. Look up codes with `get_diagnostic` and renames with `get_migration`.
 
 ## Edit a Composer design
 
-Use a JSON `file` locally. Over HTTP, pass `document` and save the returned revision yourself.
+Use a local JSON `file`. Over HTTP, send `document` and save the returned revision.
 
-- `start_design` creates a blank design or imports a template or link. `describe_design` lists components, fields and commands.
-- `read_design` returns a document or node. Supply its revision to `edit_design` for an atomic batch of changes.
-- `export_design` generates React, Vue, Svelte, custom elements or JSON. `open_in_composer` creates a review link.
+- `start_design` opens a blank design, template or link. `describe_design` lists components, fields and commands.
+- Pass the revision from `read_design` to `edit_design` for an atomic batch.
+- Use `export_design` for native code or JSON and `open_in_composer` for a review link.
 
-The `layout` command patches sizing, alignment and placement. Set a field to `null` to remove it, or clear the whole layout with `"layout": null`. Lengths accept 0–480 whole spacing units (4px by default) or 0%–100%. Exports use inline styles. The `replace` command preserves ID, content, slot and position. Incompatible replacements return the valid alternatives.
+`layout` takes 0–480 spacing units (4px by default) or 0%–100%. Clear a field or the layout with `null`. Exports use inline styles. `replace` retains ID, content, slot and position or lists compatible alternatives.
 
 ### Review a host projection
 
-Use a public `weiui-projection` object from the host. Keep the original design, session credentials, private content and command handlers in the host.
+1. Send only the public `weiui-projection` as `projection` to `read_design`. Inspect IDs, editable paths, choices and movable children. Keep private data and handlers on the host.
+2. Give `edit_design` the original projection and ordered `changes`. Use `set`, `unset`, `move` (child, parent, optional anchor), `insert` or `remove` as permitted. Omit `selected` for all changes or supply distinct zero-based indices. Replay follows source order.
+3. Review the diff. Paste the structured result into Composer or return the `proposal` JSON. Only the host can recheck permissions and revision and save.
 
-1. Pass the object as `projection` to `read_design`. Inspect the node IDs, editable paths, choices and movable children. A parent can allow reordering even when a child's fields are read-only.
-2. Pass the same original `projection` and an ordered `changes` array to `edit_design`. Use `set` or `unset` for a field. A `move` names the child, its parent and optionally the ID it goes before. Only use `insert` and `remove` where explicitly permitted. Use `selected` to keep specific zero-based indices in their original order.
-3. Review the returned diff. Give the user the `proposal` object as a JSON file for Composer or the host. Only the host can recheck the current revision and permissions and save the accepted edits.
-
-Keep the projection separate from regular design arguments such as `file`, `link`, `document` and `commands`. Projection mode never reads or writes the host file.
+Review one target at a time. Omit `file`, `link`, `document` and `commands` in projection mode.
 
 ### Review and diagnose
 
-The URL fragment contains the design. If it exceeds the link limit, import the file instead. Paste **Design → Copy for agent** as `link` to read, edit, export or save the design. The server limits both encoded and decoded sizes and never fetches the link. For a local Composer, set `WEIUI_COMPOSER_URL` or pass `base`.
+Paste **Design → Copy for agent** as `link`. The server decodes the fragment locally. Use a file for large designs. Set `WEIUI_COMPOSER_URL` or `base` for a local Composer.
 
-Only trust diagnostics for the current revision. After an edit, reopen the design and copy it again, or sync its folder in Chromium or Firefox and reread the file. Files are replaced atomically. Missing or stale diagnostics return `null`. With `id` or `depth`, results cover the returned nodes and `diagnosticsTotal` counts all findings.
+Missing or stale diagnostics return `null`. Copy the latest revision or reread the synced file. With `id` or `depth`, `diagnosticsTotal` still counts all findings.
 
 Offline resources include `weiui://docs/index`, `weiui://docs/migration`, `weiui://docs/diagnostics`, `weiui://docs/tokens` and `weiui://docs/components/{name}`.
 
@@ -57,7 +55,7 @@ Offline resources include `weiui://docs/index`, `weiui://docs/migration`, `weiui
 
 `check_usage` and `weiui check-usage <file>` return a code, line and suggested fix for each finding.
 
-In JSX, a child component can supply a dialog title outside the visible source tree. If the checker cannot resolve that component, it reports an analysis limitation. Inspect the open dialog's accessible name and title association before adding another title. A nested dialog's title belongs to that dialog alone.
+If a JSX title comes from another component, check the open dialog's accessible name before adding a title. Nested dialogs each need their own.
 
 <!-- wui-rules:start -->
 | Code     | Checks                                                                           |
@@ -80,12 +78,7 @@ In JSX, a child component can supply a dialog title outside the visible source t
 
 ## How it works
 
-The parts, roles, state attributes, options, stability and runtimes of a component
-come from `@weiui/core` (its registry and specification). Each tool reads the prose
-and the example from JSON emitted by `apps/docs/scripts/build-registry.ts` and
-served at `https://ui.wei-dev.com/registry/<Name>.json`. The published npm
-package ships a snapshot under `./registry/` so offline use works without
-any network call.
+The npm package includes an offline snapshot of the [registry](https://ui.wei-dev.com/registry/index.json) with component metadata, examples and workflow guidance.
 
 ## License
 

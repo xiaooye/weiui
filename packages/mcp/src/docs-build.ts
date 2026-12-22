@@ -138,7 +138,10 @@ export function buildDocs(options: BuildDocsOptions = {}): Map<string, string> {
         .flatMap(([category, lines]) => [`## ${category}`, "", ...lines, ""]),
     ].join("\n"),
   );
-  files.set("migration.md", `${renderMigrationDoc()}\n`);
+  files.set(
+    "migration.md",
+    `${renderMigrationDoc()}\n\n## Exchange v1 (Preview)\n\n0.5 adds \`reviewSelection(projection, proposal, indices)\`. Use zero-based indices. On 0.4 use \`reviewProposal\`. The host still checks permissions and revision before saving.\n`,
+  );
   files.set("diagnostics.md", `${renderDiagnosticsDoc()}\n`);
   try {
     files.set("tokens.md", `${renderTokensDoc(loadTokens())}\n`);

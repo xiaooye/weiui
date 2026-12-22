@@ -61,6 +61,14 @@ export const zh: Messages = {
       accepted: "已在本地接受修改。请下载补丁，回到原应用复核并保存。",
       discarded: "提案已放弃。",
       proposal: "AI 提案",
+      manualSource: "手动调整",
+      proposalFileSource: "提案文件",
+      pasteSource: "粘贴的 JSON",
+      mcpSource: "MCP 结果",
+      netChanges: "勾选后的实际变化",
+      cancelRead: "取消文件导入",
+      scopeHint:
+        "也可粘贴 edit_design 返回的结构化结果。本面板仅在本地处理，不向模型发送内容。工作区和各个插件分开审阅，保存由原应用确认。",
       proposalHint:
         "只分享公开投影。请助手用 read_design 查看可编辑范围，再用 edit_design 生成提案。导入 weiui-proposal 文件或粘贴其 JSON。",
       exportContext: "下载公开投影",

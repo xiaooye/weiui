@@ -18,4 +18,10 @@ export {
   readProposal,
   reviewProposal,
 } from "./exchange/projection";
+export {
+  type ExchangeDiff,
+  reviewSelection,
+  type SelectionIssue,
+  type SelectionResult,
+} from "./exchange/selection";
 export type { JsonValue } from "./format";
