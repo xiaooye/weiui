@@ -97,7 +97,7 @@ WeiUI MCP 提供 14 个工具，可以按开发步骤选择使用。
 2. 向 `edit_design` 传入同一份原始投影和有序的 `changes`。可以通过 `selected` 指定从零开始的操作序号，例如只放大歌词，保留封面位置。
 3. 在 [Composer](/composer) 的“宿主文件交换”中打开返回的 `proposal`，核对差异并下载已接受的补丁。回到原应用导入，由应用复核当前权限与修订号后保存。
 
-在 0.5 候选版中，宿主文件交换面板还支持粘贴 `proposal`，或 `edit_design` 成功返回的 `structuredContent`。先加载原始投影，Composer 会从该基准重新计算所选操作及差异，错误定位使用原提案中从零开始的操作序号。空选择在 Composer 中预览原样，MCP 工具仍会拒绝空选择。编辑与审阅均在本地进行，WeiUI 不会自动调用模型。
+从 0.5 起，宿主文件交换面板支持粘贴 `proposal`，或 `edit_design` 成功返回的 `structuredContent`。先加载原始投影，Composer 会从该基准重新计算所选操作及差异，错误定位使用原提案中从零开始的操作序号。空选择在 Composer 中预览原样，MCP 工具仍会拒绝空选择。编辑与审阅均在本地进行，WeiUI 不会自动调用模型。
 
 每次审阅并批准一个目标。布局、应用排序和外观偏好可能使用不同权限和存储。每个目标分别批准、保存和恢复，权限不会继承到另一个目标，联合预览也不提供跨存储原子写入。外观只接受宿主开放的主题和偏好值，不支持导入任意 CSS 作为外观交换数据。
 
@@ -225,9 +225,9 @@ if (incoming.ok) {
 }
 ```
 
-### 0.5 候选版的选择审阅 API
+### 0.5 的选择审阅 API（Preview）
 
-0.4 的 `readProposal`、`proposeChanges`、`reviewProposal`、`applyProposal` 继续可用。即将发布的 0.5 次版本候选为 Preview 交换入口增加了 `reviewSelection`。使用前请核对本地安装的版本。
+0.4 的 `readProposal`、`proposeChanges`、`reviewProposal`、`applyProposal` 继续可用。0.5 为 Preview 交换入口增加了 `reviewSelection`。使用前请核对本地安装的版本。
 
 ```ts
 import { reviewSelection } from "@wx-dev/ui/genui/exchange";
