@@ -2,6 +2,4 @@
 "@wx-dev/ui": minor
 ---
 
-Review host edits with Composer and MCP. Pass a public projection to `read_design` to inspect editing permissions, then use `edit_design` to propose changes for human review. The host keeps control of authorization and saving.
-
-Hosts can opt into finite property and layout choices through `@wx-dev/ui/genui/exchange`. Upgrade the projection reader before enabling choices and bump the host catalog revision. Older readers reject projections containing this new field.
+Review a public projection with `read_design` and propose changes with `edit_design`. Composer shows permitted choices and lets people review individual edits. Upgrade projection readers before enabling `choices` in `@wx-dev/ui/genui/exchange` and bump the host catalog revision. Older readers reject this field. The host retains authority to save. Usage checks now avoid looking up unlisted application and icon names in the online registry.
