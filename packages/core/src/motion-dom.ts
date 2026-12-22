@@ -126,30 +126,36 @@ export function createPresenceMotion(node: HTMLElement, onExitComplete: () => vo
   let ownedInert = false;
   let ownedHidden = false;
 
-  function restoreInteraction() {
+  function restoreInteraction(revision: number) {
     if (ownedInert) {
-      node.removeAttribute("inert");
       ownedInert = false;
+      node.removeAttribute("inert");
+      if (!sequence.current(revision)) return;
     }
     if (ownedHidden) {
-      node.removeAttribute("aria-hidden");
       ownedHidden = false;
+      node.removeAttribute("aria-hidden");
     }
   }
-  function disableInteraction(options: PresenceMotionOptions) {
+  function disableInteraction(options: PresenceMotionOptions, revision: number) {
     const focused = node.ownerDocument.activeElement as HTMLElement | null;
     if (focused && node.contains(focused)) {
+      // Each focus callback can synchronously reopen or unmount this view.
       const target = options.returnFocus?.();
+      if (!sequence.current(revision)) return;
       if (target && !node.contains(target)) target.focus({ preventScroll: true });
+      if (!sequence.current(revision)) return;
       if (node.contains(node.ownerDocument.activeElement)) focused.blur();
+      if (!sequence.current(revision)) return;
     }
     if (!node.hasAttribute("inert")) {
-      node.setAttribute("inert", "");
       ownedInert = true;
+      node.setAttribute("inert", "");
+      if (!sequence.current(revision)) return;
     }
     if (!node.hasAttribute("aria-hidden")) {
-      node.setAttribute("aria-hidden", "true");
       ownedHidden = true;
+      node.setAttribute("aria-hidden", "true");
     }
   }
 
@@ -205,10 +211,11 @@ export function createPresenceMotion(node: HTMLElement, onExitComplete: () => vo
     const view = node.ownerDocument.defaultView;
     const sample = active && view ? sampledStyle(view.getComputedStyle(node)) : undefined;
     cancelActive();
-    if (present) restoreInteraction();
-    else disableInteraction(options);
-
     const revision = sequence.begin();
+    if (present) restoreInteraction(revision);
+    else disableInteraction(options, revision);
+    if (!sequence.current(revision)) return;
+
     const complete = (holdExit = false) => {
       if (!sequence.current(revision)) return;
       settle(present, holdExit);
@@ -268,8 +275,8 @@ export function createPresenceMotion(node: HTMLElement, onExitComplete: () => vo
     update,
     destroy() {
       cancelActive();
-      restoreInteraction();
       desired = undefined;
+      restoreInteraction(sequence.begin());
     },
   };
 }

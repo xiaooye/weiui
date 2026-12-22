@@ -22,7 +22,7 @@ export function defineMotionPresence(registry?: CustomElementRegistry): void {
     private concealed: HTMLElement | null = null;
     private options: PresenceMotionOptions = {};
     private motion: ReturnType<typeof createPresenceMotion> | undefined;
-    private first = true;
+    private childrenObserver: MutationObserver | undefined;
     private entered = false;
 
     get present() {
@@ -36,15 +36,8 @@ export function defineMotionPresence(registry?: CustomElementRegistry): void {
     }
     set target(value) {
       if (value === this.view) return;
-      this.motion?.destroy();
-      this.motion = undefined;
-      if (this.concealed) {
-        this.concealed.hidden = false;
-        this.concealed = null;
-      }
+      this.releaseView(true);
       this.view = value;
-      this.first = true;
-      this.entered = false;
       if (this.isConnected) this.sync();
     }
     get motionOptions() {
@@ -59,10 +52,20 @@ export function defineMotionPresence(registry?: CustomElementRegistry): void {
       this.sync();
     }
     disconnectedCallback() {
+      this.releaseView(true);
+    }
+    private releaseView(disconnect = false) {
+      if (disconnect) {
+        this.childrenObserver?.disconnect();
+        this.childrenObserver = undefined;
+      }
       this.motion?.destroy();
       this.motion = undefined;
-      this.first = true;
       this.entered = false;
+      if (this.concealed) {
+        this.concealed.hidden = false;
+        this.concealed = null;
+      }
     }
     attributeChangedCallback() {
       if (this.isConnected) this.sync();
@@ -70,12 +73,19 @@ export function defineMotionPresence(registry?: CustomElementRegistry): void {
 
     private sync() {
       const node = this.view ?? this;
-      if (!node.isConnected || (node !== this && !this.contains(node))) return;
-      const initial = this.first;
-      this.first = false;
+      if (node !== this && !this.childrenObserver) {
+        // An explicit target can leave or return without disconnecting the host.
+        this.childrenObserver = new MutationObserver(() => {
+          if (this.contains(node) !== !!this.motion) this.sync();
+        });
+        this.childrenObserver.observe(this, { childList: true, subtree: true });
+      }
+      if (!this.contains(node)) return this.releaseView();
+      const initial = !this.motion;
       if (!this.motion)
         this.motion = createPresenceMotion(node, () => {
           if (this.present || !this.isConnected) return;
+          if (!this.contains(node)) return this.releaseView();
           node.hidden = true;
           this.concealed = node;
           const entered = this.entered;
