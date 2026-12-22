@@ -1,13 +1,12 @@
 import { rules } from "@weiui/composer-engine";
-import { canonicalJson, validateNode } from "@weiui/genui";
+import { validateNode } from "@weiui/genui";
 import {
   type ExchangeChange,
   type ExchangeIssue,
   type ProjectionNode,
   proposeChanges,
   readProjection,
-  readProposal,
-  reviewProposal,
+  reviewSelection,
 } from "@weiui/genui/exchange";
 
 // Only the caller's public data crosses this boundary. The host alone has the
@@ -123,61 +122,19 @@ export function proposeFromProjection(input: unknown, changes?: unknown[], selec
   const base = checked.projection;
   if (!changes?.length)
     return failure("changes", "No changes supplied.", "Pass at least one exchange operation.");
-  // Decode the entire batch first, then recheck the selected operations together.
-  const parsed = readProposal(base, { ...proposeChanges(base, []), changes });
-  if (!parsed.ok) return parsed;
-  const chosen = new Set(selected ?? changes.keys());
-  if (
-    !chosen.size ||
-    (selected && (chosen.size !== selected.length || selected.some((i) => i >= changes.length)))
-  )
+  const reviewed = reviewSelection(base, { ...proposeChanges(base, []), changes }, selected);
+  if (!reviewed.ok) return reviewed;
+  if (!reviewed.selected.length)
     return failure(
       "selected",
       "Invalid selection.",
       "Use distinct zero-based change indices or omit selected to review all changes.",
     );
-  const indices = [...chosen].sort((a, b) => a - b);
-  const proposal = proposeChanges(
-    base,
-    parsed.proposal.changes.filter((_, i) => chosen.has(i)),
-  );
-  const reviewed = reviewProposal(base, proposal);
-  const before = new Map(base.nodes.map((node) => [node.id, node]));
-  if (!reviewed.ok) {
-    const issues = reviewed.issues.map((issue) => {
-      const match = /^changes\[(\d+)\]/.exec(issue.path);
-      if (!match) return issue;
-      const index = Number(match[1]);
-      const change = proposal.changes[index];
-      if (!change) return issue;
-      const node = change.op === "insert" ? change.node.id : change.node;
-      const field = "path" in change ? change.path : "children";
-      return {
-        ...issue,
-        path: issue.path.replace(match[0], `changes[${indices[index]}]`),
-        node,
-        field,
-        choices: before.get(node)?.choices?.[field],
-      };
-    });
-    return { ok: false, issues };
-  }
-  // Collapse repeated edits to one net difference per field, including child order.
-  const after = new Map(reviewed.projection.nodes.map((node) => [node.id, node]));
-  const touched = new Map<string, { node: string; path: string }>();
-  const known = new Map(before);
+  const { proposal, selected: indices, diff } = reviewed;
+  const known = new Map(base.nodes.map((node) => [node.id, node]));
   for (const [i, change] of proposal.changes.entries()) {
     const issue = checkFields(change, known);
     if (issue) return { ok: false, issues: [{ ...issue, changeIndex: indices[i] }] };
-    const { node, path } = "path" in change ? change : { node: change.parent, path: "children" };
-    touched.set(`${node}.${path}`, { node, path });
   }
-  const diff = [...touched.values()].flatMap(({ node, path }) => {
-    const from = valueAt(before.get(node), path);
-    const to = valueAt(after.get(node), path);
-    return canonicalJson({ value: from }) === canonicalJson({ value: to })
-      ? []
-      : [{ node, path, before: from, after: to }];
-  });
   return { ok: true, proposal, selected: indices, diff, note };
 }

@@ -82,6 +82,14 @@ export const en = {
       accepted: "Accepted locally. Download the patch and review it in the host app to save.",
       discarded: "Proposal discarded.",
       proposal: "AI proposal",
+      manualSource: "Manual edit",
+      proposalFileSource: "Proposal file",
+      pasteSource: "Pasted JSON",
+      mcpSource: "MCP result",
+      netChanges: "Changes after selection",
+      cancelRead: "Cancel file import",
+      scopeHint:
+        "You can also paste the structured result of edit_design. This panel runs locally and sends nothing to a model. Review each workspace or plugin separately. Only the host can save.",
       proposalHint:
         "Share only the public projection. Ask the assistant to inspect it with read_design and return a proposal with edit_design. Open the weiui-proposal file or paste its JSON.",
       exportContext: "Download public projection",

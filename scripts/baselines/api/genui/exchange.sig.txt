@@ -1,4 +1,9 @@
 ExchangeChange	type ExchangeChange = { op: "move"; node: string; parent: string; before?: string; } | { op: "insert"; parent: string; before?: string; node: { id: string; component: string; props?: Record<string, JsonValue>; }; } | { op: "remove"; node: string; parent: string; } | { op: "set"; node: string; path: string; value: JsonValue; } | { op: "unset"; node: string; path: string; }
+ExchangeDiff	interface ExchangeDiff
+ExchangeDiff.after	after: JsonValue | undefined
+ExchangeDiff.before	before: JsonValue | undefined
+ExchangeDiff.node	node: string
+ExchangeDiff.path	path: string
 ExchangeIssue	interface ExchangeIssue
 ExchangeIssue.code	code: string
 ExchangeIssue.hint	hint: string
@@ -43,12 +48,17 @@ ProjectionNode.locked	locked?: boolean
 ProjectionNode.props	props?: Record<string, JsonValue>
 ProjectionNode.slot	slot?: string
 ProjectionNode.targets	targets?: string[]
+SelectionIssue	interface SelectionIssue extends ExchangeIssue
+SelectionIssue.choices	choices?: (string | number | boolean)[]
+SelectionIssue.field	field?: string
+SelectionResult	type SelectionResult = { ok: true; proposal: ExchangeProposal; projection: Projection; selected: number[]; diff: ExchangeDiff[]; issues: ExchangeIssue[]; } | { ok: false; issues: SelectionIssue[]; }
 applyProposal	function applyProposal(input: unknown, policy: ExchangePolicy, proposal: unknown): ExchangeSave
 projectDesign	function projectDesign(input: unknown, policy: ExchangePolicy): ExchangeResult
 proposeChanges	function proposeChanges(base: Projection, changes: ExchangeChange[]): ExchangeProposal
 readProjection	function readProjection(input: unknown): ExchangeResult
 readProposal	function readProposal(projection: Projection, input: unknown): { ok: true; proposal: ExchangeProposal; } | { ok: false; issues: ExchangeIssue[]; }
 reviewProposal	function reviewProposal(base: Projection, input: unknown): ExchangeResult
+reviewSelection	function reviewSelection(base: Projection, input: unknown, selected?: readonly number[]): SelectionResult
 internal:Catalog	as in genui/index.sig.txt
 internal:Identity	interface Identity
 internal:Identity.catalog	catalog: string

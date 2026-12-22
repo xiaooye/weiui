@@ -14,7 +14,7 @@ import {
 } from "@weiui/genui/exchange";
 import { Badge, Button, Input, Textarea } from "@weiui/react";
 import dynamic from "next/dynamic";
-import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { format, type Messages, messagesOf } from "../../../i18n";
 import styles from "./exchange.module.css";
 import {
@@ -34,6 +34,7 @@ import {
   startSession,
   TARGETS,
   undo,
+  unpackProposal,
   valueText,
 } from "./exchange-model";
 import { musicHost, type SampleHost } from "./exchange-sample";
@@ -46,6 +47,7 @@ type Words = Messages["composer"]["exchange"];
 interface Pending {
   proposal: ExchangeProposal;
   selected: number[];
+  source: string;
 }
 
 /** Readable structure only. Never dispatch actions, evaluate bindings or load media from a file. */
@@ -463,6 +465,18 @@ export function ExchangePanel({
   const reviewTitle = useRef<HTMLHeadingElement>(null);
   const opening = useRef(0);
   const readingProposal = useRef(0);
+  const [reading, setReading] = useState(false);
+  const [fromFile, setFromFile] = useState(false);
+  const cancelRead = useCallback(() => {
+    readingProposal.current++;
+    setReading(false);
+  }, []);
+  useEffect(() => {
+    if (!visible) {
+      opening.current++;
+      cancelRead();
+    }
+  }, [visible, cancelRead]);
   const sessionRef = useRef(session);
   const pendingRef = useRef(pending);
   sessionRef.current = session;
@@ -498,7 +512,8 @@ export function ExchangePanel({
       !window.confirm(t.replace)
     )
       return;
-    readingProposal.current++;
+    cancelRead();
+    setFromFile(false);
     setSession(startSession(checked.projection));
     setSample(host);
     setShowPreview(false);
@@ -533,7 +548,7 @@ export function ExchangePanel({
     if (initialFile) void openFileRef.current(initialFile);
   }, [initialFile]);
 
-  function stage(input: unknown) {
+  function stage(input: unknown, source: string) {
     if (!session) return;
     if (pending) {
       report(t.pendingFirst, [], true);
@@ -551,13 +566,14 @@ export function ExchangePanel({
       return;
     }
     // An invalid anchor in one operation must not prevent reviewing an independent edit.
-    setPending({ proposal, selected: indexes });
+    cancelRead();
+    setPending({ proposal, selected: indexes, source });
     setDraft("");
     report("");
   }
   function propose(change: ExchangeChange) {
     if (!projection) return;
-    stage(proposeChanges(projection, [change]));
+    stage(proposeChanges(projection, [change]), t.manualSource);
   }
   function reviewDraft() {
     const result = parse(draft);
@@ -565,23 +581,34 @@ export function ExchangePanel({
       report(result.large ? t.tooLarge : t.inputError, [], true);
       return;
     }
-    stage(result.input);
+    const candidate = unpackProposal(result.input);
+    stage(
+      candidate.input,
+      candidate.mcp ? t.mcpSource : fromFile ? t.proposalFileSource : t.pasteSource,
+    );
   }
   async function readProposalFile(file: File | undefined) {
     if (!file || pending) return;
-    const token = ++readingProposal.current;
+    cancelRead();
+    const token = readingProposal.current;
     if (file.size > FILE_LIMIT) {
       report(t.tooLarge, [], true);
       return;
     }
+    setReading(true);
     try {
       const text = await file.text();
       if (token === readingProposal.current && !pendingRef.current) {
         if (text.length > FILE_LIMIT) report(t.tooLarge, [], true);
-        else setDraft(text);
+        else {
+          setDraft(text);
+          setFromFile(true);
+        }
       }
     } catch {
       if (token === readingProposal.current) report(t.inputError, [], true);
+    } finally {
+      if (token === readingProposal.current) setReading(false);
     }
   }
   function acceptSelected() {
@@ -607,6 +634,7 @@ export function ExchangePanel({
     if (!session || pending) return;
     const next = direction === "undo" ? undo(session) : redo(session);
     if (next === session) return;
+    cancelRead();
     setSession(next);
     setSampleVerification(undefined);
     const checked = readProjection(next.current.projection);
@@ -751,7 +779,9 @@ export function ExchangePanel({
               <h3 id="wc-exchange-review" tabIndex={-1} ref={reviewTitle}>
                 {t.pending}
               </h3>
-              <p className="wc-help">{t.pendingHint}</p>
+              <p className="wc-help">
+                {pending.source} · {t.pendingHint}
+              </p>
               <div className="wc-row">
                 <Button
                   variant="outline"
@@ -809,6 +839,27 @@ export function ExchangePanel({
                   </li>
                 ))}
               </ul>
+              {reviewed?.ok && pending.selected.length > 0 && (
+                <div aria-live="polite">
+                  <strong>{t.netChanges}</strong>
+                  {reviewed.diff.length ? (
+                    <ul className={styles.list}>
+                      {reviewed.diff.map(({ node, path, before, after }) => (
+                        <li key={JSON.stringify([node, path])}>
+                          <code>
+                            {node} · {path}
+                          </code>
+                          <span>
+                            {valueText(before, t)} → {valueText(after, t)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>{t.noChanges}</p>
+                  )}
+                </div>
+              )}
               {reviewed && !reviewed.ok && (
                 <div role="alert" className="wc-refused">
                   <p>{t.invalidSelection}</p>
@@ -872,6 +923,7 @@ export function ExchangePanel({
           <section className={styles.handoff} aria-label={t.proposal}>
             <h3>{t.proposal}</h3>
             <p className="wc-help">{t.proposalHint}</p>
+            <p className="wc-help">{t.scopeHint}</p>
             <div className="wc-row">
               <Button
                 variant="outline"
@@ -898,6 +950,11 @@ export function ExchangePanel({
                 }}
               />
             </div>
+            {reading && (
+              <Button variant="ghost" onClick={cancelRead}>
+                {t.cancelRead}
+              </Button>
+            )}
             <label className={styles.field} htmlFor={draftInputId}>
               {t.proposalJson}
               <Textarea
@@ -907,7 +964,8 @@ export function ExchangePanel({
                 disabled={!!pending}
                 value={draft}
                 onValueChange={(text) => {
-                  readingProposal.current++;
+                  cancelRead();
+                  setFromFile(false);
                   setDraft(text);
                 }}
               />
