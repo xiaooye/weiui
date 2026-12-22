@@ -2,6 +2,12 @@
 
 查看[已在 npm 发布的版本](/facts.json)和[各版本的升级说明](https://github.com/xiaooye/weiui/blob/main/packages/ui/CHANGELOG.md)。
 
+## 0.4.0
+
+- [Composer](/composer) 现在会标出可移动的区块和可选的属性值。你可以只采纳放大歌词字号的修改，保留封面的位置。宿主应用负责复核并保存提案。
+- 使用 [MCP 工具](/docs/ai-guide) 时，向 `read_design` 传入公开投影查看编辑权限，再将同一份投影交给 `edit_design` 生成提案。文件交换 API 仍处于 Preview 阶段。启用 `choices` 前，请先升级所有读取端并提高宿主目录修订号。旧版读取端会拒绝这个字段。
+- 用法检查遇到目录中未登记的应用组件或图标时，会跳过在线查询。
+
 ## 0.3.0
 
 - 通过 [Composer](/composer) 分享受限的设计投影，逐项审阅、撤销或重做修改，再由宿主按当前修订核对结果。文件交换 API 处于 Preview 阶段。
