@@ -1,4 +1,5 @@
 import type { ApiExample } from "../src/lib/api-reference-types";
+import { aiExamples } from "./ai-examples";
 
 // Complete examples for components whose page has no registry example, plus
 // page fragments which need more than a render function to work on their own.
@@ -59,146 +60,6 @@ const [visible, setVisible] = useState(false);
     <TooltipContent>Save your changes</TooltipContent>
   </Tooltip>
 </TooltipProvider>`,
-};
-
-const aiExamples: Record<string, string> = {
-  Citations: `import { Citations, CitationMarker, CitationSources } from "@weiui/react/ai";
-
-<Citations sources={[{ type: "source", sourceId: "docs", title: "MDN", url: "https://developer.mozilla.org/" }]}>
-  <p>Further reading <CitationMarker sourceId="docs" /></p>
-  <CitationSources />
-</Citations>`,
-  CodeBlock: `import { CodeBlock } from "@weiui/react/ai";
-
-<CodeBlock code="const answer = 42;" language="typescript" />`,
-  Confirmation: `import { useState } from "react";
-import { Confirmation } from "@weiui/react/ai";
-
-const [status, setStatus] = useState<"pending" | "approved" | "denied">("pending");
-
-<Confirmation
-  title="Archive this project?"
-  description="The project will be removed from your active list."
-  status={status}
-  onApprove={() => setStatus("approved")}
-  onDeny={() => setStatus("denied")}
-/>`,
-  Message: `import { Message, MessageAuthor, MessageBody } from "@weiui/react/ai";
-
-<Message role="assistant" authorName="Assistant">
-  <MessageAuthor />
-  <MessageBody parts={[{ type: "text", text: "Hello! How can I help?" }]} />
-</Message>`,
-  MessageFeedback: `import { MessageFeedback } from "@weiui/react/ai";
-
-<MessageFeedback
-  onValueChange={(value) => console.log(value)}
-  onSubmit={(feedback) => console.log(feedback)}
-/>`,
-  MessageList: `import { Message, MessageAuthor, MessageBody, MessageList } from "@weiui/react/ai";
-
-<MessageList label="Conversation" count={2}>
-  <Message index={0} role="user">
-    <MessageAuthor />
-    <MessageBody parts={[{ type: "text", text: "Hello" }]} />
-  </Message>
-  <Message index={1} role="assistant">
-    <MessageAuthor />
-    <MessageBody parts={[{ type: "text", text: "How can I help?" }]} />
-  </Message>
-</MessageList>`,
-  PromptAttachments: `import { PromptAttachments, PromptAttachmentsPick, PromptAttachmentsList } from "@weiui/react/ai";
-
-<PromptAttachments accept="image/*" maxFiles={3}>
-  <PromptAttachmentsPick />
-  <PromptAttachmentsList />
-</PromptAttachments>`,
-  PromptInput: `import { PromptInput, PromptInputTextarea, PromptInputToolbar, PromptInputSubmit } from "@weiui/react/ai";
-
-<PromptInput label="Message" onSubmit={(value) => console.log(value)}>
-  <PromptInputTextarea placeholder="Ask a question" />
-  <PromptInputToolbar>
-    <PromptInputSubmit />
-  </PromptInputToolbar>
-</PromptInput>`,
-  PromptSuggestions: `import { PromptSuggestions } from "@weiui/react/ai";
-
-<PromptSuggestions
-  label="Suggested prompts"
-  items={[
-    { value: "summary", label: "Summarize this document" },
-    { value: "outline", label: "Create an outline" },
-  ]}
-  onSelect={(item) => console.log(item.value)}
-/>`,
-  PromptTrigger: `import { PromptInput, PromptInputTextarea, PromptInputSubmit, PromptTrigger, PromptTriggerPopup } from "@weiui/react/ai";
-
-<PromptTrigger triggers={[{
-  char: "/",
-  kind: "command",
-  label: "Commands",
-  items: [{ value: "summarize", label: "summarize" }],
-}]}>
-  <PromptInput label="Message">
-    <PromptInputTextarea placeholder="Type / for commands" />
-    <PromptTriggerPopup />
-    <PromptInputSubmit />
-  </PromptInput>
-</PromptTrigger>`,
-  Reasoning: `import { Reasoning, ReasoningTrigger, ReasoningContent } from "@weiui/react/ai";
-
-<Reasoning>
-  <ReasoningTrigger />
-  <ReasoningContent>Compared three possible approaches.</ReasoningContent>
-</Reasoning>`,
-  ResponseError: `import { useState } from "react";
-import { ResponseError } from "@weiui/react/ai";
-
-const [failed, setFailed] = useState(true);
-
-{failed ? (
-  <ResponseError
-    title="Request failed"
-    message="Could not reach the server."
-    retryable
-    onRetry={() => setFailed(false)}
-  />
-) : <p>Connected successfully.</p>}`,
-  SourceCard: `import { SourceCard } from "@weiui/react/ai";
-
-<SourceCard source={{
-  type: "source",
-  sourceId: "docs",
-  title: "MDN Web Docs",
-  url: "https://developer.mozilla.org/",
-  snippet: "Resources for web developers.",
-}} />`,
-  StreamingText: `import { StreamingText } from "@weiui/react/ai";
-
-<StreamingText text="A **focus trap** keeps focus inside a dialog." streaming={false} />`,
-  TaskList: `import { TaskList } from "@weiui/react/ai";
-
-<TaskList label="Progress" tasks={[
-  { id: "1", title: "Read document", status: "done" },
-  { id: "2", title: "Extract highlights", status: "in-progress" },
-  { id: "3", title: "Write summary", status: "pending" },
-]} />`,
-  ToolCall: `import { ToolCall } from "@weiui/react/ai";
-
-<ToolCall
-  name="lookup"
-  title="Look up a document"
-  status="succeeded"
-  input={{ query: "Accessibility" }}
-  output={{ count: 3 }}
-  defaultOpen
-/>`,
-  UsageMeter: `import { UsageMeter } from "@weiui/react/ai";
-
-<UsageMeter label="Tokens used" used={1500} max={4096} />`,
-  WorkingStatus: `import { WorkingStatus } from "@weiui/react/ai";
-
-<WorkingStatus label="Searching documents" active />`,
 };
 
 const replacements: Record<string, string> = {
@@ -287,6 +148,7 @@ const [enabled, setEnabled] = useState(false);
 // markup may have several sibling roots. Retain the imports, setup and markup,
 // giving them a component boundary and a default export for copying into App.tsx.
 function renderModule(fragment: string): string {
+  if (/^export default function /m.test(fragment)) return `${fragment.trim()}\n`;
   const imports = fragment.match(/^import\b[\s\S]*?;$/gm) ?? [];
   const body = fragment.replace(/^import\b[\s\S]*?;$/gm, "").trim();
   const header = `${imports.join("\n")}\n\n`;

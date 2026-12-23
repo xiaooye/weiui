@@ -21,6 +21,7 @@ import {
 } from "../../../packages/mcp/src/component-facts";
 import ui from "../../../packages/ui/package.json" with { type: "json" };
 import { headingsWithLines } from "../src/lib/internal-links";
+import { reactExample } from "./react-examples";
 import type {
   RegistryComponentSchema,
   RegistryExampleSchema,
@@ -65,6 +66,8 @@ const CATEGORY_MAP: Record<string, string> = {
   ButtonGroup: "form",
   Checkbox: "form",
   Field: "form",
+  Form: "form",
+  SearchInput: "form",
   Input: "form",
   Label: "form",
   RadioGroup: "form",
@@ -78,7 +81,9 @@ const CATEGORY_MAP: Record<string, string> = {
   Menu: "overlay",
   Popover: "overlay",
   Toast: "overlay",
+  Toaster: "overlay",
   Tooltip: "overlay",
+  TooltipProvider: "overlay",
   CommandPalette: "overlay",
   // data
   DataTable: "data",
@@ -92,6 +97,7 @@ const CATEGORY_MAP: Record<string, string> = {
   Link: "navigation",
   Pagination: "navigation",
   Sidebar: "navigation",
+  SidebarSubMenu: "navigation",
   SpeedDial: "navigation",
   Stepper: "navigation",
   Tabs: "navigation",
@@ -105,6 +111,7 @@ const CATEGORY_MAP: Record<string, string> = {
   // display
   Accordion: "display",
   Avatar: "display",
+  AvatarGroup: "display",
   Badge: "display",
   Card: "display",
   Chip: "display",
@@ -114,9 +121,11 @@ const CATEGORY_MAP: Record<string, string> = {
   Container: "layout",
   Divider: "layout",
   Grid: "layout",
+  GridItem: "layout",
   Spacer: "layout",
   Splitter: "layout",
   Stack: "layout",
+  StackItem: "layout",
   // typography
   Code: "typography",
   Heading: "typography",
@@ -175,7 +184,8 @@ function normalizeTypeText(type: string): string {
   return type
     .replace(/import\(["'][^"']+["']\)\./g, "")
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    .replace(/^\|\s*/, "");
 }
 
 /** Pull the first one-line description from a JSDoc comment (no tags). */
@@ -507,6 +517,8 @@ function buildComponent(
       code: 'import { BarChart } from "@weiui/react/chart";\n\n<BarChart title="Sales" data={[{ name: "May", sales: 12 }]} dataKeys={["sales"]} />',
     });
   }
+  if (!examples.length)
+    examples.push({ label: "Basic", code: reactExample(name, undefined).code.trim() });
   const accessibility = mdx ? extractAccessibility(mdx.section) : [];
   // Some previews show only markup. Supply the imports for the public JSX
   // elements it actually uses, without treating neighbouring components as parts.
@@ -526,11 +538,16 @@ function buildComponent(
   if (compound.length === 0)
     compound.push(...importedParts(examples, name).filter((part) => published.has(part)));
 
-  // The specification's options say what Core takes; the React types add only what it does not.
-  const specified = new Set(componentFacts(name)?.options.map((option) => option.name));
-  const props = extractProps(project, tsxPath, `${name}Props`).filter(
-    (prop) => !specified.has(prop.name),
-  );
+  // Keep a React declaration when it changes a controller option's public contract.
+  const specified = new Map(componentFacts(name)?.options.map((option) => [option.name, option]));
+  const props = extractProps(project, tsxPath, `${name}Props`).flatMap((prop) => {
+    const core = specified.get(prop.name);
+    if (!core) return [prop];
+    const sameType =
+      core.type === prop.type || (core.optional && core.type === `${prop.type} | undefined`);
+    if (sameType && core.optional === !prop.required) return [];
+    return [{ ...prop, description: core.description ? "" : prop.description }];
+  });
 
   const exports = [...new Set([...extractExports(project, tsxPath), ...compound])]
     .filter((part) => published.has(part))
@@ -547,7 +564,7 @@ function buildComponent(
 
   return {
     name,
-    category: CATEGORY_MAP[name] ?? "interactive",
+    category: CATEGORY_MAP[name] ?? (importPath.endsWith("/ai") ? "ai" : "interactive"),
     description,
     importPath,
     subpathImport: subpath,

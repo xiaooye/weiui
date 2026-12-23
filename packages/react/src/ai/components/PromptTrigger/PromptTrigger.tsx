@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-trigger.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 05d99835a29569d4
+// @generated 37a0efe40278486f
 "use client";
 import type {
   CaretMeasure,
@@ -43,7 +43,7 @@ export interface PromptTriggerProps {
   loop?: boolean;
   /** Where the caret is drawn, for `placeAt`. */
   measureCaret?: CaretMeasure;
-  /** Called as it is queryChangeed. */
+  /** Handles the queryChange event. */
   onQueryChange?: (kind: string, query: string) => void;
   /** Content associated with the trigger controller and its popup. */
   children?: ReactNode;

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1a2bad7361bf1dd5
+// @generated 19ff29bca2ac5e25
 "use client";
 import { focusPart } from "@weiui/core";
 import type { ConfirmationController, ConfirmationStatus } from "@weiui/core/ai";
@@ -71,11 +71,11 @@ export interface ConfirmationProps
   initialFocus?: "deny" | "approve";
   /** Whether it says "Approval needed: …" and the decision. */
   announce?: boolean;
-  /** Called as it is approveed. */
+  /** Handles the approve event. */
   onApprove?: () => void;
-  /** Called as it is denyed. */
+  /** Handles the deny event. */
   onDeny?: () => void;
-  /** Called as it is edited. */
+  /** Handles the edit event. */
   onEdit?: () => void;
   /** The content of its `details` slot. */
   details?: ReactNode;

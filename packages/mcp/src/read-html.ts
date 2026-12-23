@@ -1,5 +1,5 @@
 import type { DefaultTreeAdapterMap } from "parse5";
-import { componentNames, partTag, pascal } from "./component-facts.js";
+import { componentNames, partTag, pascal } from "./component-names.js";
 import { camel, type JsxElement, type JsxFile } from "./jsx.js";
 import { partNamesFor } from "./spec-index.js";
 

@@ -1,7 +1,7 @@
 import { LONG_TOAST_LENGTH } from "@weiui/core/dom";
 import { getComponentMetadata } from "@weiui/core/registry";
 import { specsOfComponent } from "@weiui/core/spec";
-import { partTag } from "./component-facts.js";
+import { partTag } from "./component-names.js";
 import { attribute, descendants, type JsxElement } from "./jsx.js";
 import { type LintRule, type RuleInput, warning } from "./rules.js";
 

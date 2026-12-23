@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a7bf09c5202f3c12
+// @generated a30c13fe7e884b7e
 "use client";
 import type { CodeBlockController, HighlightToken } from "@weiui/core/ai";
 import {
@@ -74,7 +74,7 @@ export interface CodeBlockProps
   copiedDuration?: number;
   /** Called with the wrap an interaction asks for. */
   onWrapChange?: (wrap: boolean) => void;
-  /** Called as it is copyed. */
+  /** Handles the copy event. */
   onCopy?: (text: string) => void;
   /** Custom code block composition replacing the default header and code display. */
   children?: ReactNode;

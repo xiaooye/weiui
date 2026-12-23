@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated e9ce61799616b483
+// @generated 18ba36cfa89ec8da
 "use client";
 import {
   type PromptInputController,
@@ -91,7 +91,7 @@ export interface PromptInputProps
   clearOnSubmit?: boolean;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
-  /** Called as it is stoped. */
+  /** Handles the stop event. */
   onStop?: () => void;
   /** PromptInputTextarea, toolbar, hint and submit controls forming the prompt. */
   children?: ReactNode;

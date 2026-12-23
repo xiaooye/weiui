@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0c3b4371006f3d0d
+// @generated 296a54e6167ea2bf
 "use client";
 import {
   formatShortcut,
@@ -243,7 +243,7 @@ export interface MenuItemProps
    * it is.
    */
   shortcut?: string;
-  /** Called as it is selected. */
+  /** Handles the select event. */
   onSelect?: () => void;
   /** Visible label of the selectable menu command. */
   children?: ReactNode;
@@ -323,7 +323,7 @@ export interface MenuCheckboxItemProps
   defaultChecked?: boolean;
   /** Called with the checked an interaction asks for. */
   onCheckedChange?: (checked: boolean) => void;
-  /** Called as it is selected. */
+  /** Handles the select event. */
   onSelect?: () => void;
   children?: ReactNode;
 }
@@ -423,7 +423,7 @@ export interface MenuRadioItemProps
   value: string;
   /** Whether it is the one chosen. */
   checked?: boolean;
-  /** Called as it is selected. */
+  /** Handles the select event. */
   onSelect?: (value: string) => void;
   /** One choice of several: checked while it is the one chosen. */
   children?: ReactNode;

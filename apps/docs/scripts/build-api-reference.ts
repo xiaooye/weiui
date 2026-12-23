@@ -354,12 +354,14 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
     const taken = new Set(spec.map((prop) => prop.name));
     const declared = react.declared(name).map((prop) => reactToProp(prop, name));
     const byName = new Map(declared.map((prop) => [prop.name, prop]));
-    // A specification option the code left without a description or default takes the React type's.
+    // A runtime can supply a required controller option on the caller's behalf.
     const merged = spec.map((prop) => {
       const react = byName.get(prop.name);
       if (!react) return prop;
       return {
         ...prop,
+        type: react.type,
+        optional: react.optional,
         description: prop.description || react.description,
         ...(prop.default === undefined && react.default !== undefined
           ? { default: react.default }

@@ -89,7 +89,11 @@ function componentFile(name: string, record: RegistryComponentSchema | undefined
     `More: \`npx weiui describe ${facts.name}\`; diagnostics: docs/diagnostics.md.${link}`,
   ];
   const lines = (spec: string[]) => [...head, "", "```text", ...spec, "```", ...tail];
-  let spec = renderSpec(facts, record?.compound).split("\n");
+  // Keep the signature and default intact. In the compact offline reference only
+  // include complete explanations, never half a sentence or an unclosed code span.
+  let spec = renderSpec(facts, record?.compound)
+    .split("\n")
+    .map((line) => (line.endsWith("…") ? line.replace(/ — .*…$/, "") : line));
   let dropped = 0;
   // Keep every component file readable: the option list (the longest part) gives way first.
   while (lines(spec).length > MAX_COMPONENT_LINES && spec.length > 4) {

@@ -1,53 +1,31 @@
 import {
-  componentRegistry,
   getComponentMetadata,
   type PortabilityClass,
   type WeiFramework,
 } from "@weiui/core/registry";
 import { type ComponentSpec, type SpecKeyboardScenario, specsOfComponent } from "@weiui/core/spec";
 import { reactExport } from "./component-export.js";
-import { packageName, runtimeModule } from "./package-name.js";
+import { componentNames, IMPORT_SUBPATHS, nearest } from "./component-names.js";
+import { runtimeModule } from "./package-name.js";
 import { parentOf } from "./part-tree.js";
 import type { RegistryComponentSchema } from "./registry-types.js";
 import { publicOptions } from "./spec-index.js";
 
+export {
+  componentNames,
+  distance,
+  IMPORT_SUBPATHS,
+  nearest,
+  partTag,
+  pascal,
+} from "./component-names.js";
+
 /**
  * What an agent is told about a component, assembled from Core: the registry (status,
  * portability, runtimes) and the specification (parts, roles, state attributes, options). The
- * docs page contributes only prose and the example. Used by the MCP tools, the CLI and
+ * registry contributes React prop overrides, prose and examples. Used by the MCP tools, the CLI and
  * `apps/docs/scripts/build-llms-txt.ts`, so every surface says the same thing.
  */
-
-/** The only facts Core cannot give: heavy components and the AI components are imported from a subpath, not the barrel. */
-export const IMPORT_SUBPATHS: Readonly<Record<string, string>> = {
-  Editor: runtimeModule("react", "editor"),
-  DataTable: runtimeModule("react", "data-table"),
-  BarChart: runtimeModule("react", "chart"),
-  LineChart: runtimeModule("react", "chart"),
-  AreaChart: runtimeModule("react", "chart"),
-  PieChart: runtimeModule("react", "chart"),
-  DonutChart: runtimeModule("react", "chart"),
-  RadarChart: runtimeModule("react", "chart"),
-  // The AI interface components are not in the main barrel: the `react/ai` subpath holds them.
-  MessageList: runtimeModule("react", "ai"),
-  Message: runtimeModule("react", "ai"),
-  StreamingText: runtimeModule("react", "ai"),
-  CodeBlock: runtimeModule("react", "ai"),
-  PromptInput: runtimeModule("react", "ai"),
-  PromptAttachments: runtimeModule("react", "ai"),
-  PromptTrigger: runtimeModule("react", "ai"),
-  PromptSuggestions: runtimeModule("react", "ai"),
-  ToolCall: runtimeModule("react", "ai"),
-  Reasoning: runtimeModule("react", "ai"),
-  Citations: runtimeModule("react", "ai"),
-  Confirmation: runtimeModule("react", "ai"),
-  TaskList: runtimeModule("react", "ai"),
-  UsageMeter: runtimeModule("react", "ai"),
-  MessageFeedback: runtimeModule("react", "ai"),
-  SourceCard: runtimeModule("react", "ai"),
-  ResponseError: runtimeModule("react", "ai"),
-  WorkingStatus: runtimeModule("react", "ai"),
-};
 
 export interface PartNode {
   name: string;
@@ -81,21 +59,10 @@ export interface ComponentFacts {
   partNames: string[];
 }
 
-/** `previousTrigger` and `progress-bar` as a component name takes them: `PreviousTrigger`. */
-export function pascal(part: string): string {
-  return part
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join("");
-}
-
-/** The JSX name a part of `component` has: `DialogTitle`; the root part is the component itself. */
-export function partTag(component: string, part: string): string {
-  return part === "root" ? component : `${component}${pascal(part)}`;
-}
-
 /** The option types as a framework's props take them: a value, not Core's accessor around it. */
 export function plainType(type: string): string {
+  // A command with no arguments is still a callback, even when it returns nothing.
+  if (type === "() => void") return type;
   const live = /^Live<(.+)>$/.exec(type);
   if (live?.[1]) return live[1];
   const either = /^(.+) \| \(\(\) => \1\)$/.exec(type);
@@ -162,9 +129,7 @@ function recordOptions(record: RegistryComponentSchema | undefined): FactOption[
 }
 
 /**
- * The facts of a component, by name (any case). `record` is its registry JSON, read for the React
- * props of a component Core's specification has no options for, and for the props the
- * specification's options leave out.
+ * Merge the component's Core facts with the React props and overrides in its registry record.
  */
 export function componentFacts(
   name: string,
@@ -178,8 +143,12 @@ export function componentFacts(
     ? buildTree(entry.component, specs)
     : entry.parts.map((part) => ({ name: part, roles: [], states: [], children: [] }));
   const options = specified ? specOptions(entry.name, specs) : [];
-  const known = new Set(options.map((option) => option.name));
-  for (const option of recordOptions(record)) if (!known.has(option.name)) options.push(option);
+  const known = new Map(options.map((option) => [option.name, option]));
+  for (const option of recordOptions(record)) {
+    const core = known.get(option.name);
+    if (core) Object.assign(core, option);
+    else options.push(option);
+  }
   return {
     name: entry.name,
     ...(entry.component === undefined ? {} : { component: entry.component }),
@@ -194,55 +163,6 @@ export function componentFacts(
     keyboard: specs.flatMap((spec) => spec.facts.keyboard ?? []),
     partNames: flatten(parts),
   };
-}
-
-/** Every component name Core's registry knows. */
-export function componentNames(): string[] {
-  return componentRegistry.map((entry) => entry.name);
-}
-
-/** Edit distance where swapping two neighbouring letters counts once. */
-export function distance(a: string, b: string): number {
-  const rows: number[][] = [];
-  for (let row = 0; row <= a.length; row++) {
-    rows[row] = [row];
-    for (let column = 1; column <= b.length; column++) {
-      if (row === 0) {
-        (rows[0] as number[])[column] = column;
-        continue;
-      }
-      const cost = a[row - 1] === b[column - 1] ? 0 : 1;
-      let best = Math.min(
-        (rows[row - 1]?.[column] ?? 0) + 1,
-        (rows[row]?.[column - 1] ?? 0) + 1,
-        (rows[row - 1]?.[column - 1] ?? 0) + cost,
-      );
-      if (row > 1 && column > 1 && a[row - 1] === b[column - 2] && a[row - 2] === b[column - 1])
-        best = Math.min(best, (rows[row - 2]?.[column - 2] ?? 0) + 1);
-      (rows[row] as number[])[column] = best;
-    }
-  }
-  return rows[a.length]?.[b.length] ?? 0;
-}
-
-/**
- * The candidate closest to `wanted`, if one is close enough to be a slip of the pen: the same
- * word in another case, or a few letters off for its length.
- */
-export function nearest(wanted: string, candidates: Iterable<string>): string | undefined {
-  const lower = wanted.toLowerCase();
-  let best: string | undefined;
-  let bestDistance = Number.POSITIVE_INFINITY;
-  const allowed = wanted.length >= 12 ? 3 : wanted.length >= 8 ? 2 : wanted.length >= 5 ? 1 : 0;
-  for (const candidate of candidates) {
-    if (candidate === wanted) continue;
-    const found = candidate.toLowerCase() === lower ? 0 : distance(lower, candidate.toLowerCase());
-    if (found <= allowed && found < bestDistance) {
-      best = candidate;
-      bestDistance = found;
-    }
-  }
-  return best;
 }
 
 /** The import line for a component, with the compound names the React package exports. */
@@ -301,12 +221,6 @@ export function renderSpec(facts: ComponentFacts, compound: readonly string[] = 
 
 const SITE = "https://ui.wei-dev.com";
 
-/** An import from WeiUI's React runtime, under the internal or the published name. */
-const REACT_IMPORT = new RegExp(
-  `^import\\s[^;]*?from\\s*["'](?:@weiui|${packageName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})\\/react[^"']*["'];?\\n+`,
-  "gm",
-);
-
 /**
  * The answer to "what is this component": purpose, import, parts, options, the docs page's keyboard
  * and accessibility notes, one example, and where to read more.
@@ -317,9 +231,20 @@ export function renderComponent(facts: ComponentFacts, record?: RegistryComponen
   out.push(renderSpec(facts, record?.compound));
   if (record && record.accessibility.length > 0)
     out.push("keyboard and accessibility:", ...record.accessibility.map((note) => `- ${note}`));
-  const example = record?.examples[0];
-  // The import line above already says what the example imports from the package.
-  const code = example?.code.replace(REACT_IMPORT, "");
+  // Drop only bindings already listed by renderSpec. Keep siblings, aliases and other modules.
+  const root = reactExport(facts.name);
+  const bindings = new Set([root, ...(record?.compound ?? [])]);
+  const code = record?.examples[0]?.code.replace(
+    /^import\s*\{([^{}]+)\}\s*from\s*["']([^"']+)["'];?[ \t]*(?:\r?\n|$)/gm,
+    (line, names: string, path: string) => {
+      if (path !== (IMPORT_SUBPATHS[root] ?? runtimeModule("react"))) return line;
+      const extra = names
+        .split(",")
+        .map((name) => name.trim())
+        .filter((name) => name && !bindings.has(name));
+      return extra.length ? `import { ${extra.join(", ")} } from "${path}";\n` : "";
+    },
+  );
   if (code) out.push("example:", "```tsx", code.trim(), "```");
   const docs = record?.docs ? ` Docs: ${SITE}${record.docs}.` : "";
   out.push(`more: get_example for other runtimes or variants.${docs}`);

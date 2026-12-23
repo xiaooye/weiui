@@ -1,4 +1,4 @@
-import { pascal } from "./component-facts.js";
+import { pascal } from "./component-names.js";
 import { type JsxFile, readJsx } from "./jsx.js";
 import { readHtml } from "./read-html.js";
 import { readSvelte } from "./read-svelte.js";

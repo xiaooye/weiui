@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/chip.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f01ce285a6340c95
+// @generated dcf736da75bf39b0
 "use client";
 import {
   chipStrings as chipDefaults,
@@ -47,7 +47,7 @@ export interface ChipProps
   size?: "sm" | "md" | "lg";
   /** @remarks Filled or outlined appearance of the chip. */
   variant?: "filled" | "outlined";
-  /** Called as it is removeed. */
+  /** Handles the remove event. */
   onRemove?: () => void;
   /** The content of its `icon` slot. */
   icon?: ReactNode;

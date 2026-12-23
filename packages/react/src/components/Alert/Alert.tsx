@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/alert.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 267612d3c0d60e2b
+// @generated 33025b4d320fa012
 "use client";
 import type { AlertController, AlertVariant } from "@weiui/core";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -25,7 +25,7 @@ export interface AlertProps
   color?: AlertVariant;
   /** Whether it has a dismiss button. */
   dismissible?: boolean;
-  /** Called as it is dismissed. */
+  /** Handles the dismiss event. */
   onDismiss?: () => void;
   /** The content of its `icon` slot. */
   icon?: ReactNode;
