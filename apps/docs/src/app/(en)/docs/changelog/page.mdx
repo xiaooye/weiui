@@ -2,6 +2,11 @@
 
 See the [confirmed npm releases](/facts.json) for package versions and the [package changelog](https://github.com/xiaooye/weiui/blob/main/packages/ui/CHANGELOG.md) for upgrade notes.
 
+## 0.5.2
+
+- The [agent kit](/docs/ai-guide) now shows how to use Preview AI components in the framework you selected. For an existing Vue project, preview the update with `npx @wx-dev/ui-cli@0.5.2 agent-kit --framework vue --dry-run`. Review the generated files, then run the same command without `--dry-run` to apply the changes.
+- The CLI and MCP now link directly to [Form](/docs/components/form#form). Its accessibility notes no longer include keyboard shortcuts or roles from other controls on the page.
+
 ## 0.5.1
 
 - If a focus handler reopens a view as it closes, the interrupted exit no longer leaves the view `inert` or `aria-hidden`.
