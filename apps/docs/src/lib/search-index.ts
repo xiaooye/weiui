@@ -65,7 +65,8 @@ const groupOf = (href: string): SearchEntry["group"] =>
 /**
  * One entry for every page, and one for every component a page documents: a page such as
  * Overlays holds Dialog, Tooltip and Popover, and a search for "Dialog" must find it, at its
- * section (the heading above its `<Runtimes>` line, or its generated API reference).
+ * section. Prefer an explicit Runtimes marker, then the component's own heading
+ * and introduction, falling back to its generated API reference.
  */
 export function buildSearchIndex(
   locale: Locale = DEFAULT_LOCALE,
@@ -109,6 +110,7 @@ export function buildSearchIndex(
     entries.push(entry);
 
     const sections = new Map<string, string>();
+    const namedSections = new Map<string, { id: string; start: number }>();
     const localNames = new Map<string, string>();
     const lines = raw.replace(/\r\n/g, "\n").split("\n");
     // A translation's headings have the English page's ids, by position (`rehype-translated-ids`).
@@ -129,7 +131,11 @@ export function buildSearchIndex(
         const id = ids[seen++]?.id ?? slugOf(h[2]);
         const label = /^([^（）]+)（([A-Za-z][A-Za-z0-9]*)）$/.exec(h[2]);
         if (label?.[1] && label[2]) localNames.set(label[2], label[1].trim());
-        if (h[1].length === 2 || h[1].length === 3) heading = id;
+        if (h[1].length === 2 || h[1].length === 3) {
+          heading = id;
+          const name = label?.[2] ?? h[2].trim();
+          if (!namedSections.has(name)) namedSections.set(name, { id, start: index + 1 });
+        }
         if (h[1].length === 2 && entry.group === "Guide" && id) {
           passages.push({ id, title: plain(h[2]), start: index });
         }
@@ -149,7 +155,20 @@ export function buildSearchIndex(
     }
     for (const match of raw.matchAll(/<ApiReference\s+component="([^"]+)"/g)) {
       const name = match[1] ?? "";
-      if (!sections.has(name)) sections.set(name, `#${apiId(name)}\u0000${name} API reference`);
+      if (sections.has(name)) continue;
+      // A section such as Form can document a component without a Runtimes line.
+      const section = namedSections.get(name);
+      const intro =
+        section &&
+        lines
+          .slice(section.start)
+          .find((line) => line.trim())
+          ?.trim();
+      if (section && intro && !/^(?:#|<|```|---)/.test(intro)) {
+        sections.set(name, `#${section.id}\u0000${plain(intro)}`);
+      } else {
+        sections.set(name, `#${apiId(name)}\u0000${name} API reference`);
+      }
     }
     for (const [name, value] of sections) {
       const [anchor = "", about = ""] = value.split("\u0000");
