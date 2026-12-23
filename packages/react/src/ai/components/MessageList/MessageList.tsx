@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message-list.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 80bbe069b3c52d59
+// @generated 34e3472eb734e3ac
 "use client";
 import type { MessageListController } from "@weiui/core/ai";
 import {
@@ -71,13 +71,13 @@ export interface MessageListProps
    * it).
    */
   announce?: "status" | "sentences" | "complete";
-  /** Called as it is loadHistoryed. */
+  /** Handles the loadHistory event. */
   onLoadHistory?: () => void;
-  /** Called as it is stuckChangeed. */
+  /** Handles the stuckChange event. */
   onStuckChange?: (stuck: boolean) => void;
-  /** Called as it is requestVisibleed. */
+  /** Handles the requestVisible event. */
   onRequestVisible?: (index: number) => void;
-  /** Called as it is leaveed. */
+  /** Handles the leave event. */
   onLeave?: (direction: "before" | "after") => void;
   /** The content of its `jumpToLatest` slot. */
   jumpToLatest?: ReactNode;

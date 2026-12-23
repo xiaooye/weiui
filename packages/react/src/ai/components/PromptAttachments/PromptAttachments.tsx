@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-attachments.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0590d394cc12f22b
+// @generated 7e614558d484fae1
 "use client";
 import type { FileRejection } from "@weiui/core";
 import type {
@@ -59,11 +59,11 @@ export interface PromptAttachmentsProps {
   defaultAttachments?: readonly CorePromptAttachment[];
   /** Called with the attachments an interaction asks for. */
   onAttachmentsChange?: (attachments: readonly CorePromptAttachment[]) => void;
-  /** Called as it is filesAccepteded. */
+  /** Handles the filesAccepted event. */
   onFilesAccepted?: (added: readonly CorePromptAttachment[]) => void;
-  /** Called as it is rejected. */
+  /** Handles the reject event. */
   onReject?: (rejection: FileRejection) => void;
-  /** Called as it is retryed. */
+  /** Handles the retry event. */
   onRetry?: (id: string) => void;
   /** Attachment picker, list, drop overlay and rejection parts. */
   children?: ReactNode;

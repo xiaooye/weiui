@@ -437,6 +437,9 @@
       "dependsOn": ["@weiui/core#build"],
       "inputs": [
         "scripts/build-registry.ts",
+        "scripts/react-examples.ts",
+        "scripts/ai-examples.ts",
+        "src/lib/api-reference-types.ts",
         "$TURBO_ROOT$/packages/ui/package.json",
         "scripts/registry-schema.ts",
         "src/app/?en?/docs/ai-components/page.mdx",

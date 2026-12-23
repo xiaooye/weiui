@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/response-error.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9b4d5a39b05180f2
+// @generated 494f33c7f2561f08
 "use client";
 import { focusClosestOnRemoval } from "@weiui/core";
 import type { ResponseErrorController } from "@weiui/core/ai";
@@ -64,7 +64,7 @@ export interface ResponseErrorProps
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
-  /** Called as it is retryed. */
+  /** Handles the retry event. */
   onRetry?: () => void;
   /** Custom error display replacing the default message and retry composition. */
   children?: ReactNode;

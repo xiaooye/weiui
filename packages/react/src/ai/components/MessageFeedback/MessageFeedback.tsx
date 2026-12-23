@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message-feedback.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6d10e2bcdac4f71f
+// @generated f73da5073f1b05ae
 "use client";
 import type { CollectionItem } from "@weiui/core";
 import type {
@@ -57,7 +57,7 @@ export interface MessageFeedbackProps
   comment?: boolean;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: FeedbackValue) => void;
-  /** Called as it is submited. */
+  /** Handles the submit event. */
   onSubmit?: (submission: MessageFeedbackSubmission) => void;
   /** The content of its `upIcon` slot. */
   upIcon?: ReactNode;

@@ -1,7 +1,7 @@
 import { partIdentity } from "@weiui/core";
 import { getComponentMetadata } from "@weiui/core/registry";
 import { type PartLocation, partPlacement, specsOfComponent } from "@weiui/core/spec";
-import { componentNames, IMPORT_SUBPATHS, nearest, partTag, pascal } from "./component-facts.js";
+import { componentNames, IMPORT_SUBPATHS, nearest, partTag, pascal } from "./component-names.js";
 import { attribute, camel, type JsxElement, type JsxFile, readJsx } from "./jsx.js";
 import {
   focusable,

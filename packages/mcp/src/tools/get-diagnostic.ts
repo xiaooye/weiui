@@ -1,4 +1,4 @@
-import { nearest } from "../component-facts.js";
+import { nearest } from "../component-names.js";
 import { diagnosticEntries, findDiagnostic, renderDiagnostic } from "../diagnostics-table.js";
 
 export interface GetDiagnosticInput {

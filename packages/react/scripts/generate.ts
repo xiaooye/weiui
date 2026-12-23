@@ -2084,7 +2084,7 @@ return ${body};
       omitted.add(name);
       destructured.push(name);
       fields.push(
-        `${doc(`Called as it is ${event}ed.`)}${name}?: (${this.eventParams(event, part)}) => void;`,
+        `${doc(`Handles the ${event} event.`)}${name}?: (${this.eventParams(event, part)}) => void;`,
       );
     }
     for (const each of part.uses.slots) {
