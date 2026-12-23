@@ -24,7 +24,7 @@
 </p>
 
 <!-- weiui:release -->
-**[WeiUI 0.5.2](https://www.npmjs.com/package/@wx-dev/ui/v/0.5.2)** · 93 components · 14 MCP tools
+**[WeiUI 0.5.3](https://www.npmjs.com/package/@wx-dev/ui/v/0.5.3)** · 93 components · 14 MCP tools
 
 React **93** · Vue **90** · Svelte **90** · Web Components **90**
 <!-- /weiui:release -->

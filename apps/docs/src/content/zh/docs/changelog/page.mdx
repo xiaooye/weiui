@@ -2,6 +2,11 @@
 
 查看[已在 npm 发布的版本](/facts.json)和[各版本的升级说明](https://github.com/xiaooye/weiui/blob/main/packages/ui/CHANGELOG.md)。
 
+## 0.5.3
+
+- [注册表](/registry/index.json)中的 93 个组件都已提供摘要和文档链接。索引保留指向 JSON 记录的 `url`，新增可选的 `docs` 字段，指向对应文档。
+- 用 [MCP 服务器](/docs/ai-guide)搜索 `token budget`，可直接跳到 [UsageMeter](/docs/ai-components#usagemeter)。18 个预览版 AI 组件各有独立小节。CLI 离线组件页也提供文档链接，可运行 `npx @wx-dev/ui-cli@0.5.3 docs GridItem` 查看。
+
 ## 0.5.2
 
 - [代理工具包](/docs/ai-guide)会根据所选框架说明如何使用预览版 AI 组件。已有 Vue 项目可先运行 `npx @wx-dev/ui-cli@0.5.2 agent-kit --framework vue --dry-run` 预览改动。核对生成文件后，去掉 `--dry-run` 再执行一次即可更新。
