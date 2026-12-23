@@ -11,6 +11,8 @@ import { ProgressBarDemo } from "../../../../../components/demos/ProgressBarDemo
 
 <Runtimes name="Toast" />
 
+短暂显示操作结果，支持操作按钮、自动消失和异步任务状态提示。
+
 <RuntimeTabs component="Toast" />
 
 需要短暂提示操作结果时，可以在应用中挂载一个 `<Toaster />`，再调用 `toast()` 发送通知。支持四种变体、六个显示位置、自动消失、悬停时暂停计时、堆叠展开和操作按钮。通过 `toast.promise()` 还可连续反馈异步任务状态。
@@ -138,7 +140,11 @@ toast.promise<T>(
 
 返回值为传入的原始 Promise，可使用 `await` 或链式处理。Promise 被拒绝时，会先显示错误通知，再抛出异常。
 
-### Toaster 属性
+### 通知容器（Toaster）
+
+<Runtimes name="Toaster" />
+
+在应用中挂载一次，集中显示通知，并设置通知堆栈在屏幕上的位置。
 
 <RuntimeTabs component="Toaster" />
 

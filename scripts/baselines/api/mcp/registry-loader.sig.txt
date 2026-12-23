@@ -38,6 +38,7 @@ internal:PortabilityClass	as in core/index.sig.txt
 internal:RegistryIndexEntry	interface RegistryIndexEntry
 internal:RegistryIndexEntry.category	category: string
 internal:RegistryIndexEntry.description	description: string
+internal:RegistryIndexEntry.docs	docs?: string
 internal:RegistryIndexEntry.exports	exports?: string[]
 internal:RegistryIndexEntry.name	name: string
 internal:RegistryIndexEntry.runtime	runtime?: RegistryRuntimeMetadata

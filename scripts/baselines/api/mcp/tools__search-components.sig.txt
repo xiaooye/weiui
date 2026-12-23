@@ -8,6 +8,7 @@ SearchComponentsOutput.results	results: SearchResultEntry[]
 SearchResultEntry	interface SearchResultEntry
 SearchResultEntry.category	category: string
 SearchResultEntry.description	description: string
+SearchResultEntry.docs	docs?: string
 SearchResultEntry.name	name: string
 SearchResultEntry.score	score: number
 SearchResultEntry.url	url: string

@@ -16,8 +16,6 @@ import "@weiui/css/ai.css"; // beside tokens.css and weiui.css: a page without a
 | Prompt input | `PromptInput`, `PromptAttachments`, `PromptTrigger`, `PromptSuggestions` | a multi-line field whose one button is Send, then Stop; file attachments; slash commands and mentions; suggested prompts |
 | Agent activity | `ToolCall`, `Reasoning`, `Citations`, `Confirmation`, `TaskList`, `UsageMeter`, `MessageFeedback`, `SourceCard`, `ResponseError`, `WorkingStatus` | what the agent is doing, thinking and citing; approving what it wants to do; the plan, the context used, the thumbs; a failed response with Retry |
 
-<Runtimes name="MessageList" />
-
 ## The data model
 
 You hand the components plain objects. A conversation is a list of `Message`s, each a list of typed parts:
@@ -238,73 +236,181 @@ Only assistant messages are announced: your own message and history that loads o
 
 Generated from the specification and the React types; every component of the three groups is listed here.
 
+### MessageList
+
+<Runtimes name="MessageList" />
+
+A chat log that follows new messages until you scroll up and offers a jump to the latest message.
+
 <RuntimeTabs component="MessageList" />
 
 <ApiReference component="MessageList" />
+
+### Message
+
+<Runtimes name="Message" />
+
+A single chat message with an author, a role, a response status and a body composed of typed parts.
 
 <RuntimeTabs component="Message" />
 
 <ApiReference component="Message" />
 
+### StreamingText
+
+<Runtimes name="StreamingText" />
+
+Renders streaming Markdown, keeps completed blocks intact and displays raw HTML as text.
+
 <RuntimeTabs component="StreamingText" />
 
 <ApiReference component="StreamingText" />
+
+### CodeBlock
+
+<Runtimes name="CodeBlock" />
+
+Displays a code snippet with a language label, a copy button and a toggle for wrapping long lines.
 
 <RuntimeTabs component="CodeBlock" />
 
 <ApiReference component="CodeBlock" />
 
+### PromptInput
+
+<Runtimes name="PromptInput" />
+
+A multiline chat input whose Send button switches to Stop while a response streams.
+
 <RuntimeTabs component="PromptInput" />
 
 <ApiReference component="PromptInput" />
+
+### PromptAttachments
+
+<Runtimes name="PromptAttachments" />
+
+Wraps PromptInput to accept pasted, dropped or selected files and show upload progress and errors.
 
 <RuntimeTabs component="PromptAttachments" />
 
 <ApiReference component="PromptAttachments" />
 
+### PromptTrigger
+
+<Runtimes name="PromptTrigger" />
+
+Wraps PromptInput with a keyboard menu for slash commands and @mentions at the cursor.
+
 <RuntimeTabs component="PromptTrigger" />
 
 <ApiReference component="PromptTrigger" />
+
+### PromptSuggestions
+
+<Runtimes name="PromptSuggestions" />
+
+Inside PromptInput, suggestion buttons fill the draft for editing or send a prompt immediately.
 
 <RuntimeTabs component="PromptSuggestions" />
 
 <ApiReference component="PromptSuggestions" />
 
+### ToolCall
+
+<Runtimes name="ToolCall" />
+
+Shows a tool's name and call status. Expand the details to inspect its input and output as text.
+
 <RuntimeTabs component="ToolCall" />
 
 <ApiReference component="ToolCall" />
+
+### Reasoning
+
+<Runtimes name="Reasoning" />
+
+Shows elapsed time and a collapsible panel for reasoning text provided by the application.
 
 <RuntimeTabs component="Reasoning" />
 
 <ApiReference component="Reasoning" />
 
+### Citations
+
+<Runtimes name="Citations" />
+
+Links numbered citations to sources with previews on hover or keyboard focus.
+
 <RuntimeTabs component="Citations" />
 
 <ApiReference component="Citations" />
+
+### Confirmation
+
+<Runtimes name="Confirmation" />
+
+Asks users to approve or deny an action. Approval waits for the tool arguments to finish streaming.
 
 <RuntimeTabs component="Confirmation" />
 
 <ApiReference component="Confirmation" />
 
+### TaskList
+
+<Runtimes name="TaskList" />
+
+Shows an agent's plan with tasks, subtasks, progress, the current step and each task's status.
+
 <RuntimeTabs component="TaskList" />
 
 <ApiReference component="TaskList" />
+
+### UsageMeter
+
+<Runtimes name="UsageMeter" />
+
+Tracks token budget or context window usage and warns when it reaches a threshold.
 
 <RuntimeTabs component="UsageMeter" />
 
 <ApiReference component="UsageMeter" />
 
+### MessageFeedback
+
+<Runtimes name="MessageFeedback" />
+
+Lets users rate a response with thumbs up or down, clear a rating or explain their feedback.
+
 <RuntimeTabs component="MessageFeedback" />
 
 <ApiReference component="MessageFeedback" />
+
+### SourceCard
+
+<Runtimes name="SourceCard" />
+
+Shows a source, file or artifact with a validated link or an action handled by the app.
 
 <RuntimeTabs component="SourceCard" />
 
 <ApiReference component="SourceCard" />
 
+### ResponseError
+
+<Runtimes name="ResponseError" />
+
+Explains a failed response with optional details and a retry button for recoverable errors.
+
 <RuntimeTabs component="ResponseError" />
 
 <ApiReference component="ResponseError" />
+
+### WorkingStatus
+
+<Runtimes name="WorkingStatus" />
+
+Shows work in progress with an activity label, optional elapsed time and reminders for long waits.
 
 <RuntimeTabs component="WorkingStatus" />
 

@@ -42,10 +42,15 @@ export const apiId = (name: string) =>
  * ids by position (`rehype-translated-ids`), so an anchor is the same in every language.
  */
 export function headingIdsOf(source: string): { level: number; id: string }[] {
-  const headings: { level: number; id: string }[] = [];
+  return headingsWithLines(source).map(({ level, id }) => ({ level, id }));
+}
+
+/** Zero-based source lines let the registry quote the section that owns each rendered id. */
+export function headingsWithLines(source: string) {
+  const headings: { level: number; id: string; line: number }[] = [];
   const seen = new Map<string, number>();
   let fence = false;
-  for (const line of source.replace(/\r\n/g, "\n").split("\n")) {
+  for (const [index, line] of source.split(/\r?\n/).entries()) {
     if (/^```/.test(line)) fence = !fence;
     if (fence) continue;
     const heading = /^(#{1,6})\s+(.*)$/.exec(line);
@@ -53,7 +58,11 @@ export function headingIdsOf(source: string): { level: number; id: string }[] {
     const base = slugOf(heading[2]);
     const count = seen.get(base) ?? 0;
     seen.set(base, count + 1);
-    headings.push({ level: heading[1].length, id: count === 0 ? base : `${base}-${count}` });
+    headings.push({
+      level: heading[1].length,
+      id: count === 0 ? base : `${base}-${count}`,
+      line: index,
+    });
   }
   return headings;
 }

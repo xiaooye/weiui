@@ -109,7 +109,11 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
 
 <ApiReference component="Tooltip" />
 
-使用 `TooltipProvider` 为多个 Tooltip 统一配置打开延迟。Provider 本身不渲染 DOM 元素：
+### 提示延迟（TooltipProvider）
+
+<Runtimes name="TooltipProvider" />
+
+为内部的多个工具提示统一设置显示延迟，无需额外的 DOM 元素。
 
 <RuntimeTabs component="TooltipProvider" />
 
@@ -231,7 +235,7 @@ const exit = () => console.log("exit");
 
 <RuntimeTabs component="Toast" />
 
-完整用法见 [Toast、Chip 与 ProgressBar](/docs/components/toast-chip-progress)。常用功能包括：
+使用轻提示短暂反馈操作结果，焦点保留在当前任务上。参见[轻提示设置与示例](/docs/components/toast-chip-progress#toast)。
 
 - 每条 toast 都可以传入 `action={{ label, onClick }}`，渲染一个内联的操作按钮
 - Toaster 的位置可配置（`top-left`、`top-center`、`top-right`、`bottom-left`、`bottom-center`、`bottom-right`）
