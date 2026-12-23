@@ -86,7 +86,7 @@ export function runAgentKit(cwd: string, options: AgentKitOptions = {}): Planned
       planOwned(cwd, `${dir}/references/rules.md`, rulesReference()),
       planOwned(cwd, `${dir}/references/components.md`, componentsReference(index)),
       planOwned(cwd, `${dir}/references/verify.md`, verifyReference(framework)),
-      planOwned(cwd, `${dir}/references/ai-components.md`, aiReference()),
+      planOwned(cwd, `${dir}/references/ai-components.md`, aiReference(framework)),
     );
   }
   if (agents.includes("cursor"))

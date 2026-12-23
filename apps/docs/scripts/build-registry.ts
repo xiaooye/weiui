@@ -294,21 +294,19 @@ function readFileIfExists(path: string): string | null {
 function findMdxSource(
   name: string,
 ): { source: string; section: string; page: string; anchor: string } | null {
-  const slug = toKebab(name);
-  for (const folder of [slug, name.toLowerCase()]) {
-    const source = readFileIfExists(join(DOCS_COMPONENTS_DIR, folder, "page.mdx"));
-    if (source) return { source, section: source, page: folder, anchor: "" };
-  }
-
-  // Scan grouped pages for a `## <Name>` heading.
   if (!existsSync(DOCS_COMPONENTS_DIR)) return null;
-  const entries = readdirSync(DOCS_COMPONENTS_DIR);
+  const dedicated = new Set([toKebab(name), name.toLowerCase()]);
+  const entries = new Set([...dedicated, ...readdirSync(DOCS_COMPONENTS_DIR)]);
+  const heading = new RegExp(`^##[ \\t]+${name}[ \\t]*\\r?$`, "m");
   for (const entry of entries) {
     const mdxPath = join(DOCS_COMPONENTS_DIR, entry, "page.mdx");
     const source = readFileIfExists(mdxPath);
     if (!source) continue;
-    const heading = new RegExp(`^##\\s+${name}\\s*$`, "m");
     const match = heading.exec(source);
+    // Keep the introduction on single-component pages. Form shares its folder with Switch.
+    if (dedicated.has(entry) && (!match || source.split(/^##[ \t]+/m, 3).length < 3)) {
+      return { source, section: source, page: entry, anchor: "" };
+    }
     if (!match) continue;
     // Slice from this heading to the next `## ` heading.
     const start = match.index;

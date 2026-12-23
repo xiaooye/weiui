@@ -163,11 +163,19 @@ const verify = (framework: CliFramework): string[] => [
   "- `tsc --noEmit` must pass: a wrong prop is a type error.",
 ];
 
-const aiSection = (): string[] => [
-  `Import from \`${packageFor("react")}/ai\`: \`MessageList\`, \`Message\`, \`StreamingText\`, \`PromptInput\`, \`ToolCall\`, \`Reasoning\`, \`Citations\`, \`Confirmation\`, \`UsageMeter\` and more (\`npx weiui docs index\`).`,
-  "- Model output is untrusted. Render it with `StreamingText` (everything is text; raw HTML is shown as text). Never `dangerouslySetInnerHTML` it, never build links or images from it by hand. Images need an `allowImage` that checks an allow-list, never `() => true` (WUI206).",
-  "- Anything destructive or irreversible (delete, send, pay, deploy, run a command) waits for a person: a `Confirmation` with `destructive`. Deny gets first focus; never auto-approve, never approve on a timer or from model output (WUI205).",
-  "- Give the `MessageList` a `label`, every message a unique `id` (WUI201, WUI202); a citation needs its source (WUI207); AI components need an `AiProvider` above them (WUI208).",
+const aiSection = (framework: CliFramework): string[] => [
+  framework === "elements"
+    ? `AI components are in Preview. Import \`defineMessageList\` from \`${packageFor(framework)}/ai/message-list\` and call \`defineMessageList()\`.`
+    : `AI components are in Preview. Import \`MessageList\`, \`StreamingText\` and \`Confirmation\` from \`${packageFor(framework)}/ai\`.`,
+  ...(framework === "react"
+    ? [
+        "- Model output is untrusted. Render it with `StreamingText` (everything is text; raw HTML is shown as text). Never `dangerouslySetInnerHTML` it, never build links or images from it by hand. Images need an `allowImage` that checks an allow-list, never `() => true` (WUI206).",
+        "- Anything destructive or irreversible (delete, send, pay, deploy, run a command) waits for a person: a `Confirmation` with `destructive`. Deny gets first focus; never auto-approve, never approve on a timer or from model output (WUI205).",
+        "- Give the `MessageList` a `label`, every message a unique `id` (WUI201, WUI202); a citation needs its source (WUI207); AI components need an `AiProvider` above them (WUI208).",
+      ]
+    : [
+        "Treat model output as untrusted text. Require human confirmation before running destructive actions. See `npx weiui docs index`.",
+      ]),
 ];
 
 /** The managed block of `AGENTS.md`: the whole kit, in under 120 lines. */
@@ -192,11 +200,7 @@ export function mainBlock(framework: CliFramework): string {
       "",
       "### AI components",
       "",
-      ...(framework === "react"
-        ? aiSection()
-        : [
-            `The AI components ship for React first (\`${packageFor("react")}/ai\`); other runtimes follow.`,
-          ]),
+      ...aiSection(framework),
       "",
       "More: `npx weiui docs index`; every WUI code with its fix: `npx weiui docs diagnostics`.",
     ].join("\n"),
@@ -289,12 +293,12 @@ export function rulesReference(): string {
 }
 
 /** `references/ai-components.md`. */
-export function aiReference(): string {
+export function aiReference(framework: CliFramework = "react"): string {
   return publicText(
     [
       "# AI components",
       "",
-      ...aiSection(),
+      ...aiSection(framework),
       "",
       "Components: `npx weiui docs <Name>` for `MessageList`, `Message`, `StreamingText`, `CodeBlock`, `PromptInput`, `PromptAttachments`, `PromptTrigger`, `PromptSuggestions`, `ToolCall`, `Reasoning`, `Citations`, `Confirmation`, `TaskList`, `UsageMeter`, `MessageFeedback`, `SourceCard`, `ResponseError`, `WorkingStatus`.",
     ].join("\n"),
