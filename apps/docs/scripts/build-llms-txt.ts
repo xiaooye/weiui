@@ -219,15 +219,11 @@ export function stripMdxJsx(raw: string, locale: Locale): string {
   return out.replace(/\n{3,}/g, "\n\n").trim();
 }
 
-/** The components a docs page is the source of: its own, or each `## Name` section of a grouped page. */
-function coveredComponents(raw: string, segments: string[]): string[] {
-  if (segments[0] !== "components" || segments.length !== 2) return [];
-  const page = (segments[1] ?? "").replace(/-/g, "");
+/** Use the registry's section ownership for every translation, including nested AI references. */
+function coveredComponents(href: string): string[] {
   return buildRegistryRecords()
-    .map((record) => record.name)
-    .filter(
-      (name) => name.toLowerCase() === page || new RegExp(`^##\\s+${name}\\s*$`, "m").test(raw),
-    );
+    .filter((record) => record.docs?.split("#")[0] === href)
+    .map((record) => record.name);
 }
 
 /**
@@ -250,7 +246,7 @@ export function readDocs(root = DOCS_ROOT, locale: Locale = DEFAULT_LOCALE): Doc
     const isComponent = segments[0] === "components" && segments.length === 2;
     const isFoundation = segments.length === 1 && FOUNDATION_SLUGS.has(segments[0] ?? "");
     const kind: DocPage["kind"] = isComponent ? "component" : isFoundation ? "foundation" : "guide";
-    pages.push({ title, description, body, href, kind, covers: coveredComponents(raw, segments) });
+    pages.push({ title, description, body, href, kind, covers: coveredComponents(href) });
   }
   return pages.sort((a, b) => a.href.localeCompare(b.href));
 }

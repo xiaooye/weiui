@@ -31,6 +31,8 @@ import {
 import { builtinModules } from "node:module";
 import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { readTarball } from "../../../scripts/lib/assembled.mjs";
 import { narrowElementsImports } from "./elements-imports.mjs";
 import { attachMaps } from "./source-maps.mjs";
@@ -391,6 +393,54 @@ function reusePack(finalDir, previous, item, tarballs) {
   }
 }
 
+/**
+ * Keep related offline pages close enough for gzip's 32 KiB history to reuse
+ * their shared text. Move whole npm entries, including the original headers
+ * and padding. Leave archives with extended headers or links in npm order.
+ */
+function compressCompanion(file) {
+  const original = readFileSync(file);
+  const tar = gunzipSync(original);
+  const entries = [];
+  let offset = 0;
+  while (offset + 512 <= tar.length) {
+    const header = tar.subarray(offset, offset + 512);
+    if (header.every((byte) => byte === 0)) break;
+    if (header[156] !== 48 && header[156] !== 0) return;
+    const size = Number.parseInt(header.toString("ascii", 124, 136), 8);
+    const end = offset + 512 + Math.ceil(size / 512) * 512;
+    if (!Number.isSafeInteger(end) || end <= offset || end > tar.length) return;
+    const text = tar.toString("utf8", offset + 512, offset + 512 + size);
+    const phrases = new Set();
+    for (let i = 0; i + 8 <= text.length; i++) phrases.add(text.slice(i, i + 8));
+    entries.push({ bytes: tar.subarray(offset, end), phrases });
+    offset = end;
+  }
+  // Only the small CLI and MCP bundles use this quadratic ordering pass.
+  // Ties keep npm's deterministic order.
+  const ordered = [];
+  let next = 0;
+  while (entries.length) {
+    const [current] = entries.splice(next, 1);
+    ordered.push(current.bytes);
+    let best = -1;
+    for (const [i, candidate] of entries.entries()) {
+      let shared = 0;
+      for (const phrase of candidate.phrases) if (current.phrases.has(phrase)) shared++;
+      if (shared > best) {
+        next = i;
+        best = shared;
+      }
+    }
+  }
+  const compressed = gzipSync(Buffer.concat([...ordered, tar.subarray(offset)]), { level: 9 });
+  if (compressed.length >= original.length) return;
+  const files = readTarball(file);
+  writeFileSync(file, compressed);
+  if (!isDeepStrictEqual(files, readTarball(file)))
+    throw new Error(`Companion compression changed the contents of ${file}`);
+}
+
 /** Assembles every published package into `outDir`; returns what it built. */
 export async function assemble({
   maps = false,
@@ -678,6 +728,7 @@ export async function assemble({
         if (result.status !== 0) throw new Error(`npm pack ${item.name} failed:\n${result.stderr}`);
         const [info] = JSON.parse(result.stdout.slice(result.stdout.indexOf("[")));
         item.tarball = join(tarballs, info.filename);
+        if (!maps && (item.role === "cli" || item.role === "mcp")) compressCompanion(item.tarball);
       }
       const files = readTarball(item.tarball);
       const archive = readFileSync(item.tarball);

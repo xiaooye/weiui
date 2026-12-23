@@ -109,7 +109,11 @@ Tooltips open on both pointer hover and keyboard focus, so users navigating with
 
 <ApiReference component="Tooltip" />
 
-`TooltipProvider` gives the tooltips inside it one open delay, and renders no element of its own:
+### TooltipProvider
+
+<Runtimes name="TooltipProvider" />
+
+Sets a shared opening delay for nested tooltips without adding a wrapper element.
 
 <RuntimeTabs component="TooltipProvider" />
 
@@ -231,7 +235,7 @@ The menu content is anchored to the trigger and placed by Core (`position: fixed
 
 <RuntimeTabs component="Toast" />
 
-Toast is documented on [Toast, Chip & ProgressBar](/docs/components/toast-chip-progress). Highlights from Wave 5b:
+Use a toast for brief feedback that leaves focus on the current task. See [Toast setup and examples](/docs/components/toast-chip-progress#toast).
 
 - Each toast accepts an `action={{ label, onClick }}` to render an inline action button
 - Toaster position is configurable (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`)

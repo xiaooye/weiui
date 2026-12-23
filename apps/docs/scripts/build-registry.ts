@@ -20,6 +20,7 @@ import {
   IMPORT_SUBPATHS,
 } from "../../../packages/mcp/src/component-facts";
 import ui from "../../../packages/ui/package.json" with { type: "json" };
+import { headingsWithLines } from "../src/lib/internal-links";
 import type {
   RegistryComponentSchema,
   RegistryExampleSchema,
@@ -52,7 +53,7 @@ const REACT_COMPONENTS_DIR = join(
   "src",
   "components",
 );
-const DOCS_COMPONENTS_DIR = join(process.cwd(), "src", "app", "(en)", "docs", "components");
+const DOCS_DIR = join(process.cwd(), "src", "app", "(en)", "docs");
 
 /**
  * Component -> category bucket. Keeps registry consumers (CLI `list --category`,
@@ -287,38 +288,44 @@ function readFileIfExists(path: string): string | null {
   return readFileSync(path, "utf-8");
 }
 
-/**
- * Locate the MDX doc page that covers this component. Grouped pages
- * (overlays, data, form, etc.) win when no dedicated slug exists.
- */
-function findMdxSource(
-  name: string,
-): { source: string; section: string; page: string; anchor: string } | null {
-  if (!existsSync(DOCS_COMPONENTS_DIR)) return null;
-  const dedicated = new Set([toKebab(name), name.toLowerCase()]);
-  const entries = new Set([...dedicated, ...readdirSync(DOCS_COMPONENTS_DIR)]);
-  const heading = new RegExp(`^##[ \\t]+${name}[ \\t]*\\r?$`, "m");
-  for (const entry of entries) {
-    const mdxPath = join(DOCS_COMPONENTS_DIR, entry, "page.mdx");
-    const source = readFileIfExists(mdxPath);
+interface ComponentDoc {
+  href: string;
+  section: string;
+}
+
+/** Index each page once. As in site search, a Runtimes marker can name a section
+ * whose heading is descriptive ("Charts", "StackItem props") or nested. */
+function componentDocs() {
+  const dir = join(DOCS_DIR, "components");
+  const paths = existsSync(dir) ? readdirSync(dir).map((slug) => `components/${slug}`) : [];
+  const pages = new Map<string, ComponentDoc>();
+  const sections = new Map<string, ComponentDoc>();
+  for (const path of [...paths, "ai-components"]) {
+    const source = readFileIfExists(join(DOCS_DIR, path, "page.mdx"));
     if (!source) continue;
-    const match = heading.exec(source);
-    // Keep the introduction on single-component pages. Form shares its folder with Switch.
-    if (dedicated.has(entry) && (!match || source.split(/^##[ \t]+/m, 3).length < 3)) {
-      return { source, section: source, page: entry, anchor: "" };
+    const href = `/docs/${path}`;
+    const lines = source.split(/\r?\n/);
+    const headings = headingsWithLines(source).filter(({ level }) => level === 2 || level === 3);
+    const grouped = headings.filter(({ level }) => level === 2).length > 1;
+    if (path.startsWith("components/")) pages.set(path, { href, section: source });
+    for (const [i, heading] of headings.entries()) {
+      const { line, id, level } = heading;
+      const intro = lines.slice(line + 1, headings[i + 1]?.line).join("\n");
+      const marker = /^\s*<Runtimes name="(\w+)"/.exec(intro)?.[1];
+      const name = marker ?? (level === 2 ? lines[line]?.slice(3).trim() : undefined);
+      if (!name) continue;
+      // Prefer the component's own grouped guide over a cross-reference (Toast in Overlays).
+      if (sections.has(name) && !path.startsWith(`components/${toKebab(name)}-`)) continue;
+      // Keep the introduction on dedicated pages. Form shares its page with Switch.
+      if (!grouped && path === `components/${toKebab(name)}`) continue;
+      const end = headings.slice(i + 1).find((next) => next.level <= level)?.line;
+      sections.set(name, { href: `${href}#${id}`, section: lines.slice(line, end).join("\n") });
     }
-    if (!match) continue;
-    // Slice from this heading to the next `## ` heading.
-    const start = match.index;
-    const rest = source.slice(start + match[0].length);
-    const nextHeading = rest.search(/\n##\s+/);
-    const section =
-      nextHeading === -1
-        ? source.slice(start)
-        : source.slice(start, start + match[0].length + nextHeading);
-    return { source, section, page: entry, anchor: `#${name.toLowerCase()}` };
   }
-  return null;
+  return (name: string) =>
+    sections.get(name) ??
+    pages.get(`components/${toKebab(name)}`) ??
+    pages.get(`components/${name.toLowerCase()}`);
 }
 
 /**
@@ -364,17 +371,17 @@ function extractAccessibility(section: string, limit = 10): string[] {
 }
 
 /**
- * First prose paragraph after the `# Title` line of a page, or the `## Name` line of a section:
+ * First prose paragraph after a page title or a second- or third-level section heading:
  * the component's purpose. Empty when the page has none before its first code block.
  */
 function extractDescriptionFromMdx(source: string): string {
   const withoutFrontmatter = source.replace(/^---[\s\S]*?---\n/, "");
   const lines = withoutFrontmatter.split(/\r?\n/);
-  let sawH1 = false;
+  let sawHeading = false;
   const buffer: string[] = [];
   for (const line of lines) {
-    if (!sawH1) {
-      if (/^#{1,2}\s+/.test(line)) sawH1 = true;
+    if (!sawHeading) {
+      if (/^#{1,3}\s+/.test(line)) sawHeading = true;
       continue;
     }
     const trimmed = line.trim();
@@ -485,13 +492,13 @@ function buildComponent(
   name: string,
   folder: string,
   published: ReadonlySet<string>,
+  mdx: ComponentDoc | undefined,
 ): RegistryComponentSchema {
   const source =
     blueprints.find((b) => b.name === folder)?.entry === "ai"
       ? join(REACT_COMPONENTS_DIR, "..", "ai", "components")
       : REACT_COMPONENTS_DIR;
   const tsxPath = join(source, folder, `${folder}.tsx`);
-  const mdx = findMdxSource(name);
   const description = mdx ? extractDescriptionFromMdx(mdx.section) : "";
   const examples = mdx ? extractExamples(mdx.section, name) : [];
   if (name === "Chart" && !examples.length) {
@@ -551,7 +558,7 @@ function buildComponent(
     ...(Object.keys(childrenIn).length > 0 ? { childrenIn } : {}),
     examples,
     accessibility,
-    ...(mdx ? { docs: `/docs/components/${mdx.page}${mdx.anchor}` } : {}),
+    ...(mdx ? { docs: mdx.href } : {}),
   };
 }
 
@@ -569,6 +576,7 @@ export function buildRegistryRecords(): RegistryComponentSchema[] {
   // A source module may also export internal contexts and helpers. Only the
   // corresponding public entry can tell a consumer which parts they may import.
   const entries = new Map<string, Set<string>>();
+  const docFor = componentDocs();
   recordCache = [...componentFolders()].map(([name, folder]) => {
     const path = IMPORT_SUBPATHS[reactExport(name)];
     const file = path ? `${path.split("/").at(-1)}-entry.ts` : "index.ts";
@@ -578,7 +586,7 @@ export function buildRegistryRecords(): RegistryComponentSchema[] {
       published = new Set(entry.getExportedDeclarations().keys());
       entries.set(file, published);
     }
-    return buildComponent(project, name, folder, published);
+    return buildComponent(project, name, folder, published, docFor(name));
   });
   return recordCache;
 }
@@ -616,6 +624,7 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
       name: component.name,
       category: component.category,
       description: publicText(component.description),
+      docs: component.docs,
       url: `https://ui.wei-dev.com/registry/${component.name}.json`,
       exports: [
         ...new Set([

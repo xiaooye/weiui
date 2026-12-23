@@ -16,8 +16,6 @@ import "@weiui/css/ai.css"; // beside tokens.css and weiui.css: a page without a
 | 提示输入 | `PromptInput`、`PromptAttachments`、`PromptTrigger`、`PromptSuggestions` | 多行输入、发送与停止响应、文件附件、斜杠命令与提及、建议提示词 |
 | 代理活动 | `ToolCall`、`Reasoning`、`Citations`、`Confirmation`、`TaskList`、`UsageMeter`、`MessageFeedback`、`SourceCard`、`ResponseError`、`WorkingStatus` | 工具执行、推理和引用、人工审批、任务进度、上下文用量、消息反馈、来源详情、错误重试及工作状态 |
 
-<Runtimes name="MessageList" />
-
 ## 数据模型
 
 一次对话使用 `Message` 数组表示，每条消息包含一组带类型的片段。将 SDK 返回的数据转换为以下模型即可交给组件渲染。
@@ -238,73 +236,181 @@ checkLink("/relative"); // undefined: not a link
 
 选择所用运行时后，查看各组件的数据类型、属性及部件。以下 API 参考根据组件规范和 React 类型生成。
 
+### 消息列表（MessageList）
+
+<Runtimes name="MessageList" />
+
+对话列表自动跟随新消息，用户向上滚动阅读历史记录时暂停跟随，并提供跳至最新消息的按钮。
+
 <RuntimeTabs component="MessageList" />
 
 <ApiReference component="MessageList" />
+
+### 单条消息（Message）
+
+<Runtimes name="Message" />
+
+按作者、角色和响应状态组织单条消息，正文可由多种类型的内容片段组成。
 
 <RuntimeTabs component="Message" />
 
 <ApiReference component="Message" />
 
+### 流式文本（StreamingText）
+
+<Runtimes name="StreamingText" />
+
+随响应逐步渲染 Markdown，保留已完成的内容块，并将原始 HTML 显示为纯文本。
+
 <RuntimeTabs component="StreamingText" />
 
 <ApiReference component="StreamingText" />
+
+### 代码块（CodeBlock）
+
+<Runtimes name="CodeBlock" />
+
+展示代码片段及其语言标签，支持复制代码和切换长行自动换行。
 
 <RuntimeTabs component="CodeBlock" />
 
 <ApiReference component="CodeBlock" />
 
+### 提示词输入框（PromptInput）
+
+<Runtimes name="PromptInput" />
+
+多行对话输入框在流式响应期间将发送按钮切换为停止按钮，用户仍可继续起草下一条消息。
+
 <RuntimeTabs component="PromptInput" />
 
 <ApiReference component="PromptInput" />
+
+### 提示词附件（PromptAttachments）
+
+<Runtimes name="PromptAttachments" />
+
+包裹 PromptInput，支持粘贴、拖放或选择附件，并显示应用提供的上传进度和错误信息。
 
 <RuntimeTabs component="PromptAttachments" />
 
 <ApiReference component="PromptAttachments" />
 
+### 斜杠命令与提及（PromptTrigger）
+
+<Runtimes name="PromptTrigger" />
+
+包裹 PromptInput，在光标处显示斜杠命令或 @ 提及列表，支持键盘选择。
+
 <RuntimeTabs component="PromptTrigger" />
 
 <ApiReference component="PromptTrigger" />
+
+### 提示词建议（PromptSuggestions）
+
+<Runtimes name="PromptSuggestions" />
+
+放在 PromptInput 内时，点击建议按钮可将提示词填入输入框继续编辑，也可按配置直接发送。
 
 <RuntimeTabs component="PromptSuggestions" />
 
 <ApiReference component="PromptSuggestions" />
 
+### 工具调用（ToolCall）
+
+<Runtimes name="ToolCall" />
+
+展示工具名称和调用状态，展开详情可查看以纯文本呈现的输入参数和输出结果。
+
 <RuntimeTabs component="ToolCall" />
 
 <ApiReference component="ToolCall" />
+
+### 推理详情（Reasoning）
+
+<Runtimes name="Reasoning" />
+
+推理面板默认折叠，用户可展开查看应用提供的推理文本及耗时。
 
 <RuntimeTabs component="Reasoning" />
 
 <ApiReference component="Reasoning" />
 
+### 引用与来源（Citations）
+
+<Runtimes name="Citations" />
+
+将回答中的引用编号链接到来源列表，鼠标悬停或键盘聚焦时可预览对应来源。
+
 <RuntimeTabs component="Citations" />
 
 <ApiReference component="Citations" />
+
+### 操作审批（Confirmation）
+
+<Runtimes name="Confirmation" />
+
+请用户批准或拒绝代理提议的操作，工具参数仍在流式传输时禁用批准按钮。
 
 <RuntimeTabs component="Confirmation" />
 
 <ApiReference component="Confirmation" />
 
+### 任务列表（TaskList）
+
+<Runtimes name="TaskList" />
+
+以有序列表展示代理计划中的任务和子任务，标出整体进度、当前步骤和各项任务的状态。
+
 <RuntimeTabs component="TaskList" />
 
 <ApiReference component="TaskList" />
+
+### 上下文用量（UsageMeter）
+
+<Runtimes name="UsageMeter" />
+
+显示已用 Token 数量及其占预算或上下文窗口的比例，用量越过警告阈值时提示用户。
 
 <RuntimeTabs component="UsageMeter" />
 
 <ApiReference component="UsageMeter" />
 
+### 消息反馈（MessageFeedback）
+
+<Runtimes name="MessageFeedback" />
+
+用户可以对回答点赞或点踩、取消评价，也可通过可选的反馈表单说明原因。
+
 <RuntimeTabs component="MessageFeedback" />
 
 <ApiReference component="MessageFeedback" />
+
+### 来源卡片（SourceCard）
+
+<Runtimes name="SourceCard" />
+
+以卡片展示来源、文件或生成的作品，支持打开通过校验的链接或调用应用提供的打开操作。
 
 <RuntimeTabs component="SourceCard" />
 
 <ApiReference component="SourceCard" />
 
+### 响应错误（ResponseError）
+
+<Runtimes name="ResponseError" />
+
+说明响应失败的原因，可展开查看错误详情，并在允许重试时提供重试按钮。
+
 <RuntimeTabs component="ResponseError" />
 
 <ApiReference component="ResponseError" />
+
+### 工作状态（WorkingStatus）
+
+<Runtimes name="WorkingStatus" />
+
+用文字提示当前正在进行的操作，可显示已用时间，并在等待较久时提醒用户任务仍在进行。
 
 <RuntimeTabs component="WorkingStatus" />
 

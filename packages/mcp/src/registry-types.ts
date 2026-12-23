@@ -79,6 +79,8 @@ export interface RegistryIndexEntry {
   name: string;
   category: string;
   description: string;
+  /** The component's docs path and anchor. Older indexes omit this field. */
+  docs?: string;
   /** Absolute URL to the per-component JSON on the docs site. */
   url: string;
   /** Every name a consumer may import for the component: itself and its compound parts. */

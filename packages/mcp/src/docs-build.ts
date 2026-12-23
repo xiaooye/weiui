@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { docsUrl } from "@weiui/core/distribution";
 import { componentFacts, componentNames, renderSpec } from "./component-facts.js";
 import { renderDiagnosticsDoc } from "./diagnostics-table.js";
 import { renderMigrationDoc } from "./migration/index.js";
@@ -80,11 +81,12 @@ function componentFile(name: string, record: RegistryComponentSchema | undefined
   const head = [`# ${facts.name}`];
   if (record?.description) head.push("", firstParagraph(record.description));
   const notes = (record?.accessibility ?? []).slice(0, MAX_NOTES).map((note) => `- ${unix(note)}`);
+  const link = record?.docs ? ` [${facts.name} docs](${docsUrl}${record.docs})` : "";
   const tail = [
     ...(notes.length > 0 ? ["", "## Usage notes", "", ...notes] : []),
     ...exampleBlock(record),
     "",
-    `More: \`npx weiui describe ${facts.name}\`; diagnostics: docs/diagnostics.md.`,
+    `More: \`npx weiui describe ${facts.name}\`; diagnostics: docs/diagnostics.md.${link}`,
   ];
   const lines = (spec: string[]) => [...head, "", "```text", ...spec, "```", ...tail];
   let spec = renderSpec(facts, record?.compound).split("\n");
