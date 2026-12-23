@@ -2,6 +2,12 @@
 
 See the [confirmed npm releases](/facts.json) for package versions and the [package changelog](https://github.com/xiaooye/weiui/blob/main/packages/ui/CHANGELOG.md) for upgrade notes.
 
+## 0.5.4
+
+- All 93 [registry entries](/registry/index.json) now include a React example. Try `npx @wx-dev/ui-cli@0.5.4 add PromptSuggestions --framework react` to see how to supply suggestions inside a prompt input.
+- The CLI and MCP keep the extra imports that an example needs. For [Form](/docs/components/form#form), that includes Field, FieldLabel and Input. Callback signatures now reflect the React props, including the optional `onDismiss` on Toast.
+- If you filter the registry by category, look for the 18 Preview AI components under `ai`, and Form and SearchInput under `form`. Existing designs need no migration.
+
 ## 0.5.3
 
 - All 93 components in the [registry](/registry/index.json) now have summaries and documentation links. Index entries keep `url` for the JSON record and add an optional `docs` path to the guide.
