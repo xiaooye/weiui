@@ -2,6 +2,11 @@
 
 See the [confirmed npm releases](/facts.json) for package versions and the [package changelog](https://github.com/xiaooye/weiui/blob/main/packages/ui/CHANGELOG.md) for upgrade notes.
 
+## 0.5.3
+
+- All 93 components in the [registry](/registry/index.json) now have summaries and documentation links. Index entries keep `url` for the JSON record and add an optional `docs` path to the guide.
+- Search for `token budget` with the [MCP server](/docs/ai-guide) to find [UsageMeter](/docs/ai-components#usagemeter). Each of the 18 Preview AI components has its own section. The CLI also links to the guide from each offline page. Try `npx @wx-dev/ui-cli@0.5.3 docs GridItem`.
+
 ## 0.5.2
 
 - The [agent kit](/docs/ai-guide) now shows how to use Preview AI components in the framework you selected. For an existing Vue project, preview the update with `npx @wx-dev/ui-cli@0.5.2 agent-kit --framework vue --dry-run`. Review the generated files, then run the same command without `--dry-run` to apply the changes.
