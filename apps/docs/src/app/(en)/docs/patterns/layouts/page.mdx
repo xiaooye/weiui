@@ -5,28 +5,6 @@ import { AdaptiveSettings } from "../../../../../components/demos/AdaptiveSettin
 
 Five canonical app layouts composed entirely from WeiUI primitives. Copy the source, swap your content in, ship.
 
-## Export a working page
-
-From a built WeiUI checkout, choose the page, runtime and language. This command copies the English sign-in page and the local component package to a new directory.
-
-```sh
-node scripts/blocks/export.mjs --block login --framework vue --locale en --out ../login-vue
-cd ../login-vue
-pnpm install
-pnpm dev
-```
-
-Choose `react`, `vue`, `svelte` or `elements` with `--framework`. Run `node scripts/blocks/export.mjs --list` for the machine-readable catalog. Sample data lives in this page only. The examples never send credentials or call a model.
-
-| Page | Option | Connect your app in main.js |
-| --- | --- | --- |
-| Sign in | `login` | Pass `submit(data, signal)` and `recover()` to `connect` |
-| Settings | `settings` | Save with `submit` and guard navigation with `onDirtyChange` |
-| Dashboard | `dashboard` | Return an array of `label` and `count` records from `load(period, signal)` |
-| Conversation | `conversation` | Return an async iterable of plain text chunks from `respond(message, signal)` |
-
-The conversation page uses preview AI components. The dashboard shows counts with text and meters. Charts and [data tables](/docs/components/data) are currently available in React only.
-
 ## 1. Sidebar + Main
 
 The default app shell — persistent navigation on the start side, content on the end. On narrow viewports, move the sidebar into a Drawer (see below).
@@ -375,8 +353,31 @@ export function QueueStatus({ loading, label }: { loading: boolean; label: strin
 }
 ```
 
+React and Vue animate the one element you put in `Presence` and add nothing around it. Svelte renders an extra `<div>` around your content, and Custom Elements have `wui-motion-presence` itself. There the parent lays out the wrapper, not your element:
+
+- In a grid or flex container, put layout styles such as `grid-column` or `flex` on the wrapper. The Svelte `Presence` passes `class`, `style` and other attributes to its `<div>`.
+- In a list, put `Presence` inside the `<li>`. Around it, a `<div>` would end up directly in the `<ul>`.
+
+In versions after 0.5.4, the Svelte `Presence` can use your own element instead of the `<div>`. Pass a `child` snippet and spread `props` on the element:
+
+```svelte
+<script lang="ts">
+  import { Presence } from "@wx-dev/ui/svelte/motion";
+
+  let { open, label }: { open: boolean; label: string } = $props();
+</script>
+
+<ul>
+  <Presence present={open} preset="fade">
+    {#snippet child({ props })}
+      <li {...props}>{label}</li>
+    {/snippet}
+  </Presence>
+</ul>
+```
+
 Choose `fade`, `slide`, `scale` or `collapse`. Give each element one transition owner. A local `data-wui-motion="reduced"` requests a short fade and `none` completes immediately. An ancestor or the operating system can reduce motion further. Keep playback, selection and persistence independent of animation callbacks.
 
 For reordering, capture the current layout with `captureMotionLayout` and pass the snapshot and updated items to `playMotionLayout`. Use stable keys within one container. Keep the final order visible without interpolation across parents, during virtualization or when measurements are unreliable.
 
-See [how to review a layout change in Composer](/docs/ai-guide) and the [versioned workflow catalog](/registry/index.json).
+See [how to review a layout change in Composer](/docs/design-exchange) and the [versioned workflow catalog](/registry/index.json).

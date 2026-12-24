@@ -21,7 +21,7 @@ pnpm dlx @weiui/cli init
 pnpm dlx @weiui/cli init --framework vue --agents agents,claude --dry-run
 ```
 
-需要单独生成项目配置时使用 `--no-agent-kit`，只生成代理文件时使用 `weiui agent-kit`。详见[与 AI 代理一起构建](/docs/ai-guide)。
+需要单独生成项目配置时使用 `--no-agent-kit`，只生成代理文件时使用 `npx @weiui/cli agent-kit`。详见[与 AI 代理一起构建](/docs/ai-guide)。
 
 ### `list`、`describe`、`docs`、`examples`
 
@@ -58,9 +58,4 @@ pnpm dlx @weiui/cli check-usage src/app/page.tsx
 
 ### `tokens build` 和 `tokens validate`
 
-```bash
-pnpm dlx @weiui/cli tokens build --brand "#155dfc" --density compact --out theme.css --dtcg theme.dtcg.json
-pnpm dlx @weiui/cli tokens validate
-```
-
-指定 `--brand` 时，`tokens build` 会生成符合对比度要求的主题。主题生成方式见[主题定制](/docs/theming)。这两个命令通过 `pnpm --filter` 调用 WeiUI 的 tokens 包脚本，目前适用于 WeiUI 仓库内部。在自己的应用中生成主题时，请直接使用 `@weiui/tokens` 的 `createTheme`。
+这两个命令只能在 WeiUI 源码里用。在自己的项目中，请改用 `@weiui/tokens` 的 `createTheme`，见[主题定制](/docs/theming)。

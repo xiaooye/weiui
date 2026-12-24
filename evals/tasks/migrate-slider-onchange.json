@@ -2,7 +2,7 @@
   "id": "migrate-slider-onchange",
   "category": "migration",
   "runtime": "react",
-  "prompt": "This screen was written against an older WeiUI and doesn't type-check any more. Update App.tsx to the current API (the repo has a codemod: `npx weiui migrate`). Keep the behavior: the slider moves the volume text.",
+  "prompt": "This screen was written against an older WeiUI and doesn't type-check any more. Update App.tsx to the current API (the repo has a codemod: `npx @wx-dev/ui-cli migrate`). Keep the behavior: the slider moves the volume text.",
   "context": {
     "kit": ["agents", "claude", "cursor", "copilot"],
     "mcp": true

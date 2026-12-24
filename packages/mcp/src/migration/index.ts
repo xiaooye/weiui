@@ -1,4 +1,4 @@
-import { packageName } from "../package-name.js";
+import { cliPackageName, packageName } from "../package-name.js";
 import {
   importRenames,
   manualChanges,
@@ -120,7 +120,7 @@ export function renderMigrationDoc(): string {
   return [
     "# Migration: old names to new",
     "",
-    "No aliases: the old names are gone. `npx weiui migrate src` lists the rewrites, `--write` applies them.",
+    `No aliases: the old names are gone. \`npx ${cliPackageName} migrate src\` lists the rewrites, \`--write\` applies them.`,
     "A value reports through `onValueChange`; state is `x` / `defaultX` / `onXChange`; intent is `color`.",
     "",
     ...table("Props (React)", rows(["prop", "value", "member"])),
@@ -128,7 +128,7 @@ export function renderMigrationDoc(): string {
     ...table("By hand (the codemod reports these)", rows(["manual"])),
     "## Package names",
     "",
-    `\`npx weiui migrate src --write --package-names\` moves \`@weiui/<pkg>\` imports to \`${packageName}/<pkg>\`.`,
+    `\`npx ${cliPackageName} migrate src --write --package-names\` moves \`@weiui/<pkg>\` imports to \`${packageName}/<pkg>\`.`,
     "",
   ].join("\n");
 }

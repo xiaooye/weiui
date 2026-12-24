@@ -26,33 +26,35 @@ See the [confirmed npm releases](/facts.json) for package versions and the [pack
 ## 0.5.0
 
 - Load the original projection in [Composer](/composer), then paste the `structuredContent` from `edit_design` or just its `proposal`. Select the edits you want and review the net change to each field.
-- [`reviewSelection`](/docs/ai-guide) in `@wx-dev/ui/genui/exchange` (Preview) replays selected operations in their original order. Existing v1 files and the host’s permission and revision checks still apply. See the [upgrade guide](/docs/migration/upgrading).
+- [`reviewSelection`](/docs/design-exchange) in `@wx-dev/ui/genui/exchange` (Preview) replays selected operations in their original order. Existing v1 files and the host’s permission and revision checks still apply. See the [upgrade guide](/docs/migration/upgrading).
 
 ## 0.4.0
 
 - [Composer](/composer) now shows which parts of a host layout you can move and which values you can choose. You can accept larger lyrics while keeping the cover in place. The host reviews and saves the proposal.
-- With the [MCP tools](/docs/ai-guide), pass a public projection to `read_design` to inspect permissions and to `edit_design` to propose changes. Before enabling `choices` in the Preview exchange API, upgrade every reader and bump the host catalog revision. Older readers reject this field.
+- With the [MCP tools](/docs/design-exchange), pass a public projection to `read_design` to inspect permissions and to `edit_design` to propose changes. Before enabling `choices` in the Preview exchange API, upgrade every reader and bump the host catalog revision. Older readers reject this field.
 - Usage checks skip online registry lookups for unlisted application components and icons.
 
 ## 0.3.0
 
 - Share a restricted design with [Composer](/composer). Review individual edits, undo or redo changes and let the host verify the result against its current revision. The file exchange API is in Preview.
 - Add interruptible [motion](/docs/patterns/layouts) in React, Vue, Svelte or Custom Elements. When a user prefers reduced motion, transitions use short fades. Turning motion off applies state changes immediately.
-- Try a fictional music workspace, search a file list and edit grouped settings. The [AI guide](/docs/ai-guide) explains how to find matching workflow information through the CLI, MCP and registry.
+- Try a fictional music workspace, search a file list and edit grouped settings. The [design exchange guide](/docs/design-exchange) explains how to find matching workflow information through the CLI, MCP and registry.
 
 ## 0.2.0
 
-- Review a file offline with `weiui context --file <path>`. The report identifies the source snapshot and separates usage warnings from cases that need a closer look.
-- Set visual defaults for a component tree with `WeiUIProvider` or `connectDefaults`. Explicit component props still take precedence.
-- Keep a popup open when a user interacts outside it. Select, Combobox, MultiSelect, AutoComplete and DatePicker now support canceling that interaction.
-- Menus now fade in and out without shifting the edge aligned to the trigger.
-- Opt into two-column settings cards, bottom sheets on narrow screens and draggable desktop title bars. Settings and dashboard exports now explain how to connect host actions and clean them up.
+- The first version of this entry also listed features that were already in 0.1.0, such as component defaults and the bottom sheet for narrow screens. They are now listed under 0.1.0.
+- Menus now fade in and out without shifting the edge aligned to the trigger. This is the only change to the component package.
+- Review a file offline with `npx @wx-dev/ui-cli context --file <path>`. The report separates usage warnings from cases that need a closer look.
+- Usage checks no longer mistake WeiUI's own utility classes for Tailwind. If a child component may render a dialog's title, they ask you to check it.
 
 ## 0.1.0
 
 - One package with every runtime as a subpath: React, Vue, Svelte 5 and Elements, over a framework-neutral core, with one stylesheet and one set of tokens.
 - Public names follow one set of rules, with a codemod for the renames: see [Upgrading](/docs/migration/upgrading).
 - Themes are generated with contrast checked by construction: see [Theming](/docs/theming).
+- Set visual defaults for a component tree with `WeiUIProvider` or `connectDefaults`. Explicit component props still take precedence.
+- Keep a popup open when a user interacts outside it. Select, Combobox, MultiSelect, AutoComplete and DatePicker support canceling that interaction.
+- Opt into two-column settings cards, bottom sheets on narrow screens and draggable desktop title bars.
 - AI components (preview): see [AI components](/docs/ai-components).
 - A CLI, an MCP server and `llms.txt` for coding agents: see [Building with AI agents](/docs/ai-guide).
 

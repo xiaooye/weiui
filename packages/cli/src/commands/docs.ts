@@ -1,7 +1,7 @@
 import { componentNames, nearest } from "@weiui/mcp/component-facts";
 import { findDoc } from "@weiui/mcp/docs";
 import { bundledDocs } from "../docs-source.js";
-import { publicText } from "../package-name.js";
+import { cliPackageName, publicText } from "../package-name.js";
 
 /**
  * `weiui docs [name]`: prints one file of the bundled offline documentation. `name` is a
@@ -15,7 +15,7 @@ export function docsCommand(name = "index"): string {
   const close = nearest(name, [...componentNames(), ...pages]);
   throw new Error(
     publicText(
-      `No documentation for "${name}".${close ? ` Did you mean ${close}?` : ""} Pages: ${pages.join(", ")}; or a component name (npx weiui docs index lists them).`,
+      `No documentation for "${name}".${close ? ` Did you mean ${close}?` : ""} Pages: ${pages.join(", ")}; or a component name (npx ${cliPackageName} docs index lists them).`,
     ),
   );
 }

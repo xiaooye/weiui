@@ -668,6 +668,7 @@ export const zh: Messages = {
     "/docs/cli": "CLI",
     "/docs/ai-components": "AI 组件",
     "/docs/ai-guide": "与 AI 智能体协作",
+    "/docs/design-exchange": "开放部分设计",
     "/docs/changelog": "更新日志",
     "/docs/migration": "迁移到 WeiUI",
     "/docs/migration/upgrading": "升级（重命名）",

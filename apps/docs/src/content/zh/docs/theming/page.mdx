@@ -53,7 +53,7 @@ const css = themeToCss(theme); // :root and .dark, in @layer wui-theme
 
 参数不合法时，`createTheme` 会抛出 `ThemeInputError`。
 
-在 WeiUI 仓库中，可以运行 `weiui tokens build --brand "#155dfc" --density compact --out theme.css --dtcg theme.dtcg.json` 生成文件。这个命令依赖工作区内的 tokens 包。在独立项目中，请通过自己的脚本调用 `createTheme`。
+要生成文件，请在自己的脚本里调用 `createTheme`，再把 `css` 写到磁盘。
 
 WeiUI 的默认主题也由 `createTheme` 生成，使用相同的对比度规则。
 
@@ -73,8 +73,6 @@ WeiUI 的默认主题也由 `createTheme` 生成，使用相同的对比度规�
 
 - **`--wui-color-border-control`** 用于输入框、复选框、按钮等交互控件的边框，在每种表面上都达到 3:1。装饰性边框使用 `--wui-color-border`。
 - **`--wui-color-primary-text`**、`-destructive-text`、`-success-text` 和 `-warning-text` 用于链接或状态文字等正文大小的强调文本，对比度达到 7:1。`--wui-color-primary` 等填充色用于按钮背景之类的区域，对比度目标为 4.5:1。
-
-在 WeiUI 仓库中运行 `pnpm --filter @weiui/tokens validate` 可以查看已生成样式表的各组实测比值。任一配对低于对应目标，命令都会失败。
 
 ## 密度与 44 px 目标
 
@@ -122,19 +120,9 @@ document.documentElement.classList.toggle("dark", dark);
 
 DTCG 没有对应类型的值（CSS 阴影、相对颜色、`em` 长度）会保留 CSS 原文，并在 `$extensions` 中标记。名称内的 `.` 使用 `_` 转义，如 `spacing.0_5`。
 
-用主题生成器自建配色时，添加 `--dtcg theme.dtcg.json` 参数即可在样式表旁生成亮色 `theme.dtcg.json` 和暗色 `theme.dtcg.dark.json`。如果直接调用 `createTheme`，使用 `theme.light` 和 `theme.dark` 读取令牌数据。DTCG 转换器目前属于包内实现。
+自建配色时，从 `createTheme` 返回的 `theme.light` 和 `theme.dark` 读取令牌数据。包里没有提供 DTCG 转换器。
 
 本站的[主题构建器](/themes)可以实时查看生成的主题。
-
-## 导出广色域主题
-
-在 WeiUI 源码仓库运行以下命令，生成一份包含两种色域的样式表，以及明暗两份设计令牌文件。
-
-```sh
-pnpm --dir packages/tokens run theme --brand "#155dfc" --p3 --out theme.css --dtcg theme.json
-```
-
-在基础样式后加载 `theme.css`。默认使用 sRGB。浏览器和显示设备都支持 Display P3 且未启用强制颜色时，样式表才启用广色域值。设计工具可读取 DTCG 的 `$value` 作为 sRGB 回退，或读取 `$extensions["com.wei-dev.weiui"].displayP3`。如果要沿用原有 OKLCH 输出，请省略 `--p3`。
 
 ## 相关内容
 

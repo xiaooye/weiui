@@ -3,16 +3,16 @@
 The first release of WeiUI as `@wx-dev/ui` makes the public names follow one set of rules, once. There are no aliases and no deprecation period: the old names are gone, and one codemod rewrites them. (For moving to WeiUI from shadcn/ui, Material UI or Radix, see [Migrating to WeiUI](/docs/migration).)
 
 ```bash
-npx weiui migrate src                          # dry run: lists every rewrite, and what it could not rewrite
-npx weiui migrate src --write                  # applies them
-npx weiui migrate src --write --package-names  # also moves the old package names to @wx-dev/ui/*
+npx @wx-dev/ui-cli migrate src                          # dry run: lists every rewrite, and what it could not rewrite
+npx @wx-dev/ui-cli migrate src --write                  # applies them
+npx @wx-dev/ui-cli migrate src --write --package-names  # also moves the old package names to @wx-dev/ui/*
 ```
 
 The codemod reads `.ts`, `.tsx`, `.mts`, `.cts` and `.jsx` files (and the code blocks of `.md` and `.mdx` pages) with your project's own TypeScript compiler. It rewrites JSX props of components imported from WeiUI, the options object given to WeiUI hooks and controller factories, and import paths, and it changes nothing else in the file. What it cannot rewrite safely it prints with file and line, for you to finish by hand: props passed through a spread, options passed as a variable, a value given as an expression, a change that is more than a new name. The same table answers the `get_migration` tool of the [MCP server](/docs/ai-guide).
 
 ## The rules
 
-Every Core option and every React prop is checked against these in CI:
+Public names follow these rules:
 
 - **State** a consumer can own is `x`, `defaultX` and `onXChange`: the same names in Core and in React.
 - State changes use callbacks named for that state, such as **`onValueChange`** and `onCheckedChange`. Native form controls also expose the platform's `onChange` event.
@@ -158,7 +158,7 @@ Runtime components are generated from Core blueprints, which aligned each runtim
 | `Splitter` | A click on the separator did nothing | A click on either side of the separator moves it one step that way, so one pointer can resize without dragging (WCAG 2.5.7); a double click still collapses |
 | `DataTable` (React) | A sortable column sorted by a click on its header cell only; the page-size select had the fixed ID `wui-data-table-page-size` | The header holds a button (`.wui-data-table__sort`), so the keyboard sorts too; a click anywhere in the cell still does. The select's ID is generated; the pagination wraps on a narrow page |
 | `Editor`, charts (React) | The editable area had no accessible name; a chart with `showBrush` was an image holding focusable handles | The area is a `textbox` named by `label` ("Rich text editor" without one), and toolbar glyphs are hidden from assistive technology. A chart with a brush is `role="group"`, not `img` |
-| Diagnostics (Vue, Svelte, Elements) | Only React warned in development | Every runtime raises `WUI102`, `WUI103`, `WUI104`, `WUI107`, `WUI108` (Vue also `WUI105`, `WUI106`). In Vue and Svelte a part outside its root throws `[WeiUI WUI101] …` instead of `<Part> must be rendered inside <Root>` |
+| Diagnostics (Vue, Svelte, Elements) | Only React warned in development | Every runtime raises `WUI102`, `WUI103`, `WUI104`, `WUI107` to `WUI111` (Vue also `WUI105`, `WUI106`). In Vue and Svelte a part outside its root throws `[WeiUI WUI101] …` instead of `<Part> must be rendered inside <Root>` |
 
 ### Examples where the fix is not obvious
 
@@ -242,4 +242,4 @@ Version 0.5 adds `reviewSelection` to `@wx-dev/ui/genui/exchange` (Preview). The
 - After approval, the host checks current permissions, revisions and references before saving one target. Reopen that target to confirm what was saved. Separate targets may use separate storage and need separate recovery points.
 - To return to 0.4, preserve any newer application data and restore the earlier compatible application and package versions. Review supported fields and allowed values before importing a retained file. Re-export from the restored host to obtain a fresh scope and projection. Keep unsupported files intact; avoid editing their version fields or overwriting them with defaults. The older application may not be able to read all changes enabled by a newer host catalog, so do not assume that rolling back the package restores or downgrades saved data.
 
-See [Host policy and editor output](/docs/ai-guide) for the existing API and the selection review example.
+See [Host policy and editor output](/docs/design-exchange) for the existing API and the selection review example.

@@ -102,6 +102,7 @@ export const siteConfig = {
       items: [
         { href: "/docs/ai-components", label: "AI Components" },
         { href: "/docs/ai-guide", label: "Building with AI Agents" },
+        { href: "/docs/design-exchange", label: "Edit Part of a Design" },
       ],
     },
     {

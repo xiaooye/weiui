@@ -1,4 +1,5 @@
 import { DIAGNOSTIC_CODES } from "@weiui/core";
+import { cliPackageName } from "./package-name.js";
 import { LINT_RULES } from "./rules.js";
 
 /**
@@ -138,7 +139,7 @@ export function renderDiagnosticsDoc(): string {
     ...section(
       "usage-rule",
       "Usage rules (WUI0xx)",
-      "Found in source: `npx weiui check-usage <file>` or the MCP tool `check_usage`.",
+      `Found in source: \`npx ${cliPackageName} check-usage <file>\` or the MCP tool \`check_usage\`.`,
     ),
     ...section(
       "runtime",

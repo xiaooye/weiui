@@ -53,7 +53,7 @@ Offline resources include `weiui://docs/index`, `weiui://docs/migration`, `weiui
 
 ## Usage rules
 
-`check_usage` and `weiui check-usage <file>` return a code, line and suggested fix for each finding.
+`check_usage` and `npx @weiui/cli check-usage <file>` return a code, line and suggested fix for each finding.
 
 If a JSX title comes from another component, check the open dialog's accessible name before adding a title. Nested dialogs each need their own.
 

@@ -1,0 +1,131 @@
+# 只开放应用设计的一部分
+
+这一页写给应用开发者：你的应用把布局存成了 [Composer](/composer) 或 GenUI 设计，现在想让别人或编程助手改其中几处，其他地方都不能动。如果你只是使用 WeiUI 组件，不需要看这一页。
+
+这套 API 还在预览阶段，次版本升级时可能会变。从 `@wx-dev/ui/genui/exchange` 导入。它不渲染界面，也不会调用模型。
+
+## 整体过程
+
+1. 你的应用从设计里导出一份精简副本，只包含允许修改的部分。
+2. 别人在 Composer 里改这份副本，或让助手来改，然后交回一份修改清单。
+3. 你把修改列出来，让用户挑选要接受哪些。
+4. 你的应用拿选中的修改和原件核对一遍，再保存。
+
+API 里会用到这几个名称：
+
+| 名称 | 含义 |
+|------|---------|
+| 原件（original） | 完整的设计，只留在你的应用里 |
+| 规则（policy） | 你规定哪些地方可以改，也只留在应用里 |
+| 副本（projection） | 交给别人的精简版，格式是 `weiui-projection` |
+| 提案（proposal） | 交回来的修改清单，格式是 `weiui-proposal` |
+| 版本号（revision） | 副本是从原件的哪一版导出的 |
+
+## 规定哪些地方可以改
+
+下面的规则允许调整 `stage` 里各项的顺序和间距，并从三种字号里给歌词选一种。
+
+```ts
+import { createCatalog } from "@wx-dev/ui/genui";
+import { type ExchangePolicy, projectDesign } from "@wx-dev/ui/genui/exchange";
+
+const policy: ExchangePolicy = {
+  scope: "layout-b",
+  revision: "17",
+  catalog: "music",
+  catalogRevision: "2",
+  rules: createCatalog({ components: ["Stack", "Text"], layout: true }),
+  editable: {
+    stage: ["children", "props.gap"],
+    lyrics: ["props.size"],
+  },
+  choices: { lyrics: { "props.size": ["sm", "base", "lg"] } },
+  protectedNodes: ["account"],
+};
+
+const opened = projectDesign(original, policy);
+if (opened.ok) sharePublicFile(opened.projection);
+else showIssues(opened.issues);
+```
+
+| 字段 | 作用 |
+|-------|--------------|
+| `scope` | 这次授权的编号，不要用能认出用户的内容。权限变了就换一个 |
+| `revision` | 原件当前的版本号 |
+| `catalog`、`catalogRevision` | 允许使用哪一组组件，以及这组组件的版本。组件有增减时要提高版本 |
+| `rules` | 允许使用的组件，由 `createCatalog` 生成。要开放布局字段，请传 `layout: true` |
+| `editable` | 每个节点能改什么：`props.<name>`、`layout.<name>`、调整顺序的 `children`，或 `remove` |
+| `choices` | 某个可改字段允许的取值。不写时，组件支持的值都可以用 |
+| `insertable`、`containers` | 可以新增哪些组件，以及新增的组件里哪些还能放别的组件 |
+| `protectedNodes` | 只显示成锁定占位的节点，里面的内容不会导出 |
+| `mappings` | 每个组件可以导出到哪些框架 |
+| `packageVersion` | 应用使用的 WeiUI 版本 |
+
+以后缩小 `choices` 的范围时，已保存的设计里可能还留着不再允许的值。0.5.4 之后的版本仍能打开这份设计：这个字段显示默认值，`issues` 里会有一条 `reset-choice`，写明节点、字段和允许的取值。原件保留旧值，直到有人选了新值。更早的版本会拒绝整份设计。
+
+默认什么都不能改。对外只给副本，原件、规则、用户数据和事件处理函数都留在应用里。
+
+## 查看修改
+
+编辑器或助手根据副本生成提案：
+
+```ts
+import { proposeChanges, readProjection } from "@wx-dev/ui/genui/exchange";
+
+const opened = readProjection(publicFile);
+if (opened.ok) {
+  const proposal = proposeChanges(opened.projection, [
+    { op: "move", node: "lyrics", parent: "stage", before: "cover" },
+    { op: "set", node: "lyrics", path: "props.size", value: "lg" },
+  ]);
+  sendBack(proposal);
+}
+```
+
+收到提案后，传入用户选中的修改序号，从 0 开始数。下面只接受第二项：
+
+```ts
+import { reviewSelection } from "@wx-dev/ui/genui/exchange";
+
+const review = reviewSelection(projection, proposalFile, [1]);
+if (review.ok) showForApproval(review.proposal, review.diff);
+else showIssues(review.issues);
+```
+
+不传序号就是查看全部修改。修改按原来的顺序执行，如果一项依赖另一项，两项都要选上。出错时会说明原因，能定位时还会指出是哪个节点。`reviewSelection` 从 0.5 开始提供，0.4 请用 `readProposal` 和 `reviewProposal`。
+
+## 保存
+
+查看通过不代表可以保存。要在应用里用当前的规则再核对一次：
+
+```ts
+import { applyProposal } from "@wx-dev/ui/genui/exchange";
+
+const result = applyProposal(original, currentPolicy, approvedProposal);
+if (result.ok) await saveIfUnchanged(result.file, currentPolicy.revision);
+else showIssues(result.issues);
+```
+
+只有存储里的版本还是你核对过的那一版，才能保存。如果已经变了，就保留原件，重新导出副本，请对方再改一次。每份设计分别确认、分别保存。
+
+设计保存成功后，也可能还有某个框架不支持其中的组件。需要哪个框架，就单独导出并编译一次。
+
+## 在 Composer 里改
+
+1. 打开 [Composer](/composer)，选择**宿主文件交换**。可以先用音乐示例试一下。
+2. 打开副本文件直接修改，或者打开助手给的提案。也可以粘贴 `edit_design` 的结果。
+3. 勾选要保留的修改，接受后下载文件，再导入你的应用。
+
+所有操作都在浏览器里完成，Composer 不会把文件发到别处。
+
+## 让助手改
+
+先连接 [MCP 服务器](/docs/ai-guide)，然后：
+
+1. 把副本作为 `projection` 传给 `read_design`，它会返回可以改的字段、允许的取值和可以移动的项目。
+2. 把同一份副本和 `changes` 清单传给 `edit_design`。只想保留其中几项时，加上 `selected`，序号从 0 开始。
+3. 取出结果里的 `proposal`，到 Composer 或你的应用里查看。
+
+规则字段和可用操作也列在[组件注册表](/registry/index.json)的 `workflows` 里，`describe_design` 和 `npx @wx-dev/ui-cli context` 的输出里同样有。
+
+想找可以参考的布局，见[布局示例](/docs/patterns/layouts)。从 0.4 升级，见[升级指南](/docs/migration/upgrading)。

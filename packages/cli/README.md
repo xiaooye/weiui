@@ -15,13 +15,13 @@ pnpx @weiui/cli <command>
 
 ### `weiui context [components...]`
 
-Run `weiui context Button PromptInput DataTable` in your app. The JSON reports `runtime`, `installed` and each component's `module` and `status`. The `--framework vue` flag overrides weiui.config.json, then dependency detection. A lone index.html selects Elements.
+Run `npx @weiui/cli context Button PromptInput DataTable` in your app. The JSON reports `runtime`, `installed` and each component's `module` and `status`. The `--framework vue` flag overrides weiui.config.json, then dependency detection. A lone index.html selects Elements.
 
 A null module means the runtime is unclear or unsupported. A null version means the local node_modules manifest could not be verified. Check hoisted packages separately. Matching UI and CLI versions include `workflows` with Preview motion and Composer exchange contracts.
 
-For an offline review, run `weiui context Dialog --file src/Settings.tsx` with matching UI, CLI and MCP versions. The CLI reads one JSX, TSX, Vue, Svelte or HTML file and the bundled registry. It never runs project code or sends data. Keep the `review` local. It includes a SHA-256 digest, syntax, warning codes and unresolved locations. It omits source, filenames, scripts and dependency ranges.
+For an offline review, run `npx @weiui/cli context Dialog --file src/Settings.tsx` with matching UI, CLI and MCP versions. The CLI reads one JSX, TSX, Vue, Svelte or HTML file and the bundled registry. It never runs project code or sends data. Keep the `review` local. It includes a SHA-256 digest, syntax, warning codes and unresolved locations. It omits source, filenames, scripts and dependency ranges.
 
-Run `weiui check-usage` for details and a failing exit code on warnings. Check unresolved names, spreads and dynamic values in the app, then regenerate the report.
+Run `npx @weiui/cli check-usage` for details and a failing exit code on warnings. Check unresolved names, spreads and dynamic values in the app, then regenerate the report.
 
 ### `weiui init`
 
