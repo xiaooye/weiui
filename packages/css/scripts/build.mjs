@@ -28,6 +28,9 @@ const elementIds = imports
   .filter((relative) => relative.startsWith("elements/") && relative.endsWith(".css"))
   .map((relative) => path.basename(relative, ".css"))
   .sort((a, b) => b.length - a.length || a.localeCompare(b));
+// What each component renders that its own stylesheet does not name: a button's spinner, a date
+// picker's calendar. `pnpm check:contract --write` reads it from the blueprints.
+const rendered = JSON.parse(await readFile(path.join(SRC, "requires.generated.json"), "utf8"));
 
 function classify(relative) {
   if (relative === "reset.css" || relative === "base.css" || relative === "runtime-contract.css")
@@ -39,7 +42,7 @@ function classify(relative) {
 }
 
 function inferElementDependencies(source, ownId) {
-  const refs = new Set();
+  const refs = new Set(rendered[ownId]?.elements);
   for (const match of source.matchAll(/\.wui-([a-z0-9-]+)/g)) {
     const className = match[1];
     const target = elementIds.find((id) => className === id || className.startsWith(`${id}-`));
@@ -81,6 +84,7 @@ for (let order = 0; order < imports.length; order += 1) {
     path: relative,
     order,
     requires: category === "elements" ? inferElementDependencies(source, id) : [],
+    requires_a11y: category === "elements" ? (rendered[id]?.a11y ?? []) : [],
   });
 }
 

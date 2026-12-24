@@ -19,7 +19,8 @@ import {
 } from "@weiui/genui/layout";
 import { Button, Input } from "@weiui/react";
 import { type KeyboardEvent, type ReactNode, useEffect, useState } from "react";
-import { format, type messagesOf } from "../../../i18n";
+import type { ComposerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import {
   canvasUnit,
   DIRECTION_KEY,
@@ -43,8 +44,7 @@ import {
 } from "./layout-model";
 
 type Commit = (commands: readonly Command[], verb?: string) => Issue | undefined;
-type Messages = ReturnType<typeof messagesOf>["composer"];
-export type LayoutMessages = Messages["layoutPanel"];
+export type LayoutMessages = ComposerMessages["layoutPanel"];
 
 const ROVE_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"]);
 
@@ -492,7 +492,7 @@ export function LayoutFields({
 }: {
   node: DesignNode;
   doc: DesignDocument;
-  t: Messages;
+  t: ComposerMessages;
   /** The design's writing direction: the pad is drawn in it. */
   dir?: "ltr" | "rtl";
   commit: Commit;

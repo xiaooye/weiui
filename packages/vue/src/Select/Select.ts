@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b734a74d7e550d3a
+// @generated e985b9f2b50b074a
 import {
   announceFormValue,
   createSelectController,
@@ -267,7 +267,12 @@ export const SelectContent = /* @__PURE__ */ defineComponent({
       () => root.read().isOpen(),
       () => content.value,
       (element: HTMLElement) =>
-        showOverlay(element, { anchor: root.trigger.value, offset: 4, matchWidth: true }),
+        showOverlay(element, {
+          anchor: root.trigger.value,
+          offset: 4,
+          matchWidth: true,
+          onDismiss: () => root.read().close(),
+        }),
     );
     return () => {
       const controller = root.read();

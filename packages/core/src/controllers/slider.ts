@@ -16,6 +16,7 @@ import {
   prevent,
   type Rect,
   roundTo,
+  sameNumbers,
   updateStore,
 } from "./shared";
 
@@ -60,7 +61,8 @@ export interface SliderOptions<Value extends SliderValue = SliderValue>
   /**
    * The owner's value, for an owner that holds it itself: a number for one thumb, a list for one
    * thumb per value. While this returns one, the slider shows exactly that and changes nothing on
-   * its own: a move only reports the value it asks for, through `onValueChange`.
+   * its own: a move only reports the value it asks for, through `onValueChange`. With
+   * `onValueCommit`, a thumb being dragged is the exception.
    */
   value?: () => Value | undefined;
   /**
@@ -68,6 +70,13 @@ export interface SliderOptions<Value extends SliderValue = SliderValue>
    * `defaultValue`): a number for a single slider, every thumb's value, low to high, for a list.
    */
   onValueChange?: (value: Value) => void;
+  /**
+   * Called with the value a move ended on, as `onValueChange` gives it: once as the pointer lets
+   * go, and for each key, when it is not the value the move began with. Not for a press that was
+   * canceled. With it, a dragged thumb shows where the pointer is on its own, whoever holds the
+   * value: what is costly to follow (seeking, saving) waits for the end.
+   */
+  onValueCommit?: (value: Value) => void;
   /** @remarks Prevents dragging or using the keyboard to change the value. */
   disabled?: Live<boolean>;
   /** @remarks Sets the slider axis and its corresponding keyboard behavior.  @default "horizontal" */
@@ -164,11 +173,17 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
   });
   /** A single slider: the owner's value, else the first one, is a number (or was not given). */
   const isSingle = () => typeof (options.value?.() ?? options.defaultValue ?? 0) === "number";
+  /** The values a drag began with; and the last ones reported. */
+  let origin: readonly number[] | undefined;
+  let reported: readonly number[] | undefined;
+  /** Whether a dragged thumb shows its own value, which its owner hears of at the end. */
+  const previewing = () =>
+    options.onValueCommit !== undefined && store.getState().dragging !== null;
   // The owner's single number, as the list of one the thumbs read: the same list while it holds.
   let wrapped: { readonly from: number; readonly values: readonly number[] } | undefined;
   const getValues = (): readonly number[] => {
     const owner = options.value?.();
-    if (owner === undefined) return store.getState().values;
+    if (owner === undefined || previewing()) return store.getState().values;
     if (typeof owner !== "number") return owner;
     if (wrapped?.from !== owner) wrapped = { from: owner, values: [owner] };
     return wrapped.values;
@@ -179,10 +194,19 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
 
   const update = (patch: Partial<SliderState>) => updateStore(store, patch);
 
-  /** Reports the values asked for; keeps them, and `patch`, unless the owner holds the values. */
+  /**
+   * Reports the values asked for; keeps them, and `patch`, unless the owner holds the values and
+   * follows each move.
+   */
   const commit = (values: readonly number[], patch: Partial<SliderState> = {}) => {
-    update(options.value?.() === undefined ? { ...patch, values } : patch);
+    reported = values;
+    const keeps = options.value?.() === undefined || options.onValueCommit !== undefined;
+    update(keeps ? { ...patch, values } : patch);
     options.onValueChange?.(shaped(values));
+  };
+  /** Reports the values a move ended on, when they are not the ones it began with. */
+  const settle = (values: readonly number[], from: readonly number[] | undefined) => {
+    if (from !== undefined && !sameNumbers(values, from)) options.onValueCommit?.(shaped(values));
   };
 
   /**
@@ -202,8 +226,11 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
   };
 
   const setThumbValue = (index: number, value: number) => {
-    if (index < 0 || index >= getValues().length) return -1;
-    commit(place(index, value));
+    const before = getValues();
+    if (index < 0 || index >= before.length) return -1;
+    const next = place(index, value);
+    commit(next);
+    settle(next, before);
     return index;
   };
 
@@ -241,6 +268,7 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
       if (distance < bestDistance) return index;
       return distance === bestDistance && target > value ? index : best;
     }, 0);
+    origin = values;
     commit(place(nearest, target), { dragging: nearest });
   };
 
@@ -248,16 +276,26 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
     const index = store.getState().dragging;
     if (index === null || disabled()) return;
     // The dragged thumb stops at its neighbours: thumbs never cross.
-    commit(place(index, valueAt(point, track, direction)));
+    const next = place(index, valueAt(point, track, direction));
+    // Between two steps the pointer asks for the same values again: no news, once they show.
+    if (sameNumbers(next, reported) && sameNumbers(next, getValues())) return;
+    commit(next);
   };
 
-  const endDrag = () => update({ dragging: null });
+  const endDrag = () => {
+    const values = getValues();
+    const from = origin;
+    origin = undefined;
+    update({ dragging: null });
+    settle(values, from);
+  };
 
   let press: { id: unknown; start: Point; moved: boolean; values: readonly number[] } | undefined;
   const cancelPress = (event: WeiUIEvent) => {
     if (!press || press.id !== (event as WeiUIEvent & PointerButtons).pointerId) return;
     const original = press.values;
     press = undefined;
+    origin = undefined;
     if (store.getState().dragging !== null) commit(original, { dragging: null });
   };
 
@@ -348,8 +386,8 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
     ...baseController(store),
     getValues,
     getValue: () => {
-      const owner = options.value?.();
-      return owner ?? shaped(store.getState().values);
+      const own = shaped(store.getState().values);
+      return previewing() ? own : (options.value?.() ?? own);
     },
     isSingle,
     syncValue: (value) => update({ values: listOf(value) }),

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated fa4bebf0366049db
+// @generated 3a394bd7f7aa9ea2
 import { type DrawerSide, dialogStrings, readDirection } from "@weiui/core";
 import { createDrawerController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -114,6 +114,7 @@ const family: Family = {
               (x: X) =>
               (...a: unknown[]) =>
                 x.c.close?.(...a),
+            ak: "escape-key-down",
             bd: "overlay",
             bp: (x: X) => x.c.getOverlayProps?.(),
             bc: "wui-drawer-overlay",

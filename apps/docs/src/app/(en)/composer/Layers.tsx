@@ -15,7 +15,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { format, messagesOf } from "../../../i18n";
+import { composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import { inside } from "./diagnostics-model";
 import { ancestry, captionOf, type Edge, isEmptyContainer, motionOf, nodeOf } from "./model";
 import type { Modifiers } from "./Workbench";
@@ -57,7 +58,7 @@ export function Layers({
   onKeyDown,
   dragged,
 }: Props) {
-  const t = messagesOf(locale).composer;
+  const t = composerMessages(locale);
   const selected = selection[0] ?? doc.root;
   const tree = useRef<HTMLDivElement>(null);
   const focused = useRef(false);

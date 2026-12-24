@@ -34,7 +34,7 @@ const dialogRecord: RegistryComponentSchema = {
   importPath: react,
   subpathImport: null,
   dependencies: [],
-  props: [],
+  props: [{ name: "modal", type: "boolean", description: "" }],
   compound: ["DialogContent", "DialogTitle"],
   examples: [
     {
@@ -66,7 +66,7 @@ describe("getComponent tool", () => {
     expect(text).toContain("<Button>Go</Button>");
   });
 
-  it("takes parts, roles, states and options of a specified component from Core", async () => {
+  it("takes parts, roles, states and option defaults of a specified component from Core", async () => {
     const text = await getComponent({ loadComponent }, { name: "dialog" });
     expect(text).toContain("stable · class B · react vue svelte elements");
     expect(text).toContain(`import { Dialog, DialogContent, DialogTitle } from "${react}";`);

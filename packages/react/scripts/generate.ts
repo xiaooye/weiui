@@ -499,6 +499,19 @@ const SHARED_CONTEXTS: Readonly<
   },
 };
 
+/**
+ * Roots that render often over many parts: their context stays one object until the controller,
+ * the provider or one of these changes. What else a part comes to read belongs here, or goes stale.
+ */
+const STEADY_CONTEXTS: Readonly<
+  Record<string, { readonly props: readonly string[]; readonly state: readonly string[] }>
+> = {
+  // A message's place in the list (Core's `getItemProps`).
+  MessageList: { props: ["count", "total", "moreHistory"], state: ["activeIndex"] },
+  // The author's name, the status text and how the body takes its text; `error` is only spoken.
+  Message: { props: ["role", "authorName"], state: ["status"] },
+};
+
 /** Expressions that do something rather than read: as an argument, a callback. */
 const ACTION_REFS = new Set(["emit", "setOwn", "update"]);
 
@@ -804,7 +817,7 @@ class ComponentPrinter {
         }
         const payload = part.root ? this.payload(value.event) : undefined;
         if (payload !== undefined)
-          return `(${payload.params.join(", ")}) => ${name}?.(${payload.names.join(", ")})`;
+          return `(${this.bounded(payload.params.join(", "))}) => ${name}?.(${payload.names.join(", ")})`;
         return scope.event ? `${name}?.()` : `() => ${name}?.()`;
       }
       case "update": {
@@ -946,17 +959,19 @@ class ComponentPrinter {
     this.from("../../headless/utils/items", "textOf");
   }
 
-  /**
-   * The payload of an event the root emits for a callback option (`onSubmit: from(emit("submit"))`):
-   * the callback's parameters, as the specification types them. `undefined` for none.
-   */
-  payload(event: string): { params: string[]; names: string[] } | undefined {
-    const option = this.plan.options.find(
+  /** The callback option the root emits an event for (`onSubmit: from(emit("submit"))`). */
+  emitting(event: string) {
+    return this.plan.options.find(
       (each) =>
         each.callback !== undefined &&
         JSON.stringify(each.value).includes(`{"$":"emit","event":${JSON.stringify(event)}}`),
     );
-    return option?.callback === undefined ? undefined : this.params(option.callback);
+  }
+
+  /** Such an event's payload: the callback's parameters, as the specification types them. */
+  payload(event: string): { params: string[]; names: string[] } | undefined {
+    const callback = this.emitting(event)?.callback;
+    return callback === undefined ? undefined : this.params(callback);
   }
 
   /** A function type's parameters as written (`value: string`), and their names. */
@@ -1553,6 +1568,14 @@ class ComponentPrinter {
       .join(", ")}>`;
   }
 
+  /** `text` as the component's body writes it, where each of its type parameters is its bound. */
+  bounded(text: string): string {
+    let out = text;
+    for (const [name, each] of Object.entries(this.plan.typeParameters ?? {}))
+      out = out.replace(new RegExp(`(?<![.\\w])${name}\\b`, "g"), this.typeText(each.extends));
+    return out;
+  }
+
   /** What the controller's hook gives back, as this file writes it. */
   returns(): string {
     return this.typeText(this.hook?.returns ?? "unknown");
@@ -1984,7 +2007,22 @@ return ${body};
           ? part.provides.map((each) => this.provideField(each.name, part, scope))
           : []),
       ];
-      providers.push([`${plan.name}Context`, `{ ${fields.join(", ")} }`]);
+      const given = `{ ${fields.join(", ")} }`;
+      const steady = STEADY_CONTEXTS[plan.name];
+      if (steady === undefined) providers.push([`${plan.name}Context`, given]);
+      else {
+        this.from("../../headless/hooks/use-core-controller", "useSteady");
+        this.from("../../provider/config", "useProvided");
+        this.need("weiui", "const weiui = useProvided();");
+        const reads = [
+          "controller",
+          "weiui",
+          ...steady.props.map((name) => this.expr({ $: "prop", name }, scope)),
+          ...steady.state.map((name) => this.expr({ $: "state", name }, scope)),
+        ];
+        setup.push(`const provided = useSteady(${given}, [${reads.join(", ")}]);`);
+        providers.push([`${plan.name}Context`, "provided"]);
+      }
     } else if (part.provides.length > 0)
       providers.push([
         this.providerContext(part.name),
@@ -2006,6 +2044,10 @@ return ${body};
       const inner = jsx.startsWith("<") ? jsx : `{${jsx}}`;
       // Where it is written while `inline` (or `to` selects nothing); else at the end of what it selects.
       jsx = `<PopupPortal layer={{ native: native || portalTarget === null, container: portalTarget }}>${backdrop}${inner}</PopupPortal>`;
+    }
+    if (part.host !== undefined) {
+      this.from("../../headless/utils/popup-portal", "ToastPortal");
+      jsx = `<ToastPortal>${jsx.startsWith("<") ? jsx : `{${jsx}}`}</ToastPortal>`;
     }
     let body = jsx;
     for (const [contextName, value] of [...providers].reverse())
@@ -2060,11 +2102,11 @@ return ${body};
       omitted.add(change);
       destructured.push(change);
       // Typed as the controller's own callback where it has one (its details too), else by the model.
-      const callback =
+      const reports =
         part.root && model.change !== undefined
-          ? this.plan.options.find((option) => option.name === model.change)?.callback
+          ? this.plan.options.find((option) => option.name === model.change)
           : undefined;
-      const given = callback === undefined ? undefined : this.params(callback);
+      const given = reports?.callback === undefined ? undefined : this.params(reports.callback);
       // A list the hook hands over as its own copy is the consumer's to keep: not read-only.
       const handed = part.root ? this.hook?.optionTypes.get(change) : undefined;
       const copied = handed !== undefined && !handed.includes("readonly");
@@ -2076,15 +2118,16 @@ return ${body};
         `${model.name}: ${own(this.typeText(modelType))}`,
       ];
       fields.push(
-        `${doc(`Called with the ${model.name} an interaction asks for.`)}${change}?: (${params.join(", ")}) => void;`,
+        `${doc(reports?.description ?? `Called with the ${model.name} an interaction asks for.`)}${change}?: (${params.join(", ")}) => void;`,
       );
     }
     for (const event of part.events) {
       const name = eventProp(event);
       omitted.add(name);
       destructured.push(name);
+      const told = part.root ? this.emitting(event)?.description : undefined;
       fields.push(
-        `${doc(`Handles the ${event} event.`)}${name}?: (${this.eventParams(event, part)}) => void;`,
+        `${doc(told ?? `Handles the ${event} event.`)}${name}?: (${this.eventParams(event, part)}) => void;`,
       );
     }
     for (const each of part.uses.slots) {
@@ -2566,8 +2609,17 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
       if (layer.modal !== undefined) options.push(`modal: ${this.expr(layer.modal, scope)}`);
       if (layer.lockScroll !== undefined)
         options.push(`lockScroll: ${this.expr(layer.lockScroll, scope)}`);
-      if (layer.dismiss !== undefined)
-        options.push(`onDismiss: () => ${this.expr(layer.dismiss, scope)}()`);
+      if (layer.dismiss !== undefined) {
+        // A close request of the browser's asks the owner first, as an Escape does.
+        const ask = this.askOf(part, "escapeKey");
+        const close = `${this.expr(layer.dismiss, scope)}()`;
+        if (ask !== undefined) this.from("../../headless/utils/ask-on-escape", "allowsEscape");
+        options.push(
+          ask === undefined
+            ? `onDismiss: () => ${close}`
+            : `onDismiss: () => { if (allowsEscape(${ask})) ${close}; }`,
+        );
+      }
       if (layer.backdrop !== undefined) {
         // Rendered beside the content where the browser has no top layer; Core stacks the two.
         this.react("useRef");
@@ -2698,8 +2750,12 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
         ),
         ...plan.shared.attrs.map((name) => `readonly ${this.attrVar(name)}: string | undefined`),
       ];
+      const renewed =
+        STEADY_CONTEXTS[plan.name] === undefined
+          ? "a new object each render, so that each reads the controller afresh"
+          : "the same object until something they read changes";
       head.push(
-        `/** What ${plan.name} gives its parts: a new object each render, so that each reads the controller afresh. */\n${this.readElsewhere() ? "export " : ""}const ${plan.name}Context = /* @__PURE__ */ createContext<{ ${fields.join("; ")} } | null>(null);`,
+        `/** What ${plan.name} gives its parts: ${renewed}. */\n${this.readElsewhere() ? "export " : ""}const ${plan.name}Context = /* @__PURE__ */ createContext<{ ${fields.join("; ")} } | null>(null);`,
       );
     }
     for (const part of plan.parts.filter((each) => each.provides.length > 0)) {

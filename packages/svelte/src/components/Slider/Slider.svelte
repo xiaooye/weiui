@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e9a3900704a0f012 -->
+<!-- @generated 5fc1ca9681ff008a -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -35,6 +35,7 @@ let {
   name,
   form,
   onValueChange,
+  onValueCommit,
   children,
   "aria-label": ariaLabelAttribute,
   "aria-labelledby": ariaLabelledbyAttribute,
@@ -64,6 +65,8 @@ const binding = bindController(() =>
       valueModel.set(value);
       onValueChange?.(value);
     },
+    onValueCommit:
+      onValueCommit !== undefined ? (value: SliderValue) => onValueCommit?.(value) : undefined,
     disabled: () => disabled,
     orientation: () => orientation,
     label: () => label ?? ariaLabelAttribute,

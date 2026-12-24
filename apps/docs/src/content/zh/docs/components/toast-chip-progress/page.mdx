@@ -154,7 +154,8 @@ toast.promise<T>(
 
 - `<Toaster>` 通过 `role="region"` 和 `aria-label="Notifications"` 提供可供辅助技术导航的区域。
 - 普通通知通过 `role="status"`（`aria-live="polite"`）在适当时机播报，错误或警告通过 `role="alert"` 在出现时立即播报。
-- 悬停或焦点位于通知内时暂停计时，让键盘用户有足够时间阅读并操作通知。
+- 悬停、焦点位于通知内，或页面被隐藏（切到其他标签页、手机锁屏）时暂停计时，让键盘用户有足够时间阅读并操作通知，离开一会儿再回来也不会错过“撤销”。
+- 模态对话框打开时，通知显示在对话框内、遮罩之上，可以阅读、点按，也会照常播报。
 - 关闭按钮带 `aria-label="Close notification"`。
 - 操作按钮是普通的 `<button>`；Enter / Space 激活。
 - 堆叠动画写在 `@media (prefers-reduced-motion: no-preference)` 里；减弱动效的用户看到的是即时切换。

@@ -26,6 +26,7 @@ import {
   live,
   ownerPrevented,
   prevent,
+  revealActive,
   updateStore,
 } from "./shared";
 
@@ -279,19 +280,20 @@ export function createMultiSelectController<Item extends CollectionItem>(
       highlight(stepListboxHighlight(shown(), -1, event.key === "Home" ? 1 : -1));
     } else if (keyIs(event, "Enter") || (!typing && keyIs(event, " "))) {
       prevent(event);
-      if (!isOpen()) {
+      if (isOpen()) {
+        const item = shown()[highlighted()];
+        if (item) toggleValue(item.value);
+      } else {
         setOpen(true);
         highlight(stepListboxHighlight(shown(), -1, 1));
-        return;
       }
-      const item = shown()[highlighted()];
-      if (item) toggleValue(item.value);
     } else if (keyIs(event, "Escape")) {
       // Only an open list has anything to close: an Escape on a closed one is left to the page.
       if (!isOpen()) return;
       prevent(event);
       setOpen(false);
     }
+    revealActive(event, activeDescendant);
   };
   // A press on a chosen value's remove button reaches the trigger it sits in: the button has
   // removed its value, and the trigger leaves the list as it is.

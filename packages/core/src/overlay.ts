@@ -12,6 +12,7 @@
 import type { CollectionItem } from "./collection";
 import { controlOf, pressedOutside } from "./layer";
 import { listen } from "./listen";
+import { inToasts } from "./toast-host";
 
 /** What can take focus by Tab: links, enabled form controls, and anything with a tab stop. */
 export const FOCUSABLE_SELECTOR = [
@@ -23,9 +24,8 @@ export const FOCUSABLE_SELECTOR = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(", ");
 
-/** The elements inside `container` that Tab stops at, in the order of the page. */
-export function focusableElements(container: Element | null | undefined): HTMLElement[] {
-  if (container === null || container === undefined) return [];
+/** Every element inside `container` that Tab stops at, in the order of the page. */
+function tabStops(container: Element): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
     (element) =>
       // A button out of the tab order (a calendar's other days, a roving group's other items), or
@@ -33,6 +33,15 @@ export function focusableElements(container: Element | null | undefined): HTMLEl
       element.getAttribute?.("tabindex") !== "-1" &&
       (typeof element.closest !== "function" || element.closest("[hidden], [inert]") === null),
   );
+}
+
+/**
+ * The elements inside `container` that Tab stops at, in the order of the page. Not those of the
+ * page's toasts, which an open modal holds: focus goes there by Tab or a press alone.
+ */
+export function focusableElements(container: Element | null | undefined): HTMLElement[] {
+  if (container === null || container === undefined) return [];
+  return tabStops(container).filter((element) => !inToasts(container, element));
 }
 
 /** A key event, as far as `trapFocus` reads it. */
@@ -58,7 +67,7 @@ export function trapFocus(event: TabKeyEvent, container: Element | null | undefi
   const owner =
     typeof target?.closest === "function" ? target.closest('[aria-modal="true"]') : null;
   if (owner !== null && owner !== container) return false;
-  const all = focusableElements(container);
+  const all = tabStops(container);
   const first = all[0];
   const last = all[all.length - 1];
   if (first === undefined || last === undefined) return false;
@@ -538,6 +547,12 @@ export function watchOutsidePress(document: Document, options: OutsidePressOptio
           options.overlay?.contains(hit)))
     )
       return;
+    const { pointerId, pointerType } = event as PointerEvent;
+    if (
+      content.getAttribute?.("aria-modal") === "true" &&
+      (pointerType === "touch" || pointerType === "pen")
+    )
+      keepClickFromPage(document, content, pointerId);
     options.onPress(event);
   };
   const pointerDown = (event: Event) => {
@@ -606,6 +621,29 @@ function keepFocusFromPress(document: Document, press: Event): void {
     listen(document, "mouseup", end, true),
     listen(document, "pointerdown", stop, true),
     listen(document, "pointercancel", stop, true),
+  ];
+}
+
+/**
+ * A finger's click comes after its release, on what is under it by then: where that release closed
+ * a modal, the page behind it, which was not what was pressed. That click is kept from the page. It
+ * is known by its pointer: one made by a key, a screen reader or a script goes through, as does one
+ * on a modal its owner kept open. The wait ends with the next click, press or key.
+ */
+function keepClickFromPage(document: Document, content: Element, pointerId: number): void {
+  const stop = () => {
+    for (const remove of listeners) remove();
+  };
+  const click = (event: Event) => {
+    stop();
+    if ((event as PointerEvent).pointerId !== pointerId || holds(content, event.target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const listeners = [
+    listen(document, "click", click, true),
+    listen(document, "pointerdown", stop, true),
+    listen(document, "keydown", stop, true),
   ];
 }
 

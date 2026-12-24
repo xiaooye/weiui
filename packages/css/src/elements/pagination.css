@@ -13,7 +13,7 @@
   .wui-pagination[data-size="lg"] .wui-pagination__btn {
     min-block-size: 52px;
     min-inline-size: 52px;
-    font-size: var(--wui-font-size-md);
+    font-size: var(--wui-font-size-base);
   }
   .wui-pagination__total {
     font-size: var(--wui-font-size-sm);

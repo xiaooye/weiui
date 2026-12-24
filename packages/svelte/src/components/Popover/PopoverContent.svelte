@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/popover.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 6f84b89cc3cf27e9 -->
+<!-- @generated b6874d626b7b9796 -->
 <!--
 @component
 The popover's content, a dialog: name it with `aria-label` or `aria-labelledby`.
@@ -9,6 +9,7 @@ import { showOverlay, trapFocus } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import {
+  allowsEscape,
   askOnEscape,
   useFocusMoves,
   useOutsidePress,
@@ -51,6 +52,9 @@ useFocusMoves({
     align: root.align,
     offset: root.offset,
     padding: root.collisionPadding,
+    onDismiss: () => {
+      if (allowsEscape(onEscapeKeyDown)) root.controller.close();
+    },
   }),
   show: showOverlay,
 });

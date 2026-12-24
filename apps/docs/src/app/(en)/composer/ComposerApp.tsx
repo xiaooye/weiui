@@ -64,8 +64,9 @@ import {
   useState,
 } from "react";
 import { Header } from "../../../components/chrome/Header";
-import { format, messagesOf } from "../../../i18n";
+import { composerMessages } from "../../../i18n/composer";
 import { LOCALE_INFO, localizePath } from "../../../i18n/config";
+import { format } from "../../../i18n/format";
 import { COMPONENT_PARAM, PLAYGROUND_PATH } from "../../../lib/playground";
 import { createThemeCode, evaluate, exportCss, previewCss } from "../themes/lib/theme-state";
 import { ChangesPanel } from "./ChangesPanel";
@@ -130,6 +131,7 @@ import { RuntimePreview } from "./RuntimePreview";
 import { agentHandoff, decodeShare, encodeShare, isLong, isShare } from "./share";
 import { ThemePanel } from "./ThemePanel";
 import { type CommitOptions, Workbench } from "./Workbench";
+import "../../../styles/composer.css";
 
 const targets = { react: "React", vue: "Vue", svelte: "Svelte", elements: "Elements" };
 const extensions = { react: "tsx", vue: "vue", svelte: "svelte", elements: "html" };
@@ -200,7 +202,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     search?.get("lang") === "zh" ? "zh" : initialLocale,
   );
   const zh = locale === "zh";
-  const t = messagesOf(locale).composer;
+  const t = composerMessages(locale);
   const p = t.playground;
   const modes = t.modes;
   /** The playground's component, from the address; with the name asked for when it is not offered. */
@@ -281,7 +283,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     url.searchParams.delete("lang");
     window.history.replaceState(null, "", url);
     document.documentElement.lang = LOCALE_INFO[next].lang;
-    const words = messagesOf(next).composer;
+    const words = composerMessages(next);
     document.title = `${solo ? words.playground.title : words.title} — WeiUI`;
     setLocale(next);
     notify("");

@@ -2472,7 +2472,9 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "aria-disabled", values: ["true"] },
           { name: "aria-keyshortcuts" },
           { name: "aria-label" },
+          { name: "aria-posinset" },
           { name: "aria-selected", values: ["false", "true"] },
+          { name: "aria-setsize" },
           { name: "data-disabled", values: [""] },
           { name: "data-highlighted", values: [""] },
           { name: "id" },
@@ -7918,7 +7920,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "syncItems",
         description:
-          "The items as the runtime has just rendered them, for a runtime that learns them from its own rendering (React's children). Unlike `setItems`: subscribers hear of a change; a highlighted item stays highlighted wherever it has moved; and a key that opened the list before it had any items gets to highlight one now.",
+          "The items as the runtime has just rendered them, for a runtime that learns them from its own rendering (React's children). Unlike `setItems`: subscribers hear of a change; a highlighted item stays highlighted wherever it has moved; and an open list with nothing highlighted, as it opened before these items came, highlights the chosen one now, or the one the key that opened it goes to from there.",
       },
       {
         name: "indexOf",
@@ -8306,7 +8308,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         type: "() => Value | undefined",
         optional: true,
         description:
-          "The owner's value, for an owner that holds it itself: a number for one thumb, a list for one thumb per value. While this returns one, the slider shows exactly that and changes nothing on its own: a move only reports the value it asks for, through `onValueChange`.",
+          "The owner's value, for an owner that holds it itself: a number for one thumb, a list for one thumb per value. While this returns one, the slider shows exactly that and changes nothing on its own: a move only reports the value it asks for, through `onValueChange`. With `onValueCommit`, a thumb being dragged is the exception.",
       },
       {
         name: "onValueChange",
@@ -8314,6 +8316,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description:
           "Called with the value a move asks for, in the shape the slider was given (`value`, else `defaultValue`): a number for a single slider, every thumb's value, low to high, for a list.",
+      },
+      {
+        name: "onValueCommit",
+        type: "(value: Value) => void",
+        optional: true,
+        description:
+          "Called with the value a move ended on, as `onValueChange` gives it: once as the pointer lets go, and for each key, when it is not the value the move began with. Not for a press that was canceled. With it, a dragged thumb shows where the pointer is on its own, whoever holds the value: what is costly to follow (seeking, saving) waits for the end.",
       },
       { name: "disabled", type: "Live<boolean>", optional: true },
       {

@@ -530,6 +530,7 @@ WuiSliderElement.step	step: number
 WuiSliderElement.value	value: SliderValue
 WuiSliderEventMap	interface WuiSliderEventMap extends HTMLElementEventMap
 WuiSliderEventMap."value-change"	"value-change": CustomEvent<SliderValue>
+WuiSliderEventMap.valueCommit	valueCommit: CustomEvent<unknown>
 WuiSpacerElement	class WuiSpacerElement extends WuiVisualElement
 WuiSpacerElement.family	static readonly family: VisualFamily
 WuiSpeedDialElement	class WuiSpeedDialElement extends WuiElement<WuiSpeedDialEventMap>
@@ -906,6 +907,7 @@ internal:WuiElement.addEventListener	addEventListener<Type extends keyof Events>
 internal:WuiElement.addEventListener#2	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void
 internal:WuiElement.attributeChangedCallback	attributeChangedCallback(name: string, before: string | null, after: string | null): void
 internal:WuiElement.connectedCallback	connectedCallback(): void
+internal:WuiElement.connectedMoveCallback	connectedMoveCallback(): void
 internal:WuiElement.constructor	constructor()
 internal:WuiElement.disconnectedCallback	disconnectedCallback(): void
 internal:WuiElement.family	static readonly family: Family

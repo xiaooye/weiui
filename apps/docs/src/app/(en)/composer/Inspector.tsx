@@ -27,14 +27,14 @@ import {
   Textarea,
 } from "@weiui/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { format, messagesOf } from "../../../i18n";
+import { type ComposerMessages, composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import { NodeDiagnostics } from "./Diagnostics";
 import type { Diagnostic } from "./diagnostics-model";
 import { LayoutFields } from "./LayoutFields";
 import { editsText, textOf } from "./model";
 
 type Commit = (commands: readonly Command[], verb?: string) => Issue | undefined;
-type Messages = ReturnType<typeof messagesOf>["composer"];
 const UNSET = "\u0000unset";
 
 export function Choice({
@@ -141,7 +141,7 @@ function RowsInput({
   value: Value | undefined;
   describedBy?: string;
   invalid: boolean;
-  t: Messages;
+  t: ComposerMessages;
   field: string;
   write(value: Value | undefined): void;
   notJson(): void;
@@ -261,7 +261,7 @@ function FieldEditor({
   /** Every node the change applies to: the selection, when it is all one component. */
   ids: readonly string[];
   field: Field;
-  t: Messages;
+  t: ComposerMessages;
   commit: Commit;
 }) {
   const value = node.props?.[field.key];
@@ -447,7 +447,15 @@ function FieldEditor({
   );
 }
 
-function TextContent({ node, t, commit }: { node: DesignNode; t: Messages; commit: Commit }) {
+function TextContent({
+  node,
+  t,
+  commit,
+}: {
+  node: DesignNode;
+  t: ComposerMessages;
+  commit: Commit;
+}) {
   const shown = textOf(node) ?? "";
   const [draft, setDraft] = useState(shown);
   const [issue, setIssue] = useState<Issue>();
@@ -504,7 +512,7 @@ export function Inspector({
   onStep(direction: LayerStep): void;
   onRemove(): void;
 }) {
-  const t = messagesOf(locale).composer;
+  const t = composerMessages(locale);
   const node = nodes[0] as DesignNode;
   const entry = catalog[node.component];
   const ids = nodes.map((each) => each.id);

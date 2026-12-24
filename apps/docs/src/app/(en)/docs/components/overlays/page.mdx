@@ -58,7 +58,7 @@ import {
 </Dialog>
 ```
 
-`<DialogContent>` includes its own scrim, so you don't need to compose `<DialogOverlay>` yourself. `DialogOverlay` is still exported for consumers who want to restyle the backdrop via `className`; like every dialog part it must be inside a `<Dialog>`.
+`<DialogContent>` draws its own scrim, its `::backdrop`, so you don't need to compose `<DialogOverlay>` yourself. To restyle the scrim, give the content a class of your own, `<DialogContent className="my-dialog">`, and set the color in your stylesheet: `.my-dialog::backdrop { background-color: oklch(0 0 0 / 0.7); }`. A `DialogOverlay` next to a modal dialog shows only in a browser without a top layer; like every dialog part it must be inside a `<Dialog>`.
 
 ### Props
 

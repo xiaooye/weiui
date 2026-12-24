@@ -19,6 +19,7 @@ import { useLocalizedHref, useMessages } from "../../i18n/client";
 import { isLocalizedRoute, LOCALE_INFO, type Locale, stripLocale } from "../../i18n/config";
 import { siteConfig } from "../../lib/site-config";
 import { Mark } from "../landing/Mark";
+import { IntentLink } from "./IntentLink";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileNav } from "./MobileNav";
 import { SearchTrigger } from "./SearchTrigger";
@@ -71,14 +72,14 @@ export function Header({
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <Button key={item.href} asChild variant={active ? "soft" : "ghost"} size="sm">
-              <Link
+              <IntentLink
                 href={localized(item.href)}
                 aria-current={active ? "page" : undefined}
                 // A tool has no translation: say so to a reader of another language.
                 hrefLang={isLocalizedRoute(item.href) ? undefined : LOCALE_INFO.en.hreflang}
               >
                 {messages.primaryNav[item.href]}
-              </Link>
+              </IntentLink>
             </Button>
           );
         })}

@@ -59,8 +59,8 @@ export const button = blueprint({
         color: {
           primary: "",
           destructive: "wui-button--destructive",
-          success: "",
-          warning: "",
+          success: "wui-button--success",
+          warning: "wui-button--warning",
         },
         fullWidth: { true: "wui-button--full-width", false: "" },
       },

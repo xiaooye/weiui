@@ -137,6 +137,8 @@ The rest of the vocabulary, all in `format.ts` with a comment on each field:
 - **Page behaviors.** This is a closed set. Each runtime implements each behavior once:
   - `layer`: the top layer via Core's `openLayer`; anchored or not; modal; scroll lock;
     dismissal; a backdrop part; `portal` for a teleport fallback.
+  - `host`: the part's element rendered where Core's `toastPlace` says, in the element an open
+    modal takes in (a toaster's viewport).
   - `focus`: enter, return, trap, follow the highlight, Tab leaves from the trigger.
   - `outsidePress`.
   - `documentKeys`.
@@ -540,7 +542,7 @@ Every generator prints each of these, or reports it as a gap by name:
   the runtime exports types, else ignore it); `asks` (outside press: call the consumer before
   Core's `interactOutside`, as its `ask`; Escape: Core's content props take
   `onEscapeKeyDown`, which the consumer refuses by `preventDefault()` on a cancelable
-  `KeyboardEvent`; focus moves: a cancelable `Event` `openautofocus`/`closeautofocus` first);
+  `KeyboardEvent`, and the layer's `dismiss` asks the same first; focus moves: a cancelable `Event` `openautofocus`/`closeautofocus` first);
   `scrollOutside` (a capturing `scroll` listener on the document while open, ignoring scrolls
   inside the part); `"string | number"`; `slotted` with `cleared`; choice resets through
   `core("resetChoiceInput", …)` (an element the runtime holds as an element is accepted).
@@ -682,8 +684,12 @@ headless layer (`src/headless`). The generated file implements no behavior of it
   scoped default slot takes `children` as a function of its scope. Types name the factory's type
   parameters by their defaults (`Output` is `FormValues`). The root's context (controller, shared
   refs and props) and each providing part's context are PURE `createContext` constants, exported
-  only when another blueprint reads them (Button reads ButtonGroup's). `"use client"` is written
-  where a file calls a hook or renders `Slot`. The header and hash match Vue's.
+  only when another blueprint reads them (Button reads ButtonGroup's). MessageList's and Message's
+  context stays the same object until something their parts read changes (`STEADY_CONTEXTS` in the
+  generator names what, `useSteady` keeps it), so typing beside a conversation does not render again
+  the messages whose elements the application keeps; a part that comes to read more adds it there.
+  `"use client"` is written where a file calls a hook or renders `Slot`. The header and hash match
+  Vue's.
 - **Over the headless layer.**
   - The controller comes from the component's headless hook (`use<Component>`). Its options and its
     return type are read with the TypeScript checker. Each plan option is passed when the hook

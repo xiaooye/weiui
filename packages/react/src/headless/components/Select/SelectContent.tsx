@@ -29,6 +29,7 @@ export function SelectContent({ children, onInteractOutside, ...props }: SelectC
     requireAnchor: true,
     offset: 4,
     matchWidth: true,
+    onDismiss: () => controller.close(),
   });
   useReturnFocus(isOpen, contentRef, triggerRef);
   useCollectOptions(contentRef, options, "select", controller.syncItems);

@@ -186,7 +186,10 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
     const held = options.expanded?.();
     return held === undefined ? store.getState().expanded : new Set(held);
   };
-  const isExpanded = (id: string) => expandedIds().has(id);
+  const isExpanded = (id: string) => {
+    const held = options.expanded?.();
+    return held === undefined ? store.getState().expanded.has(id) : held.includes(id);
+  };
   const setExpanded = (next: Set<string>) => {
     if (options.expanded?.() === undefined) patch({ expanded: next });
     options.onExpandedChange?.([...next]);
@@ -200,8 +203,12 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
     if (options.selectedIds?.() === undefined) patch({ selected: next });
     options.onSelectedIdsChange?.([...next]);
   };
+  const isChosen = (id: string) => {
+    const held = options.selectedIds?.();
+    return held === undefined ? store.getState().selected.has(id) : held.includes(id);
+  };
   const isSelected = (id: string) =>
-    mode() === "multiple" ? chosen().has(id) : options.selected?.() === id;
+    mode() === "multiple" ? isChosen(id) : options.selected?.() === id;
 
   const load = (node: Node) => {
     const { loading } = store.getState();
@@ -254,8 +261,10 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
   };
 
   const checkState = (node: Node): TreeViewCheckState => {
+    if (childrenOf(node).length === 0) return isChosen(node.id) ? "checked" : "unchecked";
     const all = [node.id, ...descendants(node)];
-    const count = all.filter((each) => chosen().has(each)).length;
+    const picked = chosen();
+    const count = all.filter((each) => picked.has(each)).length;
     if (count === 0) return "unchecked";
     return count === all.length ? "checked" : "indeterminate";
   };
@@ -271,13 +280,31 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
     return walk(nodes(), undefined);
   };
 
+  /** The first row, top to bottom, that can take focus and that `fits`. */
+  const firstRow = (
+    fits: (id: string) => boolean,
+    among: readonly Node[] = nodes(),
+  ): string | undefined => {
+    for (const node of among) {
+      if (!node.disabled && fits(node.id)) return node.id;
+      const found =
+        isBranch(node) && isExpanded(node.id) ? firstRow(fits, childrenOf(node)) : undefined;
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
+
   /**
-   * The one row the Tab key reaches: the first chosen row that can take focus, or else the first
-   * row that can.
+   * Whether a row is the one the Tab key reaches: the first chosen row that can take focus, or
+   * else the first row that can.
    */
-  const tabStop = (): string | undefined => {
-    const reachable = rows().filter((row) => !row.node.disabled);
-    return (reachable.find((row) => isSelected(row.node.id)) ?? reachable[0])?.node.id;
+  const isTabStop = (id: string): boolean => {
+    const selected = isSelected(id);
+    // Every row asks as it renders, and most are neither chosen nor the first: no walk for those.
+    if (!selected && firstRow(() => true) !== id) return false;
+    const picked = mode() === "multiple" ? chosen() : new Set([options.selected?.()]);
+    const first = firstRow((each) => picked.has(each));
+    return selected ? first === id : first === undefined;
   };
 
   let search = "";
@@ -422,7 +449,7 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
           "aria-disabled": node.disabled || undefined,
           // The treeitem itself takes focus (one tab stop, moved by the arrows), so that its
           // states are read with it. A disabled one takes none.
-          tabindex: node.disabled ? undefined : tabStop() === node.id ? 0 : -1,
+          tabindex: node.disabled ? undefined : isTabStop(node.id) ? 0 : -1,
         },
         listeners: {
           keydown: keydown(node.id),

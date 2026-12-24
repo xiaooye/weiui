@@ -1,4 +1,5 @@
 import type { WeiUIEvent } from "../dom";
+import { listen } from "../listen";
 import type { WeiStore } from "../store";
 
 export interface Controller<State> {
@@ -33,8 +34,82 @@ export function focusPressed(event: WeiUIEvent): void {
   const page = pressed?.ownerDocument;
   if (page !== undefined && page !== null && page.activeElement !== pressed) pressed?.focus?.();
 }
+
+/**
+ * Keeps the option `activeId` names in view, once what `event` changed is rendered: focus stays on
+ * the field or the trigger, so the browser scrolls nothing itself. Only the list scrolls, by the
+ * least that shows the option, and never the page.
+ */
+export function revealActive(event: WeiUIEvent, activeId: () => string | undefined): void {
+  const from = event.currentTarget as { ownerDocument?: Document | null } | null | undefined;
+  const page = from?.ownerDocument;
+  const view = page?.defaultView;
+  if (page == null || typeof view?.requestAnimationFrame !== "function") return;
+  view.requestAnimationFrame(() => {
+    const id = activeId();
+    const option = id === undefined ? null : page.getElementById(id);
+    if (option === null) return;
+    const own = `[data-wui-component="${option.getAttribute("data-wui-component")}"]`;
+    // The list is the first box around the option that scrolls. What is past the component's own
+    // parts — the page, a dialog its popup opened in — stays where it is.
+    for (let list = option.parentElement; list?.closest(own); list = list.parentElement) {
+      if (list.scrollHeight <= list.clientHeight) continue;
+      const { overflowY, scrollPaddingTop } = view.getComputedStyle(list);
+      if (!/auto|scroll/.test(overflowY)) continue;
+      scrollToOption(list, option, Number.parseFloat(scrollPaddingTop) || 0);
+      return;
+    }
+  });
+}
+
+/** `covered`: how much of the list's top a part that stays in place covers (a search field). */
+function scrollToOption(list: HTMLElement, option: HTMLElement, covered: number): void {
+  // At the first option, or the first that can be chosen, the list goes back to its very top: a
+  // heading or a disabled option there comes back too.
+  if (
+    option === list.querySelector('[data-part="item"]') ||
+    option === list.querySelector('[data-part="item"]:not([aria-disabled])')
+  )
+    list.scrollTop = 0;
+  const box = list.getBoundingClientRect();
+  // A list that is still opening may be drawn at a smaller scale.
+  const scale = box.height / list.offsetHeight || 1;
+  const start = box.top + (list.clientTop + covered) * scale;
+  const end = box.top + (list.clientTop + list.clientHeight) * scale;
+  const { top, bottom } = option.getBoundingClientRect();
+  if (top < start) list.scrollTop -= (start - top) / scale;
+  else if (bottom > end) list.scrollTop += (bottom - end) / scale;
+}
+
+/** What Core reads off a key event to know an input method is composing. */
+interface CompositionFields {
+  isComposing?: unknown;
+  keyCode?: unknown;
+  nativeEvent?: { isComposing?: unknown; keyCode?: unknown } | null;
+}
+
+/**
+ * Whether a key event belongs to an input method's composition (D12): `isComposing`, or the
+ * `keyCode` 229 a browser gives every key an input method takes — Safari's committing Enter too,
+ * which comes after `compositionend` with `isComposing` false. A runtime's wrapped event is read
+ * through its `nativeEvent` as well.
+ */
+export function isComposingKey(event: WeiUIEvent): boolean {
+  const fields = event as WeiUIEvent & CompositionFields;
+  return (
+    fields.isComposing === true ||
+    fields.keyCode === 229 ||
+    fields.nativeEvent?.isComposing === true ||
+    fields.nativeEvent?.keyCode === 229
+  );
+}
+
+/**
+ * Whether `event` is one of `keys`. While an input method is composing, its keys are its own —
+ * Enter, Escape and the arrows among them — and none of them counts.
+ */
 export function keyIs(event: WeiUIEvent, ...keys: readonly string[]): boolean {
-  return event.key !== undefined && keys.includes(event.key);
+  return event.key !== undefined && keys.includes(event.key) && !isComposingKey(event);
 }
 
 /*
@@ -78,6 +153,46 @@ export const pageTimers: Scheduler = (callback, ms) => {
   return () => clearTimeout(timer);
 };
 
+/**
+ * Tells `look` whether the page is out of sight (another tab, a locked phone): now, and as it
+ * changes, until what it returns is called. Without a page, nothing is.
+ */
+export function watchHidden(look: (hidden: boolean) => void): () => void {
+  const page = (globalThis as { document?: Document }).document;
+  const tell = () => look(page?.visibilityState === "hidden");
+  tell();
+  return typeof page?.addEventListener === "function"
+    ? listen(page, "visibilitychange", tell)
+    : () => {};
+}
+
+/** The page's timers, standing still while the page is out of sight: only what was seen counts. */
+export const visibleTimers: Scheduler = (callback, ms) => {
+  let left = ms;
+  let startedAt = 0;
+  let cancel: (() => void) | undefined;
+  const stop = () => {
+    cancel?.();
+    cancel = undefined;
+  };
+  const unwatch = watchHidden((hidden) => {
+    if (!hidden && cancel === undefined) {
+      startedAt = Date.now();
+      cancel = pageTimers(() => {
+        unwatch();
+        callback();
+      }, left);
+    } else if (hidden && cancel !== undefined) {
+      left -= Date.now() - startedAt;
+      stop();
+    }
+  });
+  return () => {
+    unwatch();
+    stop();
+  };
+};
+
 export function clamp(value: number, low: number, high: number): number {
   return Math.max(low, Math.min(high, value));
 }
@@ -90,6 +205,11 @@ export function decimals(value: number): number {
 
 export function roundTo(value: number, digits: number): number {
   return Number.isFinite(value) ? Number(value.toFixed(Math.min(digits, 100))) : value;
+}
+
+/** Whether two lists hold the same numbers, in the same order. */
+export function sameNumbers(a: readonly number[], b: readonly number[] | undefined): boolean {
+  return b !== undefined && a.length === b.length && a.every((value, at) => value === b[at]);
 }
 
 /** A point on the page, in client coordinates. */
@@ -122,15 +242,40 @@ export function pointOf(event: WeiUIEvent): Point | undefined {
 }
 
 /**
- * A press on something that can be dragged away (a drawer, a toast) becomes a drag, and takes the
- * pointer, once it has moved this far, in pixels. A press that does not move stays a press: its
- * click reaches the button it was on, where a pointer taken at once would send the click to the
- * element that took it.
+ * A press on something that can be dragged away (a toast) becomes a drag, and takes the pointer,
+ * once it has moved this far, in pixels. A press that does not move stays a press: its click
+ * reaches the button it was on, where a pointer taken at once would send the click to the element
+ * that took it.
  */
 export const DRAG_START_DISTANCE = 3;
 
+/** The presses taken by the part they landed on, each as the browser's own event. */
+const takenPresses = new WeakSet<object>();
+const pressOf = (event: WeiUIEvent): object =>
+  (event as WeiUIEvent & { nativeEvent?: object | null }).nativeEvent ?? event;
+
+/** Takes a press for the part it is heard on: a drawer around it is not dragged by it. */
+export function takePointer(event: WeiUIEvent): void {
+  takenPresses.add(pressOf(event));
+}
+
+/** Whether a part inside this one took the press (`takePointer`). */
+export function pointerTaken(event: WeiUIEvent): boolean {
+  return takenPresses.has(pressOf(event));
+}
+
+/**
+ * Whether the element a `lostpointercapture` is heard on lost the pointer itself. What a finger
+ * presses holds it from the start, and loses it to an element around it that begins a drag: that
+ * loss bubbles up to the very element that took it.
+ */
+export function lostPointer(event: WeiUIEvent): boolean {
+  return event.target === undefined || event.target === event.currentTarget;
+}
+
 /** Keeps the pointer's moves coming to the element it pressed, wherever the pointer goes. */
 export function capturePointer(event: WeiUIEvent): void {
+  takePointer(event);
   const { currentTarget, pointerId } = event as WeiUIEvent & PointerFields;
   const target = currentTarget as
     | Partial<{ setPointerCapture(pointerId: number): void }>

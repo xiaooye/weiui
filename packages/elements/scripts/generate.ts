@@ -1577,7 +1577,12 @@ class Compiler {
         : []),
       ...(kids.length > 0 ? [`(pl: Place) => { ${kids.join(" ")} }`] : []),
     ];
-    return [`${this.rt("render", "el")}(${args.join(", ")});`];
+    // The root's own element rendered elsewhere than in `<wui-x>` (its part's `host`).
+    const render =
+      element.own && !c.used && c.part.host !== undefined
+        ? this.rt("hosted", "hosted")
+        : this.rt("render", "el");
+    return [`${render}(${args.join(", ")});`];
   }
 
   /**
@@ -1847,6 +1852,7 @@ class Compiler {
           opt("mo", layer.modal),
           opt("ls", layer.lockScroll),
           opt("di", layer.dismiss),
+          layer.dismiss === undefined ? undefined : opt("ak", asking("escapeKey"), String),
           ...(backdrop === undefined
             ? []
             : [
@@ -2377,7 +2383,7 @@ function readme(
       top === undefined || typeof top.tag !== "string"
         ? `- ${plan.name} renders no element of its own: the element holds its parts.`
         : CONTAINERS.has(top.tag)
-          ? `- The element is ${plan.name}'s root (\`${top.tag}\` in other runtimes).`
+          ? `- The element is ${plan.name}'s root (\`${top.tag}\` in other runtimes).${root.host === undefined ? "" : " Where the browser has a top layer it shows at the end of the page instead, or in the modal on top, in an element that takes the class, the style and the attributes written on it: what its toasts dispatch reaches `document`, not this element."}`
           : `- The element holds ${plan.name}'s own \`<${top.tag}>\`, which the consumer writes inside it.`,
     );
     for (const part of plan.parts) {

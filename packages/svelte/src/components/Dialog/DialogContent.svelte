@@ -1,11 +1,12 @@
 <!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 53cda4bd1bff200a -->
+<!-- @generated dc057b196c9d44b1 -->
 <script lang="ts">
 import { showUnanchoredOverlay, trapFocus } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import {
+  allowsEscape,
   askOnEscape,
   portal,
   useFocusMoves,
@@ -47,7 +48,9 @@ useFocusMoves({
   layer: () => ({
     modal: root.controller.isModal(),
     lockScroll: root.controller.isModal(),
-    onDismiss: () => root.controller.close(),
+    onDismiss: () => {
+      if (allowsEscape(onEscapeKeyDown)) root.controller.close();
+    },
   }),
   show: showUnanchoredOverlay,
 });

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d4f5682cbe861f08
+// @generated 4746b33088705b21
 import {
   announceFormValue,
   fieldValidityProps,
@@ -507,7 +507,18 @@ const family: Family = {
         ["status", ["span", "loading"]],
       ],
       b: [
-        [layer, { an: (x: X) => x.ref("trigger"), of: 4, mw: 1 }],
+        [
+          layer,
+          {
+            an: (x: X) => x.ref("trigger"),
+            of: 4,
+            mw: 1,
+            di:
+              (x: X) =>
+              (...a: unknown[]) =>
+                x.c.close?.(...a),
+          },
+        ],
         [outsidePress, { i: (x: X) => [x.ref("container")], k: "interact-outside", r: true }],
         [
           effects,

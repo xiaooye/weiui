@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated f29f416d0fb3cf74
+// @generated 057d4a36365ce087
 import { formatFor, formatShortcut, isShortcutDefinition, kbdStrings } from "@weiui/core";
 import { createMenuController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
@@ -110,6 +110,10 @@ const family: Family = {
             sf: (x: X) => x.s.p(x.s.r, "side"),
             af: (x: X) => x.s.p(x.s.r, "align"),
             ff: (x: X) => x.s.p(x.s.r, "offset"),
+            di:
+              (x: X) =>
+              (...a: unknown[]) =>
+                x.c.close?.(...a),
             f: { e: false, b: (x: X) => x.ref("trigger"), w: 1 },
           },
         ],

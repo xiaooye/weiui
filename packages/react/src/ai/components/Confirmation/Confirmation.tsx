@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 19ff29bca2ac5e25
+// @generated cbaf0a165fa2685d
 "use client";
 import { focusPart } from "@weiui/core";
 import type { ConfirmationController, ConfirmationStatus } from "@weiui/core/ai";
@@ -75,7 +75,7 @@ export interface ConfirmationProps
   onApprove?: () => void;
   /** Handles the deny event. */
   onDeny?: () => void;
-  /** Handles the edit event. */
+  /** Without it there is no Edit button. */
   onEdit?: () => void;
   /** The content of its `details` slot. */
   details?: ReactNode;

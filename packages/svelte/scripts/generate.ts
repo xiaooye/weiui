@@ -1506,8 +1506,17 @@ class PartPrinter {
       if (layer.modal !== undefined) options.push(`modal: ${this.expr(layer.modal)}`);
       if (layer.lockScroll !== undefined)
         options.push(`lockScroll: ${this.expr(layer.lockScroll)}`);
-      if (layer.dismiss !== undefined)
-        options.push(`onDismiss: () => ${this.expr(layer.dismiss)}()`);
+      if (layer.dismiss !== undefined) {
+        // A close request of the browser's asks the consumer first, as an Escape does.
+        const ask = this.ask("escapeKey");
+        const close = `${this.expr(layer.dismiss)}()`;
+        if (ask !== undefined) this.binding("page.svelte.ts", "allowsEscape");
+        options.push(
+          ask === undefined
+            ? `onDismiss: () => ${close}`
+            : `onDismiss: () => { if (allowsEscape(${ask})) ${close}; }`,
+        );
+      }
       const layerFn = `() => ({ ${options.join(", ")} })`;
       // Core shows it; placed against nothing (a dialog, a drawer), through the function that
       // brings no placement with it.
@@ -1664,7 +1673,13 @@ class PartPrinter {
         ]);
     } else {
       const wrap = part.when !== undefined && !this.keepsItems;
-      const body = this.nodes(part.render, wrap ? "  " : "", NO_SCOPE);
+      const [only] = part.render;
+      let body: string[];
+      if (part.host !== undefined && typeof only === "object" && only.$ === "el") {
+        this.binding("page.svelte.ts", "portal");
+        this.core("toastPlace");
+        body = [this.element(only, wrap ? "  " : "", NO_SCOPE, { attach: "portal(toastPlace)" })];
+      } else body = this.nodes(part.render, wrap ? "  " : "", NO_SCOPE);
       markup = wrap ? `{#if ${this.expr(part.when as Expr)}}\n${glue(body)}\n{/if}` : glue(body);
       if (this.keepsItems && part.when !== undefined)
         markup = glue([

@@ -14,11 +14,15 @@
  *   is emptied, and they come back a frame later.
  * - Where there is no region of the component's own that is on the page before the words (a
  *   button that starts to load), they go to the page's own regions: `announceOnPage`, made ready
- *   beforehand with `preparePageAnnouncer`.
+ *   beforehand with `preparePageAnnouncer`. An open modal takes them in with the page's toasts
+ *   (`toastHost`), as nothing outside it is read; moved so, a region is new where it is, and its
+ *   next words wait a frame again.
  *
  * Nothing here runs at import: each function is called with an element or document already on
  * the page, from a runtime's effect or event handler.
  */
+
+import { toastHost } from "./toast-host";
 
 /** How the words of a live region are said: politely, or at once. */
 export type LivePriority = "polite" | "assertive";
@@ -44,6 +48,10 @@ function nextFrame(node: LiveRegionElement): FrameScheduler {
     return () => clearTimeout(timer);
   };
 }
+
+/** The modal `region` is in, if any. */
+const modalAround = (region: LiveRegionElement) =>
+  (region as Partial<Element>).closest?.("dialog") ?? null;
 
 /** The words a live region says, written into it once it is ready to say them. */
 export interface LiveText {
@@ -74,6 +82,7 @@ export interface LiveTextOptions {
 export function createLiveText(region: LiveRegionElement, options: LiveTextOptions = {}): LiveText {
   const schedule = options.schedule ?? nextFrame(region);
   let ready = options.ready === true;
+  let modal = modalAround(region);
   let pending: string | undefined;
   let cancel: (() => void) | undefined;
   let disposed = false;
@@ -82,6 +91,7 @@ export function createLiveText(region: LiveRegionElement, options: LiveTextOptio
   const settle = () => {
     if ((region.textContent ?? "") !== "") region.textContent = "";
     ready = false;
+    modal = modalAround(region);
     cancel?.();
     cancel = schedule(() => {
       cancel = undefined;
@@ -98,6 +108,7 @@ export function createLiveText(region: LiveRegionElement, options: LiveTextOptio
     say(text) {
       if (disposed) return;
       pending = text === "" ? undefined : text;
+      if (modalAround(region) !== modal) settle();
       if (!ready) return;
       // The same words as it holds would not change it: it is emptied, and they come back a frame
       // later, to be said again.
@@ -154,7 +165,7 @@ function pageRegion(document: Document, priority: LivePriority): LiveText {
     region.setAttribute("aria-live", priority);
     region.setAttribute("aria-atomic", "true");
     hideVisually(region);
-    document.body.appendChild(region);
+    toastHost(document).appendChild(region);
   }
   const text = createLiveText(region, { ready: existing !== null });
   held[priority] = text;

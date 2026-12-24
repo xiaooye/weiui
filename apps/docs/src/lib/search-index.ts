@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { DEFAULT_LOCALE, type Locale, localizePath } from "../i18n/config";
-import { messagesOf, navLabel } from "../i18n/index";
+import { navLabel } from "../i18n/format";
+import { messagesOf } from "../i18n/index";
 import { apiId, headingIdsOf, slugOf } from "./internal-links";
 import { siteConfig } from "./site-config";
 

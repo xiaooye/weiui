@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7c75a62b009ca430
+// @generated 010d7ef12c89178a
 import {
   announceFormValue,
   type CalendarMode,
@@ -308,6 +308,7 @@ export const DatePickerContent = /* @__PURE__ */ defineComponent({
         showOverlay(element, {
           anchor: root.variant() === "input" ? root.inputWrapper.value : root.trigger.value,
           offset: 4,
+          onDismiss: () => root.read().close(),
         }),
     );
     return () => {

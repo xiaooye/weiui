@@ -16,6 +16,8 @@ import {
   live,
   ownerPrevented,
   prevent,
+  revealActive,
+  updateStore,
 } from "./shared";
 import { ariaKeyShortcuts, matchesShortcut, type ShortcutPlatform } from "./shortcut";
 
@@ -298,8 +300,7 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     if (!ownsOpen()) store.setState({ ...store.getState(), open });
     options.onOpenChange?.(open);
   };
-  const highlight = (highlightedIndex: number) =>
-    store.setState({ ...store.getState(), highlightedIndex });
+  const highlight = (highlightedIndex: number) => updateStore(store, { highlightedIndex });
   const select = (item: Item) => {
     if (item.disabled) return;
     item.onSelect?.();
@@ -328,6 +329,7 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     } else if (keyIs(event, "Escape")) {
       setOpen(false);
     }
+    revealActive(event, highlightedId);
   };
   const highlightedId = () => {
     const item = view().items[store.getState().highlightedIndex];
@@ -344,15 +346,13 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     close: () => setOpen(false),
     toggle: () => setOpen(!isOpen()),
     opened: () => {
-      const keeper = live(options.recent);
-      store.setState({
-        ...store.getState(),
-        query: "",
-        highlightedIndex: 0,
-        recent: keeper === undefined ? store.getState().recent : keeper.read(),
-      });
+      const { recent } = store.getState();
+      const kept = live(options.recent)?.read() ?? recent;
+      // Read anew, the same commands are another array: only other commands are news.
+      const same = kept.length === recent.length && kept.every((id, at) => id === recent[at]);
+      updateStore(store, { query: "", highlightedIndex: 0, recent: same ? recent : kept });
     },
-    setQuery: (query) => store.setState({ ...store.getState(), query, highlightedIndex: 0 }),
+    setQuery: (query) => updateStore(store, { query, highlightedIndex: 0 }),
     highlight,
     select,
     getItems: () => view().items,
@@ -436,7 +436,8 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     }),
     getGroupLabelProps: () => ({ attributes: semanticPart(component, "groupLabel") }),
     getItemProps: (index) => {
-      const item = view().items[index];
+      const { items } = view();
+      const item = items[index];
       const disabled = item?.disabled ?? false;
       const highlighted = item !== undefined && index === store.getState().highlightedIndex;
       return {
@@ -453,6 +454,9 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
             item?.shortcut === undefined
               ? undefined
               : ariaKeyShortcuts(item.shortcut, live(options.platform) ?? "unknown"),
+          // Its place in the whole list: a browser may count the commands of each heading apart.
+          "aria-posinset": index + 1,
+          "aria-setsize": items.length,
           // The highlighted command is the one Enter would run: that is what is announced as chosen.
           "aria-selected": highlighted,
           "aria-disabled": disabled || undefined,

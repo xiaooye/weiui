@@ -241,7 +241,7 @@ Output of all twelve packages' runs, all passing: **1173 lines, 88.5 kB** with V
 
 ### Size budgets: all, or only the lines over
 
-`pnpm size:update` rewrites every budget of `scripts/baselines/size.txt` (and of `treeshake.txt`) to today's size plus 5% (plus 3% for the tree-shaking ones), including the lines that were within their budget. `pnpm size:raise` (`check-size.mjs --write --raise`, then the same flag of `check-treeshake.mjs`) changes only the lines over their budget, by the same rule, keeps every other line and the order, adds new entry points, removes gone ones, and prints each change (`old → new B (measured N B)`); the logic is `scripts/lib/size-budgets.mjs`.
+`pnpm size:update` rewrites every budget of `scripts/baselines/size.txt` (and of `treeshake.txt`) to today's size plus 5% (plus 3% for the tree-shaking ones), including the lines that were within their budget. `pnpm size:raise` (`check-size.mjs --write --raise`, then the same flag of `check-treeshake.mjs`) changes only the lines of `size.txt` over their budget, by the same rule, keeps every other line and the order, adds new entry points, removes gone ones, and prints each change (`old → new B (measured N B)`); the logic is `scripts/lib/size-budgets.mjs`. In `treeshake.txt` it rewrites every line to today's size plus 3%.
 
 ### Which tests cover a file
 

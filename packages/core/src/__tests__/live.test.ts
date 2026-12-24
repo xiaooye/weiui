@@ -86,17 +86,19 @@ function fakeDocument() {
   const document = {
     defaultView: null,
     getElementById: (id: string) => elements.get(id) ?? null,
-    createElement: () => new FakeElement(),
-    body: {
-      appendChild: (element: FakeElement) => {
-        appended.push(element);
-        elements.set(element.id, element);
-        element.remove = () => {
-          removed.push(element.id);
-          elements.delete(element.id);
-        };
-      },
-    },
+    // The regions go into the element made for them, and that one into the body.
+    createElement: () =>
+      Object.assign(new FakeElement(), {
+        appendChild: (element: FakeElement) => {
+          appended.push(element);
+          elements.set(element.id, element);
+          element.remove = () => {
+            removed.push(element.id);
+            elements.delete(element.id);
+          };
+        },
+      }),
+    body: { appendChild: () => {} },
   };
   return { document: document as unknown as Document, appended, removed };
 }
@@ -110,6 +112,9 @@ class FakeElement {
   remove = () => {};
   setAttribute(name: string, value: string) {
     this.attributes.set(name, value);
+  }
+  removeAttribute(name: string) {
+    this.attributes.delete(name);
   }
 }
 

@@ -1,6 +1,7 @@
 import type { componentRegistry, WeiFramework } from "@weiui/core/registry";
 import { DEFAULT_LOCALE, type Locale } from "../i18n/config";
-import { format, joinList, messagesOf } from "../i18n/index";
+import { format, joinList } from "../i18n/format";
+import { messagesOf } from "../i18n/index";
 export const RUNTIME_LABEL: Readonly<Record<WeiFramework, string>> = {
   react: "React",
   vue: "Vue",

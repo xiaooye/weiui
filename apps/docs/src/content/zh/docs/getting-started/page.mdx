@@ -52,16 +52,18 @@ CSS 只控制外观。对话框的开关、选项卡的键盘导航等交互需�
 
 | 导入 | 预算 |
 |--------|--------|
-| React `Button` | 6,100 |
-| React `Dialog` | 5,000 |
-| React `Select` | 12,000 |
-| React 无样式接口 `useDialog` | 4,500 |
+| React `Button` | 7,300 |
+| React `Dialog` | 5,200 |
+| React `Select` | 13,500 |
+| React 无样式接口 `useDialog` | 4,700 |
 | Core `createAccordionController` | 3,500 |
 | React 图标 `Check` | 800 |
-| Vue `Button` | 6,700 |
-| Elements `defineButton` | 21,000 |
+| Vue `Button` | 8,000 |
+| Elements `defineButton` | 22,700 |
 
 实际体积取决于打包配置。多个组件可以复用共享代码，因此各项预算不能直接相加。
+
+主题请在构建时生成，不要放到应用启动时：`createTheme` 求解颜色需要几十毫秒，手机和平板上更久，它的代码也不必打包进应用。写法见[主题定制](/docs/theming)。
 
 ## 下一步
 

@@ -57,21 +57,13 @@ export function declaredItems(content: ReactNode, item: unknown): CollectionItem
   });
 }
 
-/** `content`'s children, with arrays and fragments opened. */
-function flatten(content: ReactNode): ReactNode[] {
-  return Children.toArray(content).flatMap((child) =>
-    isValidElement<Props>(child) && child.type === Fragment
-      ? flatten(child.props.children)
-      : [child],
-  );
-}
-
 /**
  * Items numbered by their place among their part's content (a menu's items): `number` gives each
  * item the content holds its index and lists the items for Core (`value` is the index); `useIndex`,
- * in an item, reads it. The content of a part of `through` (a menu's group) is numbered too, in
- * page order with the rest. With `fields` (a part's `collect.by: "props"`), each item's props of
- * those names, its default where it gives none, are gathered into one object per item, in order.
+ * in an item, reads it. The content of a fragment, and of a part of `through` (a menu's group), is
+ * numbered where it stands, in page order with the rest: its keys are among its own siblings. With
+ * `fields` (a part's `collect.by: "props"`), each item's props of those names, its default where it
+ * gives none, are gathered into one object per item, in order.
  */
 export function createItemIndex(collector: string) {
   const IndexContext = createContext<number | null>(null);
@@ -85,9 +77,9 @@ export function createItemIndex(collector: string) {
       const items: CollectionItem[] = [];
       const declared: Fields[] = [];
       const numbered = (nodes: ReactNode): ReactNode[] =>
-        flatten(nodes).map((child) => {
+        Children.toArray(nodes).map((child) => {
           if (!isValidElement<Props>(child)) return child;
-          if (through.includes(child.type))
+          if (child.type === Fragment || through.includes(child.type))
             return cloneElement(child, undefined, numbered(child.props.children));
           if (!parts.includes(child.type)) return child;
           const index = items.length;

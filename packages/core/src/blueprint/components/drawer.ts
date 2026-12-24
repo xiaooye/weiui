@@ -101,7 +101,7 @@ export const drawer = blueprint({
         onEscapeKeyDown: {
           before: "escapeKey",
           description:
-            "Called when Escape is pressed. Call `event.preventDefault()` to keep the drawer open.",
+            "Called when Escape is pressed, or the browser asks for the drawer to close (Android's back). Call `event.preventDefault()` to keep it open.",
         },
       },
     },

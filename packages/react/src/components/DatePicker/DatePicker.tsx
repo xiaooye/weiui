@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 10ddd3530c40cb88
+// @generated fc1ac36d038becdf
 "use client";
 import {
   announceFormValue,
@@ -138,7 +138,7 @@ export interface DatePickerProps
    * `event.preventDefault()` to keep it open.
    */
   onInteractOutside?: (event: MouseEvent) => void;
-  /** Called with the value an interaction asks for. */
+  /** Called with the date a choice asks for; `null` when it is cleared. */
   onValueChange?: (value: Date | null) => void;
   /** The content of its `topSlot` slot. */
   topSlot?: ReactNode;
@@ -372,6 +372,7 @@ export const DatePickerContent = /* @__PURE__ */ Object.assign(
       anchor: root.variant === "input" ? inputWrapperRef : triggerRef,
       measure: true,
       offset: 4,
+      onDismiss: () => controller.close(),
     });
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDivElement>("DatePicker", undefined, setRef);

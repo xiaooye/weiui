@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 784242820575695c
+// @generated db97a02ac6e7b0ad
 import type { DrawerSide } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -48,7 +48,10 @@ export interface DrawerContentProps
    * it open.
    */
   onInteractOutside?: (event: MouseEvent) => void;
-  /** Called when Escape is pressed. Call `event.preventDefault()` to keep the drawer open. */
+  /**
+   * Called when Escape is pressed, or the browser asks for the drawer to close (Android's back).
+   * Call `event.preventDefault()` to keep it open.
+   */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for

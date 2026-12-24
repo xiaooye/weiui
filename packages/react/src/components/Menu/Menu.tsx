@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 296a54e6167ea2bf
+// @generated 4b33680d558d9a48
 "use client";
 import {
   formatShortcut,
@@ -193,6 +193,7 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
       side: root.side,
       align: root.align,
       offset: root.offset,
+      onDismiss: () => controller.close(),
     });
     useFocusFollowsHighlight(shown, contentRef, "menu", controller.getState().highlightedIndex);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);

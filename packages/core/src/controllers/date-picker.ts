@@ -19,6 +19,7 @@ import {
   type Controller,
   compareDays,
   isSameDay,
+  keyIs,
   type Live,
   live,
   prevent,
@@ -468,9 +469,9 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
         },
         blur: commitText,
         keydown: (event) => {
-          if (event.key === "Enter") commitText();
+          if (keyIs(event, "Enter")) commitText();
           // Down from the field goes into the calendar, opening the popup if it is not open.
-          if (event.key === "ArrowDown" && !disabled()) {
+          if (keyIs(event, "ArrowDown") && !disabled()) {
             prevent(event);
             disclosure.open();
             update({
@@ -479,7 +480,7 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
             });
           }
           // Focus stays in the field while the popup is open: Escape closes it from here.
-          if (event.key === "Escape" && disclosure.isOpen()) {
+          if (keyIs(event, "Escape") && disclosure.isOpen()) {
             prevent(event);
             disclosure.close();
           }

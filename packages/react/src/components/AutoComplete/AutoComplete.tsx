@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f0b9148ed3dcc60c
+// @generated 883351656fcfe4e4
 "use client";
 import {
   announceFormValue,
@@ -453,6 +453,7 @@ export const AutoCompleteList = /* @__PURE__ */ Object.assign(
       measure: true,
       offset: 4,
       matchWidth: true,
+      onDismiss: () => controller.close(),
     });
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDivElement>("AutoComplete", undefined, setRef);

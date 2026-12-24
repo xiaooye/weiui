@@ -11,6 +11,7 @@ import {
   type OverlayEntry,
   partSelector,
   returnFocus,
+  toastPlace,
   trapFocus as trapTab,
   type WeiUIEvent,
   watchFormReset,
@@ -18,6 +19,7 @@ import {
 } from "@weiui/core";
 import {
   computed,
+  getCurrentInstance,
   type InjectionKey,
   inject,
   nextTick,
@@ -26,6 +28,8 @@ import {
   onScopeDispose,
   onUpdated,
   provide,
+  type ShallowRef,
+  shallowRef,
   watch,
   watchPostEffect,
 } from "vue";
@@ -146,6 +150,19 @@ export function useOverlayLayer(
   });
 }
 
+/**
+ * Where Core has the page's toasts shown (`toastPlace`): the element a toaster moves to, which an
+ * open modal takes in. `undefined` until it is on the page, and where it stays as written.
+ */
+export function useToastPlace(): Readonly<ShallowRef<HTMLElement | undefined>> {
+  const place = shallowRef<HTMLElement>();
+  const instance = getCurrentInstance();
+  onMounted(() => {
+    place.value = toastPlace(instance?.proxy?.$el as Element);
+  });
+  return place;
+}
+
 export interface FocusMoves {
   open: () => boolean;
   content: () => MaybeElement;
@@ -169,7 +186,6 @@ export interface FocusMoves {
   askBack?: () => ((event: Event) => void) | undefined;
 }
 
-/** Moves focus into an overlay as it opens, and back out as it closes. */
 /** Whether the consumer lets a step happen: asked with a cancelable event, it refuses with `preventDefault()`. */
 function allowed(ask: ((event: Event) => void) | undefined, type: string): boolean {
   if (ask === undefined) return true;
@@ -179,20 +195,30 @@ function allowed(ask: ((event: Event) => void) | undefined, type: string): boole
 }
 
 /**
- * Core's content props take whether Escape may dismiss; the consumer is asked with a cancelable
- * `KeyboardEvent`: `preventDefault()` keeps it open. (Added 2026-12-17.)
+ * Whether the consumer lets its content close, as of an Escape: asked with a cancelable
+ * `KeyboardEvent`, `preventDefault()` keeps it open. Asked for the browser's requests to close as
+ * well (Android's back).
  */
+export function allowsEscape(
+  onEscapeKeyDown: ((event: KeyboardEvent) => void) | undefined,
+): boolean {
+  if (onEscapeKeyDown === undefined) return true;
+  const asked = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+  onEscapeKeyDown(asked);
+  return !asked.defaultPrevented;
+}
+
+/** The consumer's `onEscapeKeyDown`, in the form Core's content props take. */
 export function askOnEscape(
   onEscapeKeyDown: ((event: KeyboardEvent) => void) | undefined,
 ): ((event: WeiUIEvent) => void) | undefined {
   if (onEscapeKeyDown === undefined) return undefined;
   return (event) => {
-    const asked = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
-    onEscapeKeyDown(asked);
-    if (asked.defaultPrevented) event.preventDefault?.();
+    if (!allowsEscape(onEscapeKeyDown)) event.preventDefault?.();
   };
 }
 
+/** Moves focus into an overlay as it opens, and back out as it closes. */
 export function useFocusMoves(moves: FocusMoves): void {
   let was = false;
   let before: MaybeElement;

@@ -15,7 +15,7 @@ import { useEffect, useRef } from "react";
 import { chooseLocaleHref } from "../../i18n/choose";
 import { useMessages } from "../../i18n/client";
 import { LOCALE_INFO, LOCALES, type Locale, localeOfPath } from "../../i18n/config";
-import { format } from "../../i18n/index";
+import { format } from "../../i18n/format";
 
 /** Set while the browser loads the other language's page: the switcher there takes the focus back. */
 const SWITCHED_KEY = "wui-locale-switched";

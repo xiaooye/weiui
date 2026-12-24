@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b9d23a606f6704c9
+// @generated 230ccabc47c43727
 "use client";
 import {
   type SpeedDialController,
@@ -169,6 +169,7 @@ export const SpeedDialMenu = /* @__PURE__ */ Object.assign(
       measure: true,
       side: speedDialMenuSide(root.direction),
       align: "center",
+      onDismiss: () => controller.close(),
     });
     const effect0 = controller.isOpen();
     useEffect(() => {

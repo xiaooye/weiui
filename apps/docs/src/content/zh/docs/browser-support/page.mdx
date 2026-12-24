@@ -6,12 +6,16 @@ WeiUI 优先使用浏览器提供的原生功能，并在缺少部分功能时�
 
 需要确认没有原生顶层功能时的交互，可以在 `<html>` 上加 `data-wui-overlay="fallback"`，强制所有覆盖层使用回退实现。组件的 HTML 标记保持一致，焦点、键盘、ARIA、打开和关闭等行为统一由 Core 管理。`@weiui/core` 的 `layerSupport` 在覆盖层打开时检测一次平台特性，并据此选择原生或回退实现。
 
+在 Android 上，返回键和返回手势会关闭最上面的覆盖层，不会离开当前页。Dialog、Drawer 和 Popover 会先调用 `onEscapeKeyDown`，与按 Escape 时相同；由使用方管理打开状态时，也可以选择不关闭。如果应用由自己的导航关闭覆盖层，或在覆盖层内部逐步返回（每一步占一条历史记录，或由外层应用处理返回键），可以在 `<html>` 上加 `data-wui-back="off"`，把返回键留给应用；也可以只加在部分覆盖层上。以最近的一个为准，里层写 `data-wui-back="on"` 会重新启用。
+
 ## 检测哪些特性，缺少时怎样
 
 | 特性 | 用途 | 缺少时 |
 |---------|----------|------------|
 | `HTMLDialogElement.showModal()` | Dialog、Drawer 和命令面板使用原生模态 `<dialog>`，进入顶层并将外部标记为 `inert`，Escape 由浏览器处理 | 内容保留在原渲染位置，通过遮罩、Core 的焦点限制、`aria-modal`、滚动锁定和 Escape 提供模态交互。关闭后焦点仍返回触发器 |
 | Popover API（`showPopover()`） | Menu、Popover、Tooltip、Select、Combobox 的列表使用顶层中的 `manual` 弹出层，可避开祖先元素的 overflow 和层叠上下文裁剪 | 内容保留在原渲染位置，由库定位，可能被 `overflow: hidden` 的容器裁剪 |
+| `CloseWatcher` | Menu、Popover、Select、Combobox 的列表打开时，Android 返回键关闭最上面的一个 | 返回键始终由页面处理；Dialog、Drawer 和命令面板通过 `<dialog>` 响应返回键，需要的浏览器相同 |
+| `moveBefore()` | 模态覆盖层打开或关闭时，屏幕上的通知（Toast）移入、移出，焦点和动画都保留 | 通知先移除再插入：通知里的焦点会丢失，还在滑入的通知会重新滑入 |
 | CSS 锚点定位（`anchor-name`、`position-area`、`position-try-fallbacks`） | 相对触发器定位覆盖层，临近视口边缘时翻转方向 | JavaScript 测量触发器和视口后定位（`placement: "measured"`），滚动和缩放时重新测量 |
 | `ElementInternals` 与表单关联 | Elements 运行时里 Select 和 Combobox 的表单值、校验和重置 | 加上 Elements 指南里给出的隐藏 input；表单通过它拿到值 |
 | `ResizeObserver` | AI 消息列表自动跟随最新消息 | 列表按普通方式滚动，用户仍可通过“跳到最新”按钮返回末尾 |

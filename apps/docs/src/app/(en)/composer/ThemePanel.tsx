@@ -3,7 +3,8 @@
 import type { DesignTheme, Language } from "@weiui/composer-engine";
 import { Button, Input, SelectItem } from "@weiui/react";
 import { useState } from "react";
-import { format, messagesOf } from "../../../i18n";
+import { composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import {
   DENSITIES,
   type Evaluation,
@@ -33,7 +34,7 @@ export function ThemePanel({
   onTheme(next: DesignTheme | undefined): void;
   onClose(): void;
 }) {
-  const t = messagesOf(locale).composer.files;
+  const t = composerMessages(locale).files;
   const [values, setValues] = useState<ThemeValues>(() => themeValuesOf(theme));
   const [result, setResult] = useState<Evaluation | undefined>(() =>
     theme ? evaluate(themeValuesOf(theme)) : undefined,

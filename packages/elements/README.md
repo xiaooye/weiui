@@ -1352,7 +1352,7 @@ walks.
 - SliderMark: `data-part="mark"` on a `<div>`; value `data-value`.
 - Written by the element as needed: `<div data-part="range" class="wui-slider__fill">`, `<div data-part="thumb" class="wui-slider__thumb">`, `<span data-part="tooltip" class="wui-slider__tooltip">`, `<input data-part="hiddenInput">`.
 - Attributes: `min`, `max`, `step`, `disabled`, `orientation`, `label`, `show-tooltip`, `name`, `form`, `value`.
-- Events: `value-change`.
+- Events: `value-change`, `valueCommit`.
 
 ```html
 <wui-slider label="Volume" value="40" name="volume"></wui-slider>
@@ -1526,7 +1526,7 @@ walks.
 
 `import { defineToaster } from "@weiui/elements/toaster";` Class `WuiToasterElement`.
 
-- The element is Toaster's root (`div` in other runtimes).
+- The element is Toaster's root (`div` in other runtimes). Where the browser has a top layer it shows at the end of the page instead, or in the modal on top, in an element that takes the class, the style and the attributes written on it: what its toasts dispatch reaches `document`, not this element.
 - Written by the element as needed: `<div data-part="announcer" class="wui-sr-only">`.
 - Attributes: `position`.
 

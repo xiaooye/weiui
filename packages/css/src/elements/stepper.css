@@ -67,12 +67,12 @@
     inline-size: 100%;
   }
   .wui-step[data-error] .wui-step__indicator {
-    border-color: var(--wui-color-danger);
-    background-color: var(--wui-color-danger);
-    color: var(--wui-color-on-danger, #fff);
+    border-color: var(--wui-color-destructive);
+    background-color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-foreground);
   }
   .wui-step[data-error] .wui-step__description {
-    color: var(--wui-color-danger);
+    color: var(--wui-color-destructive-text);
   }
   .wui-step[data-clickable] {
     cursor: pointer;
@@ -96,7 +96,7 @@
     }
     .wui-step__separator::before {
       transition-property: inline-size;
-      transition-duration: var(--wui-motion-duration-moderate);
+      transition-duration: var(--wui-motion-duration-base);
       transition-timing-function: var(--wui-motion-easing-standard);
     }
   }

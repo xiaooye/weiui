@@ -47,7 +47,39 @@ const css = themeToCss(theme); // :root and .dark, in @layer wui-theme
 
 `theme.light` and `theme.dark` are every token the package emits with its value; `theme.pairs` are the contrast pairs it enforced, with the ratio measured on the emitted values; `theme.adjustments` says where an emitted color differs from what you asked for and why (for example, the on-color of a solid button is switched when the one the inputs imply does not reach its ratio on the fill). Bad input throws `ThemeInputError`.
 
-To produce a file, call `createTheme` from a script of your own and write `css` to disk.
+Generate the theme while you build, not as the app starts. Solving the colors of one theme takes tens of milliseconds on a desktop and longer on a phone or tablet, and the generator's code would ship with your app. Call `createTheme` from a script of your own and write `css` to disk. In a Vite project, keep the themes in a module that exports CSS strings, and let a plugin replace that module with its result:
+
+```ts
+// src/theme.ts
+import { createTheme, themeToCss } from "@weiui/tokens";
+
+export const appTheme = themeToCss(createTheme({ brand: "#155dfc" }));
+```
+
+```ts
+// vite.config.ts
+import { resolve } from "node:path";
+import { defineConfig, normalizePath, type Plugin } from "vite";
+import * as themes from "./src/theme.ts";
+
+function builtThemes(): Plugin {
+  const file = normalizePath(resolve("src/theme.ts"));
+  return {
+    name: "built-themes",
+    enforce: "pre",
+    load(id) {
+      if (normalizePath(id) !== file) return;
+      return Object.entries(themes)
+        .map(([name, css]) => `export const ${name} = ${JSON.stringify(css)};`)
+        .join("\n");
+    },
+  };
+}
+
+export default defineConfig({ plugins: [builtThemes()] });
+```
+
+The app imports `src/theme.ts` as before and gets constants, in development too. Every export of that file has to be a string.
 
 The shipped tokens are themselves `createTheme` with its default input, so the default theme and yours are produced by the same code and held to the same checks.
 
@@ -67,6 +99,20 @@ Two tokens exist because of this:
 
 - **`--wui-color-border-control`** is the border of anything the user operates (inputs, checkboxes, buttons); it meets 3:1 on every surface. Use it for any custom control you build, and `--wui-color-border` only for decoration.
 - **`--wui-color-primary-text`**, `-destructive-text`, `-success-text` and `-warning-text` are the accent colors as body-size text (links, status text): solved for 7:1, where the fill itself (`--wui-color-primary`) only reaches 4.5:1 and is for fills.
+
+### A theme for one region
+
+Pass a name as the third argument of `themeToCss`, and the theme applies to the elements that carry it instead of the whole page:
+
+```ts
+const css = themeToCss(createTheme({ brand: "#006047" }), undefined, "parent");
+```
+
+```html
+<section data-wui-theme="parent">…</section>
+```
+
+A name holds letters, digits and hyphens. The region follows `.dark`, on itself or on any ancestor. Motion and target sizes stay the page's, so reduced motion and compact density still reach it. Overlays opened inside it keep its theme, except in a browser without the top layer, where they move to the end of the page. Plain text keeps the color `body` gave it: put the attribute on a component that sets its own text and background, such as `Card` or `DialogContent`, or set `color` and `background-color` on the element.
 
 ## Density and the 44 px target
 
@@ -106,7 +152,7 @@ const dark = matchMedia("(prefers-color-scheme: dark)").matches;
 document.documentElement.classList.toggle("dark", dark);
 ```
 
-Type tokens are in `rem`, so the browser's text-size setting scales them. `prefers-contrast: more` strengthens every border and makes the focus ring solid, `prefers-reduced-transparency: reduce` makes translucent surfaces (toast, color picker) opaque, and in forced-colors mode every control keeps a border or outline and states shown by a fill use the system's `Highlight` and `HighlightText`.
+Type tokens are in `rem`, so the browser's text-size setting scales them. `prefers-contrast: more` strengthens every border and makes the focus ring solid. Under it, or under `prefers-reduced-transparency: reduce`, the toast and the color picker use the plain card color. In forced-colors mode every control keeps a border or outline and states shown by a fill use the system's `Highlight` and `HighlightText`.
 
 ## DTCG output
 

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-otp.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 051a12ab3a0e0aee
+// @generated b23df74a0f9472bd
 "use client";
 import {
   announceFormValue,
@@ -74,7 +74,11 @@ export interface InputOTPProps
   required?: boolean;
   /** The ID of the form the value is submitted with, when not the one it is in. */
   form?: string;
-  /** Called with the value an interaction asks for. */
+  /**
+   * Called with the new value whenever an entry changes it: the characters of the filled slots, in
+   * order. An owner that holds the value holds it so, without the empty slots: a slot cleared
+   * between two filled ones closes up when the owner gives the value back.
+   */
   onValueChange?: (value: string) => void;
   /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 290c72666c1d861a
+// @generated bcacc8b88cdef94a
 "use client";
 import type { DialogController } from "@weiui/core";
 import {
@@ -17,7 +17,7 @@ import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
 import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useUnanchoredLayer } from "../../headless/hooks/use-overlay-layer";
 import { useFocusMoves } from "../../headless/hooks/use-page";
-import { askOnEscape } from "../../headless/utils/ask-on-escape";
+import { allowsEscape, askOnEscape } from "../../headless/utils/ask-on-escape";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
@@ -138,7 +138,10 @@ export interface DialogContentProps
    * open.
    */
   onInteractOutside?: (event: MouseEvent) => void;
-  /** Called when Escape is pressed. Call `event.preventDefault()` to keep the dialog open. */
+  /**
+   * Called when Escape is pressed, or the browser asks for the dialog to close (Android's back).
+   * Call `event.preventDefault()` to keep it open.
+   */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   /** @remarks Size of the dialog panel. */
   size?: DialogSize;
@@ -186,7 +189,9 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
     const { native } = useUnanchoredLayer(contentRef, shown, {
       modal: controller.isModal(),
       lockScroll: controller.isModal(),
-      onDismiss: () => controller.close(),
+      onDismiss: () => {
+        if (allowsEscape(onEscapeKeyDown)) controller.close();
+      },
       backdrop: overlayRef,
     });
     useFocusTrap(contentRef, shown && controller.isModal());

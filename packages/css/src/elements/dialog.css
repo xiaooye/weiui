@@ -5,14 +5,16 @@
     position: fixed;
     inset: 0;
     background-color: oklch(0 0 0 / 0.5);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
     z-index: var(--wui-zIndex-overlay);
   }
   .wui-dialog__content::backdrop {
     background-color: oklch(0 0 0 / 0.5);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+  }
+  /* One scrim: beside a dialog in the top layer, an overlay its consumer wrote would dim the page a
+     second time. */
+  .wui-dialog__overlay:has(~ .wui-dialog__content[data-wui-layer="modal"]),
+  .wui-dialog__content[data-wui-layer="modal"] ~ .wui-dialog__overlay {
+    display: none;
   }
 
   /*

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 75ad9581dffb934b
+// @generated 9a74e08d5b559383
 import {
   type AutocompleteController,
   announceFormValue,
@@ -348,7 +348,12 @@ export const AutoCompleteList = /* @__PURE__ */ defineComponent({
       () => root.read().isOpen(),
       () => element.value,
       (element: HTMLElement) =>
-        showOverlay(element, { anchor: root.input.value, offset: 4, matchWidth: true }),
+        showOverlay(element, {
+          anchor: root.input.value,
+          offset: 4,
+          matchWidth: true,
+          onDismiss: () => root.read().close(),
+        }),
     );
     return () => {
       root.read();

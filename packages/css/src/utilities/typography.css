@@ -59,4 +59,44 @@
   .wui-text-end {
     text-align: end;
   }
+
+  .wui-truncate {
+    display: block;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* A Link on a line of its own is a target, taller than its text. */
+  .wui-link.wui-truncate {
+    align-content: center;
+  }
+  /* A Button stays a row: its icons keep their size, its label gives way. */
+  .wui-truncate:has(> .wui-button-label) {
+    display: inline-flex;
+  }
+  .wui-truncate > .wui-button-label {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* On `<wui-text>` or `<wui-heading>`: its text is in the root it holds. */
+  .wui-truncate > .wui-text,
+  .wui-truncate > .wui-heading {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Unless told, an item of a Stack gets no narrower than a one-line text in it. Only a few levels
+     deep: a menu with such a text, opening in the item, must not resize it. Tags: layout.css. */
+  .wui-stack:has(> .wui-truncate, > :is(.wui-stack, .wui-stack__item) > .wui-truncate),
+  .wui-stack:has(> .wui-stack__item > .wui-stack > .wui-truncate),
+  .wui-stack__item:has(> .wui-truncate, > .wui-stack > .wui-truncate),
+  .wui-stack__item:has(> .wui-stack > :is(.wui-stack, .wui-stack__item) > .wui-truncate),
+  wui-stack:has(> .wui-truncate, > :is(wui-stack, wui-stack-item) > .wui-truncate),
+  wui-stack:has(> wui-stack-item > wui-stack > .wui-truncate),
+  wui-stack-item:has(> .wui-truncate, > wui-stack > .wui-truncate),
+  wui-stack-item:has(> wui-stack > :is(wui-stack, wui-stack-item) > .wui-truncate) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
 }

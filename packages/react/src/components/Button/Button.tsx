@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6d1d496d3019d9ef
+// @generated b10f00f0d8e1c5e4
 "use client";
 import {
   announceOnPage,
@@ -32,7 +32,12 @@ const buttonVariants = {
     soft: "wui-button--soft",
     link: "wui-button--link",
   },
-  color: { primary: "", destructive: "wui-button--destructive", success: "", warning: "" },
+  color: {
+    primary: "",
+    destructive: "wui-button--destructive",
+    success: "wui-button--success",
+    warning: "wui-button--warning",
+  },
 } as const;
 
 export interface ButtonProps

@@ -8,6 +8,8 @@
 // - Every `data-*` attribute a stylesheet selects that WeiUI owns (`data-wui-*`, or one a blueprint
 //   or Core writes) is written, with the value the selector names; and every `data-*` a blueprint
 //   writes for the stylesheet (`attrs`, `defaults`, `data`) is selected, each value it can take.
+// - packages/css/src/requires.generated.json, the other stylesheets each component's own needs in
+//   an on-demand bundle, is what the blueprints render and the stylesheets style.
 //
 // Read from data: the blueprints (`blueprints` of packages/core/src/blueprint), Core's generated
 // specification (the attributes and values each part's props carry, as the samples run them),
@@ -18,17 +20,33 @@
 //   tsx scripts/check-css-contract.mjs          the check; findings name the class or attribute,
 //                                               where it is written or styled, and the fix
 //   tsx scripts/check-css-contract.mjs --json   the same as one JSON object on stdout
-import { readdirSync, readFileSync, realpathSync } from "node:fs";
+//   tsx scripts/check-css-contract.mjs --write  write requires.generated.json, then the check
+import { readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import ts from "typescript";
-import { blueprintFacts, compare, exceptionFaults, selectorFacts } from "./lib/css-contract.mjs";
+import {
+  blueprintFacts,
+  compare,
+  exceptionFaults,
+  fragmentRequires,
+  selectorFacts,
+} from "./lib/css-contract.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const json = process.argv.includes("--json");
 const started = performance.now();
 const slash = (path) => path.replace(/\\/g, "/");
+/** A repository file's text, or `undefined` when it does not exist. */
+const read = (path) => {
+  try {
+    return readFileSync(join(root, path), "utf8");
+  } catch {
+    return undefined;
+  }
+};
 
 /**
  * What the check cannot see written by a blueprint, each with why and the file that writes or
@@ -96,6 +114,11 @@ export const EXCEPTIONS = [
     attribute: "data-wui-motion",
     reason: "A consumer's motion switch on an ancestor (accessibility).",
     evidence: "apps/docs/src/app/(en)/docs/accessibility/page.mdx",
+  },
+  {
+    attribute: "data-wui-theme",
+    reason: "A consumer's choice of a named theme for a region (theming).",
+    evidence: "apps/docs/src/app/(en)/docs/theming/page.mdx",
   },
   // A modifier the default needs no rule for: the root's own class styles the default tone.
   {
@@ -192,7 +215,9 @@ export const EXCEPTIONS = [
 
 // The blueprints and the specification, from source.
 const core = join(root, "packages", "core", "src");
-const { blueprints } = await import(pathToFileURL(join(core, "blueprint", "index.ts")).href);
+const { blueprints, planBlueprints } = await import(
+  pathToFileURL(join(core, "blueprint", "index.ts")).href
+);
 const { componentSpecs } = await import(
   pathToFileURL(join(core, "spec", "spec.generated.ts")).href
 );
@@ -263,8 +288,14 @@ function propValues(blueprint, name) {
   return literalValues(optionShape(option.type, () => []).type.ts);
 }
 
+// Which components each blueprint renders. That does not depend on the types its options name:
+// "string" stands for every one.
+const plans = planBlueprints(blueprints, componentSpecs, () => ["string"]);
+const rendersOf = new Map(plans.map((plan) => [plan.name, Object.values(plan.renders)]));
+
 // What the blueprints write.
 const written = { classes: new Map(), attributes: new Map(), elements: [] };
+const writers = [];
 const unlisted = [];
 const addAttribute = (name, values, where) => {
   const before = written.attributes.get(name);
@@ -282,6 +313,9 @@ for (const blueprint of blueprints) {
     if (!written.classes.has(name)) written.classes.set(name, where);
   for (const [name, { values, where }] of facts.attributes) addAttribute(name, values, where);
   written.elements.push(...facts.elements);
+  const hooks = [...facts.classes.keys()];
+  if (Object.values(blueprint.parts).some((part) => part.layer)) hooks.push("[data-wui-layer]");
+  writers.push({ name: blueprint.name, hooks, renders: rendersOf.get(blueprint.name) });
   // A component without a controller is named by Core's `semanticPart` too.
   if (blueprint.controller === undefined)
     addAttribute(
@@ -290,6 +324,16 @@ for (const blueprint of blueprints) {
       blueprint.name,
     );
   unlisted.push(...facts.unlisted);
+}
+// React's hand-written integrations: the classes and the component imports of their source.
+for (const { prefix, evidence } of EXCEPTIONS) {
+  if (prefix === undefined) continue;
+  const source = read(evidence) ?? "";
+  writers.push({
+    name: prefix,
+    hooks: [prefix, ...(source.match(/(?<![\w-])wui-[\w-]+/g) ?? [])],
+    renders: [...source.matchAll(/ from "\.\.\/(\w+)"/g)].map((match) => match[1]),
+  });
 }
 // What Core's controllers write, as the specification records it: each component's
 // `data-wui-component` and its parts' `data-part`, and the attributes its parts' props carry.
@@ -324,7 +368,7 @@ const parser = createRequire(realpathSync(cssRequire.resolve("postcss-nesting"))
   "postcss-selector-parser",
 );
 const cssDir = join(root, "packages", "css", "src");
-const css = { classes: new Map(), attributes: new Map(), pairs: new Map() };
+const css = { classes: new Map(), attributes: new Map(), pairs: new Map(), leads: new Map() };
 const sheets = readdirSync(cssDir, { recursive: true })
   .map(slash)
   .filter((file) => file.endsWith(".css"))
@@ -334,7 +378,7 @@ for (const sheet of sheets) {
   const parsed = postcss.parse(readFileSync(join(cssDir, sheet), "utf8"), { from: file });
   parsed.walkRules((rule) => {
     if (rule.parent?.type === "atrule" && /keyframes$/i.test(rule.parent.name)) return;
-    const { classes, attributes, compounds } = selectorFacts(rule.selector, parser);
+    const { classes, attributes, compounds, leads } = selectorFacts(rule.selector, parser);
     for (const compound of compounds)
       for (const name of compound.classes)
         for (const attribute of compound.attributes) {
@@ -346,6 +390,7 @@ for (const sheet of sheets) {
         }
     for (const name of classes)
       css.classes.set(name, new Set([...(css.classes.get(name) ?? []), file]));
+    for (const hook of leads) css.leads.set(hook, new Set([...(css.leads.get(hook) ?? []), file]));
     for (const { name, value } of attributes) {
       if (!name.startsWith("data-")) continue;
       const entry = css.attributes.get(name) ?? { values: new Map(), bare: [] };
@@ -367,21 +412,34 @@ const { findings, used } = compare({
   ownsAttribute: (name) => name.startsWith("data-wui-") || written.attributes.has(name),
 });
 const styledClasses = [...css.classes.keys()];
-const faults = exceptionFaults(
-  EXCEPTIONS,
-  used,
-  (path) => {
-    try {
-      return readFileSync(join(root, path), "utf8");
-    } catch {
-      return undefined;
-    }
-  },
-  styledClasses,
+const faults = exceptionFaults(EXCEPTIONS, used, read, styledClasses);
+
+// What each component's stylesheet needs beside it, for packages/css/scripts/build.mjs, which
+// knows the stylesheets and not the components.
+const fragmentOf = (file) => /^packages\/css\/src\/((?:elements|a11y)\/.+)\.css$/.exec(file)?.[1];
+const requires = fragmentRequires(writers, (hook) => {
+  const files = css.leads.get(hook) ?? css.classes.get(hook) ?? [];
+  return [...files].map(fragmentOf).filter(Boolean);
+});
+const requiresFile = "packages/css/src/requires.generated.json";
+if (process.argv.includes("--write")) {
+  // An entry a line, as the formatter leaves it.
+  const list = (ids) => `[${ids.map((id) => `"${id}"`).join(", ")}]`;
+  const lines = Object.entries(requires).map(
+    ([id, needs]) =>
+      `  "${id}": { "elements": ${list(needs.elements)}, "a11y": ${list(needs.a11y)} }`,
+  );
+  writeFileSync(join(root, requiresFile), `{\n${lines.join(",\n")}\n}\n`);
+  if (!json) console.log(`${requiresFile}: written, ${lines.length} fragments.`);
+}
+const recorded = JSON.parse(read(requiresFile) ?? "{}");
+const stale = [...new Set([...Object.keys(requires), ...Object.keys(recorded)])].filter(
+  (id) => !isDeepStrictEqual(requires[id], recorded[id]),
 );
 
 const seconds = Number(((performance.now() - started) / 1000).toFixed(1));
-const ok = findings.length === 0 && faults.length === 0 && unlisted.length === 0;
+const ok =
+  findings.length === 0 && faults.length === 0 && unlisted.length === 0 && stale.length === 0;
 const summary = {
   ok,
   seconds,
@@ -394,6 +452,7 @@ const summary = {
   findings,
   exceptionFaults: faults,
   unlisted,
+  staleRequires: stale,
 };
 if (json) console.log(JSON.stringify(summary));
 else if (ok)
@@ -407,9 +466,11 @@ else {
     ),
     ...faults.map((fault) => `exception ${fault}`),
     ...unlisted.map((each) => `unlisted ${each}`),
+    ...stale.map(
+      (id) =>
+        `stale ${requiresFile} (${id}): run \`pnpm check:contract --write\` and commit the file`,
+    ),
   ];
-  console.error(
-    `CSS contract: ${findings.length + faults.length + unlisted.length} problems\n  ${lines.join("\n  ")}`,
-  );
+  console.error(`CSS contract: ${lines.length} problems\n  ${lines.join("\n  ")}`);
 }
 process.exit(ok ? 0 : 1);

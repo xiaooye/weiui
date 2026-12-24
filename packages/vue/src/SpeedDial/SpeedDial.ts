@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9c09e7aea70409b6
+// @generated 08c20579f647fbec
 import {
   createSpeedDialController,
   type SpeedDialController,
@@ -151,6 +151,7 @@ export const SpeedDialMenu = /* @__PURE__ */ defineComponent({
           anchor: root.trigger.value,
           side: speedDialMenuSide(root.direction()),
           align: "center",
+          onDismiss: () => root.read().close(),
         }),
     );
     whileOn(

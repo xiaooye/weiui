@@ -9,7 +9,7 @@ import {
   projectDesign,
 } from "@weiui/genui/exchange";
 import { musicChoices } from "../../../components/workflows/exchange-stage";
-import { messagesOf } from "../../../i18n";
+import { composerMessages } from "../../../i18n/composer";
 import { siteConfig } from "../../../lib/site-config";
 
 export interface SampleHost {
@@ -26,7 +26,7 @@ export interface SampleHost {
  * A successful save is re-opened under a new revision; only public evidence reaches Composer.
  */
 export function musicHost(locale: Language): SampleHost {
-  const t = messagesOf(locale).composer.exchange;
+  const t = composerMessages(locale).exchange;
   const rules = createCatalog({
     components: ["Stack", "Text", "Button", "Divider"],
     layout: true,

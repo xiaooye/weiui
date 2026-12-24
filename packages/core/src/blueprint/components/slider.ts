@@ -16,10 +16,14 @@ import {
   core,
   defined,
   el,
+  emit,
   eq,
   fallback,
   from,
   get,
+  ifElse,
+  listens,
+  none,
   prop,
   service,
   slot,
@@ -63,6 +67,8 @@ export const slider = blueprint({
     max: asProp(),
     step: asProp(),
     value: asModel({ current: call("getValue") }),
+    // Given only where the consumer listens: a dragged thumb is then the slider's own to show.
+    onValueCommit: from(ifElse(listens("valueCommit"), emit("valueCommit"), none)),
     disabled: asProp(),
     orientation: asProp(),
     // Its `label`, else the `aria-label` written on it: the thumbs' names, which Core tells apart.
@@ -105,6 +111,7 @@ export const slider = blueprint({
             "The ID of the form the values are submitted with, when not the one it sits in.",
         },
       },
+      events: ["valueCommit"],
       // The form hears of each change.
       effects: [formAnchorEffect(call("getValues"))],
       children: [

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 94bef9451b2be4c2 -->
+<!-- @generated d69e7da840d89ad9 -->
 <!--
 @component
 The drawer itself: name it with `aria-label` or `aria-labelledby`.
@@ -9,6 +9,7 @@ import { showUnanchoredOverlay, trapFocus } from "@weiui/core";
 import { addStyle, attachment, partProps, withListener } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import {
+  allowsEscape,
   askOnEscape,
   onRise,
   portal,
@@ -47,7 +48,9 @@ useFocusMoves({
   layer: () => ({
     modal: root.controller.isModal(),
     lockScroll: root.controller.isModal(),
-    onDismiss: () => root.controller.close(),
+    onDismiss: () => {
+      if (allowsEscape(onEscapeKeyDown)) root.controller.close();
+    },
   }),
   show: showUnanchoredOverlay,
 });

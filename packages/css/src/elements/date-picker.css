@@ -39,13 +39,6 @@
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-lg);
     box-shadow: var(--wui-elevation-3);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-  @supports not (backdrop-filter: blur(8px)) {
-    .wui-date-picker__dropdown {
-      background-color: var(--wui-color-card);
-    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

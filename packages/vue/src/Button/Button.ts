@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6d76e2147ed4388e
+// @generated aeed1011d820b9db
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroup";
@@ -19,7 +19,12 @@ const buttonVariants = {
     soft: "wui-button--soft",
     link: "wui-button--link",
   },
-  color: { primary: "", destructive: "wui-button--destructive", success: "", warning: "" },
+  color: {
+    primary: "",
+    destructive: "wui-button--destructive",
+    success: "wui-button--success",
+    warning: "wui-button--warning",
+  },
 } as const;
 
 export const Button = /* @__PURE__ */ defineComponent({

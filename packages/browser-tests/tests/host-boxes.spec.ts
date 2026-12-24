@@ -363,7 +363,6 @@ const ROOTLESS = "contents";
 const NOT_THE_HOST: Readonly<Record<string, string>> = {
   "wui-button-group":
     "React wraps each button's text in `.wui-button-label`, Elements does not: 0.7px a button (219.4px, React 217.4px)",
-  "wui-select": "React's fixture renders Select's unstyled parts: its trigger has no class",
   "wui-combobox": "React's fixture renders Combobox's unstyled parts: its input has no class",
 };
 

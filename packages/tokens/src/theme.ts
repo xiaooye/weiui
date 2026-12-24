@@ -94,8 +94,8 @@ export interface Theme {
 }
 
 export class ThemeInputError extends Error {
-  constructor(message: string) {
-    super(`createTheme: ${message}`);
+  constructor(message: string, caller = "createTheme") {
+    super(`${caller}: ${message}`);
     this.name = "ThemeInputError";
   }
 }
@@ -194,7 +194,11 @@ interface Normalized {
   fonts: Required<ThemeFonts>;
 }
 
-/** Generates the full token set for light and dark from `input`; throws `ThemeInputError` on bad input. */
+/**
+ * Generates the full token set for light and dark from `input`; throws `ThemeInputError` on bad
+ * input. Solving the contrast takes tens of milliseconds, longer on a phone or tablet: call it in
+ * a build step and ship `themeToCss`'s output, not as an app starts.
+ */
 export function createTheme(input: ThemeInput): Theme {
   const options = normalize(input);
   const base = sourceTokens();
@@ -658,18 +662,41 @@ export function inspectTheme(style: {
 
 // --- output -------------------------------------------------------------------------------------
 
+/** `COLOR_SCHEME` for the elements that carry a theme's `name`, in place of the page. */
+function regionScheme(name: string): typeof COLOR_SCHEME {
+  if (!/^[A-Za-z0-9-]+$/.test(name)) {
+    throw new ThemeInputError(
+      `a theme's name may hold letters, digits and hyphens only; got ${describe(name)}`,
+      "themeToCss",
+    );
+  }
+  const region = `[data-wui-theme="${name}"]`;
+  return {
+    light: COLOR_SCHEME.light.replace(":root", region),
+    dark: COLOR_SCHEME.dark.replace(".dark", `.dark ${region},\n  .dark${region}`),
+  };
+}
+
 /**
  * The theme as a stylesheet of `--wui-*` custom properties in the `wui-theme` layer: every token
  * on `:root` (light), and on `.dark` each token whose dark value differs.
+ *
+ * With a `name` (letters, digits and hyphens) it applies to the elements with
+ * `data-wui-theme="<name>"` instead of the page, dark where `.dark` is on them or on an ancestor.
+ * Motion and target sizes stay the page's.
  */
-export function themeToCss(theme: Theme, comment?: string): string {
+export function themeToCss(theme: Theme, comment?: string, name?: string): string {
+  const scheme = name === undefined ? COLOR_SCHEME : regionScheme(name);
   const light = new Map(theme.light.map((t) => [t.path.join("."), t.token.$value]));
   const lines: string[] = [];
   if (comment) lines.push(`/* ${comment.replace(/\*\//g, "* /")} */`);
-  lines.push(CASCADE_LAYER_ORDER, "", "@layer wui-theme {", COLOR_SCHEME.light);
-  for (const { path, token } of theme.light)
+  lines.push(CASCADE_LAYER_ORDER, "", "@layer wui-theme {", scheme.light);
+  for (const { path, token } of theme.light) {
+    // Reduced motion and compact density change these on an ancestor: a region must not undo it.
+    if (name !== undefined && (path[0] === "motion" || path[0] === "size")) continue;
     lines.push(`    ${pathToCssVar(path)}: ${token.$value};`);
-  lines.push("  }", "", COLOR_SCHEME.dark);
+  }
+  lines.push("  }", "", scheme.dark);
   for (const { path, token } of theme.dark) {
     if (light.get(path.join(".")) !== token.$value) {
       lines.push(`    ${pathToCssVar(path)}: ${token.$value};`);

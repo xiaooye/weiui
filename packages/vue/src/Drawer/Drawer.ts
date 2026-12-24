@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9e3dca4a0d305351
+// @generated 199499b9bd6e75d8
 import {
   createDrawerController,
   type DrawerController,
@@ -25,7 +25,13 @@ import { stringsOf, useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
-import { askOnEscape, trapFocus, useFocusMoves, useOutsidePress } from "../binding/page";
+import {
+  allowsEscape,
+  askOnEscape,
+  trapFocus,
+  useFocusMoves,
+  useOutsidePress,
+} from "../binding/page";
 import { addStyle, partProps, withListener } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { onRise } from "../binding/when";
@@ -123,7 +129,10 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
      * it open.
      */
     onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
-    /** Called when Escape is pressed. Call `event.preventDefault()` to keep the drawer open. */
+    /**
+     * Called when Escape is pressed, or the browser asks for the drawer to close (Android's
+     * back). Call `event.preventDefault()` to keep it open.
+     */
     onEscapeKeyDown: { type: Function as PropType<(event: KeyboardEvent) => void> },
     /**
      * Where the open content is rendered (a CSS selector) where the browser has no top layer for
@@ -163,7 +172,9 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
         showUnanchoredOverlay(element, {
           modal: root.read().isModal(),
           lockScroll: root.read().isModal(),
-          onDismiss: () => root.read().close(),
+          onDismiss: () => {
+            if (allowsEscape(props.onEscapeKeyDown)) root.read().close();
+          },
         }),
     });
     const localOpened = ref(root.read().isOpen());

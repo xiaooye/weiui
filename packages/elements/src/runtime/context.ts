@@ -5,13 +5,17 @@
 import { type Dyn, stateOf, type X } from "./element.js";
 import { ch, ctl, lv, waits } from "./models.js";
 
+/** What is rendered away from its `<wui-x>` (`hosted.ts`), each with the element it stands for. */
+export const standsFor = new WeakMap<Element, Element>();
+
 /**
  * The nearest `tag` element around the part — the element itself, for a part of its own family —
  * as its parts read it: its controller, or, for a family with none, what its root provides (a
  * prop; its own model, with `set<Name>(next)`). This element updates after it from then on.
  */
 export function ctx(x: X, tag: string): Dyn | undefined {
-  const around = x.n.e.parentElement?.closest(tag);
+  const parent = x.n.e.parentElement;
+  const around = parent?.closest(tag) ?? (parent && standsFor.get(parent));
   const s = around ? stateOf(around) : undefined;
   if (!s) return undefined;
   if (s !== x.s) s.D.add(x.s);

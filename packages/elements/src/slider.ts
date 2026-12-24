@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ac7182bde9206d18
+// @generated dffdb0b5bea292be
 import {
   announceFormValue,
   fieldValidityProps,
@@ -18,6 +18,7 @@ import { effects } from "./runtime/effects.js";
 import { attr, type Dyn, define, type Family, type Place, w, type X } from "./runtime/element.js";
 import { hidden, sync, WuiFormElement } from "./runtime/form.js";
 import { formReset } from "./runtime/hooks.js";
+import { hear, ls } from "./runtime/listens.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { discover } from "./runtime/parts.js";
 import { locale } from "./runtime/provided.js";
@@ -27,6 +28,11 @@ import { el, hide, slot, slotted, text } from "./runtime/render.js";
 export interface WuiSliderEventMap extends HTMLElementEventMap {
   /** The value a user asked for. Cancelable: preventing it keeps the value as it was. */
   "value-change": CustomEvent<SliderValue>;
+  /**
+   * Slider's `valueCommit`, dispatched on its element; it bubbles. The detail is what Core
+   * reports with it.
+   */
+  valueCommit: CustomEvent<unknown>;
 }
 
 /** Slider's plan, compiled: its parts, its models and its controller. */
@@ -292,6 +298,9 @@ const family: Family = {
       value: () => ov(x.s, "value"),
       defaultValue: x.p("defaultValue"),
       onValueChange: (v: unknown) => ch(x.s, undefined, "value", v),
+      get onValueCommit() {
+        return ls(x, "valueCommit") ? (d?: unknown) => x.emit("valueCommit", d) : undefined;
+      },
       disabled: () => x.p("disabled"),
       orientation: () => x.p("orientation"),
       label: () => x.p("label") ?? attr(x, "aria-label"),
@@ -308,6 +317,7 @@ const family: Family = {
   pd: discover,
   cb: binding,
   post: sync,
+  h: hear,
   names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 

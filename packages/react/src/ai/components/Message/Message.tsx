@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated bd3e9a24b9943264
+// @generated 5d24c24b65a24dfb
 "use client";
 import type {
   MessageStatus as CoreMessageStatus,
@@ -18,6 +18,7 @@ import {
   useEffect,
 } from "react";
 import { useMessage } from "../../../ai/headless/conversation/Message/use-message";
+import { useSteady } from "../../../headless/hooks/use-core-controller";
 import { requireRoot } from "../../../headless/utils/diagnostics";
 import { domProps } from "../../../headless/utils/dom-props";
 import { Slot } from "../../../headless/utils/slot";
@@ -25,7 +26,7 @@ import { useProvided } from "../../../provider/config";
 import { MessageListContext } from "../MessageList/MessageList";
 import { StreamingText } from "../StreamingText/StreamingText";
 
-/** What Message gives its parts: a new object each render, so that each reads the controller afresh. */
+/** What Message gives its parts: the same object until something they read changes. */
 export const MessageContext = /* @__PURE__ */ createContext<{
   readonly controller: MessageController;
   readonly role: MessageRole;
@@ -95,12 +96,19 @@ export const Message = /* @__PURE__ */ Object.assign(
       const release: unknown = controller.placed();
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [controller]);
+    const provided = useSteady({ controller, role: role }, [
+      controller,
+      weiui,
+      role,
+      authorName,
+      controller.getState().status,
+    ]);
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"article">>(controller.getRootProps(), rest),
       className,
     } as const;
     return (
-      <MessageContext.Provider value={{ controller, role: role }}>
+      <MessageContext.Provider value={provided}>
         {asChild ? (
           <Slot ref={ref} {...elementProps}>
             {children}

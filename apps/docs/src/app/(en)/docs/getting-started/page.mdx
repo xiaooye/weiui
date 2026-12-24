@@ -52,16 +52,18 @@ The package tree-shakes: an import brings in what it uses. This table shows the 
 
 | Import | Budget |
 |--------|--------|
-| React `Button` | 6,100 |
-| React `Dialog` | 5,000 |
-| React `Select` | 12,000 |
-| React headless `useDialog` | 4,500 |
+| React `Button` | 7,300 |
+| React `Dialog` | 5,200 |
+| React `Select` | 13,500 |
+| React headless `useDialog` | 4,700 |
 | Core `createAccordionController` | 3,500 |
 | Icons for React, `Check` | 800 |
-| Vue `Button` | 6,700 |
-| Elements `defineButton` | 21,000 |
+| Vue `Button` | 8,000 |
+| Elements `defineButton` | 22,700 |
 
 Your bundler's output can differ. Components share code, so do not add the numbers up.
+
+Generate a theme while you build, not as the app starts: `createTheme` takes tens of milliseconds to solve its colors, longer on a phone or tablet, and its code need not ship with your app. See [Theming](/docs/theming).
 
 ## Next steps
 

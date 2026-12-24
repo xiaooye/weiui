@@ -3,9 +3,14 @@
 import { usePathname } from "next/navigation";
 import { createContext, type ReactNode, useContext } from "react";
 import { type Locale, localeOfPath, localizePath } from "./config";
-import { type Messages, messagesOf } from "./index";
+import type { ShellMessages } from "./index";
+import { shell as en } from "./messages/en/shell";
+import { shell as zh } from "./messages/zh/shell";
 
 const LocaleContext = createContext<Locale | undefined>(undefined);
+
+/** Both languages: a page that is not translated speaks English under a Chinese address. */
+const SHELL: Readonly<Record<Locale, ShellMessages>> = { en, zh };
 
 /**
  * Sets the language of the site's own components inside it, over the page's: an untranslated page
@@ -23,9 +28,9 @@ export function useLocale(): Locale {
   return scoped ?? localeOfPath(pathname ?? "/");
 }
 
-/** The site's interface text in the page's language. */
-export function useMessages(): Messages {
-  return messagesOf(useLocale());
+/** The site's interface text in the page's language, without the parts only one page shows. */
+export function useMessages(): ShellMessages {
+  return SHELL[useLocale()];
 }
 
 /** Turns a site path (`/docs/tokens`) into the page's language's address for it. */

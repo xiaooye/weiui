@@ -60,6 +60,9 @@
     box-shadow: var(--wui-shadow-md);
     max-block-size: 240px;
     overflow-y: auto;
+    /* The search field stays over the list's top: an option scrolled into view stops below it.
+       In the compact density the field is taller than the target size. */
+    scroll-padding-block-start: max(var(--wui-size-target), 2.5rem);
   }
   .wui-multi-select__option {
     display: flex;
@@ -100,10 +103,13 @@
 
 @layer wui-elements {
   .wui-multi-select__search {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
     inline-size: 100%;
     padding-inline: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-2);
-    background: transparent;
+    background: var(--wui-color-background);
     border: none;
     border-block-end: 1px solid var(--wui-color-border-control);
     font-size: var(--wui-font-size-sm);

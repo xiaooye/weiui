@@ -37,6 +37,14 @@ import { Slider } from "@weiui/react";
 <Slider disabled defaultValue={60} />
 ```
 
+### Acting on release
+
+`onValueChange` reports every step of a drag. For what is costly to follow (seeking a video, saving), use `onValueCommit` (`@value-commit` in Vue, `valueCommit` in Elements): it reports once, as the pointer lets go or after a key, and not for a press that was canceled. With it, a dragged thumb follows the pointer on its own, even while you hold the value.
+
+```tsx
+<Slider defaultValue={40} onValueCommit={(v) => console.log(v)} />
+```
+
 ### Range mode
 
 Pass a `[low, high]` array as the value and the slider becomes a range: `onValueChange` then gets the pair. Each thumb is independently focusable and keyboard-controllable. Pair with `showTooltip` to surface the live value while dragging.

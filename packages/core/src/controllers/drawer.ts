@@ -7,9 +7,11 @@ import {
   baseController,
   type Controller,
   capturePointer,
-  DRAG_START_DISTANCE,
   live,
+  lostPointer,
+  pointerTaken,
   releasePointer,
+  takePointer,
 } from "./shared";
 
 /**
@@ -59,10 +61,34 @@ const DISMISS_DISTANCE = 50;
  */
 const FLICK_SPEED = 0.3;
 const FLICK_DISTANCE = 10;
+/** How far a press goes, in pixels, before its direction says whether it is a swipe or a scroll. */
+const START_DISTANCE = 10;
+
+/** A press in one of these is the field's: it moves the caret, selects, drags a range's thumb. */
+const FIELDS = "input, textarea, select, [contenteditable]";
+
+/**
+ * Whether a mouse dragged from `element` selects text: it holds some, not kept from selection. The
+ * page's selection cannot say so yet as the drag starts: the browser updates it after the event.
+ */
+function selectsText(element: Partial<Element> | null | undefined): boolean {
+  const texts = Array.from(element?.childNodes ?? []).filter((node) => node.nodeType === 3);
+  if (!texts.some((node) => node.textContent?.trim())) return false;
+  const style = element?.ownerDocument?.defaultView?.getComputedStyle(element as Element);
+  return (style?.userSelect || style?.webkitUserSelect) !== "none";
+}
+
+/** Whether text is selected on the page `element` is on. */
+function hasSelection(element: unknown): boolean {
+  const page = (element as Partial<Element> | null | undefined)?.ownerDocument;
+  return page?.getSelection?.()?.isCollapsed === false;
+}
 
 /**
  * Drag to dismiss: an element that came in from `side` follows a pointer dragged back toward that
- * edge — never past where it rests — and is dismissed when let go far enough, or flicked.
+ * edge — never past where it rests — and is dismissed when let go far enough, or flicked. A press
+ * that is something else's is left to it: a field's, a part's that drags itself (a slider's thumb),
+ * a scroll, a mouse selecting text.
  */
 export function createSwipeDismissController(options: SwipeDismissOptions): SwipeDismissController {
   const store = createStore<SwipeDismissState>({ offset: 0 });
@@ -101,8 +127,9 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
     const current = drag;
     if (current === null || event.pointerId !== current.pointerId) return;
     drag = null;
+    if (!current.captured) return;
     store.setState({ offset: 0 });
-    if (current.captured) releasePointer(current.element, current.pointerId);
+    releasePointer(current.element, current.pointerId);
     if (canceled) return;
     const distance = Math.abs(travel(current));
     const speed = distance / Math.max(1, current.time - current.startTime);
@@ -116,11 +143,19 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
       const offset = store.getState().offset;
       const listeners = {
         pointerdown: (event: SwipePointerEvent) => {
-          if (drag || options.enabled?.() === false || !allowsMotion(event.currentTarget)) return;
+          if (drag?.captured && drag.pointerId !== event.pointerId) return;
+          // An earlier press that never became a swipe may have ended off the element, unheard.
+          drag = null;
+          if (options.enabled?.() === false || !allowsMotion(event.currentTarget)) return;
           // A mouse drags with its main button only; touch and pen with any contact.
-          if (event.pointerType === "mouse" && event.button !== 0) return;
+          const mouse = event.pointerType === "mouse";
+          if (mouse && event.button !== 0) return;
           const { pointerId, clientX, clientY } = event;
           if (pointerId === undefined || clientX === undefined || clientY === undefined) return;
+          const pressed = event.target as Partial<Element> | null | undefined;
+          if (pointerTaken(event) || pressed?.closest?.(FIELDS) || (mouse && selectsText(pressed)))
+            return;
+          takePointer(event);
           const time = event.timeStamp ?? 0;
           drag = {
             pointerId,
@@ -136,17 +171,26 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
         },
         pointermove: (event: SwipePointerEvent) => {
           if (drag === null || event.pointerId !== drag.pointerId) return;
-          if (!allowsMotion(drag.element)) {
+          const mouse = event.pointerType === "mouse";
+          const { buttons } = event as SwipePointerEvent & { buttons?: unknown };
+          // A mouse with no button down was let go off the element, unheard.
+          if ((mouse && buttons === 0) || !allowsMotion(drag.element)) {
             end(event, true);
             return;
           }
           drag.x = event.clientX ?? drag.x;
           drag.y = event.clientY ?? drag.y;
           drag.time = event.timeStamp ?? drag.time;
-          if (
-            !drag.captured &&
-            Math.hypot(drag.x - drag.startX, drag.y - drag.startY) >= DRAG_START_DISTANCE
-          ) {
+          if (!drag.captured) {
+            const dx = Math.abs(drag.x - drag.startX);
+            const dy = Math.abs(drag.y - drag.startY);
+            if (Math.max(dx, dy) < START_DISTANCE) return;
+            // Across the way out it is a scroll; with text selected, the mouse is selecting.
+            if ((horizontal() ? dy > dx : dx > dy) || (mouse && hasSelection(drag.element))) {
+              end(event, true);
+              return;
+            }
+            if (travel(drag) === 0) return;
             drag.captured = true;
             capturePointer(event);
           }
@@ -154,7 +198,9 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
         },
         pointerup: (event: SwipePointerEvent) =>
           end(event, drag !== null && !allowsMotion(drag.element)),
-        lostpointercapture: (event: SwipePointerEvent) => end(event, true),
+        lostpointercapture: (event: SwipePointerEvent) => {
+          if (lostPointer(event)) end(event, true);
+        },
         pointercancel: (event: SwipePointerEvent) => end(event, true),
       };
       // The transform only while dragged, so as not to fight the stylesheet's own animation.

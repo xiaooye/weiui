@@ -28,27 +28,22 @@
     z-index: var(--wui-zIndex-modal);
     background-color: var(--wui-surface-overlay);
     box-shadow: var(--wui-elevation-4);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     display: flex;
     flex-direction: column;
     touch-action: none;
   }
-  @supports not (backdrop-filter: blur(8px)) {
-    .wui-drawer {
-      background-color: var(--wui-color-card);
-    }
-  }
   /*
    * A side drawer leaves the page a strip of 3.5rem (56px, over the 44px target): the page keeps a
    * strip a finger can press, the scrim to dismiss a modal drawer, the page itself beside one that
-   * is not modal. No spacing token is 3.5rem.
+   * is not modal. No spacing token is 3.5rem. A finger scrolls its content up and down, and drags
+   * it out sideways; a top or bottom drawer is dragged the way it would scroll, and only dragged.
    */
   .wui-drawer--right,
   .wui-drawer--left,
   .wui-drawer--start,
   .wui-drawer--end {
     --wui-drawer-max-inline-size: calc(100% - 3.5rem);
+    touch-action: pan-y pinch-zoom;
   }
   .wui-drawer--right {
     inset-inline-start: auto;

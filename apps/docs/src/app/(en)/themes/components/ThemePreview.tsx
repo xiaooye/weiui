@@ -17,13 +17,13 @@ import {
   Switch,
   Text,
 } from "@weiui/react";
-import type { Messages } from "../../../../i18n/index";
+import type { ThemesMessages } from "../../../../i18n/themes";
 
 /**
  * What the preview shows: WeiUI's own components, unchanged, so the generated tokens are seen on
  * the surfaces, fills, borders, rings, radii, spacing and fonts they drive.
  */
-export function ThemePreview({ t, guideHref }: { t: Messages["themes"]; guideHref: string }) {
+export function ThemePreview({ t, guideHref }: { t: ThemesMessages; guideHref: string }) {
   return (
     <>
       <Card>

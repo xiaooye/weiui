@@ -54,6 +54,9 @@
    * that its layout holds before it is defined. Each value of each prop has its rule below, as the
    * blueprints list them (`packages/core/src/blueprint/components/shared.ts`; a Core test holds the
    * two together). `start` / `end` and `row` follow the page's direction, as CSS has them.
+   *
+   * Plain selector lists: a browser cannot index a rule by an `:is()` of two, and would try it on
+   * every element of the page.
    */
   .wui-stack,
   wui-stack {
@@ -61,7 +64,8 @@
     flex-direction: column;
   }
 
-  :is(.wui-stack[data-inline], wui-stack[inline]:not([inline="false"])) {
+  .wui-stack[data-inline],
+  wui-stack[inline]:not([inline="false"]) {
     display: inline-flex;
   }
 
@@ -71,518 +75,631 @@
 
   /* direction, CSS flex-direction (column is the default, above) */
 
-  :is(.wui-stack[data-direction="row"], wui-stack[direction="row"]) {
+  .wui-stack[data-direction="row"],
+  wui-stack[direction="row"] {
     flex-direction: row;
   }
 
-  :is(.wui-stack[data-direction="row-reverse"], wui-stack[direction="row-reverse"]) {
+  .wui-stack[data-direction="row-reverse"],
+  wui-stack[direction="row-reverse"] {
     flex-direction: row-reverse;
   }
 
-  :is(.wui-stack[data-direction="column-reverse"], wui-stack[direction="column-reverse"]) {
+  .wui-stack[data-direction="column-reverse"],
+  wui-stack[direction="column-reverse"] {
     flex-direction: column-reverse;
   }
 
   /* wrap, CSS flex-wrap */
 
-  :is(.wui-stack[data-wrap="wrap"], wui-stack[wrap="wrap"]) {
+  .wui-stack[data-wrap="wrap"],
+  wui-stack[wrap="wrap"] {
     flex-wrap: wrap;
   }
 
-  :is(.wui-stack[data-wrap="wrap-reverse"], wui-stack[wrap="wrap-reverse"]) {
+  .wui-stack[data-wrap="wrap-reverse"],
+  wui-stack[wrap="wrap-reverse"] {
     flex-wrap: wrap-reverse;
   }
 
   /* gap, CSS gap: each step of the spacing scale */
 
-  :is(.wui-stack[data-gap="0"], wui-stack[gap="0"]) {
+  .wui-stack[data-gap="0"],
+  wui-stack[gap="0"] {
     gap: var(--wui-spacing-0);
   }
 
-  :is(.wui-stack[data-gap="0.5"], wui-stack[gap="0.5"]) {
+  .wui-stack[data-gap="0.5"],
+  wui-stack[gap="0.5"] {
     gap: var(--wui-spacing-0\.5);
   }
 
-  :is(.wui-stack[data-gap="1"], wui-stack[gap="1"]) {
+  .wui-stack[data-gap="1"],
+  wui-stack[gap="1"] {
     gap: var(--wui-spacing-1);
   }
 
-  :is(.wui-stack[data-gap="1.5"], wui-stack[gap="1.5"]) {
+  .wui-stack[data-gap="1.5"],
+  wui-stack[gap="1.5"] {
     gap: var(--wui-spacing-1\.5);
   }
 
-  :is(.wui-stack[data-gap="2"], wui-stack[gap="2"]) {
+  .wui-stack[data-gap="2"],
+  wui-stack[gap="2"] {
     gap: var(--wui-spacing-2);
   }
 
-  :is(.wui-stack[data-gap="2.5"], wui-stack[gap="2.5"]) {
+  .wui-stack[data-gap="2.5"],
+  wui-stack[gap="2.5"] {
     gap: var(--wui-spacing-2\.5);
   }
 
-  :is(.wui-stack[data-gap="3"], wui-stack[gap="3"]) {
+  .wui-stack[data-gap="3"],
+  wui-stack[gap="3"] {
     gap: var(--wui-spacing-3);
   }
 
-  :is(.wui-stack[data-gap="3.5"], wui-stack[gap="3.5"]) {
+  .wui-stack[data-gap="3.5"],
+  wui-stack[gap="3.5"] {
     gap: var(--wui-spacing-3\.5);
   }
 
-  :is(.wui-stack[data-gap="4"], wui-stack[gap="4"]) {
+  .wui-stack[data-gap="4"],
+  wui-stack[gap="4"] {
     gap: var(--wui-spacing-4);
   }
 
-  :is(.wui-stack[data-gap="5"], wui-stack[gap="5"]) {
+  .wui-stack[data-gap="5"],
+  wui-stack[gap="5"] {
     gap: var(--wui-spacing-5);
   }
 
-  :is(.wui-stack[data-gap="6"], wui-stack[gap="6"]) {
+  .wui-stack[data-gap="6"],
+  wui-stack[gap="6"] {
     gap: var(--wui-spacing-6);
   }
 
-  :is(.wui-stack[data-gap="8"], wui-stack[gap="8"]) {
+  .wui-stack[data-gap="8"],
+  wui-stack[gap="8"] {
     gap: var(--wui-spacing-8);
   }
 
-  :is(.wui-stack[data-gap="10"], wui-stack[gap="10"]) {
+  .wui-stack[data-gap="10"],
+  wui-stack[gap="10"] {
     gap: var(--wui-spacing-10);
   }
 
-  :is(.wui-stack[data-gap="12"], wui-stack[gap="12"]) {
+  .wui-stack[data-gap="12"],
+  wui-stack[gap="12"] {
     gap: var(--wui-spacing-12);
   }
 
-  :is(.wui-stack[data-gap="16"], wui-stack[gap="16"]) {
+  .wui-stack[data-gap="16"],
+  wui-stack[gap="16"] {
     gap: var(--wui-spacing-16);
   }
 
-  :is(.wui-stack[data-gap="20"], wui-stack[gap="20"]) {
+  .wui-stack[data-gap="20"],
+  wui-stack[gap="20"] {
     gap: var(--wui-spacing-20);
   }
 
-  :is(.wui-stack[data-gap="24"], wui-stack[gap="24"]) {
+  .wui-stack[data-gap="24"],
+  wui-stack[gap="24"] {
     gap: var(--wui-spacing-24);
   }
 
   /* rowGap, CSS row-gap: each step of the spacing scale */
 
-  :is(.wui-stack[data-row-gap="0"], wui-stack[row-gap="0"]) {
+  .wui-stack[data-row-gap="0"],
+  wui-stack[row-gap="0"] {
     row-gap: var(--wui-spacing-0);
   }
 
-  :is(.wui-stack[data-row-gap="0.5"], wui-stack[row-gap="0.5"]) {
+  .wui-stack[data-row-gap="0.5"],
+  wui-stack[row-gap="0.5"] {
     row-gap: var(--wui-spacing-0\.5);
   }
 
-  :is(.wui-stack[data-row-gap="1"], wui-stack[row-gap="1"]) {
+  .wui-stack[data-row-gap="1"],
+  wui-stack[row-gap="1"] {
     row-gap: var(--wui-spacing-1);
   }
 
-  :is(.wui-stack[data-row-gap="1.5"], wui-stack[row-gap="1.5"]) {
+  .wui-stack[data-row-gap="1.5"],
+  wui-stack[row-gap="1.5"] {
     row-gap: var(--wui-spacing-1\.5);
   }
 
-  :is(.wui-stack[data-row-gap="2"], wui-stack[row-gap="2"]) {
+  .wui-stack[data-row-gap="2"],
+  wui-stack[row-gap="2"] {
     row-gap: var(--wui-spacing-2);
   }
 
-  :is(.wui-stack[data-row-gap="2.5"], wui-stack[row-gap="2.5"]) {
+  .wui-stack[data-row-gap="2.5"],
+  wui-stack[row-gap="2.5"] {
     row-gap: var(--wui-spacing-2\.5);
   }
 
-  :is(.wui-stack[data-row-gap="3"], wui-stack[row-gap="3"]) {
+  .wui-stack[data-row-gap="3"],
+  wui-stack[row-gap="3"] {
     row-gap: var(--wui-spacing-3);
   }
 
-  :is(.wui-stack[data-row-gap="3.5"], wui-stack[row-gap="3.5"]) {
+  .wui-stack[data-row-gap="3.5"],
+  wui-stack[row-gap="3.5"] {
     row-gap: var(--wui-spacing-3\.5);
   }
 
-  :is(.wui-stack[data-row-gap="4"], wui-stack[row-gap="4"]) {
+  .wui-stack[data-row-gap="4"],
+  wui-stack[row-gap="4"] {
     row-gap: var(--wui-spacing-4);
   }
 
-  :is(.wui-stack[data-row-gap="5"], wui-stack[row-gap="5"]) {
+  .wui-stack[data-row-gap="5"],
+  wui-stack[row-gap="5"] {
     row-gap: var(--wui-spacing-5);
   }
 
-  :is(.wui-stack[data-row-gap="6"], wui-stack[row-gap="6"]) {
+  .wui-stack[data-row-gap="6"],
+  wui-stack[row-gap="6"] {
     row-gap: var(--wui-spacing-6);
   }
 
-  :is(.wui-stack[data-row-gap="8"], wui-stack[row-gap="8"]) {
+  .wui-stack[data-row-gap="8"],
+  wui-stack[row-gap="8"] {
     row-gap: var(--wui-spacing-8);
   }
 
-  :is(.wui-stack[data-row-gap="10"], wui-stack[row-gap="10"]) {
+  .wui-stack[data-row-gap="10"],
+  wui-stack[row-gap="10"] {
     row-gap: var(--wui-spacing-10);
   }
 
-  :is(.wui-stack[data-row-gap="12"], wui-stack[row-gap="12"]) {
+  .wui-stack[data-row-gap="12"],
+  wui-stack[row-gap="12"] {
     row-gap: var(--wui-spacing-12);
   }
 
-  :is(.wui-stack[data-row-gap="16"], wui-stack[row-gap="16"]) {
+  .wui-stack[data-row-gap="16"],
+  wui-stack[row-gap="16"] {
     row-gap: var(--wui-spacing-16);
   }
 
-  :is(.wui-stack[data-row-gap="20"], wui-stack[row-gap="20"]) {
+  .wui-stack[data-row-gap="20"],
+  wui-stack[row-gap="20"] {
     row-gap: var(--wui-spacing-20);
   }
 
-  :is(.wui-stack[data-row-gap="24"], wui-stack[row-gap="24"]) {
+  .wui-stack[data-row-gap="24"],
+  wui-stack[row-gap="24"] {
     row-gap: var(--wui-spacing-24);
   }
 
   /* columnGap, CSS column-gap: each step of the spacing scale */
 
-  :is(.wui-stack[data-column-gap="0"], wui-stack[column-gap="0"]) {
+  .wui-stack[data-column-gap="0"],
+  wui-stack[column-gap="0"] {
     column-gap: var(--wui-spacing-0);
   }
 
-  :is(.wui-stack[data-column-gap="0.5"], wui-stack[column-gap="0.5"]) {
+  .wui-stack[data-column-gap="0.5"],
+  wui-stack[column-gap="0.5"] {
     column-gap: var(--wui-spacing-0\.5);
   }
 
-  :is(.wui-stack[data-column-gap="1"], wui-stack[column-gap="1"]) {
+  .wui-stack[data-column-gap="1"],
+  wui-stack[column-gap="1"] {
     column-gap: var(--wui-spacing-1);
   }
 
-  :is(.wui-stack[data-column-gap="1.5"], wui-stack[column-gap="1.5"]) {
+  .wui-stack[data-column-gap="1.5"],
+  wui-stack[column-gap="1.5"] {
     column-gap: var(--wui-spacing-1\.5);
   }
 
-  :is(.wui-stack[data-column-gap="2"], wui-stack[column-gap="2"]) {
+  .wui-stack[data-column-gap="2"],
+  wui-stack[column-gap="2"] {
     column-gap: var(--wui-spacing-2);
   }
 
-  :is(.wui-stack[data-column-gap="2.5"], wui-stack[column-gap="2.5"]) {
+  .wui-stack[data-column-gap="2.5"],
+  wui-stack[column-gap="2.5"] {
     column-gap: var(--wui-spacing-2\.5);
   }
 
-  :is(.wui-stack[data-column-gap="3"], wui-stack[column-gap="3"]) {
+  .wui-stack[data-column-gap="3"],
+  wui-stack[column-gap="3"] {
     column-gap: var(--wui-spacing-3);
   }
 
-  :is(.wui-stack[data-column-gap="3.5"], wui-stack[column-gap="3.5"]) {
+  .wui-stack[data-column-gap="3.5"],
+  wui-stack[column-gap="3.5"] {
     column-gap: var(--wui-spacing-3\.5);
   }
 
-  :is(.wui-stack[data-column-gap="4"], wui-stack[column-gap="4"]) {
+  .wui-stack[data-column-gap="4"],
+  wui-stack[column-gap="4"] {
     column-gap: var(--wui-spacing-4);
   }
 
-  :is(.wui-stack[data-column-gap="5"], wui-stack[column-gap="5"]) {
+  .wui-stack[data-column-gap="5"],
+  wui-stack[column-gap="5"] {
     column-gap: var(--wui-spacing-5);
   }
 
-  :is(.wui-stack[data-column-gap="6"], wui-stack[column-gap="6"]) {
+  .wui-stack[data-column-gap="6"],
+  wui-stack[column-gap="6"] {
     column-gap: var(--wui-spacing-6);
   }
 
-  :is(.wui-stack[data-column-gap="8"], wui-stack[column-gap="8"]) {
+  .wui-stack[data-column-gap="8"],
+  wui-stack[column-gap="8"] {
     column-gap: var(--wui-spacing-8);
   }
 
-  :is(.wui-stack[data-column-gap="10"], wui-stack[column-gap="10"]) {
+  .wui-stack[data-column-gap="10"],
+  wui-stack[column-gap="10"] {
     column-gap: var(--wui-spacing-10);
   }
 
-  :is(.wui-stack[data-column-gap="12"], wui-stack[column-gap="12"]) {
+  .wui-stack[data-column-gap="12"],
+  wui-stack[column-gap="12"] {
     column-gap: var(--wui-spacing-12);
   }
 
-  :is(.wui-stack[data-column-gap="16"], wui-stack[column-gap="16"]) {
+  .wui-stack[data-column-gap="16"],
+  wui-stack[column-gap="16"] {
     column-gap: var(--wui-spacing-16);
   }
 
-  :is(.wui-stack[data-column-gap="20"], wui-stack[column-gap="20"]) {
+  .wui-stack[data-column-gap="20"],
+  wui-stack[column-gap="20"] {
     column-gap: var(--wui-spacing-20);
   }
 
-  :is(.wui-stack[data-column-gap="24"], wui-stack[column-gap="24"]) {
+  .wui-stack[data-column-gap="24"],
+  wui-stack[column-gap="24"] {
     column-gap: var(--wui-spacing-24);
   }
 
   /* justifyContent, CSS justify-content */
 
-  :is(.wui-stack[data-justify-content="normal"], wui-stack[justify-content="normal"]) {
+  .wui-stack[data-justify-content="normal"],
+  wui-stack[justify-content="normal"] {
     justify-content: normal;
   }
 
-  :is(.wui-stack[data-justify-content="start"], wui-stack[justify-content="start"]) {
+  .wui-stack[data-justify-content="start"],
+  wui-stack[justify-content="start"] {
     justify-content: start;
   }
 
-  :is(.wui-stack[data-justify-content="end"], wui-stack[justify-content="end"]) {
+  .wui-stack[data-justify-content="end"],
+  wui-stack[justify-content="end"] {
     justify-content: end;
   }
 
-  :is(.wui-stack[data-justify-content="center"], wui-stack[justify-content="center"]) {
+  .wui-stack[data-justify-content="center"],
+  wui-stack[justify-content="center"] {
     justify-content: center;
   }
 
-  :is(.wui-stack[data-justify-content="flex-start"], wui-stack[justify-content="flex-start"]) {
+  .wui-stack[data-justify-content="flex-start"],
+  wui-stack[justify-content="flex-start"] {
     justify-content: flex-start;
   }
 
-  :is(.wui-stack[data-justify-content="flex-end"], wui-stack[justify-content="flex-end"]) {
+  .wui-stack[data-justify-content="flex-end"],
+  wui-stack[justify-content="flex-end"] {
     justify-content: flex-end;
   }
 
-  :is(
-    .wui-stack[data-justify-content="space-between"],
-    wui-stack[justify-content="space-between"]
-  ) {
+  .wui-stack[data-justify-content="space-between"],
+  wui-stack[justify-content="space-between"] {
     justify-content: space-between;
   }
 
-  :is(.wui-stack[data-justify-content="space-around"], wui-stack[justify-content="space-around"]) {
+  .wui-stack[data-justify-content="space-around"],
+  wui-stack[justify-content="space-around"] {
     justify-content: space-around;
   }
 
-  :is(.wui-stack[data-justify-content="space-evenly"], wui-stack[justify-content="space-evenly"]) {
+  .wui-stack[data-justify-content="space-evenly"],
+  wui-stack[justify-content="space-evenly"] {
     justify-content: space-evenly;
   }
 
   /* alignItems, CSS align-items */
 
-  :is(.wui-stack[data-align-items="normal"], wui-stack[align-items="normal"]) {
+  .wui-stack[data-align-items="normal"],
+  wui-stack[align-items="normal"] {
     align-items: normal;
   }
 
-  :is(.wui-stack[data-align-items="stretch"], wui-stack[align-items="stretch"]) {
+  .wui-stack[data-align-items="stretch"],
+  wui-stack[align-items="stretch"] {
     align-items: stretch;
   }
 
-  :is(.wui-stack[data-align-items="start"], wui-stack[align-items="start"]) {
+  .wui-stack[data-align-items="start"],
+  wui-stack[align-items="start"] {
     align-items: start;
   }
 
-  :is(.wui-stack[data-align-items="end"], wui-stack[align-items="end"]) {
+  .wui-stack[data-align-items="end"],
+  wui-stack[align-items="end"] {
     align-items: end;
   }
 
-  :is(.wui-stack[data-align-items="center"], wui-stack[align-items="center"]) {
+  .wui-stack[data-align-items="center"],
+  wui-stack[align-items="center"] {
     align-items: center;
   }
 
-  :is(.wui-stack[data-align-items="self-start"], wui-stack[align-items="self-start"]) {
+  .wui-stack[data-align-items="self-start"],
+  wui-stack[align-items="self-start"] {
     align-items: self-start;
   }
 
-  :is(.wui-stack[data-align-items="self-end"], wui-stack[align-items="self-end"]) {
+  .wui-stack[data-align-items="self-end"],
+  wui-stack[align-items="self-end"] {
     align-items: self-end;
   }
 
-  :is(.wui-stack[data-align-items="flex-start"], wui-stack[align-items="flex-start"]) {
+  .wui-stack[data-align-items="flex-start"],
+  wui-stack[align-items="flex-start"] {
     align-items: flex-start;
   }
 
-  :is(.wui-stack[data-align-items="flex-end"], wui-stack[align-items="flex-end"]) {
+  .wui-stack[data-align-items="flex-end"],
+  wui-stack[align-items="flex-end"] {
     align-items: flex-end;
   }
 
-  :is(.wui-stack[data-align-items="baseline"], wui-stack[align-items="baseline"]) {
+  .wui-stack[data-align-items="baseline"],
+  wui-stack[align-items="baseline"] {
     align-items: baseline;
   }
 
-  :is(.wui-stack[data-align-items="first baseline"], wui-stack[align-items="first baseline"]) {
+  .wui-stack[data-align-items="first baseline"],
+  wui-stack[align-items="first baseline"] {
     align-items: first baseline;
   }
 
-  :is(.wui-stack[data-align-items="last baseline"], wui-stack[align-items="last baseline"]) {
+  .wui-stack[data-align-items="last baseline"],
+  wui-stack[align-items="last baseline"] {
     align-items: last baseline;
   }
 
   /* alignContent, CSS align-content */
 
-  :is(.wui-stack[data-align-content="normal"], wui-stack[align-content="normal"]) {
+  .wui-stack[data-align-content="normal"],
+  wui-stack[align-content="normal"] {
     align-content: normal;
   }
 
-  :is(.wui-stack[data-align-content="start"], wui-stack[align-content="start"]) {
+  .wui-stack[data-align-content="start"],
+  wui-stack[align-content="start"] {
     align-content: start;
   }
 
-  :is(.wui-stack[data-align-content="end"], wui-stack[align-content="end"]) {
+  .wui-stack[data-align-content="end"],
+  wui-stack[align-content="end"] {
     align-content: end;
   }
 
-  :is(.wui-stack[data-align-content="center"], wui-stack[align-content="center"]) {
+  .wui-stack[data-align-content="center"],
+  wui-stack[align-content="center"] {
     align-content: center;
   }
 
-  :is(.wui-stack[data-align-content="flex-start"], wui-stack[align-content="flex-start"]) {
+  .wui-stack[data-align-content="flex-start"],
+  wui-stack[align-content="flex-start"] {
     align-content: flex-start;
   }
 
-  :is(.wui-stack[data-align-content="flex-end"], wui-stack[align-content="flex-end"]) {
+  .wui-stack[data-align-content="flex-end"],
+  wui-stack[align-content="flex-end"] {
     align-content: flex-end;
   }
 
-  :is(.wui-stack[data-align-content="stretch"], wui-stack[align-content="stretch"]) {
+  .wui-stack[data-align-content="stretch"],
+  wui-stack[align-content="stretch"] {
     align-content: stretch;
   }
 
-  :is(.wui-stack[data-align-content="space-between"], wui-stack[align-content="space-between"]) {
+  .wui-stack[data-align-content="space-between"],
+  wui-stack[align-content="space-between"] {
     align-content: space-between;
   }
 
-  :is(.wui-stack[data-align-content="space-around"], wui-stack[align-content="space-around"]) {
+  .wui-stack[data-align-content="space-around"],
+  wui-stack[align-content="space-around"] {
     align-content: space-around;
   }
 
-  :is(.wui-stack[data-align-content="space-evenly"], wui-stack[align-content="space-evenly"]) {
+  .wui-stack[data-align-content="space-evenly"],
+  wui-stack[align-content="space-evenly"] {
     align-content: space-evenly;
   }
 
   /* StackItem's basis, CSS flex-basis */
 
-  :is(.wui-stack__item[data-basis="auto"], wui-stack-item[basis="auto"]) {
+  .wui-stack__item[data-basis="auto"],
+  wui-stack-item[basis="auto"] {
     flex-basis: auto;
   }
 
-  :is(.wui-stack__item[data-basis="content"], wui-stack-item[basis="content"]) {
+  .wui-stack__item[data-basis="content"],
+  wui-stack-item[basis="content"] {
     flex-basis: content;
   }
 
-  :is(.wui-stack__item[data-basis="max-content"], wui-stack-item[basis="max-content"]) {
+  .wui-stack__item[data-basis="max-content"],
+  wui-stack-item[basis="max-content"] {
     flex-basis: max-content;
   }
 
-  :is(.wui-stack__item[data-basis="min-content"], wui-stack-item[basis="min-content"]) {
+  .wui-stack__item[data-basis="min-content"],
+  wui-stack-item[basis="min-content"] {
     flex-basis: min-content;
   }
 
-  :is(.wui-stack__item[data-basis="fit-content"], wui-stack-item[basis="fit-content"]) {
+  .wui-stack__item[data-basis="fit-content"],
+  wui-stack-item[basis="fit-content"] {
     flex-basis: fit-content;
   }
 
-  :is(.wui-stack__item[data-basis="0"], wui-stack-item[basis="0"]) {
+  .wui-stack__item[data-basis="0"],
+  wui-stack-item[basis="0"] {
     flex-basis: var(--wui-spacing-0);
   }
 
-  :is(.wui-stack__item[data-basis="0.5"], wui-stack-item[basis="0.5"]) {
+  .wui-stack__item[data-basis="0.5"],
+  wui-stack-item[basis="0.5"] {
     flex-basis: var(--wui-spacing-0\.5);
   }
 
-  :is(.wui-stack__item[data-basis="1"], wui-stack-item[basis="1"]) {
+  .wui-stack__item[data-basis="1"],
+  wui-stack-item[basis="1"] {
     flex-basis: var(--wui-spacing-1);
   }
 
-  :is(.wui-stack__item[data-basis="1.5"], wui-stack-item[basis="1.5"]) {
+  .wui-stack__item[data-basis="1.5"],
+  wui-stack-item[basis="1.5"] {
     flex-basis: var(--wui-spacing-1\.5);
   }
 
-  :is(.wui-stack__item[data-basis="2"], wui-stack-item[basis="2"]) {
+  .wui-stack__item[data-basis="2"],
+  wui-stack-item[basis="2"] {
     flex-basis: var(--wui-spacing-2);
   }
 
-  :is(.wui-stack__item[data-basis="2.5"], wui-stack-item[basis="2.5"]) {
+  .wui-stack__item[data-basis="2.5"],
+  wui-stack-item[basis="2.5"] {
     flex-basis: var(--wui-spacing-2\.5);
   }
 
-  :is(.wui-stack__item[data-basis="3"], wui-stack-item[basis="3"]) {
+  .wui-stack__item[data-basis="3"],
+  wui-stack-item[basis="3"] {
     flex-basis: var(--wui-spacing-3);
   }
 
-  :is(.wui-stack__item[data-basis="3.5"], wui-stack-item[basis="3.5"]) {
+  .wui-stack__item[data-basis="3.5"],
+  wui-stack-item[basis="3.5"] {
     flex-basis: var(--wui-spacing-3\.5);
   }
 
-  :is(.wui-stack__item[data-basis="4"], wui-stack-item[basis="4"]) {
+  .wui-stack__item[data-basis="4"],
+  wui-stack-item[basis="4"] {
     flex-basis: var(--wui-spacing-4);
   }
 
-  :is(.wui-stack__item[data-basis="5"], wui-stack-item[basis="5"]) {
+  .wui-stack__item[data-basis="5"],
+  wui-stack-item[basis="5"] {
     flex-basis: var(--wui-spacing-5);
   }
 
-  :is(.wui-stack__item[data-basis="6"], wui-stack-item[basis="6"]) {
+  .wui-stack__item[data-basis="6"],
+  wui-stack-item[basis="6"] {
     flex-basis: var(--wui-spacing-6);
   }
 
-  :is(.wui-stack__item[data-basis="8"], wui-stack-item[basis="8"]) {
+  .wui-stack__item[data-basis="8"],
+  wui-stack-item[basis="8"] {
     flex-basis: var(--wui-spacing-8);
   }
 
-  :is(.wui-stack__item[data-basis="10"], wui-stack-item[basis="10"]) {
+  .wui-stack__item[data-basis="10"],
+  wui-stack-item[basis="10"] {
     flex-basis: var(--wui-spacing-10);
   }
 
-  :is(.wui-stack__item[data-basis="12"], wui-stack-item[basis="12"]) {
+  .wui-stack__item[data-basis="12"],
+  wui-stack-item[basis="12"] {
     flex-basis: var(--wui-spacing-12);
   }
 
-  :is(.wui-stack__item[data-basis="16"], wui-stack-item[basis="16"]) {
+  .wui-stack__item[data-basis="16"],
+  wui-stack-item[basis="16"] {
     flex-basis: var(--wui-spacing-16);
   }
 
-  :is(.wui-stack__item[data-basis="20"], wui-stack-item[basis="20"]) {
+  .wui-stack__item[data-basis="20"],
+  wui-stack-item[basis="20"] {
     flex-basis: var(--wui-spacing-20);
   }
 
-  :is(.wui-stack__item[data-basis="24"], wui-stack-item[basis="24"]) {
+  .wui-stack__item[data-basis="24"],
+  wui-stack-item[basis="24"] {
     flex-basis: var(--wui-spacing-24);
   }
 
   /* StackItem's alignSelf, CSS align-self */
 
-  :is(.wui-stack__item[data-align-self="auto"], wui-stack-item[align-self="auto"]) {
+  .wui-stack__item[data-align-self="auto"],
+  wui-stack-item[align-self="auto"] {
     align-self: auto;
   }
 
-  :is(.wui-stack__item[data-align-self="normal"], wui-stack-item[align-self="normal"]) {
+  .wui-stack__item[data-align-self="normal"],
+  wui-stack-item[align-self="normal"] {
     align-self: normal;
   }
 
-  :is(.wui-stack__item[data-align-self="stretch"], wui-stack-item[align-self="stretch"]) {
+  .wui-stack__item[data-align-self="stretch"],
+  wui-stack-item[align-self="stretch"] {
     align-self: stretch;
   }
 
-  :is(.wui-stack__item[data-align-self="start"], wui-stack-item[align-self="start"]) {
+  .wui-stack__item[data-align-self="start"],
+  wui-stack-item[align-self="start"] {
     align-self: start;
   }
 
-  :is(.wui-stack__item[data-align-self="end"], wui-stack-item[align-self="end"]) {
+  .wui-stack__item[data-align-self="end"],
+  wui-stack-item[align-self="end"] {
     align-self: end;
   }
 
-  :is(.wui-stack__item[data-align-self="center"], wui-stack-item[align-self="center"]) {
+  .wui-stack__item[data-align-self="center"],
+  wui-stack-item[align-self="center"] {
     align-self: center;
   }
 
-  :is(.wui-stack__item[data-align-self="self-start"], wui-stack-item[align-self="self-start"]) {
+  .wui-stack__item[data-align-self="self-start"],
+  wui-stack-item[align-self="self-start"] {
     align-self: self-start;
   }
 
-  :is(.wui-stack__item[data-align-self="self-end"], wui-stack-item[align-self="self-end"]) {
+  .wui-stack__item[data-align-self="self-end"],
+  wui-stack-item[align-self="self-end"] {
     align-self: self-end;
   }
 
-  :is(.wui-stack__item[data-align-self="flex-start"], wui-stack-item[align-self="flex-start"]) {
+  .wui-stack__item[data-align-self="flex-start"],
+  wui-stack-item[align-self="flex-start"] {
     align-self: flex-start;
   }
 
-  :is(.wui-stack__item[data-align-self="flex-end"], wui-stack-item[align-self="flex-end"]) {
+  .wui-stack__item[data-align-self="flex-end"],
+  wui-stack-item[align-self="flex-end"] {
     align-self: flex-end;
   }
 
-  :is(.wui-stack__item[data-align-self="baseline"], wui-stack-item[align-self="baseline"]) {
+  .wui-stack__item[data-align-self="baseline"],
+  wui-stack-item[align-self="baseline"] {
     align-self: baseline;
   }
 
-  :is(
-    .wui-stack__item[data-align-self="first baseline"],
-    wui-stack-item[align-self="first baseline"]
-  ) {
+  .wui-stack__item[data-align-self="first baseline"],
+  wui-stack-item[align-self="first baseline"] {
     align-self: first baseline;
   }
 
-  :is(
-    .wui-stack__item[data-align-self="last baseline"],
-    wui-stack-item[align-self="last baseline"]
-  ) {
+  .wui-stack__item[data-align-self="last baseline"],
+  wui-stack-item[align-self="last baseline"] {
     align-self: last baseline;
   }
 
@@ -597,22 +714,26 @@
     display: grid;
   }
 
-  :is(.wui-grid[data-inline], wui-grid[inline]:not([inline="false"])) {
+  .wui-grid[data-inline],
+  wui-grid[inline]:not([inline="false"]) {
     display: inline-grid;
   }
 
   /* Settings fields stay in source order. Two 16rem fields, a 1rem gap and
      3rem of CardContent padding need 36rem inside the card border. */
-  :is(.wui-grid, wui-grid)[data-layout="settings"] {
+  .wui-grid[data-layout="settings"],
+  wui-grid[data-layout="settings"] {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--wui-spacing-4);
   }
-  :is(.wui-grid, wui-grid)[data-layout="settings"] > * {
+  .wui-grid[data-layout="settings"] > *,
+  wui-grid[data-layout="settings"] > * {
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
   @container wui-card (min-width: 36rem) {
-    :is(.wui-grid, wui-grid)[data-layout="settings"] {
+    .wui-grid[data-layout="settings"],
+    wui-grid[data-layout="settings"] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
@@ -623,486 +744,591 @@
 
   /* autoFlow, CSS grid-auto-flow */
 
-  :is(.wui-grid[data-auto-flow="row"], wui-grid[auto-flow="row"]) {
+  .wui-grid[data-auto-flow="row"],
+  wui-grid[auto-flow="row"] {
     grid-auto-flow: row;
   }
 
-  :is(.wui-grid[data-auto-flow="column"], wui-grid[auto-flow="column"]) {
+  .wui-grid[data-auto-flow="column"],
+  wui-grid[auto-flow="column"] {
     grid-auto-flow: column;
   }
 
-  :is(.wui-grid[data-auto-flow="dense"], wui-grid[auto-flow="dense"]) {
+  .wui-grid[data-auto-flow="dense"],
+  wui-grid[auto-flow="dense"] {
     grid-auto-flow: dense;
   }
 
-  :is(.wui-grid[data-auto-flow="row dense"], wui-grid[auto-flow="row dense"]) {
+  .wui-grid[data-auto-flow="row dense"],
+  wui-grid[auto-flow="row dense"] {
     grid-auto-flow: row dense;
   }
 
-  :is(.wui-grid[data-auto-flow="column dense"], wui-grid[auto-flow="column dense"]) {
+  .wui-grid[data-auto-flow="column dense"],
+  wui-grid[auto-flow="column dense"] {
     grid-auto-flow: column dense;
   }
 
   /* Grid's gap, CSS gap: each step of the spacing scale */
 
-  :is(.wui-grid[data-gap="0"], wui-grid[gap="0"]) {
+  .wui-grid[data-gap="0"],
+  wui-grid[gap="0"] {
     gap: var(--wui-spacing-0);
   }
 
-  :is(.wui-grid[data-gap="0.5"], wui-grid[gap="0.5"]) {
+  .wui-grid[data-gap="0.5"],
+  wui-grid[gap="0.5"] {
     gap: var(--wui-spacing-0\.5);
   }
 
-  :is(.wui-grid[data-gap="1"], wui-grid[gap="1"]) {
+  .wui-grid[data-gap="1"],
+  wui-grid[gap="1"] {
     gap: var(--wui-spacing-1);
   }
 
-  :is(.wui-grid[data-gap="1.5"], wui-grid[gap="1.5"]) {
+  .wui-grid[data-gap="1.5"],
+  wui-grid[gap="1.5"] {
     gap: var(--wui-spacing-1\.5);
   }
 
-  :is(.wui-grid[data-gap="2"], wui-grid[gap="2"]) {
+  .wui-grid[data-gap="2"],
+  wui-grid[gap="2"] {
     gap: var(--wui-spacing-2);
   }
 
-  :is(.wui-grid[data-gap="2.5"], wui-grid[gap="2.5"]) {
+  .wui-grid[data-gap="2.5"],
+  wui-grid[gap="2.5"] {
     gap: var(--wui-spacing-2\.5);
   }
 
-  :is(.wui-grid[data-gap="3"], wui-grid[gap="3"]) {
+  .wui-grid[data-gap="3"],
+  wui-grid[gap="3"] {
     gap: var(--wui-spacing-3);
   }
 
-  :is(.wui-grid[data-gap="3.5"], wui-grid[gap="3.5"]) {
+  .wui-grid[data-gap="3.5"],
+  wui-grid[gap="3.5"] {
     gap: var(--wui-spacing-3\.5);
   }
 
-  :is(.wui-grid[data-gap="4"], wui-grid[gap="4"]) {
+  .wui-grid[data-gap="4"],
+  wui-grid[gap="4"] {
     gap: var(--wui-spacing-4);
   }
 
-  :is(.wui-grid[data-gap="5"], wui-grid[gap="5"]) {
+  .wui-grid[data-gap="5"],
+  wui-grid[gap="5"] {
     gap: var(--wui-spacing-5);
   }
 
-  :is(.wui-grid[data-gap="6"], wui-grid[gap="6"]) {
+  .wui-grid[data-gap="6"],
+  wui-grid[gap="6"] {
     gap: var(--wui-spacing-6);
   }
 
-  :is(.wui-grid[data-gap="8"], wui-grid[gap="8"]) {
+  .wui-grid[data-gap="8"],
+  wui-grid[gap="8"] {
     gap: var(--wui-spacing-8);
   }
 
-  :is(.wui-grid[data-gap="10"], wui-grid[gap="10"]) {
+  .wui-grid[data-gap="10"],
+  wui-grid[gap="10"] {
     gap: var(--wui-spacing-10);
   }
 
-  :is(.wui-grid[data-gap="12"], wui-grid[gap="12"]) {
+  .wui-grid[data-gap="12"],
+  wui-grid[gap="12"] {
     gap: var(--wui-spacing-12);
   }
 
-  :is(.wui-grid[data-gap="16"], wui-grid[gap="16"]) {
+  .wui-grid[data-gap="16"],
+  wui-grid[gap="16"] {
     gap: var(--wui-spacing-16);
   }
 
-  :is(.wui-grid[data-gap="20"], wui-grid[gap="20"]) {
+  .wui-grid[data-gap="20"],
+  wui-grid[gap="20"] {
     gap: var(--wui-spacing-20);
   }
 
-  :is(.wui-grid[data-gap="24"], wui-grid[gap="24"]) {
+  .wui-grid[data-gap="24"],
+  wui-grid[gap="24"] {
     gap: var(--wui-spacing-24);
   }
 
   /* Grid's rowGap, CSS row-gap: each step of the spacing scale */
 
-  :is(.wui-grid[data-row-gap="0"], wui-grid[row-gap="0"]) {
+  .wui-grid[data-row-gap="0"],
+  wui-grid[row-gap="0"] {
     row-gap: var(--wui-spacing-0);
   }
 
-  :is(.wui-grid[data-row-gap="0.5"], wui-grid[row-gap="0.5"]) {
+  .wui-grid[data-row-gap="0.5"],
+  wui-grid[row-gap="0.5"] {
     row-gap: var(--wui-spacing-0\.5);
   }
 
-  :is(.wui-grid[data-row-gap="1"], wui-grid[row-gap="1"]) {
+  .wui-grid[data-row-gap="1"],
+  wui-grid[row-gap="1"] {
     row-gap: var(--wui-spacing-1);
   }
 
-  :is(.wui-grid[data-row-gap="1.5"], wui-grid[row-gap="1.5"]) {
+  .wui-grid[data-row-gap="1.5"],
+  wui-grid[row-gap="1.5"] {
     row-gap: var(--wui-spacing-1\.5);
   }
 
-  :is(.wui-grid[data-row-gap="2"], wui-grid[row-gap="2"]) {
+  .wui-grid[data-row-gap="2"],
+  wui-grid[row-gap="2"] {
     row-gap: var(--wui-spacing-2);
   }
 
-  :is(.wui-grid[data-row-gap="2.5"], wui-grid[row-gap="2.5"]) {
+  .wui-grid[data-row-gap="2.5"],
+  wui-grid[row-gap="2.5"] {
     row-gap: var(--wui-spacing-2\.5);
   }
 
-  :is(.wui-grid[data-row-gap="3"], wui-grid[row-gap="3"]) {
+  .wui-grid[data-row-gap="3"],
+  wui-grid[row-gap="3"] {
     row-gap: var(--wui-spacing-3);
   }
 
-  :is(.wui-grid[data-row-gap="3.5"], wui-grid[row-gap="3.5"]) {
+  .wui-grid[data-row-gap="3.5"],
+  wui-grid[row-gap="3.5"] {
     row-gap: var(--wui-spacing-3\.5);
   }
 
-  :is(.wui-grid[data-row-gap="4"], wui-grid[row-gap="4"]) {
+  .wui-grid[data-row-gap="4"],
+  wui-grid[row-gap="4"] {
     row-gap: var(--wui-spacing-4);
   }
 
-  :is(.wui-grid[data-row-gap="5"], wui-grid[row-gap="5"]) {
+  .wui-grid[data-row-gap="5"],
+  wui-grid[row-gap="5"] {
     row-gap: var(--wui-spacing-5);
   }
 
-  :is(.wui-grid[data-row-gap="6"], wui-grid[row-gap="6"]) {
+  .wui-grid[data-row-gap="6"],
+  wui-grid[row-gap="6"] {
     row-gap: var(--wui-spacing-6);
   }
 
-  :is(.wui-grid[data-row-gap="8"], wui-grid[row-gap="8"]) {
+  .wui-grid[data-row-gap="8"],
+  wui-grid[row-gap="8"] {
     row-gap: var(--wui-spacing-8);
   }
 
-  :is(.wui-grid[data-row-gap="10"], wui-grid[row-gap="10"]) {
+  .wui-grid[data-row-gap="10"],
+  wui-grid[row-gap="10"] {
     row-gap: var(--wui-spacing-10);
   }
 
-  :is(.wui-grid[data-row-gap="12"], wui-grid[row-gap="12"]) {
+  .wui-grid[data-row-gap="12"],
+  wui-grid[row-gap="12"] {
     row-gap: var(--wui-spacing-12);
   }
 
-  :is(.wui-grid[data-row-gap="16"], wui-grid[row-gap="16"]) {
+  .wui-grid[data-row-gap="16"],
+  wui-grid[row-gap="16"] {
     row-gap: var(--wui-spacing-16);
   }
 
-  :is(.wui-grid[data-row-gap="20"], wui-grid[row-gap="20"]) {
+  .wui-grid[data-row-gap="20"],
+  wui-grid[row-gap="20"] {
     row-gap: var(--wui-spacing-20);
   }
 
-  :is(.wui-grid[data-row-gap="24"], wui-grid[row-gap="24"]) {
+  .wui-grid[data-row-gap="24"],
+  wui-grid[row-gap="24"] {
     row-gap: var(--wui-spacing-24);
   }
 
   /* Grid's columnGap, CSS column-gap: each step of the spacing scale */
 
-  :is(.wui-grid[data-column-gap="0"], wui-grid[column-gap="0"]) {
+  .wui-grid[data-column-gap="0"],
+  wui-grid[column-gap="0"] {
     column-gap: var(--wui-spacing-0);
   }
 
-  :is(.wui-grid[data-column-gap="0.5"], wui-grid[column-gap="0.5"]) {
+  .wui-grid[data-column-gap="0.5"],
+  wui-grid[column-gap="0.5"] {
     column-gap: var(--wui-spacing-0\.5);
   }
 
-  :is(.wui-grid[data-column-gap="1"], wui-grid[column-gap="1"]) {
+  .wui-grid[data-column-gap="1"],
+  wui-grid[column-gap="1"] {
     column-gap: var(--wui-spacing-1);
   }
 
-  :is(.wui-grid[data-column-gap="1.5"], wui-grid[column-gap="1.5"]) {
+  .wui-grid[data-column-gap="1.5"],
+  wui-grid[column-gap="1.5"] {
     column-gap: var(--wui-spacing-1\.5);
   }
 
-  :is(.wui-grid[data-column-gap="2"], wui-grid[column-gap="2"]) {
+  .wui-grid[data-column-gap="2"],
+  wui-grid[column-gap="2"] {
     column-gap: var(--wui-spacing-2);
   }
 
-  :is(.wui-grid[data-column-gap="2.5"], wui-grid[column-gap="2.5"]) {
+  .wui-grid[data-column-gap="2.5"],
+  wui-grid[column-gap="2.5"] {
     column-gap: var(--wui-spacing-2\.5);
   }
 
-  :is(.wui-grid[data-column-gap="3"], wui-grid[column-gap="3"]) {
+  .wui-grid[data-column-gap="3"],
+  wui-grid[column-gap="3"] {
     column-gap: var(--wui-spacing-3);
   }
 
-  :is(.wui-grid[data-column-gap="3.5"], wui-grid[column-gap="3.5"]) {
+  .wui-grid[data-column-gap="3.5"],
+  wui-grid[column-gap="3.5"] {
     column-gap: var(--wui-spacing-3\.5);
   }
 
-  :is(.wui-grid[data-column-gap="4"], wui-grid[column-gap="4"]) {
+  .wui-grid[data-column-gap="4"],
+  wui-grid[column-gap="4"] {
     column-gap: var(--wui-spacing-4);
   }
 
-  :is(.wui-grid[data-column-gap="5"], wui-grid[column-gap="5"]) {
+  .wui-grid[data-column-gap="5"],
+  wui-grid[column-gap="5"] {
     column-gap: var(--wui-spacing-5);
   }
 
-  :is(.wui-grid[data-column-gap="6"], wui-grid[column-gap="6"]) {
+  .wui-grid[data-column-gap="6"],
+  wui-grid[column-gap="6"] {
     column-gap: var(--wui-spacing-6);
   }
 
-  :is(.wui-grid[data-column-gap="8"], wui-grid[column-gap="8"]) {
+  .wui-grid[data-column-gap="8"],
+  wui-grid[column-gap="8"] {
     column-gap: var(--wui-spacing-8);
   }
 
-  :is(.wui-grid[data-column-gap="10"], wui-grid[column-gap="10"]) {
+  .wui-grid[data-column-gap="10"],
+  wui-grid[column-gap="10"] {
     column-gap: var(--wui-spacing-10);
   }
 
-  :is(.wui-grid[data-column-gap="12"], wui-grid[column-gap="12"]) {
+  .wui-grid[data-column-gap="12"],
+  wui-grid[column-gap="12"] {
     column-gap: var(--wui-spacing-12);
   }
 
-  :is(.wui-grid[data-column-gap="16"], wui-grid[column-gap="16"]) {
+  .wui-grid[data-column-gap="16"],
+  wui-grid[column-gap="16"] {
     column-gap: var(--wui-spacing-16);
   }
 
-  :is(.wui-grid[data-column-gap="20"], wui-grid[column-gap="20"]) {
+  .wui-grid[data-column-gap="20"],
+  wui-grid[column-gap="20"] {
     column-gap: var(--wui-spacing-20);
   }
 
-  :is(.wui-grid[data-column-gap="24"], wui-grid[column-gap="24"]) {
+  .wui-grid[data-column-gap="24"],
+  wui-grid[column-gap="24"] {
     column-gap: var(--wui-spacing-24);
   }
 
   /* Grid's justifyItems, CSS justify-items */
 
-  :is(.wui-grid[data-justify-items="normal"], wui-grid[justify-items="normal"]) {
+  .wui-grid[data-justify-items="normal"],
+  wui-grid[justify-items="normal"] {
     justify-items: normal;
   }
 
-  :is(.wui-grid[data-justify-items="stretch"], wui-grid[justify-items="stretch"]) {
+  .wui-grid[data-justify-items="stretch"],
+  wui-grid[justify-items="stretch"] {
     justify-items: stretch;
   }
 
-  :is(.wui-grid[data-justify-items="start"], wui-grid[justify-items="start"]) {
+  .wui-grid[data-justify-items="start"],
+  wui-grid[justify-items="start"] {
     justify-items: start;
   }
 
-  :is(.wui-grid[data-justify-items="end"], wui-grid[justify-items="end"]) {
+  .wui-grid[data-justify-items="end"],
+  wui-grid[justify-items="end"] {
     justify-items: end;
   }
 
-  :is(.wui-grid[data-justify-items="center"], wui-grid[justify-items="center"]) {
+  .wui-grid[data-justify-items="center"],
+  wui-grid[justify-items="center"] {
     justify-items: center;
   }
 
-  :is(.wui-grid[data-justify-items="self-start"], wui-grid[justify-items="self-start"]) {
+  .wui-grid[data-justify-items="self-start"],
+  wui-grid[justify-items="self-start"] {
     justify-items: self-start;
   }
 
-  :is(.wui-grid[data-justify-items="self-end"], wui-grid[justify-items="self-end"]) {
+  .wui-grid[data-justify-items="self-end"],
+  wui-grid[justify-items="self-end"] {
     justify-items: self-end;
   }
 
-  :is(.wui-grid[data-justify-items="baseline"], wui-grid[justify-items="baseline"]) {
+  .wui-grid[data-justify-items="baseline"],
+  wui-grid[justify-items="baseline"] {
     justify-items: baseline;
   }
 
-  :is(.wui-grid[data-justify-items="first baseline"], wui-grid[justify-items="first baseline"]) {
+  .wui-grid[data-justify-items="first baseline"],
+  wui-grid[justify-items="first baseline"] {
     justify-items: first baseline;
   }
 
-  :is(.wui-grid[data-justify-items="last baseline"], wui-grid[justify-items="last baseline"]) {
+  .wui-grid[data-justify-items="last baseline"],
+  wui-grid[justify-items="last baseline"] {
     justify-items: last baseline;
   }
 
   /* Grid's alignItems, CSS align-items */
 
-  :is(.wui-grid[data-align-items="normal"], wui-grid[align-items="normal"]) {
+  .wui-grid[data-align-items="normal"],
+  wui-grid[align-items="normal"] {
     align-items: normal;
   }
 
-  :is(.wui-grid[data-align-items="stretch"], wui-grid[align-items="stretch"]) {
+  .wui-grid[data-align-items="stretch"],
+  wui-grid[align-items="stretch"] {
     align-items: stretch;
   }
 
-  :is(.wui-grid[data-align-items="start"], wui-grid[align-items="start"]) {
+  .wui-grid[data-align-items="start"],
+  wui-grid[align-items="start"] {
     align-items: start;
   }
 
-  :is(.wui-grid[data-align-items="end"], wui-grid[align-items="end"]) {
+  .wui-grid[data-align-items="end"],
+  wui-grid[align-items="end"] {
     align-items: end;
   }
 
-  :is(.wui-grid[data-align-items="center"], wui-grid[align-items="center"]) {
+  .wui-grid[data-align-items="center"],
+  wui-grid[align-items="center"] {
     align-items: center;
   }
 
-  :is(.wui-grid[data-align-items="self-start"], wui-grid[align-items="self-start"]) {
+  .wui-grid[data-align-items="self-start"],
+  wui-grid[align-items="self-start"] {
     align-items: self-start;
   }
 
-  :is(.wui-grid[data-align-items="self-end"], wui-grid[align-items="self-end"]) {
+  .wui-grid[data-align-items="self-end"],
+  wui-grid[align-items="self-end"] {
     align-items: self-end;
   }
 
-  :is(.wui-grid[data-align-items="baseline"], wui-grid[align-items="baseline"]) {
+  .wui-grid[data-align-items="baseline"],
+  wui-grid[align-items="baseline"] {
     align-items: baseline;
   }
 
-  :is(.wui-grid[data-align-items="first baseline"], wui-grid[align-items="first baseline"]) {
+  .wui-grid[data-align-items="first baseline"],
+  wui-grid[align-items="first baseline"] {
     align-items: first baseline;
   }
 
-  :is(.wui-grid[data-align-items="last baseline"], wui-grid[align-items="last baseline"]) {
+  .wui-grid[data-align-items="last baseline"],
+  wui-grid[align-items="last baseline"] {
     align-items: last baseline;
   }
 
   /* Grid's justifyContent, CSS justify-content */
 
-  :is(.wui-grid[data-justify-content="normal"], wui-grid[justify-content="normal"]) {
+  .wui-grid[data-justify-content="normal"],
+  wui-grid[justify-content="normal"] {
     justify-content: normal;
   }
 
-  :is(.wui-grid[data-justify-content="start"], wui-grid[justify-content="start"]) {
+  .wui-grid[data-justify-content="start"],
+  wui-grid[justify-content="start"] {
     justify-content: start;
   }
 
-  :is(.wui-grid[data-justify-content="end"], wui-grid[justify-content="end"]) {
+  .wui-grid[data-justify-content="end"],
+  wui-grid[justify-content="end"] {
     justify-content: end;
   }
 
-  :is(.wui-grid[data-justify-content="center"], wui-grid[justify-content="center"]) {
+  .wui-grid[data-justify-content="center"],
+  wui-grid[justify-content="center"] {
     justify-content: center;
   }
 
-  :is(.wui-grid[data-justify-content="stretch"], wui-grid[justify-content="stretch"]) {
+  .wui-grid[data-justify-content="stretch"],
+  wui-grid[justify-content="stretch"] {
     justify-content: stretch;
   }
 
-  :is(.wui-grid[data-justify-content="space-between"], wui-grid[justify-content="space-between"]) {
+  .wui-grid[data-justify-content="space-between"],
+  wui-grid[justify-content="space-between"] {
     justify-content: space-between;
   }
 
-  :is(.wui-grid[data-justify-content="space-around"], wui-grid[justify-content="space-around"]) {
+  .wui-grid[data-justify-content="space-around"],
+  wui-grid[justify-content="space-around"] {
     justify-content: space-around;
   }
 
-  :is(.wui-grid[data-justify-content="space-evenly"], wui-grid[justify-content="space-evenly"]) {
+  .wui-grid[data-justify-content="space-evenly"],
+  wui-grid[justify-content="space-evenly"] {
     justify-content: space-evenly;
   }
 
   /* Grid's alignContent, CSS align-content */
 
-  :is(.wui-grid[data-align-content="normal"], wui-grid[align-content="normal"]) {
+  .wui-grid[data-align-content="normal"],
+  wui-grid[align-content="normal"] {
     align-content: normal;
   }
 
-  :is(.wui-grid[data-align-content="start"], wui-grid[align-content="start"]) {
+  .wui-grid[data-align-content="start"],
+  wui-grid[align-content="start"] {
     align-content: start;
   }
 
-  :is(.wui-grid[data-align-content="end"], wui-grid[align-content="end"]) {
+  .wui-grid[data-align-content="end"],
+  wui-grid[align-content="end"] {
     align-content: end;
   }
 
-  :is(.wui-grid[data-align-content="center"], wui-grid[align-content="center"]) {
+  .wui-grid[data-align-content="center"],
+  wui-grid[align-content="center"] {
     align-content: center;
   }
 
-  :is(.wui-grid[data-align-content="stretch"], wui-grid[align-content="stretch"]) {
+  .wui-grid[data-align-content="stretch"],
+  wui-grid[align-content="stretch"] {
     align-content: stretch;
   }
 
-  :is(.wui-grid[data-align-content="space-between"], wui-grid[align-content="space-between"]) {
+  .wui-grid[data-align-content="space-between"],
+  wui-grid[align-content="space-between"] {
     align-content: space-between;
   }
 
-  :is(.wui-grid[data-align-content="space-around"], wui-grid[align-content="space-around"]) {
+  .wui-grid[data-align-content="space-around"],
+  wui-grid[align-content="space-around"] {
     align-content: space-around;
   }
 
-  :is(.wui-grid[data-align-content="space-evenly"], wui-grid[align-content="space-evenly"]) {
+  .wui-grid[data-align-content="space-evenly"],
+  wui-grid[align-content="space-evenly"] {
     align-content: space-evenly;
   }
 
   /* GridItem's justifySelf, CSS justify-self */
 
-  :is(.wui-grid__item[data-justify-self="auto"], wui-grid-item[justify-self="auto"]) {
+  .wui-grid__item[data-justify-self="auto"],
+  wui-grid-item[justify-self="auto"] {
     justify-self: auto;
   }
 
-  :is(.wui-grid__item[data-justify-self="normal"], wui-grid-item[justify-self="normal"]) {
+  .wui-grid__item[data-justify-self="normal"],
+  wui-grid-item[justify-self="normal"] {
     justify-self: normal;
   }
 
-  :is(.wui-grid__item[data-justify-self="stretch"], wui-grid-item[justify-self="stretch"]) {
+  .wui-grid__item[data-justify-self="stretch"],
+  wui-grid-item[justify-self="stretch"] {
     justify-self: stretch;
   }
 
-  :is(.wui-grid__item[data-justify-self="start"], wui-grid-item[justify-self="start"]) {
+  .wui-grid__item[data-justify-self="start"],
+  wui-grid-item[justify-self="start"] {
     justify-self: start;
   }
 
-  :is(.wui-grid__item[data-justify-self="end"], wui-grid-item[justify-self="end"]) {
+  .wui-grid__item[data-justify-self="end"],
+  wui-grid-item[justify-self="end"] {
     justify-self: end;
   }
 
-  :is(.wui-grid__item[data-justify-self="center"], wui-grid-item[justify-self="center"]) {
+  .wui-grid__item[data-justify-self="center"],
+  wui-grid-item[justify-self="center"] {
     justify-self: center;
   }
 
-  :is(.wui-grid__item[data-justify-self="self-start"], wui-grid-item[justify-self="self-start"]) {
+  .wui-grid__item[data-justify-self="self-start"],
+  wui-grid-item[justify-self="self-start"] {
     justify-self: self-start;
   }
 
-  :is(.wui-grid__item[data-justify-self="self-end"], wui-grid-item[justify-self="self-end"]) {
+  .wui-grid__item[data-justify-self="self-end"],
+  wui-grid-item[justify-self="self-end"] {
     justify-self: self-end;
   }
 
-  :is(.wui-grid__item[data-justify-self="baseline"], wui-grid-item[justify-self="baseline"]) {
+  .wui-grid__item[data-justify-self="baseline"],
+  wui-grid-item[justify-self="baseline"] {
     justify-self: baseline;
   }
 
-  :is(
-    .wui-grid__item[data-justify-self="first baseline"],
-    wui-grid-item[justify-self="first baseline"]
-  ) {
+  .wui-grid__item[data-justify-self="first baseline"],
+  wui-grid-item[justify-self="first baseline"] {
     justify-self: first baseline;
   }
 
-  :is(
-    .wui-grid__item[data-justify-self="last baseline"],
-    wui-grid-item[justify-self="last baseline"]
-  ) {
+  .wui-grid__item[data-justify-self="last baseline"],
+  wui-grid-item[justify-self="last baseline"] {
     justify-self: last baseline;
   }
 
   /* GridItem's alignSelf, CSS align-self */
 
-  :is(.wui-grid__item[data-align-self="auto"], wui-grid-item[align-self="auto"]) {
+  .wui-grid__item[data-align-self="auto"],
+  wui-grid-item[align-self="auto"] {
     align-self: auto;
   }
 
-  :is(.wui-grid__item[data-align-self="normal"], wui-grid-item[align-self="normal"]) {
+  .wui-grid__item[data-align-self="normal"],
+  wui-grid-item[align-self="normal"] {
     align-self: normal;
   }
 
-  :is(.wui-grid__item[data-align-self="stretch"], wui-grid-item[align-self="stretch"]) {
+  .wui-grid__item[data-align-self="stretch"],
+  wui-grid-item[align-self="stretch"] {
     align-self: stretch;
   }
 
-  :is(.wui-grid__item[data-align-self="start"], wui-grid-item[align-self="start"]) {
+  .wui-grid__item[data-align-self="start"],
+  wui-grid-item[align-self="start"] {
     align-self: start;
   }
 
-  :is(.wui-grid__item[data-align-self="end"], wui-grid-item[align-self="end"]) {
+  .wui-grid__item[data-align-self="end"],
+  wui-grid-item[align-self="end"] {
     align-self: end;
   }
 
-  :is(.wui-grid__item[data-align-self="center"], wui-grid-item[align-self="center"]) {
+  .wui-grid__item[data-align-self="center"],
+  wui-grid-item[align-self="center"] {
     align-self: center;
   }
 
-  :is(.wui-grid__item[data-align-self="self-start"], wui-grid-item[align-self="self-start"]) {
+  .wui-grid__item[data-align-self="self-start"],
+  wui-grid-item[align-self="self-start"] {
     align-self: self-start;
   }
 
-  :is(.wui-grid__item[data-align-self="self-end"], wui-grid-item[align-self="self-end"]) {
+  .wui-grid__item[data-align-self="self-end"],
+  wui-grid-item[align-self="self-end"] {
     align-self: self-end;
   }
 
-  :is(.wui-grid__item[data-align-self="baseline"], wui-grid-item[align-self="baseline"]) {
+  .wui-grid__item[data-align-self="baseline"],
+  wui-grid-item[align-self="baseline"] {
     align-self: baseline;
   }
 
-  :is(
-    .wui-grid__item[data-align-self="first baseline"],
-    wui-grid-item[align-self="first baseline"]
-  ) {
+  .wui-grid__item[data-align-self="first baseline"],
+  wui-grid-item[align-self="first baseline"] {
     align-self: first baseline;
   }
 
-  :is(.wui-grid__item[data-align-self="last baseline"], wui-grid-item[align-self="last baseline"]) {
+  .wui-grid__item[data-align-self="last baseline"],
+  wui-grid-item[align-self="last baseline"] {
     align-self: last baseline;
   }
 

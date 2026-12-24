@@ -53,6 +53,7 @@
     color: inherit;
   }
   .wui-docs-app-bar__logo {
+    display: inline-flex;
     font-size: var(--wui-font-size-lg);
     color: var(--wui-color-primary);
   }
@@ -60,6 +61,7 @@
     block-size: 20px;
   }
   .wui-docs-app-bar__github-glyph {
+    display: inline-flex;
     font-size: 1.1em;
   }
   .wui-docs-app-bar__github-label {
@@ -756,6 +758,42 @@
 
   .wui-docs-fallback {
     margin-block-end: var(--wui-spacing-6);
+  }
+
+  /* The footer of the home page and of the 404 page: composed with Stack + Link + Divider. */
+  .wui-home-footer {
+    margin-block-start: var(--wui-spacing-12);
+    padding-block: var(--wui-spacing-12);
+    background-color: var(--wui-surface-sunken);
+    border-block-start: 1px solid var(--wui-color-border);
+  }
+  .wui-home-footer__inner {
+    padding-inline: var(--wui-spacing-6);
+  }
+  .wui-home-footer__cols {
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .wui-home-footer__brand {
+    flex-basis: 18rem;
+    max-inline-size: 20rem;
+  }
+  .wui-home-footer__col-title {
+    font-size: var(--wui-font-size-xs);
+    font-weight: var(--wui-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--wui-color-muted-foreground);
+    margin: 0;
+  }
+  .wui-home-footer__bottom {
+    justify-content: space-between;
+  }
+
+  @media (max-width: 768px) {
+    .wui-home-footer__cols {
+      flex-direction: column;
+    }
   }
 }
 

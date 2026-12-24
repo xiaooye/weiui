@@ -244,7 +244,7 @@ import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react
 
 ### Intercepting close
 
-Use `onInteractOutside` and `onEscapeKeyDown` to prompt for unsaved changes:
+Use `onInteractOutside` and `onEscapeKeyDown` to prompt for unsaved changes (Android's back asks `onEscapeKeyDown` too):
 
 ```tsx
 <DrawerContent
@@ -269,7 +269,7 @@ Use `onInteractOutside` and `onEscapeKeyDown` to prompt for unsaved changes:
 - `role="dialog"` + `aria-modal="true"` on content.
 - Focus trap while open; Escape closes (unless prevented).
 - Focus returns to the trigger on close.
-- Body scroll locked; inner scroll inside the drawer works freely.
+- Body scroll locked; inner scroll inside the drawer works freely. A drawer from the top or the bottom closes along the way its content would scroll: put long content there in a scroll container of its own.
 - Under `prefers-reduced-motion: reduce` the drawer does not slide: it fades in place.
 - Shown in the top layer (portaled where there is none), so the drawer is never clipped by a scrolling or `overflow: hidden` ancestor.
 

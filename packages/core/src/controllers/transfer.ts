@@ -16,7 +16,15 @@ import {
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import { createItemMatcher, type ListboxFilter, labelContains } from "./combobox";
-import { baseController, type Controller, keyIs, type Live, live, prevent } from "./shared";
+import {
+  baseController,
+  type Controller,
+  keyIs,
+  type Live,
+  live,
+  prevent,
+  revealActive,
+} from "./shared";
 
 const component = "transfer";
 const listSelector = partSelector(component, "list");
@@ -255,6 +263,10 @@ export function createTransferController<Item extends CollectionItem>(
       if (item !== undefined) toggle(side, item.value);
     } else return;
     prevent(event);
+    revealActive(event, () => {
+      const item = shown(side)[store.getState().focused[side]];
+      return item === undefined ? undefined : itemId(side, item);
+    });
   };
   const itemId = (side: TransferSide, item: Item) => ids.part(`${side}-item`, item.value);
   const checkedState = (side: TransferSide): boolean | "mixed" => {

@@ -515,6 +515,7 @@ UseSliderOptions.labelledBy	labelledBy?: string
 UseSliderOptions.max	max?: number
 UseSliderOptions.min	min?: number
 UseSliderOptions.onValueChange	onValueChange?: (value: number | number[]) => void
+UseSliderOptions.onValueCommit	onValueCommit?: (value: number | number[]) => void
 UseSliderOptions.orientation	orientation?: "horizontal" | "vertical"
 UseSliderOptions.step	step?: number
 UseSliderOptions.value	value?: SliderValue

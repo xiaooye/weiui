@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 471b491c8e2da25b
+// @generated 7c41c8431dad788f
 import {
   announceFormValue,
   type CalendarMode,
@@ -434,6 +434,10 @@ const family: Family = {
                 ? x.ref("inputWrapper")
                 : x.ref("trigger"),
             of: 4,
+            di:
+              (x: X) =>
+              (...a: unknown[]) =>
+                x.c.close?.(...a),
           },
         ],
         [outsidePress, { i: (x: X) => [x.ref("control")], k: "interact-outside", r: true }],

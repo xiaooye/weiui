@@ -37,6 +37,14 @@ import { Slider } from "@weiui/react";
 <Slider disabled defaultValue={60} />
 ```
 
+### 松手后再处理
+
+`onValueChange` 会报告拖动中的每一步。如果逐步跟随的代价较高（例如视频定位、保存），请使用 `onValueCommit`（Vue 为 `@value-commit`，Elements 为 `valueCommit`）：它只在松手或按键后报告一次，被取消的按压不会报告。使用它时，即使由你管理值，拖动中的滑钮也会自行跟随指针。
+
+```tsx
+<Slider defaultValue={40} onValueCommit={(v) => console.log(v)} />
+```
+
 ### 范围模式
 
 传入 `[low, high]` 数组即可选择范围，`onValueChange` 也返回这个数值对。两个滑钮可以分别聚焦和使用键盘调整。开启 `showTooltip` 后，拖动时会显示实时数值。

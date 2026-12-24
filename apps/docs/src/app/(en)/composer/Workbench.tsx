@@ -27,7 +27,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { format, messagesOf } from "../../../i18n";
+import { composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import { Canvas } from "./Canvas";
 import { countsOf, type Diagnosed } from "./diagnostics-model";
 import { Inspector } from "./Inspector";
@@ -188,7 +189,7 @@ export function Workbench({
   unwrap,
   notify,
 }: Props) {
-  const t = messagesOf(locale).composer;
+  const t = composerMessages(locale);
   const { doc, selected } = editor;
   const issues = useMemo(
     () => (diagnosed ? countsOf(diagnosed.diagnostics) : undefined),

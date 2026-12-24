@@ -21,6 +21,7 @@ export function PopoverContent({ children, ...props }: PopoverContentProps) {
   // where it cannot.
   const { anchored } = useOverlayLayer(contentRef, isOpen, {
     anchor: () => refs.reference.current as Element | null,
+    onDismiss: () => controller.close(),
   });
   const setRefs = useMemo(
     () => mergeRefs<HTMLDivElement>(contentRef, anchored ? undefined : refs.setFloating),

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4a339811ee82f680
+// @generated 41a427923f0ad428
 import {
   createDialogController,
   type DialogController,
@@ -22,7 +22,13 @@ import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
-import { askOnEscape, trapFocus, useFocusMoves, useOutsidePress } from "../binding/page";
+import {
+  allowsEscape,
+  askOnEscape,
+  trapFocus,
+  useFocusMoves,
+  useOutsidePress,
+} from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
@@ -122,7 +128,10 @@ export const DialogContent = /* @__PURE__ */ defineComponent({
      * it open.
      */
     onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
-    /** Called when Escape is pressed. Call `event.preventDefault()` to keep the dialog open. */
+    /**
+     * Called when Escape is pressed, or the browser asks for the dialog to close (Android's
+     * back). Call `event.preventDefault()` to keep it open.
+     */
     onEscapeKeyDown: { type: Function as PropType<(event: KeyboardEvent) => void> },
     /** @remarks Size of the dialog panel. */
     size: { type: String as PropType<"sm" | "md" | "lg" | "full">, default: undefined },
@@ -176,7 +185,9 @@ export const DialogContent = /* @__PURE__ */ defineComponent({
         showUnanchoredOverlay(element, {
           modal: root.read().isModal(),
           lockScroll: root.read().isModal(),
-          onDismiss: () => root.read().close(),
+          onDismiss: () => {
+            if (allowsEscape(props.onEscapeKeyDown)) root.read().close();
+          },
         }),
     });
     return () => {

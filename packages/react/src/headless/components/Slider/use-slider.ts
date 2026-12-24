@@ -28,6 +28,12 @@ export interface UseSliderOptions {
    * thumb's value, low to high.
    */
   onValueChange?: (value: number | number[]) => void;
+  /**
+   * Called with the value a move ended on, in the same shape: once as the pointer lets go, and for
+   * each key, when it is not the value the move began with. With it, a dragged thumb shows where
+   * the pointer is on its own, whoever holds the value.
+   */
+  onValueCommit?: (value: number | number[]) => void;
   disabled?: boolean;
   /** @default "horizontal" */
   orientation?: "horizontal" | "vertical";
@@ -48,7 +54,7 @@ export interface UseSliderOptions {
 export function useSlider(options: UseSliderOptions): SliderController {
   const generatedId = useId("slider");
   const latest = useLatest(options);
-  useOwnerHeldDiagnostics("Slider", options, [["value", "onValueChange"]]);
+  useOwnerHeldDiagnostics("Slider", options, [["value", ["onValueChange", "onValueCommit"]]]);
   const text = useLocalizedOptions("slider");
   const [controller] = useCoreController(() =>
     createSliderController({
@@ -62,6 +68,10 @@ export function useSlider(options: UseSliderOptions): SliderController {
       // A list is the owner's own copy to keep.
       onValueChange: (next) =>
         latest.current.onValueChange?.(typeof next === "number" ? next : [...next]),
+      get onValueCommit() {
+        const tell = latest.current.onValueCommit;
+        return tell && ((next: SliderValue) => tell(typeof next === "number" ? next : [...next]));
+      },
       disabled: () => latest.current.disabled ?? false,
       orientation: () => latest.current.orientation ?? "horizontal",
       label: () => latest.current.label,

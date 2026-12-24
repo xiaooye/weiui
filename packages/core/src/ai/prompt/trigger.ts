@@ -17,11 +17,13 @@ import {
   baseController,
   type Controller,
   fieldValue,
+  isComposingKey,
   type Live,
   live,
   pageTimers,
   prevent,
   type Rect,
+  revealActive,
   updateStore,
 } from "../../controllers/shared";
 import { describeDiagnostic, warnOnce } from "../../diagnostics";
@@ -32,7 +34,7 @@ import { createStore } from "../../store";
 import { announceThrough } from "../announcer";
 import { type AiControllerOptions, aiTextFor } from "../options";
 import { type CaretMeasure, caretRect } from "./caret";
-import { editText, isComposingKey, type PromptEdit, writeEdit } from "./prompt-input";
+import { editText, type PromptEdit, writeEdit } from "./prompt-input";
 
 export interface PromptTriggerItem extends CollectionItem {
   description?: string;
@@ -391,6 +393,7 @@ export function createPromptTriggerController(
     heard(event);
     const value = fieldValue(event.currentTarget);
     if (value !== undefined) detect(value, caretOf(event.currentTarget, value));
+    revealActive(event, activeDescendant);
   };
 
   const keydown = (event: WeiUIEvent) => {
@@ -409,6 +412,7 @@ export function createPromptTriggerController(
           live(options.loop ?? true),
         );
         if (next >= 0) updateStore(store, { highlightedIndex: next });
+        revealActive(event, activeDescendant);
         return;
       }
       case "Enter": {

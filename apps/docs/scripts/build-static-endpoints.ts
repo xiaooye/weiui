@@ -229,7 +229,7 @@ export function buildSchema(siteUrl: string): Record<string, unknown> {
       RegistryRecord: {
         title: "Registry record",
         description:
-          "A file under /registry/<Name>.json: the React props, examples and accessibility notes the docs add to a component. Parts, roles, states and runtimes are not in it: take them from the registry and the specification.",
+          "A file under /registry/<Name>.json: every React prop the component declares, with the examples and accessibility notes of its docs page. Parts, roles, states and runtimes are not in it: take them from the registry and the specification.",
         type: "object",
         required: [
           "name",

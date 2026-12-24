@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toaster.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f5b161921e75cbcb
+// @generated afbd42bc972a060c
 "use client";
 import type { ToasterController, ToastPosition } from "@weiui/core";
 import {
@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useToaster } from "../../headless/components/Toaster/use-toaster";
 import { domProps } from "../../headless/utils/dom-props";
+import { ToastPortal } from "../../headless/utils/popup-portal";
 import { cn } from "../../utils/cn";
 import { Toast } from "../Toast/Toast";
 
@@ -34,38 +35,40 @@ export const Toaster = /* @__PURE__ */ Object.assign(
     const controller = useToaster({ position });
     return (
       <ToasterContext.Provider value={{ controller }}>
-        <div
-          ref={ref}
-          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getViewportProps(), rest)}
-          className={cn(
-            "wui-toaster",
-            position !== undefined && `wui-toaster--${position}`,
-            className,
-          )}
-        >
+        <ToastPortal>
           <div
-            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getAnnouncerProps())}
-            className="wui-sr-only"
+            ref={ref}
+            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getViewportProps(), rest)}
+            className={cn(
+              "wui-toaster",
+              position !== undefined && `wui-toaster--${position}`,
+              className,
+            )}
           >
-            {controller.getState().announcement}
+            <div
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getAnnouncerProps())}
+              className="wui-sr-only"
+            >
+              {controller.getState().announcement}
+            </div>
+            {controller.getToasts().map((toast) => (
+              <Fragment key={toast.id}>
+                <Toast
+                  title={toast.title}
+                  description={toast.description}
+                  variant={toast.variant}
+                  duration={toast.duration}
+                  actionLabel={toast.action?.label}
+                  index={controller.getPlacement(toast.id)?.index}
+                  total={controller.getPlacement(toast.id)?.total}
+                  expanded={controller.getPlacement(toast.id)?.expanded}
+                  onDismiss={controller.dismissalOf(toast.id)}
+                  onAction={toast.action?.onClick}
+                />
+              </Fragment>
+            ))}
           </div>
-          {controller.getToasts().map((toast) => (
-            <Fragment key={toast.id}>
-              <Toast
-                title={toast.title}
-                description={toast.description}
-                variant={toast.variant}
-                duration={toast.duration}
-                actionLabel={toast.action?.label}
-                index={controller.getPlacement(toast.id)?.index}
-                total={controller.getPlacement(toast.id)?.total}
-                expanded={controller.getPlacement(toast.id)?.expanded}
-                onDismiss={controller.dismissalOf(toast.id)}
-                onAction={toast.action?.onClick}
-              />
-            </Fragment>
-          ))}
-        </div>
+        </ToastPortal>
       </ToasterContext.Provider>
     );
   }),

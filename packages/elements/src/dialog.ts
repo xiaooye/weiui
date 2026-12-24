@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 5ba46a1e06784d9d
+// @generated 4a5e37e7f61369fe
 import { dialogStrings } from "@weiui/core";
 import { createDialogController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -105,6 +105,7 @@ const family: Family = {
               (x: X) =>
               (...a: unknown[]) =>
                 x.c.close?.(...a),
+            ak: "escape-key-down",
             bd: "overlay",
             bp: (x: X) => x.c.getOverlayProps?.(),
             bc: "wui-dialog__overlay",

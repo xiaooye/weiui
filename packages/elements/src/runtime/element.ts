@@ -487,6 +487,11 @@ export class State {
 
   /** Connected. */
   on(): void {
+    // Put in again by a move that left it as it was (`disconnectedCallback`).
+    if (this.#on) {
+      this.u();
+      return;
+    }
     if (!this.#ready) {
       // A model's attribute written in the HTML (a command palette's `open`), heard before the
       // element was ready, is the page's value, as the same attribute changed later is (`attr`).
@@ -890,7 +895,15 @@ export class WuiElement<Events extends object = HTMLElementEventMap> extends Bas
   }
 
   disconnectedCallback(): void {
+    // On the page still: Core moved the page's toasts (`hosted.ts`) in a browser without
+    // `moveBefore`. A toast's timer goes on, and it is not read out a second time.
+    if (this.isConnected && this.closest("[data-wui-toast-host]")) return;
     states.get(this)?.off();
+  }
+
+  /** Moved in one piece (`moveBefore`): nothing in it starts over; what is around it may differ. */
+  connectedMoveCallback(): void {
+    states.get(this)?.u();
   }
 
   /** Brings every part up to date with its controller and the page. */

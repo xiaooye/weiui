@@ -2,6 +2,7 @@ import { type CollectionItem, createMenuController, type MenuController } from "
 import {
   Children,
   cloneElement,
+  Fragment,
   isValidElement,
   type ReactNode,
   type RefObject,
@@ -72,7 +73,7 @@ export function numberMenuItems(controller: MenuController, children: ReactNode)
         return child;
       const part = typeof child.type === "function" ? (child.type as NotAnItem) : undefined;
       if (part?.isSeparator === true) return child;
-      if (part?.isMenuGroup === true)
+      if (child.type === Fragment || part?.isMenuGroup === true)
         return cloneElement(child, undefined, number(child.props.children));
       const index = items.length;
       // No label here: typeahead reads each item's label from the page, where it is rendered.

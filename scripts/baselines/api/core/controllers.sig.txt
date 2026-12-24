@@ -985,6 +985,7 @@ SliderOptions.max	max?: Live<number>
 SliderOptions.measure	measure?: (element: unknown) => SliderRect | undefined
 SliderOptions.min	min?: Live<number>
 SliderOptions.onValueChange	onValueChange?: (value: Value) => void
+SliderOptions.onValueCommit	onValueCommit?: (value: Value) => void
 SliderOptions.orientation	orientation?: Live<SliderOrientation>
 SliderOptions.step	step?: Live<number>
 SliderOptions.value	value?: () => Value | undefined

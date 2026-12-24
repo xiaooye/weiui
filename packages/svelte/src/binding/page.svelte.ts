@@ -87,17 +87,26 @@ export function useScrollOutside(
 }
 
 /**
- * Core's content props take whether Escape may dismiss; the consumer is asked with a cancelable
- * `KeyboardEvent`: `preventDefault()` keeps it open.
+ * Whether the consumer lets its content close, as of an Escape: asked with a cancelable
+ * `KeyboardEvent`, `preventDefault()` keeps it open. Asked for the browser's requests to close as
+ * well (Android's back).
  */
+export function allowsEscape(
+  onEscapeKeyDown: ((event: KeyboardEvent) => void) | undefined,
+): boolean {
+  if (onEscapeKeyDown === undefined) return true;
+  const asked = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+  onEscapeKeyDown(asked);
+  return !asked.defaultPrevented;
+}
+
+/** The consumer's `onEscapeKeyDown`, in the form Core's content props take. */
 export function askOnEscape(
   onEscapeKeyDown: ((event: KeyboardEvent) => void) | undefined,
 ): ((event: WeiUIEvent) => void) | undefined {
   if (onEscapeKeyDown === undefined) return undefined;
   return (event) => {
-    const asked = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
-    onEscapeKeyDown(asked);
-    if (asked.defaultPrevented) event.preventDefault?.();
+    if (!allowsEscape(onEscapeKeyDown)) event.preventDefault?.();
   };
 }
 
@@ -349,15 +358,16 @@ export function useTopLayer(modal: () => boolean): {
 }
 
 /**
- * An attachment that moves its element to the end of the element `to` selects (the page's
- * `body`), and back where it was once `to` is `undefined`: an overlay's fallback where the
- * browser has no top layer. The element must be the only node of its block.
+ * An attachment that moves its element to the end of the element `to` selects (the page's `body`),
+ * or gives for it (Core's `toastPlace`), and back where it was once `to` is `undefined`: an
+ * overlay's fallback where the browser has no top layer. The element must be the only node of its
+ * block.
  */
-export function portal(to: string | undefined) {
+export function portal(to: string | ((element: Element) => Element | undefined) | undefined) {
   return (element: Element) => {
     if (to === undefined) return;
-    const host = element.ownerDocument.querySelector(to);
-    if (host === null) return;
+    const host = typeof to === "string" ? element.ownerDocument.querySelector(to) : to(element);
+    if (!host) return;
     const mark = element.ownerDocument.createComment("");
     element.before(mark);
     host.append(element);

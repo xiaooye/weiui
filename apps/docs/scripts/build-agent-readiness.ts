@@ -660,11 +660,16 @@ if (isMain) {
     if (prefix) canonicalRoutes.set(`${prefix}*.md`, `${prefix}:splat`);
     else canonicalRoutes.set(path, route);
   }
-  const headers = Array.from(canonicalRoutes).flatMap(([path, route]) => [
-    path,
-    `  Link: <${siteUrl}${route}>; rel="canonical"`,
-    "  Content-Type: text/markdown; charset=utf-8",
-  ]);
+  const headers = [
+    // Next puts a content hash or the build's ID in these URLs, so a copy never goes stale.
+    "/_next/static/*",
+    "  Cache-Control: public, max-age=31536000, immutable",
+    ...Array.from(canonicalRoutes).flatMap(([path, route]) => [
+      path,
+      `  Link: <${siteUrl}${route}>; rel="canonical"`,
+      "  Content-Type: text/markdown; charset=utf-8",
+    ]),
+  ];
   writeFileSync(join(root, "public", "_headers"), `${headers.join("\n")}\n`);
   writeFileSync(
     join(root, "public", "search-manifest.json"),

@@ -323,7 +323,7 @@
     background: transparent;
     color: var(--wui-color-foreground);
     cursor: pointer;
-    font-size: var(--wui-font-size-md);
+    font-size: var(--wui-font-size-base);
   }
   .wui-data-table__expander-btn:focus-visible {
     outline: 3px solid var(--wui-color-ring);

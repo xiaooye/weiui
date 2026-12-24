@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 888ea21bc82321a8
+// @generated fdfe7560b8ec4173
 import {
   announceFormValue,
   type CollectionItem,
@@ -359,7 +359,18 @@ const family: Family = {
       },
       rf: [["element", 0]],
       b: [
-        [layer, { an: (x: X) => x.ref("input"), of: 4, mw: 1 }],
+        [
+          layer,
+          {
+            an: (x: X) => x.ref("input"),
+            of: 4,
+            mw: 1,
+            di:
+              (x: X) =>
+              (...a: unknown[]) =>
+                x.c.close?.(...a),
+          },
+        ],
         [outsidePress, { i: (x: X) => [x.ref("wrapper")], k: "interact-outside", r: true }],
         [checks, { c: { overlay: ["AutoComplete"] } }],
       ],

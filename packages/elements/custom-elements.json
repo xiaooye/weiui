@@ -10736,6 +10736,13 @@
                 "text": "CustomEvent<SliderValue>"
               },
               "description": "The value a user asked for. Cancelable: preventing it keeps the value as it was."
+            },
+            {
+              "name": "valueCommit",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Slider's `valueCommit`, dispatched on its element; it bubbles. The detail is what Core reports with it."
             }
           ]
         }

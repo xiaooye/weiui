@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LOCALES } from "../config";
-import { format, joinList, messageKeys, messagesOf } from "../index";
+import { format, joinList } from "../format";
+import { messageKeys, messagesOf } from "../index";
 
 const leaf = (messages: object, key: string): string =>
   key

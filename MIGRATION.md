@@ -156,6 +156,7 @@ Runtime components are generated from Core blueprints (`docs/design/blueprints.m
 - **Density and focus**: the default is a 44px target, with an explicit `data-wui-density="compact"` option on an ancestor for fine pointers without a coarse pointer. Compact targets are at least 24px; narrow calendar and OTP layouts have their documented exceptions. Fixed bars, toasts and sticky table headings now participate in scroll padding; custom scroll regions and stacked overlays still need host spacing.
 - **Native Elements**: use the required underlying native controls and list markup (for example `<wui-input><input …></wui-input>` and Breadcrumb's ordered list). Missing required nodes are diagnosed as WUI112. See [native wrapper boundaries](docs/design/elements-native-boundaries.md).
 - **Diagnostics**: WUI109 (image alternative), WUI110 (timing) and WUI111 (visible label) extend the shared runtime diagnostic rules. The static tool and the runtime have different coverage; see the [diagnostics guide](https://ui.wei-dev.com/docs/diagnostics).
+- **On-demand CSS (`weiui-css`), after 0.5.4**: the default config file is now `weiui-css.config.json`; `weiui.config.json` belongs to `weiui init`. Rename yours, or pass its path (`weiui-css bundle weiui.config.json`). A bundle now also includes what the chosen components need beside their own stylesheet, such as a button's spinner, a date picker's calendar, the rules every overlay shares and the `sr-only` helper.
 
 ### Examples where the fix is not obvious
 

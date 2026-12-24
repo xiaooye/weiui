@@ -9,7 +9,8 @@ import type { DesignNode, Document, Language } from "@weiui/composer-engine";
 import { inspect } from "@weiui/core/inspect";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "@weiui/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { format, type Messages, messagesOf } from "../../../i18n";
+import { type ComposerMessages, composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import {
   closedLayers,
   type Diagnosed,
@@ -95,11 +96,11 @@ export function useDiagnostics(revision: string, doc: Document) {
   return { shown, checking, drawn, now };
 }
 
-const countText = (d: Messages["composer"]["diagnostics"], count: number) =>
+const countText = (d: ComposerMessages["diagnostics"], count: number) =>
   count === 0 ? d.none : count === 1 ? d.one : format(d.some, { count });
 
 /** What a code means and how to fix it, in the workbench's language; Core's own text otherwise. */
-function textOf(d: Messages["composer"]["diagnostics"], diagnostic: Diagnostic) {
+function textOf(d: ComposerMessages["diagnostics"], diagnostic: Diagnostic) {
   if (isInspectCode(diagnostic.code)) return d.codes[diagnostic.code];
   return { what: diagnostic.message, fix: "" };
 }
@@ -128,7 +129,7 @@ export function DiagnosticsEntry({
   locale: Language;
   onSelect(id: string): void;
 }) {
-  const d = messagesOf(locale).composer.diagnostics;
+  const d = composerMessages(locale).diagnostics;
   const [open, setOpen] = useState(false);
   const count = result?.diagnostics.length;
   const label = count === undefined ? d.checking : countText(d, count);
@@ -219,7 +220,7 @@ export function NodeDiagnostics({
 }: {
   node: DesignNode;
   diagnostics: readonly Diagnostic[];
-  t: Messages["composer"];
+  t: ComposerMessages;
 }) {
   const d = t.diagnostics;
   if (diagnostics.length === 0) return null;

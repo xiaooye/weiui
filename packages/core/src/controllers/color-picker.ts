@@ -741,7 +741,7 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
         // Each keystroke is kept as typed; the color is set only once the text is committed.
         input: (event) => input(eventValue(event)),
         keydown: (event) => {
-          if (event.key === "Enter") commitText();
+          if (keyIs(event, "Enter")) commitText();
         },
         // Leaving the field commits; text that was no color gives way to the color again.
         blur: () => {

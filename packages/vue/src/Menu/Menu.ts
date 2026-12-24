@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated afbcb7c31b34eceb
+// @generated e371608ef4983825
 import {
   createMenuController,
   formatFor,
@@ -186,6 +186,7 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
           side: root.side(),
           align: root.align(),
           offset: root.offset(),
+          onDismiss: () => root.read().close(),
         }),
     });
     return () => {

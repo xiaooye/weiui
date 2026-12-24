@@ -58,7 +58,7 @@ import {
 </Dialog>
 ```
 
-`<DialogContent>` 自带遮罩。需要通过 `className` 自定义遮罩时，也可使用单独导出的 `<DialogOverlay>`，并将其放在 `<Dialog>` 内部。
+`<DialogContent>` 自带遮罩，也就是它的 `::backdrop`，不需要再写 `<DialogOverlay>`。要修改遮罩，先给内容加上自己的类名，如 `<DialogContent className="my-dialog">`，再在样式表里设置颜色：`.my-dialog::backdrop { background-color: oklch(0 0 0 / 0.7); }`。模态对话框旁边的 `DialogOverlay` 只在不支持顶层的浏览器里显示；和其他对话框部件一样，它要放在 `<Dialog>` 内部。
 
 ### 属性
 

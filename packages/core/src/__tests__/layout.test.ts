@@ -81,7 +81,7 @@ describe("layout props", () => {
           // The default needs none: the component's own rule is that value.
           if (value === declared.default) return false;
           const attribute = kebab(name);
-          const rule = `:is(.${className}[data-${attribute}="${value}"], ${tag}[${attribute}="${value}"]) { ${property}: ${write(value)}; }`;
+          const rule = `.${className}[data-${attribute}="${value}"], ${tag}[${attribute}="${value}"] { ${property}: ${write(value)}; }`;
           return !stylesheet.includes(rule);
         });
         expect(missing).toEqual([]);
@@ -126,7 +126,7 @@ describe("layout props", () => {
   it("Grid is a grid container, inline with inline", () => {
     expect(stylesheet).toContain(".wui-grid, wui-grid { display: grid; }");
     expect(stylesheet).toContain(
-      ':is(.wui-grid[data-inline], wui-grid[inline]:not([inline="false"])) { display: inline-grid; }',
+      '.wui-grid[data-inline], wui-grid[inline]:not([inline="false"]) { display: inline-grid; }',
     );
   });
 

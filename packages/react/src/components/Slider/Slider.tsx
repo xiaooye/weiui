@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 92b094ff4df1f5e7
+// @generated f6562cd8aade74ee
 "use client";
 import {
   announceFormValue,
@@ -55,6 +55,7 @@ export interface SliderProps<Value extends SliderValue = number>
     | "min"
     | "name"
     | "onValueChange"
+    | "onValueCommit"
     | "orientation"
     | "showTooltip"
     | "step"
@@ -94,8 +95,18 @@ export interface SliderProps<Value extends SliderValue = number>
   name?: string;
   /** The ID of the form the values are submitted with, when not the one it sits in. */
   form?: string;
-  /** Called with the value an interaction asks for. */
+  /**
+   * Called with the value a move asks for, in the shape the slider was given (`value`, else
+   * `defaultValue`): a number for a single slider, every thumb's value, low to high, for a list.
+   */
   onValueChange?: (value: Value) => void;
+  /**
+   * Called with the value a move ended on, as `onValueChange` gives it: once as the pointer lets
+   * go, and for each key, when it is not the value the move began with. Not for a press that was
+   * canceled. With it, a dragged thumb shows where the pointer is on its own, whoever holds the
+   * value: what is costly to follow (seeking, saving) waits for the end.
+   */
+  onValueCommit?: (value: Value) => void;
   /** SliderMark parts and other custom content associated with the slider track. */
   children?: ReactNode;
 }
@@ -116,6 +127,7 @@ export const Slider = /* @__PURE__ */ Object.assign(
       name,
       form,
       onValueChange,
+      onValueCommit,
       "aria-label": attrAriaLabel,
       "aria-labelledby": attrAriaLabelledby,
       "aria-describedby": attrAriaDescribedby,
@@ -138,6 +150,8 @@ export const Slider = /* @__PURE__ */ Object.assign(
       value,
       defaultValue,
       onValueChange,
+      onValueCommit:
+        onValueCommit !== undefined ? (value: SliderValue) => onValueCommit?.(value) : undefined,
       disabled,
       orientation,
       label: label ?? attrAriaLabel,

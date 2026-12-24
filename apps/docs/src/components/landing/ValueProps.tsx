@@ -2,10 +2,11 @@
 
 import { ArrowRight } from "@weiui/icons/react";
 import NextLink from "next/link";
-import { useLocalizedHref, useMessages } from "../../i18n/client";
+import { useLocale, useLocalizedHref } from "../../i18n/client";
+import { homeMessages } from "../../i18n/home";
 
 export function ValueProps() {
-  const t = useMessages().home.values;
+  const t = homeMessages(useLocale()).values;
   const localized = useLocalizedHref();
   const entries = [
     [t.aaTitle, t.aaBody, t.aaLink, "/docs/accessibility-statement"],

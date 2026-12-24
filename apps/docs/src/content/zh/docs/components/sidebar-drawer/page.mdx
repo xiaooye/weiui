@@ -244,7 +244,7 @@ import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react
 
 ### 拦截关闭
 
-填过的内容还未保存时，可通过 `onInteractOutside` 和 `onEscapeKeyDown` 拦截关闭操作并提示用户：
+填过的内容还未保存时，可通过 `onInteractOutside` 和 `onEscapeKeyDown` 拦截关闭操作并提示用户（Android 返回键也会先调用 `onEscapeKeyDown`）：
 
 ```tsx
 <DrawerContent
@@ -269,7 +269,7 @@ import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react
 - 内容上是 `role="dialog"` + `aria-modal="true"`。
 - 打开时有焦点陷阱；Escape 关闭（除非被阻止）。
 - 关闭时焦点回到触发器。
-- body 滚动被锁定；抽屉内部的滚动不受影响。
+- body 滚动被锁定；抽屉内部的滚动不受影响。上下抽屉的关闭方向与内容滚动的方向相同，长内容请放进自己的滚动容器。
 - 在 `prefers-reduced-motion: reduce` 下抽屉不滑动：它在原地淡入。
 - 显示在顶层（没有顶层时用 portal），所以抽屉绝不会被滚动的或 `overflow: hidden` 的祖先裁剪。
 

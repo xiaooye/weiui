@@ -71,7 +71,7 @@ export const dialog = blueprint({
         onEscapeKeyDown: {
           before: "escapeKey",
           description:
-            "Called when Escape is pressed. Call `event.preventDefault()` to keep the dialog open.",
+            "Called when Escape is pressed, or the browser asks for the dialog to close (Android's back). Call `event.preventDefault()` to keep it open.",
         },
       },
     },

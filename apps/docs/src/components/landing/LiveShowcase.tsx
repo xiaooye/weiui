@@ -22,15 +22,15 @@ import {
   Text,
 } from "@weiui/react";
 import { useState } from "react";
-import { useMessages } from "../../i18n/client";
-import type { Messages } from "../../i18n/index";
+import { useLocale, useMessages } from "../../i18n/client";
+import { type HomeMessages, homeMessages } from "../../i18n/home";
 
-type ShowcaseText = Messages["home"]["showcase"];
+type ShowcaseText = HomeMessages["showcase"];
 type DemoId = "buttons" | "form" | "card" | "chips";
 
 export function LiveShowcase() {
   const [active, setActive] = useState<DemoId>("buttons");
-  const t = useMessages().home.showcase;
+  const t = homeMessages(useLocale()).showcase;
   const DEMOS: Array<{ id: DemoId; label: string }> = [
     { id: "buttons", label: t.tabButtons },
     { id: "form", label: t.tabForm },

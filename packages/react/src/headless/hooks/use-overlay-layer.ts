@@ -59,7 +59,10 @@ export interface UseOverlayLayerOptions {
   matchWidth?: boolean;
   /** Keeps the page behind it from scrolling while it is open (a modal's). */
   lockScroll?: boolean;
-  /** The browser closed a modal on its own: asked as of an Escape. */
+  /**
+   * The browser asks for it to close (Android's back), or closed a modal on its own: asked as of an
+   * Escape. Without it back is the page's, so a tooltip has none.
+   */
   onDismiss?: () => void;
   /**
    * Into the top layer only where the browser also anchors it: for content that has no measured
@@ -164,7 +167,7 @@ function useLayer(
       measure: native || measured,
       backdrop: latest.current.backdrop?.current ?? null,
       within: () => enclosing?.content?.current,
-      onDismiss: () => latest.current.onDismiss?.(),
+      onDismiss: latest.current.onDismiss && (() => latest.current.onDismiss?.()),
     });
     const unlock = lockScroll ? lockPageScroll(element.ownerDocument) : undefined;
     return () => {

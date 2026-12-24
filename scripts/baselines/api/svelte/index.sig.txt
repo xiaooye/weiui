@@ -980,7 +980,7 @@ SliderMark#2	from svelte
 SliderMarkProps	interface SliderMarkProps extends Omit<SvelteHTMLElements["div"], "children" | "value">
 SliderMarkProps.children	children?: Snippet
 SliderMarkProps.value	value: number
-SliderProps	interface SliderProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "min" | "max" | "step" | "value" | "defaultValue" | "disabled" | "orientation" | "formatValueText" | "label" | "showTooltip" | "name" | "form" | "onValueChange">
+SliderProps	interface SliderProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "min" | "max" | "step" | "value" | "defaultValue" | "disabled" | "orientation" | "formatValueText" | "label" | "showTooltip" | "name" | "form" | "onValueChange" | "onValueCommit">
 SliderProps.children	children?: Snippet
 SliderProps.defaultValue	defaultValue?: SliderValue
 SliderProps.disabled	disabled?: boolean
@@ -992,6 +992,7 @@ SliderProps.max	max?: number
 SliderProps.min	min?: number
 SliderProps.name	name?: string
 SliderProps.onValueChange	onValueChange?: (value: SliderValue) => void
+SliderProps.onValueCommit	onValueCommit?: (value: SliderValue) => void
 SliderProps.orientation	orientation?: SliderOrientation
 SliderProps.showTooltip	showTooltip?: boolean
 SliderProps.step	step?: number

@@ -12,6 +12,7 @@ WuiSliderElement.step	step: number
 WuiSliderElement.value	value: SliderValue
 WuiSliderEventMap	interface WuiSliderEventMap extends HTMLElementEventMap
 WuiSliderEventMap."value-change"	"value-change": CustomEvent<SliderValue>
+WuiSliderEventMap.valueCommit	valueCommit: CustomEvent<unknown>
 defineSlider	function defineSlider(): void
 internal:Family	as in elements/index.sig.txt
 internal:SliderOrientation	as in core/index.sig.txt

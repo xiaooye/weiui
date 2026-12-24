@@ -99,7 +99,7 @@ assert.ok(
 
 const temp = await mkdtemp(path.join(os.tmpdir(), "weiui-css-config-"));
 try {
-  const configPath = path.join(temp, "weiui.config.json");
+  const configPath = path.join(temp, "weiui-css.config.json");
   const configA = {
     schema: "weiui_css_config_v1",
     foundation: true,

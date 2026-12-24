@@ -163,6 +163,7 @@ MultiSelectOptions	type
 MultiSelectState	type
 MultiSelectStrings	type
 NameColor	type
+OVERLAY_BACK_ATTRIBUTE	value
 OVERLAY_FALLBACK_ATTRIBUTE	value
 OtpPattern	type
 OutsidePressOptions	type
@@ -544,6 +545,7 @@ textContentOf	value
 textValueOf	value
 textareaStrings	value
 toast	value
+toastPlace	value
 toastQueue	value
 toastStrings	value
 toastWords	value

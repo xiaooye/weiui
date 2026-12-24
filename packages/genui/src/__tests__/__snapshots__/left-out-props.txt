@@ -116,6 +116,7 @@ Slider.defaultValue: its state: bind `value` to data
 Slider.formatValueText: a function
 Slider.form: names a form element of the host page
 Slider.onValueChange: a function
+Slider.onValueCommit: a function
 Slider.children: a node's children are its `children`
 Slider.id: ids in the page belong to the host
 Slider.labelledBy: ids in the page belong to the host

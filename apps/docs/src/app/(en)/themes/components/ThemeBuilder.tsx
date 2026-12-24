@@ -21,7 +21,7 @@ import { announce } from "@weiui/react/headless";
 import type { Scheme, Theme } from "@weiui/tokens";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { type Locale, localizePath } from "../../../../i18n/config";
-import { messagesOf } from "../../../../i18n/index";
+import { themesMessages } from "../../../../i18n/themes";
 import { useScrollFocus } from "../../../../lib/use-scroll-focus";
 import {
   createThemeCode,
@@ -112,7 +112,7 @@ const FONT_FIELDS = [
  * theme; once it runs, it reads the address and keeps it in step with the inputs.
  */
 export function ThemeBuilder({ locale }: { locale: Locale }) {
-  const t = messagesOf(locale).themes;
+  const t = themesMessages(locale);
   const id = useId();
   const [state, setState] = useState(initialState);
   const [scheme, setScheme] = useState<Scheme>("light");

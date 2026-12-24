@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated e27414ec48295ca2
+// @generated dceb777ad251541b
 "use client";
 import type { DrawerController, DrawerSide } from "@weiui/core";
 import {
@@ -19,7 +19,7 @@ import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
 import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useUnanchoredLayer } from "../../headless/hooks/use-overlay-layer";
 import { useFocusMoves } from "../../headless/hooks/use-page";
-import { askOnEscape } from "../../headless/utils/ask-on-escape";
+import { allowsEscape, askOnEscape } from "../../headless/utils/ask-on-escape";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
@@ -129,7 +129,10 @@ export interface DrawerContentProps
    * open.
    */
   onInteractOutside?: (event: MouseEvent) => void;
-  /** Called when Escape is pressed. Call `event.preventDefault()` to keep the drawer open. */
+  /**
+   * Called when Escape is pressed, or the browser asks for the drawer to close (Android's back).
+   * Call `event.preventDefault()` to keep it open.
+   */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for it.
@@ -175,7 +178,9 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
     const { native } = useUnanchoredLayer(contentRef, shown, {
       modal: controller.isModal(),
       lockScroll: controller.isModal(),
-      onDismiss: () => controller.close(),
+      onDismiss: () => {
+        if (allowsEscape(onEscapeKeyDown)) controller.close();
+      },
       backdrop: overlayRef,
     });
     useFocusTrap(contentRef, shown && controller.isModal());

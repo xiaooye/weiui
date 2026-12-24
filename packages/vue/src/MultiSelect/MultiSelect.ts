@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 63bdd50eaa7e0605
+// @generated 57f54369d7451101
 import {
   announceFormValue,
   createMultiSelectController,
@@ -265,7 +265,12 @@ export const MultiSelectList = /* @__PURE__ */ defineComponent({
       () => root.read().isOpen(),
       () => dropdown.value,
       (element: HTMLElement) =>
-        showOverlay(element, { anchor: root.trigger.value, offset: 4, matchWidth: true }),
+        showOverlay(element, {
+          anchor: root.trigger.value,
+          offset: 4,
+          matchWidth: true,
+          onDismiss: () => root.read().close(),
+        }),
     );
     whileOn(
       () => root.loading(),

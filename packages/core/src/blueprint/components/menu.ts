@@ -10,6 +10,7 @@ import {
   icon,
   index,
   item,
+  method,
   model,
   omit,
   own,
@@ -85,7 +86,12 @@ export const menu = blueprint({
             "Called when a press lands outside the menu content, its trigger's included. Call `event.preventDefault()` to keep it open.",
         },
       },
-      layer: { anchor: element("trigger"), portal: true, ...placedBy },
+      layer: {
+        anchor: element("trigger"),
+        portal: true,
+        dismiss: method("close"),
+        ...placedBy,
+      },
       focus: {
         enter: false,
         back: element("trigger"),

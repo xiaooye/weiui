@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 490ebe0ff1ae9b1e
+// @generated a6be656f70ae553e
 "use client";
 import type { PopoverController } from "@weiui/core";
 import {
@@ -17,7 +17,7 @@ import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
 import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
 import { useFocusMoves, useScrollOutside } from "../../headless/hooks/use-page";
-import { askOnEscape } from "../../headless/utils/ask-on-escape";
+import { allowsEscape, askOnEscape } from "../../headless/utils/ask-on-escape";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
@@ -165,7 +165,10 @@ export interface PopoverContentProps
   > {
   /** Called when a press lands outside the content. Call `event.preventDefault()` to keep it open. */
   onInteractOutside?: (event: MouseEvent) => void;
-  /** Called when Escape is pressed. Call `event.preventDefault()` to keep it open. */
+  /**
+   * Called when Escape is pressed, or the browser asks for it to close (Android's back). Call
+   * `event.preventDefault()` to keep it open.
+   */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   /**
    * Called as focus moves into the content on open. Call `event.preventDefault()` to keep focus
@@ -220,6 +223,9 @@ export const PopoverContent = /* @__PURE__ */ Object.assign(
       align: root.align,
       offset: root.offset,
       padding: root.collisionPadding,
+      onDismiss: () => {
+        if (allowsEscape(onEscapeKeyDown)) controller.close();
+      },
     });
     useFocusTrap(contentRef, controller.isOpen() && controller.isModal());
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);

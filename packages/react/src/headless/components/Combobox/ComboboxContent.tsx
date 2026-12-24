@@ -27,6 +27,7 @@ export function ComboboxContent({ children, onInteractOutside, ...props }: Combo
     requireAnchor: true,
     offset: 4,
     matchWidth: true,
+    onDismiss: () => controller.close(),
   });
   useCollectOptions(ref, options, "combobox", controller.syncItems);
 

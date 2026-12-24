@@ -3,6 +3,7 @@ import {
   Comment,
   type Component,
   defineComponent,
+  Fragment,
   getCurrentInstance,
   h,
   type InjectionKey,
@@ -14,7 +15,6 @@ import {
   shallowRef,
   type VNode,
 } from "vue";
-import { flatten } from "./as-child";
 
 /** A slot's output: vnodes, nested arrays of them, text, or nothing. */
 type Rendered = unknown;
@@ -131,7 +131,8 @@ export function createItemIndex(collector: string) {
   return {
     /**
      * With `fields`, also each item's props of those names, as its component resolves them. Items
-     * inside a `through` part (a menu's group) are numbered with the rest, in order.
+     * inside a fragment (a `v-for`), a list in the list, or a `through` part (a menu's group) are
+     * numbered where they stand, in order with the rest: their keys are among their own siblings.
      */
     number<Fields = Record<string, unknown>>(
       rendered: Rendered,
@@ -142,8 +143,11 @@ export function createItemIndex(collector: string) {
       const items: CollectionItem[] = [];
       const declared: Fields[] = [];
       const numbered = (content: Rendered): VNode[] =>
-        flatten(content).map((node) => {
+        [content].flat().map((node) => {
+          if (Array.isArray(node)) return h(Fragment, null, numbered(node));
           if (!isVNode(node)) return node;
+          if (node.type === Fragment && Array.isArray(node.children))
+            return h(Fragment, { key: node.key ?? undefined }, numbered(node.children));
           if (through.includes(node.type as Component)) {
             const children = (node.children ?? {}) as Record<string, unknown>;
             const inner = typeof children.default === "function" ? children.default() : undefined;

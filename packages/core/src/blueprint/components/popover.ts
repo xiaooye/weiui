@@ -1,4 +1,4 @@
-import { asModel, asProp, blueprint, call, fixed, omit, rootProp, slot } from "../format";
+import { asModel, asProp, blueprint, call, fixed, method, omit, rootProp, slot } from "../format";
 import { arrowPart, closeButton, openScope, placedBy, placementProps } from "./shared";
 
 export const popover = blueprint({
@@ -45,7 +45,12 @@ export const popover = blueprint({
       // Its anchor's position goes stale as what it is in scrolls: Core decides whether it closes.
       scrollOutside: "scrollOutside",
       // In the top layer, anchored below its trigger, where the browser can; measured otherwise.
-      layer: { anchored: true, ...placedBy, paddingFrom: rootProp("collisionPadding") },
+      layer: {
+        anchored: true,
+        dismiss: method("close"),
+        ...placedBy,
+        paddingFrom: rootProp("collisionPadding"),
+      },
       focus: { trap: call("isModal") },
       asks: {
         onInteractOutside: {
@@ -56,7 +61,7 @@ export const popover = blueprint({
         onEscapeKeyDown: {
           before: "escapeKey",
           description:
-            "Called when Escape is pressed. Call `event.preventDefault()` to keep it open.",
+            "Called when Escape is pressed, or the browser asks for it to close (Android's back). Call `event.preventDefault()` to keep it open.",
         },
         onOpenAutoFocus: {
           before: "focusIn",

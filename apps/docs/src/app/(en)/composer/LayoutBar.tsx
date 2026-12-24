@@ -15,7 +15,8 @@ import {
 import { boxlessReason } from "@weiui/genui/layout";
 import { Button, Kbd, Popover, PopoverContent, PopoverTrigger, SelectItem } from "@weiui/react";
 import { type ReactNode, useState } from "react";
-import { format, messagesOf } from "../../../i18n";
+import { composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import { Choice } from "./Inspector";
 import {
   AlignPad,
@@ -131,7 +132,7 @@ export function LayoutBar({
   wrap(layout: Layout): void;
   unwrap(): void;
 }) {
-  const t = messagesOf(locale).composer;
+  const t = composerMessages(locale);
   const l = t.layoutPanel;
   const [refused, setRefused] = useState<{ id: string; key: string; issue: Issue }>();
   const node = selection.length === 1 ? nodeOf(doc, selected) : undefined;

@@ -53,7 +53,39 @@ const css = themeToCss(theme); // :root and .dark, in @layer wui-theme
 
 参数不合法时，`createTheme` 会抛出 `ThemeInputError`。
 
-要生成文件，请在自己的脚本里调用 `createTheme`，再把 `css` 写到磁盘。
+请在构建时生成主题，不要放到应用启动时。求解一套主题的颜色在电脑上需要几十毫秒，手机和平板上更久，生成器的代码也会一起打包进应用。可以在自己的脚本里调用 `createTheme`，再把 `css` 写到磁盘。使用 Vite 时，把主题放在一个只导出 CSS 字符串的模块里，由插件换成算好的结果：
+
+```ts
+// src/theme.ts
+import { createTheme, themeToCss } from "@weiui/tokens";
+
+export const appTheme = themeToCss(createTheme({ brand: "#155dfc" }));
+```
+
+```ts
+// vite.config.ts
+import { resolve } from "node:path";
+import { defineConfig, normalizePath, type Plugin } from "vite";
+import * as themes from "./src/theme.ts";
+
+function builtThemes(): Plugin {
+  const file = normalizePath(resolve("src/theme.ts"));
+  return {
+    name: "built-themes",
+    enforce: "pre",
+    load(id) {
+      if (normalizePath(id) !== file) return;
+      return Object.entries(themes)
+        .map(([name, css]) => `export const ${name} = ${JSON.stringify(css)};`)
+        .join("\n");
+    },
+  };
+}
+
+export default defineConfig({ plugins: [builtThemes()] });
+```
+
+应用照常导入 `src/theme.ts`，得到的是常量，开发时也一样。这个文件的每个导出都必须是字符串。
 
 WeiUI 的默认主题也由 `createTheme` 生成，使用相同的对比度规则。
 
@@ -73,6 +105,20 @@ WeiUI 的默认主题也由 `createTheme` 生成，使用相同的对比度规�
 
 - **`--wui-color-border-control`** 用于输入框、复选框、按钮等交互控件的边框，在每种表面上都达到 3:1。装饰性边框使用 `--wui-color-border`。
 - **`--wui-color-primary-text`**、`-destructive-text`、`-success-text` 和 `-warning-text` 用于链接或状态文字等正文大小的强调文本，对比度达到 7:1。`--wui-color-primary` 等填充色用于按钮背景之类的区域，对比度目标为 4.5:1。
+
+### 只给一个区域换主题
+
+给 `themeToCss` 传入第三个参数作为名称，主题就只作用于带有这个名称的元素，不影响整页：
+
+```ts
+const css = themeToCss(createTheme({ brand: "#006047" }), undefined, "parent");
+```
+
+```html
+<section data-wui-theme="parent">…</section>
+```
+
+名称只能使用字母、数字和连字符。`.dark` 加在该元素或任意祖先上时，区域会一起切换为暗色。动效时长和触控目标尺寸仍由页面决定，因此减弱动效和紧凑密度照常生效。在区域内打开的浮层沿用区域主题；不支持顶层（top layer）的浏览器会把浮层移到页面末尾，那时使用页面主题。普通文字沿用 `body` 的颜色，建议把属性加在自带文字色和背景色的组件上（如 `Card`、`DialogContent`），或自行设置 `color` 和 `background-color`。
 
 ## 密度与 44 px 目标
 
@@ -112,7 +158,7 @@ const dark = matchMedia("(prefers-color-scheme: dark)").matches;
 document.documentElement.classList.toggle("dark", dark);
 ```
 
-字体大小令牌使用 `rem`，因此会随浏览器的文字大小偏好缩放。开启 `prefers-contrast: more` 时，边框对比度增强，焦点环使用实线。开启 `prefers-reduced-transparency: reduce` 时，Toast、颜色选择器等半透明表面会改为不透明。强制颜色模式下，控件保留边框或轮廓，填充式状态使用系统的 `Highlight` 和 `HighlightText`。
+字体大小令牌使用 `rem`，因此会随浏览器的文字大小偏好缩放。开启 `prefers-contrast: more` 时，边框对比度增强，焦点环使用实线。开启它或 `prefers-reduced-transparency: reduce` 时，Toast 和颜色选择器改用纯色的卡片底色。强制颜色模式下，控件保留边框或轮廓，填充式状态使用系统的 `Highlight` 和 `HighlightText`。
 
 ## DTCG 输出
 

@@ -1,7 +1,7 @@
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller, ownerPrevented, prevent } from "./shared";
+import { baseController, type Controller, keyIs, ownerPrevented, prevent } from "./shared";
 
 export interface DisclosureState {
   open: boolean;
@@ -113,7 +113,7 @@ export function createDisclosureController(options: DisclosureOptions): Disclosu
       },
       listeners: {
         keydown: (event) => {
-          if (event.key !== "Escape") return;
+          if (!keyIs(event, "Escape")) return;
           if (options.ignoreHandledEscape && event.defaultPrevented === true) return;
           if (ownerPrevented(event, content.onEscapeKeyDown)) return;
           prevent(event);

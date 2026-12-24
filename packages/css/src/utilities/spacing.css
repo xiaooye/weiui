@@ -24,11 +24,20 @@
   .wui-p-0 {
     padding: 0;
   }
+  .wui-p-1 {
+    padding: var(--wui-spacing-1);
+  }
   .wui-p-2 {
     padding: var(--wui-spacing-2);
   }
+  .wui-p-3 {
+    padding: var(--wui-spacing-3);
+  }
   .wui-p-4 {
     padding: var(--wui-spacing-4);
+  }
+  .wui-p-5 {
+    padding: var(--wui-spacing-5);
   }
   .wui-p-6 {
     padding: var(--wui-spacing-6);

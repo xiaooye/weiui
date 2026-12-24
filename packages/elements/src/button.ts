@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e77c8e902a35b95e
+// @generated 7fc65acb61000276
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { cctx } from "./runtime/cctx.js";
 import { checks } from "./runtime/checks.js";
@@ -136,9 +136,13 @@ const family: Family = {
                   link: "wui-button--link",
                 } as Record<string, string>
               )[String(x.p("variant") ?? "solid")],
-              ({ destructive: "wui-button--destructive" } as Record<string, string>)[
-                String(x.p("color") ?? "primary")
-              ],
+              (
+                {
+                  destructive: "wui-button--destructive",
+                  success: "wui-button--success",
+                  warning: "wui-button--warning",
+                } as Record<string, string>
+              )[String(x.p("color") ?? "primary")],
               ({ true: "wui-button--full-width" } as Record<string, string>)[
                 String(x.p("fullWidth") ?? "false")
               ],

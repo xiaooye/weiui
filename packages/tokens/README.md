@@ -57,6 +57,8 @@ const theme = createTheme({ brand: "#155dfc", density: "compact" });
 const css = themeToCss(theme); // :root and .dark in @layer wui-theme
 ```
 
+Generate the theme in a build step, not as the app starts. A third argument, `themeToCss(theme, undefined, "parent")`, applies it to `data-wui-theme="parent"` instead of the page.
+
 ```bash
 pnpm --filter @weiui/tokens theme --brand "#155dfc" --density compact --out theme.css --dtcg theme.dtcg.json
 weiui tokens build --brand "#155dfc" --out theme.css

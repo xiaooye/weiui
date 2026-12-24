@@ -1,15 +1,14 @@
 import type { ContrastKind, Scheme, ThemeAdjustment, ThemePair } from "@weiui/tokens";
-import { format, type Messages } from "../../../../i18n/index";
+import { format } from "../../../../i18n/format";
+import type { ThemesMessages } from "../../../../i18n/themes";
 import { formatRatio, groupPairs, SCHEMES } from "../lib/theme-state";
 
-type Text = Messages["themes"];
-
-const KIND_LABEL: Readonly<Record<ContrastKind, keyof Text>> = {
+const KIND_LABEL: Readonly<Record<ContrastKind, keyof ThemesMessages>> = {
   text: "kindText",
   "ui-text": "kindUiText",
   "non-text": "kindNonText",
 };
-const SCHEME_LABEL: Readonly<Record<Scheme, keyof Text>> = {
+const SCHEME_LABEL: Readonly<Record<Scheme, keyof ThemesMessages>> = {
   light: "schemeLight",
   dark: "schemeDark",
 };
@@ -19,7 +18,7 @@ const SCHEME_LABEL: Readonly<Record<Scheme, keyof Text>> = {
  * ratio it must reach. The row's `data-*` attributes carry the same values unformatted, for a
  * program reading the page.
  */
-export function ContrastTables({ pairs, t }: { pairs: readonly ThemePair[]; t: Text }) {
+export function ContrastTables({ pairs, t }: { pairs: readonly ThemePair[]; t: ThemesMessages }) {
   const groups = groupPairs(pairs);
   const failing = pairs.filter((pair) => pair.ratio < pair.target).length;
   return (
@@ -91,7 +90,7 @@ export function AdjustmentTable({
   t,
 }: {
   adjustments: readonly ThemeAdjustment[];
-  t: Text;
+  t: ThemesMessages;
 }) {
   return (
     <>

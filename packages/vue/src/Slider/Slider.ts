@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 176218cc540af9d0
+// @generated 4278fc22de82d312
 import {
   announceFormValue,
   createSliderController,
@@ -17,7 +17,7 @@ import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useFormReset, useSync } from "../binding/page";
-import { partProps, without } from "../binding/part-props";
+import { partProps, useListens, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
@@ -68,9 +68,13 @@ export const Slider = /* @__PURE__ */ defineComponent({
     /** The ID of the form the values are submitted with, when not the one it sits in. */
     form: String,
   },
-  emits: { "update:modelValue": (_value: SliderValue) => true },
+  emits: {
+    "update:modelValue": (_value: SliderValue) => true,
+    valueCommit: (_value: SliderValue) => true,
+  },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
+    const listens = useListens();
     const env = useConfig();
     const generatedId = useId();
     const field = FieldContext.optional();
@@ -87,6 +91,9 @@ export const Slider = /* @__PURE__ */ defineComponent({
         defaultValue: props.defaultValue,
         onValueChange: (value) =>
           emit("update:modelValue", Array.isArray(value) ? [...value] : value),
+        onValueCommit: listens("valueCommit")
+          ? (value: SliderValue) => emit("valueCommit", value)
+          : undefined,
         disabled: () => props.disabled,
         orientation: () => props.orientation,
         label: () => props.label ?? (attrs["aria-label"] as string | undefined),

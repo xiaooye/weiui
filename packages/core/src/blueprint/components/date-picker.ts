@@ -217,6 +217,7 @@ export const datePicker = blueprint({
           element("trigger"),
         ),
         offset: 4,
+        dismiss: method("close"),
       },
       // The button and the field are the picker's own: their click is what opens and closes it.
       outsidePress: [element("control")],

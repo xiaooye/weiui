@@ -6,6 +6,7 @@ import {
   baseController,
   type Controller,
   joinIds,
+  keyIs,
   type Live,
   live,
   pageTimers,
@@ -246,7 +247,7 @@ export function createTooltipController(options: TooltipOptions): TooltipControl
     syncOpen,
     isOpen,
     documentKeyDown: (event) => {
-      if (event.key === "Escape") dismiss();
+      if (keyIs(event, "Escape")) dismiss();
     },
     getRootProps: () => ({
       attributes: semanticPart("tooltip", "root", { state: state() }),
@@ -265,7 +266,7 @@ export function createTooltipController(options: TooltipOptions): TooltipControl
         focus: open,
         blur: close,
         keydown: (event) => {
-          if (event.key === "Escape") dismiss();
+          if (keyIs(event, "Escape")) dismiss();
         },
       },
     }),

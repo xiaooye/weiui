@@ -30,7 +30,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { format, messagesOf } from "../../../i18n";
+import { composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import { lightTokens } from "../../../lib/light-tokens";
 import { PREVIEW_ATTRIBUTE } from "../themes/lib/theme-state";
 import { Handles, type Measured, measureNode } from "./Handles";
@@ -204,7 +205,7 @@ export function Canvas({
   onWidth,
   commit,
 }: Props) {
-  const t = messagesOf(locale).composer;
+  const t = composerMessages(locale);
   const h = t.handles;
   const selected = selection[0] ?? doc.root;
   const design = useRef<HTMLDivElement>(null);

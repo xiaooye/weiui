@@ -12,9 +12,10 @@ EnvironmentFacts.reducedTransparency	reducedTransparency: boolean
 EnvironmentPlatform	type EnvironmentPlatform = "apple" | "other"
 EnvironmentView	interface EnvironmentView
 EnvironmentView.innerHeight	innerHeight?: number
+EnvironmentView.innerWidth	innerWidth?: number
 EnvironmentView.matchMedia	matchMedia?: (query: string) => { matches: boolean; addEventListener?: (type: "change", listener: () => void) => void; removeEventListener?: (type: "change", listener: () => void) => void; }
 EnvironmentView.navigator	navigator?: { platform?: string; userAgentData?: { platform?: string; } | undefined; }
-EnvironmentView.visualViewport	visualViewport?: { height: number; offsetTop: number; addEventListener(type: "resize" | "scroll", listener: () => void): void; removeEventListener(type: "resize" | "scroll", listener: () => void): void; } | null
+EnvironmentView.visualViewport	visualViewport?: { width?: number; height: number; offsetTop: number; scale?: number; addEventListener(type: "resize" | "scroll", listener: () => void): void; removeEventListener(type: "resize" | "scroll", listener: () => void): void; } | null
 readEnvironment	function readEnvironment<Fact extends EnvironmentFact>(fact: Fact, view?: EnvironmentView | undefined): EnvironmentFacts[Fact]
 readEnvironmentFacts	function readEnvironmentFacts(view?: EnvironmentView | undefined): EnvironmentFacts
 readKeyboardInset	function readKeyboardInset(view?: EnvironmentView | undefined): number

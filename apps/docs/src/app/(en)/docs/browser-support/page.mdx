@@ -6,12 +6,16 @@ WeiUI uses the platform where the platform has it and keeps working where it doe
 
 Components render the same markup everywhere. The platform features below are checked once when an overlay opens (`@weiui/core`'s `layerSupport`), and the answer chooses between two paths, never between two behaviors: focus, keyboard, ARIA and open and close are the core's on both. For testing, `<html data-wui-overlay="fallback">` forces the fallback path in any browser; a page may use it to keep every overlay off the top layer.
 
+On Android, the back button and gesture close the overlay on top instead of leaving the page. A Dialog, a Drawer and a Popover ask `onEscapeKeyDown` first, as for Escape, and an owner that holds the open state may keep any overlay open. A page whose own navigation closes its overlays, or steps back inside one (with a history entry for each, or in an app around the page that handles the button), keeps back to itself with `<html data-wui-back="off">`, or with the attribute on some of the overlays. The nearest one counts: `data-wui-back="on"` gives back to what is inside.
+
 ## What is feature-detected, and what happens without it
 
 | Feature | Used for | Without it |
 |---------|----------|------------|
 | `HTMLDialogElement.showModal()` | Dialog, Drawer, the command palette: native modal `<dialog>` in the top layer, with `inert` outside and Escape handled by the browser | the content stays where the runtime rendered it, with a backdrop element, the core's focus trap, `aria-modal`, scroll lock and Escape; focus returns to the trigger as before |
 | Popover API (`showPopover()`) | Menu, Popover, Tooltip, Select, Combobox lists: a `manual` popover in the top layer, so they are not clipped by an ancestor's overflow or stacking | the content stays where rendered, positioned by the library, and can be clipped by a container with `overflow: hidden` |
+| `CloseWatcher` | Menu, Popover, Select, Combobox lists: Android's back closes the one on top | back is the page's, whatever is open; a Dialog, a Drawer and the command palette answer it through `<dialog>`, in the same browsers |
+| `moveBefore()` | toasts on screen as a modal opens or closes: they go into it, and back, with their focus and animation | they are taken out and put in again: focus inside a toast is lost, and a toast still sliding in starts over |
 | CSS anchor positioning (`anchor-name`, `position-area`, `position-try-fallbacks`) | placing an overlay against its trigger, flipping when it would leave the viewport | the overlay is placed by measuring the trigger and the viewport with JavaScript (`placement: "measured"`), re-measured on scroll and resize |
 | `ElementInternals` and form association | form value, validation and reset of Select and Combobox in the Elements runtime | add the hidden input the Elements guide shows; the form receives the value through it |
 | `ResizeObserver` | the AI message list's stick-to-newest scrolling | no automatic stick-to-end; the list scrolls as any list, and the jump-to-latest button is still there |

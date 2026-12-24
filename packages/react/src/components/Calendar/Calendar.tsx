@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4aae727f8db20761
+// @generated 80e7dd0f4141d59d
 "use client";
 import type { CalendarController, CalendarMode, CalendarRange, CalendarWeekday } from "@weiui/core";
 import {
@@ -81,7 +81,7 @@ export interface CalendarProps
   autoFocus?: boolean;
   /** The BCP 47 locale its month and weekday names follow. Default: the provider's. */
   locale?: string;
-  /** Called with the value an interaction asks for. */
+  /** Called with the day a choice asks for, in single mode. */
   onValueChange?: (date: Date) => void;
   /** The content of its `day` slot, or a function of what it gives that content. */
   day?:

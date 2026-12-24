@@ -924,7 +924,7 @@ SliderMark.displayName	displayName: string
 SliderMarkProps	interface SliderMarkProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "value">
 SliderMarkProps.children	children?: ReactNode
 SliderMarkProps.value	value: number
-SliderProps	interface SliderProps<Value extends SliderValue = number> extends Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "disabled" | "form" | "formatValueText" | "label" | "max" | "min" | "name" | "onValueChange" | "orientation" | "showTooltip" | "step" | "value">
+SliderProps	interface SliderProps<Value extends SliderValue = number> extends Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "disabled" | "form" | "formatValueText" | "label" | "max" | "min" | "name" | "onValueChange" | "onValueCommit" | "orientation" | "showTooltip" | "step" | "value">
 SliderProps.children	children?: ReactNode
 SliderProps.defaultValue	defaultValue?: Value
 SliderProps.disabled	disabled?: boolean
@@ -935,6 +935,7 @@ SliderProps.max	max?: number
 SliderProps.min	min?: number
 SliderProps.name	name?: string
 SliderProps.onValueChange	onValueChange?: (value: Value) => void
+SliderProps.onValueCommit	onValueCommit?: (value: Value) => void
 SliderProps.orientation	orientation?: SliderOrientation
 SliderProps.showTooltip	showTooltip?: boolean
 SliderProps.step	step?: number
@@ -1260,7 +1261,7 @@ WeiUIProviderProps.dir	dir?: TextDirection
 WeiUIProviderProps.locale	locale?: string
 WeiUIProviderProps.strings	strings?: WeiStringsOverride
 addToast	function addToast(props: Omit<ToastItem, "id" | "duration"> & { duration?: number; }): string
-buttonVariants	const buttonVariants: import("tailwind-variants/config").TVReturnType<{ readonly variant: { readonly solid: "wui-button--solid"; readonly outline: "wui-button--outline"; readonly ghost: "wui-button--ghost"; readonly soft: "wui-button--soft"; readonly link: "wui-button--link"; }; readonly size: { readonly sm: "wui-button--sm"; readonly md: ""; readonly lg: "wui-button--lg"; readonly xl: "wui-button--xl"; readonly icon: "wui-button--icon"; }; readonly color: { readonly primary: ""; readonly secondary: ""; readonly destructive: "wui-button--destructive"; readonly success: ""; readonly warning: ""; readonly neutral: ""; }; }, undefined, "wui-button", undefined, undefined, undefined>
+buttonVariants	const buttonVariants: import("tailwind-variants/config").TVReturnType<{ readonly variant: { readonly solid: "wui-button--solid"; readonly outline: "wui-button--outline"; readonly ghost: "wui-button--ghost"; readonly soft: "wui-button--soft"; readonly link: "wui-button--link"; }; readonly size: { readonly sm: "wui-button--sm"; readonly md: ""; readonly lg: "wui-button--lg"; readonly xl: "wui-button--xl"; readonly icon: "wui-button--icon"; }; readonly color: { readonly primary: ""; readonly secondary: ""; readonly destructive: "wui-button--destructive"; readonly success: "wui-button--success"; readonly warning: "wui-button--warning"; readonly neutral: ""; }; }, undefined, "wui-button", undefined, undefined, undefined>
 cn	function cn(...inputs: (string | undefined | null | false)[]): string
 configureDiagnostics	function configureDiagnostics(config: DiagnosticsConfig): void
 getToasts	function getToasts(): ToastItem[]

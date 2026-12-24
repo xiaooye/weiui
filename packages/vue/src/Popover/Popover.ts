@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 01b758e79218d439
+// @generated 32bcc3ea8b20de30
 import { createPopoverController, type PopoverController, showOverlay } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
@@ -8,6 +8,7 @@ import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
 import {
+  allowsEscape,
   askOnEscape,
   trapFocus,
   useFocusMoves,
@@ -131,7 +132,10 @@ export const PopoverContent = /* @__PURE__ */ defineComponent({
      * open.
      */
     onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
-    /** Called when Escape is pressed. Call `event.preventDefault()` to keep it open. */
+    /**
+     * Called when Escape is pressed, or the browser asks for it to close (Android's back). Call
+     * `event.preventDefault()` to keep it open.
+     */
     onEscapeKeyDown: { type: Function as PropType<(event: KeyboardEvent) => void> },
     /**
      * Called as focus moves into the content on open. Call `event.preventDefault()` to keep focus
@@ -173,6 +177,9 @@ export const PopoverContent = /* @__PURE__ */ defineComponent({
           align: root.align(),
           offset: root.offset(),
           padding: root.collisionPadding(),
+          onDismiss: () => {
+            if (allowsEscape(props.onEscapeKeyDown)) root.read().close();
+          },
         }),
     });
     return () => {

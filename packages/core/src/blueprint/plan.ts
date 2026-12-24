@@ -146,6 +146,8 @@ export interface OptionPlan {
    * are the event's payload. (Added 2026-12-17.)
    */
   readonly callback?: string;
+  /** What the specification says of a `callback`. */
+  readonly description?: string;
   /**
    * A function the consumer gives as a prop (a callback, `isDateDisabled`, `highlight`): handed
    * over as a getter of the prop (`get onSubmit() { return props.onSubmit; }`), so the controller
@@ -314,6 +316,8 @@ export interface PartPlan {
    */
   readonly numbers?: readonly string[];
   readonly layer?: LayerSpec;
+  /** Its element is rendered where Core's `toastPlace` says. (Added 2026-12-24.) */
+  readonly host?: "toasts";
   readonly focus?: FocusSpec;
   readonly outsidePress?: readonly Expr[];
   /** Its `asks`: prop → the step it is asked before. The prop belongs to this part or its root. */
@@ -558,6 +562,10 @@ function planOptions(context: Context) {
     const own = binding?.$ === "prop" ? binding.type : undefined;
     return own ?? withTypeArguments(byName.get(name)?.type ?? "unknown", blueprint.typeArguments);
   };
+  const told = (name: string) => {
+    const description = describe(byName.get(name)?.description);
+    return description === undefined ? {} : { description };
+  };
   const shapeOf = (name: string) => {
     let shape = shapes.get(name);
     if (shape === undefined) {
@@ -687,7 +695,7 @@ function planOptions(context: Context) {
           name: option.name,
           value: binding.value,
           accessor: shape.accessor !== "never" && !shape.callback,
-          ...(shape.callback ? { callback: option.type } : {}),
+          ...(shape.callback ? { callback: option.type, ...told(option.name) } : {}),
         });
         break;
       case "omit":
@@ -764,6 +772,7 @@ function planOptions(context: Context) {
             // Its type, for a runtime that types its change prop as the controller's callback
             // (with what else it reports: a transfer's lists). (Added 2026-12-17.)
             callback: written(change),
+            ...told(change),
           });
         }
         break;
@@ -1558,6 +1567,7 @@ function planOne(
       ...(part.collect === undefined ? {} : { collect: part.collect }),
       ...(part.numbers === undefined ? {} : { numbers: part.numbers }),
       ...(part.layer === undefined ? {} : { layer: part.layer }),
+      ...(part.host === undefined ? {} : { host: part.host }),
       ...(part.focus === undefined ? {} : { focus: part.focus }),
       ...(part.outsidePress === undefined ? {} : { outsidePress: part.outsidePress }),
       ...(askEntries.length

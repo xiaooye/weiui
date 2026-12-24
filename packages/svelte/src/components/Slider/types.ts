@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated f127250d01b396fa
+// @generated fa9715f08ed9f9b1
 import type { SliderOrientation, SliderValue } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -22,6 +22,7 @@ export interface SliderProps
     | "name"
     | "form"
     | "onValueChange"
+    | "onValueCommit"
   > {
   /** The ID its parts' IDs are derived from. Generated when absent. */
   id?: string;
@@ -61,6 +62,7 @@ export interface SliderProps
   form?: string;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: SliderValue) => void;
+  onValueCommit?: (value: SliderValue) => void;
   /** The content. */
   children?: Snippet;
 }

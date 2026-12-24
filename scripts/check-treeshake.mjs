@@ -17,9 +17,12 @@
 //   node scripts/check-treeshake.mjs           compare with the budgets (after a build)
 //   node scripts/check-treeshake.mjs --json    the same, as one JSON document on stdout: every
 //                                              sample's bytes, budget and retained modules
-//   node scripts/check-treeshake.mjs --write   lower each budget to today's size plus 5%; a sample
+//   node scripts/check-treeshake.mjs --write   lower each budget to today's size plus 3%; a sample
 //                                              over its budget is refused (budgets only go down)
 //   node scripts/check-treeshake.mjs --write --raise   a meant growth: also raise budgets
+//
+// The table of both getting-started pages (apps/docs, English and Chinese) repeats eight of the
+// budgets: one that changes here changes there, in the same commit.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -167,11 +170,11 @@ export function retainedModules(output) {
  */
 export const NOTES = {
   "vue: Button":
-    "floor: the loading announcement (core/live, 1.6 kB), asChild and the Spinner it renders",
+    "floor: the loading announcement (core/live, 1.7 kB, and core/toast-host, 1.0 kB, for one in an open modal), asChild and the Spinner it renders",
   "react: Dialog + parts":
-    "floor: core/layer without placement (4.5 kB), core/overlay (2.5 kB), the headless prop merging (2.0 kB)",
+    "floor: core/layer without placement (5.9 kB), core/overlay (4.9 kB), core/toast-host (1.0 kB), the headless prop merging (2.1 kB)",
   "elements/button: defineButton":
-    "floor: the shared element runtime (element, render, patch: 12 kB, a recorded decision) and core/live",
+    "floor: the shared element runtime (element, render, patch: 14.4 kB, a recorded decision), core/live and core/toast-host (2.6 kB)",
 };
 
 /** The budget file as text: a `label<TAB>bytes` line per budget, each note above its own. */
@@ -231,7 +234,7 @@ export function compare(samples, budgets) {
 }
 
 /**
- * The budgets `--write` gives: today's size plus 5%, never above the budget a sample already has.
+ * The budgets `--write` gives: today's size plus 3%, never above the budget a sample already has.
  * `refused`: the samples over their budget, which keep it unless `raise`.
  */
 export function nextBudgets(samples, budgets, { raise = false } = {}) {
@@ -346,7 +349,7 @@ async function main(argv) {
   if (result.problems.length > 0) {
     console.error(`Tree-shaking budgets:\n  ${result.problems.join("\n  ")}`);
     console.error(
-      "\nIf the growth is meant, run `node scripts/check-treeshake.mjs --write --raise` and commit the budget with it.",
+      "\nIf the growth is meant, run `node scripts/check-treeshake.mjs --write --raise` and commit the budget with it, and with the table of both getting-started pages where it is listed.",
     );
     return 1;
   }

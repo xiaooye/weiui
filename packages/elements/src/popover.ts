@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 7d5c030f6750f1c3
+// @generated c994e6954f861b6f
 import { popoverStrings } from "@weiui/core";
 import { createPopoverController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -109,6 +109,11 @@ const family: Family = {
             sf: (x: X) => x.s.p(x.s.r, "side"),
             af: (x: X) => x.s.p(x.s.r, "align"),
             ff: (x: X) => x.s.p(x.s.r, "offset"),
+            di:
+              (x: X) =>
+              (...a: unknown[]) =>
+                x.c.close?.(...a),
+            ak: "escape-key-down",
             f: { ai: "open-auto-focus", ab: "close-auto-focus" },
           },
         ],

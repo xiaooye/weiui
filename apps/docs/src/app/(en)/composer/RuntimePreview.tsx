@@ -2,7 +2,8 @@
 
 import { exportIssues, type PlanNode, type Runtime } from "@weiui/composer-engine";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { format, messagesOf } from "../../../i18n";
+import { composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import { PREVIEW_ATTRIBUTE } from "../themes/lib/theme-state";
 import type { View } from "./model";
 
@@ -89,7 +90,7 @@ export function RuntimePreview({
     return (
       <div className="wc-preview" role="status">
         <p className="wc-hint">
-          {format(messagesOf(lang).composer.reactOnlyPreview, { components: missing.join(", ") })}
+          {format(composerMessages(lang).reactOnlyPreview, { components: missing.join(", ") })}
         </p>
       </div>
     );

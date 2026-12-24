@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message-list.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 34e3472eb734e3ac
+// @generated 8afe75ec89b65f54
 "use client";
 import type { MessageListController } from "@weiui/core/ai";
 import {
@@ -12,11 +12,12 @@ import {
 } from "react";
 import { useMessageList } from "../../../ai/headless/conversation/MessageList/use-message-list";
 import { AiProviderWhenAlone } from "../../../ai/headless/shared/ai-provider-when-alone";
+import { useSteady } from "../../../headless/hooks/use-core-controller";
 import { useFollowing } from "../../../headless/hooks/use-page";
 import { domProps } from "../../../headless/utils/dom-props";
 import { useProvided } from "../../../provider/config";
 
-/** What MessageList gives its parts: a new object each render, so that each reads the controller afresh. */
+/** What MessageList gives its parts: the same object until something they read changes. */
 export const MessageListContext = /* @__PURE__ */ createContext<{
   readonly controller: MessageListController;
 } | null>(null);
@@ -71,13 +72,16 @@ export interface MessageListProps
    * it).
    */
   announce?: "status" | "sentences" | "complete";
-  /** Handles the loadHistory event. */
+  /** Asks for earlier messages: once per approach to the start. */
   onLoadHistory?: () => void;
   /** Handles the stuckChange event. */
   onStuckChange?: (stuck: boolean) => void;
-  /** Handles the requestVisible event. */
+  /** For a virtualized list: render this message, before focus moves to it. */
   onRequestVisible?: (index: number) => void;
-  /** Handles the leave event. */
+  /**
+   * Ctrl+End / Ctrl+Home: moves focus out of the list, after or before it. Without it, focus goes
+   * to the page's first tab stop after the list, or its last before it.
+   */
   onLeave?: (direction: "before" | "after") => void;
   /** The content of its `jumpToLatest` slot. */
   jumpToLatest?: ReactNode;
@@ -137,8 +141,16 @@ const MessageListOwn = /* @__PURE__ */ Object.assign(
     }, [controller]);
     const effect1 = [count, loadingHistory];
     useFollowing(effect1, () => controller.sync());
+    const provided = useSteady({ controller }, [
+      controller,
+      weiui,
+      count,
+      total,
+      moreHistory,
+      controller.getState().activeIndex,
+    ]);
     return (
-      <MessageListContext.Provider value={{ controller }}>
+      <MessageListContext.Provider value={provided}>
         <div
           ref={ref}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}

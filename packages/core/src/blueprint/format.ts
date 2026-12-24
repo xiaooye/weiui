@@ -697,6 +697,12 @@ export interface PartSpec extends Partial<ElementSpec> {
    */
   readonly numbers?: readonly string[];
   readonly layer?: LayerSpec;
+  /**
+   * `"toasts"`: once on the page, its element is rendered where Core's `toastPlace` says, in the
+   * element an open modal takes in; until then, and on the server, where it is written (added
+   * 2026-12-24).
+   */
+  readonly host?: "toasts";
   readonly focus?: FocusSpec;
   /** Reports presses outside it (and outside these elements) to the controller's `interactOutside`. */
   readonly outsidePress?: readonly Expr[];

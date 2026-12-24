@@ -753,6 +753,7 @@ Slider.$props.min	min?: number
 Slider.$props.modelValue	modelValue?: ReadonlyArray<number> | number
 Slider.$props.name	name?: string
 Slider.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: SliderValue) => any
+Slider.$props.onValueCommit	onValueCommit?: (_value: SliderValue) => any
 Slider.$props.orientation	orientation?: "horizontal" | "vertical"
 Slider.$props.showTooltip	showTooltip?: boolean
 Slider.$props.step	step?: number

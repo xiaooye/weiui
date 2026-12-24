@@ -15,7 +15,7 @@
 
   /* Destructive: a danger border, a warning line in words and a danger Approve, never color alone. */
   [data-wui-component="confirmation"][data-part="root"][data-destructive] {
-    border-color: var(--wui-color-danger);
+    border-color: var(--wui-color-destructive);
   }
 
   [data-wui-component="confirmation"][data-part="root"]:not([data-state="pending"]) {

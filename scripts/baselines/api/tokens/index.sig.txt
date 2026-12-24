@@ -177,7 +177,7 @@ ThemeInput.fonts	fonts?: ThemeFonts
 ThemeInput.neutral	neutral?: string
 ThemeInput.radius	radius?: number
 ThemeInputError	class ThemeInputError extends Error
-ThemeInputError.constructor	constructor(message: string)
+ThemeInputError.constructor	constructor(message: string, caller?: string)
 ThemePair	interface ThemePair
 ThemePair.bg	bg: string
 ThemePair.fg	fg: string
@@ -198,7 +198,7 @@ ZINDEX_TOAST	const ZINDEX_TOAST: "var(--wui-zIndex-toast)"
 ZINDEX_TOOLTIP	const ZINDEX_TOOLTIP: "var(--wui-zIndex-tooltip)"
 createTheme	function createTheme(input: ThemeInput): Theme
 inspectTheme	function inspectTheme(style: { getPropertyValue(name: string): string; }): Array<Omit<ThemePair, "scheme" | "ratio"> & { ratio: number | null; }>
-themeToCss	function themeToCss(theme: Theme, comment?: string): string
+themeToCss	function themeToCss(theme: Theme, comment?: string, name?: string): string
 toDtcg	function toDtcg(tokens: FlatToken[], description?: string): DtcgGroup
 internal:DtcgGroup	type internal:DtcgGroup = {…}
 internal:DtcgGroup.[string]	[key: string]: DtcgGroup | DtcgToken | string

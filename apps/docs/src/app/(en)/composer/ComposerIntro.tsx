@@ -1,9 +1,8 @@
 import { Container, Heading, Stack, Text } from "@weiui/react";
 import { Header } from "../../../components/chrome/Header";
-import { messagesOf } from "../../../i18n";
+import { composerMessages } from "../../../i18n/composer";
 
-export const { title: COMPOSER_TITLE, description: COMPOSER_DESCRIPTION } =
-  messagesOf("en").composer;
+export const { title: COMPOSER_TITLE, description: COMPOSER_DESCRIPTION } = composerMessages("en");
 
 interface IntroProps {
   zh?: boolean;
@@ -30,7 +29,7 @@ export function ComposerShellPlaceholder({ zh = false, playground = false }: Int
  * the page is) and at the top of the tool once it has loaded.
  */
 export function ComposerIntro({ zh = false, playground = false }: IntroProps) {
-  const composer = messagesOf(zh ? "zh" : "en").composer;
+  const composer = composerMessages(zh ? "zh" : "en");
   const t = playground ? composer.playground : composer;
   return (
     <Stack direction="column" gap={2} className="wui-tool-shell__header">

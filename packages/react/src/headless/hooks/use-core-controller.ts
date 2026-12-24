@@ -25,3 +25,14 @@ export function useLatest<Value>(value: Value): { current: Value } {
   ref.current = value;
   return ref;
 }
+
+/**
+ * `value` as it was when one of `reads` last changed (by `Object.is`): a context value that stays
+ * the same object while nothing its readers read has changed, so that they do not render again.
+ */
+export function useSteady<Value>(value: Value, reads: readonly unknown[]): Value {
+  const last = useRef({ value, reads });
+  if (reads.some((read, at) => !Object.is(read, last.current.reads[at])))
+    last.current = { value, reads };
+  return last.current.value;
+}

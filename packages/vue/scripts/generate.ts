@@ -1207,8 +1207,17 @@ class ComponentPrinter {
       if (layer.modal !== undefined) options.push(`modal: ${this.expr(layer.modal, closure)}`);
       if (layer.lockScroll !== undefined)
         options.push(`lockScroll: ${this.expr(layer.lockScroll, closure)}`);
-      if (layer.dismiss !== undefined)
-        options.push(`onDismiss: () => ${this.expr(layer.dismiss, closure)}()`);
+      if (layer.dismiss !== undefined) {
+        // A close request of the browser's asks the consumer first, as an Escape does.
+        const ask = askOf(part, "escapeKey");
+        const close = `${this.expr(layer.dismiss, closure)}()`;
+        if (ask !== undefined) this.binding("page", "allowsEscape");
+        options.push(
+          ask === undefined
+            ? `onDismiss: () => ${close}`
+            : `onDismiss: () => { if (allowsEscape(props.${ask})) ${close}; }`,
+        );
+      }
       // Core shows it; placed against nothing (a dialog, a drawer), through the function that
       // brings no placement with it.
       const show =
@@ -1433,8 +1442,18 @@ class ComponentPrinter {
         body.push(`if (!${this.wrapped(part.when, render)}) return null;`);
       const nodes = part.render;
       if (nodes.length === 1) {
-        const only = nodes[0] as PlanNode;
-        body.push(`return ${this.node(only, part, scope)};`);
+        const shown = this.node(nodes[0] as PlanNode, part, scope);
+        if (part.host === undefined) body.push(`return ${shown};`);
+        else {
+          // Where it is written on the server, as it hydrates, and until the page can tell.
+          this.vue("Teleport");
+          this.binding("page", "useToastPlace");
+          setup.push("const place = useToastPlace();");
+          body.push(
+            `const shown = ${shown};`,
+            "return place.value ? h(Teleport, { to: place.value }, [shown]) : shown;",
+          );
+        }
       } else body.push(`return [${nodes.map((node) => this.node(node, part, scope)).join(", ")}];`);
     }
 

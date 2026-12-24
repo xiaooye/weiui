@@ -14,11 +14,7 @@ import { workflowCatalog } from "@weiui/core/registry/workflows";
 import { Project, SyntaxKind } from "ts-morph";
 import { type Node as BlueprintNode, blueprints } from "../../../packages/core/src/blueprint";
 import { reactExport } from "../../../packages/mcp/src/component-export";
-import {
-  componentFacts,
-  componentNames,
-  IMPORT_SUBPATHS,
-} from "../../../packages/mcp/src/component-facts";
+import { componentNames, IMPORT_SUBPATHS } from "../../../packages/mcp/src/component-facts";
 import ui from "../../../packages/ui/package.json" with { type: "json" };
 import { headingsWithLines } from "../src/lib/internal-links";
 import { reactExample } from "./react-examples";
@@ -240,6 +236,20 @@ function extractProps(project: Project, tsxPath: string, typeName: string): Regi
         required: !prop.hasQuestionToken(),
         description: extractDescription(docText),
       });
+    }
+    // `extends Omit<ComponentPropsWithoutRef<typeof Input>, "type">`: it takes Input's props too.
+    for (const base of iface.getExtends()) {
+      const text = base.getText();
+      const from = /\btypeof (\w+)/.exec(text)?.[1];
+      if (!from) continue;
+      const taken = new Set([
+        ...props.map((prop) => prop.name),
+        ...[...text.matchAll(/"([^"]+)"/g)].map((match) => match[1]),
+      ]);
+      const path = join(REACT_COMPONENTS_DIR, from, `${from}.tsx`);
+      props.push(
+        ...extractProps(project, path, `${from}Props`).filter((prop) => !taken.has(prop.name)),
+      );
     }
     return props;
   }
@@ -538,16 +548,7 @@ function buildComponent(
   if (compound.length === 0)
     compound.push(...importedParts(examples, name).filter((part) => published.has(part)));
 
-  // Keep a React declaration when it changes a controller option's public contract.
-  const specified = new Map(componentFacts(name)?.options.map((option) => [option.name, option]));
-  const props = extractProps(project, tsxPath, `${name}Props`).flatMap((prop) => {
-    const core = specified.get(prop.name);
-    if (!core) return [prop];
-    const sameType =
-      core.type === prop.type || (core.optional && core.type === `${prop.type} | undefined`);
-    if (sameType && core.optional === !prop.required) return [];
-    return [{ ...prop, description: core.description ? "" : prop.description }];
-  });
+  const props = extractProps(project, tsxPath, `${name}Props`);
 
   const exports = [...new Set([...extractExports(project, tsxPath), ...compound])]
     .filter((part) => published.has(part))

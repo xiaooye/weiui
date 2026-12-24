@@ -589,6 +589,8 @@ function DataTableInner<TData>(
                               !header.getSize()
                             )
                               return;
+                            // The press is the column's: a drawer the table is in is not swiped by it.
+                            event.stopPropagation();
                             const node = event.currentTarget;
                             node.setPointerCapture(event.pointerId);
                             resizing.current = {

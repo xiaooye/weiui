@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/button.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 06a1b2ee461f9ce7 -->
+<!-- @generated 706c28a56ec982de -->
 <script lang="ts">
 import {
   announceOnPage,
@@ -62,7 +62,12 @@ const variants = {
     soft: "wui-button--soft",
     link: "wui-button--link",
   },
-  color: { primary: "", destructive: "wui-button--destructive", success: "", warning: "" },
+  color: {
+    primary: "",
+    destructive: "wui-button--destructive",
+    success: "wui-button--success",
+    warning: "wui-button--warning",
+  },
 } as const;
 </script>
 

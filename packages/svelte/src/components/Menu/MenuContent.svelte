@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated aed98d3a2c44b37e -->
+<!-- @generated b13b5ad066641d83 -->
 <script lang="ts">
 import { showOverlay } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
@@ -55,6 +55,7 @@ useFocusMoves({
     side: root.side,
     align: root.align,
     offset: root.offset,
+    onDismiss: () => root.controller.close(),
   }),
   show: showOverlay,
 });

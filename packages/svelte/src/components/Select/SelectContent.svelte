@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ee2ec01f6a80cd1b -->
+<!-- @generated 94e08dc50d9af4f0 -->
 <script lang="ts">
 import { labelOf, showOverlay } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
@@ -26,7 +26,12 @@ useOutsidePress(
 useOverlayLayer(
   () => root.controller.isOpen(),
   () => contentElement,
-  () => ({ anchor: root.triggerElement, offset: 4, matchWidth: true }),
+  () => ({
+    anchor: root.triggerElement,
+    offset: 4,
+    matchWidth: true,
+    onDismiss: () => root.controller.close(),
+  }),
   showOverlay,
 );
 </script>

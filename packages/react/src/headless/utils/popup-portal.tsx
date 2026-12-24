@@ -1,5 +1,6 @@
 "use client";
-import { type ReactNode, useLayoutEffect, useState } from "react";
+import { toastPlace } from "@weiui/core";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useHydrated } from "../hooks/use-hydrated";
 import type { PopupLayer } from "../hooks/use-popup-layer";
@@ -22,6 +23,23 @@ export function PopupPortal({
   if (layer.native) return children;
   if (layer.container === undefined || !hydrated) return null;
   return createPortal(children, layer.container ?? document.body);
+}
+
+/**
+ * Renders a toaster where Core has the page's toasts shown (`toastPlace`): in an element an open
+ * modal takes in, or where it is written. Which one takes its place on the page to tell: a mark
+ * stands there first, before anything is painted, so that the toasts are rendered once. On the
+ * server and in the render that hydrates the toaster is where it is written.
+ */
+export function ToastPortal({ children }: { children: ReactNode }) {
+  const hydrated = useHydrated();
+  const mark = useRef<HTMLSpanElement>(null);
+  const [place, setPlace] = useState<Element | null>();
+  useLayoutEffect(() => {
+    if (mark.current) setPlace(toastPlace(mark.current) ?? null);
+  });
+  if (!hydrated || place === null) return children;
+  return place ? createPortal(children, place) : <span ref={mark} hidden />;
 }
 
 /**

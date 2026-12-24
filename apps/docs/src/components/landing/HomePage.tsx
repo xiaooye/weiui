@@ -11,6 +11,7 @@ import { InstallSnippet } from "./InstallSnippet";
 import { LibraryComparison } from "./LibraryComparison";
 import { LiveShowcase } from "./LiveShowcase";
 import { ValueProps } from "./ValueProps";
+import "../../styles/landing.css";
 
 /** The home page, in the language of the address it is served at: its text is the dictionary's. */
 export function HomePage({ locale }: { locale: Locale }) {
