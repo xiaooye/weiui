@@ -139,7 +139,7 @@ Now it is a task of its own, `@weiui/docs#build:registry` (`tsx scripts/build-re
 
 ## CI (G-4)
 
-Pull requests run the affected checks alongside lint, Linux and Windows builds, package size comparisons and the browser matrix. The build jobs check the assembled archives, contracts, types, generated output, runtime parity and application fixtures. Dependabot uses a separate gate described in [Releasing](../../RELEASING.md).
+Pull requests run the affected checks alongside lint, Linux and Windows builds, package size comparisons and the browser matrix. The build jobs check the assembled archives, contracts, types, generated output, runtime parity and application fixtures. Dependabot uses a separate gate described in [Releasing](../../RELEASING.md). Every push to main runs CI to the end, so a release always has the archives of its own commit.
 
 Each matrix job uses Playwright's built-in sharding through `scripts/playwright-guard.mjs`. Chromium runs eight parts because it also covers touch, zoom and preference variants. Firefox and WebKit run four parts each. All three engines block on failure. The report job requires all 16 blobs before merging them into the `playwright-all-engines` artifact.
 
@@ -147,7 +147,7 @@ Each matrix job uses Playwright's built-in sharding through `scripts/playwright-
 
 CI stores successful Turbo outputs from both main and same-repository PRs. A [PR cache belongs to its merge ref](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching). Later pushes to the same PR can reuse it. Main starts with a cold Turbo build and cannot restore PR caches.
 
-Browser jobs use the [Playwright image](https://playwright.dev/docs/docker) pinned to the workspace version and digest. A PR limited to repository Markdown leaves the browser fixtures untouched. For all other PRs, each browser job looks up a successful report by engine, shard, shard count, OS, architecture and the fingerprint from `scripts/browser-inputs.mjs`. The fingerprint includes the workflow, lockfile, tools, runtime sources, fixtures and expected results. It excludes documentation, the docs application source and scripts, and license fields in workspace package manifests. Packaging, docs and type checks remain independent.
+Browser jobs use the [Playwright image](https://playwright.dev/docs/docker) pinned to the workspace version and digest. A PR that changes only repository Markdown or `apps/docs` skips the browser matrix. Otherwise each browser job, on PRs and on main, looks up a successful report by engine, shard, shard count, OS, architecture and the fingerprint from `scripts/browser-inputs.mjs`. The fingerprint includes the workflow, lockfile, tools, runtime sources, fixtures and expected results. It excludes only `apps/docs` and Markdown at the root, in `docs`, `.changeset` and `.github`, and in package READMEs. Packaging, docs and type checks remain independent.
 
 Only exact cache matches qualify. A restored report must match its checksum and is uploaded again for the merged report. The job summary identifies the original run. A rerun executes the shards again. For a merge commit on main, the first attempt may reuse a successful browser report from this repository’s CI run on the PR head. The report must name the exact Git tree now on main. Missing evidence, a changed tree or a failed lookup runs the matrix. Main never executes artifacts from the PR. If a Playwright upgrade changes the installed version, the jobs install matching browsers and withhold new report caches until the image is updated.
 

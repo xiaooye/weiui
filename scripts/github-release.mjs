@@ -1,5 +1,8 @@
 // Publish the release on GitHub only after npm serves all three exact archives.
 // The tag name, version and asset names come from the verified CI manifest.
+// The revision is an argument: in a workflow_run, GITHUB_SHA is main's newest commit instead.
+//
+//   node scripts/github-release.mjs <revision the archives were built from>
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -9,9 +12,10 @@ import { assembledPackages } from "./lib/assembled.mjs";
 
 const packages = assembledPackages();
 const main = packages.find((pkg) => pkg.role === "main");
-const { GITHUB_REPOSITORY: repository, GITHUB_SHA: sha, RUNNER_TEMP: temp } = process.env;
+const { GITHUB_REPOSITORY: repository, RUNNER_TEMP: temp } = process.env;
+const sha = process.argv[2];
 if (!main || !repository || !temp || !/^[a-f0-9]{40}$/.test(sha ?? "")) {
-  throw new Error("Expected the release manifest and GitHub Actions environment");
+  throw new Error("Expected the release manifest, a revision and the GitHub Actions environment");
 }
 const { version } = main;
 const tag = `${main.name}@${version}`;
