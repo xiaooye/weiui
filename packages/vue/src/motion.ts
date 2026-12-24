@@ -13,6 +13,7 @@ import {
   watchMotionMode,
 } from "@weiui/core/motion-dom";
 import {
+  Comment,
   cloneVNode,
   defineComponent,
   onBeforeUnmount,
@@ -115,9 +116,11 @@ export const Presence = defineComponent({
         return null;
       }
       const nodes = slots.default?.() ?? [];
+      // Development builds keep template comments. A lone comment is a `v-if` placeholder.
+      const elements = nodes.filter((node) => node.type !== Comment);
       // A single DOM-root VNode is required. A fragment cannot hold an inert exit view.
-      const root = nodes[0];
-      if (nodes.length !== 1 || !root)
+      const root = elements[0] ?? nodes[0];
+      if (elements.length > 1 || !root)
         throw new Error("Presence requires one element with a DOM root");
       child = cloneVNode(root);
       return child;

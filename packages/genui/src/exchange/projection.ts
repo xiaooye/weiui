@@ -201,7 +201,6 @@ function validNode(node: unknown): node is ProjectionNode {
           const match = field.exec(path);
           if (!match?.[2] || !Array.isArray(node.editable) || !node.editable.includes(path))
             return false;
-          const fields = match[1] === "props" ? node.props : node.layout;
           return (
             Array.isArray(values) &&
             values.length > 0 &&
@@ -209,13 +208,31 @@ function validNode(node: unknown): node is ProjectionNode {
             values.every(
               (v) => typeof v === "string" || typeof v === "boolean" || Number.isFinite(v),
             ) &&
-            new Set(values).size === values.length &&
-            (!isPlainObject(fields) ||
-              !Object.hasOwn(fields, match[2]) ||
-              values.includes(fields[match[2]]))
+            new Set(values).size === values.length
           );
         })))
   );
+}
+
+/** A saved value can predate a narrower set of choices: show the default instead of refusing the file. */
+function resetChoices(node: ProjectionNode, at: string): ExchangeIssue[] {
+  const issues: ExchangeIssue[] = [];
+  for (const [path, values] of Object.entries(node.choices ?? {})) {
+    const [group, key] = path.split(".");
+    const fields = group === "props" ? node.props : node.layout;
+    if (!key || !fields || !Object.hasOwn(fields, key)) continue;
+    const value = fields[key];
+    if (values.some((choice) => choice === value)) continue;
+    delete fields[key];
+    issues.push({
+      code: "reset-choice",
+      node: node.id,
+      path: `${at}.${path}`,
+      message: `The saved value of ${path} on ${node.id} is not an allowed choice, so its default is shown.`,
+      hint: `Choose one of: ${values.map((choice) => JSON.stringify(choice)).join(", ")}.`,
+    });
+  }
+  return issues;
 }
 
 export function readProjection(input: unknown): ExchangeResult {
@@ -271,6 +288,7 @@ export function readProjection(input: unknown): ExchangeResult {
     !isValidId(data.root)
   )
     return invalid("nodes");
+  const issues: ExchangeIssue[] = [];
   const nodes = new Map<string, ProjectionNode>();
   for (const [i, node] of data.nodes.entries()) {
     if (!validNode(node)) return invalid(`nodes[${i}]`);
@@ -283,6 +301,7 @@ export function readProjection(input: unknown): ExchangeResult {
         node.id,
       );
     nodes.set(node.id, node);
+    issues.push(...resetChoices(node, `nodes[${i}]`));
   }
   const reached = new Set<string>();
   const queue: [string, number][] = [[data.root, 1]];
@@ -308,7 +327,6 @@ export function readProjection(input: unknown): ExchangeResult {
         "Reconnect the node to the root.",
         id,
       );
-  const issues: ExchangeIssue[] = [];
   for (const node of nodes.values())
     for (const target of targets) {
       if (!node.targets?.includes(target))

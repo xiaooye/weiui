@@ -140,7 +140,7 @@
 @wx-dev/ui/react/chart	165900
 @wx-dev/ui/react/data-table	162900
 @wx-dev/ui/svelte	277800
-@wx-dev/ui/svelte/motion	5800
+@wx-dev/ui/svelte/motion	6300
 @wx-dev/ui/svelte/ai	50200
 @wx-dev/ui/tokens/tokens.css	1900
 @wx-dev/ui/tokens	15300
