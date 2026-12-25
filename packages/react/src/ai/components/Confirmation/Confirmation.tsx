@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated cbaf0a165fa2685d
+// @generated 21f00b6a0c51d92a
 "use client";
 import { focusPart } from "@weiui/core";
 import type { ConfirmationController, ConfirmationStatus } from "@weiui/core/ai";
@@ -49,6 +49,7 @@ export interface ConfirmationProps
     | "status"
     | "streaming"
     | "title"
+    | "variant"
   > {
   title: string;
   description?: string;
@@ -71,6 +72,11 @@ export interface ConfirmationProps
   initialFocus?: "deny" | "approve";
   /** Whether it says "Approval needed: …" and the decision. */
   announce?: boolean;
+  /**
+   * `framed`: a card of its own, its edge in the color of a warning. `bare`: no edge, ground or
+   * padding, where what holds it has them; a dialog is framed always.
+   */
+  variant?: "framed" | "bare";
   /** Handles the approve event. */
   onApprove?: () => void;
   /** Handles the deny event. */
@@ -98,6 +104,7 @@ export const Confirmation = /* @__PURE__ */ Object.assign(
       focusOnAppear = false,
       initialFocus = "deny",
       announce = true,
+      variant = "framed",
       onApprove,
       onDeny,
       onEdit,
@@ -151,7 +158,12 @@ export const Confirmation = /* @__PURE__ */ Object.assign(
       <ConfirmationContext.Provider value={{ controller, title: title, description: description }}>
         <div
           ref={overlayNameRef}
-          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
+          {...domProps<
+            ComponentPropsWithoutRef<"div"> & Record<`data-${string}`, string | number | undefined>
+          >(controller.getRootProps(), {
+            ...rest,
+            "data-variant": variant === "bare" ? "bare" : undefined,
+          })}
           className={className}
         >
           {children ?? (

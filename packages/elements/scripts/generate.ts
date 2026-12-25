@@ -25,6 +25,7 @@ import {
   BlueprintError,
   blueprintFiles,
   type ComponentPlan,
+  exprType,
   isConfigurableVariant,
   isRef,
   isUniqueValuePart,
@@ -40,7 +41,7 @@ import { splitTop } from "../../core/src/blueprint/types-text";
 import { componentSpecs } from "../../core/src/spec/spec.generated";
 import { examples } from "./examples";
 import { type Anatomy, type InnerNode, type PartAnatomy, pageOf, printMarkup } from "./markup";
-import { buildVisual, type Visual, VisualGap } from "./visual";
+import { buildVisual, propertyOf, type Visual, VisualGap } from "./visual";
 
 const elements = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(elements, "..", "..");
@@ -520,6 +521,35 @@ function slotCount(nodes: readonly PlanNode[], name: string): number {
   return count;
 }
 
+/** The property a page gives the content of each entry of a list with: a function of its scope. */
+const CONTENT = "content";
+
+/** Whether the slot is the default one in a list (`each`), given once for each entry. */
+const isRepeated = (part: PartPlan, name = "default") =>
+  name === "default" && part.uses.slots.some((slot) => slot.name === name && slot.repeated);
+
+/** The part, with the property its default slot in a list is given by (`fill`, `runtime/filled.ts`). */
+function withContent(part: PartPlan, plan: ComponentPlan): PartPlan {
+  const slot = part.uses.slots.find((each) => isRepeated(part, each.name));
+  if (slot === undefined) return part;
+  const scope = Object.entries(slot.scope).map(
+    ([name, value]) => `${name}: ${types.resolve(exprType(value, part, plan)).text}`,
+  );
+  const content: PropPlan = {
+    name: CONTENT,
+    type: {
+      ts: `(scope: { ${scope.join("; ")} }) => Node | string | null | undefined`,
+      kinds: ["function"],
+      names: [],
+    },
+    required: false,
+    optional: true,
+    description:
+      "What an entry holds: a function of what the entry is, asked once for each and again only when another function is set. It gives a node, several in a fragment, or text.",
+  };
+  return { ...part, props: [...part.props, content] };
+}
+
 function elementsOf(nodes: readonly PlanNode[]): PlanElement[] {
   const out: PlanElement[] = [];
   walk(nodes, (node) => {
@@ -603,14 +633,7 @@ function aliasesOf(plan: ComponentPlan): Record<string, string> {
   const root = plan.parts.find((part) => part.root);
   return Object.fromEntries(
     (root?.props ?? []).flatMap((prop) =>
-      prop.hostName === undefined
-        ? []
-        : [
-            [
-              prop.name,
-              prop.hostName.replace(/-([a-z0-9])/g, (_, next: string) => next.toUpperCase()),
-            ],
-          ],
+      prop.hostName === undefined ? [] : [[prop.name, propertyOf(prop)]],
     ),
   );
 }
@@ -1286,7 +1309,14 @@ class Compiler {
             ? [`${this.rt("render", "lit")}(${x}, pl, ${this.key(c)}, ${q(each)}, 1);`]
             : this.node(each, c),
         );
-        // A slot inside an `each` (a calendar's day, an option, a rating's icon) is the
+        // The default slot of each entry of a list: what the page's `content` gives for it.
+        if (isRepeated(c.part, node.name))
+          return [
+            `${this.rt("filled", "fill")}(${x}, pl, { ${Object.entries(node.scope ?? {})
+              .map(([name, value]) => `${q(name)}: ${this.ex(value, c)}`)
+              .join(", ")} });`,
+          ];
+        // Another slot inside an `each` (a calendar's day, an option, a rating's icon) is the
         // element's own: content written once in the light DOM cannot stand in each entry.
         if (c.kp !== undefined) return fallback;
         // The default slot of a part that places none of its family's parts itself (`use`): the
@@ -1403,8 +1433,14 @@ class Compiler {
       kp: keyed ? `\${k}.\${${kk}}.` : `\${k}.\${${index}}.`,
     });
     const key = keyed ? ` const ${kk} = JSON.stringify(${this.ex(node.key, { ...c, x: y })});` : "";
+    const items = `x.at(new Map<string, unknown>([...(x.i ?? []), ${names.join(", ")}]))`;
+    if (keyed && [...slotsOf(node.children)].some((name) => isRepeated(c.part, name)))
+      return [
+        `const ${run} = (x: X, pl: Place, k: string, of: unknown): void => ${this.rt("filled", "entries")}(x, pl, k, ${this.rt("render", "list")}(of).map((v${node.at === undefined ? "" : `, ${index}`}) => { const ${y} = ${items};${key} return [${kk}, () => { ${children.join(" ")} }]; }));`,
+        `${run}(${c.x}, pl, ${k}, ${this.ex(node.of, c)});`,
+      ];
     return [
-      `const ${run} = (x: X, pl: Place, k: string, of: unknown): void => { for (const ${keyed && node.at === undefined ? "v" : `[${index}, v]`} of ${this.rt("render", "list")}(of)${keyed && node.at === undefined ? "" : ".entries()"}) { const ${y} = x.at(new Map<string, unknown>([...(x.i ?? []), ${names.join(", ")}]));${key} ${children.join(" ")} } };`,
+      `const ${run} = (x: X, pl: Place, k: string, of: unknown): void => { for (const ${keyed && node.at === undefined ? "v" : `[${index}, v]`} of ${this.rt("render", "list")}(of)${keyed && node.at === undefined ? "" : ".entries()"}) { const ${y} = ${items};${key} ${children.join(" ")} } };`,
       `${run}(${c.x}, pl, ${k}, ${this.ex(node.of, c)});`,
     ];
   }
@@ -1461,17 +1497,20 @@ class Compiler {
             ]
           : []),
       `m: ${this.match(element)}`,
-      // Whether an element no consumer wrote is made: never its own, nor one around its own.
+      // Whether an element no consumer wrote is made: never its own, nor one around its own; around
+      // the content of an entry (`fill`) always.
       ...(element.own || inside.some((each) => each.own)
         ? element.own
           ? []
           : ["ho: 1"]
-        : [
-            ...(found.length === 0
-              ? []
-              : [`q: [${found.map((each) => this.match(each)).join(", ")}]`]),
-            ...(slots.size === 0 ? [] : [`sl: ${q([...slots])}`]),
-          ]),
+        : [...slots].some((name) => isRepeated(c.part, name))
+          ? ["g: 1"]
+          : [
+              ...(found.length === 0
+                ? []
+                : [`q: [${found.map((each) => this.match(each)).join(", ")}]`]),
+              ...(slots.size === 0 ? [] : [`sl: ${q([...slots])}`]),
+            ]),
       // One the consumer writes that nothing marks: found by its tag where it renders.
       ...(WRITTEN.has(element) && !c.used ? ["w: 1"] : []),
       // The part's own is named before it renders (`rf`), but in a part of another plan.
@@ -1491,12 +1530,10 @@ class Compiler {
       // Escape asks the page first, where the part asks: through Core's content props.
       const onEscape = Object.entries(c.part.asks ?? {}).find(([, kind]) => kind === "escapeKey");
       if (onEscape !== undefined && element.own) {
-        if (args.length > 0)
-          throw new Error(
-            `${c.part.name}: Elements asks before Escape only through a method of no arguments`,
-          );
+        // Beside what the part gives that method itself.
+        const [given = ""] = args.splice(0);
         args.push(
-          `{ ${q(onEscape[0])}: ${this.rt("asks", "ask")}(${x}, ${q(askEvent(onEscape[0]))}) }`,
+          `{ ${given.slice(1, -1).trim()}${given === "" ? "" : ", "}${q(onEscape[0])}: ${this.rt("asks", "ask")}(${x}, ${q(askEvent(onEscape[0]))}) }`,
         );
       }
       core = `${x}.c${dot(method)}?.(${args.join(", ")})`;
@@ -2105,6 +2142,9 @@ const members = (family: Family) =>
 const fragmentName = (name: string) =>
   name.replace(/-(\w)/g, (_, char: string) => char.toUpperCase());
 
+/** What is said of a method of the controller an element has as its own (`exposes`). */
+const METHOD = "Core's method of this name; it does nothing until the element is on the page.";
+
 function printFamily(family: Family): string {
   const { plan } = family;
   const className = classOf(plan);
@@ -2115,9 +2155,11 @@ function printFamily(family: Family): string {
     ? compiler.rt("form", "WuiFormElement")
     : compiler.rt("element", "WuiElement");
   compiler.rt("element", "define");
+  if (plan.exposes !== undefined) compiler.rt("element", "stateOf");
   const typeNames = new Set<string>();
   for (const each of [...members(family), ...family.events])
     for (const name of each.names) typeNames.add(name);
+  if (plan.exposes !== undefined && plan.controller) typeNames.add(plan.controller.type);
 
   const lines: string[] = [];
   const shapes = ["Dyn", "Family", "Match", "Part", "Place", "State", "X"];
@@ -2182,6 +2224,14 @@ function printFamily(family: Family): string {
     lines.push(doc(property.description, "  ").trimEnd());
     lines.push(`  declare ${property.name}: ${property.ts};`);
   }
+  for (const name of plan.exposes ?? []) {
+    const method = `${plan.controller?.type}[${q(name)}]`;
+    lines.push("");
+    lines.push(doc(METHOD, "  ").trimEnd());
+    lines.push(
+      `  ${name}(...given: Parameters<${method}>): void { (stateOf(this)?.c as ${plan.controller?.type} | undefined)?.${name}(...given); }`,
+    );
+  }
   lines.push("}");
   lines.push("");
   lines.push("");
@@ -2223,11 +2273,11 @@ function visualModule(each: Visual): Json {
         attributes: each.props.map((prop) => ({
           name: prop.attribute,
           ...typed(prop),
-          fieldName: prop.name,
+          fieldName: prop.property,
         })),
         members: each.props.map((prop) => ({
           kind: "field",
-          name: prop.name,
+          name: prop.property,
           ...typed(prop),
           attribute: prop.attribute,
         })),
@@ -2249,7 +2299,8 @@ function visualSummary(each: Visual): string {
   const parts = Object.entries(each.markers).map(
     ([name, marker]) => `\`data-part="${marker}"\` (${name})`,
   );
-  return `${each.plan.name}: classes and attributes only, written on the HTML a consumer writes.${parts.length > 0 ? ` Parts: ${parts.join(", ")}.` : ""}`;
+  const slots = each.slots.map((name) => `\`slot="${name}"\``);
+  return `${each.plan.name}: classes and attributes only, written on the HTML a consumer writes.${parts.length > 0 ? ` Parts: ${parts.join(", ")}.` : ""}${slots.length > 0 ? ` Children: ${slots.join(", ")}.` : ""}`;
 }
 
 function manifest(families: readonly Family[], visuals: readonly Visual[]): Json {
@@ -2288,14 +2339,19 @@ function familyModule(family: Family): Json {
               : { default: JSON.stringify(property.default) }),
             fieldName: property.name,
           })),
-        members: members(family).map((property) => ({
-          kind: "field",
-          name: property.name,
-          type: { text: property.ts },
-          ...(property.description === undefined ? {} : { description: property.description }),
-          ...(property.default === undefined ? {} : { default: JSON.stringify(property.default) }),
-          ...(property.attribute === undefined ? {} : { attribute: property.attribute }),
-        })),
+        members: [
+          ...members(family).map((property) => ({
+            kind: "field",
+            name: property.name,
+            type: { text: property.ts },
+            ...(property.description === undefined ? {} : { description: property.description }),
+            ...(property.default === undefined
+              ? {}
+              : { default: JSON.stringify(property.default) }),
+            ...(property.attribute === undefined ? {} : { attribute: property.attribute }),
+          })),
+          ...(plan.exposes ?? []).map((name) => ({ kind: "method", name, description: METHOD })),
+        ],
         events: family.events.map((event) => ({
           name: event.name,
           type: { text: `CustomEvent<${event.ts}>` },
@@ -2409,6 +2465,12 @@ function readme(
       out.push(
         `- Attributes: ${attributes.map((property) => `\`${property.attribute}\``).join(", ")}.`,
       );
+    if (family.properties.some((property) => property.name === CONTENT))
+      out.push(
+        `- What an entry holds is its \`${CONTENT}\` property: a function of what the entry is.`,
+      );
+    if (plan.exposes !== undefined)
+      out.push(`- Methods: ${plan.exposes.map((name) => `\`${name}\``).join(", ")}.`);
     if (family.events.length > 0)
       out.push(`- Events: ${family.events.map((event) => `\`${event.name}\``).join(", ")}.`);
     const example = examples[plan.name];
@@ -2441,6 +2503,7 @@ function readme(
         out.push(
           `- ${part.name}: \`data-part="${marker}"\` on a \`<${part.tag}>\`${part.props.length > 0 ? `; ${part.props.map((prop) => `${prop.name} \`${prop.attribute}\``).join(", ")}` : ""}.`,
         );
+      for (const name of each.slots) out.push(`- Its ${name}: \`slot="${name}"\` on a child.`);
       if (each.props.length > 0)
         out.push(`- Attributes: ${each.props.map((prop) => `\`${prop.attribute}\``).join(", ")}.`);
       const example = examples[each.plan.name];
@@ -2555,7 +2618,10 @@ function anatomyOf(family: Family): Anatomy {
           ?.attributes.find((each) => each.name === "type")?.values;
         return seen?.length === 1 ? seen[0] : undefined;
       })();
-    return given === undefined ? {} : { type: given };
+    // Core gives a part that is a link here and a button there one method: only the button's.
+    return given === undefined || element.tag === "a" || element.tag === "span"
+      ? {}
+      : { type: given };
   };
   /**
    * The elements of a render the consumer writes, in order: the native controls the plan forwards
@@ -2577,21 +2643,52 @@ function anatomyOf(family: Family): Anatomy {
         // listens for its click) is the example's to ask for.
         // The root's own element where a prop on by default decides it (inline code's `<code>`):
         // written as the prop's default has it; the other branch's, when the example asks.
-        const test = node.test as { $?: string; name?: string } | undefined;
+        const test = node.test as
+          | { $?: string; name?: string; a?: unknown; b?: unknown; of?: unknown }
+          | undefined;
         const byDefault =
           root &&
           test?.$ === "prop" &&
           plan.parts.find((part) => part.root)?.props.find((prop) => prop.name === test.name)
             ?.default === true;
-        for (const each of [...show, ...otherwise.filter((b) => !both.has(key(b)))])
+        // A wrapper of the branch one value of a part's prop chooses (a menu's sheet): written
+        // when the example gives it that value.
+        const chosen =
+          !root &&
+          test?.$ === "eq" &&
+          isRef(test.a) &&
+          test.a.$ === "prop" &&
+          typeof test.b === "string"
+            ? ([test.a.name, test.b] as const)
+            : undefined;
+        // One part on two tags, by whether a prop has a value: a link, or a button.
+        const having =
+          !root && test?.$ === "defined" && isRef(test.of) && test.of.$ === "prop"
+            ? test.of.name
+            : undefined;
+        const partsOf = (branch: readonly InnerNode[]) =>
+          branch.map((each) => ("slot" in each ? undefined : each.part));
+        for (const each of [...show, ...otherwise.filter((b) => !both.has(key(b)))]) {
+          if (
+            having !== undefined &&
+            !("slot" in each || both.has(key(each)) || each.part === undefined) &&
+            partsOf(show).includes(each.part) &&
+            partsOf(otherwise).includes(each.part)
+          ) {
+            out.push({ ...each, having: [having, show.includes(each)] });
+            continue;
+          }
           out.push(
             "slot" in each || both.has(key(each)) || !each.forward
-              ? each
+              ? chosen && !("slot" in each) && !both.has(key(each)) && show.includes(each)
+                ? { ...each, given: chosen }
+                : each
               : byDefault && test?.name !== undefined
                 ? // Written while the prop is as this branch has it: on (its default), or off.
                   { ...each, given: [test.name, show.includes(each)] as const }
                 : { ...each, optional: true },
           );
+        }
       } else if (node.$ === "el") {
         const element = node as PlanElement;
         const children = innerOf((element.children ?? []) as readonly PlanNode[], root);
@@ -2714,9 +2811,16 @@ function anatomyOf(family: Family): Anatomy {
     const defaults = Object.fromEntries(
       part.props.flatMap((prop) => (prop.default === undefined ? [] : [[prop.name, prop.default]])),
     );
-    const text = [...textProps(part).keys()];
     const attrs = needs(own);
     const inner = innerOf((own.children ?? []) as readonly PlanNode[], false);
+    // Only what the consumer writes the text in: not one the element makes (a menu's title).
+    const holds = (nodes: readonly InnerNode[], name: string | undefined): boolean =>
+      nodes.some(
+        (each) => !("slot" in each) && (each.part === name || holds(each.children ?? [], name)),
+      );
+    const text = [...textProps(part)].flatMap(([name, element]) =>
+      MATCHED_BY_TAG.has(String(element.tag)) || holds(inner, element.part) ? [name] : [],
+    );
     parts[marker] = {
       name: part.name,
       // The consumer's own element (`{ child: true }`): no tag of its own, see `PartAnatomy.tag`.
@@ -2847,11 +2951,13 @@ function generate(): Map<string, string> {
   const all = planBlueprints(Object.values(blueprintFiles), componentSpecs, types.kinds).map(
     (plan) => ({
       ...plan,
-      parts: plan.parts.map((part) =>
-        part.asks === undefined
-          ? part
-          : { ...part, props: part.props.filter((prop) => !(prop.name in (part.asks ?? {}))) },
-      ),
+      parts: plan.parts
+        .map((part) =>
+          part.asks === undefined
+            ? part
+            : { ...part, props: part.props.filter((prop) => !(prop.name in (part.asks ?? {}))) },
+        )
+        .map((part) => withContent(part, plan)),
     }),
   );
   const byPlan = new Map(all.map((plan) => [plan.name, plan]));
@@ -3010,7 +3116,7 @@ function generate(): Map<string, string> {
         `import { visualTests } from "${up}/visual";`,
         "",
         `familyTests(${q(each.plan.name)});`,
-        `visualTests(${q(each.plan.name)}, define${each.plan.name}, ${q({ props: Object.fromEntries(each.props.map((prop) => [prop.name, [prop.attribute, prop.default ?? null]])), ...(each.root === undefined ? {} : { root: each.root }), cases: each.cases, parts: Object.fromEntries(Object.entries(each.parts).map(([marker, part]) => [marker, { tag: part.tag, cases: part.cases }])) })});`,
+        `visualTests(${q(each.plan.name)}, define${each.plan.name}, ${q({ props: Object.fromEntries(each.props.map((prop) => [prop.property, [prop.attribute, prop.default ?? null]])), ...(each.root === undefined ? {} : { root: each.root }), cases: each.cases, parts: Object.fromEntries(Object.entries(each.parts).map(([marker, part]) => [marker, { tag: part.tag, cases: part.cases }])) })});`,
         "",
       ].join("\n"),
       (body) => withHeader(`packages/core/src/blueprint/components/${each.file}.ts`, body),

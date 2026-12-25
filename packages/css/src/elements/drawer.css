@@ -114,6 +114,291 @@
     border-block-start: 1px solid var(--wui-color-border);
   }
 
+  /* The bar of its title and the way back, from whichever edge it comes. */
+  .wui-drawer__bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: var(--wui-spacing-4);
+  }
+  .wui-drawer__title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--wui-font-size-base);
+    font-weight: var(--wui-font-weight-semibold);
+    line-height: var(--wui-font-lineHeight-normal);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wui-drawer__back {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: max(44px, var(--wui-size-target));
+    block-size: max(44px, var(--wui-size-target));
+    margin-inline-start: calc(-1 * var(--wui-spacing-3));
+    border-radius: var(--wui-shape-radius-md);
+  }
+  .wui-drawer__back > svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    stroke-width: 1.5;
+  }
+  .wui-drawer__back:dir(rtl) > svg {
+    scale: -1 1;
+  }
+
+  /*
+   * What scrolls in a drawer between its bar and its footer. A ScrollArea that fills it scrolls in
+   * its place, and makes for itself the room at the end that something else covers.
+   */
+  .wui-drawer__body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scroll-padding-block-end: var(--wui-scroll-inset-end, 0px);
+  }
+  .wui-drawer__body::after {
+    content: "";
+    display: block;
+    block-size: var(--wui-scroll-inset-end, 0px);
+  }
+  .wui-drawer__body:has(.wui-scroll-area--fill) {
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+  }
+  .wui-drawer__body:has(.wui-scroll-area--fill)::after {
+    content: none;
+  }
+
+  /* A finger pulls only a bottom drawer by it. */
+  .wui-drawer__handle {
+    display: none;
+  }
+  .wui-drawer--bottom > .wui-drawer__handle {
+    order: -1;
+    position: relative;
+    flex: none;
+    display: block;
+    align-self: stretch;
+    block-size: 2.75rem;
+    min-block-size: 0;
+    touch-action: none;
+  }
+  .wui-drawer__handle::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-start: calc(50% - 20px);
+    inline-size: 40px;
+    block-size: 4px;
+    border-radius: var(--wui-shape-radius-full);
+    background-color: var(--wui-color-border-control);
+  }
+  .wui-drawer__handle:focus-visible {
+    outline: none;
+  }
+  .wui-drawer__handle:focus-visible::before {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 3px;
+  }
+
+  /* What opens over a drawer from inside it is covered by nothing of the drawer's. */
+  .wui-drawer :is(dialog, [popover]) {
+    --wui-scroll-inset-start: 0px;
+    --wui-scroll-inset-end: 0px;
+  }
+
+  /*
+   * A bottom drawer with a handle, a body, a bar or `snapPoints` is a sheet: Core's `holdSheet`
+   * tells by the same. It is as tall as what it holds, up to a strip of 3.5rem at the top of the
+   * page, and stands on an on-screen keyboard. With `snapPoints` it is always as tall as that, and
+   * its stop says how far down it stands: a finger and its handle only ever move it, and nothing in
+   * it is laid out again on the way. That stop and its lowest one are on it as shares of the page
+   * (`--wui-drawer-snap`, `--wui-drawer-low`); how far down a finger has it, Core writes there
+   * (`--wui-sheet-drag`).
+   */
+  .wui-drawer.wui-drawer--bottom:is(
+    [data-snap],
+    :has(> :is(.wui-drawer__handle, .wui-drawer__bar, .wui-drawer__body))
+  ) {
+    /* Its own: not those of a sheet around it. */
+    --wui-sheet-drag: initial;
+    --wui-drawer-snap: 1;
+    --wui-drawer-low: 1;
+    --wui-drawer-room: calc(
+      100dvh -
+      max(3.5rem, env(safe-area-inset-top, 0px)) -
+      var(--wui-keyboard-inset, 0px)
+    );
+    --wui-drawer-rest: max(0px, var(--wui-drawer-room) - var(--wui-drawer-snap) * 100dvh);
+    --wui-drawer-safe: max(0px, env(safe-area-inset-bottom, 0px) - var(--wui-keyboard-inset, 0px));
+    --wui-drawer-out: translateY(calc(100% - var(--wui-drawer-rest)));
+    /* What of what scrolls in it is out of the page, or under the footer. */
+    --wui-scroll-inset-start: 0px;
+    --wui-scroll-inset-end: calc(var(--wui-drawer-rest) + var(--wui-drawer-safe));
+    block-size: auto;
+    max-block-size: var(--wui-drawer-room);
+    max-inline-size: 40rem;
+    margin-inline: auto;
+    padding-block-end: var(--wui-scroll-inset-end);
+    overflow: hidden auto;
+    touch-action: pan-y pinch-zoom;
+    border-start-start-radius: calc(var(--wui-shape-radius-xl) * 1.25);
+    border-start-end-radius: calc(var(--wui-shape-radius-xl) * 1.25);
+    translate: 0 var(--wui-sheet-drag, var(--wui-drawer-rest));
+
+    &[data-snap] {
+      block-size: var(--wui-drawer-room);
+    }
+    &::backdrop {
+      background-color: oklch(0 0 0 / 0.42);
+    }
+    & > .wui-drawer__bar {
+      touch-action: none;
+    }
+    & > :is(.wui-drawer__header, .wui-drawer__footer) {
+      padding-inline: var(--wui-spacing-4);
+    }
+
+    /* Something in it scrolls: then it does not itself, and the handle reaches out over its edge. */
+    &:has(> :is(.wui-drawer__body, .wui-scroll-area)) {
+      padding-block-end: 0;
+      overflow: visible;
+    }
+    &:has(> :is(.wui-drawer__body, .wui-scroll-area)) > .wui-drawer__handle {
+      block-size: 1.5rem;
+    }
+    &:has(> :is(.wui-drawer__body, .wui-scroll-area)) > .wui-drawer__handle::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block: -1.25rem 0;
+    }
+    &:not(:has(> :is(.wui-drawer__handle, .wui-drawer__bar))) > .wui-drawer__body {
+      border-radius: inherit;
+    }
+    /* Where the drawer itself scrolls it would be cut off there: it reaches down over the bar, but
+       for the way back. */
+    &:has(> .wui-drawer__bar):not(:has(> :is(.wui-drawer__body, .wui-scroll-area)))
+      > .wui-drawer__handle {
+      margin-block-end: -1.25rem;
+    }
+    & > .wui-drawer__bar > .wui-drawer__back {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* The footer stays in sight where the drawer is lower, down to its lowest stop. */
+    &:has(> .wui-drawer__footer) {
+      --wui-scroll-inset-end: var(--wui-drawer-rest);
+    }
+    & > .wui-drawer__footer {
+      position: relative;
+      z-index: 1;
+      flex: none;
+      padding-block-end: calc(var(--wui-spacing-4) + var(--wui-drawer-safe));
+      background-color: inherit;
+      translate: 0
+        calc(
+          -1 *
+          min(
+            var(--wui-sheet-drag, var(--wui-drawer-rest)),
+            max(0px, var(--wui-drawer-room) - var(--wui-drawer-low) * 100dvh)
+          )
+        );
+    }
+
+    /* A close button that is an icon stands at the end of the bar, or in the corner. */
+    & > .wui-drawer__close[aria-label] {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: 0;
+      inset-inline-end: var(--wui-spacing-1);
+      display: grid;
+      place-items: center;
+      inline-size: max(44px, var(--wui-size-target));
+      block-size: max(44px, var(--wui-size-target));
+      border-radius: var(--wui-shape-radius-md);
+      color: var(--wui-color-muted-foreground);
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    & > .wui-drawer__close[aria-label] > svg {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      stroke-width: 1.5;
+    }
+    &:has(> .wui-drawer__handle):has(> .wui-drawer__bar) > .wui-drawer__close[aria-label] {
+      inset-block-start: 1.5rem;
+    }
+    &:has(> .wui-drawer__close[aria-label]) > .wui-drawer__bar {
+      padding-inline-end: 3.25rem;
+    }
+
+    /* Up from the edge of the page and back down to it, along with the finger that lets it go. */
+    @media (prefers-reduced-motion: no-preference) {
+      &,
+      & > .wui-drawer__footer {
+        transition-property: transform, translate, opacity, display, overlay;
+        transition-behavior: allow-discrete;
+      }
+      &,
+      &::backdrop,
+      & > .wui-drawer__footer {
+        transition-duration: var(--wui-motion-duration-slow);
+        transition-timing-function: var(--wui-motion-easing-emphasized);
+      }
+      &:where([data-state="closed"]),
+      &:where([data-state="closed"])::backdrop,
+      &:where([data-state="closed"]) > .wui-drawer__footer {
+        transition-duration: var(--wui-motion-duration-base);
+        transition-timing-function: var(--wui-motion-easing-accelerated);
+      }
+      &[data-dragging],
+      &[data-dragging] > .wui-drawer__footer {
+        transition: none;
+      }
+
+      /*
+       * On the way up, the room below what scrolls goes as the drawer rises: what a reader sees at
+       * the end of it stays where it is. At the lowest stop all of that room is there at once.
+       */
+      &[data-snap] > .wui-drawer__body::after,
+      &[data-snap] .wui-scroll-area--fill > .wui-scroll-area__viewport {
+        transition-property: block-size, padding-block-end;
+        transition-duration: calc(
+          var(--wui-motion-duration-slow) *
+          min(1, 100 * (var(--wui-drawer-snap) - var(--wui-drawer-low)))
+        );
+        transition-timing-function: var(--wui-motion-easing-emphasized);
+      }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wui-drawer__handle:hover::before {
+      background-color: var(--wui-color-muted-foreground);
+    }
+    .wui-drawer__back:hover,
+    .wui-drawer--bottom > .wui-drawer__close[aria-label]:hover {
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+    }
+  }
+  @media (forced-colors: active) {
+    .wui-drawer__handle::before {
+      background-color: ButtonText;
+    }
+    .wui-drawer__handle:focus-visible::before {
+      outline-color: Highlight;
+    }
+  }
+
   /*
    * In and out without timers: the drawer slides from its edge as it opens (`@starting-style`)
    * and back to it as it closes, while `display` and `overlay` hold it on the page and in the top
@@ -166,6 +451,7 @@
       }
     }
     .wui-drawer:is([data-wui-motion="reduced"], [data-wui-motion="reduced"] *) {
+      transition-property: opacity, display, overlay;
       transition-timing-function: linear;
     }
     .wui-drawer[data-state="closed"]:is(

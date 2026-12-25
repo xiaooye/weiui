@@ -18,7 +18,10 @@ WeiUI 优先使用浏览器提供的原生功能，并在缺少部分功能时�
 | `moveBefore()` | 模态覆盖层打开或关闭时，屏幕上的通知（Toast）移入、移出，焦点和动画都保留 | 通知先移除再插入：通知里的焦点会丢失，还在滑入的通知会重新滑入 |
 | CSS 锚点定位（`anchor-name`、`position-area`、`position-try-fallbacks`） | 相对触发器定位覆盖层，临近视口边缘时翻转方向 | JavaScript 测量触发器和视口后定位（`placement: "measured"`），滚动和缩放时重新测量 |
 | `ElementInternals` 与表单关联 | Elements 运行时里 Select 和 Combobox 的表单值、校验和重置 | 加上 Elements 指南里给出的隐藏 input；表单通过它拿到值 |
-| `ResizeObserver` | AI 消息列表自动跟随最新消息 | 列表按普通方式滚动，用户仍可通过“跳到最新”按钮返回末尾 |
+| `ResizeObserver` | AI 消息列表自动跟随最新消息；测量 ScrollArea 和 VirtualList 的行 | 列表按普通方式滚动，用户仍可通过“跳到最新”按钮返回末尾。ScrollArea 只在开始时测量一次，VirtualList 的行按 `estimateSize` 排列 |
+| `overflow-anchor` | ScrollArea 上方新增内容或内容变高时，读者看到的画面不移动 | 由组件固定读者停留的条目，条目需要有 `data-keep`；VirtualList 的行始终由组件固定 |
+| `:has()` | 底部的 Drawer 作为贴底面板，高度随内容或 `snapPoints` 变化 | 有 `snapPoints` 时仍是贴底面板；没有时高度为页面的一半 |
+| `grid-template-columns: subgrid` | List 和 ListGroup 的各行共用列宽 | 每行各自计算列宽，时长和按钮仍在行尾，但上下行之间不对齐 |
 | `prefers-reduced-motion`、`prefers-contrast`、`forced-colors`、`prefers-reduced-transparency` | 根据用户系统设置调整动效、对比度和颜色等 | 继续使用默认外观（完整动效、普通对比度） |
 
 运行时通过 `typeof el.showPopover === "function"`、`CSS.supports(...)` 等 API 检测实际支持的功能，无需根据用户代理字符串推断。

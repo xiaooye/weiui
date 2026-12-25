@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 66812db440ba2c2f
+// @generated f2bb5bcc60063f1d
 "use client";
 import {
   type CommandPaletteController,
@@ -174,13 +174,13 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
       backdrop: overlayRef,
     });
     useFocusTrap(elementRef, shown && controller.isModal());
-    const effect0 = controller.isOpen();
+    const effect0 = shown;
     useEffect(() => {
       if (!effect0) return undefined;
       const release: unknown = controller.opened();
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [controller, effect0]);
-    const effect1 = controller.isOpen() && loading;
+    const effect1 = shown && loading;
     const effect1Arg0 = loadingLabel ?? commandPaletteStrings.loading;
     useEffect(() => {
       if (!effect1) return undefined;

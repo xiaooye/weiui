@@ -6,10 +6,13 @@ import { DividerDemo } from "../../../../../components/demos/DividerDemo";
 import { SpacerDemo } from "../../../../../components/demos/SpacerDemo";
 import { AspectRatioDemo } from "../../../../../components/demos/AspectRatioDemo";
 import { SplitterDemo } from "../../../../../components/demos/SplitterDemo";
+import { ScrollAreaDemo } from "../../../../../components/demos/ScrollAreaDemo";
+import { AppShellDemo } from "../../../../../components/demos/AppShellDemo";
+import { AppShellNoticeDemo } from "../../../../../components/demos/AppShellNoticeDemo";
 
 # Layout
 
-Container, Stack, Grid, Divider, Spacer, AspectRatio, and Splitter — seven layout primitives for composing page structure.
+Container, Stack, Grid, Divider, Spacer, AspectRatio, and Splitter — seven layout primitives for composing page structure — ScrollArea, for what scrolls by itself, and AppShell, the frame of a whole application.
 
 ---
 
@@ -48,9 +51,9 @@ import { Container } from "@weiui/react";
 
 <RuntimeTabs component="Stack" />
 
-A flex container (CSS Flexible Box Layout) that stacks its children vertically (default) or horizontally. Each prop is the CSS property of the same name, with the values CSS gives it: `direction` is `flex-direction`, `wrap` is `flex-wrap` (`"nowrap"`, `"wrap"`, `"wrap-reverse"`), `gap` / `rowGap` / `columnGap` take a step of the spacing scale (`0`, `0.5`, `1` … `24`), `justifyContent`, `alignItems` and `alignContent` are the alignment properties, and `inline` makes it `inline-flex`. Wrap a child in `StackItem` only to set that item's own `grow`, `shrink`, `basis` or `alignSelf`.
+A flex container (CSS Flexible Box Layout) that stacks its children vertically (default) or horizontally. Each prop is the CSS property of the same name, with the values CSS gives it: `direction` is `flex-direction`, `wrap` is `flex-wrap` (`"nowrap"`, `"wrap"`, `"wrap-reverse"`), `gap` / `rowGap` / `columnGap` take a step of the spacing scale (`0`, `0.5`, `1` … `24`), `paddingInline` / `paddingBlock` one for both sides or two for the start and the end (`[5, 2]`), `justifyContent`, `alignItems` and `alignContent` are the alignment properties, and `inline` makes it `inline-flex`. `tone="dark"` shows its children in the dark theme whatever the page's, for controls over a picture. Wrap a child in `StackItem` only to set that item's own `grow`, `shrink`, `basis` or `alignSelf`.
 
-The props are written as `data-*` attributes that the stylesheet selects (`data-direction="row"`), so the layout is the same in every runtime, and a `<wui-stack>` lays out before its script runs. `row`, `start` and `end` follow the page's direction, as CSS has them: in a right-to-left page a row starts at the right.
+The props are written as `data-*` attributes that the stylesheet selects (`data-direction="row"`), so the layout is the same in every runtime, and a `<wui-stack>` lays out before its script runs; its padding is an inline style, which comes with the script. `row`, `start` and `end` follow the page's direction, as CSS has them: in a right-to-left page a row starts at the right.
 
 `direction="row-reverse"` and `"column-reverse"` draw the children in the opposite order to the one they are written in, but reading order and Tab still follow the written one (WCAG 1.3.2, 2.4.3): use them only where the order means nothing.
 
@@ -59,7 +62,7 @@ The props are written as `data-*` attributes that the stylesheet selects (`data-
 </Preview>
 
 ```tsx
-import { Stack, StackItem } from "@weiui/react";
+import { Button, Stack, StackItem } from "@weiui/react";
 
 // Vertical stack (default)
 <Stack gap={4}>
@@ -88,6 +91,18 @@ import { Stack, StackItem } from "@weiui/react";
     Aside
   </StackItem>
 </Stack>
+
+// A bar with more room beside its title than beside its button
+<Stack
+  direction="row"
+  justifyContent="space-between"
+  alignItems="center"
+  paddingInline={[5, 2]}
+  paddingBlock={2}
+>
+  <strong>Chapters</strong>
+  <Button variant="ghost">Close</Button>
+</Stack>
 ```
 
 <ApiReference component="Stack" />
@@ -115,7 +130,7 @@ A grid container (CSS Grid Layout) that lays its children out in rows and column
 - `columns` / `rows` take a whole number of equal tracks, `repeat(n, minmax(0, 1fr))`: each column takes an equal share, and long content overflows its own column rather than widening it.
 - `templateColumns`, `templateRows` and `templateAreas` are `grid-template-columns`, `-rows` and `-areas` written as CSS writes them (`minmax()`, `repeat(auto-fill, …)` / `auto-fit`, named lines, `subgrid`). A template is used over a count given beside it: `columns={2} templateColumns="1fr 3fr"` is `1fr 3fr`.
 - `autoFlow` is `grid-auto-flow` (`"row"`, `"column"`, `"dense"`, `"row dense"`, `"column dense"`); `autoColumns` / `autoRows` size the tracks the template does not make (`"min-content"`, `"10rem"`, `"minmax(0, 1fr)"`).
-- `gap` / `rowGap` / `columnGap` take a step of the spacing scale (`0`, `0.5`, `1` … `24`).
+- `gap` / `rowGap` / `columnGap` take a step of the spacing scale (`0`, `0.5`, `1` … `24`). `paddingInline` / `paddingBlock` take one for both sides, or two for the start and the end (`[5, 2]`), and are an inline style.
 - `justifyItems` / `alignItems` place every item in its area (`"stretch"`, `"start"`, `"end"`, `"center"`, `"baseline"` …); `justifyContent` / `alignContent` place the tracks when they are smaller than the grid (with `"stretch"` and the `space-*` distributions); `inline` makes it `inline-grid`.
 
 A grid's children are its items. Wrap one in `GridItem` only to place it or align it on its own: `column` / `row` are `grid-column` / `grid-row` as written (`"2"`, `"span 2"`, `"1 / -1"`, `"2 / span 3"`), `columnSpan` / `rowSpan` a whole number of tracks (`span n`), used only while `column` / `row` is not given; `area` is the name of one of the grid's `templateAreas`, used over both; `justifySelf` / `alignSelf` override the grid's `justifyItems` / `alignItems`.
@@ -323,6 +338,294 @@ const [sizes, setSizes] = useState<number[]>([30, 70]);
 - Arrow keys resize in 5% steps (Left/Right for horizontal; Up/Down for vertical).
 - Each `SplitterPanel`'s `minSize` (default 10) and `maxSize` bound its size — the separator stops at the permitted range.
 - Focus ring renders on the handle so keyboard users can see the drag target.
+
+---
+
+## ScrollArea
+
+<Runtimes name="ScrollArea" />
+
+<RuntimeTabs component="ScrollArea" />
+
+A part of the page that scrolls by itself. It fills the place it stands in; with `maxHeight` it is as tall as what it holds, up to that. It can hold anything. For hundreds of rows, put a [VirtualList](/docs/components/data-display#virtuallist) in it.
+
+<Preview label="A strip of pictures, and a story read aloud">
+  <ScrollAreaDemo />
+</Preview>
+
+```tsx
+import { Image, ScrollArea, Stack } from "@weiui/react";
+
+<ScrollArea axis="x" label="Stills" controls fade snap="start" inset={4}>
+  <Stack direction="row" gap={3}>
+    <Image src="/stills/harbour.jpg" alt="The harbour at six" ratio="16 / 9" width={200} />
+    <Image src="/stills/boats.jpg" alt="Eleven boats" ratio="16 / 9" width={200} />
+    <Image src="/stills/fog.jpg" alt="Fog over the bar" ratio="16 / 9" width={200} />
+  </Stack>
+</ScrollArea>
+```
+
+`axis="x"` scrolls along the line, for a strip of pictures. `controls` gives it a button at each end for a mouse; a finger swipes it, and sees none. `snap="start"` has it come to rest with an item at its start, and `snap="center"` shows one item at a time, each as large as the area. `fade` fades what goes on past an edge. `fadeSize` says how far in it does, as a step of the spacing scale. `inset` is the room beside what it holds: the scroll bar stays at the edge. `gutter` keeps the room of that bar when nothing is left to scroll, so that a list does not shift as it becomes longer.
+
+### Where the reader was
+
+With a `restoreKey`, an area that comes back begins where its reader left it. The place is an item and how far it is from the top, not a number of pixels, so it still holds once the window is narrower. A row of a VirtualList is known by its key; mark any other item with `data-keep`. What comes in above the item, or grows there, does not move it. The rows of a VirtualList are back just as they stood, each in its column: keep what the list had loaded outside of the page that goes, and give another list another `restoreKey`. Places are kept in memory, until the page is loaded again.
+
+To keep one for longer, hold it yourself. `onAnchor` tells it each time the scrolling stops, and `anchor` is where the area begins.
+
+```tsx
+import type { ScrollPlace } from "@weiui/core";
+import { List, ListItem, ScrollArea } from "@weiui/react";
+import { useState } from "react";
+
+const [place, setPlace] = useState<ScrollPlace>();
+
+<ScrollArea label="Episodes" anchor={place} onAnchor={setPlace}>
+  <List label="Episodes">
+    <ListItem data-keep="pilot" title="Pilot" href="/episodes/pilot" />
+    <ListItem data-keep="low-water" title="Low water" href="/episodes/low-water" />
+  </List>
+</ScrollArea>
+```
+
+### Following a line
+
+`follow` keeps an item in view as it becomes another: the line being sung, or read aloud. The view glides until the item is four tenths of the way down (`at`): 0 is its top at the top of the view, 1 its end at the bottom, where a conversation has its last message. As soon as the reader scrolls it stops, and calls `onFollowChange(false)`: show a button that takes them back. It follows again once `follow` was taken away and is given anew.
+
+```tsx
+import { Button, ScrollArea, Text } from "@weiui/react";
+import { useState } from "react";
+
+const lines = ["At six he counts the boats.", "There are eleven.", "He counts them again."];
+const [now, setNow] = useState(0);
+const [following, setFollowing] = useState(true);
+
+<ScrollArea
+  label="Low water, read aloud"
+  maxHeight={208}
+  follow={following ? { key: now } : null}
+  onFollowChange={setFollowing}
+>
+  {lines.map((line, at) => (
+    <Text key={line} data-keep={at} focus={at === now}>
+      {line}
+    </Text>
+  ))}
+</ScrollArea>
+<Button onClick={() => setNow((now + 1) % lines.length)}>Next line</Button>
+{!following && <Button onClick={() => setFollowing(true)}>Back to this line</Button>}
+```
+
+With `after` the view moves only now and then: `{ key, after: 0.72 }` waits until the item ends below 72% of it. That suits a page of text more than a song.
+
+### Pulling it down, and more at the end
+
+`pull="refresh"` lets a finger pull the area down from its top to ask for what is new. Let go past 72 pixels, and `onPull` is called; the sign at the top stays until the promise it gives back is settled. With `pull="dismiss"` the area goes with the finger, along with the `AppShellPane` it fills: close it in `onPull`. The 32 pixels along each side of the page are left to the system's back gesture.
+
+`onReachEnd` is called when less than `reachMargin` pixels (1200) are left to scroll: the time to add more. It is called once for what the area holds then, and again if the reader comes back from farther up.
+
+In Elements, `anchor`, `follow` and `onPull` are properties, set from a script, and the events are `anchor`, `followChange`, `pull-down` and `reachEnd`.
+
+### ScrollArea props
+
+<ApiReference component="ScrollArea" />
+
+### ScrollArea accessibility
+
+- Name it with `label`: a screen reader then finds it as a region of the page. The keyboard can focus it, and scrolls it with the arrow keys, Page Up and Page Down. With nothing to scroll, Tab passes it by. In one that scrolls sideways, what Tab comes to is brought into view whole.
+- The buttons of `controls` are for a mouse. Tab passes them by too, since the keyboard scrolls the area itself.
+- Only a finger pulls. Put the same action in a button as well.
+- With reduced motion a followed item is there at once, and the buttons scroll without an animation.
+
+---
+
+## AppShell
+
+<Runtimes name="AppShell" />
+
+<RuntimeTabs component="AppShell" />
+
+The frame of a whole application: its navigation, the row at the top, the places of a page, its content, what opens beside it, and a player. Write each part once. The shell stands it where the window has room for it, and moves it as the window changes size. No part is taken away for another layout, so a list keeps its place, and a half-written message its words and its focus.
+
+A shell fills the window, and the page itself does not scroll. The one below is held in a box: open a story, press Listen, then pick a narrower preview.
+
+<Preview label="AppShell — stories, and a player once one is played">
+  <AppShellDemo />
+</Preview>
+
+```tsx
+import { Bookmark, Home, Settings } from "@weiui/icons/react";
+import {
+  AppShell,
+  AppShellBar,
+  AppShellDock,
+  AppShellIndex,
+  AppShellIndexGroup,
+  AppShellIndexItem,
+  AppShellMain,
+  AppShellNav,
+  AppShellNavItem,
+  AppShellPane,
+  List,
+  ListItem,
+  Prose,
+} from "@weiui/react";
+import { useState } from "react";
+
+const [open, setOpen] = useState(false);
+
+<AppShell>
+  <AppShellNav
+    pinned={<AppShellNavItem label="Settings" href="/settings" icon={<Settings />} />}
+  >
+    <AppShellNavItem label="Home" href="/" icon={<Home />} current />
+    <AppShellNavItem label="Saved" href="/saved" icon={<Bookmark />} badge={2} />
+  </AppShellNav>
+  <AppShellBar>Harbour Radio</AppShellBar>
+  <AppShellIndex>
+    <AppShellIndexItem value="all" label="All" />
+    <AppShellIndexGroup label="Following">
+      <AppShellIndexItem value="harbour" label="Harbour" tail="3" current />
+      <AppShellIndexItem value="hills" label="Hills" action="Sign in" />
+    </AppShellIndexGroup>
+  </AppShellIndex>
+  <AppShellMain>
+    <List label="Harbour">
+      <ListItem title="Low water" selected={open} onSelect={() => setOpen(true)} />
+    </List>
+  </AppShellMain>
+  <AppShellPane
+    open={open}
+    kind="read"
+    label="Low water"
+    backLabel="Harbour"
+    onBack={() => setOpen(false)}
+  >
+    <Prose>
+      <p>By ten the last boat is in.</p>
+    </Prose>
+  </AppShellPane>
+  <AppShellDock player>Low water, 39 min</AppShellDock>
+</AppShell>
+```
+
+### Layouts
+
+The size of the shell decides, in pixels. `breakpoints` moves the lines, and `onLayoutChange` tells of each change.
+
+| Layout | Window | Navigation | Places of a page | A `read` pane |
+| --- | --- | --- | --- | --- |
+| `phone` | Under 640 wide, or a touch screen whose shorter side is 600 at most | The lowest row of the dock | A row that stays at the top of the content | Covers all but the dock |
+| `phone-wide` | That phone on its side, under 480 high | A strip of icons 66 wide, with the player over them | A row that scrolls away with the content | Covers all but the strip |
+| `tablet` | From 640 | A rail 82 wide | A row over the content | Covers the content |
+| `narrow` | From 912 | The same rail | The same row | Beside a list 400 wide |
+| `desk` | From 1280 | A rail 90 wide | A column 312 wide | Beside a list 440 wide |
+| `wide` | From 1680 | A rail 230 wide, with words beside its icons | The same column | Beside a list 480 wide |
+
+A layout with more room is taken 24 pixels past its line (`hysteresis`), so a window dragged along a line does not flicker between two. Leave out a part your application has no use for: no room is kept for it. A phone has no `AppShellBar`: a page there draws its own title, which scrolls with it. A page whose places read better as a row in every window gives its `AppShellIndex` `presentation="row"`.
+
+`solo` puts the navigation, the row at the top and the dock away, for a video, a game or a book. A `full` pane has the whole window then. In a larger window the other kinds still leave the places of the page in sight, and the page itself where there is room beside them: change the pane's `kind` to `full` to cover it all.
+
+### Panes
+
+`AppShellPane` shows what was opened, and `kind` says what that is:
+
+- `read` stands beside the list it was chosen from, which becomes as narrow as it can be.
+- `look`, for pictures and films, lies over the end of the content, 640 to 1180 wide. Its edge falls in the gap between two columns of cards.
+- `side`, for details, is the same with 440 to 660.
+- `stay` is a column that is always open where the window has room for it, with no row at its top.
+- `page` takes the place of the content, and leaves the column of its places in sight: a page of its own, one step further in.
+- `full`, for a book, covers everything but the navigation and the player, and on an upright phone those as well.
+
+Where there is no room beside the content, a pane covers it, and is drawn as a page then: flat, from edge to edge. One more pane can open over the first with `level={2}`. What lies under a pane is out of reach until your page closes it: do so on `onBack`, and on Escape. `Presence` from `@weiui/react/motion` gives a pane a way in and out: put `<Presence present={open} preset="slide">` around it, and leave the pane itself always `open`, so that it is still there while it leaves.
+
+The row at the top of a pane holds the way back (`onBack`) and its `bar`. A pane with neither has no such row.
+
+On a phone, `AppShellActions` puts what can be done with the open item in place of the navigation. Render it while the pane is open. Other layouts do not show it, so put the same buttons in the pane's `bar`. Over a `full` pane it steps aside together with the pane's top row, and both are back as the reader scrolls up, or on `showDock()`.
+
+### The dock
+
+`AppShellDock` holds the player. With `player` there is something to play: a phone shows no player until then, and its dock grows as it comes, without moving the content. A phone's dock steps aside once the reader has scrolled down 56 pixels. It is back after 14 up, at the top, on another page, and as the keyboard moves focus into it (`hideOnScroll`). What a `ScrollArea` scrolls by itself, to a line it follows or back to a place, does not count.
+
+A finger that pulls the player up asks for all of it: open your full player on `onExpand`. Give the player a button that does the same, for a mouse and a keyboard. `onPull` says how the pull goes, so that the full player can come up with the finger: a `state` (`move`, `release` or `cancel`), a `progress` from 0 to 1, where letting go opens it, and the `distance` in pixels.
+
+### What scrolls
+
+In `AppShellMain` and `AppShellPane`, a vertical `ScrollArea` takes the height that the rows around it leave, also inside a `Stack`, a `Grid` or `Tabs` with `variant="plain"`. Without one, everything in them scrolls together. Either way it ends clear of the dock and of the window's safe areas.
+
+### Inside the shell
+
+`useAppShell()` tells a component what it needs of the shell around it: its `layout`; `touch`, whether the pointer is a finger; `width`, how wide the `window`, the content (`main`) and the top `pane` are, in steps; `solo`; `folded`, the items a low window has no room for in its navigation; whether the dock has stepped aside (`dockHidden`), with `showDock()` to bring it back; `index`, how the places of the page are drawn (`column`, `row` or `tabs`); `covered`, whether a pane has taken the place of `all` of the page or of its `content` alone; and `cover`, the level of that pane, or 0. A component renders again only as something it has read changes.
+
+```tsx
+import { Button, useAppShell } from "@weiui/react";
+
+function PageTitle({ title }: { title: string }) {
+  const { layout, dockHidden, showDock } = useAppShell();
+  // Every other layout has the title in its AppShellBar.
+  if (!layout.startsWith("phone")) return null;
+  return (
+    <header>
+      <h1>{title}</h1>
+      {dockHidden && <Button onClick={() => showDock()}>Show the player</Button>}
+    </header>
+  );
+}
+```
+
+In Vue each of these is a ref. In Svelte read them from the object it returns. In Elements listen for `layout-change`, and find the shell around an element with `appShellAround(element)` from `@weiui/core`.
+
+### AppShell props
+
+<ApiReference component="AppShell" />
+
+### AppShell accessibility
+
+- Each part is a landmark with a name of its own, in the language of the provider. Name each pane with `label`.
+- The first stop of the Tab key is a link to the content (`skipLabel`).
+- F6 goes from one part to the next, and Shift+F6 back, each time to where focus last was in it.
+- What a pane covers is `inert`. Focus moves into the pane, and back to what opened it once it has closed.
+- An item's dot is only a shape: say what it means in the item's `note`.
+- With reduced motion the dock comes and goes in place. What a finger pulls still goes with it.
+
+## AppShellNotice
+
+<Runtimes name="AppShellNotice" />
+
+<RuntimeTabs component="AppShellNotice" />
+
+One line at the edge of the dock that says what was just done, with one way back. It stands in the middle of the content, or of the pane open over it, and over anything modal. Without a shell it stands at the bottom of the window.
+
+<Preview label="AppShellNotice — save, and undo it">
+  <AppShellNoticeDemo />
+</Preview>
+
+```tsx
+import { AppShellNotice } from "@weiui/react";
+import { useEffect, useState } from "react";
+
+const [open, setOpen] = useState(true);
+const [held, setHeld] = useState(false);
+useEffect(() => {
+  if (!open || held) return;
+  const timer = setTimeout(() => setOpen(false), 6000);
+  return () => clearTimeout(timer);
+}, [open, held]);
+
+<AppShellNotice
+  open={open}
+  label="Saved for later"
+  action="Undo"
+  onAction={() => setOpen(false)}
+  onHold={setHeld}
+/>
+```
+
+Keep it on the page, closed, and open it with its words: a screen reader says them as they come. `urgent` has it say them at once, for something that was not saved or sent.
+
+It keeps no time of its own. `onHold(true)` says that a pointer or focus is on it, and `onHold(false)` that neither is: let your timer stand still in between, so that nobody loses the button they were reaching for.
+
+<ApiReference component="AppShellNotice" />
 
 ---
 

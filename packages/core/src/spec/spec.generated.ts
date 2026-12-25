@@ -218,6 +218,502 @@ export const componentSpecs: readonly ComponentSpec[] = [
     },
   },
   {
+    name: "AppShell",
+    factory: "createAppShellController",
+    component: "app-shell",
+    stability: "stable",
+    options: [
+      { name: "id", type: "string", optional: false },
+      {
+        name: "solo",
+        type: "Live<boolean>",
+        optional: true,
+        description:
+          "Puts the navigation, the row at the top and the dock away, for a video, a game, a book: a `full` pane has the whole window then.",
+      },
+      {
+        name: "breakpoints",
+        type: "Live<Partial<AppShellBreakpoints> | undefined>",
+        optional: true,
+        description:
+          "Where one layout ends and the next begins, in pixels; those not given keep their default.",
+      },
+      {
+        name: "widthSteps",
+        type: "Live<Partial<AppShellWidths<readonly number[]>> | undefined>",
+        optional: true,
+        description:
+          "The widths, in pixels, at which `width` changes for those who read it: at no other.",
+      },
+      {
+        name: "hysteresis",
+        type: "Live<number>",
+        optional: true,
+        default: "24",
+        description: "How far past its line, in pixels, a layout with more room is taken.",
+      },
+      {
+        name: "hideOnScroll",
+        type: "Live<{ down?: number; up?: number } | undefined>",
+        optional: true,
+        description:
+          "How far, in pixels, the content of a phone is scrolled down before its dock steps aside, and up before it is back: 56 and 14.",
+      },
+      {
+        name: "keyboard",
+        type: 'Live<"cover" | "avoid">',
+        optional: true,
+        default: '"cover"',
+        description:
+          "Whether an on-screen keyboard covers the end of the shell, or the shell ends above it.",
+      },
+      {
+        name: "skipLabel",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          'The words of the link to the content, the first stop of the Tab key. Default: "Skip to content".',
+      },
+      {
+        name: "onLayoutChange",
+        type: "(layout: AppShellLayout) => void",
+        optional: true,
+        description: "Called with the layout as it becomes another one.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
+    ],
+    methods: [
+      { name: "getFacts", description: "What it tells what is inside it (`useAppShell()`)." },
+      {
+        name: "watchFacts",
+        description: "Calls `listener` as any of it changes; returns what stops it.",
+      },
+      {
+        name: "showDock",
+        description: "Brings the dock of a phone back, or with `false` lets it step aside.",
+      },
+      {
+        name: "hasPane",
+        description:
+          "Whether a pane of this kind has a place in the layout: `stay` only beside a list.",
+      },
+      { name: "getIndexForm", description: "How the places of a page are drawn now." },
+      {
+        name: "getBadge",
+        description: 'A count as an item shows it: "99+" past 99, nothing for none.',
+      },
+      { name: "getSkipLabel" },
+      { name: "getDockPull", description: "Where the last pull on a phone's player has come to." },
+      { name: "connect" },
+      {
+        name: "getRules",
+        description:
+          "What of its options decides where everything stands, the same text while it says the same.",
+      },
+      {
+        name: "refresh",
+        description: "Sees to where everything stands again: `getRules()` says something else.",
+      },
+      {
+        name: "resize",
+        description:
+          "Lays it out for a window of this size: `connect` keeps it to the one it is in.",
+      },
+      { name: "placeNav" },
+      { name: "placeBar" },
+      { name: "placeIndex" },
+      { name: "placeMain" },
+      { name: "placePane" },
+      {
+        name: "placeDock",
+        description:
+          "`onExpand` is called as a finger has pulled a phone's player up, `onPull` for each step of its way: `getDockPull()` says where it is.",
+      },
+      { name: "placeActions" },
+      {
+        name: "placeNotice",
+        description: "Keeps a notice at the edge of the dock, in the middle of what is on top.",
+      },
+    ],
+    parts: [
+      {
+        name: "root",
+        parent: null,
+        methods: ["getRootProps"],
+        roles: [],
+        attributes: [
+          { name: "data-actions", values: [""] },
+          { name: "data-covered", values: ["all", "content"] },
+          { name: "data-cut", values: [""] },
+          { name: "data-index", values: ["column", "row", "tabs"] },
+          {
+            name: "data-layout",
+            values: ["desk", "narrow", "phone", "phone-wide", "tablet", "wide"],
+          },
+          { name: "data-pane", values: ["look", "page", "read", "side"] },
+          { name: "data-player", values: [""] },
+        ],
+        listeners: [],
+        style: [
+          "--wui-app-shell-bar",
+          "--wui-app-shell-base",
+          "--wui-app-shell-beside",
+          "--wui-app-shell-cells",
+          "--wui-app-shell-column",
+          "--wui-app-shell-cut",
+          "--wui-app-shell-keyboard",
+          "--wui-app-shell-nav",
+          "--wui-app-shell-player",
+          "--wui-app-shell-row",
+          "--wui-app-shell-row-gone",
+        ],
+      },
+      {
+        name: "skip",
+        parent: "root",
+        methods: ["getSkipProps"],
+        roles: [],
+        attributes: [{ name: "href" }],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "nav",
+        parent: "root",
+        methods: ["getNavProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-label" },
+          { name: "hidden", values: ["true"] },
+          { name: "inert", values: ["true"] },
+        ],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "navItems",
+        parent: "nav",
+        methods: ["getNavItemsProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "navPinned",
+        parent: "nav",
+        methods: ["getNavPinnedProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "navItem",
+        parent: "nav",
+        via: ["navItems", "navPinned"],
+        methods: ["getNavItemProps"],
+        roles: [],
+        attributes: [{ name: "data-value", values: ["home"] }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "navLink",
+        parent: "navItem",
+        methods: ["getNavLinkProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-current", values: ["page"] },
+          { name: "href" },
+          { name: "rel" },
+          { name: "target" },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "bar",
+        parent: "root",
+        methods: ["getBarProps"],
+        roles: [],
+        attributes: [{ name: "hidden", values: ["true"] }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "index",
+        parent: "root",
+        methods: ["getIndexProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-label" },
+          { name: "data-form", values: ["column", "row", "tabs"] },
+          { name: "inert", values: ["true"] },
+        ],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "indexList",
+        parent: "index",
+        methods: ["getIndexListProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "indexExpand",
+        parent: "index",
+        methods: ["getIndexExpandProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-label" },
+          { name: "hidden", values: ["true"] },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "indexAction",
+        parent: "indexItem",
+        methods: ["getIndexActionProps"],
+        roles: [],
+        attributes: [{ name: "type", values: ["button"] }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "indexEnd",
+        parent: "index",
+        methods: ["getIndexEndProps"],
+        roles: [],
+        attributes: [{ name: "hidden", values: ["true"] }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "indexGroup",
+        parent: "indexList",
+        methods: ["getIndexGroupProps"],
+        roles: ["group"],
+        attributes: [{ name: "aria-label" }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "indexItem",
+        parent: "indexList",
+        via: ["indexGroup"],
+        methods: ["getIndexItemProps"],
+        roles: [],
+        attributes: [{ name: "data-value", values: ["all"] }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "indexButton",
+        parent: "indexItem",
+        methods: ["getIndexButtonProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-current", values: ["true"] },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "main",
+        parent: "root",
+        methods: ["getMainProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-label" },
+          { name: "id" },
+          { name: "inert", values: ["true"] },
+          { name: "tabindex" },
+        ],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "pane",
+        parent: "root",
+        methods: ["getPaneProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-label" },
+          { name: "data-cover", values: [""] },
+          { name: "data-kind", values: ["full", "look", "read", "side", "stay"] },
+          { name: "data-level" },
+          { name: "data-under", values: [""] },
+          { name: "hidden", values: ["true"] },
+          { name: "inert", values: ["true"] },
+          { name: "tabindex" },
+        ],
+        listeners: [],
+        style: ["--wui-app-shell-pane", "--wui-app-shell-pane-top"],
+      },
+      {
+        name: "paneBar",
+        parent: "pane",
+        methods: ["getPaneBarProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "paneBack",
+        parent: "paneBar",
+        methods: ["getPaneBackProps"],
+        roles: [],
+        attributes: [{ name: "type", values: ["button"] }],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "paneBody",
+        parent: "pane",
+        methods: ["getPaneBodyProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "dock",
+        parent: "root",
+        methods: ["getDockProps"],
+        roles: [],
+        attributes: [{ name: "aria-label" }, { name: "hidden", values: ["true"] }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "actions",
+        parent: "root",
+        methods: ["getActionsProps"],
+        roles: [],
+        attributes: [{ name: "aria-label" }, { name: "hidden", values: ["true"] }],
+        listeners: [],
+        style: [],
+      },
+    ],
+    facts: {},
+  },
+  {
+    name: "AppShellNotice",
+    factory: "createAppShellNoticeController",
+    component: "app-shell-notice",
+    stability: "stable",
+    options: [
+      {
+        name: "open",
+        type: "Live<boolean>",
+        optional: true,
+        description: "Whether it says something.",
+      },
+      {
+        name: "label",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "What it says.",
+      },
+      {
+        name: "action",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: 'What can be done about it, as a button after the words: "Undo".',
+      },
+      {
+        name: "urgent",
+        type: "Live<boolean>",
+        optional: true,
+        description:
+          "Has a screen reader say it at once, over what it is reading: something was not saved.",
+      },
+      {
+        name: "onAction",
+        type: "() => void",
+        optional: true,
+        description: "Called when its button is pressed.",
+      },
+      {
+        name: "onHold",
+        type: "(held: boolean) => void",
+        optional: true,
+        description:
+          "Called with `true` as a pointer or focus comes onto it, and with `false` once neither is on it, or it has closed: the time it is given stands still in between.",
+      },
+    ],
+    methods: [
+      { name: "isOpen" },
+      { name: "getAction", description: "What its button says, while it has one." },
+      {
+        name: "update",
+        description:
+          "Says what it has to, at the edge of `shell`, or of the window without one. For a runtime to call after each render and as its options change: the same again does nothing.",
+      },
+      { name: "release", description: "Stops all of it, as it leaves the page." },
+    ],
+    parts: [
+      {
+        name: "root",
+        parent: null,
+        methods: ["getRootProps"],
+        roles: [],
+        attributes: [{ name: "data-state", values: ["closed", "open"] }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "body",
+        parent: "root",
+        methods: ["getBodyProps"],
+        roles: [],
+        attributes: [],
+        listeners: ["focusin", "focusout", "pointerenter", "pointerleave"],
+        style: [],
+      },
+      {
+        name: "words",
+        parent: "body",
+        methods: ["getWordsProps"],
+        roles: ["status"],
+        attributes: [{ name: "aria-live", values: ["assertive"] }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "action",
+        parent: "body",
+        methods: ["getActionProps"],
+        roles: [],
+        attributes: [{ name: "type", values: ["button"] }],
+        listeners: ["click"],
+        style: [],
+      },
+    ],
+    facts: {},
+  },
+  {
     name: "Autocomplete",
     factory: "createAutocompleteController",
     component: "autocomplete",
@@ -3431,12 +3927,41 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "Give an accessor when the owner can change it.",
       },
       {
+        name: "snapPoints",
+        type: "Live<readonly DrawerSnap[] | undefined>",
+        optional: true,
+        default: "as tall as what it holds",
+        description:
+          'The heights a bottom drawer stops at, each a share of the page\'s (`0.65`), or `"full"`: up to a strip at the top of the page. It opens at the first.',
+      },
+      {
+        name: "snap",
+        type: "() => DrawerSnap | undefined",
+        optional: true,
+        description: "Which of `snapPoints` it stops at, for an owner that holds the state itself.",
+      },
+      {
+        name: "onSnapChange",
+        type: "(snap: DrawerSnap) => void",
+        optional: true,
+        description:
+          "Called with the one of `snapPoints` a finger or its handle takes it to, and with the first as it closes from another: it opens there again.",
+      },
+      {
+        name: "dragFrom",
+        type: "Live<DrawerDragFrom>",
+        optional: true,
+        default: '"anywhere"',
+        description:
+          'What a finger pulls it by: `"handle"`, a bottom drawer\'s handle and the bar of its title alone; `"anywhere"`, whatever in it does not scroll that way as well.',
+      },
+      {
         name: "swipeable",
         type: "() => boolean",
         optional: true,
         default: "always",
         description:
-          "Whether a drag toward the drawer's edge may dismiss it; asked as each drag starts. The runtime answers from what it knows of the reader, a preference for reduced motion.",
+          "Whether a drag toward the drawer's edge may dismiss it; asked as each drag starts.",
       },
       {
         name: "direction",
@@ -3500,6 +4025,24 @@ export const componentSpecs: readonly ComponentSpec[] = [
     ],
     methods: [
       { name: "getSide" },
+      {
+        name: "getSnap",
+        description: "Which of its `snapPoints` it stops at: nothing without them.",
+      },
+      {
+        name: "getShares",
+        description:
+          "The shares of the page's height it takes where it stops now and at its lowest `snapPoints`.",
+      },
+      {
+        name: "canExpand",
+        description: "Whether one of its `snapPoints` is higher than where it stops now.",
+      },
+      {
+        name: "holdSheet",
+        description:
+          "For a runtime to call with the open content of a bottom drawer: if it is a sheet, a finger pulls it, and focus stays in it as one step takes the place of another. Gives back the way to stop.",
+      },
       { name: "open" },
       { name: "close" },
       { name: "toggle" },
@@ -3547,8 +4090,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         methods: ["getContentProps"],
         roles: ["dialog"],
         attributes: [
+          { name: "aria-labelledby" },
           { name: "aria-modal", values: ["true"] },
-          { name: "data-side", values: ["right"] },
+          { name: "data-side", values: ["bottom", "right"] },
+          { name: "data-snap" },
           { name: "data-state", values: ["closed", "open"] },
           { name: "hidden", values: ["false", "true"] },
           { name: "id" },
@@ -3577,12 +4122,57 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
       {
+        name: "title",
+        parent: "bar",
+        methods: ["getTitleProps"],
+        roles: [],
+        attributes: [{ name: "id" }],
+        listeners: [],
+        style: [],
+      },
+      {
         name: "close",
         parent: "content",
         methods: ["getCloseProps"],
         roles: [],
         attributes: [{ name: "aria-label" }, { name: "type", values: ["button"] }],
         listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "bar",
+        parent: "content",
+        methods: ["getBarProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "back",
+        parent: "bar",
+        methods: ["getBackProps"],
+        roles: [],
+        attributes: [{ name: "type", values: ["button"] }],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "handle",
+        parent: "content",
+        methods: ["getHandleProps"],
+        roles: [],
+        attributes: [{ name: "type", values: ["button"] }],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "body",
+        parent: "content",
+        methods: ["getBodyProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
         style: [],
       },
     ],
@@ -4011,7 +4601,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "tabindex" },
           { name: "type", values: ["file"] },
         ],
-        listeners: ["change"],
+        listeners: ["cancel", "change", "click"],
         style: ["display"],
       },
       {
@@ -4266,6 +4856,186 @@ export const componentSpecs: readonly ComponentSpec[] = [
         note: "Covered through the Form component in the form-validation fixture. Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
       },
     },
+  },
+  {
+    name: "Image",
+    factory: "createImageController",
+    component: "image",
+    stability: "stable",
+    options: [
+      {
+        name: "src",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The picture. Without it, the frame holds what stands in for it.",
+      },
+      {
+        name: "srcSet",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The same picture in other sizes, for the browser to choose from.",
+      },
+      {
+        name: "sizes",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "How wide the picture is shown, for the browser to choose from `srcSet`.",
+      },
+      {
+        name: "alt",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "What the picture shows. Empty, it is decoration, and a screen reader passes over it.",
+      },
+      {
+        name: "ratio",
+        type: "Live<number | string | undefined>",
+        optional: true,
+        description:
+          'The frame\'s width over its height: `3 / 4`, or `"16 / 9"`. The frame keeps it before the picture comes and if it never does. Without it the picture keeps its own shape or, with `fit` given as `cover` or `contain`, fills the box it is in.',
+      },
+      {
+        name: "fit",
+        type: "Live<ImageFit>",
+        optional: true,
+        default: '"auto"',
+        description:
+          "How a picture of another shape sits in the frame: whole (`contain`), or filling it and cut (`cover`). `auto` cuts one that is within a tenth of the frame's shape, and keeps any other whole.",
+      },
+      {
+        name: "position",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: 'The part of the picture a cut keeps, as CSS `object-position`: `"50% 30%"`.',
+      },
+      {
+        name: "loading",
+        type: 'Live<"lazy" | "eager">',
+        optional: true,
+        default: '"lazy"',
+        description: "`lazy` waits until the picture is near the screen.",
+      },
+      {
+        name: "priority",
+        type: "Live<boolean>",
+        optional: true,
+        description: "For a picture the page is about: it is loaded at once, before the others.",
+      },
+      {
+        name: "onRetry",
+        type: "() => void",
+        optional: true,
+        description: "Called when the reader asks for a picture that did not load again.",
+      },
+      {
+        name: "onBadge",
+        type: "() => void",
+        optional: true,
+        description:
+          "Called when the badge on the picture is pressed. Without it, the badge is only text.",
+      },
+      {
+        name: "now",
+        type: "() => number",
+        optional: true,
+        default: "the clock",
+        description: "The time, in milliseconds.",
+      },
+    ],
+    methods: [
+      {
+        name: "isShown",
+        description: "Whether the picture itself is rendered: there is one, and it has not failed.",
+      },
+      { name: "isFailed" },
+      {
+        name: "isRetryable",
+        description: "Whether a press asks for it again: it failed, and `onRetry` is given.",
+      },
+      { name: "getFit", description: "How it sits in its frame, `auto` decided." },
+      {
+        name: "appear",
+        description:
+          "For a runtime to call with the picture once it is on the page: it may have loaded, or failed, before anything listened.",
+      },
+      {
+        name: "reset",
+        description:
+          "For a runtime to call when the source has changed: a new one is worth another try.",
+      },
+      { name: "retry", description: "Asks for the picture again." },
+    ],
+    parts: [
+      {
+        name: "root",
+        parent: null,
+        methods: ["getRootProps"],
+        roles: [],
+        attributes: [
+          { name: "data-fit", values: ["contain", "cover"] },
+          { name: "data-state", values: ["failed", "idle", "loaded", "loading"] },
+        ],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "picture",
+        parent: "root",
+        methods: ["getPictureProps"],
+        roles: [],
+        attributes: [
+          { name: "alt" },
+          { name: "data-late", values: [""] },
+          { name: "data-state", values: ["failed", "idle", "loaded", "loading"] },
+          { name: "decoding" },
+          { name: "fetchpriority" },
+          { name: "loading" },
+          { name: "sizes" },
+          { name: "src" },
+          { name: "srcset" },
+        ],
+        listeners: ["error", "load"],
+        style: ["object-fit", "object-position"],
+      },
+      {
+        name: "fallback",
+        parent: "root",
+        methods: ["getFallbackProps"],
+        roles: ["img"],
+        attributes: [{ name: "aria-hidden", values: ["true"] }, { name: "aria-label" }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "retry",
+        parent: "root",
+        methods: ["getRetryProps"],
+        roles: [],
+        attributes: [{ name: "type", values: ["button"] }],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "layer",
+        parent: "root",
+        methods: ["getLayerProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "badge",
+        parent: "root",
+        methods: ["getBadgeProps"],
+        roles: [],
+        attributes: [{ name: "type", values: ["button"] }],
+        listeners: ["click"],
+        style: [],
+      },
+    ],
+    facts: {},
   },
   {
     name: "Input",
@@ -4861,6 +5631,193 @@ export const componentSpecs: readonly ComponentSpec[] = [
     },
   },
   {
+    name: "ListGroup",
+    factory: "createListGroupController",
+    component: "list-group",
+    stability: "stable",
+    options: [
+      {
+        name: "id",
+        type: "string",
+        optional: false,
+        description: "Its ID, which the ID of its label is made from.",
+      },
+      {
+        name: "labelled",
+        type: "Live<boolean>",
+        optional: true,
+        description: "Whether a name stands over its items: it is then the name of their list.",
+      },
+    ],
+    methods: [],
+    parts: [
+      {
+        name: "root",
+        parent: null,
+        methods: ["getRootProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "label",
+        parent: "root",
+        methods: ["getLabelProps"],
+        roles: [],
+        attributes: [{ name: "id" }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "items",
+        parent: "root",
+        methods: ["getItemsProps"],
+        roles: ["list"],
+        attributes: [{ name: "aria-labelledby" }],
+        listeners: [],
+        style: [],
+      },
+    ],
+    facts: {},
+  },
+  {
+    name: "ListItem",
+    factory: "createListItemController",
+    component: "list-item",
+    stability: "stable",
+    options: [
+      {
+        name: "href",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "Where it leads: its title is a link, and a press anywhere on the item follows it.",
+      },
+      {
+        name: "onSelect",
+        type: "() => void",
+        optional: true,
+        description:
+          "Called when the item is chosen. With `href`, in place of following the link here; a press that asks for a new tab is still the browser's.",
+      },
+      {
+        name: "disabled",
+        type: "Live<boolean>",
+        optional: true,
+        description: "Out of reach: it cannot be chosen, nor swiped.",
+      },
+      {
+        name: "selected",
+        type: "Live<boolean>",
+        optional: true,
+        description:
+          "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
+      },
+      {
+        name: "current",
+        type: "Live<boolean>",
+        optional: true,
+        description:
+          "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
+      },
+      {
+        name: "swipeStart",
+        type: "Live<Action | undefined>",
+        optional: true,
+        description: "What swiping it towards the end of the line does, by finger or pen.",
+      },
+      {
+        name: "swipeEnd",
+        type: "Live<Action | undefined>",
+        optional: true,
+        description: "What swiping it towards the start of the line does, by finger or pen.",
+      },
+      {
+        name: "direction",
+        type: '(element: unknown) => "ltr" | "rtl"',
+        optional: true,
+        default: "left to right",
+        description:
+          "Reads the writing direction an element is laid out in, which the swipes follow.",
+      },
+    ],
+    methods: [
+      {
+        name: "getElement",
+        description: "What its title is, by what it was given: `href`, `onSelect`, or neither.",
+      },
+      { name: "isSwipeable", description: "Whether a swipe does anything on it." },
+      { name: "getAction", description: "What the swipe that uncovers `side` does." },
+      {
+        name: "markSelected",
+        description:
+          "For a runtime to call with the item while it is selected: what it stands in, in its list (the trigger of its menu, a virtual list's place), says so as well. Returns what takes that back.",
+      },
+    ],
+    parts: [
+      {
+        name: "root",
+        parent: null,
+        methods: ["getRootProps"],
+        roles: [],
+        attributes: [
+          { name: "data-disabled", values: [""] },
+          { name: "data-ready", values: [""] },
+          { name: "data-selected", values: [""] },
+          { name: "data-swiping", values: ["end", "start"] },
+        ],
+        listeners: [
+          "lostpointercapture",
+          "pointercancel",
+          "pointerdown",
+          "pointermove",
+          "pointerup",
+        ],
+        style: ["--wui-list-item-reveal", "--wui-list-item-shift"],
+      },
+      {
+        name: "link",
+        parent: "root",
+        methods: ["getLinkProps"],
+        roles: ["link"],
+        attributes: [
+          { name: "aria-current", values: ["true"] },
+          { name: "aria-disabled", values: ["true"] },
+          { name: "data-disabled", values: [""] },
+          { name: "disabled", values: ["false", "true"] },
+          { name: "href" },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "action",
+        parent: "root",
+        methods: ["getActionProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-hidden", values: ["true"] },
+          { name: "data-on", values: [""] },
+          { name: "data-side", values: ["end", "start"] },
+        ],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "content",
+        parent: "root",
+        methods: ["getContentProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: [],
+      },
+    ],
+    facts: {},
+  },
+  {
     name: "Menu",
     factory: "createMenuController",
     component: "menu",
@@ -4904,6 +5861,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         default: '"hidden"',
         description: "How the closed content is kept out of reach; see `DisclosureClosedContent`.",
       },
+      {
+        name: "scheduler",
+        type: "Scheduler",
+        optional: true,
+        default: "the page's timers",
+        description: "How a long press on the context trigger is waited out.",
+      },
     ],
     methods: [
       { name: "setItems" },
@@ -4914,12 +5878,26 @@ export const componentSpecs: readonly ComponentSpec[] = [
       { name: "syncOpen" },
       { name: "isOpen" },
       {
+        name: "openedFromContext",
+        description:
+          "Whether its context trigger opened it last. It is then placed at the point pressed (Core has told the page's layer where), and focus goes back to what had it.",
+      },
+      {
+        name: "cancelPending",
+        description: "Calls off a long press under way: for a runtime whose menu leaves the page.",
+      },
+      {
         name: "interactOutside",
         description:
           "A press outside the open content, as the runtime detects it (it alone can tell what is outside). `onInteractOutside` is asked first; unless it prevents `event`, the menu closes.",
       },
       { name: "highlight" },
       { name: "move" },
+      {
+        name: "holdSheet",
+        description:
+          "Lets a finger pull the rendered sheet down and away, which closes the menu: for a runtime to call once the content shows. Returns what stops it.",
+      },
     ],
     parts: [
       {
@@ -4948,6 +5926,15 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
       {
+        name: "contextTrigger",
+        parent: "root",
+        methods: ["getContextTriggerProps"],
+        roles: [],
+        attributes: [{ name: "data-state", values: ["closed", "open"] }, { name: "id" }],
+        listeners: ["contextmenu", "dragstart", "keydown", "pointerdown"],
+        style: [],
+      },
+      {
         name: "content",
         parent: "root",
         methods: ["getContentProps"],
@@ -4959,19 +5946,39 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "id" },
           { name: "tabindex" },
         ],
-        listeners: ["keydown"],
+        listeners: ["contextmenu", "keydown"],
+        style: [],
+      },
+      {
+        name: "sheet",
+        parent: "content",
+        methods: ["getSheetProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "title",
+        parent: "content",
+        via: ["sheet"],
+        methods: ["getTitleProps"],
+        roles: [],
+        attributes: [{ name: "id" }],
+        listeners: [],
         style: [],
       },
       {
         name: "item",
         parent: "content",
-        via: ["group"],
+        via: ["sheet", "group"],
         methods: ["getItemProps"],
         roles: ["menuitem", "menuitemcheckbox", "menuitemradio"],
         attributes: [
           { name: "aria-checked", values: ["false", "true"] },
           { name: "aria-disabled", values: ["true"] },
           { name: "data-checked", values: [""] },
+          { name: "data-dim", values: [""] },
           { name: "data-disabled", values: [""] },
           { name: "data-highlighted", values: [""] },
           { name: "data-state", values: ["checked", "unchecked"] },
@@ -4994,9 +6001,18 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
       {
+        name: "itemIcon",
+        parent: "item",
+        methods: ["getItemIconProps"],
+        roles: [],
+        attributes: [{ name: "aria-hidden", values: ["true"] }],
+        listeners: [],
+        style: [],
+      },
+      {
         name: "separator",
         parent: "content",
-        via: ["group"],
+        via: ["sheet", "group"],
         methods: ["getSeparatorProps"],
         roles: ["separator"],
         attributes: [],
@@ -5006,7 +6022,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "label",
         parent: "content",
-        via: ["group"],
+        via: ["sheet", "group"],
         methods: ["getLabelProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -5016,6 +6032,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "group",
         parent: "content",
+        via: ["sheet"],
         methods: ["getGroupProps"],
         roles: ["group"],
         attributes: [{ name: "aria-labelledby" }],
@@ -7227,6 +8244,95 @@ export const componentSpecs: readonly ComponentSpec[] = [
     },
   },
   {
+    name: "Prose",
+    factory: "createProseController",
+    component: "prose",
+    stability: "stable",
+    options: [
+      {
+        name: "mark",
+        type: "Live<ProsePhrase | undefined>",
+        optional: true,
+        description:
+          "The words to mark, as the sentence being read aloud: `from` one character up to another, counted through the article's text, where a paragraph follows another with nothing between.",
+      },
+      {
+        name: "phrases",
+        type: "Live<readonly ProsePhrase[] | undefined>",
+        optional: true,
+        description:
+          "Its phrases, counted as `mark` is, for one that comes with them: `onPhrase` then tells the place in this list. Without them, each sentence of a block is one.",
+      },
+      {
+        name: "onPhrase",
+        type: "(index: number, phrase: ProsePhrase) => void",
+        optional: true,
+        description:
+          "Called when a phrase is pressed, with which it is, from 0, and where: not for a press on a link or a control in it, nor for one that selects words or lets go of them. The keyboard has no part in it: give those who use one a button that does the same.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
+    ],
+    methods: [
+      {
+        name: "getMark",
+        description:
+          "What is marked, as a list that is the same one while it says the same: a runtime follows it.",
+      },
+      {
+        name: "drawMark",
+        description:
+          "Marks the words over `article`, for a runtime to call as `getMark` changes, and keeps them marked as its content does. Painted by the browser (`CSS.highlights`), so that no element is put around them; where it cannot, nothing is.",
+      },
+      { name: "clearMark", description: "Takes the mark off, as the article goes." },
+      {
+        name: "watchSelection",
+        description:
+          "Follows what is selected in `article`, while something is shown beside it. Returns what stops.",
+      },
+      {
+        name: "isSelectionShown",
+        description: "Whether words are selected to show something beside.",
+      },
+      {
+        name: "getSelectedText",
+        description: "The words that are selected, as the page shows them.",
+      },
+    ],
+    parts: [
+      {
+        name: "root",
+        parent: null,
+        methods: ["getRootProps"],
+        roles: [],
+        attributes: [],
+        listeners: ["click", "pointerdown"],
+        style: [],
+      },
+      {
+        name: "selection",
+        parent: "root",
+        methods: ["getSelectionProps"],
+        roles: ["group"],
+        attributes: [{ name: "aria-label" }],
+        listeners: ["mousedown"],
+        style: ["left", "top", "translate"],
+      },
+    ],
+    facts: {},
+  },
+  {
     name: "RadioGroup",
     factory: "createRadioGroupController",
     component: "radio-group",
@@ -7877,6 +8983,232 @@ export const componentSpecs: readonly ComponentSpec[] = [
     },
   },
   {
+    name: "ScrollArea",
+    factory: "createScrollAreaController",
+    component: "scroll-area",
+    stability: "stable",
+    options: [
+      {
+        name: "axis",
+        type: "Live<ScrollAxis>",
+        optional: true,
+        default: '"y"',
+        description: "Which way it scrolls.",
+      },
+      {
+        name: "label",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "What it holds: its name for a screen reader, which then finds it as a region of the page.",
+      },
+      {
+        name: "labelledBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The ID of the element that names it.",
+      },
+      {
+        name: "restoreKey",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "Remembers where its reader was under this name, until the page is left: an area that comes back, or is given the name again, begins there. With another name, or none, it holds something else, which begins at its top. `anchor` is used over it.",
+      },
+      {
+        name: "anchor",
+        type: "Live<ScrollPlace | null | undefined>",
+        optional: true,
+        description:
+          "Where it begins: with this item, this far from the top. Given another one later, it goes there at once, unless that is the one `onAnchor` last told: the reader is there already.",
+      },
+      {
+        name: "onAnchor",
+        type: "(place: ScrollPlace) => void",
+        optional: true,
+        description:
+          "Called with where the reader is, each time the scrolling stops and as the area goes.",
+      },
+      {
+        name: "pull",
+        type: "Live<ScrollPull | undefined>",
+        optional: true,
+        description:
+          "What a finger does that pulls it down from its top; `onPull` is called for it.",
+      },
+      {
+        name: "onPull",
+        type: "(pull: ScrollPull) => unknown",
+        optional: true,
+        description:
+          "Called when a pull was long enough, with what it asks for. For `refresh`, the sign at the top stays until the promise this gives back is settled.",
+      },
+      {
+        name: "onReachEnd",
+        type: "() => void",
+        optional: true,
+        description:
+          "Called when little is left to scroll to, the time to add more: once for what it holds, and again as the reader comes back from farther up.",
+      },
+      {
+        name: "reachMargin",
+        type: "Live<number>",
+        optional: true,
+        default: "1200",
+        description: "How much is left to scroll, in pixels, as `onReachEnd` is called.",
+      },
+      {
+        name: "follow",
+        type: "Live<ScrollFollow | null | undefined>",
+        optional: true,
+        description:
+          "Keeps this item in view, by its key in a VirtualList or its `data-keep`. It stops as soon as the reader scrolls, until `follow` is taken away and given again.",
+      },
+      {
+        name: "onFollowChange",
+        type: "(following: boolean) => void",
+        optional: true,
+        description: "Called with `false` when the reader scrolls away from what is followed.",
+      },
+    ],
+    methods: [
+      {
+        name: "observe",
+        description:
+          "For a runtime to call with what scrolls and what it holds, once they are on the page: follows their sizes and the scrolling, and begins where the reader is to be. Gives back the way to stop.",
+      },
+      {
+        name: "getRules",
+        description:
+          "What of its options decides where it goes, the same text while it says the same.",
+      },
+      {
+        name: "sync",
+        description:
+          "For a runtime to call before the page is painted, once `getRules()` says something else.",
+      },
+      { name: "step", description: "Scrolls on by most of a view, forwards or back." },
+      { name: "getView" },
+      {
+        name: "getTarget",
+        description:
+          "The place the reader is still to be put at, or how far down: nothing once they are there.",
+      },
+      {
+        name: "getPlace",
+        description:
+          "Where the reader is: as the view last came to rest, or as it stands now if it moved since.",
+      },
+      {
+        name: "join",
+        description:
+          "Something inside stands its own rows from now on. Gives back the way to leave.",
+      },
+      {
+        name: "getStand",
+        description:
+          "How `rows` stood when the reader was last here, for as long as they are being put back.",
+      },
+      {
+        name: "watch",
+        description: "Tells whoever joined of each new size of `row`, until `unwatch`.",
+      },
+      { name: "unwatch" },
+      { name: "topOf", description: "How far down what it scrolls `element` begins." },
+      {
+        name: "keep",
+        description:
+          "Takes down where the reader is, before what they look at becomes another list.",
+      },
+      {
+        name: "reveal",
+        description: "Scrolls no farther than it takes to show an item: the reader went to it.",
+      },
+      {
+        name: "shift",
+        description:
+          "Moves the view by as much as what is before it has grown, so that the reader sees no change.",
+      },
+      {
+        name: "placed",
+        description:
+          "Rows were stood anew, and what the area holds is longer by `grown`: a place that was not there yet is gone to. `another`: they are those of another list than before.",
+      },
+    ],
+    parts: [
+      {
+        name: "root",
+        parent: null,
+        methods: ["getRootProps"],
+        roles: [],
+        attributes: [
+          { name: "data-at-end", values: [""] },
+          { name: "data-at-start", values: [""] },
+          { name: "data-orientation", values: ["horizontal", "vertical"] },
+        ],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "viewport",
+        parent: "root",
+        methods: ["getViewportProps"],
+        roles: ["region"],
+        attributes: [{ name: "aria-label" }, { name: "aria-labelledby" }, { name: "tabindex" }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "content",
+        parent: "viewport",
+        methods: ["getContentProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "previous",
+        parent: "root",
+        methods: ["getPreviousProps"],
+        roles: [],
+        attributes: [
+          { name: "hidden", values: ["true"] },
+          { name: "tabindex" },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "next",
+        parent: "root",
+        methods: ["getNextProps"],
+        roles: [],
+        attributes: [
+          { name: "hidden", values: ["false", "true"] },
+          { name: "tabindex" },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "refresh",
+        parent: "root",
+        methods: ["getRefreshProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-hidden", values: ["true"] },
+          { name: "data-state", values: ["asked", "none", "pulling", "ready"] },
+        ],
+        listeners: [],
+        style: [],
+      },
+    ],
+    facts: {},
+  },
+  {
     name: "Select",
     factory: "createSelectController",
     component: "select",
@@ -8326,10 +9658,55 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       { name: "disabled", type: "Live<boolean>", optional: true },
       {
+        name: "readOnly",
+        type: "Live<boolean>",
+        optional: true,
+        default: "false",
+        description:
+          "The value is only shown: no pointer moves it, and Tab passes it by. A `line` is then a progress bar to assistive technology.",
+      },
+      {
         name: "orientation",
         type: "Live<SliderOrientation>",
         optional: true,
         default: '"horizontal"',
+      },
+      {
+        name: "variant",
+        type: "Live<SliderVariant>",
+        optional: true,
+        default: '"track"',
+        description:
+          "`track`: a track with a thumb for each value. `line`: a thin line, always horizontal, that takes only its own height in the layout (where a song is, a volume). It is pressed and dragged in the room around it; an arrow key moves it by 5, or by a tenth of its length where that is less, and a Page key by a tenth.",
+      },
+      {
+        name: "buffered",
+        type: "Live<number | undefined>",
+        optional: true,
+        description:
+          "On a line, how far what it plays has arrived: drawn between the line and its value.",
+      },
+      {
+        name: "marks",
+        type: "Live<readonly SliderSegment[] | undefined>",
+        optional: true,
+        description:
+          "Where the segments of a line begin, in any order: it is cut there. The name of the segment under the pointer shows above the line, and a screen reader hears it after the value.",
+      },
+      {
+        name: "rate",
+        type: "Live<number | undefined>",
+        optional: true,
+        description:
+          "How much the value of a line grows each second by itself, so that a player says where it is only as it starts, stops or jumps. While it is given (`0`: it stands still), the line goes on from `value`, or from where a person puts it, and is back at `value` when that, `min` or `max` changes: with a new length, give the place anew. Where it has come to is not reported. For a line of one number.",
+      },
+      {
+        name: "showHint",
+        type: "Live<boolean>",
+        optional: true,
+        default: "false",
+        description:
+          "Whether a line shows something for the value under the pointer (`isHintShown`). It shows the name of a segment without this.",
       },
       {
         name: "label",
@@ -8431,6 +9808,30 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "isThumbActive",
         description: "Whether a thumb is under the pointer, holds focus, or is being dragged.",
       },
+      {
+        name: "isHintShown",
+        description:
+          "Whether a line shows what is under the pointer: while the pointer is over it or drags it, and `showHint` or the name of the segment there asks for it.",
+      },
+      {
+        name: "getHintValue",
+        description: "The value under a line's pointer, or the one it drags.",
+      },
+      {
+        name: "getSegmentLabel",
+        description: "The name of the segment of a line (`marks`) `value` is in.",
+      },
+      {
+        name: "getPace",
+        description:
+          "What a line with a `rate` goes by: its owner's value, its rate and its bounds. The same list until one of them changes; nothing for any other slider.",
+      },
+      {
+        name: "glide",
+        description:
+          "On the page, sets a line going at its pace: `line` is its root element. Called once it is there and each time `getPace()` gives another list. Its fill and its handle move by themselves, without a render; under reduced motion, once a second.",
+      },
+      { name: "halt", description: "Ends what `glide` set going: the line leaves the page." },
     ],
     parts: [
       {
@@ -8440,13 +9841,16 @@ export const componentSpecs: readonly ComponentSpec[] = [
         roles: [],
         attributes: [
           { name: "data-disabled", values: [""] },
+          { name: "data-dragging", values: [""] },
           { name: "data-orientation", values: ["horizontal", "vertical"] },
+          { name: "data-readonly", values: [""] },
           { name: "id" },
         ],
         listeners: [
           "lostpointercapture",
           "pointercancel",
           "pointerdown",
+          "pointerleave",
           "pointermove",
           "pointerup",
         ],
@@ -8456,19 +9860,51 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "track",
         parent: "root",
         methods: ["getTrackProps"],
-        roles: [],
-        attributes: [{ name: "data-orientation", values: ["horizontal", "vertical"] }],
+        roles: ["progressbar"],
+        attributes: [
+          { name: "aria-label" },
+          { name: "aria-valuemax" },
+          { name: "aria-valuemin" },
+          { name: "aria-valuenow" },
+          { name: "data-orientation", values: ["horizontal", "vertical"] },
+        ],
         listeners: [],
-        style: [],
+        style: ["container-type"],
+      },
+      {
+        name: "line",
+        parent: "track",
+        methods: ["getLineProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: ["mask-image"],
+      },
+      {
+        name: "buffered",
+        parent: "line",
+        methods: ["getBufferedProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: ["scale"],
       },
       {
         name: "range",
         parent: "track",
+        via: ["line"],
         methods: ["getRangeProps"],
         roles: [],
         attributes: [{ name: "data-orientation", values: ["horizontal", "vertical"] }],
         listeners: [],
-        style: ["block-size", "inline-size", "inset-block-end", "inset-inline-start"],
+        style: [
+          "block-size",
+          "inline-size",
+          "inset-block-end",
+          "inset-inline-start",
+          "scale",
+          "translate",
+        ],
       },
       {
         name: "thumb",
@@ -8479,9 +9915,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "aria-disabled", values: ["true"] },
           { name: "aria-label" },
           { name: "aria-orientation", values: ["horizontal", "vertical"] },
+          { name: "aria-readonly", values: ["true"] },
           { name: "aria-valuemax" },
           { name: "aria-valuemin" },
           { name: "aria-valuenow" },
+          { name: "aria-valuetext" },
           { name: "data-disabled", values: [""] },
           { name: "data-orientation", values: ["horizontal", "vertical"] },
           { name: "data-thumb" },
@@ -8489,7 +9927,16 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "tabindex" },
         ],
         listeners: ["blur", "focus", "keydown", "pointerenter", "pointerleave"],
-        style: ["inset-block-end", "inset-inline-start"],
+        style: ["inset-block-end", "inset-inline-end", "inset-inline-start"],
+      },
+      {
+        name: "handle",
+        parent: "track",
+        methods: ["getHandleProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: ["translate"],
       },
       {
         name: "tooltip",
@@ -8499,6 +9946,15 @@ export const componentSpecs: readonly ComponentSpec[] = [
         attributes: [{ name: "aria-hidden", values: ["true"] }],
         listeners: [],
         style: [],
+      },
+      {
+        name: "hint",
+        parent: "track",
+        methods: ["getHintProps"],
+        roles: [],
+        attributes: [{ name: "aria-hidden", values: ["true"] }],
+        listeners: [],
+        style: ["translate"],
       },
       {
         name: "mark",
@@ -9615,6 +11071,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         default: '"automatic"',
       },
+      {
+        name: "detached",
+        type: "boolean | (() => boolean)",
+        optional: true,
+        default: "false",
+        description:
+          "What the tabs show is elsewhere on the page: they name no panel of their own.",
+      },
       { name: "onValueChange", type: "(value: string) => void", optional: true },
     ],
     methods: [
@@ -10304,6 +11768,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description:
           "Called with the value a toggle asks for, in the shape of the mode: a string in `single`, a list in `multiple`.",
+      },
+      {
+        name: "deselectable",
+        type: "boolean | (() => boolean)",
+        optional: true,
+        default: "true",
+        description:
+          "Whether the last pressed item can be let go of. When not, one stays pressed once one is: pressing it again changes nothing. (`required` is another matter: its form's check.)",
       },
       {
         name: "disabled",
@@ -11565,6 +13037,168 @@ export const componentSpecs: readonly ComponentSpec[] = [
         note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
       },
     },
+  },
+  {
+    name: "VirtualList",
+    factory: "createVirtualListController",
+    component: "virtual-list",
+    stability: "stable",
+    options: [
+      {
+        name: "count",
+        type: "Live<number>",
+        optional: false,
+        description: "How many rows there are.",
+      },
+      {
+        name: "getKey",
+        type: "(index: number) => RowKey",
+        optional: true,
+        default: "its index",
+        description:
+          "What tells the row at an index from every other, wherever it stands: its ID. Rows that come in before the others are then known as new.",
+      },
+      {
+        name: "estimateSize",
+        type: "number | ((index: number, laneWidth: number) => number)",
+        optional: true,
+        default: "48",
+        description:
+          "How tall a row is, in pixels, until it has been on the page: a guess for all, or a function of its index and the width of its lane. The nearer, the steadier the scroll bar.",
+      },
+      {
+        name: "lanes",
+        type: "Live<number | undefined>",
+        optional: true,
+        description:
+          "How many lanes the rows stand in. Without it, as many as `minLaneWidth` lets in, or one.",
+      },
+      {
+        name: "minLaneWidth",
+        type: "Live<number | undefined>",
+        optional: true,
+        description: "The least a lane is wide, in pixels: there are as many as fit.",
+      },
+      {
+        name: "maxLanes",
+        type: "Live<number | undefined>",
+        optional: true,
+        description: "The most lanes `minLaneWidth` makes.",
+      },
+      {
+        name: "gap",
+        type: "Live<number>",
+        optional: true,
+        default: "0",
+        description: "The room between two lanes, in pixels.",
+      },
+      {
+        name: "rowGap",
+        type: "Live<number | undefined>",
+        optional: true,
+        default: "`gap`",
+        description: "The room between two rows, in pixels.",
+      },
+      {
+        name: "isHeading",
+        type: "(index: number) => boolean",
+        optional: true,
+        description:
+          "Whether the row at an index is a heading: it takes all lanes, the rows after it start level, and it stays at the top of the view for as long as they show.",
+      },
+      {
+        name: "overscan",
+        type: "Live<number>",
+        optional: true,
+        default: "1",
+        description: "How many screens of rows are on the page above the view, and below it.",
+      },
+      {
+        name: "label",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "What the rows are, for a screen reader.",
+      },
+      {
+        name: "area",
+        type: "Live<ScrollAreaController | undefined>",
+        optional: true,
+        description: "The ScrollArea it is in.",
+      },
+      {
+        name: "direction",
+        type: '(element: unknown) => "ltr" | "rtl"',
+        optional: true,
+        default: "left to right",
+        description:
+          "Reads the writing direction an element is laid out in, which the arrow keys follow from lane to lane.",
+      },
+    ],
+    methods: [
+      {
+        name: "observe",
+        description:
+          "For a runtime to call with its element, once that is on the page. Gives back the way to stop.",
+      },
+      {
+        name: "getRevision",
+        description:
+          "The state's `revision`, or a newer one: that of what the options ask for as they are now.",
+      },
+      {
+        name: "rendered",
+        description:
+          "For a runtime to call once the rows of another revision are on the page, before the paint.",
+      },
+      {
+        name: "scrollToKey",
+        description:
+          "Brings the row with this key into view, by the least scrolling that shows it.",
+      },
+      {
+        name: "getItems",
+        description: "The rows to render, in the order of the list, each under its key.",
+      },
+    ],
+    parts: [
+      {
+        name: "root",
+        parent: null,
+        methods: ["getRootProps"],
+        roles: ["list"],
+        attributes: [{ name: "aria-label" }],
+        listeners: ["focusin", "focusout", "keydown"],
+        style: [
+          "--wui-virtual-list-cover",
+          "--wui-virtual-list-gap",
+          "--wui-virtual-list-lanes",
+          "block-size",
+        ],
+      },
+      {
+        name: "item",
+        parent: "root",
+        methods: ["getItemProps"],
+        roles: ["listitem"],
+        attributes: [
+          { name: "aria-posinset" },
+          { name: "aria-setsize" },
+          { name: "data-heading", values: [""] },
+        ],
+        listeners: [],
+        style: ["--wui-virtual-list-lane", "block-size", "inset-block-start"],
+      },
+      {
+        name: "row",
+        parent: "item",
+        methods: ["getRowProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: [],
+      },
+    ],
+    facts: {},
   },
   {
     name: "WorkingStatus",

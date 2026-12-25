@@ -3,8 +3,11 @@ import { conversationSamples } from "../ai/conversation/spec-samples";
 import { promptSamples } from "../ai/prompt/spec-samples";
 import type { CollectionItem } from "../collection";
 import {
+  type AppShellController,
   createAccordionController,
   createAlertController,
+  createAppShellController,
+  createAppShellNoticeController,
   createAutocompleteController,
   createCalendarController,
   createCheckboxController,
@@ -19,15 +22,20 @@ import {
   createFieldController,
   createFileUploadController,
   createFormValidationController,
+  createImageController,
   createInputController,
   createInputNumberController,
   createInputOTPController,
+  createListGroupController,
+  createListItemController,
   createMenuController,
   createMultiSelectController,
   createPaginationController,
   createPopoverController,
+  createProseController,
   createRadioGroupController,
   createRatingController,
+  createScrollAreaController,
   createSelectController,
   createSidebarController,
   createSidebarSubmenuController,
@@ -46,8 +54,14 @@ import {
   createTooltipGroupController,
   createTransferController,
   createTreeViewController,
+  createVirtualListController,
+  type ListItemAction,
+  type ScrollAreaController,
 } from "../controllers";
+import { reportLanes } from "../controllers/app-shell-around";
+import type { SliderValue } from "../controllers/slider";
 import type { TreeViewNode } from "../controllers/tree-view";
+import type { WeiDOMProps } from "../dom";
 import { type AnySample, sample, still } from "./sample";
 
 export type { AnySample, ControllerSample, PartArgs, PartMethod } from "./sample";
@@ -72,6 +86,65 @@ const NUTS: TreeViewNode = { id: "nuts", label: "Nuts", hasChildren: true, disab
 const TREE = [FRUIT, NUTS];
 const NODES: [TreeViewNode][] = [[FRUIT], [APPLE], [NUTS]];
 const FILES = [{ name: "a.txt", size: 10, type: "text/plain" }];
+/** A picture that came, of its frame's shape. */
+const PICTURE = { naturalWidth: 100, naturalHeight: 100 };
+/** An element on no page: as much of one as a press on it reads. */
+const ROW = {
+  closest: () => null,
+  contains: () => true,
+  getBoundingClientRect: () => ({
+    left: 0,
+    top: 0,
+    right: 300,
+    bottom: 40,
+    width: 300,
+    height: 40,
+  }),
+};
+/** A part of a shell on no page: as much of an element as the shell asks to count it. */
+const onPage = () =>
+  ({
+    isConnected: true,
+    ownerDocument: {},
+    style: { setProperty: () => {} },
+    getAttribute: () => null,
+    getClientRects: () => [ROW],
+    querySelector: () => null,
+  }) as unknown as HTMLElement;
+/** Gives a shell the parts that frame its content. */
+const frame = (shell: AppShellController, player = false) => {
+  shell.placeNav(onPage());
+  shell.placeBar(onPage());
+  shell.placeDock(onPage(), player);
+};
+/** Has a finger pull an area on no page down by so many pixels from its top, and let go. */
+const pullDown = (area: ScrollAreaController, by: number, letGo: boolean) => {
+  const heard = new Map<string, (event: object) => void>();
+  const page = { addEventListener: () => {}, removeEventListener: () => {} };
+  area.observe({
+    clientWidth: 300,
+    clientHeight: 400,
+    scrollHeight: 2000,
+    scrollTop: 0,
+    parentElement: null,
+    style: { setProperty: () => {} },
+    getClientRects: () => [ROW],
+    ownerDocument: { ...page, documentElement: {}, defaultView: { getComputedStyle: () => ({}) } },
+    addEventListener: (type: string, listener: (event: object) => void) =>
+      heard.set(type, listener),
+  });
+  const touch = (type: string, clientY: number) => {
+    const touches = [{ identifier: 1, clientX: 100, clientY }];
+    heard.get(type)?.({ type, target: null, timeStamp: clientY, touches, changedTouches: touches });
+  };
+  touch("touchstart", 0);
+  touch("touchmove", 10);
+  touch("touchmove", 10 + by);
+  if (letGo) touch("touchend", 10 + by);
+};
+/** Has a part hear an event, as its runtime would. */
+const hear = (part: WeiDOMProps, name: string, event: object = {}) =>
+  part.listeners?.[name]?.({ defaultPrevented: false, preventDefault: () => {}, ...event });
 
 export const controllerSamples: Readonly<Record<string, AnySample>> = {
   Accordion: sample({
@@ -87,6 +160,106 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
     create: () => createAlertController({ color: "warning" }),
     states: { dismissed: (alert) => alert.dismiss() },
     variants: { destructive: () => createAlertController({ color: "destructive" }) },
+  }),
+  AppShell: sample({
+    create: () => createAppShellController({ id: "as" }),
+    states: {
+      wide: (c) => {
+        frame(c);
+        c.resize({ width: 1920, height: 1080 });
+      },
+      // A list, and a post open beside it.
+      reading: (c) => {
+        frame(c);
+        c.placeIndex(onPage());
+        c.placePane(onPage(), { kind: "read", level: 1 });
+        c.resize({ width: 1440, height: 900 });
+      },
+      // A picture beside what is left of the content: two of its four lanes.
+      looking: (c) => {
+        frame(c);
+        const box = {
+          getBoundingClientRect: () => ({ left: 0, right: 1350 }),
+          toggleAttribute: () => false,
+          closest: () => null,
+        };
+        const main = { ...onPage(), ...box } as unknown as HTMLElement;
+        c.placeMain(main);
+        reportLanes({ ...box, closest: () => main } as unknown as Element, {
+          ends: [322, 664, 1006, 1350],
+          gap: 20,
+        });
+        c.placePane(onPage(), { kind: "look", level: 1 });
+        c.resize({ width: 1440, height: 900 });
+      },
+      // A post beside its list, and a page of its own that took the place of both.
+      turned: (c) => {
+        frame(c);
+        c.placeIndex(onPage());
+        c.placePane(onPage(), { kind: "read", level: 1 });
+        c.placePane(onPage(), { kind: "page", level: 2 });
+        c.resize({ width: 1440, height: 900 });
+      },
+      // A book over everything, and a note opened over the book.
+      covered: (c) => {
+        frame(c);
+        c.placePane(onPage(), { kind: "full", level: 1 });
+        c.placePane(onPage(), { kind: "side", level: 2 });
+        c.resize({ width: 1000, height: 900 });
+      },
+      tablet: (c) => {
+        frame(c);
+        c.placeIndex(onPage(), "row");
+        c.resize({ width: 768, height: 1024, touch: true });
+      },
+      phone: (c) => {
+        frame(c, true);
+        c.placeIndex(onPage());
+        c.resize({ width: 390, height: 844, touch: true });
+        c.showDock(false);
+      },
+      // The same phone on its side, with a post open and what can be done with it.
+      sideways: (c) => {
+        frame(c);
+        c.placeIndex(onPage());
+        c.placePane(onPage(), { kind: "look", level: 1 });
+        c.placeActions(onPage());
+        c.resize({ width: 844, height: 390, touch: true });
+      },
+    },
+    variants: {
+      solo: () => createAppShellController({ id: "as", solo: true }),
+    },
+    args: {
+      getNavItemProps: [[{ value: "home" }]],
+      getNavLinkProps: [
+        [{ href: "/", current: true }],
+        [{ href: "https://example.com/photos" }],
+        [{ onSelect: () => {} }],
+      ],
+      getIndexProps: [["auto"], ["row"]],
+      getIndexExpandProps: [[], ["Show all sources"]],
+      getIndexGroupProps: [["Following"]],
+      getIndexItemProps: [[{ value: "all" }]],
+      getIndexButtonProps: [[{ current: true }], [{}]],
+      getMainProps: [["main"]],
+      getPaneProps: [
+        [{ kind: "read", level: 1, label: "A post" }],
+        [{ kind: "look", level: 1, label: "A post" }],
+        [{ kind: "side", level: 2, label: "A note" }],
+        [{ kind: "stay", level: 1, label: "Playing" }],
+        [{ kind: "full", level: 1, label: "A book" }],
+      ],
+      getDockProps: [[true], [false]],
+    },
+  }),
+  AppShellNotice: sample({
+    create: () => createAppShellNoticeController({ label: "Saved to Later", action: "Undo" }),
+    variants: {
+      open: () => createAppShellNoticeController({ open: true, label: "Saved", action: "Undo" }),
+      urgent: () =>
+        createAppShellNoticeController({ open: true, label: "Not saved", urgent: true }),
+    },
   }),
   Autocomplete: sample({
     create: () => createAutocompleteController({ id: "ac", items: ITEMS, defaultValue: "a" }),
@@ -220,7 +393,16 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
     states: { open: (c) => c.open() },
     variants: {
       modeless: () => createDrawerController({ id: "dr", modal: false, defaultOpen: true }),
+      // A sheet at the bottom of a phone, that goes on from two thirds of the page to its top.
+      sheet: () =>
+        createDrawerController({
+          id: "dr",
+          side: "bottom",
+          snapPoints: [0.65, "full"],
+          defaultOpen: true,
+        }),
     },
+    args: { getContentProps: [[{ titled: true }]] },
   }),
   Field: sample({
     create: () => createFieldController({ id: "f", hasDescription: true }),
@@ -262,6 +444,49 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
       getProgressBarProps: [[50]],
     },
   }),
+  Image: sample({
+    create: () => createImageController({ src: "a.jpg", alt: "A lake", ratio: 1 }),
+    states: {
+      loading: (c) => c.appear(undefined),
+      loaded: (c) => {
+        c.appear(undefined);
+        hear(c.getPictureProps(), "load", { currentTarget: PICTURE });
+      },
+      failed: (c) => hear(c.getPictureProps(), "error"),
+    },
+    variants: {
+      // It comes long after its place was seen empty.
+      late: () => {
+        let time = 0;
+        const image = createImageController({
+          src: "a.jpg",
+          srcSet: "a.jpg 1x, b.jpg 2x",
+          sizes: "50vw",
+          ratio: 1,
+          position: "50% 30%",
+          now: () => time,
+        });
+        image.appear(undefined);
+        time = 1000;
+        hear(image.getPictureProps(), "load", { currentTarget: PICTURE });
+        return image;
+      },
+      first: () =>
+        createImageController({
+          src: "a.jpg",
+          fit: "cover",
+          priority: true,
+          onBadge: () => {},
+        }),
+      retryable: () => {
+        const image = createImageController({ src: "a.jpg", alt: "A lake", onRetry: () => {} });
+        hear(image.getPictureProps(), "error");
+        return image;
+      },
+      whole: () => createImageController({ src: "a.jpg", fit: "contain", loading: "eager" }),
+      none: () => createImageController(),
+    },
+  }),
   Input: sample({
     create: () =>
       createInputController({
@@ -287,18 +512,60 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
     variants: { disabled: () => createInputOTPController({ disabled: true }) },
     args: { getSlotProps: [[0], [2], [5]] },
   }),
+  ListGroup: sample({
+    create: () => createListGroupController({ id: "g", labelled: true }),
+    variants: { unnamed: () => createListGroupController({ id: "g" }) },
+  }),
+  ListItem: sample({
+    create: () =>
+      createListItemController<ListItemAction>({
+        href: "/a",
+        swipeStart: { label: "Save", on: true },
+        swipeEnd: { label: "Archive" },
+      }),
+    states: {
+      // Held aside by a finger, far enough for letting go to do it.
+      ready: (c) => {
+        const finger = { pointerId: 1, pointerType: "touch", currentTarget: ROW, target: ROW };
+        hear(c.getRootProps(), "pointerdown", { ...finger, clientX: 100, clientY: 20 });
+        hear(c.getRootProps(), "pointermove", { ...finger, clientX: 110, clientY: 20 });
+        hear(c.getRootProps(), "pointermove", { ...finger, clientX: 250, clientY: 20 });
+      },
+      end: (c) => {
+        const finger = { pointerId: 1, pointerType: "touch", currentTarget: ROW, target: ROW };
+        hear(c.getRootProps(), "pointerdown", { ...finger, clientX: 100, clientY: 20 });
+        hear(c.getRootProps(), "pointermove", { ...finger, clientX: 90, clientY: 20 });
+      },
+    },
+    variants: {
+      button: () => createListItemController({ onSelect: () => {}, selected: true, current: true }),
+      disabledLink: () => createListItemController({ href: "/a", disabled: true }),
+      disabledButton: () => createListItemController({ onSelect: () => {}, disabled: true }),
+    },
+    args: { getActionProps: [["start"], ["end"]] },
+  }),
   Menu: sample({
-    create: () => createMenuController({ id: "m" }),
+    create: () => createMenuController({ id: "m", scheduler: still }),
     states: {
       open: (c) => {
         c.setItems(ITEMS);
         c.open();
         c.highlight(0);
       },
+      // Asked for by a right click on what the menu belongs to.
+      context: (c) =>
+        hear(c.getContextTriggerProps(), "contextmenu", {
+          currentTarget: ROW,
+          target: ROW,
+          clientX: 100,
+          clientY: 20,
+        }),
     },
     args: {
+      getContentProps: [[{ titled: true }]],
       getItemProps: [
         [0],
+        [0, { dim: true }],
         [1, { type: "checkbox", checked: true }],
         [2, { type: "radio", disabled: true }],
       ],
@@ -342,6 +609,11 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
     create: () => createPopoverController({ id: "po" }),
     states: { open: (c) => c.open() },
   }),
+  Prose: sample({
+    create: () =>
+      createProseController({ mark: { from: 0, to: 4 }, onPhrase: () => {}, phrases: [] }),
+    variants: { quiet: () => createProseController() },
+  }),
   RadioGroup: sample({
     create: () => createRadioGroupController({ id: "r", defaultValue: "a" }),
     variants: {
@@ -360,6 +632,23 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
       readOnly: () => createRatingController({ id: "ra", readOnly: true, disabled: true }),
     },
     args: { getItemProps: [[1], [3], [5]] },
+  }),
+  ScrollArea: sample({
+    create: () =>
+      createScrollAreaController({
+        label: "Posts",
+        pull: "refresh",
+        onPull: () => new Promise(() => {}),
+      }),
+    states: {
+      pulling: (c) => pullDown(c, 40, false),
+      ready: (c) => pullDown(c, 90, false),
+      asked: (c) => pullDown(c, 90, true),
+    },
+    variants: {
+      along: () => createScrollAreaController({ axis: "x", labelledBy: "title" }),
+      unnamed: () => createScrollAreaController(),
+    },
   }),
   Select: sample({
     create: () => createSelectController({ id: "s", defaultValue: "a" }),
@@ -386,11 +675,26 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
     states: { open: (c) => c.setOpen(true) },
   }),
   Slider: sample({
-    create: () => createSliderController({ id: "sl", defaultValue: [20, 80], label: "Price" }),
+    create: () =>
+      createSliderController<SliderValue>({ id: "sl", defaultValue: [20, 80], label: "Price" }),
     variants: {
       vertical: () => createSliderController({ id: "sl", orientation: "vertical", disabled: true }),
+      // A finger is on it.
+      line: () => {
+        const line = createSliderController<SliderValue>({
+          id: "sl",
+          variant: "line",
+          defaultValue: 40,
+          buffered: 60,
+          marks: [{ value: 30, label: "Chorus" }],
+          showHint: true,
+        });
+        line.startDrag({ x: 50, y: 0 }, { left: 0, top: 0, width: 100, height: 2 });
+        return line;
+      },
+      shown: () => createSliderController({ id: "sl", variant: "line", readOnly: true }),
     },
-    args: { getThumbProps: [[0], [1]], getMarkProps: [[50]] },
+    args: { getThumbProps: [[0], [1]], getHandleProps: [[0], [1]], getMarkProps: [[50]] },
   }),
   SpeedDial: sample({
     create: () => createSpeedDialController({ id: "sd", scheduler: still }),
@@ -440,7 +744,10 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
   }),
   Tabs: sample({
     create: () => createTabsController({ id: "t", defaultValue: "a" }),
-    variants: { vertical: () => createTabsController({ id: "t", orientation: "vertical" }) },
+    variants: {
+      vertical: () => createTabsController({ id: "t", orientation: "vertical" }),
+      detached: () => createTabsController({ id: "t", detached: true }),
+    },
     args: {
       getTriggerProps: [["a"], ["b", true]],
       getContentProps: [["a"], ["b"]],
@@ -550,6 +857,14 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
       getCheckboxProps: NODES,
       getBranchProps: NODES,
     },
+  }),
+  VirtualList: sample({
+    create: () => createVirtualListController({ count: 3, label: "Posts" }),
+    variants: {
+      headed: () =>
+        createVirtualListController({ count: 3, lanes: 2, gap: 8, isHeading: (at) => at === 0 }),
+    },
+    args: { getItemProps: (c) => c.getItems().map((item) => [item]) },
   }),
   ...conversationSamples,
   ...promptSamples,

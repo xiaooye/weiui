@@ -1,4 +1,5 @@
 import { blueprint, eq, prop } from "../format";
+import { buttonSizes } from "./button";
 
 export const buttonGroup = blueprint({
   name: "ButtonGroup",
@@ -26,7 +27,7 @@ export const buttonGroup = blueprint({
             "`attached` joins the buttons; `spaced` keeps each one's corners, with a gap.",
         },
         size: {
-          type: { oneOf: ["sm", "md", "lg", "xl", "icon"] },
+          type: buttonSizes,
           optional: true,
           description: "The size of each button that gives none of its own.",
         },

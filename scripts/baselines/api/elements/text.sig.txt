@@ -1,8 +1,12 @@
 WuiTextElement	class WuiTextElement extends WuiVisualElement
 WuiTextElement.as	as: "p" | "span" | "div"
-WuiTextElement.color	color: "foreground" | "muted" | "primary" | "destructive" | "success"
+WuiTextElement.color	color: "foreground" | "muted" | "primary" | "destructive" | "success" | "warning"
 WuiTextElement.family	static readonly family: VisualFamily
-WuiTextElement.size	size: "xs" | "sm" | "base" | "lg" | "xl"
+WuiTextElement.leading	leading: "tight" | "normal" | "relaxed" | "loose" | undefined
+WuiTextElement.lines	lines: number | undefined
+WuiTextElement.numeric	numeric: boolean | undefined
+WuiTextElement.size	size: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "4xl"
+WuiTextElement.textFocus	textFocus: boolean | undefined
 WuiTextElement.weight	weight: "regular" | "medium" | "semibold" | "bold" | undefined
 defineText	function defineText(): void
 internal:VisualFamily	as in elements/index.sig.txt

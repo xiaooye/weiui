@@ -19,6 +19,7 @@ import {
   type PropPlan,
 } from "../../core/src/blueprint/index";
 import { cssLength, cssValue, gridLine, gridTracks } from "../../core/src/dom";
+import { spacingInset } from "../../core/src/spacing";
 import type { Anatomy, PartAnatomy } from "./markup";
 
 const kebab = (text: string) => text.replace(/(?<=[a-z0-9])(?=[A-Z])/g, "-").toLowerCase();
@@ -28,6 +29,9 @@ type Ref = { readonly $: string; readonly [key: string]: unknown };
 
 /** What a plan says that a visual element does not do: such a component is a family instead. */
 export class VisualGap extends Error {}
+
+/** What a prop's attribute holds, as the runtime reads it (`src/runtime/visual.ts`). */
+type VisualKind = 1 | 2 | 4 | 6 | 12;
 
 /** The tags the element itself stands in for, and the role each has of itself (HTML-AAM). */
 const HOSTS: Readonly<Record<string, string | undefined>> = {
@@ -52,15 +56,29 @@ const CORE: Readonly<Record<string, (...args: never[]) => unknown>> = {
   cssValue,
   gridLine,
   gridTracks,
+  spacingInset,
 };
+
+/**
+ * A root prop's property on its element: its own name, or, in camel case, the name the plan gives
+ * it there (`hostName`), where its own is one every HTML element has.
+ */
+export const propertyOf = (prop: PropPlan): string =>
+  (prop.hostName ?? prop.name).replace(/-([a-z0-9])/g, (_, next: string) => next.toUpperCase());
 
 /** A prop of a visual element: an attribute in kebab case and a property. */
 export interface VisualProp {
+  /** Its name in the plan. */
   readonly name: string;
+  readonly property: string;
   readonly attribute: string;
-  /** 1 boolean, 2 string, 4 number, 6 a number where it reads as one. */
-  readonly kind: 1 | 2 | 4 | 6;
+  /** 1 boolean, 2 string, 4 number, 6 a number where it reads as one, 12 a number or a list of them. */
+  readonly kind: VisualKind;
   readonly ts: string;
+  /** Names in `ts` that are types of Core's. */
+  readonly names: readonly string[];
+  /** A flag whose `false` is not the same as leaving it out. */
+  readonly optional?: true;
   readonly default?: string | number | boolean;
   readonly description?: string;
 }
@@ -94,6 +112,8 @@ export interface Visual {
   readonly props: readonly VisualProp[];
   /** Each part's `data-part`, by the part's name. */
   readonly markers: Readonly<Record<string, string>>;
+  /** Its named slots: each a child of the consumer's, marked with `slot`. */
+  readonly slots: readonly string[];
   /**
    * Where the root is an element the consumer writes inside: the tag the tests write, and what
    * each tag it may have then carries with no attribute.
@@ -107,8 +127,28 @@ export interface Visual {
   readonly parts: Readonly<Record<string, VisualPart>>;
 }
 
-/** The one element a part renders, with only the consumer's content in it. */
-function ownElement(part: PartPlan): PlanElement {
+/** What a named slot's content stands in: the consumer's own node has its classes instead. */
+interface Holder {
+  readonly slot: string;
+  readonly element: PlanElement;
+}
+
+/** `when(slotted(name), [el(tag, { class, children: [slot(name)] })])`, or nothing. */
+function holderOf(node: PlanNode): Holder | undefined {
+  if (typeof node !== "object" || node.$ !== "when" || (node.otherwise ?? []).length > 0) return;
+  const test = node.test as Ref;
+  const [element, ...rest] = node.show;
+  if (rest.length > 0 || typeof element !== "object" || element.$ !== "el") return;
+  const { $, tag, class: _, children, ...more } = element;
+  const [slot, ...others] = (children ?? []) as readonly PlanNode[];
+  if (typeof tag !== "string" || others.length > 0 || Object.values(more).some(Boolean)) return;
+  if (typeof slot !== "object" || slot.$ !== "slot" || !slot.name) return;
+  if (test.$ !== "slotted" || test.cleared || test.name !== slot.name) return;
+  return { slot: slot.name, element };
+}
+
+/** The one element a part renders, with only the consumer's content in it, and what that is in. */
+function ownElement(part: PartPlan, holders: Holder[] = []): PlanElement {
   if (
     part.layer ||
     part.focus ||
@@ -126,7 +166,11 @@ function ownElement(part: PartPlan): PlanElement {
   const element = only as PlanElement;
   if (typeof element.tag !== "string")
     throw new VisualGap(`${part.name}: its own element has no tag of its own`);
-  const children = (element.children ?? []) as readonly PlanNode[];
+  const children = ((element.children ?? []) as readonly PlanNode[]).filter((child) => {
+    const holder = part.root ? holderOf(child) : undefined;
+    if (holder) holders.push(holder);
+    return holder === undefined;
+  });
   if (children.some((child) => typeof child !== "object" || child.$ !== "slot" || child.name))
     throw new VisualGap(`${part.name}: its element holds more than the consumer's content`);
   for (const field of ["on", "refuse", "properties", "formReset", "validity"] as const)
@@ -135,20 +179,24 @@ function ownElement(part: PartPlan): PlanElement {
   return element;
 }
 
-function kindOf(prop: PropPlan, part: string): 1 | 2 | 4 | 6 {
+function kindOf(prop: PropPlan, part: string): VisualKind {
   const kinds = [...prop.type.kinds].sort().join("|");
   if (kinds === "boolean") return 1;
   if (kinds === "string") return 2;
   if (kinds === "number") return 4;
   if (kinds === "number|string") return 6;
+  if (kinds === "array|number") return 12;
   throw new VisualGap(`${part}: the prop "${prop.name}" (${prop.type.ts}) is no scalar attribute`);
 }
 
 const propOf = (prop: PropPlan, part: string, attribute: string): VisualProp => ({
   name: prop.name,
+  property: propertyOf(prop),
   attribute,
   kind: kindOf(prop, part),
   ts: prop.type.ts,
+  names: prop.type.names,
+  ...(prop.optional && kindOf(prop, part) === 1 ? { optional: true as const } : {}),
   ...(prop.default === undefined ? {} : { default: prop.default }),
   ...(prop.description === undefined ? {} : { description: prop.description }),
 });
@@ -160,6 +208,8 @@ interface Reader {
   read(name: string): string;
   /** A Core function, by name: imported. */
   core(name: string): string;
+  /** Whether a slot of the root's has something in it. */
+  slotted?(name: string): string;
 }
 
 /** An expression of the plan as code. */
@@ -197,6 +247,9 @@ function code(value: unknown, r: Reader): string {
       const text = `\`${pieces.map((each) => (typeof each === "object" && each !== null ? `\${${code(each, r)}}` : String(each).replace(/[`\\$]/g, "\\$&"))).join("")}\``;
       return absent.length === 0 ? text : `(${absent.join(" || ")} ? undefined : ${text})`;
     }
+    case "slotted":
+      if (!r.slotted || e.cleared) throw new VisualGap("a visual element's part has no slots");
+      return r.slotted(String(e.name));
     case "core":
       if (!(String(e.name) in CORE))
         throw new VisualGap(`a visual element does not call Core's \`${e.name}\``);
@@ -234,6 +287,9 @@ function worked(value: unknown, props: Readonly<Record<string, unknown>>): unkno
       const pieces = (e.of as unknown[]).map(of);
       return pieces.includes(undefined) ? undefined : pieces.join("");
     }
+    // The cases have nothing in a slot.
+    case "slotted":
+      return false;
     case "core":
       return (CORE[String(e.name)] as (...args: unknown[]) => unknown)(
         ...(e.args as unknown[]).map(of),
@@ -362,9 +418,12 @@ function literals(prop: PropPlan): (string | number)[] {
   return values.every((each) => each !== null) ? (values as (string | number)[]) : [];
 }
 
+type Sample = string | number | boolean | readonly number[];
+
 /** The values of a prop a test tries: every one its type names, else one of its kind. */
-function samples(prop: VisualProp, plan: PropPlan): (string | number | boolean)[] {
+function samples(prop: VisualProp, plan: PropPlan): Sample[] {
   if (prop.kind === 1) return [true, false];
+  if (prop.kind === 12) return [4, [4, 2.5]];
   const named = literals(plan);
   if (named.length > 0) return named;
   if (prop.kind === 2) return ["24rem"];
@@ -384,7 +443,7 @@ function casesOf(
   for (const prop of props)
     for (const value of samples(prop, plans.find((each) => each.name === prop.name) as PropPlan))
       cases.push({
-        attributes: { [prop.attribute]: value === true ? "" : String(value) },
+        attributes: { [prop.attribute]: value === true ? "" : [value].flat().join(" ") },
         written: written({ ...defaults, [prop.name]: value }),
       });
   return cases;
@@ -401,7 +460,8 @@ export function buildVisual(
   if (plan.controller !== undefined) throw new VisualGap(`${plan.name} has a controller`);
   const tag = `wui-${kebab(plan.name)}`;
   const className = `Wui${plan.name}Element`;
-  const top = ownElement(root);
+  const holders: Holder[] = [];
+  const top = ownElement(root, holders);
   const props = root.props.map((prop) =>
     propOf(prop, root.name, kebab(prop.hostName ?? prop.name)),
   );
@@ -410,9 +470,15 @@ export function buildVisual(
     cores.add(name);
     return name;
   };
+  /** A prop's property, by its name in the plan. */
+  const property = (name: string) => props.find((prop) => prop.name === name)?.property ?? name;
   const host: Reader = {
-    read: (name) => (IDENTIFIER.test(name) ? `host.${name}` : `host[${q(name)}]`),
+    read: (name) => {
+      const own = property(name);
+      return IDENTIFIER.test(own) ? `host.${own}` : `host[${q(own)}]`;
+    },
     core,
+    slotted: (name) => `slotted(host, ${q(name)})`,
   };
 
   // The root: the element itself where it can stand in for the plan's tag; where the tag is one
@@ -480,10 +546,19 @@ export function buildVisual(
   }
 
   const rootCode = writeCode(top, rootMarks, host);
+  const slotLines = holders.map(
+    ({ slot, element }) =>
+      `${q(slot)}: (node: HTMLElement) => { ${writeCode(element, { provides: [] }, { read: host.read, core })} },`,
+  );
   const lines: string[] = [];
-  for (const name of [...cores].sort()) lines.push(`import { ${name} } from "@weiui/core/dom";`);
+  const types = [...new Set(props.flatMap((prop) => prop.names))].sort();
+  if (cores.size > 0) {
+    const names = [...[...cores].sort(), ...types.map((name) => `type ${name}`)];
+    lines.push(`import { ${names.join(", ")} } from "@weiui/core";`);
+  } else if (types.length > 0)
+    lines.push(`import type { ${types.join(", ")} } from "@weiui/core";`);
   lines.push(
-    'import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";',
+    `import { defineVisual, put, ${/\bslotted\(/.test(rootCode) ? "slotted, " : ""}type VisualFamily, WuiVisualElement } from "./runtime/visual.js";`,
   );
   lines.push("");
   lines.push(
@@ -493,13 +568,14 @@ export function buildVisual(
   lines.push(`  t: ${q(plan.component)},`);
   lines.push(`  k: ${q(Object.values(markers))},`);
   lines.push(
-    `  p: { ${props.map((prop) => `${q(prop.name)}: [${prop.kind}${prop.default === undefined ? "" : `, ${q(prop.default)}`}]`).join(", ")} },`,
+    `  p: { ${props.map((prop) => `${q(prop.property)}: [${prop.kind}${prop.optional ? ", null" : prop.default === undefined ? "" : `, ${q(prop.default)}`}]`).join(", ")} },`,
   );
-  if (own !== undefined) lines.push(`  o: [${q(own.pattern)}, ${q(own.prop)}],`);
+  if (own !== undefined) lines.push(`  o: [${q(own.pattern)}, ${q(property(own.prop))}],`);
   lines.push(
     `  r: (node: HTMLElement${/\bhost\b/.test(rootCode) ? `, host: ${className}` : ""}) => { ${rootCode} },`,
   );
   if (partLines.length > 0) lines.push(`  parts: { ${partLines.join("\n")} },`);
+  if (slotLines.length > 0) lines.push(`  s: { ${slotLines.join("\n")} },`);
   if (partAttributes.size > 0) lines.push(`  a: ${q([...partAttributes])},`);
   lines.push("};");
   lines.push("");
@@ -512,7 +588,7 @@ export function buildVisual(
       : `Its root is the ${[...own.tags.keys()].map((each) => `\`<${each}>\``).join(", ")} the consumer writes in the element`;
   lines.push(
     doc(
-      `\`<${tag}>\`: ${plan.name}. ${where}; the element writes the component's classes and attributes on it${marked.length > 0 ? `, and on its parts, the consumer's nodes marked ${marked.join(", ")}` : ""}, and makes no node of its own.`,
+      `\`<${tag}>\`: ${plan.name}. ${where}; the element writes the component's classes and attributes on it${marked.length > 0 ? `, and on its parts, the consumer's nodes marked ${marked.join(", ")}` : ""}${holders.length > 0 ? `, and on its children marked ${holders.map(({ slot }) => `\`slot="${slot}"\``).join(", ")}` : ""}, and makes no node of its own.`,
     ).trimEnd(),
   );
   lines.push(`export class ${className} extends WuiVisualElement {`);
@@ -526,7 +602,7 @@ export function buildVisual(
       ).trimEnd(),
     );
     lines.push(
-      `  declare ${prop.name}: ${prop.ts}${prop.default === undefined ? " | undefined" : ""};`,
+      `  declare ${prop.property}: ${prop.ts}${prop.default === undefined ? " | undefined" : ""};`,
     );
   }
   lines.push("}");
@@ -570,6 +646,7 @@ export function buildVisual(
     className,
     props,
     markers,
+    slots: holders.map(({ slot }) => slot),
     ...(rootOf === undefined ? {} : { root: rootOf }),
     source: `${lines.join("\n")}\n`,
     anatomy: {
@@ -578,6 +655,9 @@ export function buildVisual(
       file,
       attributes: Object.fromEntries(props.map((prop) => [prop.name, prop.attribute])),
       properties: [],
+      ...(holders.length === 0
+        ? {}
+        : { inner: [...holders.map(({ slot }) => ({ slot })), { slot: "default" }] }),
       // The root the consumer writes inside, by the tag its prop names.
       ...(own === undefined
         ? {}

@@ -113,7 +113,7 @@ for (const viewport of viewports) {
       await page.goto("/docs/components/button");
       await page.waitForLoadState("networkidle");
       const ids = await page.evaluate(() =>
-        [...document.querySelectorAll(".wui-prose h2[id], .wui-prose h3[id]")]
+        [...document.querySelectorAll(".wui-docs-prose h2[id], .wui-docs-prose h3[id]")]
           .map((heading) => heading.id)
           .slice(1, 5),
       );

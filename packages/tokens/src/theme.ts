@@ -20,6 +20,13 @@ import { sourceTokens } from "./sources";
 import type { FlatToken } from "./types";
 
 export type Density = "compact" | "comfortable" | "spacious";
+/**
+ * What raises one surface over another. `flat`: a line around it and a soft shadow. `lit`: one lamp,
+ * at the top start of the window. It leaves a glow of the brand on the page, a bright edge on the
+ * side of a surface that faces it and the shadow on the other, and what floats over the content is
+ * glass. Buttons and fields are capsules.
+ */
+export type Depth = "flat" | "lit";
 export type Scheme = "light" | "dark";
 
 export interface ThemeFonts {
@@ -40,6 +47,8 @@ export interface ThemeInput {
   radius?: number;
   /** Spacing scale: `compact` ×0.75, `comfortable` ×1 (today), `spacious` ×1.25, rounded to 0.5px. */
   density?: Density;
+  /** What raises a surface: `flat` (today), or `lit` by one lamp. */
+  depth?: Depth;
   fonts?: ThemeFonts;
 }
 
@@ -108,6 +117,7 @@ export const DEFAULT_THEME_INPUT: Readonly<Required<Omit<ThemeInput, "fonts">>> 
   neutral: "oklch(0.551 0.018 240)",
   radius: 1,
   density: "comfortable",
+  depth: "flat",
   fonts: {
     sans: "'Inter', system-ui, sans-serif",
     mono: "'JetBrains Mono', monospace",
@@ -116,7 +126,7 @@ export const DEFAULT_THEME_INPUT: Readonly<Required<Omit<ThemeInput, "fonts">>> 
 };
 
 const DENSITY_SCALE: Record<Density, number> = { compact: 0.75, comfortable: 1, spacious: 1.25 };
-const INPUT_KEYS = ["brand", "neutral", "radius", "density", "fonts"];
+const INPUT_KEYS = ["brand", "neutral", "radius", "density", "depth", "fonts"];
 const FONT_KEYS = ["sans", "mono", "display"] as const;
 /** Solved ratios clear their target by this much, so rounding in any consumer's math cannot tip them under. */
 const MARGIN = 0.01;
@@ -191,6 +201,7 @@ interface Normalized {
   neutral: Oklch;
   radius: number;
   density: Density;
+  depth: Depth;
   fonts: Required<ThemeFonts>;
 }
 
@@ -208,13 +219,16 @@ export function createTheme(input: ThemeInput): Theme {
   const pairs: ThemePair[] = [];
   const schemes = {} as Record<Scheme, Map<string, string>>;
   for (const scheme of ["light", "dark"] as const) {
-    const preferred = preferredColors(scheme, ramps, template);
+    const preferred = preferredColors(scheme, ramps, template, options.depth);
     schemes[scheme] = solveScheme(scheme, preferred, adjustments, pairs);
   }
   const radiusTokens = new Set(["shape.radius.none", "shape.radius.full"]);
-  const build = (scheme: Scheme): FlatToken[] =>
-    base.map(({ path, token }) => {
+  const build = (scheme: Scheme): FlatToken[] => {
+    const lit = options.depth === "lit" ? litTokens(scheme, options) : undefined;
+    return base.map(({ path, token }) => {
       const key = path.join(".");
+      const light = lit?.get(key);
+      if (light !== undefined) return { path, token: { ...token, $value: light } };
       const solved = schemes[scheme].get(key);
       if (solved !== undefined)
         return { path, token: { ...token, $value: solved, $type: "color" } };
@@ -236,6 +250,7 @@ export function createTheme(input: ThemeInput): Theme {
       }
       return { path, token: { ...token } };
     });
+  };
   return { light: build("light"), dark: build("dark"), pairs, adjustments };
 }
 
@@ -274,6 +289,11 @@ function normalize(input: unknown): Normalized {
     );
   }
 
+  const depth = record.depth ?? DEFAULT_THEME_INPUT.depth;
+  if (depth !== "flat" && depth !== "lit") {
+    throw new ThemeInputError(`"depth" must be "flat" or "lit"; got ${describe(depth)}`);
+  }
+
   const fontsInput = record.fonts ?? {};
   if (typeof fontsInput !== "object" || fontsInput === null || Array.isArray(fontsInput)) {
     throw new ThemeInputError(`"fonts" must be an object like { sans: "'Inter', sans-serif" }`);
@@ -303,7 +323,7 @@ function normalize(input: unknown): Normalized {
       fontRecord.sans === undefined ? DEFAULT_THEME_INPUT.fonts.display : sans,
     ),
   };
-  return { brand, neutral, radius, density: density as Density, fonts };
+  return { brand, neutral, radius, density: density as Density, depth, fonts };
 }
 
 function readColor(name: string, value: unknown): Oklch {
@@ -402,10 +422,30 @@ function preferredColors(
   scheme: Scheme,
   ramps: Ramps,
   template: Map<string, string | number>,
+  depth: Depth,
 ): Map<string, Oklch> {
   const n = ramps.neutral;
   const status = (key: string) => parseColor(String(template.get(key))) as Oklch;
   const light = scheme === "light";
+  // By lamplight the page is darker than what is raised over it, in both schemes.
+  const at = ramps.neutralAt;
+  const surfaces: [string, Oklch][] =
+    depth === "flat"
+      ? []
+      : light
+        ? [
+            ["color.background", at(0.948, 0.006)],
+            ["color.muted", at(0.915, 0.007)],
+            ["surface.sunken", at(0.928, 0.007)],
+          ]
+        : [
+            ["color.background", at(0.165, 0.007)],
+            ["color.card", at(0.215, 0.007)],
+            ["color.muted", at(0.29, 0.008)],
+            ["surface.raised", at(0.215, 0.007)],
+            ["surface.overlay", at(0.25, 0.008)],
+            ["surface.sunken", at(0.14, 0.006)],
+          ];
   const entries: [string, Oklch][] = [
     ["color.background", light ? n("0") : n("950")],
     ["color.foreground", light ? n("950") : n("50")],
@@ -428,8 +468,116 @@ function preferredColors(
     ["color.success-foreground", n("0")],
     ["color.warning", status("color.warning")],
     ["color.warning-foreground", n("950")],
+    ...surfaces,
   ];
   return new Map(entries);
+}
+
+/**
+ * Lamplight (`depth: "lit"`): the tokens that are no color of one surface. The lamp has the hue of
+ * the brand and stands where the navigation of an `AppShell` begins; the far corner of the page
+ * goes cool. None of these stands behind body text on its own: words are on a surface.
+ */
+function litTokens(scheme: Scheme, { brand }: Normalized): Map<string, string> {
+  const light = scheme === "light";
+  const hue = Number(brand.h.toFixed(1));
+  // Gray stays gray: a brand without a hue has a white lamp.
+  const warmth = Math.min(1, brand.c / 0.08);
+  const lamp = (l: number, c: number, alpha: number) =>
+    `oklch(${l} ${Number((c * warmth).toFixed(4))} ${hue} / ${alpha})`;
+  const shade = (alpha: number) =>
+    light ? `oklch(0.31 0.025 275 / ${alpha})` : `oklch(0 0 0 / ${alpha})`;
+  const glow = (size: string, at: string, color: string, to: string) =>
+    `radial-gradient(${size} at ${at}, ${color}, transparent ${to})`;
+  // Away from the lamp: to the end and down. The nearer the surface, the shorter and the sharper.
+  const cast = (x: number, y: number, blur: number, spread: number, alpha: number) =>
+    `${x}px ${y}px ${blur}px ${spread}px ${shade(alpha)}`;
+  const shadows = light
+    ? [
+        cast(0, 1, 1, 0, 0.05),
+        `${cast(1, 2, 3, 0, 0.05)}, ${cast(6, 12, 28, -14, 0.18)}`,
+        `${cast(1, 3, 6, 0, 0.06)}, ${cast(10, 20, 44, -18, 0.26)}`,
+        `${cast(2, 4, 8, 0, 0.06)}, ${cast(14, 26, 60, -20, 0.3)}`,
+        `${cast(2, 6, 12, 0, 0.08)}, ${cast(20, 40, 90, -24, 0.38)}`,
+      ]
+    : [
+        cast(0, 1, 1, 0, 0.3),
+        `${cast(2, 3, 6, 0, 0.3)}, ${cast(8, 18, 34, -16, 0.7)}`,
+        `${cast(2, 4, 8, 0, 0.35)}, ${cast(12, 24, 50, -18, 0.78)}`,
+        `${cast(2, 4, 10, 0, 0.4)}, ${cast(16, 30, 70, -20, 0.85)}`,
+        `${cast(3, 6, 14, 0, 0.45)}, ${cast(22, 44, 100, -24, 0.9)}`,
+      ];
+  const [least, small, middle, large, most] = shadows as [string, string, string, string, string];
+  return new Map([
+    [
+      "surface.ambient",
+      [
+        glow(
+          "min(48rem, 90vw) min(35rem, 64vw)",
+          "7.5rem 3.75rem",
+          light ? lamp(0.84, 0.125, 0.4) : lamp(0.78, 0.13, 0.17),
+          "68%",
+        ),
+        glow(
+          "min(94rem, 170vw) min(56rem, 110vw)",
+          "4% -12%",
+          light ? lamp(0.87, 0.105, 0.24) : lamp(0.78, 0.13, 0.09),
+          "70%",
+        ),
+        glow(
+          "min(75rem, 150vw) min(56rem, 120vw)",
+          "104% 112%",
+          light ? "oklch(0.75 0.08 264 / 0.32)" : "oklch(0.53 0.09 270 / 0.15)",
+          "66%",
+        ),
+      ].join(", "),
+    ],
+    [
+      "surface.edge",
+      light
+        ? `linear-gradient(150deg, oklch(1 0 0), oklch(1 0 0 / 0.35) 32%, ${shade(0.05)} 62%, ${shade(0.1)})`
+        : `linear-gradient(150deg, ${lamp(0.92, 0.075, 0.46)}, ${lamp(0.95, 0.03, 0.12)} 30%, oklch(1 0 0 / 0.04) 62%, oklch(1 0 0 / 0.07))`,
+    ],
+    ["surface.glint", light ? "oklch(1 0 0 / 0.85)" : lamp(0.92, 0.075, 0.26)],
+    ["surface.line", light ? shade(0.045) : "oklch(1 0 0 / 0.035)"],
+    ["surface.control", light ? "oklch(1 0 0 / 0.62)" : "oklch(0.98 0.01 90 / 0.065)"],
+    ["surface.selected", light ? "oklch(1 0 0)" : "oklch(0.98 0.01 90 / 0.1)"],
+    ["surface.selected-shadow", small],
+    ["surface.thumb", light ? "oklch(1 0 0)" : "oklch(0.98 0.01 90 / 0.17)"],
+    ["surface.glass", light ? "oklch(1 0 0 / 0.7)" : "oklch(0.225 0.006 285 / 0.66)"],
+    [
+      "surface.glass-filter",
+      light
+        ? "blur(28px) saturate(1.7) brightness(1.08)"
+        : "blur(28px) saturate(1.6) brightness(0.72)",
+    ],
+    [
+      "surface.accent",
+      `linear-gradient(135deg, ${lamp(0.885, 0.095, 1)}, ${lamp(0.735, 0.13, 1)} 60%, ${lamp(0.655, 0.125, 1)})`.replaceAll(
+        " / 1)",
+        ")",
+      ),
+    ],
+    ["shape.radius.control", "9999px"],
+    // Sheets come in fast and settle; what slides in its tray, or gives under a press, springs.
+    ["motion.easing.emphasized", "cubic-bezier(0.32, 0.72, 0, 1)"],
+    [
+      "motion.easing.spring",
+      "linear(0, 0.021 2.75%, 0.086 6%, 0.229 10.75%, 0.572 21%, 0.73 26.75%, 0.85 32.5%, 0.937 38.5%, 0.995 45.5%, 1.026 54.5%, 1.023 70.75%, 1)",
+    ],
+    ["shadow.xs", least],
+    ["shadow.sm", small],
+    ["shadow.base", small],
+    ["shadow.md", middle],
+    ["shadow.lg", large],
+    ["shadow.xl", most],
+    ["shadow.2xl", most],
+    ["elevation.1", least],
+    ["elevation.2", small],
+    ["elevation.3", middle],
+    ["elevation.4", large],
+    ["elevation.5", most],
+  ]);
 }
 
 // --- solving ------------------------------------------------------------------------------------

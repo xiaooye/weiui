@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/text.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 29f62af8b481c6a2
+// @generated 616d33adc87bf3b3
 import { defineText } from "../../text";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
@@ -10,6 +10,10 @@ visualTests("Text", defineText, {
     size: ["size", "base"],
     color: ["color", "foreground"],
     weight: ["weight", null],
+    leading: ["leading", null],
+    numeric: ["numeric", null],
+    lines: ["lines", null],
+    textFocus: ["text-focus", null],
     as: ["as", "p"],
   },
   root: {
@@ -82,6 +86,22 @@ visualTests("Text", defineText, {
       },
     },
     {
+      attributes: { size: "2xl" },
+      written: {
+        classes: ["wui-text", "wui-text--2xl"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { size: "4xl" },
+      written: {
+        classes: ["wui-text", "wui-text--4xl"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
       attributes: { color: "foreground" },
       written: {
         classes: ["wui-text", "wui-text--base"],
@@ -122,6 +142,14 @@ visualTests("Text", defineText, {
       },
     },
     {
+      attributes: { color: "warning" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-text--warning"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
       attributes: { weight: "regular" },
       written: {
         classes: ["wui-text", "wui-text--base", "wui-text--weight-regular"],
@@ -149,6 +177,78 @@ visualTests("Text", defineText, {
       attributes: { weight: "bold" },
       written: {
         classes: ["wui-text", "wui-text--base", "wui-text--weight-bold"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { leading: "tight" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-text--leading-tight"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { leading: "normal" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-text--leading-normal"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { leading: "relaxed" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-text--leading-relaxed"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { leading: "loose" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-text--leading-loose"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { numeric: "" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-text--numeric"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { numeric: "false" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { lines: "3" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-lines"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { "--wui-lines": "3" },
+      },
+    },
+    {
+      attributes: { "text-focus": "" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-text--turn"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { "text-focus": "false" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-text--turn", "wui-text--waiting"],
         attributes: { "data-wui-component": "text", "data-part": "root" },
         style: {},
       },

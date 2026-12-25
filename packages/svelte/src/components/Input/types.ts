@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 36c269f6e5cff013
+// @generated 630b5de2b620b688
 import type { InputPurpose } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -21,6 +21,7 @@ export interface InputProps
     | "disabled"
     | "readOnly"
     | "size"
+    | "variant"
     | "onValueChange"
     | "startAddon"
     | "prefix"
@@ -58,6 +59,12 @@ export interface InputProps
   readOnly?: boolean;
   /** @remarks Height, padding and typography scale of the input. */
   size?: "sm" | "md" | "lg";
+  /**
+   * @remarks `bare` has no frame and no ground: the one field of a panel that is all about it. It
+   * has no focus ring either: the panel around it is what shows that one is in it, as a dialog
+   * that opens with it does.
+   */
+  variant?: "field" | "bare";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
   /** The content of its startAddon slot. */

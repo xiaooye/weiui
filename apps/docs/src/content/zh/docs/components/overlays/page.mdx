@@ -1,8 +1,10 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { DialogDemo } from "../../../../../components/demos/DialogDemo";
+import { DialogScreenDemo } from "../../../../../components/demos/DialogScreenDemo";
 import { DrawerDemo } from "../../../../../components/demos/DrawerDemo";
 import { PopoverDemo } from "../../../../../components/demos/PopoverDemo";
 import { TooltipDemo } from "../../../../../components/demos/TooltipDemo";
+import { MenuContextDemo } from "../../../../../components/demos/MenuContextDemo";
 import { MenuDemo } from "../../../../../components/demos/MenuDemo";
 
 # 浮层组件
@@ -60,6 +62,38 @@ import {
 
 `<DialogContent>` 自带遮罩，也就是它的 `::backdrop`，不需要再写 `<DialogOverlay>`。要修改遮罩，先给内容加上自己的类名，如 `<DialogContent className="my-dialog">`，再在样式表里设置颜色：`.my-dialog::backdrop { background-color: oklch(0 0 0 / 0.7); }`。模态对话框旁边的 `DialogOverlay` 只在不支持顶层的浏览器里显示；和其他对话框部件一样，它要放在 `<Dialog>` 内部。
 
+### 铺满窗口，或靠近顶部
+
+`size="screen"` 铺满整个窗口，适合图片、影片和歌词。其中的内容会避开安全区，`ScrollArea` 占满其余部分留下的高度。直接写在里面的标题和空的 `DialogClose` 排成第一行。手指向下拖动即可关闭（内容本身需要上下滑动时，设置 `swipeable={false}`）。`tone="dark"` 让内容始终使用深色主题，不受页面主题影响。设置 `keepDock` 后，[AppShell](/docs/components/layout#appshell) 的播放条保留在对话框上方并可操作。此时对话框不是模态的，但页面的其余部分仍无法操作。
+
+`placement="top"` 让面板靠近窗口顶部，最宽 640 像素，适合搜索。结果增减时，面板的顶边保持不动。
+
+两者关闭时都会淡出，淡出结束后内容才从页面移除。
+
+<Preview label="铺满窗口的图片，以及搜索">
+  <DialogScreenDemo />
+</Preview>
+
+```tsx
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+  Image,
+} from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger className="wui-button wui-button--outline">Look at the picture</DialogTrigger>
+  <DialogContent size="screen" tone="dark">
+    <DialogTitle>Harbour lights</DialogTitle>
+    <DialogClose />
+    <Image src="/harbour.jpg" alt="Hills over a harbour, under a low sun" ratio="16 / 9" />
+  </DialogContent>
+</Dialog>
+```
+
 ### 属性
 
 在根部件 `<Dialog>` 上配置打开状态。
@@ -73,6 +107,7 @@ import {
 - `aria-modal="true"`、`role="dialog"`
 - 打开时锁定 body 的滚动
 - 支持顶层渲染，避开父容器的 `z-index` 限制。
+- 设置 `keepDock` 后，Tab 在对话框和底座之间移动
 
 ## 文字提示（Tooltip）
 
@@ -217,12 +252,75 @@ const exit = () => console.log("exit");
 </Menu>
 ```
 
+### 条目菜单
+
+用 `MenuContextTrigger` 包住菜单所属的内容，例如一张卡片或一行。右键在指针处打开菜单，长按（520 毫秒）在手指处打开，菜单键或 Shift+F10 在焦点处打开。其中的文本输入框仍使用浏览器自带的菜单。请为同一个菜单保留可见的 `MenuTrigger`：不是每个人都能长按，也不是每个人都知道可以长按。
+
+<Preview label="在封面上点右键或长按">
+  <MenuContextDemo />
+</Preview>
+
+```tsx
+import { MoreHorizontal } from "@weiui/icons/react";
+import {
+  Button,
+  Card,
+  ListItem,
+  Menu,
+  MenuContent,
+  MenuContextTrigger,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@weiui/react";
+
+const save = () => console.log("saved");
+const remove = () => console.log("removed");
+
+<Menu>
+  <MenuContextTrigger>
+    <Card variant="outlined">
+      <ListItem
+        variant="bare"
+        href="/books/harbour-lights"
+        title="Harbour lights"
+        meta="12 pages left"
+        trailing={
+          <MenuTrigger asChild>
+            <Button variant="ghost" color="neutral" iconOnly aria-label="More for Harbour lights">
+              <MoreHorizontal />
+            </Button>
+          </MenuTrigger>
+        }
+      />
+    </Card>
+  </MenuContextTrigger>
+  <MenuContent narrow="sheet" title="Harbour lights">
+    <MenuItem onSelect={() => save()}>Save for later</MenuItem>
+    <MenuItem dim description="No connection" onSelect={() => console.log("offline")}>
+      Download
+    </MenuItem>
+    <MenuSeparator />
+    <MenuItem color="destructive" onSelect={() => remove()}>
+      Remove from the shelf
+    </MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+在手机上，`narrow="sheet"` 让菜单变成贴着屏幕底边的面板，`title` 显示在顶部，手指往下拉即可关闭。在 Elements 中，需要自己写出面板，用 `<div data-part="sheet">` 包住菜单项，图标则写成 `<span data-part="itemIcon">`。
+
+- `icon`、`description` 和 `shortcut` 补充说明一项。触摸屏上的贴底面板不显示 `shortcut`。`color="destructive"` 标出会删除内容的项。
+- `dim` 让一项变淡但仍可选择，选择后请告诉用户为什么暂时不行。`disabled` 则完全不能选择。
+- `closeOnSelect={false}` 让菜单在选择后保持打开，便于连续勾选几项。
+
 ### 键盘
 - ArrowUp / ArrowDown 在菜单项之间移动焦点
 - 键入查找：输入任意字母，焦点跳到下一个以该字符串开头的菜单项
 - 导航时跳过禁用的菜单项
 - Enter / Space 触发当前聚焦的菜单项
 - 按 Escape 关闭
+- 焦点在 `MenuContextTrigger` 或其中的内容上时，按菜单键或 Shift+F10 在该处打开菜单
 
 ### 位置
 菜单以触发器为锚点，通过 `position: fixed` 定位，靠近视口边缘时自动翻转。浏览器顶层或 Portal 渲染可避开滚动容器的裁剪。

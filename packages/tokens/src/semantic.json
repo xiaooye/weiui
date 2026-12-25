@@ -26,7 +26,18 @@
   "surface": {
     "raised": { "$value": "{color.neutral.0}" },
     "overlay": { "$value": "{color.neutral.0}" },
-    "sunken": { "$value": "{color.neutral.50}" }
+    "sunken": { "$value": "{color.neutral.50}" },
+    "control": { "$value": "color-mix(in oklch, var(--wui-color-foreground) 7%, transparent)" },
+    "selected": { "$value": "color-mix(in oklch, var(--wui-color-foreground) 7%, transparent)" },
+    "selected-shadow": { "$value": "none" },
+    "thumb": { "$value": "var(--wui-surface-raised)" },
+    "glass": { "$value": "var(--wui-surface-overlay)" },
+    "glass-filter": { "$value": "none" },
+    "line": { "$value": "var(--wui-color-border)" },
+    "edge": { "$value": "none" },
+    "glint": { "$value": "transparent" },
+    "accent": { "$value": "none" },
+    "ambient": { "$value": "none" }
   },
   "elevation": {
     "0": { "$value": "none" },

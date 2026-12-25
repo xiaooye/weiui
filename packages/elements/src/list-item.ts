@@ -1,0 +1,556 @@
+// Generated from packages/core/src/blueprint/components/list-item.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
+// @generated e76e30c516fedad6
+import { cssLength, type ListItemAction, listItemStrings, readDirection } from "@weiui/core";
+import { createListItemController } from "@weiui/core/controllers";
+import { cctx } from "./runtime/cctx.js";
+import { ctx } from "./runtime/context.js";
+import { effects } from "./runtime/effects.js";
+import {
+  type Dyn,
+  define,
+  type Family,
+  type Place,
+  WuiElement,
+  w,
+  type X,
+} from "./runtime/element.js";
+import { hear, ls } from "./runtime/listens.js";
+import { binding } from "./runtime/models.js";
+import { el, hide, lit, slot, slotted, text } from "./runtime/render.js";
+
+/** The events `<wui-list-item>` and its parts dispatch. */
+export interface WuiListItemEventMap extends Omit<HTMLElementEventMap, "select"> {
+  /**
+   * ListItem's `select`, dispatched on its element; it bubbles. The detail is what Core reports
+   * with it.
+   */
+  select: CustomEvent<unknown>;
+}
+
+/** ListItem's plan, compiled: its parts, its models and its controller. */
+const family: Family = {
+  t: "list-item",
+  root: {
+    n: "ListItem",
+    r: (x: X, pl: Place) => {
+      el(
+        x,
+        pl,
+        "1",
+        { m: ["div", "root", 1] },
+        (node: Element) => {
+          w(
+            x,
+            node,
+            x.c.getRootProps?.(),
+            [
+              "wui-list-item",
+              ((x.p("density") ??
+                (cctx(x, "wui-list", ["density"]) as unknown as Dyn)?.density ??
+                "comfortable") as unknown) === "dense"
+                ? "wui-list-item--dense"
+                : undefined,
+              ((x.p("density") ??
+                (cctx(x, "wui-list", ["density"]) as unknown as Dyn)?.density ??
+                "comfortable") as unknown) === "relaxed"
+                ? "wui-list-item--relaxed"
+                : undefined,
+              !((x.c.getElement?.() as unknown) === "div") ? "wui-list-item--pressable" : undefined,
+              x.c.isSwipeable?.() ? "wui-list-item--swipeable" : undefined,
+              slotted(x, "leading") ? "wui-list-item--led" : undefined,
+              slotted(x, "description") || x.p("description") !== undefined
+                ? "wui-list-item--described"
+                : undefined,
+              slotted(x, "trailing") && !slotted(x, "meta") ? "wui-list-item--control" : undefined,
+              x.p("read") ? "wui-list-item--read" : undefined,
+              x.p("current") ? "wui-list-item--current" : undefined,
+              x.p("unlined") ? "wui-list-item--unlined" : undefined,
+              x.p("metaWidth") !== undefined ? "wui-list-item--meta-width" : undefined,
+              x.p("trailingWidth") !== undefined ? "wui-list-item--trailing-width" : undefined,
+              x.p("status") === undefined || x.p("status") === null
+                ? undefined
+                : `wui-list-item--status-${x.p("status")}`,
+              (
+                {
+                  row: "wui-list-item--row",
+                  bare: "wui-list-item--bare",
+                  cover: "wui-list-item--cover",
+                } as Record<string, string>
+              )[String(x.p("variant") ?? "row")],
+              ({ warning: "wui-list-item--warning" } as Record<string, string>)[
+                String(x.p("color") ?? "default")
+              ],
+            ],
+            {
+              d: {
+                role:
+                  cctx(x, "wui-list", ["density"]) !== undefined ||
+                  ctx(x, "wui-list-group") !== undefined
+                    ? "listitem"
+                    : undefined,
+              },
+              s: {
+                "--wui-list-item-meta-width": cssLength(x.p("metaWidth") as never),
+                "--wui-list-item-trailing-width": cssLength(x.p("trailingWidth") as never),
+              },
+            },
+          );
+        },
+        (pl: Place) => {
+          if (x.c.getAction?.("start") !== undefined) {
+            el(
+              x,
+              pl,
+              "3",
+              { m: ["div", "action"] },
+              (node: Element) => {
+                w(x, node, x.c.getActionProps?.("start"), ["wui-list-item__action"]);
+              },
+              (pl: Place) => {
+                el(
+                  x,
+                  pl,
+                  "4",
+                  { m: ["span"] },
+                  (node: Element) => {
+                    w(x, node, undefined, ["wui-list-item__action-label"]);
+                  },
+                  (pl: Place) => {
+                    if ((x.c.getAction?.("start") as unknown as Dyn)?.icon !== undefined) {
+                      text(x, pl, "6", (x.c.getAction?.("start") as unknown as Dyn)?.icon);
+                    } else {
+                    }
+                    text(x, pl, "7", (x.c.getAction?.("start") as unknown as Dyn)?.label);
+                  },
+                );
+              },
+            );
+          } else {
+            hide(x, [["div", "action"]]);
+          }
+          if (x.c.getAction?.("end") !== undefined) {
+            el(
+              x,
+              pl,
+              "9",
+              { m: ["div", "action"] },
+              (node: Element) => {
+                w(x, node, x.c.getActionProps?.("end"), ["wui-list-item__action"]);
+              },
+              (pl: Place) => {
+                el(
+                  x,
+                  pl,
+                  "10",
+                  { m: ["span"] },
+                  (node: Element) => {
+                    w(x, node, undefined, ["wui-list-item__action-label"]);
+                  },
+                  (pl: Place) => {
+                    if ((x.c.getAction?.("end") as unknown as Dyn)?.icon !== undefined) {
+                      text(x, pl, "12", (x.c.getAction?.("end") as unknown as Dyn)?.icon);
+                    } else {
+                    }
+                    text(x, pl, "13", (x.c.getAction?.("end") as unknown as Dyn)?.label);
+                  },
+                );
+              },
+            );
+          } else {
+            hide(x, [["div", "action"]]);
+          }
+          if ((x.c.getElement?.() as unknown) === "a") {
+            el(
+              x,
+              pl,
+              "15",
+              { m: ["a", "link"], sl: ["title"] },
+              (node: Element) => {
+                w(x, node, x.c.getLinkProps?.(), ["wui-list-item__link"]);
+              },
+              (pl: Place) => {
+                el(
+                  x,
+                  pl,
+                  "16",
+                  { m: ["span"], sl: ["title"] },
+                  (node: Element) => {
+                    w(
+                      x,
+                      node,
+                      undefined,
+                      [
+                        "wui-list-item__title",
+                        x.p("titleLines") !== undefined ? "wui-lines" : undefined,
+                      ],
+                      { s: { "--wui-lines": x.p("titleLines") } },
+                    );
+                  },
+                  (pl: Place) => {
+                    slot(x, pl, "title", (pl: Place) => {
+                      text(x, pl, "18", x.p("title"));
+                    });
+                  },
+                );
+                if (x.p("selected")) {
+                  lit(x, pl, "20", " ");
+                  el(
+                    x,
+                    pl,
+                    "21",
+                    { m: ["span"] },
+                    (node: Element) => {
+                      w(x, node, undefined, ["wui-sr-only"]);
+                    },
+                    (pl: Place) => {
+                      text(x, pl, "22", listItemStrings.selected);
+                    },
+                  );
+                } else {
+                }
+              },
+            );
+            hide(x, [["button", "link"]]);
+          } else {
+            if ((x.c.getElement?.() as unknown) === "button") {
+              el(
+                x,
+                pl,
+                "24",
+                { m: ["button", "link"], sl: ["title"] },
+                (node: Element) => {
+                  w(x, node, x.c.getLinkProps?.(), ["wui-list-item__link"]);
+                },
+                (pl: Place) => {
+                  el(
+                    x,
+                    pl,
+                    "25",
+                    { m: ["span"], sl: ["title"] },
+                    (node: Element) => {
+                      w(
+                        x,
+                        node,
+                        undefined,
+                        [
+                          "wui-list-item__title",
+                          x.p("titleLines") !== undefined ? "wui-lines" : undefined,
+                        ],
+                        { s: { "--wui-lines": x.p("titleLines") } },
+                      );
+                    },
+                    (pl: Place) => {
+                      slot(x, pl, "title", (pl: Place) => {
+                        text(x, pl, "27", x.p("title"));
+                      });
+                    },
+                  );
+                  if (x.p("selected")) {
+                    lit(x, pl, "29", " ");
+                    el(
+                      x,
+                      pl,
+                      "30",
+                      { m: ["span"] },
+                      (node: Element) => {
+                        w(x, node, undefined, ["wui-sr-only"]);
+                      },
+                      (pl: Place) => {
+                        text(x, pl, "31", listItemStrings.selected);
+                      },
+                    );
+                  } else {
+                  }
+                },
+              );
+            } else {
+              el(
+                x,
+                pl,
+                "32",
+                { m: ["div"], sl: ["title"] },
+                (node: Element) => {
+                  w(x, node, undefined, ["wui-list-item__name"]);
+                },
+                (pl: Place) => {
+                  el(
+                    x,
+                    pl,
+                    "33",
+                    { m: ["span"], sl: ["title"] },
+                    (node: Element) => {
+                      w(
+                        x,
+                        node,
+                        undefined,
+                        [
+                          "wui-list-item__title",
+                          x.p("titleLines") !== undefined ? "wui-lines" : undefined,
+                        ],
+                        { s: { "--wui-lines": x.p("titleLines") } },
+                      );
+                    },
+                    (pl: Place) => {
+                      slot(x, pl, "title", (pl: Place) => {
+                        text(x, pl, "35", x.p("title"));
+                      });
+                    },
+                  );
+                  if (x.p("selected")) {
+                    lit(x, pl, "37", " ");
+                    el(
+                      x,
+                      pl,
+                      "38",
+                      { m: ["span"] },
+                      (node: Element) => {
+                        w(x, node, undefined, ["wui-sr-only"]);
+                      },
+                      (pl: Place) => {
+                        text(x, pl, "39", listItemStrings.selected);
+                      },
+                    );
+                  } else {
+                  }
+                },
+              );
+              hide(x, [["button", "link"]]);
+            }
+            hide(x, [["a", "link"]]);
+          }
+          if (slotted(x, "description") || x.p("description") !== undefined) {
+            el(
+              x,
+              pl,
+              "41",
+              { m: ["div"], sl: ["description"] },
+              (node: Element) => {
+                w(
+                  x,
+                  node,
+                  undefined,
+                  [
+                    "wui-list-item__description",
+                    x.p("descriptionLines") !== undefined ? "wui-lines" : undefined,
+                  ],
+                  { s: { "--wui-lines": x.p("descriptionLines") } },
+                );
+              },
+              (pl: Place) => {
+                slot(x, pl, "description", (pl: Place) => {
+                  text(x, pl, "43", x.p("description"));
+                });
+              },
+            );
+          } else {
+          }
+          if (slotted(x, "leading")) {
+            el(
+              x,
+              pl,
+              "45",
+              { m: ["div"], sl: ["leading"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-list-item__leading"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "leading");
+              },
+            );
+          } else {
+          }
+          if (slotted(x, "meta") || x.p("metaWidth") !== undefined) {
+            el(
+              x,
+              pl,
+              "48",
+              { m: ["div"], sl: ["meta"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-list-item__meta"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "meta");
+              },
+            );
+          } else {
+          }
+          if (slotted(x, "trailing") || x.p("trailingWidth") !== undefined) {
+            el(
+              x,
+              pl,
+              "51",
+              { m: ["div"], sl: ["trailing"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-list-item__trailing"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "trailing");
+              },
+            );
+          } else {
+          }
+          if (slotted(x, "default")) {
+            el(
+              x,
+              pl,
+              "54",
+              { m: ["div", "content"], sl: ["default"] },
+              (node: Element) => {
+                w(x, node, x.c.getContentProps?.(), ["wui-list-item__content"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "default", undefined, 1);
+              },
+            );
+          } else {
+            hide(x, [["div", "content"]]);
+          }
+        },
+      );
+    },
+    p: {
+      href: [2],
+      disabled: [1, false],
+      selected: [1, false],
+      current: [1, false],
+      swipeStart: [16],
+      swipeEnd: [16],
+      title: [2],
+      description: [2],
+      titleLines: [4],
+      descriptionLines: [4],
+      read: [1, false],
+      unlined: [1, false],
+      density: [2],
+      status: [2],
+      metaWidth: [6],
+      trailingWidth: [6],
+      variant: [2, "row"],
+      color: [2, "default"],
+    },
+    rf: [["element", 0]],
+    b: [[effects, [{ w: (x: X) => x.p("selected"), run: (x: X) => x.c.markSelected?.(x.n.o) }]]],
+    sl: {
+      title: [
+        ["a", "link"],
+        ["div", "root", 1],
+      ],
+      description: [["div", "root", 1]],
+      leading: [["div", "root", 1]],
+      meta: [["div", "root", 1]],
+      trailing: [["div", "root", 1]],
+      default: [
+        ["div", "content"],
+        ["div", "root", 1],
+      ],
+    },
+    pe: [
+      ["div", "action"],
+      ["div", "action"],
+      ["a", "link"],
+      ["button", "link"],
+      ["div", "content"],
+    ],
+  },
+  k: ["action", "content", "link", "root"],
+  al: { title: "listItemTitle" },
+  ctl: (x: X) =>
+    createListItemController({
+      href: () => x.p("href"),
+      get onSelect() {
+        return ls(x, "select") ? (d?: unknown) => x.emit("select", d) : undefined;
+      },
+      disabled: () => x.p("disabled"),
+      selected: () => x.p("selected"),
+      current: () => x.p("current"),
+      swipeStart: () => x.p("swipeStart"),
+      swipeEnd: () => x.p("swipeEnd"),
+      direction: readDirection,
+    } as never),
+  cb: binding,
+  h: hear,
+};
+
+/**
+ * `<wui-list-item>`: ListItem, upgraded in place from the HTML a consumer writes (see the
+ * README's reference).
+ */
+export class WuiListItemElement extends WuiElement<WuiListItemEventMap> {
+  static override readonly family: Family = family;
+
+  /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
+  declare href: string | undefined;
+
+  /** Out of reach: it cannot be chosen, nor swiped. */
+  declare disabled: boolean;
+
+  /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
+  declare selected: boolean;
+
+  /** Whether it is the current one, what plays or runs now: its title takes the accent colour. */
+  declare current: boolean;
+
+  /** What swiping it towards the end of the line does, by finger or pen. */
+  declare swipeStart: ListItemAction<string> | undefined;
+
+  /** What swiping it towards the start of the line does, by finger or pen. */
+  declare swipeEnd: ListItemAction<string> | undefined;
+
+  /** What the item is; the `title` slot can stand in for it. */
+  declare listItemTitle: string | undefined;
+
+  /** Smaller text under the title; the `description` slot can stand in for it. */
+  declare description: string | undefined;
+
+  /** The most lines the title takes, the rest cut with an ellipsis. */
+  declare titleLines: number | undefined;
+
+  /** The most lines the description takes, the rest cut with an ellipsis. */
+  declare descriptionLines: number | undefined;
+
+  /** Whether it was opened before: its title is fainter. */
+  declare read: boolean;
+
+  /** A row without the thin line over it, where a picture at its start keeps the rows apart. */
+  declare unlined: boolean;
+
+  /** The room a row takes, over its List's. Default: the List's. */
+  declare density: "dense" | "comfortable" | "relaxed" | undefined;
+
+  /** A dot before its description, in the color of how the thing it stands for is. */
+  declare status: "success" | "warning" | "neutral" | undefined;
+
+  /**
+   * The width kept for `meta`, whether it has any: for rows that share no List, a virtual list's.
+   * A number is pixels.
+   */
+  declare metaWidth: string | number | undefined;
+
+  /**
+   * The width kept for `trailing`, whether it has any: for rows that share no List, a virtual
+   * list's. A number is pixels.
+   */
+  declare trailingWidth: string | number | undefined;
+
+  /**
+   * @remarks `row` is inset from its edges and has a thin line over it. `bare` draws nothing: a
+   * picture on top, the title under it, `meta` and `trailing` on the last line; it is there for
+   * the press, the tint and the swipes. `cover` is its `leading`, a picture, with its words on
+   * it.
+   */
+  declare variant: "row" | "bare" | "cover";
+
+  /** @remarks `warning` gives its title the colour of something that needs a look. */
+  declare color: "default" | "warning";
+}
+
+/** Registers `<wui-list-item>`; safe to call more than once. */
+export function defineListItem(): void {
+  define("wui-list-item", WuiListItemElement);
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "wui-list-item": WuiListItemElement;
+  }
+}

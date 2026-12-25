@@ -1,5 +1,6 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { DrawerDemo } from "../../../../../components/demos/DrawerDemo";
+import { DrawerSheetDemo } from "../../../../../components/demos/DrawerSheetDemo";
 import { SidebarDemo } from "../../../../../components/demos/SidebarDemo";
 import { SidebarGroupedDemo } from "../../../../../components/demos/SidebarGroupedDemo";
 
@@ -242,6 +243,85 @@ import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react
 </Drawer>
 ```
 
+### 贴底面板
+
+从底部打开的抽屉只要有 `title`、`DrawerHandle`、`DrawerBody` 或 `snapPoints`，就是贴底面板。它与内容一样高，最高到离页面顶部 3.5rem 处，屏幕键盘弹出时会随之抬高。
+
+<Preview label="一个长列表，以及一个确认">
+  <DrawerSheetDemo />
+</Preview>
+
+```tsx
+import {
+  Button,
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerHandle,
+  DrawerTrigger,
+  List,
+  ListItem,
+} from "@weiui/react";
+
+<Drawer side="bottom" snapPoints={[0.65, "full"]}>
+  <DrawerTrigger asChild>
+    <Button variant="outline">Episodes</Button>
+  </DrawerTrigger>
+  <DrawerContent title="Episodes">
+    <DrawerHandle />
+    <DrawerBody>
+      <List label="Episodes">
+        <ListItem title="Pilot" href="/episodes/pilot" />
+        <ListItem title="Low water" href="/episodes/low-water" />
+      </List>
+    </DrawerBody>
+    <DrawerClose />
+  </DrawerContent>
+</Drawer>
+```
+
+`snapPoints` 是面板可以停住的几个高度，打开时停在第一个。数字表示占页面高度的比例，`"full"` 表示拉到最高。手指可以把面板从一个高度拉到另一个，按一下 `DrawerHandle` 也可以。向下拉过露出部分的三分之一，或向下一甩，面板就会关闭。需要自己控制高度时，使用 `snap` 和 `onSnapChange`。面板关闭时，`onSnapChange` 会再次收到第一个高度，因为下次从那里打开。
+
+`DrawerBody` 是可滚动的部分，滚到顶部后再往下拉，面板才会移动。设置 `dragFrom="handle"` 后，只有抓手和标题栏能拉动面板。`DrawerFooter` 在每个高度都看得见。不带内容的 `DrawerClose` 是右上角的 × 按钮。
+
+有下一步操作时，请在同一个面板中更换内容，不要再打开一个。更换 `title` 并设置 `onBack` 后，标题栏开头会出现返回按钮。如果原来的焦点随上一步的内容一起消失，焦点会移到面板本身。
+
+打开时，焦点位于第一个控件。确认类面板应先聚焦“取消”，因此请把 `DrawerHandle` 写在按钮之后，它仍会显示在顶部。
+
+```tsx
+import {
+  Button,
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHandle,
+  DrawerTrigger,
+} from "@weiui/react";
+
+const remove = () => console.log("removed");
+
+<Drawer side="bottom">
+  <DrawerTrigger asChild>
+    <Button variant="outline">Remove the download</Button>
+  </DrawerTrigger>
+  <DrawerContent title="Remove the download?">
+    <DrawerFooter>
+      <DrawerClose asChild>
+        <Button color="neutral">Cancel</Button>
+      </DrawerClose>
+      <DrawerClose asChild>
+        <Button color="destructive" onClick={remove}>Remove</Button>
+      </DrawerClose>
+    </DrawerFooter>
+    <DrawerHandle />
+  </DrawerContent>
+</Drawer>
+```
+
+在 Web Component 中，`snapPoints` 是用脚本设置的元素属性（property），事件为 `snap-change` 和 `back`。在 `wui-drawer` 上监听 `back` 后，才会显示返回按钮。
+
 ### 拦截关闭
 
 填过的内容还未保存时，可通过 `onInteractOutside` 和 `onEscapeKeyDown` 拦截关闭操作并提示用户（Android 返回键也会先调用 `onEscapeKeyDown`）：
@@ -269,8 +349,9 @@ import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react
 - 内容上是 `role="dialog"` + `aria-modal="true"`。
 - 打开时有焦点陷阱；Escape 关闭（除非被阻止）。
 - 关闭时焦点回到触发器。
-- body 滚动被锁定；抽屉内部的滚动不受影响。上下抽屉的关闭方向与内容滚动的方向相同，长内容请放进自己的滚动容器。
-- 在 `prefers-reduced-motion: reduce` 下抽屉不滑动：它在原地淡入。
+- body 滚动被锁定；抽屉内部的滚动不受影响。上下抽屉的关闭方向与内容滚动的方向相同：底部抽屉的长内容请放进 `DrawerBody`，顶部抽屉的请放进自己的滚动容器。
+- `DrawerHandle` 是按钮，名称为“展开”或“收起”，点击或按 Enter 与手指拉动的作用相同。面板只有一个高度时，按下它会关闭面板。
+- 在 `prefers-reduced-motion: reduce` 下抽屉不滑动：它在原地淡入。从侧边进来的抽屉此时也不跟着指针走，请提供 `DrawerClose`；贴底面板照样跟着手指，松手后直接到位，没有过渡。
 - 显示在顶层（没有顶层时用 portal），所以抽屉绝不会被滚动的或 `overflow: hidden` 的祖先裁剪。
 
 ---

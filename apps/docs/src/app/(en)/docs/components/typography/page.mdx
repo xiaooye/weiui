@@ -1,16 +1,19 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { HeadingDemo } from "../../../../../components/demos/HeadingDemo";
 import { TextDemo } from "../../../../../components/demos/TextDemo";
+import { TextLinesDemo } from "../../../../../components/demos/TextLinesDemo";
+import { TextFocusDemo } from "../../../../../components/demos/TextFocusDemo";
+import { ProseDemo } from "../../../../../components/demos/ProseDemo";
 import { LabelDemo } from "../../../../../components/demos/LabelDemo";
 
 # Text primitives
 
-Text components for headings, body copy, labels, and accessible utilities.
+Text components for headings, body copy, articles, labels, and accessible utilities.
 
 ## Installation
 
 ```tsx
-import { Heading, Text, Label } from "@weiui/react";
+import { Heading, Text, Prose, Label } from "@weiui/react";
 ```
 
 ## Heading
@@ -47,6 +50,18 @@ import { Heading } from "@weiui/react";
 | 5 | `<h5>` | `wui-heading--5` | `--wui-font-size-lg`, semibold |
 | 6 | `<h6>` | `wui-heading--6` | `--wui-font-size-base`, semibold |
 
+### Another size, fewer lines
+
+`level` is the heading's place in the page's outline, which screen readers go by. Where that place and the size it should have differ, `size` gives it the look of another level, or with `"display"` one larger than any, for the first words of a page. `lines` ends a long title after that many lines with an ellipsis; a screen reader still reads all of it.
+
+```tsx
+import { Heading } from "@weiui/react";
+
+<Heading level={3} size={5} lines={1}>
+  The light goes out over the northern breakwater
+</Heading>
+```
+
 <ApiReference component="Heading" />
 
 ---
@@ -73,7 +88,161 @@ import { Text } from "@weiui/react";
 <Text color="success">Success message</Text>
 ```
 
+### Lines, leading and figures
+
+`lines` cuts a text after that many lines, for a summary in a list. `leading` sets the height of its lines. `numeric` gives every figure the same width, so that a running time does not move what is beside it.
+
+<Preview label="Titles and summaries cut to their lines">
+  <TextLinesDemo />
+</Preview>
+
+```tsx
+import { Heading, Stack, Text } from "@weiui/react";
+
+<Stack direction="row" gap={4} alignItems="baseline" justifyContent="space-between">
+  <Heading level={3} size={5} lines={1}>
+    The light goes out over the northern breakwater
+  </Heading>
+  <Text as="span" size="sm" color="muted" numeric>
+    1:08:11
+  </Text>
+</Stack>
+<Text size="sm" leading="relaxed" lines={2}>
+  Nobody has been up the tower for a year, and the lamp was cleaned this morning. Two people say
+  they saw it burn, and they do not agree on the night.
+</Text>
+```
+
+### Lines that take turns
+
+`focus` is for lines of which one at a time counts, such as a song's lyrics. Each keeps the room of its full size, so nothing moves as the turn passes; the ones that wait are drawn at three quarters of it, in a muted color. Without `focus` a text is an ordinary one.
+
+<Preview label="Lyrics, line by line">
+  <TextFocusDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Button, Stack, Text } from "@weiui/react";
+
+const lyrics = ["The lamps go out along the quay", "One by one, and none for me"];
+const [now, setNow] = useState(0);
+
+<Stack gap={2}>
+  {lyrics.map((line, index) => (
+    <Text key={line} size="2xl" weight="semibold" focus={index === now}>
+      {line}
+    </Text>
+  ))}
+</Stack>
+<Button onClick={() => setNow((now + 1) % lyrics.length)}>Next line</Button>
+```
+
 <ApiReference component="Text" />
+
+---
+
+## Prose
+
+<Runtimes name="Prose" />
+
+<RuntimeTabs component="Prose" />
+
+Sets an article written as plain HTML: paragraphs, headings, lists, quotes, links, pictures, tables and code take their size, their room and their line height from it. A component placed in the article keeps its own look.
+
+<Preview label="An article read along, sentence by sentence">
+  <ProseDemo />
+</Preview>
+
+```tsx
+import { Prose } from "@weiui/react";
+
+<Prose size="lg" measure="36em">
+  <h2>Reading a harbour at low water</h2>
+  <p>
+    The harbour looks different twice a day. At high water it is a sheet of grey with boats on it.
+  </p>
+  <blockquote>If you have to ask how deep it is, wait an hour.</blockquote>
+  <p>
+    Come in on a rising tide, and leave <a href="/charts">the map</a> in its drawer.
+  </p>
+</Prose>
+```
+
+### Size, measure and indent
+
+`size` is `base` for a post, `lg` for an article, `xl` for a book, or the number of pixels a reader picked, which grows with the browser's own text size. `measure` is the widest a line may be, such as `36em` for 36 Chinese characters; the article then stands in the middle. `indent` sets it as Chinese books are: a paragraph begins two characters in and follows the last with no room between.
+
+### HTML from elsewhere
+
+HTML that comes as a string goes in a plain `div` inside `Prose`. Clean it first: `Prose` sets what it is given, and removes nothing.
+
+```tsx
+import { Prose } from "@weiui/react";
+
+const html = "<p>Come in on a rising tide.</p><p>Keep the green posts on your right.</p>";
+
+<Prose measure="36em">
+  <div dangerouslySetInnerHTML={{ __html: html }} />
+</Prose>
+```
+
+### Reading along
+
+`mark` colors some of the article's words, such as the sentence being read aloud, without adding an element. Its `from` and `to` count the characters of the whole article, one block after another with nothing between them. The color needs `CSS.highlights` (Chrome and Edge 105, Safari 17.2, Firefox 140); an older browser shows the article without it.
+
+`onPhrase` says which sentence was pressed, so that reading can go on from there. It finds the sentences itself. If your text comes with its own, pass them as `phrases`, and both sides mean the same ones.
+
+```tsx
+import { useState } from "react";
+import { Button, Prose } from "@weiui/react";
+
+const sentences = [
+  { from: 0, to: 22 },
+  { from: 23, to: 35 },
+  { from: 35, to: 64 },
+];
+const [now, setNow] = useState(0);
+
+<Prose phrases={sentences} mark={sentences[now]} onPhrase={setNow}>
+  <p>The tide turns at six. Wait for it.</p>
+  <p>Then keep to the green posts.</p>
+</Prose>
+<Button onClick={() => setNow((now + 1) % sentences.length)}>Next sentence</Button>
+```
+
+### Beside the selected words
+
+What the `selection` slot holds stands beside the words a reader selects, and gets them as `text`. A press in it leaves them selected.
+
+```tsx
+import { Button, Prose } from "@weiui/react";
+
+<Prose
+  selection={({ text }) => (
+    <Button
+      color="neutral"
+      variant="ghost"
+      size="sm"
+      onClick={() => navigator.clipboard.writeText(text)}
+    >
+      Copy
+    </Button>
+  )}
+>
+  <p>Weed halfway up a post means two metres there at high water.</p>
+</Prose>
+```
+
+<ApiReference component="Prose" />
+
+### Prose accessibility
+
+- The article is your HTML: headings, lists and quotes are read as what they are. Give pictures an `alt`.
+- The marked words are only drawn, and are not announced.
+- No key presses a sentence. Offer a button that does the same, as the example does with Previous sentence and Next sentence.
+- What stands beside the selected words is a group named "Selected text", at the end of the article.
+- In forced colors, the marked words take the system's own colors.
 
 ---
 
@@ -107,4 +276,5 @@ rely on `aria-required` on the associated input rather than announcing the symbo
 
 - `Heading` renders the correct semantic element — use levels in document order.
 - `Text` defaults to `<p>` for block text; use `as="span"` for inline.
+- What `lines` cuts off is still read by a screen reader, found by a search of the page, and copied.
 - `Label.required` indicator is `aria-hidden`; pair with `aria-required` on the input.

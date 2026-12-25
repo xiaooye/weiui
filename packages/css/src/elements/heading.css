@@ -16,6 +16,11 @@
     font-size: var(--wui-font-size-4xl);
     font-weight: var(--wui-font-weight-bold);
   }
+  /* The one sentence of a page that has hardly anything else. */
+  .wui-heading--display {
+    font-size: var(--wui-font-size-5xl);
+    font-weight: var(--wui-font-weight-bold);
+  }
   .wui-heading--2 {
     font-size: var(--wui-font-size-3xl);
   }

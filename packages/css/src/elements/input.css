@@ -38,8 +38,8 @@
     outline-offset: 0;
     box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
   }
-  .wui-input[data-invalid],
-  .wui-input:invalid {
+  /* What the browser finds wrong shows once the field was used, or its form was sent. */
+  .wui-input:is([data-invalid], :user-invalid) {
     border-style: dashed;
     border-color: var(--wui-color-destructive);
     background-color: color-mix(
@@ -83,6 +83,19 @@
   }
   .wui-input--with-addons:focus-within {
     outline: none;
+  }
+  /* The field of a panel that is all about it: the panel is its frame, the caret says where one is. */
+  .wui-input--bare,
+  .wui-input--bare:is(:hover, :focus-within) {
+    padding-inline: 0;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+  .wui-input--bare {
+    caret-color: var(--wui-color-primary);
+    font-size: var(--wui-font-size-lg);
   }
   textarea.wui-input {
     min-block-size: 80px;
@@ -213,6 +226,10 @@
     outline: 2px solid var(--wui-color-ring);
     outline-offset: 1px;
   }
+  /* One cross, not two: a browser puts its own in a search field. */
+  .wui-input-group:has(.wui-input-group__clear) .wui-input::-webkit-search-cancel-button {
+    display: none;
+  }
   .wui-input-group__count {
     padding-inline: var(--wui-spacing-3);
     color: var(--wui-color-muted-foreground);
@@ -285,7 +302,7 @@
 
   @media (forced-colors: active) {
     /* Invalid is a colored border: it gets thicker. */
-    .wui-input:is([data-invalid], :invalid),
+    .wui-input:is([data-invalid], :user-invalid),
     .wui-input-group[data-invalid] {
       border-width: var(--wui-shape-border-width-medium);
     }

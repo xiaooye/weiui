@@ -96,10 +96,19 @@ const sizeExceptions = new Map([
   // A square button that holds only an icon: a shape, which the size prop has always carried.
   ["react:ButtonProps.icon", "a square icon-only button"],
   ["react:ButtonGroupProps.icon", "a square icon-only button"],
+  // The largest round button, a step past the scale: a player's one big control.
+  ["react:ButtonProps.2xl", "a step past the scale"],
+  ["react:ButtonGroupProps.2xl", "a step past the scale"],
   // Text sizes are the type scale's own steps, where `base` is the body size.
   ["react:TextProps.base", "the type scale's body step"],
+  ["react:TextProps.2xl", "the type scale's title step"],
+  ["react:TextProps.4xl", "the type scale's largest step"],
+  ["react:ProseProps.base", "the type scale's body step"],
   // A dialog that covers the viewport.
   ["react:DialogContentProps.full", "covers the viewport"],
+  ["react:DialogContentProps.screen", "covers the viewport, edge to edge"],
+  // A heading's size is the level it looks like, and one past all of them.
+  ["react:HeadingProps.display", "a step past the heading levels"],
 ]);
 
 /** `color`: values outside the intent vocabulary, where a color is not an intent. */
@@ -107,6 +116,10 @@ const colorExceptions = new Map([
   // Text colors include the two neutral text tokens.
   ["react:TextProps.foreground", "neutral text token"],
   ["react:TextProps.muted", "neutral text token"],
+  // A button in the text's own color, which says nothing about its intent.
+  ["react:ButtonProps.neutral", "neutral text token"],
+  // How the thing an item stands for is, in a dot; the item's own intent is its `color`.
+  ["react:ListItemProps.status", "the state of what it stands for"],
   // An app bar is painted with a surface, not an intent.
   ["react:AppBarProps.surface", "surface, not intent"],
   ["react:AppBarProps.transparent", "surface, not intent"],
@@ -123,6 +136,16 @@ const placementExceptions = new Map([
   ["react/headless:UseToasterOptions.position", "a viewport corner"],
   // CSS positioning of the bar (static / sticky / fixed), not a placement.
   ["react:AppBarProps.position", "CSS position scheme"],
+  // The part of the picture that stays in the frame.
+  ["core:Image.position", "CSS object-position"],
+  ["react:ImageProps.position", "CSS object-position"],
+  ["react/headless:UseImageOptions.position", "CSS object-position"],
+  // Where a dialog stands in the window: it has no anchor.
+  ["react:DialogContentProps.placement", "a place in the viewport"],
+  // The item its reader was at, and how far from the top: what the area is scrolled to.
+  ["core:ScrollArea.anchor", "a place in the content"],
+  ["react:ScrollAreaProps.anchor", "a place in the content"],
+  ["react/headless:UseScrollAreaOptions.anchor", "a place in the content"],
 ]);
 
 /** `callback`: an `on…` prop with more than value + details, or a non-function `on…` name. */

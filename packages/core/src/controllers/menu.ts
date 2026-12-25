@@ -8,6 +8,8 @@ import {
   type WeiUIEvent,
 } from "../dom";
 import { createIds } from "../ids";
+import { anchorAt } from "../layer";
+import { targetIn, watchLongPress, watchSheetDrag } from "../press";
 import { createStore } from "../store";
 import type { DisclosureClosedContent, DisclosureState } from "./disclosure";
 import { stepListboxHighlight } from "./select";
@@ -19,7 +21,10 @@ import {
   isShortcut,
   keyIs,
   ownerPrevented,
+  type Point,
+  pointOf,
   prevent,
+  type Scheduler,
   textOf,
   timeOf,
 } from "./shared";
@@ -54,6 +59,13 @@ export interface MenuOptions {
   triggerAction?: "toggle" | "open";
   /** How the closed content is kept out of reach; see `DisclosureClosedContent`. @default "hidden" */
   closedContent?: DisclosureClosedContent;
+  /** How a long press on the context trigger is waited out. @default the page's timers */
+  scheduler?: Scheduler;
+}
+/** What the runtime says about the content as it renders it. */
+export interface MenuContentOptions {
+  /** Whether a title is rendered in it: the title then names the menu, and not its trigger. */
+  titled?: boolean;
 }
 /** The kind of choice an item offers. */
 export type MenuItemType = "item" | "checkbox" | "radio";
@@ -63,12 +75,16 @@ export interface MenuItemOptions {
   type?: MenuItemType;
   /** Whether the item is out of reach. Given, it overrides the flag in the collection. */
   disabled?: boolean;
+  /** Not possible for now, and said so, yet reached and chosen as ever: choosing it can tell why. */
+  dim?: boolean;
   /** Whether a checkbox or radio item is checked. */
   checked?: boolean;
   /** Called when the item is chosen — clicked, or Enter or Space pressed on it — before the menu closes. */
   onSelect?: () => void;
   /** Called with a checkbox item's new state when it is chosen, before the menu closes. */
   onCheckedChange?: (checked: boolean) => void;
+  /** Whether choosing it closes the menu. @default true */
+  closeOnSelect?: boolean;
 }
 export interface MenuController extends Controller<MenuState> {
   readonly collection: CollectionStore;
@@ -81,6 +97,13 @@ export interface MenuController extends Controller<MenuState> {
   syncOpen(open: boolean): void;
   isOpen(): boolean;
   /**
+   * Whether its context trigger opened it last. It is then placed at the point pressed (Core has
+   * told the page's layer where), and focus goes back to what had it.
+   */
+  openedFromContext(): boolean;
+  /** Calls off a long press under way: for a runtime whose menu leaves the page. */
+  cancelPending(): void;
+  /**
    * A press outside the open content, as the runtime detects it (it alone can tell what is
    * outside). `onInteractOutside` is asked first; unless it prevents `event`, the menu closes.
    */
@@ -89,11 +112,27 @@ export interface MenuController extends Controller<MenuState> {
   move(direction: 1 | -1): void;
   getRootProps(): WeiDOMProps;
   getTriggerProps(): WeiDOMProps;
-  getContentProps(): WeiDOMProps;
+  /**
+   * What the menu belongs to, a card or a row: a right click on it, a long press, the context menu
+   * key and Shift+F10 open the menu there. A text field in it keeps the browser's own.
+   */
+  getContextTriggerProps(): WeiDOMProps;
+  getContentProps(content?: MenuContentOptions): WeiDOMProps;
+  /** The panel the open content rests in on a phone, on the bottom edge of the page. */
+  getSheetProps(): WeiDOMProps;
+  /**
+   * Lets a finger pull the rendered sheet down and away, which closes the menu: for a runtime to
+   * call once the content shows. Returns what stops it.
+   */
+  holdSheet(sheet: unknown): () => void;
+  /** What the menu is about, over its items. */
+  getTitleProps(): WeiDOMProps;
   /** `item`: what the runtime knows of the item it renders; see `MenuItemOptions`. */
   getItemProps(index: number, item?: MenuItemOptions): WeiDOMProps;
   /** The mark that shows a checkbox or radio item checked: decoration, hidden from assistive technology. */
   getItemIndicatorProps(checked?: boolean): WeiDOMProps;
+  /** An item's icon: decoration, hidden from assistive technology. */
+  getItemIconProps(): WeiDOMProps;
   getSeparatorProps(): WeiDOMProps;
   /**
    * A heading over a group of items. It is not an item: the keys pass over it. Given the `key` of
@@ -113,6 +152,17 @@ const ITEM_ROLES: Readonly<Record<MenuItemType, string>> = {
   radio: "menuitemradio",
 };
 
+/** What the browser's own menu is for: text being typed. */
+const TEXT_FIELDS =
+  'textarea, select, input:not([type="button"], [type="submit"], [type="reset"], [type="image"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), [contenteditable]:not([contenteditable="false"])';
+
+/** The kind of pointer an event came from: a runtime's wrapped event may hold it alone. */
+function pointerTypeOf(event: WeiUIEvent): string | undefined {
+  type Pointer = { pointerType?: string; nativeEvent?: { pointerType?: string } | null };
+  const { pointerType, nativeEvent } = event as WeiUIEvent & Pointer;
+  return (pointerType ?? nativeEvent?.pointerType) || undefined;
+}
+
 /** The items of `content`, in order. A menu nested inside it keeps its items to itself. */
 function contentItems(content: PartElement): PartElement[] {
   const contentSelector = partSelector("menu", "content");
@@ -125,16 +175,18 @@ function contentItems(content: PartElement): PartElement[] {
 /**
  * What each item of the content the key was pressed in reads, as the page shows it: an item's
  * label can be any content, and its text is known only once it is rendered. The mark of a checked
- * item is not part of what a user types. `undefined` for a key that does not come from a page.
+ * item and an item's icon are not part of what a user types. `undefined` for a key that does not
+ * come from a page.
  */
 function shownLabels(event: WeiUIEvent): (string | undefined)[] | undefined {
   const content = event.currentTarget;
   if (!isPartElement(content)) return undefined;
   const items = contentItems(content);
   if (items.length === 0) return undefined;
+  const marks = `${partSelector("menu", "itemIndicator")}, ${partSelector("menu", "itemIcon")}`;
   return items.map((item) => {
     let text = textOf(item);
-    for (const mark of Array.from(item.querySelectorAll(partSelector("menu", "itemIndicator")))) {
+    for (const mark of Array.from(item.querySelectorAll(marks))) {
       const shown = textOf(mark);
       if (text !== undefined && shown) text = text.replace(shown, "");
     }
@@ -164,9 +216,14 @@ export function createMenuController(options: MenuOptions): MenuController {
     which === "first" ? collection.nextEnabled(-1, 1) : collection.nextEnabled(-1, -1);
   const syncOpen = (open: boolean) =>
     store.setState({ open, highlightedIndex: open ? store.getState().highlightedIndex : -1 });
-  /** `from`: the item an opening highlights, when the way it was opened says. */
-  const setOpen = (open: boolean, from?: "first" | "last") => {
+  let fromContext = false;
+  /**
+   * `from`: the item an opening highlights, when the way it was opened says. `context`: whether the
+   * context trigger opens it; closed again, how it was opened still says where focus goes back.
+   */
+  const setOpen = (open: boolean, from?: "first" | "last", context = false) => {
     if (open === isOpen()) return;
+    if (open) fromContext = context;
     highlightOnItems = false;
     const onOpen = from ?? (options.highlightOnOpen === "first" ? "first" : undefined);
     store.setState({
@@ -190,6 +247,15 @@ export function createMenuController(options: MenuOptions): MenuController {
         options.loop ?? true,
       ),
     );
+  };
+
+  let cancelPress = () => {};
+  /** Whether the last press on the context trigger was a finger's. */
+  let touched = false;
+  const openAt = (trigger: unknown, at: Point | Element) => {
+    cancelPress();
+    anchorAt(trigger, at);
+    setOpen(true, undefined, true);
   };
 
   let search = "";
@@ -253,6 +319,8 @@ export function createMenuController(options: MenuOptions): MenuController {
     setOpen: (open) => setOpen(open),
     syncOpen,
     isOpen,
+    openedFromContext: () => fromContext,
+    cancelPending: () => cancelPress(),
     interactOutside: (event = {}, onInteractOutside) => {
       if (!isOpen() || ownerPrevented(event, onInteractOutside)) return;
       setOpen(false);
@@ -284,12 +352,54 @@ export function createMenuController(options: MenuOptions): MenuController {
         },
       },
     }),
-    getContentProps: () => ({
+    getContextTriggerProps: () => ({
+      attributes: {
+        ...semanticPart("menu", "contextTrigger", {
+          state: fromContext && isOpen() ? "open" : "closed",
+        }),
+        id: ids.part("contextTrigger"),
+      },
+      listeners: {
+        pointerdown: (event) => {
+          cancelPress();
+          const kind = pointerTypeOf(event);
+          touched = kind === "touch";
+          const finger = touched || (kind === "pen" && (event as { button?: number }).button === 0);
+          if (!finger || isOpen() || targetIn(event, TEXT_FIELDS) === undefined) return;
+          const trigger = event.currentTarget;
+          cancelPress = watchLongPress(event, (point) => openAt(trigger, point), options.scheduler);
+        },
+        contextmenu: (event) => {
+          const target = targetIn(event, TEXT_FIELDS);
+          if (target === undefined) return;
+          prevent(event);
+          // A finger's comes of the long press that is opening it. The context menu key sends one
+          // too, after its keydown.
+          if (isOpen() || (pointerTypeOf(event) ?? (touched && "touch")) === "touch") return;
+          const point = pointOf(event);
+          openAt(event.currentTarget, point && (point.x || point.y) ? point : target);
+        },
+        keydown: (event) => {
+          touched = false;
+          const { shiftKey } = event as { shiftKey?: boolean };
+          if (!keyIs(event, "ContextMenu") && !(shiftKey && keyIs(event, "F10"))) return;
+          const target = targetIn(event, TEXT_FIELDS);
+          if (target === undefined) return;
+          prevent(event);
+          openAt(event.currentTarget, target);
+        },
+        // Held by a finger, a link or a picture in it would be picked up instead.
+        dragstart: (event) => {
+          if (touched) prevent(event);
+        },
+      },
+    }),
+    getContentProps: ({ titled = false } = {}) => ({
       attributes: {
         ...semanticPart("menu", "content", { state: state() }),
         id: ids.part("content"),
         role: "menu",
-        "aria-labelledby": ids.part("trigger"),
+        "aria-labelledby": ids.part(titled ? "title" : fromContext ? "contextTrigger" : "trigger"),
         ...(closedContent === "unmounted"
           ? {}
           : closedContent === "inert"
@@ -297,7 +407,18 @@ export function createMenuController(options: MenuOptions): MenuController {
             : { hidden: !isOpen() }),
         tabindex: -1,
       },
-      listeners: { keydown },
+      listeners: {
+        keydown,
+        // The key or the finger that opened it here may still ask for the browser's own menu.
+        contextmenu: (event) => {
+          if (fromContext) prevent(event);
+        },
+      },
+    }),
+    getSheetProps: () => ({ attributes: semanticPart("menu", "sheet") }),
+    holdSheet: (sheet) => watchSheetDrag(sheet, () => setOpen(false)),
+    getTitleProps: () => ({
+      attributes: { ...semanticPart("menu", "title"), id: ids.part("title") },
     }),
     getItemProps: (index, item = {}) => {
       const disabled = item.disabled ?? collection.items[index]?.disabled ?? false;
@@ -309,7 +430,7 @@ export function createMenuController(options: MenuOptions): MenuController {
         if (disabled) return;
         item.onSelect?.();
         if (type === "checkbox") item.onCheckedChange?.(!checked);
-        setOpen(false);
+        if (item.closeOnSelect !== false) setOpen(false);
       };
       return {
         attributes: {
@@ -323,7 +444,8 @@ export function createMenuController(options: MenuOptions): MenuController {
           // The menu's one Tab stop while it is open; closing (still on the page as it fades),
           // none: Tab goes on past it.
           tabindex: highlighted && isOpen() ? 0 : -1,
-          "aria-disabled": disabled || undefined,
+          "aria-disabled": disabled || item.dim || undefined,
+          ...(item.dim ? { "data-dim": "" } : {}),
           ...(checkable
             ? { "aria-checked": checked, "data-checked": checked ? "" : undefined }
             : {}),
@@ -352,6 +474,9 @@ export function createMenuController(options: MenuOptions): MenuController {
         ...semanticPart("menu", "itemIndicator", { state: checked ? "checked" : "unchecked" }),
         "aria-hidden": true,
       },
+    }),
+    getItemIconProps: () => ({
+      attributes: { ...semanticPart("menu", "itemIcon"), "aria-hidden": true },
     }),
     getSeparatorProps: () => ({
       attributes: { ...semanticPart("menu", "separator"), role: "separator" },

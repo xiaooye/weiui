@@ -1,4 +1,5 @@
 import {
+  and,
   asModel,
   blueprint,
   call,
@@ -6,17 +7,24 @@ import {
   el,
   element,
   emit,
+  eq,
   fixed,
   icon,
+  ifElse,
   index,
   item,
   method,
   model,
+  none,
   omit,
+  or,
   own,
   partId,
   prop,
+  setOwn,
   slot,
+  slotted,
+  text,
   update,
   when,
 } from "../format";
@@ -37,6 +45,21 @@ const disabled = {
   description: "Out of reach: the arrows pass over it, and it cannot be chosen.",
 } as const;
 
+const closeOnSelect = {
+  type: "boolean",
+  default: true,
+  description:
+    "Whether choosing it closes the menu. Off, the menu stays, for several choices in a row or a next step in the same menu.",
+} as const;
+
+/** The content is a sheet on a phone: it then renders the sheet around what it holds. */
+const sheet = eq(prop("narrow"), "sheet");
+const title = when(defined(prop("title")), [
+  el("div", { part: "title", class: ["wui-menu__title"], children: [text(prop("title"))] }),
+]);
+/** Opened from its context trigger it is placed there, and focus goes back to what had it. */
+const back = ifElse(call("openedFromContext"), none, element("trigger"));
+
 export const menu = blueprint({
   name: "Menu",
   controller: "Menu",
@@ -49,12 +72,15 @@ export const menu = blueprint({
     // A press outside the content, the trigger's included, closes it; a click only opens it.
     triggerAction: fixed("open", "A press on the trigger of an open menu is a press outside it."),
     closedContent: fixed("unmounted", "The content is rendered only while open."),
+    scheduler: omit("The page's timers wait a long press out, the default."),
   },
   parts: {
     Menu: {
       // No element of its own: its trigger and its content sit where the consumer puts them.
       props: placementProps({ side: "bottom", align: "start", offset: 4 }),
       render: [slot({ scope: { open: call("isOpen") } })],
+      // A long press under way when it goes opens nothing.
+      dispose: "cancelPending",
     },
     MenuTrigger: {
       childrenDescription: "Visible label or control that opens the menu.",
@@ -63,11 +89,37 @@ export const menu = blueprint({
       class: ["wui-menu__trigger"],
       ref: "trigger",
     },
+    MenuContextTrigger: {
+      childrenDescription: "What the menu belongs to: a card, a row, a list entry.",
+      description:
+        "Opens the menu where it is asked for: a right click, a long press (520 ms), the context menu key or Shift+F10. A text field in it keeps the browser's own menu. Keep a visible MenuTrigger beside it: not everyone can hold a finger down, or knows to.",
+      tag: "div",
+      part: "contextTrigger",
+      class: ["wui-menu__context-trigger"],
+      ref: "contextTrigger",
+    },
     MenuContent: {
       childrenDescription: "MenuItem, MenuGroup, MenuLabel and MenuSeparator parts of the menu.",
       tag: "div",
       part: "content",
       class: ["wui-menu__content"],
+      asChild: true,
+      props: {
+        narrow: {
+          type: { oneOf: ["popover", "sheet"] },
+          default: "popover",
+          description:
+            "What it is on a phone (up to 40rem wide, or a touch screen up to 37.5rem high): a popover beside its trigger, or a sheet on the bottom edge that a finger can pull down.",
+        },
+        title: {
+          type: "string",
+          description:
+            "What it is about, the entry it belongs to: it names the menu, and shows at the top of the sheet.",
+          hostName: "menu-content-title",
+        },
+      },
+      args: [{ titled: defined(prop("title")) }],
+      attrs: { "data-narrow": ifElse(sheet, "sheet", none) },
       // The items are numbered, and handed to Core, even while closed: the keys that open the
       // menu highlight the first or the last one that can be chosen.
       collect: {
@@ -77,7 +129,13 @@ export const menu = blueprint({
         // Items inside a group are the menu's items too, in page order.
         through: ["MenuGroup"],
       },
-      when: call("isOpen"),
+      // A sheet stays on the page from its first opening on: the stylesheet slides it out.
+      when: or(call("isOpen"), and(sheet, own("opened"))),
+      own: { opened: call("isOpen") },
+      effects: [
+        { rises: and(call("isOpen"), sheet), run: setOwn("opened", true) },
+        { while: and(call("isOpen"), sheet), run: call("holdSheet", element("sheet")) },
+      ],
       outsidePress: [],
       asks: {
         onInteractOutside: {
@@ -87,34 +145,104 @@ export const menu = blueprint({
         },
       },
       layer: {
-        anchor: element("trigger"),
+        anchor: ifElse(call("openedFromContext"), element("contextTrigger"), element("trigger")),
         portal: true,
         dismiss: method("close"),
         ...placedBy,
       },
       focus: {
         enter: false,
-        back: element("trigger"),
+        back,
         onlyWhenLost: true,
         followsHighlight: true,
-        tabFrom: element("trigger"),
+        tabFrom: back,
       },
+      children: [
+        when(
+          sheet,
+          [
+            el("div", {
+              part: "sheet",
+              class: ["wui-menu__sheet"],
+              ref: "sheet",
+              children: [
+                el("span", {
+                  class: ["wui-menu__grip"],
+                  attrs: { "aria-hidden": "true" },
+                  children: [],
+                }),
+                title,
+                slot(),
+              ],
+            }),
+          ],
+          [title, slot()],
+        ),
+      ],
     },
     MenuItem: {
       childrenDescription: "Visible label of the selectable menu command.",
       tag: "div",
       part: "item",
       class: ["wui-menu__item"],
-      props: { disabled, ...shortcutProp },
+      variants: { color: { default: "", destructive: "wui-menu__item--destructive" } },
+      defaultVariants: { color: "default" },
+      variantDescriptions: { color: "What choosing it does: `destructive` for what deletes." },
+      props: {
+        disabled,
+        dim: {
+          type: "boolean",
+          description:
+            "Not possible for now, yet reached and chosen as ever: it is drawn faintly and says `aria-disabled`, and choosing it can tell why.",
+        },
+        description: { type: "string", description: "A line of fainter text under its label." },
+        closeOnSelect,
+        ...shortcutProp,
+      },
       events: ["select"],
-      args: [index, { disabled: prop("disabled"), onSelect: emit("select") }],
-      children: [itemContent],
+      args: [
+        index,
+        {
+          disabled: prop("disabled"),
+          dim: prop("dim"),
+          closeOnSelect: prop("closeOnSelect"),
+          onSelect: emit("select"),
+        },
+      ],
+      children: [
+        when(slotted("icon"), [
+          el("span", {
+            part: "itemIcon",
+            class: ["wui-menu__icon"],
+            children: [slot({ name: "icon" })],
+          }),
+        ]),
+        when(
+          or(slotted("icon"), defined(prop("description")), defined(prop("shortcut"))),
+          [
+            el("span", {
+              class: ["wui-menu__label"],
+              children: [
+                slot(),
+                when(defined(prop("description")), [
+                  el("span", {
+                    class: ["wui-menu__description"],
+                    children: [text(prop("description"))],
+                  }),
+                ]),
+              ],
+            }),
+            shortcutHint("wui-menu__shortcut"),
+          ],
+          [slot()],
+        ),
+      ],
     },
     MenuCheckboxItem: {
       tag: "div",
       part: "item",
       class: ["wui-menu__item"],
-      props: { disabled, ...shortcutProp },
+      props: { disabled, closeOnSelect, ...shortcutProp },
       model: { checked: { type: "boolean", description: "Whether it is checked." } },
       events: ["select"],
       args: [
@@ -123,6 +251,7 @@ export const menu = blueprint({
           type: "checkbox",
           checked: model("checked"),
           disabled: prop("disabled"),
+          closeOnSelect: prop("closeOnSelect"),
           onSelect: emit("select"),
           onCheckedChange: update("checked"),
         },
@@ -147,6 +276,7 @@ export const menu = blueprint({
         ...shortcutProp,
         value: { type: "string", required: true, description: "The value it stands for." },
         checked: { type: "boolean", description: "Whether it is the one chosen." },
+        closeOnSelect,
       },
       events: ["select"],
       args: [
@@ -155,6 +285,7 @@ export const menu = blueprint({
           type: "radio",
           checked: prop("checked"),
           disabled: prop("disabled"),
+          closeOnSelect: prop("closeOnSelect"),
           // The choice it stands for goes with the event.
           onSelect: emit("select", prop("value")),
         },

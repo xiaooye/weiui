@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b663e368850281fe
-import { cssValue, gridTracks, semanticPart } from "@weiui/core";
+// @generated f9e20b13e0b452b9
+import { cssValue, gridTracks, type SpacingInset, semanticPart, spacingInset } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { addStyle } from "../binding/part-props";
@@ -84,6 +84,16 @@ export const Grid = /* @__PURE__ */ defineComponent({
         0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
       >,
     },
+    /**
+     * The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale
+     * for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+     */
+    paddingInline: { type: [Array, Number] as PropType<SpacingInset> },
+    /**
+     * The room between its edges and its items, CSS `padding-block`: a step of the spacing scale
+     * for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+     */
+    paddingBlock: { type: [Array, Number] as PropType<SpacingInset> },
     /**
      * Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a
      * `GridItem`'s `justifySelf` overrides it. `start` / `end` follow the writing direction.
@@ -186,7 +196,13 @@ export const Grid = /* @__PURE__ */ defineComponent({
             "data-justify-content": props.justifyContent,
             "data-align-content": props.alignContent,
             "data-inline": props.inline ? "" : undefined,
-            class: ["wui-grid", attrs.class],
+            class: [
+              "wui-grid",
+              (props.columns !== undefined || props.templateColumns !== undefined) &&
+                "wui-grid--columns",
+              (props.rows !== undefined || props.templateRows !== undefined) && "wui-grid--rows",
+              attrs.class,
+            ],
           },
           {
             "grid-template-columns": gridTracks(props.templateColumns, props.columns),
@@ -194,6 +210,8 @@ export const Grid = /* @__PURE__ */ defineComponent({
             "grid-template-areas": cssValue(props.templateAreas),
             "grid-auto-columns": cssValue(props.autoColumns),
             "grid-auto-rows": cssValue(props.autoRows),
+            "padding-inline": spacingInset(props.paddingInline),
+            "padding-block": spacingInset(props.paddingBlock),
           },
         ),
       );

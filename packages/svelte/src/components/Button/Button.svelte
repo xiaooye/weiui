@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/button.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 706c28a56ec982de -->
+<!-- @generated 5a9d362579fe6754 -->
 <script lang="ts">
 import {
   announceOnPage,
@@ -18,10 +18,13 @@ import { type ButtonProps } from "./types.ts";
 let {
   size,
   disabled = false,
+  dim = false,
   loading,
   iconOnly = false,
+  dot = false,
   variant: explicitVariant,
   color: explicitColor,
+  shape: explicitShape,
   fullWidth: explicitFullWidth,
   startIcon,
   children,
@@ -36,6 +39,9 @@ const variant = $derived(
 );
 const color = $derived(
   explicitColor === undefined ? (env().defaults?.Button?.color ?? "primary") : explicitColor,
+);
+const shape = $derived(
+  explicitShape === undefined ? (env().defaults?.Button?.shape ?? "box") : explicitShape,
 );
 const fullWidth = $derived(
   explicitFullWidth === undefined
@@ -61,26 +67,33 @@ const variants = {
     ghost: "wui-button--ghost",
     soft: "wui-button--soft",
     link: "wui-button--link",
+    overlay: "wui-button--overlay",
   },
   color: {
     primary: "",
+    neutral: "wui-button--neutral",
     destructive: "wui-button--destructive",
     success: "wui-button--success",
     warning: "wui-button--warning",
   },
+  shape: { box: "", round: "wui-button--round" },
 } as const;
 </script>
 
 {#if child}
-  {@render child({ props: { ...semanticPart("button", "root", { variant, size: size ?? buttonGroupContext?.size ?? "md", disabled: disabled || loading }), ...refuse(rest, "onclick", () => loading), disabled: disabled, "aria-busy": loading ? "true" : undefined, "aria-disabled": (disabled || loading) ? "true" : undefined, "data-loading": loading ? "" : undefined, class: [
+  {@render child({ props: { ...semanticPart("button", "root", { variant, size: size ?? buttonGroupContext?.size ?? "md", disabled: disabled || loading }), ...refuse(rest, "onclick", () => loading), disabled: disabled, "aria-busy": loading ? "true" : undefined, "aria-disabled": (disabled || loading || dim) ? "true" : undefined, "data-dim": dim ? "" : undefined, "data-loading": loading ? "" : undefined, class: [
     "wui-button",
+    ((size ?? buttonGroupContext?.size ?? "md") === "xs") && "wui-button--xs",
     ((size ?? buttonGroupContext?.size ?? "md") === "sm") && "wui-button--sm",
     ((size ?? buttonGroupContext?.size ?? "md") === "lg") && "wui-button--lg",
     ((size ?? buttonGroupContext?.size ?? "md") === "xl") && "wui-button--xl",
+    ((size ?? buttonGroupContext?.size ?? "md") === "2xl") && "wui-button--2xl",
     ((size ?? buttonGroupContext?.size ?? "md") === "icon") && "wui-button--icon",
     iconOnly && "wui-button--icon-only",
+    dot && "wui-button--dotted",
     variants.variant[variant],
     variants.color[color],
+    variants.shape[shape],
     fullWidth && "wui-button--full-width",
     className,
   ] } })}
@@ -91,17 +104,22 @@ const variants = {
     {...refuse(rest, "onclick", () => loading)}
     disabled={disabled}
     aria-busy={loading ? "true" : undefined}
-    aria-disabled={(disabled || loading) ? "true" : undefined}
+    aria-disabled={(disabled || loading || dim) ? "true" : undefined}
+    data-dim={dim ? "" : undefined}
     data-loading={loading ? "" : undefined}
     class={[
       "wui-button",
+      ((size ?? buttonGroupContext?.size ?? "md") === "xs") && "wui-button--xs",
       ((size ?? buttonGroupContext?.size ?? "md") === "sm") && "wui-button--sm",
       ((size ?? buttonGroupContext?.size ?? "md") === "lg") && "wui-button--lg",
       ((size ?? buttonGroupContext?.size ?? "md") === "xl") && "wui-button--xl",
+      ((size ?? buttonGroupContext?.size ?? "md") === "2xl") && "wui-button--2xl",
       ((size ?? buttonGroupContext?.size ?? "md") === "icon") && "wui-button--icon",
       iconOnly && "wui-button--icon-only",
+      dot && "wui-button--dotted",
       variants.variant[variant],
       variants.color[color],
+      variants.shape[shape],
       fullWidth && "wui-button--full-width",
       className,
     ]}
@@ -109,7 +127,7 @@ const variants = {
   >
     {#if loading}
       <span aria-hidden="true" class="wui-button-icon">
-        <Spinner size={((size ?? buttonGroupContext?.size ?? "md") === "lg") ? "md" : "sm"} label="" />
+        <Spinner size={(((size ?? buttonGroupContext?.size ?? "md") === "lg") || ((size ?? buttonGroupContext?.size ?? "md") === "2xl")) ? "md" : "sm"} label="" />
       </span>
     {/if}{#if (!loading) && startIcon !== undefined}
       <span aria-hidden="true" class="wui-button-icon">

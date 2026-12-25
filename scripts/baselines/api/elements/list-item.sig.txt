@@ -1,0 +1,26 @@
+WuiListItemElement	class WuiListItemElement extends WuiElement<WuiListItemEventMap>
+WuiListItemElement.color	color: "default" | "warning"
+WuiListItemElement.current	current: boolean
+WuiListItemElement.density	density: "dense" | "comfortable" | "relaxed" | undefined
+WuiListItemElement.description	description: string | undefined
+WuiListItemElement.descriptionLines	descriptionLines: number | undefined
+WuiListItemElement.disabled	disabled: boolean
+WuiListItemElement.family	static readonly family: Family
+WuiListItemElement.href	href: string | undefined
+WuiListItemElement.listItemTitle	listItemTitle: string | undefined
+WuiListItemElement.metaWidth	metaWidth: string | number | undefined
+WuiListItemElement.read	read: boolean
+WuiListItemElement.selected	selected: boolean
+WuiListItemElement.status	status: "success" | "warning" | "neutral" | undefined
+WuiListItemElement.swipeEnd	swipeEnd: ListItemAction<string> | undefined
+WuiListItemElement.swipeStart	swipeStart: ListItemAction<string> | undefined
+WuiListItemElement.titleLines	titleLines: number | undefined
+WuiListItemElement.trailingWidth	trailingWidth: string | number | undefined
+WuiListItemElement.unlined	unlined: boolean
+WuiListItemElement.variant	variant: "row" | "bare" | "cover"
+WuiListItemEventMap	interface WuiListItemEventMap extends Omit<HTMLElementEventMap, "select">
+WuiListItemEventMap.select	select: CustomEvent<unknown>
+defineListItem	function defineListItem(): void
+internal:Family	as in elements/index.sig.txt
+internal:ListItemAction	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -1,0 +1,285 @@
+/* packages/css/src/elements/prose.css */
+@layer wui-elements {
+  wui-prose {
+    display: block;
+  }
+  .wui-prose {
+    --wui-prose-gap: var(--wui-spacing-5);
+    --wui-prose-tint: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+    position: relative;
+    color: var(--wui-color-foreground);
+    font-size: var(--wui-prose-size, var(--wui-font-size-lg));
+    line-height: var(--wui-font-lineHeight-relaxed);
+    /* No line begins with a mark that ends a phrase, and Latin words stand off Chinese ones. */
+    line-break: strict;
+    text-autospace: normal;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  .wui-prose--base {
+    --wui-prose-gap: var(--wui-spacing-3);
+    font-size: var(--wui-font-size-base);
+  }
+  .wui-prose--xl {
+    font-size: var(--wui-font-size-xl);
+  }
+  .wui-prose--xl,
+  .wui-prose--indent {
+    line-height: var(--wui-font-lineHeight-loose);
+  }
+  .wui-prose--indent {
+    text-align: justify;
+  }
+  .wui-prose--measure {
+    inline-size: 100%;
+    max-inline-size: var(--wui-prose-measure);
+    margin-inline: auto;
+  }
+
+  /*
+   * The room between blocks is the article's to give, whatever they are: under each but the last,
+   * so that none is left over at the end, and more of it over a heading. A plain box around some of
+   * them (a `section`, the `div` that HTML from elsewhere goes in) has the same. What may be any
+   * element is not told by the one beside it: for a rule that does, the browser looks at a whole
+   * list again for each row that comes or goes, on every page.
+   */
+  .wui-prose,
+  .wui-prose :where(section, article, blockquote, details, div:not([class], [data-part])) {
+    > :where(*) {
+      margin-block-end: var(--wui-prose-gap);
+    }
+    > :where(h1, h2, h3, h4, h5, h6, wui-heading) {
+      margin-block-end: var(--wui-spacing-2\.5);
+    }
+    > :where(hr) {
+      margin-block-end: var(--wui-spacing-8);
+    }
+    > :where(:not([slot]) ~ :is(h1, h2, h3, h4, h5, h6, wui-heading, hr)) {
+      margin-block-start: var(--wui-spacing-8);
+    }
+    > :where(
+        :is(h1, h2, h3, h4, h5, h6, wui-heading) + :is(h1, h2, h3, h4, h5, h6, wui-heading, hr)
+      ) {
+      margin-block-start: 0;
+    }
+    > :where(:last-child) {
+      margin-block-end: 0;
+    }
+  }
+  /* What goes beside the selection may stand after the last of them, and takes no room. */
+  .wui-prose:has(> :is([slot], .wui-prose__selection):last-child) {
+    margin-block-end: calc(-1 * var(--wui-prose-gap));
+  }
+  .wui-prose--indent,
+  .wui-prose--indent :where(section, article, div:not([class], [data-part])) {
+    > :where(p) {
+      text-indent: 2em;
+    }
+    > :where(p:has(+ p)) {
+      margin-block-end: 0;
+    }
+    > :where(p) > :where(*) {
+      text-indent: 0;
+    }
+  }
+
+  /* The marked words (`mark`): painted by the browser, with no element around them. */
+  ::highlight(wui-prose-mark) {
+    background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+  }
+
+  /* Beside the selected words. On a phone, clear of the handles that hang from them. */
+  .wui-prose__selection {
+    --wui-prose-beside: var(--wui-spacing-2);
+    position: absolute;
+    z-index: 1;
+    inline-size: max-content;
+    max-inline-size: min(100%, 26rem);
+    margin: 0;
+    padding: var(--wui-spacing-1);
+    color: var(--wui-color-foreground);
+    font-size: var(--wui-font-size-sm);
+    line-height: var(--wui-font-lineHeight-normal);
+    text-align: start;
+    background-color: var(--wui-surface-overlay);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    box-shadow: var(--wui-elevation-2);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  @media (pointer: coarse) {
+    .wui-prose__selection {
+      --wui-prose-beside: var(--wui-spacing-6);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-prose__selection {
+      transition: opacity var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    @starting-style {
+      .wui-prose__selection {
+        opacity: 0;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    ::highlight(wui-prose-mark) {
+      color: MarkText;
+      background-color: Mark;
+    }
+  }
+}
+
+@layer wui-base {
+  /*
+   * The plain HTML in an article, not what a component in it draws (a breadcrumb there is a
+   * breadcrumb, not a numbered list of underlined links): that has a `wui-` class or names its
+   * part, and a look in a layer above this one.
+   */
+  .wui-prose :where(:not([class*="wui-"], [data-part])) {
+    &:where(h1, h2, h3, h4, h5, h6) {
+      font-size: 1em;
+      font-weight: var(--wui-font-weight-semibold);
+      line-height: var(--wui-font-lineHeight-tight);
+      text-align: start;
+      text-wrap: balance;
+    }
+    &:where(h1) {
+      font-size: 1.55em;
+    }
+    &:where(h2) {
+      font-size: 1.3em;
+    }
+    &:where(h3) {
+      font-size: 1.06em;
+    }
+
+    &:where(strong, b, dt) {
+      font-weight: var(--wui-font-weight-semibold);
+    }
+    /* Chinese, Japanese and Korean have no slanted letters. */
+    &:where(em:is(:lang(zh), :lang(ja), :lang(ko))) {
+      font-weight: var(--wui-font-weight-semibold);
+      font-style: normal;
+    }
+    &:where(small, figcaption) {
+      font-size: max(0.8em, var(--wui-font-size-xs));
+    }
+    &:where(sup, sub) {
+      line-height: 0;
+    }
+
+    &:where(a[href]) {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: color-mix(in oklch, currentColor 50%, transparent);
+      text-underline-offset: 0.25em;
+    }
+    @media (hover: hover) {
+      &:where(a[href]:hover) {
+        text-decoration-color: currentColor;
+      }
+    }
+
+    &:where(ul, ol) {
+      padding-inline-start: 1.6em;
+      list-style: disc;
+    }
+    &:where(ol) {
+      list-style: decimal;
+    }
+    &:where(li)::marker {
+      color: var(--wui-color-muted-foreground);
+    }
+    &:where(li:not(:first-child), li > :is(p:not(:first-child), ul, ol), dd + dt) {
+      margin-block-start: var(--wui-spacing-1\.5);
+    }
+    &:where(dd) {
+      padding-inline-start: 1.6em;
+    }
+
+    &:where(blockquote) {
+      padding-inline-start: var(--wui-spacing-4);
+      color: var(--wui-color-muted-foreground);
+      border-inline-start: 2px solid
+        color-mix(in oklch, var(--wui-color-foreground) 15%, transparent);
+    }
+
+    &:where(img, video) {
+      block-size: auto;
+      border-radius: var(--wui-shape-radius-base);
+    }
+    &:where(figcaption) {
+      color: var(--wui-color-muted-foreground);
+      line-height: var(--wui-font-lineHeight-normal);
+    }
+    &:where(figure > :not(:first-child)) {
+      margin-block-start: var(--wui-spacing-2);
+    }
+
+    &:where(code, kbd, samp, pre) {
+      font-size: 0.875em;
+    }
+    &:where(code) {
+      padding: 0.15em 0.35em;
+      background-color: var(--wui-prose-tint);
+      border-radius: var(--wui-shape-radius-sm);
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    &:where(pre) {
+      padding: var(--wui-spacing-4) var(--wui-spacing-5);
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      line-height: var(--wui-font-lineHeight-normal);
+      text-align: start;
+      tab-size: 2;
+      background-color: var(--wui-prose-tint);
+      border-radius: var(--wui-shape-radius-md);
+    }
+    &:where(pre code) {
+      padding: 0;
+      font-size: inherit;
+      background: none;
+    }
+
+    /* A wide table scrolls in its own box, its words whole. */
+    &:where(table) {
+      display: block;
+      inline-size: fit-content;
+      max-inline-size: 100%;
+      overflow-x: auto;
+      overflow-wrap: normal;
+      border-collapse: collapse;
+      font-size: 0.875em;
+      font-variant-numeric: tabular-nums;
+      line-height: var(--wui-font-lineHeight-normal);
+    }
+    &:where(table:not([class*="wui-"]) > * > tr > *) {
+      padding: var(--wui-spacing-2) var(--wui-spacing-3);
+      text-align: start;
+      vertical-align: top;
+      border-block-end: 1px solid var(--wui-color-border);
+    }
+    &:where(table:not([class*="wui-"]) > * > tr > th) {
+      font-weight: var(--wui-font-weight-semibold);
+    }
+
+    &:where(hr) {
+      border: 0;
+      border-block-start: 1px solid var(--wui-color-border);
+    }
+    &:where(mark) {
+      color: inherit;
+      background-color: var(--wui-prose-tint);
+    }
+    @media (forced-colors: active) {
+      &:where(mark) {
+        color: MarkText;
+        background-color: Mark;
+      }
+    }
+  }
+}

@@ -1,9 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5fc1ca9681ff008a -->
+<!-- @generated 4bd1c1e9b2ea253d -->
 <script lang="ts">
 import {
   announceFormValue,
   createSliderController,
+  cssLength,
   fieldValidityProps,
   formFieldInvalid,
   formValueText,
@@ -28,15 +29,24 @@ let {
   value = $bindable(),
   defaultValue,
   disabled = false,
+  readOnly = false,
   orientation = "horizontal",
+  variant = "track",
+  buffered,
+  marks,
+  rate,
   formatValueText,
+  lineWidth,
+  handleSize,
   label,
   showTooltip = false,
   name,
   form,
+  handle: explicitHandle,
   onValueChange,
   onValueCommit,
   children,
+  hint,
   "aria-label": ariaLabelAttribute,
   "aria-labelledby": ariaLabelledbyAttribute,
   "aria-describedby": ariaDescribedbyAttribute,
@@ -44,42 +54,54 @@ let {
   ...rest
 }: SliderProps = $props();
 const env = useConfig();
+const handle = $derived(
+  explicitHandle === undefined ? (env().defaults?.Slider?.handle ?? "always") : explicitHandle,
+);
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();
+let elementElement: HTMLElement | null = $state(null);
 let formAnchorElement: HTMLElement | null = $state(null);
 const valueModel = ownerModel(
   () => value,
   (next) => (value = next),
 );
-const binding = bindController(() =>
-  createSliderController<SliderValue>({
-    id: id ?? generatedId,
-    min: () => min,
-    max: () => max,
-    step: () => step,
-    value: () => valueModel.current,
-    defaultValue: defaultValue,
-    onValueChange: (next) => {
-      const value = Array.isArray(next) ? [...next] : next;
-      valueModel.set(value);
-      onValueChange?.(value);
-    },
-    onValueCommit:
-      onValueCommit !== undefined ? (value: SliderValue) => onValueCommit?.(value) : undefined,
-    disabled: () => disabled,
-    orientation: () => orientation,
-    label: () => label ?? ariaLabelAttribute,
-    labelledBy: () => ariaLabelledbyAttribute ?? undefined,
-    describedBy: () => ariaDescribedbyAttribute ?? undefined,
-    get formatValueText() {
-      return formatValueText;
-    },
-    measure: measureElement,
-    direction: readDirection,
-    locale: () => env().locale,
-    strings: () => env().strings?.slider,
-  }),
+const binding = bindController(
+  () =>
+    createSliderController<SliderValue>({
+      id: id ?? generatedId,
+      min: () => min,
+      max: () => max,
+      step: () => step,
+      value: () => valueModel.current,
+      defaultValue: defaultValue,
+      onValueChange: (next) => {
+        const value = Array.isArray(next) ? [...next] : next;
+        valueModel.set(value);
+        onValueChange?.(value);
+      },
+      onValueCommit:
+        onValueCommit !== undefined ? (value: SliderValue) => onValueCommit?.(value) : undefined,
+      disabled: () => disabled,
+      readOnly: () => readOnly,
+      orientation: () => orientation,
+      variant: () => variant,
+      buffered: () => buffered,
+      marks: () => marks,
+      rate: () => rate,
+      showHint: () => hint !== undefined || showTooltip,
+      label: () => label ?? ariaLabelAttribute,
+      labelledBy: () => ariaLabelledbyAttribute ?? undefined,
+      describedBy: () => ariaDescribedbyAttribute ?? undefined,
+      get formatValueText() {
+        return formatValueText;
+      },
+      measure: measureElement,
+      direction: readDirection,
+      locale: () => env().locale,
+      strings: () => env().strings?.slider,
+    }),
+  (controller) => controller.halt(),
 );
 SliderContext.set(binding);
 useFormReset(
@@ -90,40 +112,110 @@ useSync(
   () => binding.controller.getValues(),
   () => announceFormValue(formAnchorElement),
 );
+useSync(
+  () => binding.controller.getPace(),
+  () => binding.controller.glide(elementElement),
+);
+/** The classes of its variants, by prop and value. */
+const variants = {
+  handle: { always: "", hover: "wui-slider--handle-hover", none: "wui-slider--handle-none" },
+} as const;
 </script>
 
 <div
   {...partProps(binding.controller.getRootProps(), rest)}
+  bind:this={elementElement}
   class={[
     "wui-slider",
-    (orientation === "vertical") && "wui-slider--vertical",
+    (variant === "line") && "wui-slider--line",
+    ((orientation === "vertical") && (!(variant === "line"))) && "wui-slider--vertical",
+    variants.handle[handle],
     className,
   ]}
+  style:--wui-slider-line={cssLength(lineWidth)}
+  style:--wui-slider-dot={cssLength(handleSize)}
   {@attach diagnosed({"label":"Slider","visible":"Slider"})}
 >
-  <div {...partProps(binding.controller.getTrackProps())} class="wui-slider__track">
-    <div {...partProps(binding.controller.getRangeProps())} class="wui-slider__fill"></div>{@render children?.()}{#if binding.controller.getValues()?.[0] !== undefined}
-      <div
-        {...partProps(fieldValidityProps(binding.controller.getThumbProps(0), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)))}
-        class="wui-slider__thumb"
-      >
-        {#if showTooltip && binding.controller.isThumbActive(0)}
-          <span {...partProps(binding.controller.getTooltipProps())} class="wui-slider__tooltip">
-            {binding.controller.formatValue(binding.controller.getValues()?.[0] ?? 0)}
-          </span>
-        {/if}
+  <div
+    {...partProps(binding.controller.getTrackProps())}
+    class={[
+      !(variant === "line") && "wui-slider__track",
+      (variant === "line") && "wui-slider__lane",
+    ]}
+  >
+    {#if variant === "line"}
+      <div {...partProps(binding.controller.getLineProps())} class="wui-slider__line">
+        {#if buffered !== undefined}
+          <div
+            {...partProps(binding.controller.getBufferedProps())}
+            class="wui-slider__buffered"
+          ></div>
+        {/if}<div {...partProps(binding.controller.getRangeProps())} class="wui-slider__played"></div>
       </div>
-    {/if}{#if binding.controller.getValues()?.[1] !== undefined}
-      <div
-        {...partProps(fieldValidityProps(binding.controller.getThumbProps(1), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)))}
-        class="wui-slider__thumb"
-      >
-        {#if showTooltip && binding.controller.isThumbActive(1)}
-          <span {...partProps(binding.controller.getTooltipProps())} class="wui-slider__tooltip">
-            {binding.controller.formatValue(binding.controller.getValues()?.[1] ?? 0)}
-          </span>
+    {:else}
+      <div {...partProps(binding.controller.getRangeProps())} class="wui-slider__fill"></div>
+    {/if}{@render children?.()}{#if variant === "line"}
+      {#if !readOnly}
+        {#if binding.controller.getValues()?.[0] !== undefined}
+          <div
+            {...partProps(fieldValidityProps(binding.controller.getThumbProps(0), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)))}
+            class="wui-slider__grip"
+          ></div><div {...partProps(binding.controller.getHandleProps(0))} class="wui-slider__handle"></div>
+        {/if}{#if binding.controller.getValues()?.[1] !== undefined}
+          <div
+            {...partProps(fieldValidityProps(binding.controller.getThumbProps(1), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)))}
+            class="wui-slider__grip"
+          ></div><div {...partProps(binding.controller.getHandleProps(1))} class="wui-slider__handle"></div>
         {/if}
-      </div>
+      {/if}{#if binding.controller.isHintShown()}
+        <div {...partProps(binding.controller.getHintProps())} class="wui-slider__hint">
+          {#if hint}
+            {@render hint({ value: binding.controller.getHintValue(), label: binding.controller.getSegmentLabel(binding.controller.getHintValue()) })}
+          {:else}
+            <div class="wui-slider__hint-text">
+              {#if binding.controller.getSegmentLabel(binding.controller.getHintValue()) !== undefined}
+                <span class="wui-slider__hint-name">
+                  {binding.controller.getSegmentLabel(binding.controller.getHintValue())}
+                </span>
+              {/if}{#if showTooltip}
+                <span>
+                  {binding.controller.formatValue(binding.controller.getHintValue())}
+                </span>
+              {/if}
+            </div>
+          {/if}
+        </div>
+      {/if}
+    {:else}
+      {#if binding.controller.getValues()?.[0] !== undefined}
+        <div
+          {...partProps(fieldValidityProps(binding.controller.getThumbProps(0), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)))}
+          class="wui-slider__thumb"
+        >
+          {#if showTooltip && binding.controller.isThumbActive(0)}
+            <span
+              {...partProps(binding.controller.getTooltipProps())}
+              class="wui-slider__tooltip"
+            >
+              {binding.controller.formatValue(binding.controller.getValues()?.[0] ?? 0)}
+            </span>
+          {/if}
+        </div>
+      {/if}{#if binding.controller.getValues()?.[1] !== undefined}
+        <div
+          {...partProps(fieldValidityProps(binding.controller.getThumbProps(1), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)))}
+          class="wui-slider__thumb"
+        >
+          {#if showTooltip && binding.controller.isThumbActive(1)}
+            <span
+              {...partProps(binding.controller.getTooltipProps())}
+              class="wui-slider__tooltip"
+            >
+              {binding.controller.formatValue(binding.controller.getValues()?.[1] ?? 0)}
+            </span>
+          {/if}
+        </div>
+      {/if}
     {/if}
   </div>{#if name !== undefined}
     <input

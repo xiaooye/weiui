@@ -1,0 +1,12 @@
+WuiAppShellNoticeElement	class WuiAppShellNoticeElement extends WuiElement<WuiAppShellNoticeEventMap>
+WuiAppShellNoticeElement.action	action: string | undefined
+WuiAppShellNoticeElement.family	static readonly family: Family
+WuiAppShellNoticeElement.label	label: string | undefined
+WuiAppShellNoticeElement.open	open: boolean
+WuiAppShellNoticeElement.urgent	urgent: boolean
+WuiAppShellNoticeEventMap	interface WuiAppShellNoticeEventMap extends HTMLElementEventMap
+WuiAppShellNoticeEventMap.action	action: CustomEvent<unknown>
+WuiAppShellNoticeEventMap.hold	hold: CustomEvent<unknown>
+defineAppShellNotice	function defineAppShellNotice(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

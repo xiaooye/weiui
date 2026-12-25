@@ -38,6 +38,8 @@
     "./weiui.css": "./dist/weiui.css",
     "./weiui.min.css": "./dist/weiui.min.css",
     "./ai.css": "./dist/ai.css",
+    "./lit.css": "./dist/lit.css",
+    "./lit.min.css": "./dist/lit.min.css",
     "./reset.css": "./dist/reset.css",
     "./base.css": "./dist/base.css",
     "./a11y/*": "./dist/a11y/*",

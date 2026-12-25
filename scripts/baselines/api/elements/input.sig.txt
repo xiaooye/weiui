@@ -11,6 +11,7 @@ WuiInputElement.showCount	showCount: boolean
 WuiInputElement.size	size: "sm" | "md" | "lg"
 WuiInputElement.type	type: string | undefined
 WuiInputElement.value	value: string
+WuiInputElement.variant	variant: "field" | "bare"
 WuiInputEventMap	interface WuiInputEventMap extends HTMLElementEventMap
 WuiInputEventMap."value-change"	"value-change": CustomEvent<string>
 defineInput	function defineInput(): void

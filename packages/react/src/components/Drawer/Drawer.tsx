@@ -1,7 +1,13 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated dceb777ad251541b
+// @generated e17ab7b2c267a98a
 "use client";
-import type { DrawerController, DrawerSide } from "@weiui/core";
+import {
+  type DrawerController,
+  type DrawerDragFrom,
+  type DrawerSide,
+  type DrawerSnap,
+  drawerStrings as drawerDefaults,
+} from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
@@ -25,6 +31,7 @@ import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { PopupPortal, usePortalTarget } from "../../headless/utils/popup-portal";
 import { Slot } from "../../headless/utils/slot";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Drawer gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -37,6 +44,21 @@ export interface DrawerProps {
   id?: string;
   side?: DrawerSide;
   /**
+   * The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `"full"`: up to a
+   * strip at the top of the page. It opens at the first.
+   */
+  snapPoints?: readonly DrawerSnap[];
+  /**
+   * The owner's snap, while it holds one: shown as given, and changes are only reported. With
+   * `onSnapChange`, the owner holds it.
+   */
+  snap?: DrawerSnap;
+  /**
+   * What a finger pulls it by: `"handle"`, a bottom drawer's handle and the bar of its title alone;
+   * `"anywhere"`, whatever in it does not scroll that way as well.
+   */
+  dragFrom?: DrawerDragFrom;
+  /**
    * The owner's open, while it holds one: shown as given, and changes are only reported. With
    * `onOpenChange`, the owner holds it.
    */
@@ -48,6 +70,11 @@ export interface DrawerProps {
    * in it.
    */
   modal?: boolean;
+  /**
+   * Called with the one of `snapPoints` a finger or its handle takes it to, and with the first as
+   * it closes from another: it opens there again.
+   */
+  onSnapChange?: (snap: DrawerSnap) => void;
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
   /** Its content, or a function of what it gives its content. */
@@ -62,14 +89,29 @@ export interface DrawerProps {
 export const Drawer = /* @__PURE__ */ Object.assign(
   function Drawer({
     side = "right",
+    snapPoints,
+    snap,
+    dragFrom = "anywhere",
     open,
     defaultOpen = false,
     modal = true,
+    onSnapChange,
     onOpenChange,
     children,
     ...rest
   }: DrawerProps) {
-    const controller = useDrawer({ side, id: rest.id, open, defaultOpen, onOpenChange, modal });
+    const controller = useDrawer({
+      side,
+      snapPoints,
+      snap,
+      onSnapChange,
+      dragFrom,
+      id: rest.id,
+      open,
+      defaultOpen,
+      onOpenChange,
+      modal,
+    });
     const content =
       typeof children === "function"
         ? children({ open: controller.isOpen(), close: controller.close })
@@ -118,12 +160,25 @@ export const DrawerTrigger = /* @__PURE__ */ Object.assign(
   { displayName: "DrawerTrigger" },
 );
 
-/** The drawer itself: name it with `aria-label` or `aria-labelledby`. */
+/**
+ * The drawer itself: name it with its `title`, or with `aria-label` or `aria-labelledby`. Its
+ * `back` event is that of the button at the start of its bar, which is there where someone
+ * listens: for a drawer that shows a next step in place of what it held.
+ */
 export interface DrawerContentProps
   extends Omit<
     ComponentPropsWithoutRef<"dialog">,
-    "asChild" | "children" | "inline" | "onEscapeKeyDown" | "onInteractOutside" | "to"
+    | "asChild"
+    | "children"
+    | "inline"
+    | "onBack"
+    | "onEscapeKeyDown"
+    | "onInteractOutside"
+    | "title"
+    | "to"
   > {
+  /** What it is about: it names the drawer, and shows in a bar at its top. */
+  title?: string;
   /**
    * Called when a press lands outside the drawer content. Call `event.preventDefault()` to keep it
    * open.
@@ -141,7 +196,12 @@ export interface DrawerContentProps
   to?: string;
   /** Render the open content where it is written instead of moving it to `to`. */
   inline?: boolean;
-  /** Drawer body, including headings, actions and the close control. */
+  /** Handles the back event. */
+  onBack?: () => void;
+  /**
+   * Drawer body, including headings, actions and the close control. A bottom drawer is as tall as
+   * what it holds, or as its `snapPoints` say, once it holds a DrawerHandle or a DrawerBody.
+   */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -150,14 +210,20 @@ export interface DrawerContentProps
   asChild?: boolean;
 }
 
-/** The drawer itself: name it with `aria-label` or `aria-labelledby`. */
+/**
+ * The drawer itself: name it with its `title`, or with `aria-label` or `aria-labelledby`. Its
+ * `back` event is that of the button at the start of its bar, which is there where someone
+ * listens: for a drawer that shows a next step in place of what it held.
+ */
 export const DrawerContent = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDialogElement, DrawerContentProps>(function DrawerContent(
     {
+      title,
       onInteractOutside,
       onEscapeKeyDown,
       to = "body",
       inline = false,
+      onBack,
       asChild = false,
       children,
       className,
@@ -168,6 +234,7 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
   ) {
     const root = requireRoot(useContext(DrawerContext), "Drawer", "DrawerContent");
     const controller = root.controller;
+    const drawerStrings = useGroupStrings("drawer", drawerDefaults);
     const [localOpened, setLocalOpened] = useState(controller.isOpen());
     const contentRef = useRef<HTMLDialogElement>(null);
     const portalTarget = usePortalTarget(to, inline);
@@ -192,20 +259,35 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
       if (!effect0 || was) return;
       setLocalOpened(true);
     }, [effect0]);
+    const effect1 = shown && controller.getSide() === "bottom";
+    useEffect(() => {
+      if (!effect1) return undefined;
+      const release: unknown = controller.holdSheet(contentRef.current);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [controller, effect1]);
     const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDialogElement>("Drawer", undefined, setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
     if (!(controller.isOpen() || localOpened)) return null;
     const transitionStyle = controller.getState().dragOffset === 0 ? undefined : "none";
+    const wuiDrawerSnapStyle = controller.getShares()?.now;
+    const wuiDrawerLowStyle = controller.getShares()?.lowest;
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"dialog">>(
-        controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),
+        controller.getContentProps({
+          titled: title != null,
+          onEscapeKeyDown: askOnEscape(onEscapeKeyDown),
+        }),
         {
           tabIndex: -1,
           ...rest,
           style: {
             ...style,
             ...(transitionStyle === undefined ? {} : { transition: transitionStyle }),
+            ...(wuiDrawerSnapStyle === undefined
+              ? {}
+              : { "--wui-drawer-snap": wuiDrawerSnapStyle }),
+            ...(wuiDrawerLowStyle === undefined ? {} : { "--wui-drawer-low": wuiDrawerLowStyle }),
           },
         },
       ),
@@ -235,6 +317,47 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
           </Slot>
         ) : (
           <dialog ref={overlayNameRef} {...elementProps}>
+            {title != null || onBack !== undefined ? (
+              <div
+                {...domProps<ComponentPropsWithoutRef<"div">>(controller.getBarProps())}
+                className="wui-drawer__bar"
+              >
+                {onBack !== undefined ? (
+                  <button
+                    {...domProps<ComponentPropsWithoutRef<"button">>(
+                      controller.getBackProps(() => onBack?.()),
+                      { "aria-label": drawerStrings.back },
+                    )}
+                    className="wui-drawer__back"
+                  >
+                    {
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        aria-hidden="true"
+                        focusable="false"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="m15 18-6-6 6-6" />
+                      </svg>
+                    }
+                  </button>
+                ) : null}
+                {title != null ? (
+                  <h2
+                    {...domProps<ComponentPropsWithoutRef<"h2">>(controller.getTitleProps())}
+                    className="wui-drawer__title"
+                  >
+                    {title}
+                  </h2>
+                ) : null}
+              </div>
+            ) : null}
             {content}
           </dialog>
         )}
@@ -242,6 +365,83 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
     );
   }),
   { displayName: "DrawerContent" },
+);
+
+/**
+ * The grip at the top of a bottom drawer, wherever in it it is written: a finger pulls the drawer
+ * by it, and a press takes it to its next height, or closes one that has a single height.
+ */
+export interface DrawerHandleProps extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+  /** This part has no default content slot; children are not rendered. */
+  children?: ReactNode;
+}
+
+/**
+ * The grip at the top of a bottom drawer, wherever in it it is written: a finger pulls the drawer
+ * by it, and a press takes it to its next height, or closes one that has a single height.
+ */
+export const DrawerHandle = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, DrawerHandleProps>(function DrawerHandle(
+    { children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(DrawerContext), "Drawer", "DrawerHandle");
+    const controller = root.controller;
+    const drawerStrings = useGroupStrings("drawer", drawerDefaults);
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("DrawerHandle", false, ref);
+    return (
+      <button
+        ref={nameRef}
+        {...domProps<ComponentPropsWithoutRef<"button">>(controller.getHandleProps(), {
+          ...rest,
+          "aria-label": controller.canExpand() ? drawerStrings.expand : drawerStrings.collapse,
+        })}
+        className={cn("wui-drawer__handle", className)}
+      />
+    );
+  }),
+  { displayName: "DrawerHandle" },
+);
+
+/**
+ * The part of a bottom drawer that scrolls: only from its top does a finger pull the drawer down.
+ */
+export interface DrawerBodyProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** What a bottom drawer holds between its bar and its footer. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+/**
+ * The part of a bottom drawer that scrolls: only from its top does a finger pull the drawer down.
+ */
+export const DrawerBody = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerBodyProps>(function DrawerBody(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(DrawerContext), "Drawer", "DrawerBody");
+    const controller = root.controller;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getBodyProps(), rest),
+      className: cn("wui-drawer__body", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
+      </div>
+    );
+  }),
+  { displayName: "DrawerBody" },
 );
 
 export interface DrawerHeaderProps
@@ -326,7 +526,7 @@ export const DrawerClose = /* @__PURE__ */ Object.assign(
         controller.getCloseProps({ label: children != null ? null : undefined }),
         rest,
       ),
-      className,
+      className: cn("wui-drawer__close", className),
     } as const;
     return asChild ? (
       <Slot ref={nameRef} {...elementProps}>

@@ -1,28 +1,48 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5f94f245a8dee311
+// @generated ac4ff18390d2273b
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { useConfig } from "../binding/config";
+import { addStyle } from "../binding/part-props";
 
 /** The classes of Card's variants, by prop and value. */
 const cardVariants = {
-  variant: { elevated: "", outlined: "wui-card--outlined", filled: "wui-card--filled" },
+  variant: {
+    elevated: "",
+    outlined: "wui-card--outlined",
+    filled: "wui-card--filled",
+    flat: "wui-card--flat",
+  },
 } as const;
 
+/**
+ * Content that belongs together, on a surface of its own. What is given as its `picture` fills
+ * it, behind all the rest: not with `asChild`.
+ */
 export const Card = /* @__PURE__ */ defineComponent({
   name: "WuiCard",
   inheritAttrs: false,
   props: {
-    /** @remarks Surface treatment of the card: elevated, outlined or filled. */
-    variant: { type: String as PropType<"elevated" | "outlined" | "filled">, default: undefined },
+    /** A color that shines over it from the corner that faces the light: a service's, a cover's. */
+    tint: String,
+    /** `dark`: a card that is dark on a light page as well, for what is shown by its own light. */
+    scheme: { type: String as PropType<"dark"> },
+    /**
+     * @remarks Surface treatment of the card: elevated, outlined, filled, or `flat` (the raised
+     * surface with no line and no shadow, padded itself: its parts add none).
+     */
+    variant: {
+      type: String as PropType<"elevated" | "outlined" | "filled" | "flat">,
+      default: undefined,
+    },
     /**
      * Render the single child element in place of this part's own element, with the part's props
      * merged onto it; what the part would render inside it is the child's own.
      */
     asChild: Boolean,
   },
-  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  slots: Object as SlotsType<{ picture?: () => VNode[]; default?: () => VNode[] }>,
   setup(supplied, { attrs, slots }) {
     const env = useConfig();
     const fallback = { variant: "elevated" };
@@ -40,11 +60,29 @@ export const Card = /* @__PURE__ */ defineComponent({
       return ((ownProps) =>
         props.asChild
           ? asChild(slots.default?.(), ownProps)
-          : h("div", ownProps, slots.default?.()))({
-        ...semanticPart("card", "root", { variant: props.variant }),
-        ...attrs,
-        class: ["wui-card", cardVariants.variant[props.variant], attrs.class],
-      });
+          : h("div", ownProps, [
+              slots.picture !== undefined
+                ? h("div", { class: "wui-card__picture" }, slots.picture?.())
+                : null,
+              slots.default?.(),
+            ]))(
+        addStyle(
+          {
+            ...semanticPart("card", "root", { variant: props.variant }),
+            ...attrs,
+            class: [
+              "wui-card",
+              props.tint !== undefined && "wui-card--tinted",
+              props.scheme === "dark" && "wui-card--dark",
+              props.scheme === "dark" && "dark",
+              slots.picture !== undefined && "wui-card--pictured",
+              cardVariants.variant[props.variant],
+              attrs.class,
+            ],
+          },
+          { "--wui-card-tint": props.tint },
+        ),
+      );
     };
   },
 });

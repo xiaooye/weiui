@@ -1,3 +1,14 @@
+@property --wui-tabs-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --wui-tabs-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer wui-elements {
   .wui-tabs {
     display: flex;
@@ -47,6 +58,103 @@
   }
   .wui-tabs__content {
     padding: var(--wui-spacing-4);
+  }
+
+  /* Plain: no tray, line or raised tab. The selected tab is told by its color and weight; its
+     panel follows at once, unpadded, and takes the height the tabs leave. */
+  .wui-tabs--plain {
+    flex: 1 1 auto;
+    gap: 0;
+    min-block-size: 0;
+  }
+  .wui-tabs__list--plain {
+    /* No wider than a tab's own padding: nothing is under the fade until the row has scrolled. */
+    --wui-tabs-fade-start: var(--wui-spacing-2\.5);
+    --wui-tabs-fade-end: var(--wui-spacing-2\.5);
+    /* What the first tab says begins where the text around it does. */
+    max-inline-size: calc(100% + var(--wui-spacing-2\.5));
+    margin-inline-start: calc(-1 * var(--wui-spacing-2\.5));
+    gap: 0;
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+  }
+  .wui-tabs__trigger--plain {
+    min-block-size: max(44px, var(--wui-size-target));
+    min-inline-size: max(44px, var(--wui-size-target));
+    padding-inline: var(--wui-spacing-2\.5);
+  }
+  .wui-tabs__trigger--plain[aria-selected="true"] {
+    background-color: transparent;
+    box-shadow: none;
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  .wui-tabs__content--plain {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    padding: 0;
+  }
+  .wui-tabs__content--plain:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* One row that scrolls sideways, its scrollbar left out: each end fades while there is more
+     that way, and Core keeps the selected tab in view (`keepTabInView`). */
+  .wui-tabs:has(.wui-tabs__list--scroll) {
+    min-inline-size: 0;
+  }
+  .wui-tabs__list--scroll {
+    --wui-tabs-fade-to: right;
+    /* The fade follows the scroll and moves nothing: it stays under reduced motion. */
+    --wui-motion-reduced-animation: wui-tabs-fade-start, wui-tabs-fade-end;
+    flex-wrap: nowrap;
+    overflow: auto hidden;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      to var(--wui-tabs-fade-to),
+      transparent,
+      black var(--wui-tabs-fade-start),
+      black calc(100% - var(--wui-tabs-fade-end)),
+      transparent
+    );
+  }
+  .wui-tabs__list--scroll:dir(rtl) {
+    --wui-tabs-fade-to: left;
+  }
+  .wui-tabs__list--scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .wui-tabs__list--scroll .wui-tabs__trigger {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .wui-tabs__list--scroll .wui-tabs__trigger:focus-visible {
+    outline-offset: -3px;
+  }
+  .wui-tabs__list--scroll:has(:focus-visible) {
+    mask-image: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .wui-tabs__list--scroll {
+      animation-name: wui-tabs-fade-start, wui-tabs-fade-end;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(self inline);
+      animation-range:
+        0px 24px,
+        calc(100% - 24px) 100%;
+    }
+    @keyframes wui-tabs-fade-start {
+      to {
+        --wui-tabs-fade-start: 24px;
+      }
+    }
+    @keyframes wui-tabs-fade-end {
+      from {
+        --wui-tabs-fade-end: 24px;
+      }
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

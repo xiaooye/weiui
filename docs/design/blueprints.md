@@ -139,7 +139,9 @@ The rest of the vocabulary, all in `format.ts` with a comment on each field:
     dismissal; a backdrop part; `portal` for a teleport fallback.
   - `host`: the part's element rendered where Core's `toastPlace` says, in the element an open
     modal takes in (a toaster's viewport).
-  - `focus`: enter, return, trap, follow the highlight, Tab leaves from the trigger.
+  - `focus`: enter, return, trap, follow the highlight, Tab leaves from the trigger. Where it returns
+    and what Tab leaves from is an element, or a choice of two (`ifElse`), `none` for where focus was
+    as it opened: a menu asked for by a right click has no trigger to go back to.
   - `outsidePress`.
   - `documentKeys`.
   - `syncs`: tell Core a value it cannot read.
@@ -191,6 +193,11 @@ and the registry says the same.)
 | `PartSpec.numbers`, `syncs` with a `list`                                          | Items numbered as they render; several values told to Core                                                        |
 | `LayerSpec`: `backdropClass`, `sideFrom`, `alignFrom`, `offsetFrom`, `paddingFrom` | A backdrop's class; a placement that follows props                                                                |
 | `IconName`: `"search"`                                                             | The magnifier of a search input                                                                                   |
+| `EffectSpec.beforePaint`                                                           | An effect that measures the page, or moves something on it, before what was rendered is painted                   |
+| An action among the arguments of an `EffectSpec.run`                               | A callback, for the call or the Core function to call whenever that is                                            |
+| `IconName`: `"chevron-left"`, `"chevron-up"`                                       | The way back out of a pane, and to more of a row                                                                  |
+| `Blueprint.exposes`                                                                | Methods of its controller an owner calls on a reference to the component (a VirtualList's `scrollToKey`)          |
+| `slot()` in an `each`, `SlotPlan.repeated`                                         | The default slot given for each entry, with its `scope`: the consumer writes a row as a function of it            |
 
 Later the same day, for React's Field, Dialog and Popover waves (additive, as above):
 
@@ -258,7 +265,7 @@ SidebarItem offers `asChild`; CommandPalette's `loadingLabel`, `emptyState` slot
 `opened()` while open (from the start too), `backdropClass: "wui-command-overlay"`. Core with it:
 `ToggleGroupValue`, FileUpload `getPreviewUrl`/`releasePreviews`/`dispose` and `fileNames`,
 `CommandPaletteItem<Icon>` with `icon`, `storedRecent(key)`. React's headless layer:
-`useMeasure`, `openFilePicker`, `setFiles` (use-page), `useToaster` (own file),
+`useMeasure`, `openFilePicker` (use-page), `useToaster` (own file),
 `useSidebarSubmenu` (own file, with `id`), `useSpeedDial`'s open model and `closeDelay`,
 `useFileUpload`'s `onFilesAdd` and `thumbnails`.
 
@@ -522,8 +529,14 @@ Every generator prints each of these, or reports it as a gap by name:
 - **Expressions:** `provided`, `invoke`, `core` (imported from `entryOf(name)`), `math`, `range`,
   `list`, `measured`, `collected`, `page`, `listens`, `own`/`setOwn`, `registry`/`registeredAt`.
 - **Nodes:** `use` with `slots` and `preset`; a recursive `each` and `recurse`; `eachAt`;
-  `{ child: true }` (the consumer's child takes the element's props).
-- **Part fields:** `effects` (`while`, `rises`, `follows` with its undo, `afterRender`), `refuse`,
+  `{ child: true }` (the consumer's child takes the element's props); the default slot in an
+  `each`, given for each entry: React's `children` as a function of its scope, Vue's scoped slot,
+  a Svelte snippet with a parameter, the element's `content` property.
+- **Component fields:** `exposes`: on React's `ref` (typed `<Name>Handle`), through Vue's `expose`,
+  as Svelte's exports, as methods of the element.
+- **Part fields:** `effects` (`while`, `rises`, `follows` with its undo, `afterRender`, and
+  `beforePaint` on the first and the third: React's `useLayoutEffect`; the others run theirs then
+  already), `refuse`,
   `own`, `registry`/`registers` (in page order), `asChild` where the plan offers it, `preset`,
   `provides` of a model, `numbers`, the props of `PORTAL_PROPS`.
 - **Element fields:** `validity` (Core's `fieldValidityProps` over the element's props), `data`'s
@@ -684,10 +697,12 @@ headless layer (`src/headless`). The generated file implements no behavior of it
   scoped default slot takes `children` as a function of its scope. Types name the factory's type
   parameters by their defaults (`Output` is `FormValues`). The root's context (controller, shared
   refs and props) and each providing part's context are PURE `createContext` constants, exported
-  only when another blueprint reads them (Button reads ButtonGroup's). MessageList's and Message's
-  context stays the same object until something their parts read changes (`STEADY_CONTEXTS` in the
-  generator names what, `useSteady` keeps it), so typing beside a conversation does not render again
-  the messages whose elements the application keeps; a part that comes to read more adds it there.
+  only when another blueprint reads them (Button reads ButtonGroup's). The context of
+  MessageList, Message, ScrollArea and AppShell stays the same object until something their parts
+  read changes (`STEADY_CONTEXTS` in the generator names what, `useSteady` keeps it), so typing
+  beside a conversation does not render again the messages whose elements the application keeps, and
+  an area that reaches its end does not render the list in it; a part that comes to read more adds
+  it there.
   `"use client"` is written where a file calls a hook or renders `Slot`. The header and hash match
   Vue's.
 - **Over the headless layer.**
@@ -699,7 +714,9 @@ headless layer (`src/headless`). The generated file implements no behavior of it
     no controller describes spreads `semanticPart(...)` under its own attributes.
   - Page behaviors are thin bindings over Core, one hook each:
     - `useOverlayLayer` (`showOverlay`; `anchored` anchors to `controlOf(content)`; placement
-      measured by Core) and `PopupPortal` with the backdrop as the content's sibling.
+      measured by Core) and `PopupPortal` with the backdrop as the content's sibling. What goes
+      through it is on the page a commit after it opened: a `while` effect over the open state
+      waits for that (`shown`).
     - `useOutsidePress`, `useFocusTrap`, `useFormReset`.
     - From `headless/hooks/use-page`: `useFocusMoves` (`enter`, `back`, `onlyWhenLost`),
       `useFocusFollowsHighlight`, `tabFrom`, `useDomProperties` (`properties`), and the
@@ -809,6 +826,13 @@ consumer writes the HTML, and each element upgrades it in place from its plan, c
   (`emit`, `update`, `action`, `setOwn`, `listens`, `own`). Every other component (Badge, Card,
   Stack, Spinner…) is classes and attributes only: the README lists its classes, variants, `data`
   and style, and an element that renders it (`use`) compiles its part in.
+- **Visual elements** (`scripts/visual.ts`, `src/runtime/visual.ts`) are those others: a component
+  with no behavior, each of its parts one element around the consumer's content. A root prop is an
+  attribute and a property: a flag, a string, a number, a number or a string, or a number or a
+  list of them, whose attribute holds the list as words (`padding-inline="5 2.5"`). One named as a
+  member every element has takes its `hostName` (Text's `focus` is `text-focus`), as an interactive
+  element's does. A flag declared `optional` is `undefined` while its attribute is absent, where
+  `false` is not the same as leaving it out. A type of Core's in a prop (`{ core: … }`) is imported.
 - **A small shared core** (`src/runtime/element.ts`), naming no component: it finds the parts (a
   descendant marked `data-part`, owned by the nearest `wui-*` ancestor; form controls and a root's
   own element by tag where nothing marks them), creates the controller, reads props, holds the
@@ -820,6 +844,10 @@ consumer writes the HTML, and each element upgrades it in place from its plan, c
   `data-wui-generated`) when nothing of the consumer's goes in it. A slot is filled when the
   consumer wrote content there; a branch not taken hides the consumer's nodes and removes made
   ones. Nothing the consumer wrote is replaced, moved or reordered.
+- **An entry's content** (`src/runtime/filled.ts`). For a default slot in an `each` the element has
+  a property, `content`: a function of the slot's scope that gives the nodes of one entry. It is
+  asked again only for another function or another scope, and an entry that stays keeps its nodes
+  where they are. What a blueprint `exposes` is a method of the element's class.
 - **Writes** (`src/runtime/patch.ts`) diff per node: Core's attributes over the consumer's
   (`defaults` under them), the plan's classes added and removed alone, style, listeners bound
   once. What the consumer wrote is read from the original, never from Core's write. The plan's
@@ -842,7 +870,8 @@ consumer writes the HTML, and each element upgrades it in place from its plan, c
 - **Page behaviors** (`src/runtime/behaviors.ts`) are one export each over Core's helpers, made
   per part instance: `layer` (`showOverlay`; focus in and back; the backdrop the consumer's
   `data-part` or one made beside the content), `focus`, `outsidePress` (`enterOverlay`,
-  `watchOutsidePress`), `documentKeys`, `syncs`, `active`, `dispose`, `measure`, `effects`.
+  `watchOutsidePress`), `documentKeys`, `syncs`, `active`, `dispose`, `measure`, `effects` (a part
+  whose `when` does not hold stays on the page, `hidden`: what `follows` it is undone until it does).
   `collect` and `numbers` (`src/runtime/collect.ts`): items in page order, an item the page hides
   left out.
 - **Contexts.** A context of an element family is the nearest ancestor of that tag (its

@@ -5,6 +5,8 @@ export type GlyphName =
   | "close"
   | "check"
   | "chevron-down"
+  | "chevron-left"
+  | "chevron-up"
   | "eye"
   | "eye-off"
   | "search"
@@ -64,6 +66,10 @@ export function glyph(name: GlyphName): string | VNode {
       return "✓";
     case "chevron-down":
       return "▾";
+    case "chevron-left":
+      return promptIcon(path("m15 18-6-6 6-6"));
+    case "chevron-up":
+      return promptIcon(path("m18 15-6-6-6 6"));
     case "eye":
       return outline(
         "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z",

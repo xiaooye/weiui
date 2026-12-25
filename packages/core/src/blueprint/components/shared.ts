@@ -1,4 +1,5 @@
 /* Pieces more than one blueprint is built from: written once, as any other constant. */
+import { SPACING_STEPS } from "../../spacing";
 import {
   attr,
   call,
@@ -255,10 +256,8 @@ export const shortcutProp = {
  * and to the stylesheet.
  */
 
-/** The spacing scale's steps, as `@weiui/tokens` names them (`--wui-spacing-<step>`). */
-export const spacingSteps = [
-  0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24,
-] as const;
+/** The spacing scale's steps (`--wui-spacing-<step>`). */
+export const spacingSteps = SPACING_STEPS;
 
 /**
  * `justify-content` in a flex container (CSS Box Alignment §5.1): `normal`, the content
@@ -309,6 +308,37 @@ export const flexAlignContent = [
 
 /** `align-self` (CSS Box Alignment §6.1): `auto` (its container's `align-items`), then the same. */
 export const flexAlignSelf = ["auto", ...flexAlignItems] as const;
+
+/**
+ * The padding of a layout container along each axis. Two steps a side make more pairs than a
+ * stylesheet lists, so each is an inline style of its one property (`spacingInset`).
+ */
+const insetProp = (property: string, start: string, end: string) =>
+  ({
+    type: { core: "SpacingInset" },
+    description: `The room between its edges and its items, CSS \`${property}\`: a step of the spacing scale for both sides, or two for its ${start} and its ${end} (\`[5, 2.5]\`; as an attribute, \`"5 2.5"\`).`,
+  }) as const;
+
+export const insetProps = {
+  paddingInline: insetProp("padding-inline", "start", "end"),
+  paddingBlock: insetProp("padding-block", "top", "bottom"),
+};
+
+export const insetStyle = {
+  "padding-inline": core("spacingInset", prop("paddingInline")),
+  "padding-block": core("spacingInset", prop("paddingBlock")),
+};
+
+/** The `lines` of a text (Text, Heading): the class that cuts it, and how many are left. */
+export const linesProp = {
+  lines: {
+    type: "number",
+    description:
+      "The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of the page and a copy still have all of it.",
+  },
+} as const;
+export const linesClass = { class: "wui-lines", when: defined(prop("lines")) };
+export const linesStyle = { "--wui-lines": prop("lines") };
 
 /** `flex-basis` (CSS Flexbox §7.3.3): the keywords, then a step of the spacing scale. */
 export const flexBasis = [

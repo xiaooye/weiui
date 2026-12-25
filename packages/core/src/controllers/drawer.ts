@@ -1,12 +1,24 @@
-import { mergeDOMProps, type WeiDOMProps, type WeiUIEvent } from "../dom";
-import { allowsMotion } from "../motion-preference";
+import {
+  mergeDOMProps,
+  partSelector,
+  semanticPart,
+  type WeiDOMProps,
+  type WeiUIEvent,
+} from "../dom";
+import { pulledAway, pullSheet, scrollsOn } from "../press";
 import { createStore } from "../store";
-import { createDialogController, type DialogController, type DialogOptions } from "./dialog";
+import {
+  createDialogController,
+  type DialogContentOptions,
+  type DialogController,
+  type DialogOptions,
+} from "./dialog";
 import type { DisclosureState } from "./disclosure";
 import {
   baseController,
   type Controller,
   capturePointer,
+  type Live,
   live,
   lostPointer,
   pointerTaken,
@@ -146,7 +158,7 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
           if (drag?.captured && drag.pointerId !== event.pointerId) return;
           // An earlier press that never became a swipe may have ended off the element, unheard.
           drag = null;
-          if (options.enabled?.() === false || !allowsMotion(event.currentTarget)) return;
+          if (options.enabled?.() === false) return;
           // A mouse drags with its main button only; touch and pen with any contact.
           const mouse = event.pointerType === "mouse";
           if (mouse && event.button !== 0) return;
@@ -174,7 +186,7 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
           const mouse = event.pointerType === "mouse";
           const { buttons } = event as SwipePointerEvent & { buttons?: unknown };
           // A mouse with no button down was let go off the element, unheard.
-          if ((mouse && buttons === 0) || !allowsMotion(drag.element)) {
+          if (mouse && buttons === 0) {
             end(event, true);
             return;
           }
@@ -182,6 +194,11 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
           drag.y = event.clientY ?? drag.y;
           drag.time = event.timeStamp ?? drag.time;
           if (!drag.captured) {
+            // Meanwhile a part inside it took the press: a row swiped along, one held for its menu.
+            if (pointerTaken(event)) {
+              end(event, true);
+              return;
+            }
             const dx = Math.abs(drag.x - drag.startX);
             const dy = Math.abs(drag.y - drag.startY);
             if (Math.max(dx, dy) < START_DISTANCE) return;
@@ -196,8 +213,7 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
           }
           store.setState({ offset: travel(drag) });
         },
-        pointerup: (event: SwipePointerEvent) =>
-          end(event, drag !== null && !allowsMotion(drag.element)),
+        pointerup: (event: SwipePointerEvent) => end(event),
         lostpointercapture: (event: SwipePointerEvent) => {
           if (lostPointer(event)) end(event, true);
         },
@@ -211,77 +227,278 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
   };
 }
 
+/** Where a bottom drawer stops: a share of the page's height, or all but a strip at its top. */
+export type DrawerSnap = number | "full";
+/** What a finger pulls a bottom drawer by. */
+export type DrawerDragFrom = "anywhere" | "handle";
+
 export interface DrawerState extends DisclosureState {
   /** How far the open drawer is dragged toward its edge, in pixels; 0 while not dragged. */
   dragOffset: number;
+  /** Which of its `snapPoints` it was pulled to, or its handle took it to, since it opened. */
+  snap?: DrawerSnap;
 }
 export interface DrawerOptions extends Omit<DialogOptions, "component"> {
   /** Give an accessor when the owner can change it. @default "right" */
   side?: DrawerSide | (() => DrawerSide);
   /**
-   * Whether a drag toward the drawer's edge may dismiss it; asked as each drag starts. The runtime
-   * answers from what it knows of the reader, a preference for reduced motion. @default always
+   * The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `"full"`: up to a
+   * strip at the top of the page. It opens at the first. @default as tall as what it holds
    */
+  snapPoints?: Live<readonly DrawerSnap[] | undefined>;
+  /** Which of `snapPoints` it stops at, for an owner that holds the state itself. */
+  snap?: () => DrawerSnap | undefined;
+  /**
+   * Called with the one of `snapPoints` a finger or its handle takes it to, and with the first as it
+   * closes from another: it opens there again.
+   */
+  onSnapChange?: (snap: DrawerSnap) => void;
+  /**
+   * What a finger pulls it by: `"handle"`, a bottom drawer's handle and the bar of its title alone;
+   * `"anywhere"`, whatever in it does not scroll that way as well. @default "anywhere"
+   */
+  dragFrom?: Live<DrawerDragFrom>;
+  /** Whether a drag toward the drawer's edge may dismiss it; asked as each drag starts. @default always */
   swipeable?: () => boolean;
   /** See `SwipeDismissOptions.direction`. */
   direction?: (element: unknown) => "ltr" | "rtl";
 }
+export interface DrawerContentOptions extends DialogContentOptions {
+  /** Whether it shows a title of its own, which names it. */
+  titled?: boolean;
+}
 /**
  * A drawer is a modal dialog that slides in from an edge of the page, and can be dragged back out
- * through it. It has no title or description parts: its content is named by the owner.
+ * through it. It has no description part, and unless it shows a title its owner names it. One at the
+ * bottom is a sheet once it has a handle, a body, a title or `snapPoints`: as tall as what it holds,
+ * or as they say, and pulled by a finger.
  */
 export interface DrawerController
-  extends Omit<
-      DialogController,
-      "getState" | "subscribe" | "getTitleProps" | "getDescriptionProps"
-    >,
+  extends Omit<DialogController, "getState" | "subscribe" | "getDescriptionProps">,
     Controller<DrawerState> {
   getSide(): DrawerSide;
+  /** Which of its `snapPoints` it stops at: nothing without them. */
+  getSnap(): DrawerSnap | undefined;
+  /** The shares of the page's height it takes where it stops now and at its lowest `snapPoints`. */
+  getShares(): { readonly now: number; readonly lowest: number } | undefined;
+  /** Whether one of its `snapPoints` is higher than where it stops now. */
+  canExpand(): boolean;
+  /**
+   * For a runtime to call with the open content of a bottom drawer: if it is a sheet, a finger pulls
+   * it, and focus stays in it as one step takes the place of another. Gives back the way to stop.
+   */
+  holdSheet(content: unknown): () => void;
+  getContentProps(options?: DrawerContentOptions): WeiDOMProps;
+  /** The bar at its top that holds the way back and its title. */
+  getBarProps(): WeiDOMProps;
+  /** The button back to what the drawer held before. */
+  getBackProps(onBack?: () => void): WeiDOMProps;
+  /** The button a finger pulls it by, which a press takes to the next height, or closes. */
+  getHandleProps(): WeiDOMProps;
+  /** The part of it that scrolls. */
+  getBodyProps(): WeiDOMProps;
 }
 
-/** The dialog relationships a drawer's content does not have: it has no title or description. */
-const UNNAMED = new Set(["aria-labelledby", "aria-describedby"]);
+/** The stops from the lowest up, each once. */
+function stopsUp(stops: readonly DrawerSnap[]): DrawerSnap[] {
+  const height = (stop: DrawerSnap) => (stop === "full" ? Number.MAX_VALUE : stop);
+  return [...new Set(stops)].sort((a, b) => height(a) - height(b));
+}
+
+/** Which of `downs`, how far down each stop is from the lowest up, the panel goes to from `at`. */
+function stopFrom(at: number, flickedUp: boolean, downs: readonly number[]): number {
+  if (flickedUp) {
+    const above = downs.findIndex((down) => down < at);
+    return above < 0 ? downs.length - 1 : above;
+  }
+  const away = downs.map((down) => Math.abs(down - at));
+  return away.indexOf(Math.min(...away));
+}
+
+/** How far down `element` is from where it is laid out, in pixels, half-way there or not. */
+function downNow(element: HTMLElement): number {
+  const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+  // `translate` is an x and a y; `transform` a matrix, whose sixth number is its y.
+  const [, y = ""] = style?.translate?.split(" ") ?? [];
+  const slid = style?.transform?.split(",")[5] ?? "";
+  return (Number.parseFloat(y) || 0) + (Number.parseFloat(slid) || 0);
+}
+
+const COMPONENT = "drawer";
+/** What a finger pulls a sheet by whichever way it goes. */
+const GRIPS = [partSelector(COMPONENT, "handle"), partSelector(COMPONENT, "bar")].join();
+/** With one of these in it, a bottom drawer is a sheet. */
+const SHEET_PARTS = `${GRIPS}, ${partSelector(COMPONENT, "body")}`;
 
 export function createDrawerController(options: DrawerOptions): DrawerController {
   const getSide = () => live(options.side ?? "right");
   // Modal unless its owner says otherwise (`modal`, as a dialog's).
-  const dialog = createDialogController({ ...options, component: "drawer" });
+  const dialog = createDialogController({ ...options, component: COMPONENT });
+
+  /* Where it stops. */
+  const own = createStore<Pick<DrawerState, "snap">>({ snap: undefined });
+  /** Where it was as it closed: there it stays on its way out. */
+  let left: DrawerSnap | undefined;
+  const points = () => live(options.snapPoints) ?? [];
+  const getSnap = () => {
+    if (left !== undefined && !dialog.isOpen()) return left;
+    // An attribute on the page gives a number as its text.
+    const wanted = String(options.snap?.() ?? own.getState().snap);
+    return points().find((stop) => String(stop) === wanted) ?? points()[0];
+  };
+  const setSnap = (snap: DrawerSnap) => {
+    if (snap === getSnap()) return;
+    if (options.snap?.() === undefined) own.setState({ snap });
+    options.onSnapChange?.(snap);
+  };
+  /** The next one up from where it is. */
+  const higher = () => {
+    const snap = getSnap();
+    const stops = stopsUp(points());
+    return snap === undefined ? undefined : stops[stops.indexOf(snap) + 1];
+  };
+
+  /* How it is pulled. */
+  /** The content of an open bottom drawer, while the runtime has it held. */
+  let panel: HTMLElement | undefined;
+  const isSheet = () =>
+    panel !== undefined &&
+    (points().length > 0 || Array.from(panel.children).some((part) => part.matches(SHEET_PARTS)));
+  const byHandle = () => live(options.dragFrom ?? "anywhere") === "handle";
+  const swipeable = () => dialog.isOpen() && (options.swipeable?.() ?? true);
   const swipe = createSwipeDismissController({
     side: getSide,
-    enabled: () => dialog.isOpen() && (options.swipeable?.() ?? true),
+    enabled: () => swipeable() && !byHandle() && !isSheet(),
     onDismiss: () => dialog.close(),
     direction: options.direction,
   });
-  // One snapshot of both, replaced only when either changes: a runtime may compare it by identity.
-  let snapshot: DrawerState = { open: dialog.getState().open, dragOffset: 0 };
-  const getState = (): DrawerState => {
-    const open = dialog.getState().open;
-    const dragOffset = swipe.getState().offset;
-    if (snapshot.open !== open || snapshot.dragOffset !== dragOffset)
-      snapshot = { open, dragOffset };
+  const hold = (sheet: HTMLElement) => {
+    /** How far down it was as the pull began, and each of its stops is. */
+    let from = 0;
+    let downs: number[] = [];
+    return pullSheet(sheet, {
+      takes: (down, on) => {
+        if (!isSheet() || !swipeable()) return false;
+        if (on?.closest(GRIPS)) return true;
+        // What scrolls, or has been scrolled, keeps the finger.
+        if (byHandle() || scrollsOn(on, sheet, true)) return false;
+        return down || (higher() !== undefined && !scrollsOn(on, sheet, false));
+      },
+      stands: () => {
+        const page = sheet.ownerDocument.defaultView?.innerHeight ?? 0;
+        from = downNow(sheet);
+        downs = stopsUp(points()).map((stop) =>
+          stop === "full" ? 0 : Math.max(0, sheet.offsetHeight - stop * page),
+        );
+        return [from, downs[downs.length - 1] ?? 0];
+      },
+      released: (release, at) => {
+        // Down by a third of what it showed, or flicked that way, it goes.
+        if (pulledAway(release, (sheet.offsetHeight - from) / 3)) return dialog.close();
+        const up = { distance: -release.distance, speed: -release.speed };
+        const stop = stopsUp(points())[
+          stopFrom(at, pulledAway(up, Number.POSITIVE_INFINITY), downs)
+        ];
+        if (stop !== undefined) setSnap(stop);
+      },
+    });
+  };
+  /** What had the focus goes with the step it was in: the sheet has it then, under its new title. */
+  const keepFocus = (sheet: HTMLElement) => {
+    const page = sheet.ownerDocument;
+    const view = page.defaultView;
+    const look = () => {
+      if (dialog.isOpen() && dialog.isModal() && isSheet() && page.activeElement === page.body)
+        sheet.focus({ preventScroll: true });
+    };
+    // What gives focus back itself, a menu that closed, has done so by the next frame.
+    const watch = view && new view.MutationObserver(() => void view.requestAnimationFrame(look));
+    watch?.observe(sheet, { childList: true, subtree: true });
+    return () => watch?.disconnect();
+  };
+
+  // One snapshot of all, replaced only when one changes: a runtime may compare it by identity.
+  const read = (): DrawerState => ({
+    open: dialog.getState().open,
+    dragOffset: swipe.getState().offset,
+    snap: own.getState().snap,
+  });
+  let snapshot = read();
+  const getState = () => {
+    const now = read();
+    if (
+      snapshot.open !== now.open ||
+      snapshot.dragOffset !== now.dragOffset ||
+      snapshot.snap !== now.snap
+    )
+      snapshot = now;
     return snapshot;
   };
   return {
     ...dialog,
     getState,
     subscribe: (listener) => {
-      const stopDialog = dialog.subscribe(() => listener(getState()));
-      const stopSwipe = swipe.subscribe(() => listener(getState()));
+      const stops = [dialog, swipe, own].map((each) => each.subscribe(() => listener(getState())));
       return () => {
-        stopDialog();
-        stopSwipe();
+        for (const stop of stops) stop();
       };
     },
     getSide,
-    getContentProps: (content) => {
+    getSnap,
+    getShares: () => {
+      const share = (stop: DrawerSnap) => (stop === "full" ? 1 : stop);
+      const [lowest] = stopsUp(points());
+      if (getSide() !== "bottom" || lowest === undefined) return undefined;
+      return { now: share(getSnap() ?? lowest), lowest: share(lowest) };
+    },
+    canExpand: () => higher() !== undefined,
+    holdSheet: (content) => {
+      const element = content as HTMLElement | null | undefined;
+      if (typeof element?.addEventListener !== "function") return () => {};
+      panel = element;
+      left = undefined;
+      const stops = [hold(element), keepFocus(element)];
+      return () => {
+        for (const stop of stops) stop();
+        panel = undefined;
+        // Off the page while open, it has not closed.
+        if (dialog.isOpen()) return;
+        const [first] = points();
+        left = getSnap();
+        if (first !== undefined) setSnap(first);
+      };
+    },
+    getContentProps: (content = {}) => {
       const props = mergeDOMProps(dialog.getContentProps(content), swipe.getSwipeProps());
+      // Untitled, it is its owner's to name; described it never is.
+      const unsaid = new Set(["aria-describedby", ...(content.titled ? [] : ["aria-labelledby"])]);
       const attributes = Object.entries(props.attributes ?? {}).filter(
-        ([name]) => !UNNAMED.has(name),
+        ([name]) => !unsaid.has(name),
       );
       return {
         ...props,
-        attributes: { ...Object.fromEntries(attributes), "data-side": getSide() },
+        attributes: {
+          ...Object.fromEntries(attributes),
+          "data-side": getSide(),
+          "data-snap": getSide() === "bottom" ? getSnap() : undefined,
+        },
       };
     },
+    getBarProps: () => ({ attributes: semanticPart(COMPONENT, "bar") }),
+    getBackProps: (onBack) => ({
+      attributes: { ...semanticPart(COMPONENT, "back"), type: "button" },
+      listeners: { click: () => onBack?.() },
+    }),
+    getHandleProps: () => ({
+      attributes: { ...semanticPart(COMPONENT, "handle"), type: "button" },
+      listeners: {
+        click: () => {
+          const [lowest, second] = stopsUp(points());
+          if (lowest === undefined || second === undefined) dialog.close();
+          else setSnap(higher() ?? lowest);
+        },
+      },
+    }),
+    getBodyProps: () => ({ attributes: semanticPart(COMPONENT, "body") }),
   };
 }

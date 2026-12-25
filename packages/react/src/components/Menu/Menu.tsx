@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4b33680d558d9a48
+// @generated 0b1e4bdc261c5b0c
 "use client";
 import {
   formatShortcut,
@@ -15,6 +15,7 @@ import {
   type ReactNode,
   type RefObject,
   useContext,
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -36,12 +37,13 @@ import { createItemIndex, useCollected } from "../../headless/utils/items";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { PopupPortal, usePortalTarget } from "../../headless/utils/popup-portal";
 import { Slot } from "../../headless/utils/slot";
-import { useFormat, useGroupStrings } from "../../provider/config";
+import { useFormat, useGroupStrings, useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Menu gives its parts: a new object each render, so that each reads the controller afresh. */
 const MenuContext = /* @__PURE__ */ createContext<{
   readonly controller: MenuController;
+  readonly contextTrigger: RefObject<HTMLDivElement | null>;
   readonly trigger: RefObject<HTMLButtonElement | null>;
   readonly side: "top" | "bottom" | "start" | "end" | "left" | "right";
   readonly align: "start" | "center" | "end";
@@ -53,6 +55,11 @@ const MenuGroupContext = /* @__PURE__ */ createContext<{ readonly key: string } 
 
 /** An item's place among MenuContent's items, which Core's keys walk. */
 const MenuContentItems = /* @__PURE__ */ createItemIndex("MenuContent");
+
+/** The classes of MenuItem's variants, by prop and value. */
+const menuItemVariants = {
+  color: { default: "", destructive: "wui-menu__item--destructive" },
+} as const;
 
 export interface MenuProps {
   /** The ID its parts' IDs are derived from. Generated when absent. */
@@ -87,13 +94,21 @@ export const Menu = /* @__PURE__ */ Object.assign(
     children,
     ...rest
   }: MenuProps) {
+    const contextTriggerRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const controller = useMenu({ id: rest.id, open, defaultOpen, onOpenChange });
     const content =
       typeof children === "function" ? children({ open: controller.isOpen() }) : children;
     return (
       <MenuContext.Provider
-        value={{ controller, trigger: triggerRef, side: side, align: align, offset: offset }}
+        value={{
+          controller,
+          contextTrigger: contextTriggerRef,
+          trigger: triggerRef,
+          side: side,
+          align: align,
+          offset: offset,
+        }}
       >
         {content}
       </MenuContext.Provider>
@@ -140,11 +155,71 @@ export const MenuTrigger = /* @__PURE__ */ Object.assign(
   { displayName: "MenuTrigger" },
 );
 
+/**
+ * Opens the menu where it is asked for: a right click, a long press (520 ms), the context menu
+ * key or Shift+F10. A text field in it keeps the browser's own menu. Keep a visible MenuTrigger
+ * beside it: not everyone can hold a finger down, or knows to.
+ */
+export interface MenuContextTriggerProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  /** What the menu belongs to: a card, a row, a list entry. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+/**
+ * Opens the menu where it is asked for: a right click, a long press (520 ms), the context menu
+ * key or Shift+F10. A text field in it keeps the browser's own menu. Keep a visible MenuTrigger
+ * beside it: not everyone can hold a finger down, or knows to.
+ */
+export const MenuContextTrigger = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MenuContextTriggerProps>(function MenuContextTrigger(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(MenuContext), "Menu", "MenuContextTrigger");
+    const controller = root.controller;
+    const contextTriggerRef = root.contextTrigger;
+    const setRef = useMemo(
+      () => mergeRefs<HTMLDivElement>(ref, contextTriggerRef),
+      [ref, contextTriggerRef],
+    );
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getContextTriggerProps(), rest),
+      className: cn("wui-menu__context-trigger", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={setRef} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={setRef} {...elementProps}>
+        {children}
+      </div>
+    );
+  }),
+  { displayName: "MenuContextTrigger" },
+);
+
 export interface MenuContentProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
-    "asChild" | "children" | "inline" | "onInteractOutside" | "to"
+    "asChild" | "children" | "inline" | "narrow" | "onInteractOutside" | "title" | "to"
   > {
+  /**
+   * What it is on a phone (up to 40rem wide, or a touch screen up to 37.5rem high): a popover
+   * beside its trigger, or a sheet on the bottom edge that a finger can pull down.
+   */
+  narrow?: "popover" | "sheet";
+  /**
+   * What it is about, the entry it belongs to: it names the menu, and shows at the top of the
+   * sheet.
+   */
+  title?: string;
   /**
    * Called when a press lands outside the menu content, its trigger's included. Call
    * `event.preventDefault()` to keep it open.
@@ -169,6 +244,8 @@ export interface MenuContentProps
 export const MenuContent = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, MenuContentProps>(function MenuContent(
     {
+      narrow = "popover",
+      title,
       onInteractOutside,
       to = "body",
       inline = false,
@@ -181,14 +258,21 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
   ) {
     const root = requireRoot(useContext(MenuContext), "Menu", "MenuContent");
     const controller = root.controller;
+    const [localOpened, setLocalOpened] = useState(controller.isOpen());
     const contentRef = useRef<HTMLDivElement>(null);
+    const sheetRef = useRef<HTMLDivElement>(null);
+    const contextTriggerRef = root.contextTrigger;
     const triggerRef = root.trigger;
     const portalTarget = usePortalTarget(to, inline);
     const shown = controller.isOpen() && portalTarget !== undefined;
     const overlay = useOutsidePress([contentRef], controller, shown, onInteractOutside, "release");
-    useFocusMoves(shown, contentRef, { enter: false, back: triggerRef, onlyWhenLost: true });
+    useFocusMoves(shown, contentRef, {
+      enter: false,
+      back: controller.openedFromContext() ? undefined : triggerRef,
+      onlyWhenLost: true,
+    });
     const { native } = useOverlayLayer(contentRef, shown, {
-      anchor: triggerRef,
+      anchor: controller.openedFromContext() ? contextTriggerRef : triggerRef,
       measure: true,
       side: root.side,
       align: root.align,
@@ -196,6 +280,20 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
       onDismiss: () => controller.close(),
     });
     useFocusFollowsHighlight(shown, contentRef, "menu", controller.getState().highlightedIndex);
+    const effect0 = Boolean(controller.isOpen() && narrow === "sheet");
+    const effect0Was = useRef(effect0);
+    useEffect(() => {
+      const was = effect0Was.current;
+      effect0Was.current = effect0;
+      if (!effect0 || was) return;
+      setLocalOpened(true);
+    }, [effect0]);
+    const effect1 = shown && narrow === "sheet";
+    useEffect(() => {
+      if (!effect1) return undefined;
+      const release: unknown = controller.holdSheet(sheetRef.current);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [controller, effect1]);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDivElement>("Menu", undefined, setRef);
     const content = children;
@@ -206,14 +304,17 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
     );
     useCollected(controller.setItems, items);
     const overlaid = <OverlayContext.Provider value={overlay}>{numbered}</OverlayContext.Provider>;
-    if (!controller.isOpen()) return null;
+    if (!(controller.isOpen() || (narrow === "sheet" && localOpened))) return null;
     const elementProps = {
-      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getContentProps(), {
+      ...domProps<
+        ComponentPropsWithoutRef<"div"> & Record<`data-${string}`, string | number | undefined>
+      >(controller.getContentProps({ titled: title != null }), {
         ...rest,
+        "data-narrow": narrow === "sheet" ? "sheet" : undefined,
         onKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => {
           rest.onKeyDown?.(event);
           if (event.defaultPrevented) return;
-          tabFrom(triggerRef)(event);
+          tabFrom(controller.openedFromContext() ? undefined : triggerRef)(event);
         },
       }),
       className: cn("wui-menu__content", className),
@@ -226,7 +327,36 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
           </Slot>
         ) : (
           <div ref={overlayNameRef} {...elementProps}>
-            {overlaid}
+            {narrow === "sheet" ? (
+              <div
+                ref={sheetRef}
+                {...domProps<ComponentPropsWithoutRef<"div">>(controller.getSheetProps())}
+                className="wui-menu__sheet"
+              >
+                <span aria-hidden="true" className="wui-menu__grip" />
+                {title != null ? (
+                  <div
+                    {...domProps<ComponentPropsWithoutRef<"div">>(controller.getTitleProps())}
+                    className="wui-menu__title"
+                  >
+                    {title}
+                  </div>
+                ) : null}
+                {overlaid}
+              </div>
+            ) : (
+              <>
+                {title != null ? (
+                  <div
+                    {...domProps<ComponentPropsWithoutRef<"div">>(controller.getTitleProps())}
+                    className="wui-menu__title"
+                  >
+                    {title}
+                  </div>
+                ) : null}
+                {overlaid}
+              </>
+            )}
           </div>
         )}
       </PopupPortal>
@@ -236,25 +366,66 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
 );
 
 export interface MenuItemProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "children" | "disabled" | "onSelect" | "shortcut"> {
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "children"
+    | "closeOnSelect"
+    | "color"
+    | "description"
+    | "dim"
+    | "disabled"
+    | "icon"
+    | "onSelect"
+    | "shortcut"
+  > {
   /** Out of reach: the arrows pass over it, and it cannot be chosen. */
   disabled?: boolean;
+  /**
+   * Not possible for now, yet reached and chosen as ever: it is drawn faintly and says
+   * `aria-disabled`, and choosing it can tell why.
+   */
+  dim?: boolean;
+  /** A line of fainter text under its label. */
+  description?: string;
+  /**
+   * Whether choosing it closes the menu. Off, the menu stays, for several choices in a row or a
+   * next step in the same menu.
+   */
+  closeOnSelect?: boolean;
   /**
    * A keyboard shortcut hint at the end of the item: `"mod+k"` shows as ⌘K or Ctrl+K, other text as
    * it is.
    */
   shortcut?: string;
+  /** @remarks What choosing it does: `destructive` for what deletes. */
+  color?: "default" | "destructive";
   /** Handles the select event. */
   onSelect?: () => void;
+  /** The content of its `icon` slot. */
+  icon?: ReactNode;
   /** Visible label of the selectable menu command. */
   children?: ReactNode;
 }
 
 export const MenuItem = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, MenuItemProps>(function MenuItem(
-    { disabled = false, shortcut, onSelect, children, className, ...rest },
+    {
+      disabled = false,
+      dim = false,
+      description,
+      closeOnSelect = true,
+      shortcut,
+      color: suppliedColor,
+      onSelect,
+      icon,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
+    const configured = useProvided().defaults?.MenuItem;
+    const color = suppliedColor === undefined ? (configured?.color ?? "default") : suppliedColor;
     const root = requireRoot(useContext(MenuContext), "Menu", "MenuItem");
     const controller = root.controller;
     const index = MenuContentItems.useIndex("MenuItem");
@@ -266,14 +437,32 @@ export const MenuItem = /* @__PURE__ */ Object.assign(
       <div
         ref={nameRef}
         {...domProps<ComponentPropsWithoutRef<"div">>(
-          controller.getItemProps(index, { disabled: disabled, onSelect: () => onSelect?.() }),
+          controller.getItemProps(index, {
+            disabled: disabled,
+            dim: dim,
+            closeOnSelect: closeOnSelect,
+            onSelect: () => onSelect?.(),
+          }),
           rest,
         )}
-        className={cn("wui-menu__item", className)}
+        className={cn("wui-menu__item", menuItemVariants.color[color], className)}
       >
-        {shortcut != null ? (
+        {icon != null ? (
+          <span
+            {...domProps<ComponentPropsWithoutRef<"span">>(controller.getItemIconProps())}
+            className="wui-menu__icon"
+          >
+            {icon}
+          </span>
+        ) : null}
+        {icon != null || description != null || shortcut != null ? (
           <>
-            <span className="wui-menu__label">{children}</span>
+            <span className="wui-menu__label">
+              {children}
+              {description != null ? (
+                <span className="wui-menu__description">{description}</span>
+              ) : null}
+            </span>
             {shortcut != null ? (
               <span className="wui-menu__shortcut">
                 {isShortcutDefinition(shortcut) ? (
@@ -305,6 +494,7 @@ export interface MenuCheckboxItemProps
     ComponentPropsWithoutRef<"div">,
     | "checked"
     | "children"
+    | "closeOnSelect"
     | "defaultChecked"
     | "disabled"
     | "onCheckedChange"
@@ -313,6 +503,11 @@ export interface MenuCheckboxItemProps
   > {
   /** Out of reach: the arrows pass over it, and it cannot be chosen. */
   disabled?: boolean;
+  /**
+   * Whether choosing it closes the menu. Off, the menu stays, for several choices in a row or a
+   * next step in the same menu.
+   */
+  closeOnSelect?: boolean;
   /**
    * A keyboard shortcut hint at the end of the item: `"mod+k"` shows as ⌘K or Ctrl+K, other text as
    * it is.
@@ -333,6 +528,7 @@ export const MenuCheckboxItem = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, MenuCheckboxItemProps>(function MenuCheckboxItem(
     {
       disabled = false,
+      closeOnSelect = true,
       shortcut,
       checked,
       defaultChecked = false,
@@ -360,6 +556,7 @@ export const MenuCheckboxItem = /* @__PURE__ */ Object.assign(
             type: "checkbox",
             checked: checked ?? ownChecked,
             disabled: disabled,
+            closeOnSelect: closeOnSelect,
             onSelect: () => onSelect?.(),
             onCheckedChange: (next: boolean) => {
               setOwnChecked(next);
@@ -411,7 +608,7 @@ export const MenuCheckboxItem = /* @__PURE__ */ Object.assign(
 export interface MenuRadioItemProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
-    "checked" | "children" | "disabled" | "onSelect" | "shortcut" | "value"
+    "checked" | "children" | "closeOnSelect" | "disabled" | "onSelect" | "shortcut" | "value"
   > {
   /** Out of reach: the arrows pass over it, and it cannot be chosen. */
   disabled?: boolean;
@@ -424,6 +621,11 @@ export interface MenuRadioItemProps
   value: string;
   /** Whether it is the one chosen. */
   checked?: boolean;
+  /**
+   * Whether choosing it closes the menu. Off, the menu stays, for several choices in a row or a
+   * next step in the same menu.
+   */
+  closeOnSelect?: boolean;
   /** Handles the select event. */
   onSelect?: (value: string) => void;
   /** One choice of several: checked while it is the one chosen. */
@@ -433,7 +635,17 @@ export interface MenuRadioItemProps
 /** One choice of several: checked while it is the one chosen. */
 export const MenuRadioItem = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, MenuRadioItemProps>(function MenuRadioItem(
-    { disabled = false, shortcut, value, checked = false, onSelect, children, className, ...rest },
+    {
+      disabled = false,
+      shortcut,
+      value,
+      checked = false,
+      closeOnSelect = true,
+      onSelect,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
     const root = requireRoot(useContext(MenuContext), "Menu", "MenuRadioItem");
@@ -452,6 +664,7 @@ export const MenuRadioItem = /* @__PURE__ */ Object.assign(
             type: "radio",
             checked: checked,
             disabled: disabled,
+            closeOnSelect: closeOnSelect,
             onSelect: () => onSelect?.(value),
           }),
           rest,

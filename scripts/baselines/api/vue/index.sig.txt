@@ -49,6 +49,86 @@ AppBarLink.$slots.default	default?: () => VNode[]
 AppBarNav	const AppBarNav: Vue component
 AppBarNav.$props.asChild	asChild?: boolean
 AppBarNav.$slots.default	default?: () => VNode[]
+AppShell	const AppShell: Vue component
+AppShell.$props.breakpoints	breakpoints?: Partial<AppShellBreakpoints>
+AppShell.$props.hideOnScroll	hideOnScroll?: { down?: number; up?: number; }
+AppShell.$props.hysteresis	hysteresis?: number
+AppShell.$props.id	id?: string
+AppShell.$props.keyboard	keyboard?: "avoid" | "cover"
+AppShell.$props.onLayoutChange	onLayoutChange?: (layout: AppShellLayout) => void
+AppShell.$props.skipLabel	skipLabel?: string
+AppShell.$props.solo	solo?: boolean
+AppShell.$props.widthSteps	widthSteps?: Partial<AppShellWidths<ReadonlyArray<number>>>
+AppShell.$slots.default	default?: () => VNode[]
+AppShellActions	const AppShellActions: Vue component
+AppShellActions.$props.asChild	asChild?: boolean
+AppShellActions.$slots.default	default?: () => VNode[]
+AppShellBar	const AppShellBar: Vue component
+AppShellBar.$props.asChild	asChild?: boolean
+AppShellBar.$slots.default	default?: () => VNode[]
+AppShellDock	const AppShellDock: Vue component
+AppShellDock.$props.asChild	asChild?: boolean
+AppShellDock.$props.onExpand	onExpand?: () => any
+AppShellDock.$props.onPull	onPull?: (_detail: AppShellDockPull) => any
+AppShellDock.$props.player	player?: boolean
+AppShellDock.$slots.default	default?: () => VNode[]
+AppShellDockPull	interface AppShellDockPull
+AppShellDockPull.distance	distance: number
+AppShellDockPull.progress	progress: number
+AppShellDockPull.state	state: "move" | "release" | "cancel"
+AppShellIndex	const AppShellIndex: Vue component
+AppShellIndex.$props.expandLabel	expandLabel?: string
+AppShellIndex.$props.onExpand	onExpand?: () => any
+AppShellIndex.$props.presentation	presentation?: "auto" | "row"
+AppShellIndex.$slots.default	default?: () => VNode[]
+AppShellIndex.$slots.end	end?: () => VNode[]
+AppShellIndexGroup	const AppShellIndexGroup: Vue component
+AppShellIndexGroup.$props.label	label?: string
+AppShellIndexGroup.$slots.default	default?: () => VNode[]
+AppShellIndexItem	const AppShellIndexItem: Vue component
+AppShellIndexItem.$props.action	action?: string
+AppShellIndexItem.$props.current	current?: boolean
+AppShellIndexItem.$props.label	label: string
+AppShellIndexItem.$props.note	note?: string
+AppShellIndexItem.$props.onAction	onAction?: (_value: string) => any
+AppShellIndexItem.$props.onSelect	onSelect?: (_value: string) => any
+AppShellIndexItem.$props.tail	tail?: string
+AppShellIndexItem.$props.value	value?: string
+AppShellIndexItem.$slots.icon	icon?: () => VNode[]
+AppShellMain	const AppShellMain: Vue component
+AppShellMain.$props.asChild	asChild?: boolean
+AppShellMain.$slots.default	default?: () => VNode[]
+AppShellNav	const AppShellNav: Vue component
+AppShellNav.$slots.default	default?: () => VNode[]
+AppShellNav.$slots.pinned	pinned?: () => VNode[]
+AppShellNavItem	const AppShellNavItem: Vue component
+AppShellNavItem.$props.badge	badge?: number
+AppShellNavItem.$props.current	current?: boolean
+AppShellNavItem.$props.dot	dot?: boolean
+AppShellNavItem.$props.href	href?: string
+AppShellNavItem.$props.label	label: string
+AppShellNavItem.$props.note	note?: string
+AppShellNavItem.$props.onSelect	onSelect?: (_value: string) => any
+AppShellNavItem.$props.separated	separated?: boolean
+AppShellNavItem.$props.value	value?: string
+AppShellNavItem.$slots.icon	icon?: () => VNode[]
+AppShellNavItem.$slots.picture	picture?: () => VNode[]
+AppShellNotice	const AppShellNotice: Vue component
+AppShellNotice.$props.action	action?: string
+AppShellNotice.$props.label	label?: string
+AppShellNotice.$props.onAction	onAction?: () => any
+AppShellNotice.$props.onHold	onHold?: (_held: boolean) => any
+AppShellNotice.$props.open	open?: boolean
+AppShellNotice.$props.urgent	urgent?: boolean
+AppShellPane	const AppShellPane: Vue component
+AppShellPane.$props.backLabel	backLabel?: string
+AppShellPane.$props.kind	kind?: "full" | "look" | "page" | "read" | "side" | "stay"
+AppShellPane.$props.label	label: string
+AppShellPane.$props.level	level?: 1 | 2
+AppShellPane.$props.onBack	onBack?: () => any
+AppShellPane.$props.open	open?: boolean
+AppShellPane.$slots.bar	bar?: () => VNode[]
+AppShellPane.$slots.default	default?: () => VNode[]
 AspectRatio	const AspectRatio: Vue component
 AspectRatio.$props.asChild	asChild?: boolean
 AspectRatio.$props.ratio	ratio?: number
@@ -129,20 +209,23 @@ BreadcrumbSeparator	const BreadcrumbSeparator: Vue component
 BreadcrumbSeparator.$slots.default	default?: () => VNode[]
 Button	const Button: Vue component
 Button.$props.asChild	asChild?: boolean
-Button.$props.color	color?: "destructive" | "primary" | "success" | "warning"
+Button.$props.color	color?: "destructive" | "neutral" | "primary" | "success" | "warning"
+Button.$props.dim	dim?: boolean
 Button.$props.disabled	disabled?: boolean
+Button.$props.dot	dot?: boolean
 Button.$props.fullWidth	fullWidth?: boolean
 Button.$props.iconOnly	iconOnly?: boolean
 Button.$props.loading	loading?: boolean
-Button.$props.size	size?: "icon" | "lg" | "md" | "sm" | "xl"
-Button.$props.variant	variant?: "ghost" | "link" | "outline" | "soft" | "solid"
+Button.$props.shape	shape?: "box" | "round"
+Button.$props.size	size?: "2xl" | "icon" | "lg" | "md" | "sm" | "xl" | "xs"
+Button.$props.variant	variant?: "ghost" | "link" | "outline" | "overlay" | "soft" | "solid"
 Button.$slots.default	default?: () => VNode[]
 Button.$slots.endIcon	endIcon?: () => VNode[]
 Button.$slots.startIcon	startIcon?: () => VNode[]
 ButtonGroup	const ButtonGroup: Vue component
 ButtonGroup.$props.asChild	asChild?: boolean
 ButtonGroup.$props.orientation	orientation?: "horizontal" | "vertical"
-ButtonGroup.$props.size	size?: "icon" | "lg" | "md" | "sm" | "xl"
+ButtonGroup.$props.size	size?: "2xl" | "icon" | "lg" | "md" | "sm" | "xl" | "xs"
 ButtonGroup.$props.variant	variant?: "attached" | "spaced"
 ButtonGroup.$slots.default	default?: () => VNode[]
 Calendar	const Calendar: Vue component
@@ -166,8 +249,11 @@ Calendar.$props.yearRange	yearRange?: readonly [number, number]
 Calendar.$slots.day	day?: (scope: { date: NonNullable<NonNullable<NonNullable<readonly CalendarWeek[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "days" extends keyof Each ? Each["days"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; state: CalendarDayState; }) => VNode[]
 Card	const Card: Vue component
 Card.$props.asChild	asChild?: boolean
-Card.$props.variant	variant?: "elevated" | "filled" | "outlined"
+Card.$props.scheme	scheme?: "dark"
+Card.$props.tint	tint?: string
+Card.$props.variant	variant?: "elevated" | "filled" | "flat" | "outlined"
 Card.$slots.default	default?: () => VNode[]
+Card.$slots.picture	picture?: () => VNode[]
 CardContent	const CardContent: Vue component
 CardContent.$props.asChild	asChild?: boolean
 CardContent.$slots.default	default?: () => VNode[]
@@ -315,10 +401,14 @@ DialogClose.$slots.default	default?: () => VNode[]
 DialogContent	const DialogContent: Vue component
 DialogContent.$props.asChild	asChild?: boolean
 DialogContent.$props.inline	inline?: boolean
+DialogContent.$props.keepDock	keepDock?: boolean
 DialogContent.$props.onEscapeKeyDown	onEscapeKeyDown?: (event: KeyboardEvent) => void
 DialogContent.$props.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
-DialogContent.$props.size	size?: "full" | "lg" | "md" | "sm"
+DialogContent.$props.placement	placement?: "center" | "top"
+DialogContent.$props.size	size?: "full" | "lg" | "md" | "screen" | "sm"
+DialogContent.$props.swipeable	swipeable?: boolean
 DialogContent.$props.to	to?: string
+DialogContent.$props.tone	tone?: "dark"
 DialogContent.$slots.default	default?: () => VNode[]
 DialogDescription	const DialogDescription: Vue component
 DialogDescription.$props.asChild	asChild?: boolean
@@ -334,25 +424,35 @@ Divider	const Divider: Vue component
 Divider.$props.orientation	orientation?: "horizontal" | "vertical"
 Drawer	const Drawer: Vue component
 Drawer.$props.defaultOpen	defaultOpen?: boolean
+Drawer.$props.dragFrom	dragFrom?: "anywhere" | "handle"
 Drawer.$props.id	id?: string
 Drawer.$props.modal	modal?: boolean
 Drawer.$props.onUpdate:open	onUpdate:open?: (_value: boolean) => any
+Drawer.$props.onUpdate:snap	onUpdate:snap?: (_value: DrawerSnap) => any
 Drawer.$props.open	open?: boolean
 Drawer.$props.side	side?: "bottom" | "end" | "left" | "right" | "start" | "top"
+Drawer.$props.snap	snap?: "full" | number
+Drawer.$props.snapPoints	snapPoints?: ReadonlyArray<DrawerSnap>
 Drawer.$slots.default	default?: (scope: { open: boolean; close: () => void; }) => VNode[]
+DrawerBody	const DrawerBody: Vue component
+DrawerBody.$props.asChild	asChild?: boolean
+DrawerBody.$slots.default	default?: () => VNode[]
 DrawerClose	const DrawerClose: Vue component
 DrawerClose.$props.asChild	asChild?: boolean
 DrawerClose.$slots.default	default?: () => VNode[]
 DrawerContent	const DrawerContent: Vue component
 DrawerContent.$props.asChild	asChild?: boolean
 DrawerContent.$props.inline	inline?: boolean
+DrawerContent.$props.onBack	onBack?: () => any
 DrawerContent.$props.onEscapeKeyDown	onEscapeKeyDown?: (event: KeyboardEvent) => void
 DrawerContent.$props.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
+DrawerContent.$props.title	title?: string
 DrawerContent.$props.to	to?: string
 DrawerContent.$slots.default	default?: () => VNode[]
 DrawerFooter	const DrawerFooter: Vue component
 DrawerFooter.$props.asChild	asChild?: boolean
 DrawerFooter.$slots.default	default?: () => VNode[]
+DrawerHandle	const DrawerHandle: Vue component
 DrawerHeader	const DrawerHeader: Vue component
 DrawerHeader.$props.asChild	asChild?: boolean
 DrawerHeader.$slots.default	default?: () => VNode[]
@@ -425,6 +525,8 @@ Grid.$props.gap	gap?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 |
 Grid.$props.inline	inline?: boolean
 Grid.$props.justifyContent	justifyContent?: "center" | "end" | "normal" | "space-around" | "space-between" | "space-evenly" | "start" | "stretch"
 Grid.$props.justifyItems	justifyItems?: "baseline" | "center" | "end" | "first baseline" | "last baseline" | "normal" | "self-end" | "self-start" | "start" | "stretch"
+Grid.$props.paddingBlock	paddingBlock?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8 | readonly [start: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 0.5 | 1.5 | 2.5 | 3.5 | 8 | 10 | 12 | 16 | 20 | 24, end: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 0.5 | 1.5 | 2.5 | 3.5 | 8 | 10 | 12 | 16 | 20 | 24]
+Grid.$props.paddingInline	paddingInline?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8 | readonly [start: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 0.5 | 1.5 | 2.5 | 3.5 | 8 | 10 | 12 | 16 | 20 | 24, end: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 0.5 | 1.5 | 2.5 | 3.5 | 8 | 10 | 12 | 16 | 20 | 24]
 Grid.$props.rowGap	rowGap?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8
 Grid.$props.rows	rows?: number
 Grid.$props.templateAreas	templateAreas?: string
@@ -443,7 +545,42 @@ GridItem.$props.rowSpan	rowSpan?: number
 GridItem.$slots.default	default?: () => VNode[]
 Heading	const Heading: Vue component
 Heading.$props.level	level?: 1 | 2 | 3 | 4 | 5 | 6
+Heading.$props.lines	lines?: number
+Heading.$props.size	size?: "display" | 2 | 3 | 4 | 5
 Heading.$slots.default	default?: () => VNode[]
+IconTile	const IconTile: Vue component
+IconTile.$props.asChild	asChild?: boolean
+IconTile.$props.color	color?: string
+IconTile.$props.shape	shape?: "box" | "round"
+IconTile.$props.size	size?: "lg" | "md" | "sm"
+IconTile.$props.variant	variant?: "soft" | "solid"
+IconTile.$slots.default	default?: () => VNode[]
+Image	const Image: Vue component
+Image.$props.alt	alt?: string
+Image.$props.badge	badge?: string
+Image.$props.badgeTone	badgeTone?: "danger" | "default"
+Image.$props.fade	fade?: "bottom" | "none"
+Image.$props.fallbackDirection	fallbackDirection?: "horizontal" | "vertical"
+Image.$props.fallbackText	fallbackText?: string
+Image.$props.fallbackTone	fallbackTone?: "default" | "name"
+Image.$props.fit	fit?: "auto" | "contain" | "cover"
+Image.$props.loading	loading?: "eager" | "lazy"
+Image.$props.onBadge	onBadge?: () => any
+Image.$props.onRetry	onRetry?: () => any
+Image.$props.position	position?: string
+Image.$props.priority	priority?: boolean
+Image.$props.progress	progress?: number
+Image.$props.radius	radius?: "base" | "full" | "lg" | "md" | "none" | "sm"
+Image.$props.ratio	ratio?: number | string
+Image.$props.scrim	scrim?: number
+Image.$props.sizes	sizes?: string
+Image.$props.soft	soft?: boolean
+Image.$props.src	src?: string
+Image.$props.srcSet	srcSet?: string
+Image.$props.width	width?: number | string
+Image.$slots.badge	badge?: () => VNode[]
+Image.$slots.default	default?: () => VNode[]
+Image.$slots.fallback	fallback?: () => VNode[]
 Input	const Input: Vue component
 Input.$props.clearable	clearable?: boolean
 Input.$props.defaultValue	defaultValue?: string
@@ -459,6 +596,7 @@ Input.$props.revealable	revealable?: boolean
 Input.$props.showCount	showCount?: boolean
 Input.$props.size	size?: "lg" | "md" | "sm"
 Input.$props.type	type?: string
+Input.$props.variant	variant?: "bare" | "field"
 Input.$slots.endAddon	endAddon?: () => VNode[]
 Input.$slots.prefix	prefix?: () => VNode[]
 Input.$slots.startAddon	startAddon?: () => VNode[]
@@ -508,6 +646,42 @@ Link.$props.href	href?: string
 Link.$props.showExternalIcon	showExternalIcon?: boolean
 Link.$props.underline	underline?: "always" | "hover" | "none"
 Link.$slots.default	default?: () => VNode[]
+List	const List: Vue component
+List.$props.asChild	asChild?: boolean
+List.$props.density	density?: "comfortable" | "dense" | "relaxed"
+List.$props.label	label?: string
+List.$slots.default	default?: () => VNode[]
+ListGroup	const ListGroup: Vue component
+ListGroup.$props.id	id?: string
+ListGroup.$props.label	label?: string
+ListGroup.$slots.default	default?: () => VNode[]
+ListGroup.$slots.label	label?: () => VNode[]
+ListItem	const ListItem: Vue component
+ListItem.$props.color	color?: "default" | "warning"
+ListItem.$props.current	current?: boolean
+ListItem.$props.density	density?: "comfortable" | "dense" | "relaxed"
+ListItem.$props.description	description?: string
+ListItem.$props.descriptionLines	descriptionLines?: number
+ListItem.$props.disabled	disabled?: boolean
+ListItem.$props.href	href?: string
+ListItem.$props.metaWidth	metaWidth?: number | string
+ListItem.$props.onSelect	onSelect?: () => any
+ListItem.$props.read	read?: boolean
+ListItem.$props.selected	selected?: boolean
+ListItem.$props.status	status?: "neutral" | "success" | "warning"
+ListItem.$props.swipeEnd	swipeEnd?: ListItemAction<VNodeChild>
+ListItem.$props.swipeStart	swipeStart?: ListItemAction<VNodeChild>
+ListItem.$props.title	title?: string
+ListItem.$props.titleLines	titleLines?: number
+ListItem.$props.trailingWidth	trailingWidth?: number | string
+ListItem.$props.unlined	unlined?: boolean
+ListItem.$props.variant	variant?: "bare" | "cover" | "row"
+ListItem.$slots.default	default?: () => VNode[]
+ListItem.$slots.description	description?: () => VNode[]
+ListItem.$slots.leading	leading?: () => VNode[]
+ListItem.$slots.meta	meta?: () => VNode[]
+ListItem.$slots.title	title?: () => VNode[]
+ListItem.$slots.trailing	trailing?: () => VNode[]
 Menu	const Menu: Vue component
 Menu.$props.align	align?: "center" | "end" | "start"
 Menu.$props.defaultOpen	defaultOpen?: boolean
@@ -519,6 +693,7 @@ Menu.$props.side	side?: "bottom" | "end" | "left" | "right" | "start" | "top"
 Menu.$slots.default	default?: (scope: { open: boolean; }) => VNode[]
 MenuCheckboxItem	const MenuCheckboxItem: Vue component
 MenuCheckboxItem.$props.checked	checked?: boolean
+MenuCheckboxItem.$props.closeOnSelect	closeOnSelect?: boolean
 MenuCheckboxItem.$props.defaultChecked	defaultChecked?: boolean
 MenuCheckboxItem.$props.disabled	disabled?: boolean
 MenuCheckboxItem.$props.onSelect	onSelect?: () => any
@@ -528,22 +703,33 @@ MenuCheckboxItem.$slots.default	default?: () => VNode[]
 MenuContent	const MenuContent: Vue component
 MenuContent.$props.asChild	asChild?: boolean
 MenuContent.$props.inline	inline?: boolean
+MenuContent.$props.narrow	narrow?: "popover" | "sheet"
 MenuContent.$props.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
+MenuContent.$props.title	title?: string
 MenuContent.$props.to	to?: string
 MenuContent.$slots.default	default?: () => VNode[]
+MenuContextTrigger	const MenuContextTrigger: Vue component
+MenuContextTrigger.$props.asChild	asChild?: boolean
+MenuContextTrigger.$slots.default	default?: () => VNode[]
 MenuGroup	const MenuGroup: Vue component
 MenuGroup.$props.asChild	asChild?: boolean
 MenuGroup.$slots.default	default?: () => VNode[]
 MenuItem	const MenuItem: Vue component
+MenuItem.$props.closeOnSelect	closeOnSelect?: boolean
+MenuItem.$props.color	color?: "default" | "destructive"
+MenuItem.$props.description	description?: string
+MenuItem.$props.dim	dim?: boolean
 MenuItem.$props.disabled	disabled?: boolean
 MenuItem.$props.onSelect	onSelect?: () => any
 MenuItem.$props.shortcut	shortcut?: string
 MenuItem.$slots.default	default?: () => VNode[]
+MenuItem.$slots.icon	icon?: () => VNode[]
 MenuLabel	const MenuLabel: Vue component
 MenuLabel.$props.asChild	asChild?: boolean
 MenuLabel.$slots.default	default?: () => VNode[]
 MenuRadioItem	const MenuRadioItem: Vue component
 MenuRadioItem.$props.checked	checked?: boolean
+MenuRadioItem.$props.closeOnSelect	closeOnSelect?: boolean
 MenuRadioItem.$props.disabled	disabled?: boolean
 MenuRadioItem.$props.onSelect	onSelect?: (_value: string) => any
 MenuRadioItem.$props.shortcut	shortcut?: string
@@ -632,6 +818,15 @@ ProgressBar.$props.max	max?: number
 ProgressBar.$props.showLabel	showLabel?: boolean
 ProgressBar.$props.size	size?: "lg" | "md" | "sm"
 ProgressBar.$props.value	value?: number
+Prose	const Prose: Vue component
+Prose.$props.indent	indent?: boolean
+Prose.$props.mark	mark?: ProsePhrase
+Prose.$props.measure	measure?: number | string
+Prose.$props.onPhrase	onPhrase?: (index: number, phrase: ProsePhrase) => void
+Prose.$props.phrases	phrases?: ReadonlyArray<ProsePhrase>
+Prose.$props.size	size?: "base" | "lg" | "xl" | number
+Prose.$slots.default	default?: () => VNode[]
+Prose.$slots.selection	selection?: (scope: { text: string; }) => VNode[]
 RadioGroup	const RadioGroup: Vue component
 RadioGroup.$props.defaultValue	defaultValue?: string
 RadioGroup.$props.disabled	disabled?: boolean
@@ -666,6 +861,29 @@ Rating.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: number) => any
 Rating.$props.readOnly	readOnly?: boolean
 Rating.$props.required	required?: boolean
 Rating.$slots.icon	icon?: (scope: { star: NonNullable<readonly number[]> extends readonly (infer Each)[] ? Each : unknown; filled: NonNullable<RatingItemState> extends infer Each ? Each extends unknown ? "filled" extends keyof Each ? Each["filled"] : undefined : never : never; half: NonNullable<RatingItemState> extends infer Each ? Each extends unknown ? "half" extends keyof Each ? Each["half"] : undefined : never : never; hovered: NonNullable<RatingItemState> extends infer Each ? Each extends unknown ? "hovered" extends keyof Each ? Each["hovered"] : undefined : never : never; }) => VNode[]
+ScrollArea	const ScrollArea: Vue component
+ScrollArea.$props.anchor	anchor?: ScrollPlace
+ScrollArea.$props.axis	axis?: "x" | "y"
+ScrollArea.$props.controls	controls?: boolean
+ScrollArea.$props.fade	fade?: boolean
+ScrollArea.$props.fadeSize	fadeSize?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8
+ScrollArea.$props.follow	follow?: ScrollFollow
+ScrollArea.$props.gutter	gutter?: boolean
+ScrollArea.$props.inset	inset?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8 | readonly [start: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 0.5 | 1.5 | 2.5 | 3.5 | 8 | 10 | 12 | 16 | 20 | 24, end: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 0.5 | 1.5 | 2.5 | 3.5 | 8 | 10 | 12 | 16 | 20 | 24]
+ScrollArea.$props.label	label?: string
+ScrollArea.$props.maxHeight	maxHeight?: number | string
+ScrollArea.$props.onAnchor	onAnchor?: (_place: ScrollPlace) => any
+ScrollArea.$props.onFollowChange	onFollowChange?: (_following: boolean) => any
+ScrollArea.$props.onPull	onPull?: (pull: ScrollPull) => unknown
+ScrollArea.$props.onReachEnd	onReachEnd?: () => any
+ScrollArea.$props.pull	pull?: "dismiss" | "refresh"
+ScrollArea.$props.reachMargin	reachMargin?: number
+ScrollArea.$props.restoreKey	restoreKey?: string
+ScrollArea.$props.snap	snap?: "center" | "start"
+ScrollArea.$slots.default	default?: () => VNode[]
+ScrollPlace	interface ScrollPlace
+ScrollPlace.key	key: RowKey
+ScrollPlace.offset	offset: number
 SearchInput	const SearchInput: Vue component
 SearchInput.$props.clearable	clearable?: boolean
 Select	const Select: Vue component
@@ -742,12 +960,17 @@ Skeleton.$props.visible	visible?: boolean
 Skeleton.$props.width	width?: number | string
 Skeleton.$slots.default	default?: () => VNode[]
 Slider	const Slider: Vue component
+Slider.$props.buffered	buffered?: number
 Slider.$props.defaultValue	defaultValue?: ReadonlyArray<number> | number
 Slider.$props.disabled	disabled?: boolean
 Slider.$props.form	form?: string
 Slider.$props.formatValueText	formatValueText?: (value: number) => string
+Slider.$props.handle	handle?: "always" | "hover" | "none"
+Slider.$props.handleSize	handleSize?: number | string
 Slider.$props.id	id?: string
 Slider.$props.label	label?: string
+Slider.$props.lineWidth	lineWidth?: number | string
+Slider.$props.marks	marks?: ReadonlyArray<SliderSegment>
 Slider.$props.max	max?: number
 Slider.$props.min	min?: number
 Slider.$props.modelValue	modelValue?: ReadonlyArray<number> | number
@@ -755,13 +978,18 @@ Slider.$props.name	name?: string
 Slider.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: SliderValue) => any
 Slider.$props.onValueCommit	onValueCommit?: (_value: SliderValue) => any
 Slider.$props.orientation	orientation?: "horizontal" | "vertical"
+Slider.$props.rate	rate?: number
+Slider.$props.readOnly	readOnly?: boolean
 Slider.$props.showTooltip	showTooltip?: boolean
 Slider.$props.step	step?: number
+Slider.$props.variant	variant?: "line" | "track"
 Slider.$slots.default	default?: () => VNode[]
+Slider.$slots.hint	hint?: (scope: { value: number; label: string | undefined; }) => VNode[]
 SliderMark	const SliderMark: Vue component
 SliderMark.$props.value	value: number
 SliderMark.$slots.default	default?: () => VNode[]
 Spacer	const Spacer: Vue component
+SpacingInset	type SpacingInset = SpacingStep | readonly [ start: SpacingStep, end: SpacingStep ]
 SpeedDial	const SpeedDial: Vue component
 SpeedDial.$props.closeDelay	closeDelay?: number
 SpeedDial.$props.defaultOpen	defaultOpen?: boolean
@@ -809,7 +1037,10 @@ Stack.$props.direction	direction?: "column" | "column-reverse" | "row" | "row-re
 Stack.$props.gap	gap?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8
 Stack.$props.inline	inline?: boolean
 Stack.$props.justifyContent	justifyContent?: "center" | "end" | "flex-end" | "flex-start" | "normal" | "space-around" | "space-between" | "space-evenly" | "start"
+Stack.$props.paddingBlock	paddingBlock?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8 | readonly [start: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 0.5 | 1.5 | 2.5 | 3.5 | 8 | 10 | 12 | 16 | 20 | 24, end: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 0.5 | 1.5 | 2.5 | 3.5 | 8 | 10 | 12 | 16 | 20 | 24]
+Stack.$props.paddingInline	paddingInline?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8 | readonly [start: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 0.5 | 1.5 | 2.5 | 3.5 | 8 | 10 | 12 | 16 | 20 | 24, end: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 0.5 | 1.5 | 2.5 | 3.5 | 8 | 10 | 12 | 16 | 20 | 24]
 Stack.$props.rowGap	rowGap?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8
+Stack.$props.tone	tone?: "dark"
 Stack.$props.wrap	wrap?: "nowrap" | "wrap" | "wrap-reverse"
 Stack.$slots.default	default?: () => VNode[]
 StackItem	const StackItem: Vue component
@@ -856,11 +1087,13 @@ Tabs	const Tabs: Vue component
 Tabs.$props.activationMode	activationMode?: "automatic" | "manual"
 Tabs.$props.asChild	asChild?: boolean
 Tabs.$props.defaultValue	defaultValue?: string
+Tabs.$props.detached	detached?: boolean
 Tabs.$props.id	id?: string
 Tabs.$props.loop	loop?: boolean
 Tabs.$props.modelValue	modelValue?: string
 Tabs.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: string) => any
 Tabs.$props.orientation	orientation?: "horizontal" | "vertical"
+Tabs.$props.variant	variant?: "plain" | "segmented"
 Tabs.$slots.default	default?: (scope: { value: string; }) => VNode[]
 TabsContent	const TabsContent: Vue component
 TabsContent.$props.asChild	asChild?: boolean
@@ -868,6 +1101,7 @@ TabsContent.$props.value	value: string
 TabsContent.$slots.default	default?: () => VNode[]
 TabsList	const TabsList: Vue component
 TabsList.$props.asChild	asChild?: boolean
+TabsList.$props.overflow	overflow?: "scroll" | "wrap"
 TabsList.$slots.default	default?: () => VNode[]
 TabsTrigger	const TabsTrigger: Vue component
 TabsTrigger.$props.asChild	asChild?: boolean
@@ -876,8 +1110,12 @@ TabsTrigger.$props.value	value: string
 TabsTrigger.$slots.default	default?: () => VNode[]
 Text	const Text: Vue component
 Text.$props.as	as?: "div" | "p" | "span"
-Text.$props.color	color?: "destructive" | "foreground" | "muted" | "primary" | "success"
-Text.$props.size	size?: "base" | "lg" | "sm" | "xl" | "xs"
+Text.$props.color	color?: "destructive" | "foreground" | "muted" | "primary" | "success" | "warning"
+Text.$props.focus	focus?: boolean
+Text.$props.leading	leading?: "loose" | "normal" | "relaxed" | "tight"
+Text.$props.lines	lines?: number
+Text.$props.numeric	numeric?: boolean
+Text.$props.size	size?: "2xl" | "4xl" | "base" | "lg" | "sm" | "xl" | "xs"
 Text.$props.weight	weight?: "bold" | "medium" | "regular" | "semibold"
 Text.$slots.default	default?: () => VNode[]
 Textarea	const Textarea: Vue component
@@ -924,8 +1162,10 @@ Toaster	const Toaster: Vue component
 Toaster.$props.position	position?: "bottom-center" | "bottom-left" | "bottom-right" | "top-center" | "top-left" | "top-right"
 ToggleGroup	const ToggleGroup: Vue component
 ToggleGroup.$props.defaultValue	defaultValue?: ReadonlyArray<string> | string
+ToggleGroup.$props.deselectable	deselectable?: boolean
 ToggleGroup.$props.disabled	disabled?: boolean
 ToggleGroup.$props.form	form?: string
+ToggleGroup.$props.fullWidth	fullWidth?: boolean
 ToggleGroup.$props.id	id?: string
 ToggleGroup.$props.label	label?: string
 ToggleGroup.$props.modelValue	modelValue?: ReadonlyArray<string> | string
@@ -935,6 +1175,7 @@ ToggleGroup.$props.orientation	orientation?: "horizontal" | "vertical"
 ToggleGroup.$props.required	required?: boolean
 ToggleGroup.$props.size	size?: "lg" | "md" | "sm"
 ToggleGroup.$props.type	type?: "multiple" | "single"
+ToggleGroup.$props.variant	variant?: "plain" | "segmented"
 ToggleGroup.$slots.default	default?: (scope: { value: ToggleGroupValue; }) => VNode[]
 ToggleGroupItem	const ToggleGroupItem: Vue component
 ToggleGroupItem.$props.asChild	asChild?: boolean
@@ -995,6 +1236,8 @@ TreeView.$props.onUpdate:selectedIds	onUpdate:selectedIds?: (_value: readonly st
 TreeView.$props.selected	selected?: string
 TreeView.$props.selectedIds	selectedIds?: ReadonlyArray<string>
 TreeView.$props.selectionMode	selectionMode?: "multiple" | "single"
+UseAppShellReturn	type UseAppShellReturn = { readonly [Fact in keyof AppShellFacts]: ComputedRef<AppShellFacts[Fact]>; } & Pick<AppShellController, "showDock">
+VirtualList	const VirtualList: WithMethods<typeof VirtualListComponent, Pick<VirtualListController, "scrollToKey">>
 VisuallyHidden	const VisuallyHidden: Vue component
 VisuallyHidden.$props.asChild	asChild?: boolean
 VisuallyHidden.$slots.default	default?: () => VNode[]
@@ -1016,10 +1259,13 @@ WeiUIProvider.$props.strings	strings?: WeiStringsOverride
 WeiUIProvider.$slots.default	default?: () => VNode[]
 partProps	function partProps(dom: WeiDOMProps, own?: Readonly<Record<string, unknown>>): Record<string, unknown>
 toast	const toast: ShowToast<unknown>
+useAppShell	function useAppShell(): UseAppShellReturn
 useCoreController	function useCoreController<CoreController extends Controller<unknown>>(create: () => CoreController, dispose?: (controller: CoreController) => void): CoreBinding<CoreController>
 useWeiUI	function useWeiUI(): Provided
 internal:AnnounceMode	as in core/ai.sig.txt
 internal:Announcer	as in core/ai.sig.txt
+internal:AppShellController	as in core/index.sig.txt
+internal:AppShellFacts	as in core/index.sig.txt
 internal:ComponentDefaults	as in core/index.sig.txt
 internal:Controller	as in core/index.sig.txt
 internal:Provided	interface Provided
@@ -1032,10 +1278,27 @@ internal:Provided.locale	locale(): string
 internal:Provided.platform	platform(): ShortcutPlatform
 internal:Provided.reducedMotion	reducedMotion(): boolean
 internal:Provided.strings	strings<Group extends keyof WeiStrings>(group: Group): WeiStrings[Group]
+internal:RowKey	as in core/index.sig.txt
 internal:ShowToast	as in core/index.sig.txt
+internal:SpacingStep	as in core/index.sig.txt
 internal:StateOf	type internal:StateOf<CoreController extends Controller<unknown>> = ReturnType<CoreController["getState"]>
 internal:TextDirection	as in core/index.sig.txt
+internal:VirtualListComponent	const internal:VirtualListComponent: Vue component
+internal:VirtualListComponent.$props.count	count: number
+internal:VirtualListComponent.$props.estimateSize	estimateSize?: (index: number, laneWidth: number) => number | number
+internal:VirtualListComponent.$props.gap	gap?: number
+internal:VirtualListComponent.$props.getKey	getKey?: (index: number) => RowKey
+internal:VirtualListComponent.$props.isHeading	isHeading?: (index: number) => boolean
+internal:VirtualListComponent.$props.label	label?: string
+internal:VirtualListComponent.$props.lanes	lanes?: number
+internal:VirtualListComponent.$props.maxLanes	maxLanes?: number
+internal:VirtualListComponent.$props.minLaneWidth	minLaneWidth?: number
+internal:VirtualListComponent.$props.overscan	overscan?: number
+internal:VirtualListComponent.$props.rowGap	rowGap?: number
+internal:VirtualListComponent.$slots.default	default?: (scope: { index: NonNullable<NonNullable<readonly VirtualItem[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
+internal:VirtualListController	as in core/index.sig.txt
 internal:WeiDOMProps	as in core/index.sig.txt
 internal:WeiStrings	as in core/index.sig.txt
+internal:WithMethods	type internal:WithMethods<Component, Methods> = Component extends abstract new (...args: infer Args) => infer Instance ? Pick<Component, keyof Component> & (new (...args: Args) => Instance & Methods) : Component
 internal:ShortcutPlatform	as in core/index.sig.txt
 internal:WeiFormat	as in core/index.sig.txt

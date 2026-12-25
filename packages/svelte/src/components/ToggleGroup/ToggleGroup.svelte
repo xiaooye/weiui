@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated cb2c8f3ebb43343e -->
+<!-- @generated 6391556ca33e4c8c -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -23,21 +23,34 @@ let {
   type = "single",
   value = $bindable(),
   defaultValue,
+  deselectable = true,
   disabled = false,
   orientation = "horizontal",
   label,
   name,
   form,
   required = false,
+  variant: explicitVariant,
   size: explicitSize,
+  fullWidth: explicitFullWidth,
   onValueChange,
   children,
   class: className,
   ...rest
 }: ToggleGroupProps = $props();
 const env = useConfig();
+const variant = $derived(
+  explicitVariant === undefined
+    ? (env().defaults?.ToggleGroup?.variant ?? "segmented")
+    : explicitVariant,
+);
 const size = $derived(
   explicitSize === undefined ? (env().defaults?.ToggleGroup?.size ?? "md") : explicitSize,
+);
+const fullWidth = $derived(
+  explicitFullWidth === undefined
+    ? (env().defaults?.ToggleGroup?.fullWidth ?? false)
+    : explicitFullWidth,
 );
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
@@ -60,6 +73,7 @@ const binding = bindController(() =>
       valueModel.set(value);
       onValueChange?.(value);
     },
+    deselectable: () => deselectable,
     disabled: () => disabled,
     orientation: () => orientation,
     label: () => label,
@@ -78,6 +92,7 @@ useSync(
 );
 /** The classes of its variants, by prop and value. */
 const variants = {
+  variant: { segmented: "", plain: "wui-toggle-group--plain" },
   size: { sm: "wui-toggle-group--sm", md: "", lg: "wui-toggle-group--lg" },
 } as const;
 </script>
@@ -87,7 +102,9 @@ const variants = {
   class={[
     "wui-toggle-group",
     (orientation === "vertical") && "wui-toggle-group--vertical",
+    variants.variant[variant],
     variants.size[size],
+    fullWidth && "wui-toggle-group--full-width",
     className,
   ]}
 >

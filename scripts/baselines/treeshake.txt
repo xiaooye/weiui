@@ -1,27 +1,27 @@
-react: Button	7300
-react: Dialog	5200
-# floor: core/layer without placement (5.9 kB), core/overlay (4.9 kB), core/toast-host (1.0 kB), the headless prop merging (2.1 kB)
-react: Dialog + parts	29000
-react: Select	13500
-react: Select + parts	35500
-react/headless: useDialog	4700
+react: Button	7600
+react: Dialog	5300
+# floor: core/layer without placement (6.2 kB), core/overlay (5.1 kB), core/press for one a finger pulls away (2.6 kB), core/app-shell-dock for one that leaves the player in reach (2.4 kB), core/toast-host (1.1 kB), the headless prop merging (2.2 kB)
+react: Dialog + parts	37000
+react: Select	13400
+react: Select + parts	36700
+react/headless: useDialog	4800
 core: createAccordionController	3500
 icons/react: Check	800
 # floor: the loading announcement (core/live, 1.7 kB, and core/toast-host, 1.0 kB, for one in an open modal), asChild and the Spinner it renders
-vue: Button	8000
-vue: Dialog	5200
-vue: Dialog + parts	26900
-vue: Select	13600
-vue: Select + parts	34400
-svelte: Button	9000
-svelte: Dialog	6200
-svelte: Dialog + parts	30100
-svelte: Select	14200
-svelte: Select + parts	38000
+vue: Button	8400
+vue: Dialog	5300
+vue: Dialog + parts	35000
+vue: Select	13400
+vue: Select + parts	35500
+svelte: Button	9700
+svelte: Dialog	6300
+svelte: Dialog + parts	38600
+svelte: Select	14100
+svelte: Select + parts	39100
 # floor: the shared element runtime (element, render, patch: 14.4 kB, a recorded decision), core/live and core/toast-host (2.6 kB)
-elements/button: defineButton	22700
-elements/dialog: defineDialog	41000
-elements/select: defineSelect	55400
-elements/card: defineCard	2800
-elements/heading: defineHeading	2700
-elements/spinner: defineSpinner	15100
+elements/button: defineButton	23400
+elements/dialog: defineDialog	49900
+elements/select: defineSelect	56900
+elements/card: defineCard	3400
+elements/heading: defineHeading	3100
+elements/spinner: defineSpinner	15200

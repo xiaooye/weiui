@@ -10,39 +10,14 @@
  */
 
 import type { CollectionItem } from "./collection";
+import { FOCUSABLE_SELECTOR, tabStops } from "./focusable";
 import { controlOf, pressedOutside } from "./layer";
 import { listen } from "./listen";
-import { inToasts } from "./toast-host";
+import { giveFocus, lastPressed } from "./presses";
 
-/** What can take focus by Tab: links, enabled form controls, and anything with a tab stop. */
-export const FOCUSABLE_SELECTOR = [
-  "a[href]",
-  "button:not([disabled])",
-  "input:not([disabled])",
-  "select:not([disabled])",
-  "textarea:not([disabled])",
-  "[tabindex]:not([tabindex='-1'])",
-].join(", ");
-
-/** Every element inside `container` that Tab stops at, in the order of the page. */
-function tabStops(container: Element): HTMLElement[] {
-  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    (element) =>
-      // A button out of the tab order (a calendar's other days, a roving group's other items), or
-      // one hidden or inert, is no stop for Tab.
-      element.getAttribute?.("tabindex") !== "-1" &&
-      (typeof element.closest !== "function" || element.closest("[hidden], [inert]") === null),
-  );
-}
-
-/**
- * The elements inside `container` that Tab stops at, in the order of the page. Not those of the
- * page's toasts, which an open modal holds: focus goes there by Tab or a press alone.
- */
-export function focusableElements(container: Element | null | undefined): HTMLElement[] {
-  if (container === null || container === undefined) return [];
-  return tabStops(container).filter((element) => !inToasts(container, element));
-}
+export { focusableElements } from "./focusable";
+export { notePresses } from "./presses";
+export { FOCUSABLE_SELECTOR };
 
 /** A key event, as far as `trapFocus` reads it. */
 export interface TabKeyEvent {
@@ -145,8 +120,7 @@ export function returnFocus(
   if (popup !== null && popup !== undefined) closedBy.delete(popup);
   if (to === null || to === undefined || by === "away") return false;
   const give = () => {
-    if (by === "pointer" || by === "scroll") to.focus({ preventScroll: true });
-    else to.focus();
+    giveFocus(to, by === "pointer" || by === "scroll" ? { preventScroll: true } : undefined);
   };
   if (!onlyWhenLost && by !== "scroll") {
     give();
@@ -157,66 +131,6 @@ export function returnFocus(
   const lost = focused === null || focused === document?.body || popup?.contains(focused) === true;
   if (lost) give();
   return lost;
-}
-
-/** The last press on each document `notePresses` watches, and how many watch it. */
-interface Presses {
-  /** What the last press landed on; `null` once a key was pressed after it. */
-  target: Element | null;
-  watchers: number;
-  stop(): void;
-}
-const presses = new WeakMap<object, Presses>();
-
-/**
- * Notes, on `document`, what each press lands on — until a key is pressed after it — for
- * `focusOrigin` to read as an overlay opens on that press. A runtime calls it as each overlay that
- * gives focus back is put on the page, open or not: the press that opens it comes before it opens.
- * One pair of listeners per document, however many call it. Returns what stops this call's share.
- */
-export function notePresses(
-  document: Document | null | undefined = (globalThis as { document?: Document }).document,
-): () => void {
-  if (document === null || document === undefined) return () => {};
-  let record = presses.get(document);
-  if (record === undefined) {
-    const press = (event: Event) => {
-      const target = event.target as Partial<Element> | null;
-      if (record)
-        record.target = typeof target?.closest === "function" ? (target as Element) : null;
-    };
-    const key = () => {
-      if (record) record.target = null;
-    };
-    const options = { capture: true, passive: true } as const;
-    // A press is a `pointerdown`; a `click` alone is one too (what a script or an assistive
-    // technology sends, with no pointer events). A key's own `click` (Enter on a button) comes
-    // after its `keydown`, on the element that has focus.
-    const stopPointer = listen(document, "pointerdown", press, options);
-    const stopClick = listen(document, "click", press, options);
-    const stopKey = listen(document, "keydown", key, options);
-    const made: Presses = {
-      target: null,
-      watchers: 0,
-      stop() {
-        stopPointer();
-        stopClick();
-        stopKey();
-        presses.delete(document);
-      },
-    };
-    record = made;
-    presses.set(document, made);
-  }
-  const shared = record;
-  shared.watchers += 1;
-  let stopped = false;
-  return () => {
-    if (stopped) return;
-    stopped = true;
-    shared.watchers -= 1;
-    if (shared.watchers === 0) shared.stop();
-  };
 }
 
 /**
@@ -270,9 +184,23 @@ export function notePresses(
  * it; WebKit for a dialog, a drawer, a select and a speed dial, not for a popover, a menu, a date
  * picker; Firefox does not. Closed by a press in it, Chromium and Firefox do not show it, nor does
  * WebKit, but for a command palette (shown after Escape too). Focus is on the trigger in every case,
- * for a screen reader and the next key; nothing here changes what the browser shows.
+ * for a screen reader and the next key. After a press `giveFocus` leaves the ring out everywhere.
  */
 export function focusOrigin(content: Element | null | undefined): HTMLElement | null {
+  const origin = findOrigin(content);
+  if (content !== null && content !== undefined) origins.set(content, origin);
+  return origin;
+}
+
+/** Where each overlay's focus came from, as `focusOrigin` found it when it opened. */
+const origins = new WeakMap<Element, HTMLElement | null>();
+
+/** What `focusOrigin` found as `content` last opened: Tab leaves from there where it has no trigger. */
+export function originOf(content: Element | null | undefined): HTMLElement | null {
+  return (content && origins.get(content)) ?? null;
+}
+
+function findOrigin(content: Element | null | undefined): HTMLElement | null {
   // A new opening: what the user did while an earlier one was open is no longer what closes it.
   if (content !== null && content !== undefined) closedBy.delete(content);
   const document =
@@ -287,7 +215,7 @@ export function focusOrigin(content: Element | null | undefined): HTMLElement | 
     outside(element);
   const control = content === null || content === undefined ? null : controlOf(content);
   const named = takesFocus(control) ? control : null;
-  const pressed = presses.get(document)?.target;
+  const pressed = lastPressed(document);
   const from = pressed?.closest(FOCUSABLE_SELECTOR) ?? pressed?.closest("[tabindex]");
   const landed =
     takesFocus(from) && from.isConnected !== false && from !== document.body ? from : null;
@@ -340,6 +268,8 @@ export interface OverlayEntryOptions {
 
 /** The overlays open on each document, in the order they opened. */
 const stacks = new WeakMap<object, OverlayEntry[]>();
+/** The parent each says it has (`OverlayEntryOptions.parent`). */
+const saidParents = new WeakMap<OverlayEntry, () => OverlayEntry | null | undefined>();
 
 function stackOf(document: object): OverlayEntry[] {
   let stack = stacks.get(document);
@@ -399,13 +329,16 @@ export function overlayContaining(document: Document, node: unknown): OverlayEnt
 export function enterOverlay(document: Document, options: OverlayEntryOptions): OverlayEntry {
   const stack = stackOf(document);
   let left = false;
+  const said = () => (typeof options.parent === "function" ? options.parent() : options.parent);
   const entry: OverlayEntry = {
     get parent() {
-      const known = typeof options.parent === "function" ? options.parent() : options.parent;
+      const known = said();
       if (known !== undefined && (known !== null || typeof options.parent !== "function"))
         return known;
       const owner = options.owner ?? options.content() ?? null;
-      return innermostHolding(stack, owner, entry) ?? null;
+      // One that says it opened inside this one is not around it, though it hold it on the page.
+      const others = stack.filter((other) => saidParents.get(other)?.() !== entry);
+      return innermostHolding(others, owner, entry) ?? null;
     },
     content: () => options.content() ?? null,
     isTopmost() {
@@ -427,6 +360,7 @@ export function enterOverlay(document: Document, options: OverlayEntryOptions): 
       if (at >= 0) stack.splice(at, 1);
     },
   };
+  saidParents.set(entry, said);
   stack.push(entry);
   return entry;
 }
@@ -479,6 +413,9 @@ export interface OutsidePressOptions {
  * where it was given back as the press closed it. Returns what stops it.
  */
 export function watchOutsidePress(document: Document, options: OutsidePressOptions): () => void {
+  /** Whether a press outside landed on a backdrop that keeps the page: a modal's, or its own. */
+  const hasBackdrop = (content: Element, event: Event) =>
+    content.getAttribute?.("aria-modal") === "true" || event.target === content;
   let pressed: EventTarget | null | undefined;
   let pending: { content: Element; id: number | undefined } | undefined;
   const cancel = () => {
@@ -508,12 +445,14 @@ export function watchOutsidePress(document: Document, options: OutsidePressOptio
   const view = document.defaultView as Partial<EventTarget> | null | undefined;
   const scrolls: Pick<EventTarget, "addEventListener" | "removeEventListener"> =
     typeof view?.addEventListener === "function" ? (view as EventTarget) : document;
-  const outside = (event: Event) => {
+  const outside = (event: Event, released = false) => {
     const regions = options.inside();
     const content = regions[0];
     if (!content) return;
     const overlay = options.overlay;
-    if (overlay !== undefined && !overlay.isTopmost()) return;
+    // It was the topmost as the press began: what that press opened since (a context menu) is above
+    // it by its release.
+    if (overlay !== undefined && !released && !overlay.isTopmost()) return;
     // A press whose target is the content itself may be on its backdrop (a modal `<dialog>`): that
     // one `pressedOutside` settles by where it landed. Any other press in the overlay, or in one
     // opened inside it, is inside.
@@ -525,8 +464,8 @@ export function watchOutsidePress(document: Document, options: OutsidePressOptio
     cancel();
     const content = outside(event);
     if (!content) return;
-    if (content.getAttribute?.("aria-modal") !== "true") closedBy.set(content, "away");
-    else keepFocusFromPress(document, event);
+    if (hasBackdrop(content, event)) keepFocusFromPress(document, event);
+    else closedBy.set(content, "away");
     if (options.activation === "release")
       pending = { content, id: (event as PointerEvent).pointerId };
     else options.onPress(event);
@@ -535,7 +474,7 @@ export function watchOutsidePress(document: Document, options: OutsidePressOptio
     if (!pending || pending.id !== (event as PointerEvent).pointerId) return;
     const { content } = pending;
     cancel();
-    if (outside(event) !== content) return;
+    if (outside(event, true) !== content) return;
     // Implicit touch capture can keep the down target after moving into the overlay.
     const { clientX, clientY } = event as MouseEvent;
     const hit = document.elementFromPoint?.(clientX, clientY);
@@ -548,10 +487,7 @@ export function watchOutsidePress(document: Document, options: OutsidePressOptio
     )
       return;
     const { pointerId, pointerType } = event as PointerEvent;
-    if (
-      content.getAttribute?.("aria-modal") === "true" &&
-      (pointerType === "touch" || pointerType === "pen")
-    )
+    if (hasBackdrop(content, event) && (pointerType === "touch" || pointerType === "pen"))
       keepClickFromPage(document, content, pointerId);
     options.onPress(event);
   };
@@ -612,7 +548,7 @@ function keepFocusFromPress(document: Document, press: Event): void {
     stop();
     const focused = document.activeElement;
     if (lost?.isConnected === true && (focused === null || focused === document.body))
-      lost.focus({ preventScroll: true });
+      giveFocus(lost, { preventScroll: true });
   };
   // Added as this press is dispatched: none of them hears it.
   const listeners = [
@@ -691,21 +627,4 @@ export function collectItems(
     const item = itemOf(option);
     return item === undefined ? [] : [item];
   });
-}
-
-/** An element's box, in the coordinates pointer events use; `undefined` for anything else. */
-export function measureElement(
-  element: unknown,
-): { left: number; top: number; width: number; height: number } | undefined {
-  if (typeof (element as Partial<Element> | null)?.getBoundingClientRect !== "function")
-    return undefined;
-  const box = (element as Element).getBoundingClientRect();
-  return { left: box.left, top: box.top, width: box.width, height: box.height };
-}
-
-/** The writing direction `element` is laid out in, as the stylesheet resolved it. */
-export function readDirection(element: unknown): "ltr" | "rtl" {
-  const view = (element as Partial<Element> | null)?.ownerDocument?.defaultView;
-  if (view === null || view === undefined) return "ltr";
-  return view.getComputedStyle(element as Element).direction === "rtl" ? "rtl" : "ltr";
 }

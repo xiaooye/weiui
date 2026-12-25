@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 252a5e8bf2abb0d6
+// @generated 6a465e53e228db77
 "use client";
 import {
   announceFormValue,
@@ -8,6 +8,7 @@ import {
   fieldValidityProps,
   fileNames,
   fileUploadStrings as fileUploadDefaults,
+  fillFileInput,
   formFieldInvalid,
   keyedEntries,
 } from "@weiui/core";
@@ -32,7 +33,7 @@ import {
 } from "../../headless/components/Form/form-context";
 import { useControlLabelRef } from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
-import { openFilePicker, setFiles, useFollowing } from "../../headless/hooks/use-page";
+import { openFilePicker, useFollowing } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
 import { useGroupStrings } from "../../provider/config";
@@ -169,7 +170,7 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
     });
     useFormReset(formAnchorRef, () => controller.reset());
     const effect0 = controller.getFiles();
-    useFollowing(effect0, () => setFiles(inputRef.current, controller.getFiles()));
+    useFollowing(effect0, () => fillFileInput(inputRef.current, controller.getFiles()));
     const effect1 = controller.getFiles();
     useFollowing(effect1, () => controller.releasePreviews());
     const effect2 = controller.getFiles();

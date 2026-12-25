@@ -14,7 +14,7 @@ export function createContext<Value>(root: string) {
       if (value === null) outsideRoot(root, part);
       return value;
     },
-    /** What the nearest root provides, or `null` outside one: for a part that works alone too. */
-    optional: (): Value | null => inject(key, null),
+    /** What the nearest root provides, or nothing outside one: for a part that works alone too. */
+    optional: (): Value | undefined => inject(key, undefined),
   };
 }

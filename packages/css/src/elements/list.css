@@ -1,0 +1,697 @@
+@layer wui-elements {
+  /*
+   * A list's rows share four columns — what stands before the words, the words, their `meta`,
+   * their `trailing` — so that each starts and ends on one line all the way down, and the words of
+   * a row without a `trailing` still end at that line. The words take what is left; `meta` never
+   * takes half.
+   */
+  .wui-list,
+  .wui-list-group__items {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(45%) auto;
+    align-content: start;
+    min-inline-size: 0;
+  }
+  .wui-list > *,
+  .wui-list-group__items > * {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  /* A named group of items, on one surface: `AppShellPane` takes the surface and the insets away. */
+  .wui-list-group {
+    display: block;
+    min-inline-size: 0;
+  }
+  .wui-list-group__label {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-block-start: var(--wui-spacing-2);
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  .wui-list-group__items {
+    overflow: clip;
+    background-color: var(--wui-list-group-surface, var(--wui-surface-raised));
+    border-radius: var(--wui-list-group-radius, var(--wui-shape-radius-lg));
+  }
+
+  /*
+   * The item. Its slots are its children, placed by its grid; an element's page marks its own
+   * content for a slot (`slot="meta"`), which then stands where the holder would.
+   */
+  .wui-list-item {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    border-radius: var(--wui-list-item-radius);
+    color: var(--wui-color-foreground);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wui-list-item > * {
+    min-inline-size: 0;
+  }
+
+  /*
+   * The title takes the press for the whole item: its box reaches over all of it. What else is in
+   * there lies on top, and lets a press through but where it lands on a control, or in something
+   * opened from one: that lies over the page and is no part of the item.
+   */
+  .wui-list-item__link {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .wui-list-item__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--wui-list-item-radius);
+  }
+  .wui-list-item__link[data-disabled] {
+    cursor: not-allowed;
+  }
+  .wui-list-item__link:focus-visible {
+    outline: none;
+  }
+  .wui-list-item__link:focus-visible::after {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: var(--wui-list-item-ring);
+  }
+  .wui-list-item--pressable > :not(.wui-list-item__link, .wui-list-item__action) {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .wui-list-item.wui-list-item--pressable
+    :where(
+      a[href],
+      button,
+      input,
+      select,
+      textarea,
+      label,
+      summary,
+      audio[controls],
+      video[controls],
+      iframe,
+      [contenteditable],
+      [tabindex]:not([tabindex="-1"]),
+      [role="button"],
+      [role="checkbox"],
+      [role="link"],
+      [role="radio"],
+      [role="slider"],
+      [role="switch"],
+      [data-wui-layer]
+    ) {
+    pointer-events: auto;
+  }
+
+  .wui-list-item__link,
+  .wui-list-item__name {
+    font-size: var(--wui-font-size-base);
+    line-height: var(--wui-font-lineHeight-normal);
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  .wui-list-item__title:not(.wui-lines) {
+    display: block;
+  }
+  .wui-list-item--read > :where(.wui-list-item__link, .wui-list-item__name) {
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-list-item--current > :where(.wui-list-item__link, .wui-list-item__name) {
+    color: var(--wui-color-primary-text);
+  }
+  .wui-list-item--warning > :where(.wui-list-item__link, .wui-list-item__name) {
+    color: var(--wui-color-warning-text);
+  }
+  .wui-list-item__description,
+  .wui-list-item > :where([slot="description"]) {
+    font-size: var(--wui-font-size-xs);
+    line-height: var(--wui-font-lineHeight-normal);
+    color: var(--wui-color-muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  /* How the thing itself stands, as a dot before the words that say it. */
+  .wui-list-item--status-success,
+  .wui-list-item--status-warning,
+  .wui-list-item--status-neutral {
+    --wui-list-item-status: color-mix(in oklch, var(--wui-color-foreground) 32%, transparent);
+  }
+  .wui-list-item--status-success {
+    --wui-list-item-status: var(--wui-color-success);
+  }
+  .wui-list-item--status-warning {
+    --wui-list-item-status: var(--wui-color-warning);
+  }
+  :is(
+      .wui-list-item--status-success,
+      .wui-list-item--status-warning,
+      .wui-list-item--status-neutral
+    )
+    > :is(.wui-list-item__description, [slot="description"])::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    margin-inline-end: 0.4375rem;
+    border-radius: 50%;
+    vertical-align: 0.0625rem;
+    background-color: var(--wui-list-item-status);
+    forced-color-adjust: none;
+  }
+  .wui-list-item__leading {
+    display: flex;
+    align-items: center;
+  }
+  .wui-list-item__meta,
+  .wui-list-item > :where([slot="meta"]) {
+    /* A width kept for it (`metaWidth`) is that of its words. */
+    box-sizing: content-box;
+    font-size: var(--wui-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--wui-color-muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wui-list-item__trailing {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .wui-list-item > :where(.wui-list-item__trailing, [slot="trailing"]) {
+    color: var(--wui-color-muted-foreground);
+  }
+  /*
+   * The last of its icon buttons is drawn on the line the text ends at, not inside its own box. The
+   * content of the menu it opens may follow it.
+   */
+  .wui-list-item
+    > :where(
+      .wui-list-item__trailing,
+      .wui-list-item__description,
+      [slot="trailing"],
+      [slot="description"]
+    ) {
+    > .wui-button--icon-only,
+    > :last-child > .wui-button--icon-only,
+    > :last-child > :where(:not([hidden], [data-part="content"])) > .wui-button--icon-only {
+      &:nth-last-child(1 of :not([hidden], [data-part="content"])) {
+        margin-inline-end: var(--wui-list-item-overhang);
+      }
+    }
+  }
+  .wui-list-item--meta-width > :where(.wui-list-item__meta, [slot="meta"]) {
+    inline-size: var(--wui-list-item-meta-width);
+  }
+  .wui-list-item--trailing-width > :where(.wui-list-item__trailing, [slot="trailing"]) {
+    inline-size: var(--wui-list-item-trailing-width);
+  }
+  .wui-list-item--trailing-width > [slot="trailing"]:not(.wui-list-item__trailing) {
+    text-align: end;
+  }
+  .wui-list-item[data-disabled] {
+    opacity: 0.5;
+  }
+
+  /*
+   * A row: inset from its edges, tinted whole, a thin line between it and the one before. The
+   * title and the description are in the middle two of its four lines, so that they stand level
+   * with the middle of what is beside them, however tall that is; more of the item is in a fifth.
+   */
+  .wui-list-item--row {
+    --wui-list-item-radius: var(--wui-shape-radius-md);
+    --wui-list-item-ring: -3px;
+    --wui-list-item-start: var(--wui-spacing-4);
+    --wui-list-item-end: var(--wui-spacing-4);
+    --wui-list-item-pad: var(--wui-spacing-2);
+    --wui-list-item-size: max(40px, calc(var(--wui-size-target) + 4px));
+    --wui-list-item-overhang: calc((1.25rem - max(var(--wui-size-target), 32px)) / 2);
+    grid-template-columns: auto minmax(0, 1fr) fit-content(45%) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    min-block-size: var(--wui-list-item-size);
+    padding-block: var(--wui-list-item-pad);
+    padding-inline: var(--wui-list-item-start) var(--wui-list-item-end);
+  }
+  .wui-list-item--row.wui-list-item--described {
+    --wui-list-item-size: 64px;
+  }
+  .wui-list-item--row.wui-list-item--dense {
+    --wui-list-item-pad: var(--wui-spacing-1);
+    --wui-list-item-size: max(36px, calc(var(--wui-size-target) + 4px));
+  }
+  .wui-list-item--row.wui-list-item--dense.wui-list-item--described {
+    --wui-list-item-size: 56px;
+  }
+  .wui-list-item--row.wui-list-item--relaxed {
+    --wui-list-item-pad: var(--wui-spacing-4);
+  }
+  .wui-list-item--row.wui-list-item--relaxed.wui-list-item--described {
+    --wui-list-item-size: 0px;
+  }
+  :where(
+      .wui-list-group__items,
+      .wui-list-group__items > :not(.wui-list, .wui-list-item, dialog, [popover]),
+      .wui-list-group__items > wui-menu > .wui-menu__context-trigger
+    )
+    > .wui-list-item.wui-list-item--row {
+    --wui-list-item-radius: 0px;
+    --wui-list-item-start: var(--wui-list-group-inset-start, var(--wui-spacing-5));
+    --wui-list-item-end: var(--wui-list-group-inset-end, var(--wui-spacing-3\.5));
+    --wui-list-item-size: max(46px, calc(var(--wui-size-target) + 4px));
+  }
+  :where(
+      .wui-list-group__items,
+      .wui-list-group__items > :not(.wui-list, .wui-list-item, dialog, [popover]),
+      .wui-list-group__items > wui-menu > .wui-menu__context-trigger
+    )
+    > .wui-list-item.wui-list-item--row.wui-list-item--described {
+    --wui-list-item-size: max(58px, calc(var(--wui-size-target) + 16px));
+  }
+  :where(
+      .wui-list-group__items,
+      .wui-list-group__items > :not(.wui-list, .wui-list-item, dialog, [popover]),
+      .wui-list-group__items > wui-menu > .wui-menu__context-trigger
+    )
+    > .wui-list-item.wui-list-item--row
+    > :where(.wui-list-item__link, .wui-list-item__name, .wui-list-item__meta, [slot="meta"]) {
+    font-size: var(--wui-font-size-sm);
+  }
+  .wui-list-item--row > :where(.wui-list-item__link, .wui-list-item__name) {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .wui-list-item--row > :where(.wui-list-item__description, [slot="description"]) {
+    grid-area: 3 / 1 / 4 / 3;
+  }
+  .wui-list-item--row.wui-list-item--led
+    > :where(
+      .wui-list-item__link,
+      .wui-list-item__name,
+      .wui-list-item__description,
+      [slot="description"]
+    ) {
+    grid-column-start: 2;
+  }
+  .wui-list-item--row > :where(.wui-list-item__leading, [slot="leading"]) {
+    grid-area: 1 / 1 / 5 / 2;
+    align-self: center;
+    margin-inline-end: var(--wui-spacing-4);
+  }
+  .wui-list-item--row > :where(.wui-list-item__meta, [slot="meta"]) {
+    grid-area: 1 / 3 / 5 / 4;
+    align-self: center;
+    padding-inline-start: var(--wui-spacing-4);
+    text-align: end;
+  }
+  .wui-list-item--row > :where(.wui-list-item__trailing, [slot="trailing"]) {
+    grid-area: 1 / 4 / 5 / 5;
+    align-self: center;
+    margin-inline-start: var(--wui-spacing-4);
+  }
+  .wui-list-item--row > .wui-list-item__content {
+    grid-area: 5 / 1 / 6 / -1;
+  }
+  /* Longer text beside a picture starts level with it. */
+  .wui-list-item--row.wui-list-item--relaxed {
+    grid-template-rows: 0 auto auto minmax(0, 1fr);
+  }
+  .wui-list-item--row.wui-list-item--relaxed
+    > :where(
+      .wui-list-item__leading,
+      .wui-list-item__meta,
+      .wui-list-item__trailing,
+      [slot="leading"],
+      [slot="meta"],
+      [slot="trailing"]
+    ) {
+    align-self: start;
+  }
+  .wui-list-item--row[data-selected] {
+    background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+  }
+  @media (hover: hover) {
+    .wui-list-item--row > .wui-list-item__link:not([data-disabled]):hover::after {
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 4%, transparent);
+    }
+  }
+  .wui-list-item--row:not([data-swiping])
+    > .wui-list-item__link:not([data-disabled]):active::after {
+    background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+  }
+
+  /*
+   * The line over a row, but the first of its list — alone, in the trigger of its menu, or in a
+   * virtual list, whose rows say which they are — and none next to a tinted one, though the content
+   * of a menu stand between the two. What an item stands in says as well that it is selected (Core).
+   */
+  .wui-list > *,
+  .wui-list-group__items > *,
+  .wui-virtual-list__item {
+    --wui-list-item-line: var(--wui-color-border);
+  }
+  .wui-list > :first-child,
+  .wui-list-group__items > :first-child,
+  .wui-virtual-list__item[aria-posinset="1"],
+  :is(.wui-list, .wui-list-group__items)
+    > [data-selected]
+    + :is(.wui-list-item, .wui-menu__context-trigger, wui-menu),
+  :is(.wui-list, .wui-list-group__items)
+    > [data-selected]
+    + :is([hidden], [data-part="content"])
+    + :is(.wui-list-item, .wui-menu__context-trigger, wui-menu),
+  .wui-virtual-list__item[data-selected] + .wui-virtual-list__item,
+  .wui-list-item__content {
+    --wui-list-item-line: transparent;
+  }
+  /* What opens over the page from inside a list or a group is no part of either: a list in it
+     begins anew. */
+  :is(dialog, [popover], [data-wui-layer]) {
+    --wui-list-item-line: initial;
+    --wui-list-group-surface: initial;
+    --wui-list-group-radius: initial;
+    --wui-list-group-inset-start: initial;
+    --wui-list-group-inset-end: initial;
+  }
+  .wui-list-item--row::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--wui-list-item-start) var(--wui-list-item-end);
+    border-block-start: 1px solid var(--wui-list-item-line, transparent);
+    pointer-events: none;
+  }
+  .wui-list-item--row.wui-list-item--unlined::before {
+    content: none;
+  }
+  :where(
+      .wui-list-group__items,
+      .wui-list-group__items > :not(.wui-list, .wui-list-item, dialog, [popover]),
+      .wui-list-group__items > wui-menu > .wui-menu__context-trigger
+    )
+    > .wui-list-item.wui-list-item--row::before {
+    inset-inline-end: 0;
+  }
+  .wui-list-item--row[data-selected]::before {
+    border-color: transparent;
+  }
+
+  /* A row that is all of a card has the room and the corners of one. */
+  .wui-card > .wui-list-item--row {
+    --wui-list-item-radius: calc(var(--wui-shape-radius-lg) - 1px);
+    --wui-list-item-start: var(--wui-spacing-6);
+    --wui-list-item-end: var(--wui-spacing-6);
+    --wui-list-item-pad: var(--wui-spacing-5);
+    --wui-list-item-size: 5.75rem;
+  }
+
+  /* Where the columns can be handed down, the rows of a list stand in the list's own. */
+  @supports (grid-template-columns: subgrid) {
+    :is(.wui-list, .wui-list-group__items, .wui-list > wui-menu, .wui-list-group__items > wui-menu)
+      > .wui-menu__context-trigger:not(.wui-list-item--bare) {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+    :is(.wui-list, .wui-list-group__items) > .wui-list-item--row,
+    :is(.wui-list, .wui-list-group__items, .wui-list > wui-menu, .wui-list-group__items > wui-menu)
+      > .wui-menu__context-trigger
+      > .wui-list-item--row {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+    /* A control alone at the end of a group's row (a switch, a choice of five) is as wide as it is:
+       it neither pushes the `meta` of another row aside nor takes the room of its words. */
+    :is(
+        .wui-list-group__items,
+        .wui-list-group__items > :not(.wui-list, .wui-list-item, dialog, [popover]),
+        .wui-list-group__items > wui-menu > .wui-menu__context-trigger
+      )
+      > .wui-list-item--row.wui-list-item--control {
+      grid-template-columns: auto minmax(0, 1fr) 0 auto;
+    }
+  }
+
+  /*
+   * A bare item draws nothing of its own: a picture, the title under it, a line of small text with
+   * its controls at the end. Chosen, a tint reaches out around it.
+   */
+  .wui-list-item--bare {
+    --wui-list-item-radius: var(--wui-shape-radius-md);
+    --wui-list-item-ring: 2px;
+    --wui-list-item-overhang: max(-8px, calc((1.25rem - max(var(--wui-size-target), 32px)) / 2));
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .wui-list-item--bare > :where(.wui-list-item__leading, [slot="leading"]) {
+    grid-area: 1 / 1 / 2 / -1;
+    display: block;
+    margin-block-end: var(--wui-spacing-3);
+  }
+  .wui-list-item--bare > :where(.wui-list-item__link, .wui-list-item__name) {
+    grid-area: 2 / 1 / 3 / -1;
+    line-height: var(--wui-font-lineHeight-tight);
+  }
+  .wui-list-item--bare > :where(.wui-list-item__description, [slot="description"]) {
+    grid-area: 3 / 1 / 4 / -1;
+    margin-block-start: var(--wui-spacing-1);
+    font-size: var(--wui-font-size-sm);
+  }
+  .wui-list-item--bare > :where(.wui-list-item__meta, [slot="meta"]) {
+    grid-area: 4 / 1 / 5 / 2;
+    align-content: center;
+  }
+  .wui-list-item--bare > :where(.wui-list-item__trailing, [slot="trailing"]) {
+    grid-area: 4 / 2 / 5 / 3;
+    margin-inline-start: var(--wui-spacing-1);
+    min-block-size: max(32px, var(--wui-size-target));
+  }
+  .wui-list-item--bare > .wui-list-item__content {
+    grid-area: 5 / 1 / 6 / -1;
+  }
+  .wui-list-item--bare[data-selected]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--wui-spacing-2\.5));
+    border-radius: calc(var(--wui-shape-radius-md) + var(--wui-spacing-2));
+    background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+  }
+  /* A card with nothing else around the item is all of it the item's: pressed, focused, chosen. */
+  .wui-card > .wui-list-item--bare {
+    position: static;
+  }
+  .wui-card:has(> .wui-list-item--bare[data-selected]) {
+    box-shadow: 0 0 0 var(--wui-spacing-2\.5)
+      color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+  }
+  .wui-card > .wui-list-item--bare[data-selected]::before {
+    content: none;
+  }
+  /* In a strip of pictures nothing reaches out, which its edges would cut: the one shown now has a
+     ring of ink, with a gap to its picture, in the room the picture had. */
+  .wui-scroll-area[data-orientation="horizontal"] .wui-list-item--bare[data-selected]::before {
+    content: none;
+  }
+  .wui-scroll-area[data-orientation="horizontal"]
+    .wui-list-item--bare[data-selected]
+    > :where(.wui-list-item__leading, [slot="leading"]) {
+    border-radius: var(--wui-shape-radius-md);
+    outline: 2px solid var(--wui-color-foreground);
+    outline-offset: -2px;
+  }
+  .wui-scroll-area[data-orientation="horizontal"]
+    .wui-list-item--bare[data-selected]
+    > :where(.wui-list-item__leading, [slot="leading"])
+    > * {
+    clip-path: inset(4px round calc(var(--wui-shape-radius-md) - 4px));
+  }
+
+  /*
+   * A cover item is its picture: what the item says lies on the lower part of it, on a shade, and
+   * under that a line of how far the reader has got. As high as the place it is in.
+   */
+  .wui-list-item--cover {
+    --wui-list-item-radius: var(--wui-shape-radius-lg);
+    --wui-list-item-ring: -3px;
+    --wui-list-item-overhang: 0px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: end;
+    block-size: 100%;
+    padding: var(--wui-spacing-4) var(--wui-spacing-4) 1.5rem;
+    color: oklch(1 0 0);
+    background-color: oklch(0.24 0.012 270);
+    box-shadow: var(--wui-elevation-2);
+  }
+  .wui-list-item.wui-list-item--cover > .wui-list-item__leading {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .wui-list-item--cover > .wui-list-item__leading > * {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+  }
+  .wui-list-item--cover > .wui-list-item__leading > .wui-image {
+    color: inherit;
+    background-color: oklch(0.36 0.018 270);
+  }
+  .wui-list-item--cover > .wui-list-item__leading > .wui-image::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    background-image: linear-gradient(to bottom, transparent 34%, oklch(0.13 0.008 270 / 0.78));
+  }
+  .wui-list-item--cover
+    > .wui-list-item__leading
+    > .wui-image
+    > :is(.wui-image__progress, .wui-image__badge, .wui-image__layer) {
+    z-index: 2;
+  }
+  .wui-list-item--cover .wui-image__progress {
+    inset-inline: var(--wui-spacing-4);
+    inset-block-end: 0.8125rem;
+    border-radius: 2px;
+    background-color: oklch(1 0 0 / 0.3);
+  }
+  .wui-list-item--cover .wui-image__progress::before {
+    border-radius: 2px;
+    background-color: oklch(0.87 0.115 82);
+  }
+  .wui-list-item--cover > :where(.wui-list-item__link, .wui-list-item__name) {
+    grid-area: 1 / 1 / 2 / 2;
+    font-weight: var(--wui-font-weight-semibold);
+    text-shadow: 0 1px 8px oklch(0 0 0 / 0.35);
+  }
+  .wui-list-item--cover > :where(.wui-list-item__description, [slot="description"]) {
+    grid-area: 2 / 1 / 3 / 2;
+    color: oklch(1 0 0 / 0.84);
+  }
+  .wui-list-item--cover > :where(.wui-list-item__trailing, [slot="trailing"]) {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    color: inherit;
+  }
+
+  /*
+   * What an item holds moves aside under a finger, the item stays: what the swipe does shows in the
+   * room that is left, in a strip as wide as that room, its words at the edge it uncovers.
+   */
+  .wui-list-item__action {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    inline-size: 0;
+    overflow: hidden;
+    border-radius: var(--wui-list-item-radius);
+    font-size: var(--wui-font-size-sm);
+    white-space: nowrap;
+    color: var(--wui-color-foreground);
+    background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+  }
+  .wui-list-item__action[data-side="start"] {
+    inset-inline-start: 0;
+  }
+  .wui-list-item__action[data-side="end"] {
+    inset-inline-end: 0;
+    justify-content: flex-end;
+  }
+  .wui-list-item[data-swiping="start"] > .wui-list-item__action[data-side="start"],
+  .wui-list-item[data-swiping="end"] > .wui-list-item__action[data-side="end"] {
+    inline-size: var(--wui-list-item-reveal, 0px);
+  }
+  .wui-list-item[data-ready] > .wui-list-item__action {
+    color: var(--wui-color-background);
+    background-color: var(--wui-color-foreground);
+  }
+  /* What is in force already is taken back: no solid strip for that. */
+  .wui-list-item[data-ready] > .wui-list-item__action[data-on] {
+    color: var(--wui-color-foreground);
+    background-color: color-mix(in oklch, var(--wui-color-foreground) 15%, transparent);
+  }
+  .wui-list-item__action-label {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+    padding-inline: var(--wui-spacing-5);
+  }
+  .wui-list-item__action-label svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  /* A finger scrolls the page up and down through it; along the line it moves the item. */
+  .wui-list-item--swipeable {
+    touch-action: pan-y pinch-zoom;
+  }
+  .wui-list-item--swipeable > :not(.wui-list-item__action) {
+    translate: var(--wui-list-item-shift, none);
+  }
+  /* An item in the content of another moves by its own swipe only. */
+  .wui-list-item .wui-list-item {
+    --wui-list-item-shift: initial;
+    --wui-list-item-reveal: initial;
+  }
+  .wui-list-item--row.wui-list-item--swipeable,
+  .wui-list-item[data-swiping],
+  .wui-card:has(> .wui-list-item[data-swiping]) {
+    overflow: clip;
+  }
+  .wui-card > .wui-list-item--bare[data-swiping] {
+    overflow: visible;
+  }
+  .wui-list-item[data-swiping] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-list-item--row,
+    .wui-list-item__link::after,
+    .wui-list-item__action {
+      transition-property: background-color, color;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+    /* Let go, it slides back to where it rests; held, it is exactly where the finger is. */
+    .wui-list-item--swipeable:not([data-swiping]) > * {
+      transition-property: translate, inline-size, background-color;
+      transition-duration: var(--wui-motion-duration-base);
+      transition-timing-function: var(--wui-motion-easing-emphasized);
+    }
+    /* Cut to the item until it is back. */
+    .wui-list-item--bare.wui-list-item--swipeable:not([data-swiping]) {
+      transition: overflow 0s var(--wui-motion-duration-base) allow-discrete;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .wui-list-item__link:focus-visible::after {
+      outline-color: Highlight;
+    }
+    .wui-list-item[data-selected] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+}

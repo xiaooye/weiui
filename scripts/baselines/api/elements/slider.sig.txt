@@ -1,20 +1,30 @@
 WuiSliderElement	class WuiSliderElement extends WuiFormElement<WuiSliderEventMap>
+WuiSliderElement.buffered	buffered: number | undefined
 WuiSliderElement.disabled	disabled: boolean
 WuiSliderElement.family	static readonly family: Family
 WuiSliderElement.formatValueText	formatValueText: ((value: number) => string) | undefined
+WuiSliderElement.handle	handle: "always" | "hover" | "none"
+WuiSliderElement.handleSize	handleSize: string | number | undefined
 WuiSliderElement.label	label: string | undefined
+WuiSliderElement.lineWidth	lineWidth: string | number | undefined
+WuiSliderElement.marks	marks: readonly SliderSegment[] | undefined
 WuiSliderElement.max	max: number
 WuiSliderElement.min	min: number
 WuiSliderElement.name	name: string | undefined
 WuiSliderElement.orientation	orientation: SliderOrientation
+WuiSliderElement.rate	rate: number | undefined
+WuiSliderElement.readOnly	readOnly: boolean
 WuiSliderElement.showTooltip	showTooltip: boolean
 WuiSliderElement.step	step: number
 WuiSliderElement.value	value: SliderValue
+WuiSliderElement.variant	variant: SliderVariant
 WuiSliderEventMap	interface WuiSliderEventMap extends HTMLElementEventMap
 WuiSliderEventMap."value-change"	"value-change": CustomEvent<SliderValue>
 WuiSliderEventMap.valueCommit	valueCommit: CustomEvent<unknown>
 defineSlider	function defineSlider(): void
 internal:Family	as in elements/index.sig.txt
 internal:SliderOrientation	as in core/index.sig.txt
+internal:SliderSegment	as in core/index.sig.txt
 internal:SliderValue	as in core/index.sig.txt
+internal:SliderVariant	as in core/index.sig.txt
 internal:WuiFormElement	as in elements/index.sig.txt

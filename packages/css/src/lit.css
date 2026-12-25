@@ -1,0 +1,592 @@
+/*
+ * The components by lamplight: what a theme made with `createTheme({ depth: "lit" })` adds to its
+ * tokens. A sheet of its own, loaded after `weiui.css`; without it such a theme still has its
+ * colors, its shadows and its islands.
+ *
+ * An opaque surface wears its edge in its own border: the surface is painted inside it, and under
+ * it `--wui-surface-edge`, bright on the side that faces the lamp. What floats over the content is
+ * glass. Buttons, fields and tabs are capsules (`--wui-shape-radius-control`).
+ */
+@layer wui-reset, wui-tokens, wui-theme, wui-base, wui-elements, wui-utilities, wui-lit;
+@layer wui-lit {
+  @media not (forced-colors: active) {
+    @media (pointer: fine) {
+      :root {
+        scrollbar-color: color-mix(in oklch, var(--wui-color-foreground) 24%, transparent)
+          transparent;
+      }
+    }
+    ::selection {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 32%, transparent);
+    }
+
+    /* On a surface a control is a tint of the ink: white on white would not be seen. */
+    :is(
+      .wui-card,
+      .wui-dialog__content:not(.wui-dialog__content--screen),
+      .wui-drawer:not(.wui-drawer--bottom),
+      .wui-list-group__items,
+      .wui-app-shell__nav,
+      .wui-app-shell__dock,
+      .wui-app-shell__actions,
+      .wui-app-shell__pane:not([data-cover]),
+      [data-wui-component="popover"][data-part="content"],
+      [data-wui-component="menu"][data-part="content"]
+    ) {
+      --wui-surface-control: color-mix(in oklch, var(--wui-color-foreground) 6%, transparent);
+      --wui-lit-line: transparent;
+    }
+
+    /* ── Surfaces ─────────────────────────────────────────────────────────────────────────────── */
+
+    .wui-card:not(.wui-card--outlined),
+    .wui-dialog__content:not(.wui-dialog__content--screen),
+    .wui-list-group__items {
+      --wui-lit-surface: var(--wui-surface-raised);
+      border: 1px solid transparent;
+      background:
+        linear-gradient(var(--wui-lit-surface), var(--wui-lit-surface)) padding-box,
+        var(--wui-surface-edge) border-box;
+    }
+    .wui-card:not(.wui-card--outlined) {
+      border-radius: var(--wui-shape-radius-lg);
+    }
+    .wui-card--filled {
+      --wui-lit-surface: var(--wui-color-muted);
+    }
+    .wui-card--flat {
+      box-shadow: var(--wui-elevation-2);
+    }
+    .wui-card.wui-card--tinted {
+      background:
+        radial-gradient(
+          26rem 14rem at 0 0,
+          color-mix(in oklch, var(--wui-card-tint) var(--wui-card-tint-share), transparent),
+          transparent 76%
+        )
+        padding-box,
+        linear-gradient(var(--wui-lit-surface), var(--wui-lit-surface)) padding-box,
+        var(--wui-surface-edge) border-box;
+    }
+    /* A dark one has a lamp of its own: warm words in it, and its light on the page below. */
+    .wui-card.wui-card--dark {
+      --wui-color-foreground: color-mix(in oklch, var(--wui-color-primary) 30%, white);
+      --wui-color-muted-foreground: color-mix(
+        in oklch,
+        var(--wui-color-primary) 45%,
+        oklch(0.78 0 none)
+      );
+      --wui-lit-surface: oklch(0.134 0.01 54);
+      --wui-lit-line: color-mix(in oklch, var(--wui-color-foreground) 13%, transparent);
+      border-radius: calc(var(--wui-shape-radius-lg) + 0.5rem);
+      background:
+        linear-gradient(var(--wui-lit-surface), var(--wui-lit-surface)) padding-box,
+        var(--wui-surface-edge) border-box,
+        linear-gradient(var(--wui-lit-surface), var(--wui-lit-surface)) border-box;
+      box-shadow:
+        0 2.125rem 5.5rem -2.5rem
+        color-mix(in oklch, var(--wui-color-primary) var(--wui-lit-glow, 70%), transparent),
+        var(--wui-elevation-2);
+      color: var(--wui-color-foreground);
+    }
+    .dark .wui-card--dark {
+      --wui-lit-glow: 26%;
+    }
+    @media (hover: hover) {
+      .wui-card--tinted:hover {
+        box-shadow: var(--wui-elevation-3);
+      }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .wui-card--tinted,
+      .wui-list-item--cover {
+        transition:
+          translate var(--wui-motion-duration-slow) var(--wui-motion-easing-spring),
+          box-shadow var(--wui-motion-duration-base);
+      }
+      .wui-card--tinted:hover,
+      .wui-list-item--cover:hover {
+        translate: 0 -3px;
+      }
+      .wui-list-item--cover:hover {
+        box-shadow: var(--wui-elevation-3);
+      }
+      /* A picture leans towards who points at it. */
+      .wui-list-item--bare > .wui-list-item__leading .wui-image__picture {
+        transition:
+          scale 700ms var(--wui-motion-easing-standard),
+          opacity var(--wui-motion-duration-fast);
+      }
+      .wui-list-item--bare:hover > .wui-list-item__leading .wui-image__picture {
+        scale: 1.035;
+      }
+    }
+    @media (hover: hover) {
+      .wui-card.wui-card--flat:is(a[href], button):hover {
+        --wui-lit-surface: var(--wui-surface-raised);
+        box-shadow: var(--wui-elevation-3);
+      }
+    }
+    .wui-list-group__items {
+      --wui-lit-surface: var(--wui-list-group-surface, var(--wui-surface-raised));
+      box-shadow: var(--wui-elevation-1);
+    }
+
+    .wui-dialog__content:not(.wui-dialog__content--screen) {
+      /* Cards stand out on it, as they do on the page. */
+      --wui-lit-surface: var(--wui-lit-panel);
+      border-radius: var(--wui-shape-radius-island);
+    }
+    /* What comes from below has the ground of the page, so that cards stand out on it. */
+    .wui-drawer--bottom {
+      background-color: var(--wui-color-background);
+    }
+    .dark .wui-drawer--bottom {
+      background-color: var(--wui-surface-overlay);
+    }
+    .wui-dialog__content:not(.wui-dialog__content--screen)::backdrop,
+    .wui-dialog__overlay,
+    .wui-drawer-overlay,
+    .wui-drawer::backdrop {
+      background-color: oklch(0.14 0.012 280 / 0.46);
+    }
+
+    /* What hangs over the content from a control. It has words to be read: less shines through. */
+    :root {
+      --wui-lit-panel: color-mix(
+        in oklch,
+        var(--wui-color-background) 55%,
+        var(--wui-surface-raised)
+      );
+    }
+    .dark {
+      --wui-lit-panel: var(--wui-surface-overlay);
+    }
+    [data-wui-component="popover"][data-part="content"],
+    [data-wui-component="menu"][data-part="content"],
+    .wui-select__content,
+    .wui-combobox__content {
+      border: 0;
+      border-radius: var(--wui-shape-radius-lg);
+      background: color-mix(in oklch, var(--wui-lit-panel) 90%, transparent);
+      backdrop-filter: var(--wui-surface-glass-filter);
+      box-shadow:
+        inset 0 1px 0 0 var(--wui-surface-glint),
+        0 0 0 1px var(--wui-surface-line),
+        var(--wui-elevation-4);
+    }
+    [data-wui-component="menu"][data-part="content"],
+    .wui-select__content {
+      padding: 0.4375rem;
+    }
+    [data-wui-component="menu"]:is([data-part="item"], [role^="menuitem"]) {
+      min-block-size: max(2.375rem, var(--wui-size-target));
+      padding-inline: 0.75rem;
+      border-radius: calc(var(--wui-shape-radius-lg) - 0.4375rem);
+    }
+    @media (max-width: 40rem), ((pointer: coarse) and (max-height: 37.5rem)) {
+      [data-wui-component="menu"][data-part="content"][data-narrow="sheet"] {
+        padding: 0;
+        border-radius: 0;
+        background: oklch(0.14 0.012 280 / 0.46);
+        backdrop-filter: none;
+        box-shadow: none;
+      }
+    }
+
+    /* ── Buttons ──────────────────────────────────────────────────────────────────────────────── */
+
+    .wui-button {
+      border-radius: var(--wui-shape-radius-control);
+      padding-inline: 1.125rem;
+    }
+    .wui-button:not(.wui-button--link) {
+      min-block-size: max(2.5rem, var(--wui-size-target));
+    }
+    .wui-button.wui-button--xs {
+      min-block-size: 2rem;
+      padding-inline: 0.8125rem;
+    }
+    .wui-button.wui-button--sm {
+      min-block-size: max(2.25rem, var(--wui-size-target));
+      padding-inline: 0.9375rem;
+    }
+    .wui-button.wui-button--lg {
+      min-block-size: 3rem;
+      padding-inline: 1.5rem;
+    }
+    .wui-button.wui-button--xl {
+      min-block-size: 3.5rem;
+    }
+    .wui-button.wui-button--link {
+      padding: 0;
+      border-radius: var(--wui-shape-radius-sm);
+      min-block-size: 0;
+    }
+    .wui-app-shell__pane-bar .wui-button.wui-button--ghost {
+      padding-inline: var(--wui-spacing-2);
+    }
+    .wui-button.wui-button--icon-only,
+    .wui-app-shell__pane-bar .wui-button.wui-button--icon-only {
+      padding: 0;
+    }
+    .wui-button.wui-button--icon-only {
+      --wui-button-square: max(2.5rem, var(--wui-size-target));
+      min-block-size: var(--wui-button-square);
+    }
+    .wui-button.wui-button--icon-only.wui-button--xs {
+      --wui-button-square: max(2rem, var(--wui-size-target));
+    }
+    .wui-button.wui-button--icon-only.wui-button--sm {
+      --wui-button-square: max(2.25rem, var(--wui-size-target));
+    }
+    .wui-button.wui-button--icon-only.wui-button--lg {
+      --wui-button-square: 3rem;
+    }
+    .wui-button.wui-button--icon-only.wui-button--xl {
+      --wui-button-square: 4rem;
+    }
+
+    /* The one thing to do: the light itself. */
+    .wui-button--solid:not(
+      .wui-button--neutral,
+      .wui-button--destructive,
+      .wui-button--success,
+      .wui-button--warning,
+      [data-dim]
+    ) {
+      background: var(--wui-surface-accent) border-box;
+      color: oklch(0.2 0.03 70);
+      box-shadow:
+        inset 0 1px 0 0 oklch(1 0 0 / 0.5),
+        inset 0 -1px 0 0 oklch(0.3 0.06 60 / 0.16),
+        var(--wui-elevation-2);
+    }
+    .wui-button.wui-button--neutral.wui-button--solid:not([data-dim]) {
+      box-shadow: var(--wui-elevation-2);
+    }
+    .wui-button--outline {
+      border-width: 1px;
+      border-color: color-mix(in oklch, var(--wui-button-accent) 45%, transparent);
+    }
+    .wui-button.wui-button--neutral.wui-button--soft:not([aria-pressed="true"]) {
+      background-color: var(--wui-surface-control);
+      box-shadow: 0 0 0 1px var(--wui-lit-line, var(--wui-surface-line));
+    }
+    @media (hover: hover) {
+      .wui-button.wui-button--neutral.wui-button--soft:not(
+        [data-disabled],
+        [aria-pressed="true"]
+      ):hover {
+        background-color: color-mix(
+          in oklch,
+          var(--wui-color-foreground) 6%,
+          var(--wui-surface-control)
+        );
+      }
+      .wui-button--solid:not([data-disabled], [data-dim]):hover {
+        filter: brightness(1.05);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .wui-button {
+        transition-property: background-color, border-color, color, box-shadow, filter, scale;
+      }
+      .wui-button:not([data-disabled], .wui-button--link):active {
+        scale: 0.965;
+      }
+    }
+
+    /* ── Fields ───────────────────────────────────────────────────────────────────────────────── */
+
+    .wui-input:not(.wui-input--bare, .wui-input--with-addons),
+    .wui-input-group,
+    .wui-select__trigger {
+      min-block-size: max(2.5rem, var(--wui-size-target));
+      border-color: transparent;
+      border-radius: var(--wui-shape-radius-control);
+      background-color: var(--wui-surface-control);
+      box-shadow: inset 0 0 0 1px var(--wui-surface-line);
+    }
+    .wui-input:not(.wui-input--bare, .wui-input--with-addons) {
+      padding-inline: 1rem;
+    }
+    textarea.wui-input {
+      padding-block: 0.6875rem;
+      border-radius: var(--wui-shape-radius-md);
+    }
+    .wui-input-group .wui-input {
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+    }
+    @media (hover: hover) {
+      .wui-input:not(.wui-input--bare, .wui-input--with-addons, :focus, [data-invalid]):hover,
+      .wui-input-group:not(:focus-within, [data-invalid]):hover {
+        border-color: color-mix(in oklch, var(--wui-color-foreground) 16%, transparent);
+      }
+      .wui-input-group .wui-input:hover {
+        border-color: transparent;
+      }
+    }
+    .wui-input:not(.wui-input--bare, .wui-input--with-addons):is([data-invalid], :user-invalid),
+    .wui-input-group[data-invalid] {
+      border-color: var(--wui-color-destructive);
+    }
+    .wui-input:not(.wui-input--bare, .wui-input--with-addons):focus-within,
+    .wui-input-group:focus-within {
+      border-color: var(--wui-color-ring);
+    }
+
+    /* ── One of several ───────────────────────────────────────────────────────────────────────── */
+
+    .wui-toggle-group:not(.wui-toggle-group--plain) {
+      gap: 0;
+      padding: 0.1875rem;
+      border-radius: min(var(--wui-shape-radius-control), 1.375rem);
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 6.5%, transparent);
+      box-shadow: inset 0 0 0 1px var(--wui-surface-line);
+    }
+    .wui-toggle-group:not(.wui-toggle-group--plain) .wui-toggle-group__item {
+      min-block-size: max(2rem, var(--wui-size-target) - 0.375rem);
+      padding-inline: 0.9375rem;
+      border-radius: min(var(--wui-shape-radius-control), 1.1875rem);
+      font-weight: var(--wui-font-weight-medium);
+    }
+    .wui-toggle-group:not(.wui-toggle-group--plain) .wui-toggle-group__item[data-active] {
+      background-color: var(--wui-surface-thumb);
+      box-shadow:
+        0 0 0 1px var(--wui-surface-line),
+        var(--wui-elevation-2);
+    }
+    .wui-toggle-group--plain {
+      gap: 0.375rem;
+    }
+    .wui-toggle-group--plain .wui-toggle-group__item {
+      border-radius: var(--wui-shape-radius-control);
+      background-color: var(--wui-surface-control);
+      font-weight: var(--wui-font-weight-medium);
+    }
+    .wui-toggle-group--plain .wui-toggle-group__item[data-active] {
+      background-color: var(--wui-color-foreground);
+      color: var(--wui-color-background);
+    }
+
+    .wui-tabs__list:not(.wui-tabs__list--plain) {
+      padding: 0.1875rem;
+      border: 0;
+      border-radius: var(--wui-shape-radius-control);
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 6.5%, transparent);
+    }
+    .wui-tabs__trigger:not(.wui-tabs__trigger--plain) {
+      border-radius: var(--wui-shape-radius-control);
+    }
+    .wui-tabs__trigger:not(.wui-tabs__trigger--plain)[aria-selected="true"] {
+      background-color: var(--wui-surface-thumb);
+      box-shadow: var(--wui-elevation-2);
+    }
+
+    /* ── Switches and sliders ─────────────────────────────────────────────────────────────────── */
+
+    .wui-switch__input {
+      --wui-lit-inline: 2.75rem;
+      --wui-lit-block: 1.625rem;
+      inline-size: var(--wui-lit-inline);
+      block-size: var(--wui-lit-block);
+      background: color-mix(in oklch, var(--wui-color-foreground) 26%, transparent);
+      box-shadow: none;
+    }
+    .wui-switch--sm .wui-switch__input {
+      --wui-lit-inline: 2.125rem;
+      --wui-lit-block: 1.25rem;
+    }
+    .wui-switch--lg .wui-switch__input {
+      --wui-lit-inline: 3.125rem;
+      --wui-lit-block: 1.875rem;
+    }
+    .wui-switch__input::before,
+    .wui-switch--sm .wui-switch__input::before,
+    .wui-switch--lg .wui-switch__input::before {
+      inset-block-start: 3px;
+      inset-inline-start: 3px;
+      inline-size: calc(var(--wui-lit-block) - 6px);
+      block-size: calc(var(--wui-lit-block) - 6px);
+      background-color: oklch(1 0 0);
+      box-shadow:
+        0 1px 2px oklch(0 0 0 / 0.24),
+        0 3px 8px oklch(0 0 0 / 0.14);
+    }
+    .wui-switch__input:checked {
+      background: var(--wui-surface-accent) border-box;
+      box-shadow: inset 0 0 0 1px oklch(0.3 0.06 60 / 0.12);
+    }
+    .wui-switch__input:checked::before,
+    .wui-switch--sm .wui-switch__input:checked::before,
+    .wui-switch--lg .wui-switch__input:checked::before {
+      inset-inline-start: calc(var(--wui-lit-inline) - var(--wui-lit-block) + 3px);
+    }
+    @media (hover: hover) {
+      .wui-switch__input:hover:not(:disabled) {
+        box-shadow: 0 0 0 4px color-mix(in oklch, var(--wui-color-foreground) 6%, transparent);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .wui-switch__input::before {
+        transition:
+          inset-inline-start var(--wui-motion-duration-slow) var(--wui-motion-easing-spring),
+          inline-size var(--wui-motion-duration-fast);
+      }
+    }
+
+    .wui-slider__track {
+      block-size: 4px;
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 18%, transparent);
+      box-shadow: none;
+    }
+    .wui-slider__fill {
+      background-color: var(--wui-color-foreground);
+    }
+    .wui-slider__thumb {
+      inline-size: 18px;
+      block-size: 18px;
+      border: 0;
+      background-color: oklch(1 0 0);
+      box-shadow:
+        0 0 0 1px oklch(0 0 0 / 0.08),
+        0 1px 3px oklch(0 0 0 / 0.28),
+        0 4px 10px oklch(0 0 0 / 0.16);
+    }
+
+    /* ── Lists ────────────────────────────────────────────────────────────────────────────────── */
+
+    .wui-list-item--row[data-selected] {
+      background-color: var(--wui-surface-selected);
+      box-shadow: var(--wui-surface-selected-shadow);
+    }
+    .wui-card > .wui-list-item--row[data-selected] {
+      background-color: transparent;
+      box-shadow: 0 0 0 2px var(--wui-color-ring);
+    }
+    /* Chosen by its picture: the chosen one lies on a sheet of its own. */
+    .wui-list-item--bare[data-selected]::before {
+      border: 1px solid transparent;
+      border-radius: var(--wui-shape-radius-lg);
+      background:
+        linear-gradient(var(--wui-surface-raised), var(--wui-surface-raised)) padding-box,
+        var(--wui-surface-edge) border-box;
+      box-shadow: var(--wui-elevation-2);
+    }
+    /* A row of a group has room for the words and for what stands at its end. */
+    :where(
+        .wui-list-group__items,
+        .wui-list-group__items > :not(.wui-list, .wui-list-item, dialog, [popover]),
+        .wui-list-group__items > wui-menu > .wui-menu__context-trigger
+      )
+      > .wui-list-item.wui-list-item--row {
+      --wui-list-item-start: var(--wui-list-group-inset-start, 1.375rem);
+      --wui-list-item-end: var(--wui-list-group-inset-end, 1.125rem);
+      --wui-list-item-size: 3.5rem;
+    }
+    :where(
+        .wui-list-group__items,
+        .wui-list-group__items > :not(.wui-list, .wui-list-item, dialog, [popover]),
+        .wui-list-group__items > wui-menu > .wui-menu__context-trigger
+      )
+      > .wui-list-item.wui-list-item--row.wui-list-item--described {
+      --wui-list-item-size: 4.25rem;
+    }
+    :where(
+        .wui-list-group__items,
+        .wui-list-group__items > :not(.wui-list, .wui-list-item, dialog, [popover]),
+        .wui-list-group__items > wui-menu > .wui-menu__context-trigger
+      )
+      > .wui-list-item.wui-list-item--row
+      > :where(.wui-list-item__link, .wui-list-item__name) {
+      font-size: var(--wui-font-size-base);
+      font-weight: var(--wui-font-weight-medium);
+    }
+    :where(
+        .wui-list-group__items,
+        .wui-list-group__items > :not(.wui-list, .wui-list-item, dialog, [popover]),
+        .wui-list-group__items > wui-menu > .wui-menu__context-trigger
+      )
+      > .wui-list-item.wui-list-item--row::before {
+      inset-inline-end: var(--wui-list-item-end);
+    }
+    :where(
+        .wui-list-group__items,
+        .wui-list-group__items > :not(.wui-list, .wui-list-item, dialog, [popover]),
+        .wui-list-group__items > wui-menu > .wui-menu__context-trigger
+      )
+      > .wui-list-item.wui-list-item--row.wui-list-item--led::before {
+      inset-inline-start: calc(var(--wui-list-item-start) + 2.375rem + var(--wui-spacing-4));
+    }
+
+    /* On a picture: a capsule of dark glass. */
+    .wui-image__badge {
+      inset-block-start: 0.625rem;
+      inset-inline-end: 0.625rem;
+      display: flex;
+      align-items: center;
+      block-size: 1.625rem;
+      padding-inline: 0.625rem;
+      border-radius: var(--wui-shape-radius-control);
+      font-weight: var(--wui-font-weight-medium);
+      background-color: oklch(0.18 0.008 270 / 0.62);
+    }
+    .wui-image__badge--danger {
+      background-color: oklch(0.55 0.2 27);
+    }
+
+    /* ── Small things ─────────────────────────────────────────────────────────────────────────── */
+
+    .wui-kbd {
+      padding: 0.0625rem 0.4375rem;
+      border: 0;
+      border-radius: 0.4375rem;
+      font-family: inherit;
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+      color: var(--wui-color-muted-foreground);
+    }
+    [data-wui-component="tooltip"][data-part="content"] {
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.75rem;
+      font-size: var(--wui-font-size-xs);
+      font-weight: var(--wui-font-weight-medium);
+      box-shadow: var(--wui-elevation-3);
+    }
+    /* Each place of a page on a ground of its own, so that the first begins where the content does. */
+    .wui-app-shell__index:not([data-form="column"]) {
+      --wui-app-shell-index-reach: 0px;
+    }
+    .wui-app-shell__index:not([data-form="column"]) .wui-app-shell__index-list {
+      gap: 0.5rem;
+    }
+    .wui-app-shell__index:not([data-form="column"])
+      .wui-app-shell__index-item:not(.wui-app-shell__index-item--current)
+      .wui-app-shell__index-button:not(:hover) {
+      background-color: var(--wui-surface-control);
+      box-shadow: inset 0 0 0 1px var(--wui-surface-line);
+    }
+    .wui-badge {
+      padding-inline: 0.625rem;
+      font-weight: var(--wui-font-weight-semibold);
+    }
+    .wui-skeleton {
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 6.5%, transparent);
+    }
+    .wui-skeleton::after {
+      background-image: linear-gradient(90deg, transparent, var(--wui-surface-glint), transparent);
+      opacity: 0.5;
+    }
+
+    /* Where the reader stands. */
+    :where(button, a, input, select, textarea, [tabindex]):focus-visible,
+    .wui-list-item__link:focus-visible::after,
+    .wui-toggle-group__item:focus-visible,
+    .wui-tabs__trigger:focus-visible,
+    .wui-card:is(a[href], button):focus-visible {
+      outline-width: 2px;
+    }
+  }
+}

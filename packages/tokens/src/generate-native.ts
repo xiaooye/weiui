@@ -100,17 +100,40 @@ export function oklchToRgba8(color: Pick<Oklch, "l" | "c" | "h"> & { alpha?: num
 }
 
 const RELATIVE_ALPHA = /^oklch\(\s*from\s+var\((--[\w-]+)\)\s+l\s+c\s+h\s*\/\s*([\d.]+%?)\s*\)$/i;
+const REFERENCE = /^var\((--[\w-]+)\)$/;
+const THINNED = /^color-mix\(in oklch, var\((--[\w-]+)\) ([\d.]+)%, transparent\)$/;
+
+/** Surface tokens that are an effect of CSS and no color: a native app has its own glass and light. */
+const CSS_EFFECTS = new Set(
+  ["selected-shadow", "glass-filter", "edge", "glint", "accent", "ambient"].map(
+    (name) => `surface.${name}`,
+  ),
+);
+const isNativeColor = (path: string[]) =>
+  (path[0] === "color" || path[0] === "surface") && !CSS_EFFECTS.has(path.join("."));
 
 function resolveColor(value: string, byVar: Map<string, string>, depth = 0): Rgba8 {
   const literal = parseColor(value);
   if (literal) return oklchToRgba8(literal);
+  const text = value.trim();
+  /** The color of the token that `match` names, if there is one. */
+  const named = (match: RegExpExecArray | null): Rgba8 | undefined => {
+    const source = match ? byVar.get(match[1] as string) : undefined;
+    return source !== undefined && depth < 8 ? resolveColor(source, byVar, depth + 1) : undefined;
+  };
+  const same = named(REFERENCE.exec(text));
+  if (same) return same;
+  // `color-mix(in oklch, var(--wui-color-foreground) 7%, transparent)`: another token's color, thinner.
+  const mix = THINNED.exec(text);
+  const mixed = named(mix);
+  if (mix && mixed) return { ...mixed, a: byte((mixed.a / 255) * (Number(mix[2]) / 100)) };
   // `oklch(from var(--wui-color-ring) l c h / 0.35)`: another token's color at a new alpha.
-  const relative = RELATIVE_ALPHA.exec(value.trim());
-  const source = relative ? byVar.get(relative[1] as string) : undefined;
-  if (relative && source !== undefined && depth < 8) {
+  const relative = RELATIVE_ALPHA.exec(text);
+  const source = named(relative);
+  if (relative && source) {
     const alphaText = relative[2] as string;
     const alpha = alphaText.endsWith("%") ? Number.parseFloat(alphaText) / 100 : Number(alphaText);
-    return { ...resolveColor(source, byVar, depth + 1), a: byte(alpha) };
+    return { ...source, a: byte(alpha) };
   }
   throw new Error(`Cannot convert color "${value}" to sRGB`);
 }
@@ -118,8 +141,7 @@ function resolveColor(value: string, byVar: Map<string, string>, depth = 0): Rgb
 function colorMap(tokens: FlatToken[]): Map<string, string> {
   const map = new Map<string, string>();
   for (const { path, token } of tokens) {
-    if (path[0] === "color" || path[0] === "surface")
-      map.set(pathToCssVar(path), String(token.$value));
+    if (isNativeColor(path)) map.set(pathToCssVar(path), String(token.$value));
   }
   return map;
 }
@@ -139,7 +161,7 @@ export function buildNativeModel(light: FlatToken[], dark: FlatToken[]): NativeM
   const darkColors = colorMap(dark);
   const colors: NativeColor[] = [];
   for (const { path } of light) {
-    if (path[0] !== "color" && path[0] !== "surface") continue;
+    if (!isNativeColor(path)) continue;
     const variable = pathToCssVar(path);
     const darkValue = darkColors.get(variable);
     if (darkValue === undefined) throw new Error(`Dark scheme has no ${path.join(".")}`);

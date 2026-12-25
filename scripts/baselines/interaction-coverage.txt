@@ -27,6 +27,93 @@ Alert	options	color="success"
 Alert	states	icon: aria-hidden="true"
 Alert	states	root: data-variant="destructive"
 Alert	states	root: data-variant="warning"
+AppShell	a11y	actions: named (aria-label)
+AppShell	a11y	dock: named (aria-label)
+AppShell	a11y	index: named (aria-label)
+AppShell	a11y	indexExpand: named (aria-label)
+AppShell	a11y	indexGroup: named (aria-label)
+AppShell	a11y	indexGroup: role group
+AppShell	a11y	main: named (aria-label)
+AppShell	a11y	nav: named (aria-label)
+AppShell	a11y	pane: named (aria-label)
+AppShell	callbacks	onLayoutChange
+AppShell	methods	connect
+AppShell	methods	getBadge
+AppShell	methods	getDockPull
+AppShell	methods	getFacts
+AppShell	methods	getIndexForm
+AppShell	methods	getRules
+AppShell	methods	getSkipLabel
+AppShell	methods	hasPane
+AppShell	methods	placeActions
+AppShell	methods	placeBar
+AppShell	methods	placeDock
+AppShell	methods	placeIndex
+AppShell	methods	placeMain
+AppShell	methods	placeNav
+AppShell	methods	placeNotice
+AppShell	methods	placePane
+AppShell	methods	refresh
+AppShell	methods	resize
+AppShell	methods	showDock
+AppShell	methods	watchFacts
+AppShell	options	keyboard="avoid"
+AppShell	options	keyboard="cover"
+AppShell	options	solo=false
+AppShell	options	solo=true
+AppShell	states	actions: hidden="true"
+AppShell	states	bar: hidden="true"
+AppShell	states	dock: hidden="true"
+AppShell	states	index: data-form="column"
+AppShell	states	index: data-form="row"
+AppShell	states	index: data-form="tabs"
+AppShell	states	index: inert="true"
+AppShell	states	indexButton: aria-current="true"
+AppShell	states	indexEnd: hidden="true"
+AppShell	states	indexExpand: hidden="true"
+AppShell	states	main: inert="true"
+AppShell	states	nav: hidden="true"
+AppShell	states	nav: inert="true"
+AppShell	states	pane: data-cover=""
+AppShell	states	pane: data-kind="full"
+AppShell	states	pane: data-kind="look"
+AppShell	states	pane: data-kind="read"
+AppShell	states	pane: data-kind="side"
+AppShell	states	pane: data-kind="stay"
+AppShell	states	pane: data-under=""
+AppShell	states	pane: hidden="true"
+AppShell	states	pane: inert="true"
+AppShell	states	root: data-actions=""
+AppShell	states	root: data-covered="all"
+AppShell	states	root: data-covered="content"
+AppShell	states	root: data-cut=""
+AppShell	states	root: data-index="column"
+AppShell	states	root: data-index="row"
+AppShell	states	root: data-index="tabs"
+AppShell	states	root: data-layout="desk"
+AppShell	states	root: data-layout="narrow"
+AppShell	states	root: data-layout="phone"
+AppShell	states	root: data-layout="phone-wide"
+AppShell	states	root: data-layout="tablet"
+AppShell	states	root: data-layout="wide"
+AppShell	states	root: data-pane="look"
+AppShell	states	root: data-pane="page"
+AppShell	states	root: data-pane="read"
+AppShell	states	root: data-pane="side"
+AppShell	states	root: data-player=""
+AppShellNotice	a11y	words: announces
+AppShellNotice	a11y	words: role status
+AppShellNotice	callbacks	onHold
+AppShellNotice	methods	getAction
+AppShellNotice	methods	isOpen
+AppShellNotice	methods	release
+AppShellNotice	methods	update
+AppShellNotice	options	open=false
+AppShellNotice	options	open=true
+AppShellNotice	options	urgent=false
+AppShellNotice	options	urgent=true
+AppShellNotice	states	root: data-state="closed"
+AppShellNotice	states	root: data-state="open"
 Autocomplete	a11y	clearTrigger: named (aria-label)
 Autocomplete	a11y	empty: role presentation
 Autocomplete	a11y	trigger: named (aria-label)
@@ -507,9 +594,14 @@ Disclosure	states	trigger: data-state="closed"
 Disclosure	states	trigger: data-state="open"
 Drawer	a11y	close: named (aria-label)
 Drawer	callbacks	onOpenChange
+Drawer	callbacks	onSnapChange
 Drawer	keyboard	content: keydown (no key table)
+Drawer	methods	canExpand
 Drawer	methods	close
+Drawer	methods	getShares
 Drawer	methods	getSide
+Drawer	methods	getSnap
+Drawer	methods	holdSheet
 Drawer	methods	interactOutside
 Drawer	methods	isModal
 Drawer	methods	isOpen
@@ -519,6 +611,7 @@ Drawer	methods	syncOpen
 Drawer	methods	toggle
 Drawer	options	closedContent="inert"
 Drawer	options	closedContent="unmounted"
+Drawer	options	dragFrom="handle"
 Drawer	options	ignoreHandledEscape=false
 Drawer	options	ignoreHandledEscape=true
 Drawer	options	open: controlled
@@ -530,6 +623,8 @@ Drawer	options	side="start"
 Drawer	options	side="top"
 Drawer	options	swipeable=false
 Drawer	options	swipeable=true
+Drawer	states	content: data-side="bottom"
+Drawer	states	content: data-side="right"
 Drawer	states	content: data-state="closed"
 Drawer	states	content: data-state="open"
 Drawer	states	overlay: aria-hidden="true"
@@ -606,6 +701,34 @@ FormValidation	options	nativeConstraints=false
 FormValidation	options	nativeConstraints=true
 FormValidation	states	root: novalidate="true"
 FormValidation	states	status: aria-atomic="true"
+Image	a11y	fallback: named (aria-label)
+Image	a11y	fallback: role img
+Image	methods	appear
+Image	methods	getFit
+Image	methods	isFailed
+Image	methods	isRetryable
+Image	methods	isShown
+Image	methods	reset
+Image	methods	retry
+Image	options	fit="auto"
+Image	options	fit="contain"
+Image	options	fit="cover"
+Image	options	loading="eager"
+Image	options	loading="lazy"
+Image	options	priority=false
+Image	options	priority=true
+Image	states	fallback: aria-hidden="true"
+Image	states	picture: data-late=""
+Image	states	picture: data-state="failed"
+Image	states	picture: data-state="idle"
+Image	states	picture: data-state="loaded"
+Image	states	picture: data-state="loading"
+Image	states	root: data-fit="contain"
+Image	states	root: data-fit="cover"
+Image	states	root: data-state="failed"
+Image	states	root: data-state="idle"
+Image	states	root: data-state="loaded"
+Image	states	root: data-state="loading"
 Input	a11y	clear: named (aria-label)
 Input	a11y	reveal: named (aria-label)
 Input	methods	clear
@@ -677,20 +800,53 @@ InputOTP	options	disabled=false
 InputOTP	options	value: controlled
 InputOTP	states	root: data-disabled=""
 InputOTP	states	separator: aria-hidden="true"
+ListGroup	a11y	items: named (aria-labelledby)
+ListGroup	a11y	items: role list
+ListGroup	options	labelled=false
+ListGroup	options	labelled=true
+ListItem	a11y	link: role link
+ListItem	methods	getAction
+ListItem	methods	getElement
+ListItem	methods	isSwipeable
+ListItem	methods	markSelected
+ListItem	options	current=false
+ListItem	options	current=true
+ListItem	options	disabled=false
+ListItem	options	disabled=true
+ListItem	options	selected=false
+ListItem	options	selected=true
+ListItem	states	action: aria-hidden="true"
+ListItem	states	action: data-on=""
+ListItem	states	action: data-side="end"
+ListItem	states	action: data-side="start"
+ListItem	states	link: aria-current="true"
+ListItem	states	link: aria-disabled="true"
+ListItem	states	link: data-disabled=""
+ListItem	states	link: disabled="false"
+ListItem	states	link: disabled="true"
+ListItem	states	root: data-disabled=""
+ListItem	states	root: data-ready=""
+ListItem	states	root: data-selected=""
+ListItem	states	root: data-swiping="end"
+ListItem	states	root: data-swiping="start"
 Menu	a11y	group: named (aria-labelledby)
 Menu	a11y	group: role group
 Menu	a11y	item: role menuitemradio
 Menu	a11y	separator: role separator
 Menu	callbacks	onOpenChange
 Menu	keyboard	content: keydown (no key table)
+Menu	keyboard	contextTrigger: keydown (no key table)
 Menu	keyboard	item: keydown (no key table)
 Menu	keyboard	trigger: keydown (no key table)
+Menu	methods	cancelPending
 Menu	methods	close
 Menu	methods	highlight
+Menu	methods	holdSheet
 Menu	methods	interactOutside
 Menu	methods	isOpen
 Menu	methods	move
 Menu	methods	open
+Menu	methods	openedFromContext
 Menu	methods	setItems
 Menu	methods	setOpen
 Menu	methods	syncOpen
@@ -706,6 +862,10 @@ Menu	options	triggerAction="open"
 Menu	options	triggerAction="toggle"
 Menu	states	content: data-state="closed"
 Menu	states	content: data-state="open"
+Menu	states	contextTrigger: data-state="closed"
+Menu	states	contextTrigger: data-state="open"
+Menu	states	item: data-dim=""
+Menu	states	itemIcon: aria-hidden="true"
 Menu	states	itemIndicator: aria-hidden="true"
 Menu	states	itemIndicator: data-state="checked"
 Menu	states	itemIndicator: data-state="unchecked"
@@ -1028,6 +1188,15 @@ PromptTrigger	states	popup: data-kind="mention"
 PromptTrigger	states	popup: data-state="closed"
 PromptTrigger	states	popup: data-state="open"
 PromptTrigger	states	status: hidden="true"
+Prose	a11y	selection: named (aria-label)
+Prose	a11y	selection: role group
+Prose	callbacks	onPhrase
+Prose	methods	clearMark
+Prose	methods	drawMark
+Prose	methods	getMark
+Prose	methods	getSelectedText
+Prose	methods	isSelectionShown
+Prose	methods	watchSelection
 RadioGroup	a11y	item: described (aria-describedby)
 RadioGroup	callbacks	onValueChange
 RadioGroup	keyboard	root: keydown (no key table)
@@ -1139,6 +1308,43 @@ ResponseError	states	retry: data-state="idle"
 ResponseError	states	retry: data-state="retrying"
 ResponseError	states	root: data-state="idle"
 ResponseError	states	root: data-state="retrying"
+ScrollArea	a11y	viewport: named (aria-label, aria-labelledby)
+ScrollArea	a11y	viewport: role region
+ScrollArea	callbacks	onAnchor
+ScrollArea	callbacks	onFollowChange
+ScrollArea	callbacks	onPull
+ScrollArea	methods	getPlace
+ScrollArea	methods	getRules
+ScrollArea	methods	getStand
+ScrollArea	methods	getTarget
+ScrollArea	methods	getView
+ScrollArea	methods	join
+ScrollArea	methods	keep
+ScrollArea	methods	observe
+ScrollArea	methods	placed
+ScrollArea	methods	reveal
+ScrollArea	methods	shift
+ScrollArea	methods	step
+ScrollArea	methods	sync
+ScrollArea	methods	topOf
+ScrollArea	methods	unwatch
+ScrollArea	methods	watch
+ScrollArea	options	axis="x"
+ScrollArea	options	axis="y"
+ScrollArea	options	pull="dismiss"
+ScrollArea	options	pull="refresh"
+ScrollArea	states	next: hidden="false"
+ScrollArea	states	next: hidden="true"
+ScrollArea	states	previous: hidden="true"
+ScrollArea	states	refresh: aria-hidden="true"
+ScrollArea	states	refresh: data-state="asked"
+ScrollArea	states	refresh: data-state="none"
+ScrollArea	states	refresh: data-state="pulling"
+ScrollArea	states	refresh: data-state="ready"
+ScrollArea	states	root: data-at-end=""
+ScrollArea	states	root: data-at-start=""
+ScrollArea	states	root: data-orientation="horizontal"
+ScrollArea	states	root: data-orientation="vertical"
 Select	callbacks	onOpenChange
 Select	callbacks	onValueChange
 Select	keyboard	content: keydown (no key table)
@@ -1199,14 +1405,22 @@ SidebarSubmenu	states	submenuTrigger: data-open=""
 SidebarSubmenu	states	submenuTrigger: data-state="closed"
 SidebarSubmenu	states	submenuTrigger: data-state="open"
 Slider	a11y	tooltip: role tooltip
+Slider	a11y	track: named (aria-label)
+Slider	a11y	track: role progressbar
 Slider	callbacks	onValueChange
 Slider	callbacks	onValueCommit
 Slider	keyboard	thumb: keydown (no key table)
 Slider	methods	dragTo
 Slider	methods	endDrag
 Slider	methods	formatValue
+Slider	methods	getHintValue
+Slider	methods	getPace
+Slider	methods	getSegmentLabel
 Slider	methods	getValue
 Slider	methods	getValues
+Slider	methods	glide
+Slider	methods	halt
+Slider	methods	isHintShown
 Slider	methods	isSingle
 Slider	methods	isThumbActive
 Slider	methods	percent
@@ -1215,17 +1429,24 @@ Slider	methods	startDrag
 Slider	methods	syncValue
 Slider	methods	valueAt
 Slider	options	disabled=false
+Slider	options	readOnly=true
+Slider	options	showHint=true
 Slider	options	value: controlled
+Slider	options	variant="line"
+Slider	states	hint: aria-hidden="true"
 Slider	states	mark: aria-hidden="true"
 Slider	states	mark: data-orientation="horizontal"
 Slider	states	mark: data-orientation="vertical"
 Slider	states	range: data-orientation="horizontal"
 Slider	states	range: data-orientation="vertical"
 Slider	states	root: data-disabled=""
+Slider	states	root: data-dragging=""
 Slider	states	root: data-orientation="horizontal"
 Slider	states	root: data-orientation="vertical"
+Slider	states	root: data-readonly=""
 Slider	states	thumb: aria-orientation="horizontal"
 Slider	states	thumb: aria-orientation="vertical"
+Slider	states	thumb: aria-readonly="true"
 Slider	states	thumb: data-orientation="horizontal"
 Slider	states	thumb: data-orientation="vertical"
 Slider	states	tooltip: aria-hidden="true"
@@ -1389,6 +1610,7 @@ Tabs	methods	isSelected
 Tabs	methods	select
 Tabs	methods	syncValue
 Tabs	options	activationMode="manual"
+Tabs	options	detached=true
 Tabs	options	loop=false
 Tabs	options	value: controlled
 Tabs	states	content: data-selected=""
@@ -1471,6 +1693,7 @@ ToggleGroup	methods	getValue
 ToggleGroup	methods	isPressed
 ToggleGroup	methods	syncValue
 ToggleGroup	methods	toggle
+ToggleGroup	options	deselectable=false
 ToggleGroup	options	disabled=false
 ToggleGroup	options	disabled=true
 ToggleGroup	options	orientation="vertical"
@@ -1659,6 +1882,16 @@ UsageMeter	states	root: data-level="critical"
 UsageMeter	states	root: data-level="ok"
 UsageMeter	states	root: data-level="warn"
 UsageMeter	states	track: aria-hidden="true"
+VirtualList	a11y	item: role listitem
+VirtualList	a11y	root: named (aria-label)
+VirtualList	a11y	root: role list
+VirtualList	keyboard	root: keydown (no key table)
+VirtualList	methods	getItems
+VirtualList	methods	getRevision
+VirtualList	methods	observe
+VirtualList	methods	rendered
+VirtualList	methods	scrollToKey
+VirtualList	states	item: data-heading=""
 WorkingStatus	methods	getElapsedText
 WorkingStatus	methods	isActive
 WorkingStatus	methods	start

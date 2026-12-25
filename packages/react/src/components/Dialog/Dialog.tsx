@@ -1,15 +1,18 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated bcacc8b88cdef94a
+// @generated 8dd6a8858da727e0
 "use client";
-import type { DialogController } from "@weiui/core";
+import { afterExit, type DialogController, keepShellDock, watchSheetDrag } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
   forwardRef,
   type ReactNode,
   useContext,
+  useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 import { useDialog } from "../../headless/components/Dialog/use-dialog";
 import { useAccessibleNameRef, useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
@@ -27,7 +30,7 @@ import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** The values of the prop typed by it. */
-export type DialogSize = "sm" | "md" | "lg" | "full";
+export type DialogSize = "sm" | "md" | "lg" | "full" | "screen";
 
 /** What Dialog gives its parts: a new object each render, so that each reads the controller afresh. */
 const DialogContext = /* @__PURE__ */ createContext<{
@@ -41,7 +44,9 @@ const dialogContentVariants = {
     md: "wui-dialog__content--md",
     lg: "wui-dialog__content--lg",
     full: "wui-dialog__content--full",
+    screen: "wui-dialog__content--screen",
   },
+  placement: { center: "", top: "wui-dialog__content--top" },
 } as const;
 
 export interface DialogProps {
@@ -131,8 +136,30 @@ export const DialogTrigger = /* @__PURE__ */ Object.assign(
 export interface DialogContentProps
   extends Omit<
     ComponentPropsWithoutRef<"dialog">,
-    "asChild" | "children" | "inline" | "onEscapeKeyDown" | "onInteractOutside" | "size" | "to"
+    | "asChild"
+    | "children"
+    | "inline"
+    | "keepDock"
+    | "onEscapeKeyDown"
+    | "onInteractOutside"
+    | "placement"
+    | "size"
+    | "swipeable"
+    | "to"
+    | "tone"
   > {
+  /** `dark` has what it holds in the dark theme, whatever the page's: a film. */
+  tone?: "dark";
+  /**
+   * With `size="screen"`, leaves the AppShellDock of the page in reach, over it: a film, and the
+   * player under it.
+   */
+  keepDock?: boolean;
+  /**
+   * With `size="screen"`, whether a finger that pulls it down closes it. Off for what is swiped up
+   * and down itself.
+   */
+  swipeable?: boolean;
   /**
    * Called when a press lands outside the dialog content. Call `event.preventDefault()` to keep it
    * open.
@@ -143,8 +170,17 @@ export interface DialogContentProps
    * Call `event.preventDefault()` to keep it open.
    */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
-  /** @remarks Size of the dialog panel. */
+  /**
+   * @remarks Size of the dialog panel. `screen` is no panel: it covers the window, edge to edge,
+   * and keeps what it holds clear of the safe areas. A ScrollArea in it has the height the rest
+   * leaves, and a Stack that is last in it reaches the end of the window.
+   */
   size?: DialogSize;
+  /**
+   * @remarks Where the panel stands: in the middle of the window, or at its `top`, where it grows
+   * downwards as it comes to hold more (a search).
+   */
+  placement?: "center" | "top";
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for it.
    * In the top layer it is rendered where it is written.
@@ -164,9 +200,13 @@ export interface DialogContentProps
 export const DialogContent = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDialogElement, DialogContentProps>(function DialogContent(
     {
+      tone,
+      keepDock = false,
+      swipeable = true,
       onInteractOutside,
       onEscapeKeyDown,
       size: suppliedSize,
+      placement: suppliedPlacement,
       to = "body",
       inline = false,
       asChild = false,
@@ -178,8 +218,11 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
   ) {
     const configured = useProvided().defaults?.DialogContent;
     const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
+    const placement =
+      suppliedPlacement === undefined ? (configured?.placement ?? "center") : suppliedPlacement;
     const root = requireRoot(useContext(DialogContext), "Dialog", "DialogContent");
     const controller = root.controller;
+    const [localOpened, setLocalOpened] = useState(controller.isOpen());
     const contentRef = useRef<HTMLDialogElement>(null);
     const portalTarget = usePortalTarget(to, inline);
     const shown = controller.isOpen() && portalTarget !== undefined;
@@ -187,28 +230,66 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
     useFocusMoves(shown, contentRef);
     const overlayRef = useRef<HTMLDivElement>(null);
     const { native } = useUnanchoredLayer(contentRef, shown, {
-      modal: controller.isModal(),
+      modal: controller.isModal() && !keepDock,
       lockScroll: controller.isModal(),
       onDismiss: () => {
         if (allowsEscape(onEscapeKeyDown)) controller.close();
       },
       backdrop: overlayRef,
     });
-    useFocusTrap(contentRef, shown && controller.isModal());
+    useFocusTrap(contentRef, shown && controller.isModal() && !keepDock);
+    const effect0 = shown && keepDock;
+    useLayoutEffect(() => {
+      if (!effect0) return undefined;
+      const release: unknown = keepShellDock(contentRef.current);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect0]);
+    const effect1 = shown && size === "screen" && swipeable;
+    const effect1Arg0 = controller.close;
+    useEffect(() => {
+      if (!effect1) return undefined;
+      const release: unknown = watchSheetDrag(contentRef.current, effect1Arg0);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect1, effect1Arg0]);
+    const effect2 = Boolean(controller.isOpen() && (size === "screen" || placement === "top"));
+    const effect2Was = useRef(effect2);
+    useEffect(() => {
+      const was = effect2Was.current;
+      effect2Was.current = effect2;
+      if (!effect2 || was) return;
+      setLocalOpened(true);
+    }, [effect2]);
+    const effect3 =
+      (size === "screen" || placement === "top") && localOpened && !controller.isOpen();
+    useEffect(() => {
+      if (!effect3) return undefined;
+      const release: unknown = afterExit(contentRef.current, () => setLocalOpened(false));
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect3]);
     const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDialogElement>("Dialog", "DialogTitle", setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
-    if (!controller.isOpen()) return null;
+    if (!(controller.isOpen() || ((size === "screen" || placement === "top") && localOpened)))
+      return null;
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"dialog">>(
-        controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),
+        controller.getContentProps({
+          modal: controller.isModal() && !keepDock,
+          onEscapeKeyDown: askOnEscape(onEscapeKeyDown),
+        }),
         { tabIndex: -1, ...rest },
       ),
-      className: cn("wui-dialog__content", dialogContentVariants.size[size], className),
+      className: cn(
+        "wui-dialog__content",
+        tone === "dark" && "dark",
+        dialogContentVariants.size[size],
+        dialogContentVariants.placement[placement],
+        className,
+      ),
     } as const;
     return (
       <PopupPortal layer={{ native: native || portalTarget === null, container: portalTarget }}>
-        {native || !controller.isModal() ? null : (
+        {native || !(controller.isModal() && !keepDock) ? null : (
           <div
             ref={overlayRef}
             {...domProps(controller.getOverlayProps())}

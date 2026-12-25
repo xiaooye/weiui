@@ -26,6 +26,7 @@ import {
   type ComponentPlan,
   classTemplate,
   type Expr,
+  eventDetail,
   exprType,
   isConfigurableVariant,
   isRef,
@@ -75,6 +76,8 @@ const PILOT = [
   "Avatar",
   "AppBar",
   "Alert",
+  "AppShell",
+  "AppShellNotice",
   "VisuallyHidden",
   "Timeline",
   "Spacer",
@@ -117,6 +120,14 @@ const PILOT = [
   "Step",
   "SpeedDial",
   "FileUpload",
+  "IconTile",
+  "Image",
+  "List",
+  "ListGroup",
+  "ListItem",
+  "Prose",
+  "ScrollArea",
+  "VirtualList",
   "Toaster",
   "Sidebar",
   "SidebarSubMenu",
@@ -376,6 +387,8 @@ const GLYPHS: Readonly<Record<string, string>> = {
   close: outline(14, `<path d="M18 6 6 18" /><path d="m6 6 12 12" />`),
   check: `{"✓"}`,
   "chevron-down": `{"▾"}`,
+  "chevron-left": prompt(`<path d="m15 18-6-6 6-6" />`),
+  "chevron-up": prompt(`<path d="m18 15-6-6-6 6" />`),
   eye: outline(
     16,
     `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />`,
@@ -510,6 +523,24 @@ const STEADY_CONTEXTS: Readonly<
   MessageList: { props: ["count", "total", "moreHistory"], state: ["activeIndex"] },
   // The author's name, the status text and how the body takes its text; `error` is only spoken.
   Message: { props: ["role", "authorName"], state: ["status"] },
+  // A list in it asks the controller itself.
+  ScrollArea: { props: [], state: [] },
+  // What decides which parts have a place and are in reach; the page reads the widths itself
+  // (`useAppShell`), and no part does.
+  AppShell: {
+    props: ["solo"],
+    state: [
+      "layout",
+      "index",
+      "indexOverflows",
+      "pane",
+      "over",
+      "covered",
+      "cover",
+      "actions",
+      "folded",
+    ],
+  },
 };
 
 /** Expressions that do something rather than read: as an argument, a callback. */
@@ -526,7 +557,7 @@ class Gap extends Error {}
 const PAGE = "../../headless/hooks/use-page";
 
 /** The runtime actions (`RuntimeAction`) the headless layer carries out. */
-const ACTIONS = new Set(["clearInput", "focusAfterRender", "openFilePicker", "setFiles"]);
+const ACTIONS = new Set(["clearInput", "focusAfterRender", "openFilePicker"]);
 
 /** Whether `nodes` hand the part's own content (its slot) to another part they render (`use`). */
 function handsSlotOn(nodes: readonly unknown[]): boolean {
@@ -644,10 +675,10 @@ class ComponentPrinter {
       case "core":
         this.checkCore(value.name, scope.part);
         this.core(value.name);
-        return `${value.name}(${value.args.map((arg) => this.expr(arg, inner)).join(", ")})`;
+        return `${value.name}(${value.args.map((arg) => this.handed(arg, inner)).join(", ")})`;
       case "call":
         effect.deps.add("controller");
-        return `controller.${value.method}(${value.args.map((arg) => this.expr(arg, inner)).join(", ")})`;
+        return `controller.${value.method}(${value.args.map((arg) => this.handed(arg, inner)).join(", ")})`;
       case "list":
         return value.of.map((entry) => this.expr(entry, inner)).join(";\n");
       // The function is read in the render; it is called inside the effect, as a `call` is.
@@ -694,6 +725,25 @@ class ComponentPrinter {
         return name;
       }
     }
+  }
+
+  /**
+   * What an effect hands a method or a Core function. An action is a callback they call later, and
+   * an event is then told to whoever listens by the latest render.
+   */
+  handed(arg: PlanExpr, scope: Scope): string {
+    if (!isRef(arg) || !ACTION_REFS.has(arg.$)) return this.expr(arg, scope);
+    const callback = this.plain(arg, { ...scope, effect: undefined, event: false });
+    if (arg.$ !== "emit") return callback;
+    const effect = scope.effect as NonNullable<Scope["effect"]>;
+    this.from("../../headless/hooks/use-core-controller", "useLatest");
+    const name = `${effect.prefix}${effect.hoist.length}`;
+    effect.hoist.push(`const ${name} = useLatest(${callback});`);
+    effect.deps.add(name);
+    const payload =
+      scope.part.root && arg.detail === undefined ? this.payload(arg.event) : undefined;
+    const given = payload?.names.join(", ") ?? "";
+    return `(${given}) => ${name}.current(${given})`;
   }
 
   checkCore(name: string, part: PartPlan) {
@@ -1010,12 +1060,8 @@ class ComponentPrinter {
 
   /** The parameter list of an event's prop: its detail's, or its callback's, or none. */
   eventParams(event: string, part: PartPlan): string {
-    const emitted = JSON.stringify(part.render).match(
-      new RegExp(`\\{"\\$":"emit","event":${JSON.stringify(event)},"detail":(\\{[^}]*\\})\\}`),
-    );
-    const detail = emitted?.[1] === undefined ? undefined : (JSON.parse(emitted[1]) as Expr);
-    if (detail !== undefined)
-      return `${isRef(detail) && detail.$ === "prop" ? detail.name : "detail"}: ${this.scopeType(detail, part)}`;
+    const detail = eventDetail(part, event);
+    if (detail !== undefined) return `${detail.name}: ${this.scopeType(detail.of, part)}`;
     const payload = part.root ? this.payload(event) : undefined;
     return payload?.params.join(", ") ?? "";
   }
@@ -1037,6 +1083,22 @@ class ComponentPrinter {
   refVar(name: string, part: PartPlan): string {
     const resolved = name === "self" ? (part.main ?? "element") : name;
     return `${resolved}Ref`;
+  }
+
+  /**
+   * The ref itself, for a hook that reads it later: an element's, a choice between such elements
+   * (a date picker's field or button), or `undefined` for none. Nothing for any other expression.
+   */
+  refOf(of: Expr, part: PartPlan, scope: Scope): string | undefined {
+    if (!isRef(of)) return undefined;
+    if (of.$ === "none") return "undefined";
+    if (of.$ === "element") return this.refVar(of.name, part);
+    if (of.$ !== "ifElse") return undefined;
+    const then = this.refOf(of.yes, part, scope);
+    const otherwise = this.refOf(of.no, part, scope);
+    return then === undefined || otherwise === undefined
+      ? undefined
+      : `${this.wrapped(of.test, scope)} ? ${then} : ${otherwise}`;
   }
 
   /**
@@ -1191,11 +1253,12 @@ class ComponentPrinter {
     const extra: Record<string, string> = {};
     const focus = part.focus;
     if (node.ref !== undefined && node.ref === part.main && focus?.tabFrom !== undefined) {
-      if (!isRef(focus.tabFrom) || focus.tabFrom.$ !== "element")
-        this.gap(part, "focus.tabFrom: only an element by ref");
+      const from = this.refOf(focus.tabFrom, part, scope);
+      if (from === undefined)
+        this.gap(part, "focus.tabFrom: only an element by ref, or a choice between them");
       else {
         this.from(PAGE, "tabFrom");
-        extra.keydown = `tabFrom(${this.refVar(focus.tabFrom.name, part)})(event)`;
+        extra.keydown = `tabFrom(${from})(event)`;
       }
     }
     const events = new Set([
@@ -1219,12 +1282,17 @@ class ComponentPrinter {
         // React names a CSS property in camel case; a custom property as written.
         const name = property.startsWith("--") ? property : camel(property);
         if (!isRef(value)) return `${key(name)}: ${this.expr(value, scope)}`;
-        const printed = once(`${camel(name)}Style`, this.expr(value, scope));
+        const printed = once(`${camel(name.replace(/^--/, ""))}Style`, this.expr(value, scope));
         return `...(${/^[\w.]+$/.test(printed) ? printed : `(${printed})`} === undefined ? {} : { ${key(name)}: ${printed} })`;
       });
+      // React's type for a style lists the properties of CSS, and no custom ones: an object with
+      // nothing else in it is said to be a style.
+      const custom = Object.keys(node.style ?? {}).filter((name) => name.startsWith("--"));
+      const only = !node.own && custom.length > 0 && custom.length === entries.length;
+      if (only) this.react("CSSProperties", true);
       own.push({
         name: "style",
-        value: `{ ${[...(node.own ? ["...style"] : []), ...entries].join(", ")} }`,
+        value: `{ ${[...(node.own ? ["...style"] : []), ...entries].join(", ")} }${only ? " as CSSProperties" : ""}`,
       });
     }
     for (const [name, value] of Object.entries(node.properties ?? {})) {
@@ -1246,11 +1314,11 @@ class ComponentPrinter {
       const args = (node.args ?? []).map((arg) => this.expr(arg, scope)).join(", ");
       const escapeAsk = node.own ? this.askOf(part, "escapeKey") : undefined;
       if (escapeAsk !== undefined) {
-        if (args !== "")
-          this.gap(part, "an escapeKey ask on a part whose method takes arguments already");
+        if (args !== "" && !/^\{.*\}$/.test(args))
+          this.gap(part, "an escapeKey ask on a part whose method takes more than one object");
         this.from("../../headless/utils/ask-on-escape", "askOnEscape");
       }
-      dom = `controller.${method}(${escapeAsk === undefined ? args : `{ onEscapeKeyDown: askOnEscape(${escapeAsk}) }`})`;
+      dom = `controller.${method}(${escapeAsk === undefined ? args : `{ ${args.slice(1, -1).trim()}${args === "" ? "" : ", "}onEscapeKeyDown: askOnEscape(${escapeAsk}) }`})`;
       // The element a person uses of a composite control shows its form's verdict and its field's.
       if (node.validity !== undefined) {
         this.core("fieldValidityProps");
@@ -1372,7 +1440,8 @@ class ComponentPrinter {
       const printed = this.element(node, part, scope, context);
       return printed.startsWith("asChild") ? `{${printed}}` : printed;
     }
-    return `{${this.value(node, part, scope, context)}}`;
+    const printed = this.value(node, part, scope, context);
+    return node.$ === "slot" && printed.startsWith("<") ? printed : `{${printed}}`;
   }
 
   /** A node as an expression (for `{…}` and for branches). */
@@ -1386,9 +1455,14 @@ class ComponentPrinter {
         let rendered = name === "default" ? context.content : camel(name);
         // A named slot with a scope takes its content, or a function of what it gives it.
         const given = Object.entries(node.scope ?? {});
-        if (name !== "default" && given.length > 0) {
+        const repeated = part.uses.slots.some((slot) => slot.name === name && slot.repeated);
+        if (given.length > 0 && (name !== "default" || repeated)) {
           const args = given.map(([field, value]) => `${key(field)}: ${this.expr(value, scope)}`);
-          rendered = `(typeof ${rendered} === "function" ? ${rendered}({ ${args.join(", ")} }) : ${rendered})`;
+          if (name === "default") {
+            this.from("../../headless/utils/slot-content", "SlotContent");
+            rendered = `<SlotContent render={children} scope={{ ${args.join(", ")} }} />`;
+          } else
+            rendered = `(typeof ${rendered} === "function" ? ${rendered}({ ${args.join(", ")} }) : ${rendered})`;
         }
         if (node.arrange !== undefined)
           return this.gap(
@@ -1827,11 +1901,27 @@ return ${body};
     // The forwarded ref, merged with the element's own where the part needs that element.
     const forwardRefName = forwardElement?.ref;
     let refExpr = "ref";
+    // Its element, with the methods its owner may call on it (`exposes`).
+    const methods = part.root ? plan.exposes : undefined;
+    const methodsType =
+      methods &&
+      this.typeText(
+        `Pick<${controllerPlan?.type}, ${methods.map((name) => JSON.stringify(name)).join(" | ")}>`,
+      );
+    if (methods !== undefined) {
+      this.react("useMemo");
+      this.from("../../headless/utils/merge-refs", "refWith");
+      const given = methods.map((name) => `${name}: controller.${name}`).join(", ");
+      setup.push(
+        `const handleRef = useMemo(() => refWith<${refType}, ${methodsType}>(ref, { ${given} }), [ref, controller]);`,
+      );
+      refExpr = "handleRef";
+    }
     if (forwardRefName !== undefined) {
       this.react("useMemo");
       this.from("../../headless/utils/merge-refs", "mergeRefs");
       setup.push(
-        `const setRef = useMemo(() => mergeRefs<${refType}>(ref, ${forwardRefName}Ref), [ref${part.uses.sharedRefs.includes(forwardRefName) ? `, ${forwardRefName}Ref` : ""}]);`,
+        `const setRef = useMemo(() => mergeRefs<${refType}>(${refExpr}, ${forwardRefName}Ref), [${refExpr}${part.uses.sharedRefs.includes(forwardRefName) ? `, ${forwardRefName}Ref` : ""}]);`,
       );
       refExpr = "setRef";
     }
@@ -1882,7 +1972,9 @@ return ${body};
     // The default slot, with what it is given.
     const slot = part.uses.slots.find((each) => each.name === "default");
     const scoped = slot !== undefined && Object.keys(slot.scope).length > 0;
-    if (scoped) {
+    // In a list each entry has a scope of its own, given where it is rendered (`value`).
+    const scopedOnce = scoped && slot.repeated === undefined;
+    if (scopedOnce) {
       const scopeText = Object.entries(slot.scope)
         .map(([name, value]) => `${key(name)}: ${this.expr(value, scope)}`)
         .join(", ");
@@ -1925,7 +2017,7 @@ return ${body};
     let content =
       part.collect?.by === "index" || part.collect?.by === "props" || part.numbers !== undefined
         ? "numbered"
-        : scoped || this.collecting.length > 0 || stacked
+        : scopedOnce || this.collecting.length > 0 || stacked
           ? "content"
           : "children";
     // Then what it reads of its content: its items, for Core.
@@ -2037,7 +2129,7 @@ return ${body};
         this.from("../../headless/utils/dom-props", "domProps");
         const backdropClass = layer.backdropClass ?? `wui-${plan.component}__${layer.backdrop}`;
         // A modal's only: one not modal leaves the page behind it usable.
-        const modal = layer.modal === undefined ? "false" : this.expr(layer.modal, scope);
+        const modal = layer.modal === undefined ? "false" : this.wrapped(layer.modal, scope);
         const hidden = modal === "true" ? "native" : `native || !${modal}`;
         backdrop = `{${hidden} ? null : <div ref={${layer.backdrop}Ref} {...domProps(controller.${this.partMethod(layer.backdrop)}())} className=${JSON.stringify(backdropClass)} />}`;
       }
@@ -2206,9 +2298,14 @@ return ${body};
       fields.unshift(
         `${doc("The ID its parts' IDs are derived from. Generated when absent.")}id?: string;`,
       );
-    const interfaceText = elementless
+    const propsText = elementless
       ? `${doc(part.description)}export interface ${propsType}${generic} {\n${fields.join("\n")}\n}`
       : `${doc(part.description)}export interface ${propsType}${generic} extends Omit<${base}, ${omit.join(" | ")}> {\n${fields.join("\n")}\n}`;
+    const handleType = methods === undefined ? refType : `${part.name}Handle`;
+    const interfaceText =
+      methods === undefined
+        ? propsText
+        : `${propsText}\n\n${doc("Its element, with what its owner may call on it.")}export type ${handleType} = ${refType} & ${methodsType};`;
     // A statement two elements need alike (a form reset of the one input either branch renders) is said once.
     if (variantDefaults.length)
       variantDefaults.unshift(`const configured = useProvided().defaults?.${part.name};`);
@@ -2234,7 +2331,7 @@ return ${body};
       this.from("../../ai/headless/shared/ai-provider-when-alone", "AiProviderWhenAlone");
     const printed = ownsProvider ? `${part.name}Own` : part.name;
     const own = `${ownsProvider ? "" : `${doc(part.description)}export `}const ${printed} = /* @__PURE__ */ Object.assign(
-  ${elementless ? "" : `/* @__PURE__ */ forwardRef<${refType}, ${propsType}${generic === "" ? "" : `<${bounds.join(", ")}>`}>(`}function ${printed}({ ${destructured.join(", ")} }${elementless ? `: ${propsType}` : ", ref"}) {
+  ${elementless ? "" : `/* @__PURE__ */ forwardRef<${handleType}, ${propsType}${generic === "" ? "" : `<${bounds.join(", ")}>`}>(`}function ${printed}({ ${destructured.join(", ")} }${elementless ? `: ${propsType}` : ", ref"}) {
 ${statements}
 ${when}return ${body.startsWith("asChild") ? `(${body})` : body};
   }${elementless ? "" : ")"},
@@ -2554,9 +2651,10 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
       const moves: string[] = [];
       if (focus.enter === false) moves.push("enter: false");
       if (focus.back !== undefined) {
-        if (!isRef(focus.back) || focus.back.$ !== "element")
-          this.gap(part, "focus.back: only an element by ref");
-        else moves.push(`back: ${this.refVar(focus.back.name, part)}`);
+        const back = this.refOf(focus.back, part, scope);
+        if (back === undefined)
+          this.gap(part, "focus.back: only an element by ref, or a choice between them");
+        else moves.push(`back: ${back}`);
       }
       if (focus.onlyWhenLost) moves.push("onlyWhenLost: true");
       const askIn = this.askOf(part, "focusIn");
@@ -2573,18 +2671,7 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
       const options: string[] = [];
       if (layer.anchored) options.push("anchored: true");
       if (layer.anchor !== undefined) {
-        // An element by ref, or a choice between such elements (a date picker's field or button).
-        const anchorOf = (anchor: Expr): string | undefined => {
-          if (!isRef(anchor)) return undefined;
-          if (anchor.$ === "element") return this.refVar(anchor.name, part);
-          if (anchor.$ !== "ifElse") return undefined;
-          const then = anchorOf(anchor.yes);
-          const otherwise = anchorOf(anchor.no);
-          return then === undefined || otherwise === undefined
-            ? undefined
-            : `${this.wrapped(anchor.test, scope)} ? ${then} : ${otherwise}`;
-        };
-        const anchor = anchorOf(layer.anchor);
+        const anchor = this.refOf(layer.anchor, part, scope);
         if (anchor === undefined)
           this.gap(
             part,
@@ -2669,7 +2756,8 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
 
   /** An effect: Core's work done on the page while a condition holds, or as it starts to. */
   effect(effect: NonNullable<PartPlan["effects"]>[number], at: number, part: PartPlan): string[] {
-    if (effect.follows === undefined) this.react("useEffect");
+    const hook = effect.beforePaint ? "useLayoutEffect" : "useEffect";
+    if (effect.follows === undefined) this.react(hook);
     const name = `effect${at}`;
     const deps = new Set<string>();
     const hoist: string[] = [];
@@ -2686,16 +2774,23 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
       // Always, while the part is on the page: no condition to read.
       lines.push(
         ...hoist,
-        `useEffect(() => {\nconst release: unknown = ${run};\nreturn typeof release === "function" ? (release as () => void) : undefined;\n}, [${list(deps)}]);`,
+        `${hook}(() => {\nconst release: unknown = ${run};\nreturn typeof release === "function" ? (release as () => void) : undefined;\n}, [${list(deps)}]);`,
       );
     } else if (effect.while !== undefined) {
-      lines.push(
-        `const ${name} = ${this.expr(effect.while, { part, loop: new Set() })};`,
-        ...hoist,
-      );
+      const reads: Scope = { part, loop: new Set() };
+      let holds = this.expr(effect.while, reads);
+      // Open, what goes through a portal is on the page only once it is `shown` (`behaviors`);
+      // that it is not open waits for nothing.
+      if (part.layer?.portal && part.main !== undefined) {
+        const open = part.layer.open ?? { $: "call" as const, method: "isOpen", args: [] };
+        holds = holds.replaceAll(this.expr(open, reads), (test, at, all) =>
+          all[at - 1] === "!" ? test : "shown",
+        );
+      }
+      lines.push(`const ${name} = ${holds};`, ...hoist);
       deps.add(name);
       lines.push(
-        `useEffect(() => {\nif (!${name}) return undefined;\nconst release: unknown = ${run};\nreturn typeof release === "function" ? (release as () => void) : undefined;\n}, [${list(deps)}]);`,
+        `${hook}(() => {\nif (!${name}) return undefined;\nconst release: unknown = ${run};\nreturn typeof release === "function" ? (release as () => void) : undefined;\n}, [${list(deps)}]);`,
       );
     } else if (effect.rises !== undefined) {
       this.react("useRef");
@@ -2714,8 +2809,9 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
         `const ${name} = ${this.expr(effect.follows, { part, loop: new Set() })};`,
         ...hoist,
       );
-      this.from(PAGE, "useFollowing");
-      lines.push(`useFollowing(${name}, () => ${run});`);
+      const follow = effect.beforePaint ? "useFollowingBeforePaint" : "useFollowing";
+      this.from(PAGE, follow);
+      lines.push(`${follow}(${name}, () => ${run});`);
     } else if (effect.afterRender) {
       lines.push(...hoist, `useEffect(() => {\n${run};\n});`);
     } else {
@@ -2971,7 +3067,11 @@ function generate(): Result {
     formatting.set(files, component, source, (body) => withHeader(file, body));
     const index = join(dir, "index.ts");
     const names = [
-      ...plan.parts.flatMap((part) => [part.name, `type ${part.name}Props`]),
+      ...plan.parts.flatMap((part) => [
+        part.name,
+        ...(part.root && plan.exposes !== undefined ? [`type ${part.name}Handle`] : []),
+        `type ${part.name}Props`,
+      ]),
       ...[
         ...new Set(plan.parts.flatMap((part) => part.props.flatMap((prop) => prop.named ?? []))),
       ].map((named) => `type ${named}`),

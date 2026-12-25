@@ -34,6 +34,11 @@
   wui-code {
     display: contents;
   }
+  /* Where the panel of one stands beside its trigger (`align`) a browser takes for how the text in
+     the element is aligned. */
+  :is(wui-menu, wui-popover, wui-tooltip)[align] {
+    text-align: inherit;
+  }
 
   /* A source card is its link, an inline grid (`.wui-source-card`). */
   wui-source-card {
@@ -62,6 +67,11 @@
   wui-stack {
     display: flex;
     flex-direction: column;
+  }
+
+  /* The controls over a picture, in the dark theme: their text takes its colour here. */
+  .wui-stack.dark {
+    color: var(--wui-color-foreground);
   }
 
   .wui-stack[data-inline],

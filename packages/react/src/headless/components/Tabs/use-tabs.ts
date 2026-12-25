@@ -23,6 +23,8 @@ export interface UseTabsOptions {
   loop?: boolean;
   /** Whether a tab is selected as focus reaches it, or only when activated. @default "automatic" */
   activationMode?: TabsActivationMode;
+  /** What the tabs show is elsewhere on the page: they name no panel of their own. @default false */
+  detached?: boolean;
 }
 
 /**
@@ -42,6 +44,7 @@ export function useTabs(options: UseTabsOptions): TabsController {
       orientation: () => latest.current.orientation ?? "horizontal",
       loop: () => latest.current.loop ?? true,
       activationMode: () => latest.current.activationMode ?? "automatic",
+      detached: () => latest.current.detached ?? false,
     }),
   );
   return controller;

@@ -1,5 +1,6 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { DrawerDemo } from "../../../../../components/demos/DrawerDemo";
+import { DrawerSheetDemo } from "../../../../../components/demos/DrawerSheetDemo";
 import { SidebarDemo } from "../../../../../components/demos/SidebarDemo";
 import { SidebarGroupedDemo } from "../../../../../components/demos/SidebarGroupedDemo";
 
@@ -242,6 +243,85 @@ import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react
 </Drawer>
 ```
 
+### Bottom sheets
+
+From the bottom, a drawer with a `title`, a `DrawerHandle`, a `DrawerBody` or `snapPoints` is a sheet. It is as tall as what it holds, up to 3.5rem from the top of the page, and an on-screen keyboard lifts it.
+
+<Preview label="A long list, and a question">
+  <DrawerSheetDemo />
+</Preview>
+
+```tsx
+import {
+  Button,
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerHandle,
+  DrawerTrigger,
+  List,
+  ListItem,
+} from "@weiui/react";
+
+<Drawer side="bottom" snapPoints={[0.65, "full"]}>
+  <DrawerTrigger asChild>
+    <Button variant="outline">Episodes</Button>
+  </DrawerTrigger>
+  <DrawerContent title="Episodes">
+    <DrawerHandle />
+    <DrawerBody>
+      <List label="Episodes">
+        <ListItem title="Pilot" href="/episodes/pilot" />
+        <ListItem title="Low water" href="/episodes/low-water" />
+      </List>
+    </DrawerBody>
+    <DrawerClose />
+  </DrawerContent>
+</Drawer>
+```
+
+`snapPoints` are the heights it stops at, and it opens at the first. A number is a share of the page's height, and `"full"` is as high as it goes. A finger pulls the sheet from one to another, and so does a press on the `DrawerHandle`. Pulled down by a third of what it shows, or flicked down, it closes. To set the height yourself, use `snap` with `onSnapChange`. As the sheet closes, `onSnapChange` gives the first again, since that is where it opens.
+
+`DrawerBody` is the part that scrolls. A finger pulls the sheet down only from the top of it. With `dragFrom="handle"` it takes the handle, or the bar with the title. A `DrawerFooter` stays in sight at every height, and a `DrawerClose` with nothing in it is a × in the corner.
+
+For a next step, show it in the same sheet rather than open a second one. Change the `title`, and give `onBack`: a button at the start of the bar then leads back. If what had focus went with the step before, the sheet itself has it.
+
+Focus starts at the first control. In a question that should be Cancel, so write the `DrawerHandle` after the buttons. It stands at the top all the same.
+
+```tsx
+import {
+  Button,
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHandle,
+  DrawerTrigger,
+} from "@weiui/react";
+
+const remove = () => console.log("removed");
+
+<Drawer side="bottom">
+  <DrawerTrigger asChild>
+    <Button variant="outline">Remove the download</Button>
+  </DrawerTrigger>
+  <DrawerContent title="Remove the download?">
+    <DrawerFooter>
+      <DrawerClose asChild>
+        <Button color="neutral">Cancel</Button>
+      </DrawerClose>
+      <DrawerClose asChild>
+        <Button color="destructive" onClick={remove}>Remove</Button>
+      </DrawerClose>
+    </DrawerFooter>
+    <DrawerHandle />
+  </DrawerContent>
+</Drawer>
+```
+
+In Elements, `snapPoints` is a property, set from a script. The events are `snap-change` and `back`, and the button that leads back is there once the `wui-drawer` has a listener for `back`.
+
 ### Intercepting close
 
 Use `onInteractOutside` and `onEscapeKeyDown` to prompt for unsaved changes (Android's back asks `onEscapeKeyDown` too):
@@ -269,8 +349,9 @@ Use `onInteractOutside` and `onEscapeKeyDown` to prompt for unsaved changes (And
 - `role="dialog"` + `aria-modal="true"` on content.
 - Focus trap while open; Escape closes (unless prevented).
 - Focus returns to the trigger on close.
-- Body scroll locked; inner scroll inside the drawer works freely. A drawer from the top or the bottom closes along the way its content would scroll: put long content there in a scroll container of its own.
-- Under `prefers-reduced-motion: reduce` the drawer does not slide: it fades in place.
+- Body scroll locked; inner scroll inside the drawer works freely. A drawer from the top or the bottom closes along the way its content would scroll: put long content in a `DrawerBody` at the bottom, and in a scroll container of its own at the top.
+- `DrawerHandle` is a button, named “Expand” or “Collapse”: a click or Enter does what a finger does by pulling. On a sheet with a single height it closes it.
+- Under `prefers-reduced-motion: reduce` the drawer does not slide: it fades in place. One from a side does not follow a pointer either, so give it a `DrawerClose`; a sheet goes with the finger that pulls it, and is where it goes at once when let go.
 - Shown in the top layer (portaled where there is none), so the drawer is never clipped by a scrolling or `overflow: hidden` ancestor.
 
 ---

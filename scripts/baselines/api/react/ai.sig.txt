@@ -99,7 +99,7 @@ ConfirmationEditor.displayName	displayName: string
 ConfirmationEditorProps	interface ConfirmationEditorProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
 ConfirmationEditorProps.asChild	asChild?: boolean
 ConfirmationEditorProps.children	children?: ReactNode
-ConfirmationProps	interface ConfirmationProps extends Omit<ComponentPropsWithoutRef<"div">, "announce" | "approveLabel" | "children" | "denyLabel" | "description" | "destructive" | "details" | "editLabel" | "focusOnAppear" | "initialFocus" | "onApprove" | "onDeny" | "onEdit" | "presentation" | "status" | "streaming" | "title">
+ConfirmationProps	interface ConfirmationProps extends Omit<ComponentPropsWithoutRef<"div">, "announce" | "approveLabel" | "children" | "denyLabel" | "description" | "destructive" | "details" | "editLabel" | "focusOnAppear" | "initialFocus" | "onApprove" | "onDeny" | "onEdit" | "presentation" | "status" | "streaming" | "title" | "variant">
 ConfirmationProps.announce	announce?: boolean
 ConfirmationProps.approveLabel	approveLabel?: string
 ConfirmationProps.children	children?: ReactNode
@@ -117,6 +117,7 @@ ConfirmationProps.presentation	presentation?: "inline" | "dialog"
 ConfirmationProps.status	status: ConfirmationStatus
 ConfirmationProps.streaming	streaming?: boolean
 ConfirmationProps.title	title: string
+ConfirmationProps.variant	variant?: "framed" | "bare"
 ConfirmationResult	const ConfirmationResult: import("react").ForwardRefExoticComponent<ConfirmationResultProps & import("react").RefAttributes<HTMLParagraphElement>> & {…}
 ConfirmationResult.displayName	displayName: string
 ConfirmationResultProps	interface ConfirmationResultProps extends Omit<ComponentPropsWithoutRef<"p">, "children">

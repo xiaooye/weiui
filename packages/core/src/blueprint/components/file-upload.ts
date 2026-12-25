@@ -82,7 +82,10 @@ export const fileUpload = blueprint({
       },
       effects: [
         // The native input holds every file held, not only the last ones picked.
-        { follows: call("getFiles"), run: action("setFiles", element("input"), call("getFiles")) },
+        {
+          follows: call("getFiles"),
+          run: core("fillFileInput", element("input"), call("getFiles")),
+        },
         // The thumbnails of files that went are let go.
         { follows: call("getFiles"), run: call("releasePreviews") },
         // The form hears of each change, as of a native control's.

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8cf2863bd5b42f32
+// @generated f7416b26a9186c6a
 "use client";
 import {
   announceFormValue,
@@ -49,6 +49,7 @@ const ToggleGroupItems = /* @__PURE__ */ createItemIndex("ToggleGroup");
 
 /** The classes of ToggleGroup's variants, by prop and value. */
 const toggleGroupVariants = {
+  variant: { segmented: "", plain: "wui-toggle-group--plain" },
   size: { sm: "wui-toggle-group--sm", md: "", lg: "wui-toggle-group--lg" },
 } as const;
 
@@ -62,8 +63,10 @@ export interface ToggleGroupProps
     ComponentPropsWithoutRef<"div">,
     | "children"
     | "defaultValue"
+    | "deselectable"
     | "disabled"
     | "form"
+    | "fullWidth"
     | "label"
     | "name"
     | "onValueChange"
@@ -72,6 +75,7 @@ export interface ToggleGroupProps
     | "size"
     | "type"
     | "value"
+    | "variant"
   > {
   /** How many items may be pressed at once. */
   type?: ToggleGroupType;
@@ -82,6 +86,11 @@ export interface ToggleGroupProps
   value?: ToggleGroupValue;
   /** The value at first: one value or a list, either mode. */
   defaultValue?: ToggleGroupValue;
+  /**
+   * Whether the last pressed item can be let go of. When not, one stays pressed once one is:
+   * pressing it again changes nothing. (`required` is another matter: its form's check.)
+   */
+  deselectable?: boolean;
   /** Disables every item, and every toggle. */
   disabled?: boolean;
   /** Which arrow keys walk the items. */
@@ -94,8 +103,15 @@ export interface ToggleGroupProps
   form?: string;
   /** The form is invalid while no value is chosen. */
   required?: boolean;
+  /**
+   * @remarks `segmented`: buttons in a tray, a pressed one raised. `plain`: buttons on their own, a
+   * pressed one lightly tinted.
+   */
+  variant?: "segmented" | "plain";
   /** @remarks Size of the toggle buttons in the group. */
   size?: "sm" | "md" | "lg";
+  /** @remarks All of the width it is given, which the buttons share. */
+  fullWidth?: boolean;
   /**
    * Called with the value a toggle asks for, in the shape of the mode: a string in `single`, a list
    * in `multiple`.
@@ -111,13 +127,16 @@ export const ToggleGroup = /* @__PURE__ */ Object.assign(
       type = "single",
       value,
       defaultValue,
+      deselectable = true,
       disabled = false,
       orientation = "horizontal",
       label,
       name,
       form,
       required = false,
+      variant: suppliedVariant,
       size: suppliedSize,
+      fullWidth: suppliedFullWidth,
       onValueChange,
       children,
       className,
@@ -126,7 +145,11 @@ export const ToggleGroup = /* @__PURE__ */ Object.assign(
     ref,
   ) {
     const configured = useProvided().defaults?.ToggleGroup;
+    const variant =
+      suppliedVariant === undefined ? (configured?.variant ?? "segmented") : suppliedVariant;
     const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
+    const fullWidth =
+      suppliedFullWidth === undefined ? (configured?.fullWidth ?? false) : suppliedFullWidth;
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const formContext = useContext(FormValidationContext);
@@ -139,6 +162,7 @@ export const ToggleGroup = /* @__PURE__ */ Object.assign(
       value,
       defaultValue,
       onValueChange,
+      deselectable,
       disabled,
       orientation,
       label,
@@ -173,7 +197,9 @@ export const ToggleGroup = /* @__PURE__ */ Object.assign(
           className={cn(
             "wui-toggle-group",
             orientation === "vertical" && "wui-toggle-group--vertical",
+            toggleGroupVariants.variant[variant],
             toggleGroupVariants.size[size],
+            fullWidth && "wui-toggle-group--full-width",
             className,
           )}
         >

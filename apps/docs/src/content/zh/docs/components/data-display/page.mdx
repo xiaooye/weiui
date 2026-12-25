@@ -1,13 +1,20 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { CardDemo } from "../../../../../components/demos/CardDemo";
+import { CardFlatDemo } from "../../../../../components/demos/CardFlatDemo";
 import { BadgeDemo } from "../../../../../components/demos/BadgeDemo";
 import { AvatarDemo } from "../../../../../components/demos/AvatarDemo";
 import { AvatarGroupDemo } from "../../../../../components/demos/AvatarGroupDemo";
+import { IconTileDemo } from "../../../../../components/demos/IconTileDemo";
+import { ImageDemo } from "../../../../../components/demos/ImageDemo";
+import { ListDemo } from "../../../../../components/demos/ListDemo";
+import { ListGroupDemo } from "../../../../../components/demos/ListGroupDemo";
+import { ListItemDemo } from "../../../../../components/demos/ListItemDemo";
 import { SkeletonDemo } from "../../../../../components/demos/SkeletonDemo";
+import { VirtualListDemo } from "../../../../../components/demos/VirtualListDemo";
 
 # 数据展示
 
-用 Card 整理一组信息，以 Badge 标记状态和数量，以 Avatar 识别身份。数据尚未加载时，可先用 Skeleton 保留布局。
+用 Card 整理一组信息，以 Badge 标记状态和数量，以 Avatar 识别身份。图片用 Image，逐条排列的内容用 List。数据尚未加载时，可先用 Skeleton 保留布局。
 
 ## 卡片（Card）
 
@@ -45,10 +52,56 @@ import { Card, CardHeader, CardContent, CardFooter, Button } from "@weiui/react"
 | `elevated`  | 默认——轻微的阴影，有抬起的感觉                |
 | `outlined`  | 只有边框，没有阴影——紧凑的布局              |
 | `filled`    | 下沉的表面——其他外壳内部的摘要面板 |
+| `flat`      | 没有边线和阴影——有底色的页面上不抢眼的区块 |
+
+### 平底卡片
+
+`flat` 卡片自带内边距，内容可以直接放进去，其中的 `CardHeader`、`CardContent` 和 `CardFooter` 不再添加内边距。
+
+<Preview label="有底色的页面上的平底卡片">
+  <CardFlatDemo />
+</Preview>
+
+```tsx
+import { Button, Card, Heading, Stack, Text } from "@weiui/react";
+
+<Card variant="flat">
+  <Stack direction="row" gap={4} alignItems="center" justifyContent="space-between">
+    <div>
+      <Heading level={3} size={5}>
+        Harbour lights
+      </Heading>
+      <Text size="sm" color="muted" numeric>
+        Chapter 4 · 12 pages left
+      </Text>
+    </div>
+    <Button color="neutral" variant="soft" size="sm">
+      Continue
+    </Button>
+  </Stack>
+</Card>
+```
+
+### 带颜色或图片的卡片
+
+`tint` 从卡片一角透出一种颜色，例如某个服务或封面的颜色。`picture` 铺满整张卡片，位于全部内容之下。`scheme="dark"` 让卡片在浅色页面上也保持深色，使文字在深色图片上仍然清晰。图片是卡片的第一个或最后一个子元素时会贴到边缘，并带上卡片的圆角。在 Elements 中，`picture` 是标有 `slot="picture"` 的子元素。
+
+```tsx
+import { Card, CardContent, CardHeader } from "@weiui/react";
+
+<Card
+  tint="oklch(0.62 0.16 30)"
+  scheme="dark"
+  picture={<img src="/covers/harbour-lights.jpg" alt="" />}
+>
+  <CardHeader>Harbour lights</CardHeader>
+  <CardContent>Chapter 4, 12 pages left</CardContent>
+</Card>
+```
 
 ### 可交互的卡片
 
-当整张卡片需要打开一个页面时，可以使用 `asChild` 包裹链接，让卡片保留链接语义：
+当整张卡片需要打开一个页面时，可以使用 `asChild` 包裹链接，让卡片保留链接语义（不能与 `picture` 同用）：
 
 ```tsx
 <Card variant="outlined" asChild>
@@ -242,6 +295,380 @@ Skeleton 适合数据加载期间，先用矩形、文字行和圆形占位，�
 - 把骨架区域包在带 `aria-busy="true"` 的父元素里，加载完成后换成真实内容；屏幕阅读器会跟踪这个变化。
 - 在 `prefers-reduced-motion: reduce` 下微光动画被禁用——骨架仍以静态矩形显示。
 
+## 图片（Image）
+
+<Runtimes name="Image" />
+
+<RuntimeTabs component="Image" />
+
+图片装在固定大小的框里：加载中、加载完、加载失败，框都不变。角标、进度线等叠在图上的内容跟着圆角裁切。
+
+<Preview label="正常显示、加载失败、没有图片">
+  <ImageDemo />
+</Preview>
+
+```tsx
+import { Image } from "@weiui/react";
+
+<Image
+  src="/covers/harbour-lights.jpg"
+  alt="Harbour lights"
+  ratio="3 / 4"
+  width={150}
+  badge="3 new"
+  progress={0.4}
+/>
+```
+
+### 适应方式
+
+`ratio` 决定框的形状。默认的 `fit="auto"` 在图片与框的比例相差 10% 以内时铺满，其余情况完整显示。`cover` 始终铺满并裁切，保留 `position` 指定的部分；`contain` 始终完整显示。没有 `ratio` 时，图片保持自身比例。
+
+### 没有图片时
+
+`fallbackText` 把名字写在框里，`fallbackTone="name"` 从八种底色里选一种，同一个名字总是同一种颜色。其他内容放进 `fallback` 插槽。提供 `onRetry` 后，点一下加载失败的图片就会重新加载，焦点移到下一个控件。
+
+```tsx
+import { Image } from "@weiui/react";
+import { useState } from "react";
+
+const [tries, setTries] = useState(0);
+
+<Image
+  src={`/covers/low-tide.jpg?try=${tries}`}
+  alt="Low tide"
+  ratio="3 / 4"
+  width={150}
+  fallbackText="Low tide"
+  fallbackTone="name"
+  fallbackDirection="vertical"
+  onRetry={() => setTries(tries + 1)}
+/>
+```
+
+### 叠在图上的内容
+
+`badge` 是右上角的几个字，提供 `onBadge` 后变成按钮。`progress` 沿底边画出进度。子内容是与图片同样大小的一层，点击会穿过它，落在其中的按钮上除外。`scrim` 压暗这一层下面的图片。在 Elements 中，需要自己写出这一层，用 `<span data-part="layer">`。
+
+```tsx
+import { Button, Image } from "@weiui/react";
+
+<Image src="/stills/pilot.jpg" alt="" ratio="16 / 9" scrim={0.4}>
+  <Button style={{ position: "absolute", insetBlockEnd: 12, insetInlineStart: 12 }}>
+    Play Pilot
+  </Button>
+</Image>
+```
+
+### Image 属性
+
+<ApiReference component="Image" />
+
+### 无障碍
+
+- `alt` 说明图片内容，图片缺失时占位内容仍保留这段说明。旁边的标题已经写明时留空，屏幕阅读器会跳过图片。
+- `badge` 会作为单独的文字朗读。`progress` 不会朗读，请在图片旁用文字写明。
+- 减少动态效果时，图片直接出现，不淡入。
+
+## 列表（List）
+
+<Runtimes name="List" />
+
+<RuntimeTabs component="List" />
+
+条目上下排列。各行共用列宽，行尾的时长、大小和按钮从上到下对齐，行与行之间有一条细线。`density` 决定行的高低：`dense` 适合单行文字，`comfortable` 适合图片配两行文字，`relaxed` 适合较长的文字。
+
+<Preview label="滑动一行、长按，或点右键">
+  <ListDemo />
+</Preview>
+
+```tsx
+import { Bookmark, MoreHorizontal } from "@weiui/icons/react";
+import {
+  Button,
+  Image,
+  List,
+  ListItem,
+  Menu,
+  MenuContent,
+  MenuContextTrigger,
+  MenuItem,
+  MenuTrigger,
+} from "@weiui/react";
+import { useState } from "react";
+
+const [saved, setSaved] = useState(false);
+const save = {
+  label: saved ? "Remove from saved" : "Save",
+  icon: <Bookmark />,
+  on: saved,
+  onSelect: () => setSaved(!saved),
+};
+
+<List label="Episodes">
+  <Menu align="end">
+    <MenuContextTrigger asChild>
+      <ListItem
+        href="/episodes/pilot"
+        title="Pilot"
+        description="The harbour master finds a map nobody drew."
+        descriptionLines={1}
+        leading={<Image src="/stills/pilot.jpg" alt="" ratio="16 / 9" width={88} />}
+        meta="42 min"
+        swipeStart={save}
+        trailing={
+          <>
+            <MenuTrigger asChild>
+              <Button variant="ghost" color="neutral" iconOnly aria-label="More for Pilot">
+                <MoreHorizontal />
+              </Button>
+            </MenuTrigger>
+            <MenuContent narrow="sheet" title="Pilot">
+              <MenuItem icon={save.icon} onSelect={save.onSelect}>
+                {save.label}
+              </MenuItem>
+            </MenuContent>
+          </>
+        }
+      />
+    </MenuContextTrigger>
+  </Menu>
+  <ListItem href="/episodes/low-water" title="Low water" meta="39 min" read />
+</List>
+```
+
+### List 属性
+
+<ApiReference component="List" />
+
+### 无障碍
+
+- 用 `label` 给列表命名，屏幕阅读器会读出名称和条目数。
+- 没有条目时，请改用 [EmptyState](/docs/components/feedback#emptystate)，不要留一个空列表。
+- 有几百行时，把同样的 `ListItem` 放进 [VirtualList](#virtuallist)。它的各行不共用列宽，请给每行相同的 `metaWidth` 和 `trailingWidth`。`metaWidth` 是文字本身的宽度，`4ch` 正好放下四个数字。
+
+## 列表项（ListItem）
+
+<Runtimes name="ListItem" />
+
+<RuntimeTabs component="ListItem" />
+
+一个条目：列表中的一行、一项设置、卡片里的内容。提供 `href` 时标题是链接，提供 `onSelect` 时标题是按钮，点条目的任何地方都等于点标题。插槽（`leading`、`meta`、`trailing` 以及下方的子内容）里的按钮不在标题的链接内，各点各的。
+
+`variant="row"` 有内边距，上方有一条细线；每行开头有图、本来就分得开时，用 `unlined` 去掉这条线。`variant="bare"` 不画任何边框和底色：图片在上，标题在下，最后一行是小字。`variant="cover"` 以 `leading` 中的图片为底，文字叠在图上。
+
+<Preview label="没有外框的条目">
+  <ListItemDemo />
+</Preview>
+
+```tsx
+import { Image, ListItem } from "@weiui/react";
+
+<ListItem
+  variant="bare"
+  href="/books/harbour-lights"
+  title="Harbour lights"
+  titleLines={2}
+  leading={<Image src="/covers/harbour-lights.jpg" alt="" ratio="3 / 4" progress={0.9} />}
+  meta="12 pages left"
+/>
+```
+
+### 状态
+
+- `selected`：列表旁正打开着的那一条。底色加深，屏幕阅读器在标题后读“正在看”。横向 `ScrollArea` 中的 `bare` 条目改为在图片外显示一圈线，外面再套一层 `Card variant="filled"` 就是凹下去的底。
+- `current`：正在播放或运行的那一条。标题使用强调色。
+- `read`：打开过。标题变淡。
+- `status`：在说明文字前显示绿色、琥珀色或灰色的圆点，表示该事物自身的状态。请同时用文字写明。
+- `color="warning"`：需要留意。只有颜色说明不了原因，请写进 `description`。
+- `disabled`：不能选择，也不能滑动。
+
+### 滑动
+
+`swipeStart` 和 `swipeEnd` 各接收 `{ label, icon, on, onSelect }`，分别对应用手指或触控笔把条目推向行尾、推向行首时的动作。滑过宽度的 30% 再松手才执行，松手前滑回去则不执行。`on` 表示动作已经生效，再滑一次就撤销。
+
+手指上下移动时照常滚动页面，按住不动时打开条目的菜单。鼠标、键盘和屏幕阅读器无法滑动，请把同样的动作也放进[菜单](/docs/components/overlays#context-menu)，如上面的列表所示。
+
+在 Elements 中，`swipeStart` 和 `swipeEnd` 是用脚本设置的元素属性（property），不能写在标签上。放在条目下方的子内容写在 `<div data-part="content">` 里。
+
+### ListItem 属性
+
+<ApiReference component="ListItem" />
+
+### 无障碍
+
+- 无论标题前画了什么，朗读顺序都从标题开始。按 Tab 从标题移到插槽里的控件。
+- `current` 会在标题上设置 `aria-current`。
+- 减少动态效果时，条目跟随手指移动，松手后立即回到原位。
+
+## 列表分组（ListGroup）
+
+<Runtimes name="ListGroup" />
+
+<RuntimeTabs component="ListGroup" />
+
+把相关的条目放在同一个名称和同一块底面下，例如一组设置，或已登录的账号。
+
+<Preview label="一组设置">
+  <ListGroupDemo />
+</Preview>
+
+```tsx
+import { ListGroup, ListItem, Switch } from "@weiui/react";
+import { useState } from "react";
+
+const [subtitles, setSubtitles] = useState(true);
+
+<ListGroup label="Playback">
+  <ListItem title="Quality" meta="1080p" href="/settings/quality" />
+  <ListItem
+    title="Subtitles"
+    description="Shown when the spoken language is not yours."
+    trailing={
+      <Switch
+        aria-label="Subtitles"
+        checked={subtitles}
+        onChange={(event) => setSubtitles(event.target.checked)}
+      />
+    }
+  />
+</ListGroup>
+```
+
+所有行的值（`meta`）对齐成一列，后面的内容（`trailing`）对齐成另一列。只有控件、没有 `meta` 的行，例如一行选项，按自己的需要占宽度，不影响其他行。
+
+在 Elements 中，把条目写在 `<div data-part="items">` 里。
+
+### ListGroup 属性
+
+<ApiReference component="ListGroup" />
+
+### 无障碍
+
+- `label` 也是屏幕阅读器读出的列表名称。它同时是页面标题时，把 `Heading` 放进 `label` 插槽。
+- 只有一个开关的行不需要 `onSelect`：开关是这一行唯一的控件，名称与该行相同。
+
+## 图标块（IconTile）
+
+<Runtimes name="IconTile" />
+
+<RuntimeTabs component="IconTile" />
+
+放在一小块底色上的图标，用作某个服务或某组设置的标识。`color` 接受任意 CSS 颜色，图标是白色的，请选用足够深的颜色。`variant="soft"` 只给图标上色。`size` 有 18、38、48 像素三档，`shape` 可选圆角方形或圆形。
+
+<Preview label="设置项的图标">
+  <IconTileDemo />
+</Preview>
+
+```tsx
+import { Bell, Globe } from "@weiui/icons/react";
+import { IconTile, ListGroup, ListItem } from "@weiui/react";
+
+<ListGroup label="This device">
+  <ListItem
+    title="Language"
+    meta="English"
+    href="/settings/language"
+    leading={
+      <IconTile color="#0a7d5a">
+        <Globe />
+      </IconTile>
+    }
+  />
+  <ListItem
+    title="Notifications"
+    description="On for replies"
+    status="success"
+    href="/settings/notifications"
+    leading={
+      <IconTile variant="soft">
+        <Bell />
+      </IconTile>
+    }
+  />
+</ListGroup>
+```
+
+<ApiReference component="IconTile" />
+
+IconTile 只起装饰作用，屏幕阅读器会跳过它，请在旁边写明它代表什么。
+
+## 长列表（VirtualList）
+
+<Runtimes name="VirtualList" />
+
+<RuntimeTabs component="VirtualList" />
+
+用于几百上千行的列表，页面上只保留可见区域附近的行。它放在 [ScrollArea](/docs/components/layout#scrollarea) 里，可以排成一列或多列，每行的高度由内容决定。上方的图片晚加载、把那一行撑高时，读者正在看的内容不会移动。
+
+<Preview label="一千本日志，每十年一个标题">
+  <VirtualListDemo />
+</Preview>
+
+```tsx
+import { ListItem, ScrollArea, VirtualList } from "@weiui/react";
+
+const episodes = Array.from({ length: 1200 }, (_, at) => ({
+  id: `episode-${at + 1}`,
+  title: `Episode ${at + 1}`,
+}));
+
+<ScrollArea label="Episodes" restoreKey="episodes">
+  <VirtualList
+    label="Episodes"
+    count={episodes.length}
+    getKey={(index) => episodes[index]?.id ?? index}
+    estimateSize={44}
+  >
+    {({ index }) => (
+      <ListItem title={episodes[index]?.title} href={`#${episodes[index]?.id}`} />
+    )}
+  </VirtualList>
+</ScrollArea>
+```
+
+`getKey` 给出每一行的 ID，这样在前面插入的行会被认作新行。不设置时按下标识别，只适合内容固定的列表。`estimateSize` 是一行在测量之前的估计高度，可以是数字，也可以是接收下标和列宽的函数。估计得越准，滚动条越稳定。
+
+### 多列
+
+`lanes={3}` 固定排成三列。设置 `minLaneWidth` 时，放得下几列就排几列，最多 `maxLanes` 列。`gap` 是两列之间的距离，`rowGap` 是两行之间的距离，单位均为像素。新的一行放进最短的一列，之后不再换列。窗口变化使列数改变时，读者看到的那一行仍在顶部。在 AppShell 里，列表会报出每一列的边缘，盖在上面的窗格因此不会把一列切成两半。
+
+### 标题行
+
+`isHeading` 指定的行占满所有列，它下面的行可见时一直停在顶部。标题行的底色与页面相同，列表在其他底色上时，请为它设置 `--wui-virtual-list-surface`。
+
+### 跳到某一行
+
+`scrollToKey` 以最少的滚动让一行出现在视图中。
+
+```tsx
+import { Button, ScrollArea, VirtualList, type VirtualListHandle } from "@weiui/react";
+import { useRef } from "react";
+
+const list = useRef<VirtualListHandle>(null);
+
+<Button onClick={() => list.current?.scrollToKey("episode-600")}>Episode 600</Button>
+<ScrollArea label="Episodes" maxHeight={320}>
+  <VirtualList ref={list} count={1200} getKey={(index) => `episode-${index + 1}`}>
+    {({ index }) => `Episode ${index + 1}`}
+  </VirtualList>
+</ScrollArea>
+```
+
+在 React 和 Vue 中，它在组件的 `ref` 上；在 Svelte 中，它在实例上（`bind:this`）；在 Elements 中，它就在元素上。在 Elements 中，每一行的内容由元素属性（property）`content` 给出：一个接收 `{ index }`、返回节点的函数。
+
+### VirtualList 属性
+
+<ApiReference component="VirtualList" />
+
+### 无障碍
+
+- 它是一个列表，每一行都会说明自己是第几条、共几条，尽管大部分行不在页面上。请用 `label` 命名。
+- 焦点在某一行时，按上下方向键移到前一行或后一行，按左右方向键移到相邻列中最近的一行，按 Page Up 和 Page Down 移动一屏，按 Home 和 End 移到第一行和最后一行，移到第一行时，列表上方的内容也一起露出来。这些键只移动焦点，按 Enter 才会打开。
+- 无论列表滚动多远，焦点所在的行都留在页面上。
+- 无论行在哪一列，屏幕阅读器都按数据的顺序朗读。
+- 没有条目时，请改用 [EmptyState](/docs/components/feedback#emptystate)，不要留一个空列表。
+
 ## 使用场景
 
 | 需求                                 | 使用                              |
@@ -250,6 +677,11 @@ Skeleton 适合数据加载期间，先用矩形、文字行和圆形占位，�
 | 显示计数、状态或分类    | **Badge**                        |
 | 标识一个人或实体          | **Avatar**（或 **AvatarGroup**）  |
 | 提示内容正在加载         | **Skeleton**                     |
+| 显示可能很慢或加载失败的图片 | **Image**                        |
+| 逐条排列内容 | **List** 配合 **ListItem** |
+| 逐条排列几百条以上的内容 | **ScrollArea** 里的 **VirtualList** |
+| 给服务或设置项一个图标标识 | **IconTile** |
+| 把几项设置或账号归成一组 | **ListGroup** 配合 **ListItem** |
 | 短暂的前景提醒         | 见[反馈](/docs/components/feedback) → Alert |
 | 带操作、可移除的小标签      | 见 [Chip](/docs/components/toast-chip-progress#chip) |
 

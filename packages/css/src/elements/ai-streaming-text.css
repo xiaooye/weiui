@@ -6,7 +6,7 @@
     overflow-wrap: anywhere;
   }
 
-  [data-wui-component="streaming-text"][data-part="root"] > * + * {
+  [data-wui-component="streaming-text"][data-part="root"] > :not(:first-child) {
     margin-block-start: var(--wui-spacing-3);
   }
 
@@ -28,8 +28,8 @@
     padding-inline-start: var(--wui-spacing-6);
   }
 
-  [data-wui-component="streaming-text"] li + li,
-  [data-wui-component="streaming-text"] li > * + * {
+  [data-wui-component="streaming-text"] li:not(:first-child),
+  [data-wui-component="streaming-text"] li > :not(:first-child) {
     margin-block-start: var(--wui-spacing-1);
   }
 

@@ -120,6 +120,26 @@ const css = themeToCss(createTheme({ brand: "#006047" }), undefined, "parent");
 
 名称只能使用字母、数字和连字符。`.dark` 加在该元素或任意祖先上时，区域会一起切换为暗色。动效时长和触控目标尺寸仍由页面决定，因此减弱动效和紧凑密度照常生效。在区域内打开的浮层沿用区域主题；不支持顶层（top layer）的浏览器会把浮层移到页面末尾，那时使用页面主题。普通文字沿用 `body` 的颜色，建议把属性加在自带文字色和背景色的组件上（如 `Card`、`DialogContent`），或自行设置 `color` 和 `background-color`。
 
+### 灯光质感：`depth: "lit"`
+
+`depth` 决定表面如何显出高低。默认值 `"flat"` 使用一条边线和柔和的阴影。`"lit"` 让整个页面由同一盏灯照亮：抬起的表面朝灯的一侧更亮，浮层呈玻璃质感，按钮、输入框和标签页是胶囊形。页面的全部颜色仍由同一个品牌色算出，对比度要求不变。
+
+令牌只提供光线的取值，组件的画法在单独的样式表里，请在 `weiui.css` 之后加载。没有使用这种主题的页面不需要它：
+
+```ts
+import { createTheme, themeToCss } from "@weiui/tokens";
+
+export const appTheme = themeToCss(createTheme({ brand: "#155dfc", depth: "lit" }));
+```
+
+```css
+@import "@weiui/tokens/tokens.css";
+@import "@weiui/css";
+@import "@weiui/css/lit.css";
+```
+
+没有使用打包工具时，在 `weiui.min.css` 之后加载 `lit.min.css`。这份样式表作用于整个页面，不要与 `flat` 主题一起加载。系统启用强制颜色时它不生效，组件与未加载时相同。
+
 ## 密度与 44 px 目标
 
 紧凑的数据表格通常需要较小的间距，但仍要照顾触屏操作。WeiUI 分别控制视觉间距和交互目标尺寸。
@@ -138,7 +158,7 @@ const css = themeToCss(createTheme({ brand: "#006047" }), undefined, "parent");
 | 级别 | 如何启用 | 效果 |
 |-------|-----|--------------|
 | 完整 | 默认 | 使用动效令牌播放动画，组件动画均在 `@media (prefers-reduced-motion: no-preference)` 中启用 |
-| 减弱 | `prefers-reduced-motion: reduce`，或任意祖先上的 `data-wui-motion="reduced"` | 停止位移、缩放和关键帧动画。颜色和不透明度过渡不超过 `--wui-motion-duration-fast`。Spinner 和不确定进度条仍可原地脉动 |
+| 减弱 | `prefers-reduced-motion: reduce`，或任意祖先上的 `data-wui-motion="reduced"` | 停止页面自身的位移、缩放和关键帧动画，手指拖动的内容仍跟随手指。颜色和不透明度过渡不超过 `--wui-motion-duration-fast`。Spinner 和不确定进度条仍可原地脉动 |
 | 关闭 | 任意祖先上的 `data-wui-motion="off"` | 停止所有过渡和动画 |
 
 如果自定义组件在减弱动效时仍需提示加载进度，可以为 `--wui-motion-reduced-animation` 指定无位移动画，如仅改变不透明度的 `wui-motion-pulse`。需要统一调整动画节奏时，修改 `--wui-motion-duration-*` 和 `--wui-motion-easing-*` 即可。

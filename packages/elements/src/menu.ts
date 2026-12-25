@@ -1,9 +1,11 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 057d4a36365ce087
+// @generated 836d8af6fbe6ed6e
 import { formatFor, formatShortcut, isShortcutDefinition, kbdStrings } from "@weiui/core";
 import { createMenuController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
 import { collect } from "./runtime/collect.js";
+import { dispose } from "./runtime/dispose.js";
+import { effects } from "./runtime/effects.js";
 import {
   type Dyn,
   define,
@@ -23,7 +25,7 @@ import { outsidePress } from "./runtime/outside.js";
 import { discover } from "./runtime/parts.js";
 import { pid } from "./runtime/pid.js";
 import { locale, platform } from "./runtime/provided.js";
-import { advance, el, lit, make, slot, text } from "./runtime/render.js";
+import { advance, el, hide, lit, make, slot, slotted, text } from "./runtime/render.js";
 
 /** The events `<wui-menu>` and its parts dispatch. */
 export interface WuiMenuEventMap extends Omit<HTMLElementEventMap, "select"> {
@@ -61,6 +63,7 @@ const family: Family = {
       align: [2, "start"],
       offset: [4, 4],
     },
+    b: [[dispose, "cancelPending"]],
     sl: { default: [] },
   },
   parts: {
@@ -84,29 +87,119 @@ const family: Family = {
       b: [[checks, { c: { name: "MenuTrigger", visible: "MenuTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
-    content: {
-      n: "MenuContent",
+    contextTrigger: {
+      n: "MenuContextTrigger",
       r: (x: X, pl: Place) => {
         el(
           x,
           pl,
           "4",
-          { m: ["div", "content", 1] },
+          { m: ["div", "contextTrigger", 1] },
           (node: Element) => {
-            w(x, node, x.c.getContentProps?.(), ["wui-menu__content"]);
+            w(x, node, x.c.getContextTriggerProps?.(), ["wui-menu__context-trigger"]);
           },
           (pl: Place) => {
             slot(x, pl, "default", undefined, 1);
           },
         );
       },
-      p: { to: [2, "body"], inline: [1, false] },
-      rf: [["content", 0]],
+      rf: [["contextTrigger", 0]],
+      sl: { default: [["div", "contextTrigger", 1]] },
+    },
+    content: {
+      n: "MenuContent",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "6",
+          { m: ["div", "content", 1] },
+          (node: Element) => {
+            w(
+              x,
+              node,
+              x.c.getContentProps?.({ titled: x.p("title") !== undefined }),
+              ["wui-menu__content"],
+              {
+                a: { "data-narrow": (x.p("narrow") as unknown) === "sheet" ? "sheet" : undefined },
+              },
+            );
+          },
+          (pl: Place) => {
+            if ((x.p("narrow") as unknown) === "sheet") {
+              el(
+                x,
+                pl,
+                "8",
+                { m: ["div", "sheet"], q: [["div", "title"]], sl: ["default"], r: "sheet" },
+                (node: Element) => {
+                  w(x, node, x.c.getSheetProps?.(), ["wui-menu__sheet"]);
+                },
+                (pl: Place) => {
+                  el(x, pl, "9", { m: ["span"] }, (node: Element) => {
+                    w(x, node, undefined, ["wui-menu__grip"], { a: { "aria-hidden": "true" } });
+                  });
+                  if (x.p("title") !== undefined) {
+                    el(
+                      x,
+                      pl,
+                      "11",
+                      { m: ["div", "title"] },
+                      (node: Element) => {
+                        w(x, node, x.c.getTitleProps?.(), ["wui-menu__title"]);
+                      },
+                      (pl: Place) => {
+                        text(x, pl, "12", x.p("title"));
+                      },
+                    );
+                  } else {
+                    hide(x, [["div", "title"]]);
+                  }
+                  slot(x, pl, "default", undefined, 1);
+                },
+              );
+              hide(x, [["div", "title"]]);
+            } else {
+              if (x.p("title") !== undefined) {
+                el(
+                  x,
+                  pl,
+                  "15",
+                  { m: ["div", "title"] },
+                  (node: Element) => {
+                    w(x, node, x.c.getTitleProps?.(), ["wui-menu__title"]);
+                  },
+                  (pl: Place) => {
+                    text(x, pl, "16", x.p("title"));
+                  },
+                );
+              } else {
+                hide(x, [["div", "title"]]);
+              }
+              slot(x, pl, "default", undefined, 1);
+              hide(x, [
+                ["div", "sheet"],
+                ["div", "title"],
+              ]);
+            }
+          },
+        );
+      },
+      p: {
+        narrow: [2, "popover"],
+        title: [2, undefined, ["div", "title"]],
+        to: [2, "body"],
+        inline: [1, false],
+      },
+      rf: [
+        ["content", 0],
+        ["sheet", ["div", "sheet"]],
+      ],
       b: [
         [
           layer,
           {
-            an: (x: X) => x.ref("trigger"),
+            an: (x: X) => (x.c.openedFromContext?.() ? x.ref("contextTrigger") : x.ref("trigger")),
             sf: (x: X) => x.s.p(x.s.r, "side"),
             af: (x: X) => x.s.p(x.s.r, "align"),
             ff: (x: X) => x.s.p(x.s.r, "offset"),
@@ -114,21 +207,51 @@ const family: Family = {
               (x: X) =>
               (...a: unknown[]) =>
                 x.c.close?.(...a),
-            f: { e: false, b: (x: X) => x.ref("trigger"), w: 1 },
+            f: {
+              e: false,
+              b: (x: X) => (x.c.openedFromContext?.() ? undefined : x.ref("trigger")),
+              w: 1,
+            },
           },
         ],
         [
           focus,
           {
-            tf: (x: X) => x.ref("trigger"),
+            tf: (x: X) => (x.c.openedFromContext?.() ? undefined : x.ref("trigger")),
             h: '[data-wui-component="menu"][data-part="item"][data-highlighted]',
           },
         ],
         [outsidePress, { i: () => [], k: "interact-outside" }],
+        [
+          effects,
+          [
+            {
+              r: (x: X) => x.c.isOpen?.() && (x.p("narrow") as unknown) === "sheet",
+              run: (x: X) => x.so("opened", true),
+            },
+            {
+              w: (x: X) => x.c.isOpen?.() && (x.p("narrow") as unknown) === "sheet",
+              run: (x: X) => x.c.holdSheet?.(x.ref("sheet")),
+            },
+          ],
+        ],
         [checks, { c: { overlay: ["Menu"] } }],
       ],
-      when: (x: X) => x.c.isOpen?.(),
-      sl: { default: [["div", "content", 1]] },
+      when: (x: X) =>
+        x.c.isOpen?.() ||
+        ((x.p("narrow") as unknown) === "sheet" &&
+          (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.())),
+      sl: {
+        default: [
+          ["div", "sheet"],
+          ["div", "content", 1],
+        ],
+      },
+      pe: [
+        ["div", "sheet"],
+        ["div", "title"],
+        ["div", "title"],
+      ],
     },
     item: {
       n: "MenuItem",
@@ -136,7 +259,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "6",
+          "18",
           { m: ["div", "item", 1] },
           (node: Element) => {
             w(
@@ -144,199 +267,85 @@ const family: Family = {
               node,
               x.c.getItemProps?.(x.n.i, {
                 disabled: x.p("disabled"),
+                dim: x.p("dim"),
+                closeOnSelect: x.p("closeOnSelect"),
                 onSelect: (d?: unknown) => x.emit("select", d),
               }),
-              ["wui-menu__item"],
+              [
+                "wui-menu__item",
+                ({ destructive: "wui-menu__item--destructive" } as Record<string, string>)[
+                  String(x.p("color") ?? "default")
+                ],
+              ],
             );
           },
           (pl: Place) => {
-            if (x.p("shortcut") !== undefined) {
+            if (slotted(x, "icon")) {
               el(
                 x,
                 pl,
-                "8",
-                { m: ["span"], sl: ["default"] },
+                "20",
+                { m: ["span", "itemIcon"], sl: ["icon"] },
                 (node: Element) => {
-                  w(x, node, undefined, ["wui-menu__label"]);
+                  w(x, node, x.c.getItemIconProps?.(), ["wui-menu__icon"]);
                 },
                 (pl: Place) => {
-                  slot(x, pl, "default", undefined, 1);
+                  slot(x, pl, "icon");
                 },
               );
-              if (x.p("shortcut") !== undefined) {
-                el(
-                  x,
-                  pl,
-                  "11",
-                  { m: ["span"] },
-                  (node: Element) => {
-                    w(x, node, undefined, ["wui-menu__shortcut"]);
-                  },
-                  (pl: Place) => {
-                    if (isShortcutDefinition(x.p("shortcut") as never)) {
-                      el(
-                        x,
-                        pl,
-                        "13",
-                        { m: ["span"] },
-                        (node: Element) => {
-                          w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
-                        },
-                        (pl: Place) => {
-                          text(
-                            x,
-                            pl,
-                            "14",
-                            (
-                              formatShortcut(
-                                x.p("shortcut") as never,
-                                platform() as never,
-                                kbdStrings as never,
-                                formatFor(locale(x.s.h)) as never,
-                              ) as unknown as Dyn
-                            )?.text,
-                          );
-                        },
-                      );
-                      el(
-                        x,
-                        pl,
-                        "15",
-                        { m: ["span"] },
-                        (node: Element) => {
-                          w(x, node, undefined, ["wui-sr-only"]);
-                        },
-                        (pl: Place) => {
-                          text(
-                            x,
-                            pl,
-                            "16",
-                            (
-                              formatShortcut(
-                                x.p("shortcut") as never,
-                                platform() as never,
-                                kbdStrings as never,
-                                formatFor(locale(x.s.h)) as never,
-                              ) as unknown as Dyn
-                            )?.label,
-                          );
-                        },
-                      );
-                    } else {
-                      text(x, pl, "17", x.p("shortcut"));
-                    }
-                  },
-                );
-              } else {
-              }
             } else {
-              slot(x, pl, "default", undefined, 1);
+              hide(x, [["span", "itemIcon"]]);
             }
-          },
-        );
-      },
-      p: { disabled: [1, false], shortcut: [2] },
-      b: [[checks, { c: { name: "MenuItem", visible: "MenuItem" } }]],
-      sl: { default: [["div", "item", 1]] },
-    },
-    "checkbox-item": {
-      n: "MenuCheckboxItem",
-      r: (x: X, pl: Place) => {
-        el(
-          x,
-          pl,
-          "19",
-          { m: ["div", "item", 1] },
-          (node: Element) => {
-            w(
-              x,
-              node,
-              x.c.getItemProps?.(x.n.i, {
-                type: "checkbox",
-                checked: lv(x.s, x.n, "checked"),
-                disabled: x.p("disabled"),
-                onSelect: (d?: unknown) => x.emit("select", d),
-                onCheckedChange: (v: unknown) => ch(x.s, x.n, "checked", v),
-              }),
-              ["wui-menu__item"],
-            );
-          },
-          (pl: Place) => {
-            el(
-              x,
-              pl,
-              "20",
-              { m: ["span", "itemIndicator"] },
-              (node: Element) => {
-                w(x, node, x.c.getItemIndicatorProps?.(lv(x.s, x.n, "checked")), [
-                  "wui-menu__indicator",
-                ]);
-              },
-              (pl: Place) => {
-                if (lv(x.s, x.n, "checked")) {
-                  advance(
-                    pl,
-                    make(x, pl, "22", () => checkIcon(x.s.h.ownerDocument)),
-                  );
-                } else {
-                }
-              },
-            );
-            if (x.p("shortcut") !== undefined) {
+            if (
+              slotted(x, "icon") ||
+              x.p("description") !== undefined ||
+              x.p("shortcut") !== undefined
+            ) {
               el(
                 x,
                 pl,
-                "24",
+                "23",
                 { m: ["span"], sl: ["default"] },
                 (node: Element) => {
                   w(x, node, undefined, ["wui-menu__label"]);
                 },
                 (pl: Place) => {
                   slot(x, pl, "default", undefined, 1);
+                  if (x.p("description") !== undefined) {
+                    el(
+                      x,
+                      pl,
+                      "26",
+                      { m: ["span"] },
+                      (node: Element) => {
+                        w(x, node, undefined, ["wui-menu__description"]);
+                      },
+                      (pl: Place) => {
+                        text(x, pl, "27", x.p("description"));
+                      },
+                    );
+                  } else {
+                  }
                 },
               );
               if (x.p("shortcut") !== undefined) {
                 el(
                   x,
                   pl,
-                  "27",
+                  "29",
                   { m: ["span"] },
                   (node: Element) => {
                     w(x, node, undefined, ["wui-menu__shortcut"]);
                   },
                   (pl: Place) => {
                     if (isShortcutDefinition(x.p("shortcut") as never)) {
-                      el(
-                        x,
-                        pl,
-                        "29",
-                        { m: ["span"] },
-                        (node: Element) => {
-                          w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
-                        },
-                        (pl: Place) => {
-                          text(
-                            x,
-                            pl,
-                            "30",
-                            (
-                              formatShortcut(
-                                x.p("shortcut") as never,
-                                platform() as never,
-                                kbdStrings as never,
-                                formatFor(locale(x.s.h)) as never,
-                              ) as unknown as Dyn
-                            )?.text,
-                          );
-                        },
-                      );
                       el(
                         x,
                         pl,
                         "31",
                         { m: ["span"] },
                         (node: Element) => {
-                          w(x, node, undefined, ["wui-sr-only"]);
+                          w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
                         },
                         (pl: Place) => {
                           text(
@@ -350,12 +359,36 @@ const family: Family = {
                                 kbdStrings as never,
                                 formatFor(locale(x.s.h)) as never,
                               ) as unknown as Dyn
+                            )?.text,
+                          );
+                        },
+                      );
+                      el(
+                        x,
+                        pl,
+                        "33",
+                        { m: ["span"] },
+                        (node: Element) => {
+                          w(x, node, undefined, ["wui-sr-only"]);
+                        },
+                        (pl: Place) => {
+                          text(
+                            x,
+                            pl,
+                            "34",
+                            (
+                              formatShortcut(
+                                x.p("shortcut") as never,
+                                platform() as never,
+                                kbdStrings as never,
+                                formatFor(locale(x.s.h)) as never,
+                              ) as unknown as Dyn
                             )?.label,
                           );
                         },
                       );
                     } else {
-                      text(x, pl, "33", x.p("shortcut"));
+                      text(x, pl, "35", x.p("shortcut"));
                     }
                   },
                 );
@@ -367,7 +400,159 @@ const family: Family = {
           },
         );
       },
-      p: { disabled: [1, false], shortcut: [2], defaultChecked: [1, false, undefined, "checked"] },
+      p: {
+        disabled: [1, false],
+        dim: [1, false],
+        description: [2],
+        closeOnSelect: [1, true],
+        shortcut: [2],
+        color: [2, "default"],
+      },
+      b: [[checks, { c: { name: "MenuItem", visible: "MenuItem" } }]],
+      sl: {
+        icon: [
+          ["span", "itemIcon"],
+          ["div", "item", 1],
+        ],
+        default: [["div", "item", 1]],
+      },
+      pe: [["span", "itemIcon"]],
+    },
+    "checkbox-item": {
+      n: "MenuCheckboxItem",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "37",
+          { m: ["div", "item", 1] },
+          (node: Element) => {
+            w(
+              x,
+              node,
+              x.c.getItemProps?.(x.n.i, {
+                type: "checkbox",
+                checked: lv(x.s, x.n, "checked"),
+                disabled: x.p("disabled"),
+                closeOnSelect: x.p("closeOnSelect"),
+                onSelect: (d?: unknown) => x.emit("select", d),
+                onCheckedChange: (v: unknown) => ch(x.s, x.n, "checked", v),
+              }),
+              ["wui-menu__item"],
+            );
+          },
+          (pl: Place) => {
+            el(
+              x,
+              pl,
+              "38",
+              { m: ["span", "itemIndicator"] },
+              (node: Element) => {
+                w(x, node, x.c.getItemIndicatorProps?.(lv(x.s, x.n, "checked")), [
+                  "wui-menu__indicator",
+                ]);
+              },
+              (pl: Place) => {
+                if (lv(x.s, x.n, "checked")) {
+                  advance(
+                    pl,
+                    make(x, pl, "40", () => checkIcon(x.s.h.ownerDocument)),
+                  );
+                } else {
+                }
+              },
+            );
+            if (x.p("shortcut") !== undefined) {
+              el(
+                x,
+                pl,
+                "42",
+                { m: ["span"], sl: ["default"] },
+                (node: Element) => {
+                  w(x, node, undefined, ["wui-menu__label"]);
+                },
+                (pl: Place) => {
+                  slot(x, pl, "default", undefined, 1);
+                },
+              );
+              if (x.p("shortcut") !== undefined) {
+                el(
+                  x,
+                  pl,
+                  "45",
+                  { m: ["span"] },
+                  (node: Element) => {
+                    w(x, node, undefined, ["wui-menu__shortcut"]);
+                  },
+                  (pl: Place) => {
+                    if (isShortcutDefinition(x.p("shortcut") as never)) {
+                      el(
+                        x,
+                        pl,
+                        "47",
+                        { m: ["span"] },
+                        (node: Element) => {
+                          w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
+                        },
+                        (pl: Place) => {
+                          text(
+                            x,
+                            pl,
+                            "48",
+                            (
+                              formatShortcut(
+                                x.p("shortcut") as never,
+                                platform() as never,
+                                kbdStrings as never,
+                                formatFor(locale(x.s.h)) as never,
+                              ) as unknown as Dyn
+                            )?.text,
+                          );
+                        },
+                      );
+                      el(
+                        x,
+                        pl,
+                        "49",
+                        { m: ["span"] },
+                        (node: Element) => {
+                          w(x, node, undefined, ["wui-sr-only"]);
+                        },
+                        (pl: Place) => {
+                          text(
+                            x,
+                            pl,
+                            "50",
+                            (
+                              formatShortcut(
+                                x.p("shortcut") as never,
+                                platform() as never,
+                                kbdStrings as never,
+                                formatFor(locale(x.s.h)) as never,
+                              ) as unknown as Dyn
+                            )?.label,
+                          );
+                        },
+                      );
+                    } else {
+                      text(x, pl, "51", x.p("shortcut"));
+                    }
+                  },
+                );
+              } else {
+              }
+            } else {
+              slot(x, pl, "default", undefined, 1);
+            }
+          },
+        );
+      },
+      p: {
+        disabled: [1, false],
+        closeOnSelect: [1, true],
+        shortcut: [2],
+        defaultChecked: [1, false, undefined, "checked"],
+      },
       lm: { checked: ["checked-change", "defaultChecked"] },
       b: [[checks, { c: { name: "MenuCheckboxItem", visible: "MenuCheckboxItem" } }]],
       sl: { default: [["div", "item", 1]] },
@@ -379,7 +564,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "35",
+          "53",
           { m: ["div", "item", 1] },
           (node: Element) => {
             w(
@@ -389,6 +574,7 @@ const family: Family = {
                 type: "radio",
                 checked: x.p("checked"),
                 disabled: x.p("disabled"),
+                closeOnSelect: x.p("closeOnSelect"),
                 onSelect: () => x.emit("select", x.p("value")),
               }),
               ["wui-menu__item"],
@@ -398,14 +584,14 @@ const family: Family = {
             el(
               x,
               pl,
-              "36",
+              "54",
               { m: ["span", "itemIndicator"] },
               (node: Element) => {
                 w(x, node, x.c.getItemIndicatorProps?.(x.p("checked")), ["wui-menu__indicator"]);
               },
               (pl: Place) => {
                 if (x.p("checked")) {
-                  lit(x, pl, "38", "●");
+                  lit(x, pl, "56", "●");
                 } else {
                 }
               },
@@ -413,7 +599,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "39",
+              "57",
               { m: ["span"], sl: ["default"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-menu__label"]);
@@ -426,7 +612,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "42",
+                "60",
                 { m: ["span"] },
                 (node: Element) => {
                   w(x, node, undefined, ["wui-menu__shortcut"]);
@@ -436,7 +622,7 @@ const family: Family = {
                     el(
                       x,
                       pl,
-                      "44",
+                      "62",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
@@ -445,7 +631,7 @@ const family: Family = {
                         text(
                           x,
                           pl,
-                          "45",
+                          "63",
                           (
                             formatShortcut(
                               x.p("shortcut") as never,
@@ -460,7 +646,7 @@ const family: Family = {
                     el(
                       x,
                       pl,
-                      "46",
+                      "64",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, ["wui-sr-only"]);
@@ -469,7 +655,7 @@ const family: Family = {
                         text(
                           x,
                           pl,
-                          "47",
+                          "65",
                           (
                             formatShortcut(
                               x.p("shortcut") as never,
@@ -482,7 +668,7 @@ const family: Family = {
                       },
                     );
                   } else {
-                    text(x, pl, "48", x.p("shortcut"));
+                    text(x, pl, "66", x.p("shortcut"));
                   }
                 },
               );
@@ -491,7 +677,13 @@ const family: Family = {
           },
         );
       },
-      p: { disabled: [1, false], shortcut: [2], value: [2], checked: [1, false] },
+      p: {
+        disabled: [1, false],
+        shortcut: [2],
+        value: [2],
+        checked: [1, false],
+        closeOnSelect: [1, true],
+      },
       b: [
         [checks, { c: { name: "MenuRadioItem", visible: "MenuRadioItem" } }],
         [unique, ["Menu", "MenuRadioItem"]],
@@ -505,7 +697,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "49",
+          "67",
           { m: ["div", "group", 1] },
           (node: Element) => {
             w(x, node, x.c.getGroupProps?.(x.n.v.has("key") ? x.n.v.get("key") : pid(x)), []);
@@ -525,7 +717,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "51",
+          "69",
           { m: ["div", "label", 1] },
           (node: Element) => {
             w(x, node, x.c.getLabelProps?.(it(x, "key")), []);
@@ -541,7 +733,7 @@ const family: Family = {
     separator: {
       n: "MenuSeparator",
       r: (x: X, pl: Place) => {
-        el(x, pl, "53", { m: ["div", "separator", 1] }, (node: Element) => {
+        el(x, pl, "71", { m: ["div", "separator", 1] }, (node: Element) => {
           w(x, node, x.c.getSeparatorProps?.(), ["wui-menu__separator"]);
         });
       },
@@ -550,12 +742,16 @@ const family: Family = {
   k: [
     "checkbox-item",
     "content",
+    "contextTrigger",
     "group",
     "item",
+    "itemIcon",
     "itemIndicator",
     "label",
     "radio-item",
     "separator",
+    "sheet",
+    "title",
     "trigger",
   ],
   models: { open: [1, "open-change", (x: X) => x.c.isOpen?.(), "defaultOpen"] },

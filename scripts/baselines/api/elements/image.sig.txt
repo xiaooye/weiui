@@ -1,0 +1,29 @@
+WuiImageElement	class WuiImageElement extends WuiElement<WuiImageEventMap>
+WuiImageElement.alt	alt: string | undefined
+WuiImageElement.badge	badge: string | undefined
+WuiImageElement.badgeTone	badgeTone: "default" | "danger"
+WuiImageElement.fade	fade: "none" | "bottom"
+WuiImageElement.fallbackDirection	fallbackDirection: "horizontal" | "vertical"
+WuiImageElement.fallbackText	fallbackText: string | undefined
+WuiImageElement.fallbackTone	fallbackTone: "default" | "name"
+WuiImageElement.family	static readonly family: Family
+WuiImageElement.fit	fit: ImageFit
+WuiImageElement.loading	loading: "lazy" | "eager"
+WuiImageElement.position	position: string | undefined
+WuiImageElement.priority	priority: boolean
+WuiImageElement.progress	progress: number | undefined
+WuiImageElement.radius	radius: "none" | "sm" | "base" | "md" | "lg" | "full"
+WuiImageElement.ratio	ratio: number | string | undefined
+WuiImageElement.scrim	scrim: number | undefined
+WuiImageElement.sizes	sizes: string | undefined
+WuiImageElement.soft	soft: boolean
+WuiImageElement.src	src: string | undefined
+WuiImageElement.srcSet	srcSet: string | undefined
+WuiImageElement.width	width: string | number | undefined
+WuiImageEventMap	interface WuiImageEventMap extends HTMLElementEventMap
+WuiImageEventMap.badge	badge: CustomEvent<unknown>
+WuiImageEventMap.retry	retry: CustomEvent<unknown>
+defineImage	function defineImage(): void
+internal:Family	as in elements/index.sig.txt
+internal:ImageFit	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -15,6 +15,10 @@
   .wui-button-group > .wui-button:not(:last-child) {
     border-inline-end: 1px solid color-mix(in oklch, var(--wui-color-border) 70%, transparent);
   }
+  /* The group clips what reaches past its buttons: here the smallest is as tall as the target. */
+  .wui-button-group:not(.wui-button-group--spaced) > .wui-button--xs {
+    min-block-size: max(32px, var(--wui-size-target));
+  }
   .wui-button-group > .wui-button:first-child {
     border-start-start-radius: var(--wui-shape-radius-md);
     border-end-start-radius: var(--wui-shape-radius-md);

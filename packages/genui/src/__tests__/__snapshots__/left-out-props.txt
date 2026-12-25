@@ -1,3 +1,6 @@
+Stack.paddingInline: the node's `layout.padding` says it
+Stack.paddingBlock: the node's `layout.padding` says it
+Stack.tone: it is for what lies over a picture, and a document lays nothing over one
 Stack.children: a node's children are its `children`
 Stack.asChild: clones a child element, and a document has none
 Grid.templateColumns: a free CSS string: a document sets columns
@@ -5,10 +8,15 @@ Grid.templateRows: a free CSS string: a document never writes CSS
 Grid.templateAreas: a free CSS string: a document never writes CSS
 Grid.autoColumns: a free CSS string: a document never writes CSS
 Grid.autoRows: a free CSS string: a document never writes CSS
+Grid.paddingInline: the node's `layout.padding` says it
+Grid.paddingBlock: the node's `layout.padding` says it
 Grid.children: a node's children are its `children`
 Grid.asChild: clones a child element, and a document has none
 Container.children: a node's children are its `children`
 Container.asChild: clones a child element, and a document has none
+Card.tint: it is a service's or a cover's color, which the host picks
+Card.scheme: it is for what is shown by its own light, and a document shows no such thing
+Card.picture: a document lays nothing over a picture
 Card.children: a node's children are its `children`
 Card.asChild: clones a child element, and a document has none
 Card.header.children: a node's children are its `children`
@@ -19,6 +27,7 @@ Card.footer.children: a node's children are its `children`
 Card.footer.asChild: clones a child element, and a document has none
 Divider.children: a node's children are its `children`
 Heading.children: a node's children are its `children`
+Text.focus: which line's turn it is changes as something plays: a document stands still
 Text.children: a node's children are its `children`
 Code.children: a node's children are its `children`
 Kbd.children: a node's children are its `children`
@@ -113,12 +122,21 @@ Select.closedContent: not a prop of Select/SelectTrigger/SelectValue
 Select.loop: not a prop of Select/SelectTrigger/SelectValue
 Slider.value: its state: bind `value` to data
 Slider.defaultValue: its state: bind `value` to data
+Slider.variant: a line is a player's: a document plays nothing
+Slider.buffered: a line is a player's: a document plays nothing
+Slider.marks: a line is a player's: a document plays nothing
+Slider.rate: a line is a player's: a document plays nothing
 Slider.formatValueText: a function
+Slider.lineWidth: a line is a player's: a document plays nothing
+Slider.handleSize: a line is a player's: a document plays nothing
 Slider.form: names a form element of the host page
+Slider.handle: a line is a player's: a document plays nothing
 Slider.onValueChange: a function
 Slider.onValueCommit: a function
+Slider.hint: no JSON form (ReactNode | ((scope: { value: number; label: string | undefined; }) => ReactNode))
 Slider.children: a node's children are its `children`
 Slider.id: ids in the page belong to the host
+Slider.showHint: not a prop of Slider
 Slider.labelledBy: ids in the page belong to the host
 Slider.describedBy: ids in the page belong to the host
 Slider.measure: a function or accessor in the specification
@@ -360,8 +378,12 @@ Dialog.children: a node's children are its `children`
 Dialog.trigger.children: a node's children are its `children`
 Dialog.trigger.asChild: clones a child element, and a document has none
 Dialog.trigger.disabled: the Button it holds is disabled or not
+Dialog.content.tone: it is for a film or a picture that fills the window
+Dialog.content.keepDock: the dock is the host's
+Dialog.content.swipeable: only a dialog that covers the window is pulled down
 Dialog.content.onInteractOutside: a function
 Dialog.content.onEscapeKeyDown: a function
+Dialog.content.placement: it is for a search, whose height follows what is typed
 Dialog.content.to: where the content renders is the host's page, not the document's
 Dialog.content.inline: where the content renders is the host's page, not the document's
 Dialog.content.children: a node's children are its `children`
@@ -379,17 +401,23 @@ Dialog.ignoreHandledEscape: not a prop of Dialog
 Dialog.locale: the document's locale applies
 Dialog.strings: no JSON form in the specification
 Drawer.id: ids in the page belong to the host
+Drawer.snapPoints: how much of the page it covers is the host's to say
+Drawer.snap: how much of the page it covers is the host's to say
+Drawer.dragFrom: how a finger pulls it is the host's to say
 Drawer.open: its state: bind `open` to data
 Drawer.defaultOpen: its state: bind `open` to data
+Drawer.onSnapChange: a function
 Drawer.onOpenChange: a function
 Drawer.children: a node's children are its `children`
 Drawer.trigger.children: a node's children are its `children`
 Drawer.trigger.asChild: clones a child element, and a document has none
 Drawer.trigger.disabled: the Button it holds is disabled or not
+Drawer.content.title: `label` names it, and a Heading in it is its title
 Drawer.content.onInteractOutside: a function
 Drawer.content.onEscapeKeyDown: a function
 Drawer.content.to: where the content renders is the host's page, not the document's
 Drawer.content.inline: where the content renders is the host's page, not the document's
+Drawer.content.onBack: a function
 Drawer.content.children: a node's children are its `children`
 Drawer.content.asChild: clones a child element, and a document has none
 Drawer.close.children: a node's children are its `children`
@@ -448,6 +476,7 @@ Menu.content.inline: where the content renders is the host's page, not the docum
 Menu.content.children: a node's children are its `children`
 Menu.content.asChild: clones a child element, and a document has none
 Menu.item.onSelect: a function
+Menu.item.icon: a mark the component draws: a document carries no icons
 Menu.item.children: a node's children are its `children`
 Menu.separator.children: a node's children are its `children`
 Menu.label.children: a node's children are its `children`
@@ -458,6 +487,7 @@ Menu.loop: not a prop of Menu
 Menu.highlightOnOpen: not a prop of Menu
 Menu.triggerAction: not a prop of Menu
 Menu.closedContent: not a prop of Menu
+Menu.scheduler: a function or accessor in the specification
 Spacer.children: a node's children are its `children`
 AspectRatio.children: a node's children are its `children`
 AspectRatio.asChild: clones a child element, and a document has none

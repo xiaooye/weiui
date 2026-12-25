@@ -111,6 +111,14 @@
       "types": "./dist/app-bar.d.ts",
       "import": "./dist/app-bar.js"
     },
+    "./app-shell": {
+      "types": "./dist/app-shell.d.ts",
+      "import": "./dist/app-shell.js"
+    },
+    "./app-shell-notice": {
+      "types": "./dist/app-shell-notice.d.ts",
+      "import": "./dist/app-shell-notice.js"
+    },
     "./aspect-ratio": {
       "types": "./dist/aspect-ratio.d.ts",
       "import": "./dist/aspect-ratio.js"
@@ -227,6 +235,14 @@
       "types": "./dist/heading.d.ts",
       "import": "./dist/heading.js"
     },
+    "./icon-tile": {
+      "types": "./dist/icon-tile.d.ts",
+      "import": "./dist/icon-tile.js"
+    },
+    "./image": {
+      "types": "./dist/image.d.ts",
+      "import": "./dist/image.js"
+    },
     "./input": {
       "types": "./dist/input.d.ts",
       "import": "./dist/input.js"
@@ -250,6 +266,18 @@
     "./link": {
       "types": "./dist/link.d.ts",
       "import": "./dist/link.js"
+    },
+    "./list": {
+      "types": "./dist/list.d.ts",
+      "import": "./dist/list.js"
+    },
+    "./list-group": {
+      "types": "./dist/list-group.d.ts",
+      "import": "./dist/list-group.js"
+    },
+    "./list-item": {
+      "types": "./dist/list-item.d.ts",
+      "import": "./dist/list-item.js"
     },
     "./menu": {
       "types": "./dist/menu.d.ts",
@@ -275,6 +303,10 @@
       "types": "./dist/progress-bar.d.ts",
       "import": "./dist/progress-bar.js"
     },
+    "./prose": {
+      "types": "./dist/prose.d.ts",
+      "import": "./dist/prose.js"
+    },
     "./radio-group": {
       "types": "./dist/radio-group.d.ts",
       "import": "./dist/radio-group.js"
@@ -282,6 +314,10 @@
     "./rating": {
       "types": "./dist/rating.d.ts",
       "import": "./dist/rating.js"
+    },
+    "./scroll-area": {
+      "types": "./dist/scroll-area.d.ts",
+      "import": "./dist/scroll-area.js"
     },
     "./search-input": {
       "types": "./dist/search-input.d.ts",
@@ -382,6 +418,10 @@
     "./tree-view": {
       "types": "./dist/tree-view.d.ts",
       "import": "./dist/tree-view.js"
+    },
+    "./virtual-list": {
+      "types": "./dist/virtual-list.d.ts",
+      "import": "./dist/virtual-list.js"
     },
     "./visually-hidden": {
       "types": "./dist/visually-hidden.d.ts",

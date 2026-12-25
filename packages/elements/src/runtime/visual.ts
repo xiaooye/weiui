@@ -19,9 +19,10 @@ const Base: typeof HTMLElement =
 
 /**
  * A prop: its kind (1 boolean, 2 string, 4 number, 6 a number where it reads as one, else the
- * string) and its value while its attribute is absent.
+ * string, 12 a number or, of several words, the list of them) and its value while its attribute is
+ * absent: `null` for a flag whose `false` is not the same as leaving it out.
  */
-export type VisualProp = readonly [kind: 1 | 2 | 4 | 6, absent?: unknown];
+export type VisualProp = readonly [kind: 1 | 2 | 4 | 6 | 12, absent?: unknown];
 
 /** Writes one part: `node` is the consumer's, `host` the element, whose props are its properties. */
 export type VisualRender = (node: HTMLElement, host: never) => void;
@@ -32,7 +33,7 @@ export interface VisualFamily {
   readonly t: string;
   /** Every `data-part` it finds among the consumer's nodes (the interactive elements read it too). */
   readonly k: readonly string[];
-  /** Its props, by name: each an attribute in kebab case and a property of the element. */
+  /** Its props, by property: each a property of the element and an attribute in kebab case. */
   readonly p: Readonly<Record<string, VisualProp>>;
   /**
    * Where the root is an element the consumer writes inside (a heading's `<h2>`): the tags it may
@@ -44,6 +45,8 @@ export interface VisualFamily {
   /** Writes each part, by its `data-part`; the attributes of the parts that their props are. */
   readonly parts?: Readonly<Record<string, VisualRender>>;
   readonly a?: readonly string[];
+  /** Writes each of its children marked with one of its named `slot`s. */
+  readonly s?: Readonly<Record<string, VisualRender>>;
 }
 
 /** Scoped overrides supplied by connectDefaults, without importing the scope observer. */
@@ -93,6 +96,10 @@ export function put(
 
 const kebab = (text: string) => text.replace(/(?<=[a-z0-9])(?=[A-Z])/g, "-").toLowerCase();
 
+/** Whether something in `host` is marked with its slot `name`. */
+export const slotted = (host: Element, name: string): boolean =>
+  Array.from(host.children).some((child) => child.slot === name);
+
 /** The element that owns a node marked as `part`: the nearest `wui-*` around it that finds that part. */
 function ownerOf(node: Element, part: string): Element | null {
   let nearest: Element | null = null;
@@ -122,14 +129,14 @@ export class WuiVisualElement extends Base {
 
   connectedCallback(): void {
     this.#write();
-    const { parts, o, a = [] } = (this.constructor as typeof WuiVisualElement).family;
-    if (!parts && !o) return;
+    const { parts, o, s, a = [] } = (this.constructor as typeof WuiVisualElement).family;
+    if (!parts && !o && !s) return;
     // What it holds comes after it as a parser reads the page, and later as a page adds it.
     this.#seen = new MutationObserver(() => this.#write());
     this.#seen.observe(this, {
       childList: true,
       subtree: true,
-      attributeFilter: ["data-part", ...a],
+      attributeFilter: ["data-part", "slot", ...a],
     });
   }
 
@@ -143,7 +150,7 @@ export class WuiVisualElement extends Base {
   }
 
   #write(): void {
-    const { r, parts, o } = (this.constructor as typeof WuiVisualElement).family;
+    const { r, parts, o, s } = (this.constructor as typeof WuiVisualElement).family;
     const root = o ? rootIn(this, o[0])[0] : this;
     if (root) r(root, this as never);
     else if (o) {
@@ -165,6 +172,9 @@ export class WuiVisualElement extends Base {
         if (!(error instanceof ReferenceError)) throw error;
       }
     }
+    if (s)
+      for (const child of Array.from(this.children))
+        s[child.slot]?.(child as HTMLElement, this as never);
     if (!parts) return;
     for (const node of Array.from(this.querySelectorAll<HTMLElement>("[data-part]"))) {
       const part = node.getAttribute("data-part") as string;
@@ -188,15 +198,20 @@ export function defineVisual(tag: string, element: typeof WuiVisualElement): voi
       get(this: HTMLElement) {
         const raw =
           this.getAttribute(attribute) ?? (o?.[1] === name ? rootIn(this, o[0])[1] : undefined);
-        if (raw == null) return variants.get(this)?.[name] ?? none;
+        if (raw == null) return variants.get(this)?.[name] ?? none ?? undefined;
         if (kind === 1) return raw !== "false";
+        if (kind === 12) {
+          const all = raw.split(/\s+/).filter(Boolean).map(Number);
+          return all.length > 1 ? all : (all[0] ?? none);
+        }
         if (kind === 2 || raw.trim() === "" || Number.isNaN(Number(raw)))
           return kind === 4 ? none : raw;
         return Number(raw);
       },
       set(this: HTMLElement, value: unknown) {
-        if (absent(value) && !(kind === 1 && none)) this.removeAttribute(attribute);
-        else this.setAttribute(attribute, value === true ? "" : String(value));
+        if (value == null || (value === false && !(kind === 1 && (none || none === null))))
+          this.removeAttribute(attribute);
+        else this.setAttribute(attribute, value === true ? "" : [value].flat().join(" "));
       },
     });
   }

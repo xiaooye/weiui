@@ -49,6 +49,8 @@ export function useMenu(options: UseMenuOptions = {}): MenuController {
       closedContent: "unmounted",
     }),
   );
+  // A long press under way when the menu goes opens nothing.
+  useEffect(() => () => controller.cancelPending(), [controller]);
   return controller;
 }
 

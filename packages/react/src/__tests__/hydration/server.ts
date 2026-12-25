@@ -47,15 +47,24 @@ export function asServer<Result>(render: () => Result): Result {
  */
 export const hydrationExclusions: Record<string, string> = {
   Avatar: "no behavior scenario or fixture renders it",
+  AppShell: "no behavior scenario or fixture renders it",
+  AppShellNotice: "no behavior scenario or fixture renders it",
   AvatarGroup: "no behavior scenario or fixture renders it",
   Chart: "an ecosystem integration on its own subpath, with no behavior scenario",
   DataTable: "an ecosystem integration on its own subpath, with no behavior scenario",
   Editor: "an ecosystem integration on its own subpath, with no behavior scenario",
   Form: "no behavior scenario of its own (the scenarios' form harness is a plain <form>)",
   GridItem: "a part of Grid, with no scenario of its own: hydrated inside Grid's fixture",
+  Image: "no behavior scenario or fixture renders it",
+  List: "no behavior scenario or fixture renders it",
+  ListGroup: "no behavior scenario or fixture renders it",
+  ListItem: "no behavior scenario or fixture renders it",
+  Prose: "no behavior scenario or fixture renders it",
+  ScrollArea: "no behavior scenario or fixture renders it",
   StackItem: "a part of Stack, with no scenario of its own: hydrated inside Stack's fixture",
   SidebarSubMenu:
     "a part of Sidebar, with no scenario of its own: hydrated inside Sidebar's fixture",
   Toaster: "the region Toast's fixture renders, with no scenario of its own: hydrated there",
   TooltipProvider: "no behavior scenario or fixture renders it",
+  VirtualList: "no behavior scenario or fixture renders it",
 };

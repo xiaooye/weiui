@@ -1,0 +1,26 @@
+// Generated from packages/core/src/blueprint/components/app-shell.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 49d5785bc3283516
+export {
+  AppShell,
+  AppShellActions,
+  type AppShellActionsProps,
+  AppShellBar,
+  type AppShellBarProps,
+  AppShellDock,
+  type AppShellDockProps,
+  AppShellIndex,
+  AppShellIndexGroup,
+  type AppShellIndexGroupProps,
+  AppShellIndexItem,
+  type AppShellIndexItemProps,
+  type AppShellIndexProps,
+  AppShellMain,
+  type AppShellMainProps,
+  AppShellNav,
+  AppShellNavItem,
+  type AppShellNavItemProps,
+  type AppShellNavProps,
+  AppShellPane,
+  type AppShellPaneProps,
+  type AppShellProps,
+} from "./AppShell";

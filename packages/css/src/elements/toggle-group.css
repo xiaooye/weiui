@@ -11,7 +11,14 @@
   .wui-toggle-group--vertical {
     flex-direction: column;
   }
+  .wui-toggle-group--full-width {
+    display: flex;
+  }
+  .wui-toggle-group--full-width > .wui-toggle-group__item {
+    flex: 1 0 auto;
+  }
   .wui-toggle-group__item {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -24,6 +31,13 @@
     cursor: pointer;
     font-size: var(--wui-font-size-sm);
     color: var(--wui-color-muted-foreground);
+  }
+  /* Drawn lower than the target, it takes a press over the rest of it, out of the layout. */
+  .wui-toggle-group__item::after {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, calc((100% - var(--wui-size-target)) / 2));
+    inset-inline: 0;
   }
   @media (hover: hover) {
     .wui-toggle-group__item:hover {
@@ -46,6 +60,22 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+  /* Plain: no tray, a pressed item lightly tinted. An item is drawn lower than the target where a
+     finger may press it, and its `::after` reaches the rest; rows keep that much apart. */
+  .wui-toggle-group--plain {
+    --wui-toggle-group-block: max(32px, min(36px, var(--wui-size-target)));
+    gap: max(2px, calc(var(--wui-size-target) - var(--wui-toggle-group-block))) 2px;
+    padding: 0;
+    background-color: transparent;
+  }
+  .wui-toggle-group--plain .wui-toggle-group__item {
+    padding-inline: var(--wui-spacing-3\.5);
+    border-radius: var(--wui-shape-radius-base);
+  }
+  .wui-toggle-group--plain .wui-toggle-group__item[data-active] {
+    background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+    box-shadow: none;
+  }
   /* Sizes */
   .wui-toggle-group--sm .wui-toggle-group__item {
     min-block-size: max(36px, var(--wui-size-target));
@@ -59,6 +89,12 @@
     padding-inline: var(--wui-spacing-4);
     font-size: var(--wui-font-size-base);
   }
+  .wui-toggle-group--plain.wui-toggle-group--lg {
+    --wui-toggle-group-block: 48px;
+  }
+  .wui-toggle-group--plain .wui-toggle-group__item {
+    min-block-size: var(--wui-toggle-group-block);
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     .wui-toggle-group__item {
@@ -69,8 +105,9 @@
   }
 
   @media (forced-colors: active) {
-    /* Pressed is a raised fill: it gets the system's selection colors. */
-    .wui-toggle-group__item[data-active] {
+    /* Pressed is a raised or a tinted fill: it gets the system's selection colors. */
+    .wui-toggle-group__item[data-active],
+    .wui-toggle-group--plain .wui-toggle-group__item[data-active] {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;

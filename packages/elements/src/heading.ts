@@ -1,18 +1,29 @@
 // Generated from packages/core/src/blueprint/components/heading.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated f12af81df6f902a4
+// @generated df25847bbba29822
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** Heading's plan, compiled: what the element writes on its root and its parts. */
 const family: VisualFamily = {
   t: "heading",
   k: [],
-  p: { level: [4, 2] },
+  p: { level: [4, 2], size: [6], lines: [4] },
   o: ["h(1|2|3|4|5|6)", "level"],
   r: (node: HTMLElement, host: WuiHeadingElement) => {
     put(
       node,
-      ["wui-heading", host.level === undefined ? undefined : `wui-heading--${host.level}`],
+      [
+        "wui-heading",
+        !(host.size !== undefined)
+          ? host.level === undefined
+            ? undefined
+            : `wui-heading--${host.level}`
+          : undefined,
+        host.size === undefined ? undefined : `wui-heading--${host.size}`,
+        host.lines !== undefined ? "wui-lines" : undefined,
+      ],
       { "data-wui-component": "heading", "data-part": "root" },
+      {},
+      { "--wui-lines": host.lines },
     );
   },
 };
@@ -30,6 +41,19 @@ export class WuiHeadingElement extends WuiVisualElement {
    * says. Default: 2.
    */
   declare level: 1 | 2 | 3 | 4 | 5 | 6;
+
+  /**
+   * The level it looks like, where its place in the outline asks for another size. Default: its
+   * `level`. `display` is larger than any of them, for the first words of a page. The `size`
+   * attribute.
+   */
+  declare size: 2 | 3 | 4 | 5 | "display" | undefined;
+
+  /**
+   * The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of
+   * the page and a copy still have all of it. The `lines` attribute.
+   */
+  declare lines: number | undefined;
 }
 
 /** Registers `<wui-heading>`; safe to call more than once. */

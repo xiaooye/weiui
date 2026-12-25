@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e6c30ff4b29f1ccb -->
+<!-- @generated a9f82b0fc0ffca4f -->
 <script lang="ts">
 import { partProps } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
@@ -12,10 +12,10 @@ const root = DialogContext.get("DialogClose");
 </script>
 
 {#if child}
-  {@render child({ props: { ...partProps(root.controller.getCloseProps({ label: children !== undefined ? null : undefined }), rest), class: ["wui-dialog__close", className] } })}
+  {@render child({ props: { ...partProps(root.controller.getCloseProps({ label: (child !== undefined || children !== undefined) ? null : undefined }), rest), class: ["wui-dialog__close", className] } })}
 {:else}
   <button
-    {...partProps(root.controller.getCloseProps({ label: children !== undefined ? null : undefined }), rest)}
+    {...partProps(root.controller.getCloseProps({ label: (child !== undefined || children !== undefined) ? null : undefined }), rest)}
     class={["wui-dialog__close", className]}
     {@attach diagnosed({"name":"DialogClose","visible":"DialogClose"}, child !== undefined)}
   >

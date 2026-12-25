@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c21d0004ff4012b4
+// @generated 2cca0e776eb0b608
 import { type InputPurpose, inputStrings } from "@weiui/core";
 import { createInputController } from "@weiui/core/controllers";
 import { clearInput } from "./runtime/actions.js";
@@ -48,6 +48,7 @@ const family: Family = {
                 ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
                   String(x.p("size"))
                 ],
+                ({ bare: "wui-input--bare" } as Record<string, string>)[String(x.p("variant"))],
               ],
               { hn: 1 },
             );
@@ -103,6 +104,7 @@ const family: Family = {
                   ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
                     String(x.p("size"))
                   ],
+                  ({ bare: "wui-input--bare" } as Record<string, string>)[String(x.p("variant"))],
                 ],
                 {
                   a: {
@@ -240,6 +242,7 @@ const family: Family = {
               ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
                 String(x.p("size"))
               ],
+              ({ bare: "wui-input--bare" } as Record<string, string>)[String(x.p("variant"))],
             ],
             {
               a: {
@@ -279,6 +282,7 @@ const family: Family = {
       disabled: [1],
       readOnly: [1, false],
       size: [2, "md"],
+      variant: [2, "field"],
     },
     o: ["input", "input", 1],
     fw: ["input", "input"],
@@ -364,6 +368,13 @@ export class WuiInputElement extends WuiElement<WuiInputEventMap> {
 
   /** @remarks Height, padding and typography scale of the input. */
   declare size: "sm" | "md" | "lg";
+
+  /**
+   * @remarks `bare` has no frame and no ground: the one field of a panel that is all about it. It
+   * has no focus ring either: the panel around it is what shows that one is in it, as a dialog
+   * that opens with it does.
+   */
+  declare variant: "field" | "bare";
 
   /**
    * The value now: setting it changes it without an event. Its attribute `value` is where it

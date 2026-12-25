@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated bee6542dd9208676
+// @generated abf1b1d0c5dfe52b
 import {
   announceFormValue,
   createFileUploadController,
@@ -8,6 +8,7 @@ import {
   fieldValidityProps,
   fileNames,
   fileUploadStrings,
+  fillFileInput,
   formFieldInvalid,
   keyedEntries,
 } from "@weiui/core";
@@ -15,7 +16,7 @@ import { defineComponent, Fragment, h, type PropType, ref, useId } from "vue";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed } from "../binding/diagnostics";
-import { openFilePicker, setFiles, useFormReset, useSync } from "../binding/page";
+import { openFilePicker, useFormReset, useSync } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
@@ -119,7 +120,7 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
     const partId = useId();
     useSync(
       () => binding.read().getFiles(),
-      () => setFiles(input.value, binding.read().getFiles()),
+      () => fillFileInput(input.value, binding.read().getFiles()),
     );
     useSync(
       () => binding.read().getFiles(),

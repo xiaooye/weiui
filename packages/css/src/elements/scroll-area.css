@@ -1,0 +1,299 @@
+/*
+ * A part of the page that scrolls by itself. It fills what it stands in; with a `maxHeight` it is as
+ * tall as what it holds, up to that, and along the line as tall as that is. Only what it holds is
+ * inset: the scroll bar stays at the edge.
+ */
+
+/* How far the fade at each end reaches: typed, so that it comes and goes over a moment. */
+@property --wui-scroll-area-fade-start {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --wui-scroll-area-fade-end {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer wui-elements {
+  .wui-scroll-area {
+    /* Its own: not that of an area around it. */
+    --wui-scroll-area-inset: initial;
+    --wui-scroll-area-fade-size: initial;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: 0;
+    block-size: 100%;
+  }
+  .wui-scroll-area--bounded {
+    flex: 0 1 auto;
+    block-size: auto;
+  }
+  /* A Stack or a Grid it stands in, under something else, hands on the height it is given. */
+  :is(.wui-stack, .wui-grid):has(> .wui-scroll-area--fill) {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    block-size: 100%;
+  }
+  .wui-scroll-area__viewport {
+    --wui-scroll-area-top: 0px;
+    position: relative;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: hidden auto;
+    overscroll-behavior-block: contain;
+  }
+  /* The room of the bar is kept while there is none: what it holds keeps its width as it grows. */
+  .wui-scroll-area--gutter > .wui-scroll-area__viewport {
+    scrollbar-gutter: stable;
+  }
+  .wui-scroll-area__viewport:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  .wui-scroll-area__content {
+    padding-inline: var(--wui-scroll-area-inset, 0px);
+  }
+
+  /*
+   * One that fills its place keeps clear of what lies over its ends, inside what it scrolls: the
+   * shell around it says how much. What it holds is clear of that already.
+   */
+  .wui-scroll-area--fill > .wui-scroll-area__viewport {
+    --wui-scroll-area-top: var(--wui-scroll-inset-start, 0px);
+    padding-block: var(--wui-scroll-inset-start, 0px) var(--wui-scroll-inset-end, 0px);
+    scroll-padding-block: var(--wui-scroll-inset-start, 0px) var(--wui-scroll-inset-end, 0px);
+  }
+  .wui-scroll-area--fill > .wui-scroll-area__viewport > .wui-scroll-area__content {
+    --wui-scroll-inset-start: 0px;
+    --wui-scroll-inset-end: 0px;
+  }
+
+  /*
+   * A VirtualList holds in place itself what the reader looks at; and a scroll bar that comes with
+   * its rows takes no width from their lanes.
+   */
+  .wui-scroll-area__viewport:has(.wui-virtual-list) {
+    overflow-anchor: none;
+    scrollbar-gutter: stable;
+  }
+
+  /* ── Along the line ────────────────────────────────────────────────────────────────────────── */
+
+  .wui-scroll-area[data-orientation="horizontal"]:not(.wui-scroll-area--snap-center) {
+    flex: 0 1 auto;
+    min-block-size: auto;
+    block-size: auto;
+  }
+  .wui-scroll-area[data-orientation="horizontal"] > .wui-scroll-area__viewport {
+    overflow: auto hidden;
+    /* Up and down it is the page around it that scrolls. */
+    overscroll-behavior: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: var(--wui-scroll-area-inset, 0px);
+  }
+  .wui-scroll-area[data-orientation="horizontal"]
+    > .wui-scroll-area__viewport
+    > .wui-scroll-area__content {
+    display: flex;
+    inline-size: max-content;
+    min-inline-size: 100%;
+  }
+  .wui-scroll-area[data-orientation="horizontal"]
+    > .wui-scroll-area__viewport
+    > .wui-scroll-area__content
+    > * {
+    flex: none;
+  }
+
+  /* Its two buttons are for a mouse, which cannot swipe; Core stands them level with its pictures. */
+  .wui-scroll-area__control {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    place-items: center;
+    inline-size: max(44px, var(--wui-size-target));
+    block-size: max(44px, var(--wui-size-target));
+    margin-inline: var(--wui-scroll-area-inset, var(--wui-spacing-2));
+    border: 1px solid transparent;
+    border-radius: var(--wui-shape-radius-full);
+    color: var(--wui-color-foreground);
+    background-color: var(--wui-surface-overlay);
+    box-shadow: var(--wui-elevation-3);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wui-scroll-area__control {
+      display: grid;
+    }
+    .wui-scroll-area__control:hover {
+      background-color: color-mix(
+        in oklch,
+        var(--wui-color-foreground) 7%,
+        var(--wui-surface-overlay)
+      );
+    }
+  }
+  .wui-scroll-area__control:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  .wui-scroll-area__control--previous {
+    inset-inline-start: 0;
+  }
+  .wui-scroll-area__control--next {
+    inset-inline-end: 0;
+  }
+  .wui-scroll-area__control > svg {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    stroke-width: 1.5;
+  }
+  .wui-scroll-area__control--next > svg,
+  .wui-scroll-area__control--previous:dir(rtl) > svg {
+    scale: -1 1;
+  }
+  .wui-scroll-area__control--next:dir(rtl) > svg {
+    scale: none;
+  }
+  .wui-scroll-area--controls > .wui-scroll-area__viewport,
+  .wui-scroll-area--snap-center > .wui-scroll-area__viewport {
+    scrollbar-width: none;
+  }
+  .wui-scroll-area--controls > .wui-scroll-area__viewport::-webkit-scrollbar,
+  .wui-scroll-area--snap-center > .wui-scroll-area__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ── Where it comes to rest ────────────────────────────────────────────────────────────────── */
+
+  :is(.wui-scroll-area--snap-start, .wui-scroll-area--snap-center) > .wui-scroll-area__viewport {
+    scroll-snap-type: block mandatory;
+  }
+  :is(.wui-scroll-area--snap-start, .wui-scroll-area--snap-center)[data-orientation="horizontal"]
+    > .wui-scroll-area__viewport {
+    scroll-snap-type: inline mandatory;
+  }
+  /* Its items, or those of the Stack that sets them apart. */
+  .wui-scroll-area--snap-start > .wui-scroll-area__viewport > .wui-scroll-area__content > *,
+  .wui-scroll-area--snap-start
+    > .wui-scroll-area__viewport
+    > .wui-scroll-area__content
+    > .wui-stack
+    > * {
+    scroll-snap-align: start;
+  }
+  /* One at a time, however hard it is thrown. Each is as large as the view. */
+  .wui-scroll-area--snap-center > .wui-scroll-area__viewport {
+    container-type: size;
+  }
+  .wui-scroll-area--snap-center > .wui-scroll-area__viewport > .wui-scroll-area__content > * {
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    block-size: 100cqb;
+  }
+  /* The view says nothing of what it holds: what bounds it is how tall it is. */
+  .wui-scroll-area--bounded.wui-scroll-area--snap-center {
+    block-size: 100dvh;
+  }
+  .wui-scroll-area--snap-center[data-orientation="horizontal"] > .wui-scroll-area__viewport {
+    container-type: inline-size;
+  }
+  .wui-scroll-area--snap-center[data-orientation="horizontal"]
+    > .wui-scroll-area__viewport
+    > .wui-scroll-area__content {
+    block-size: 100%;
+  }
+  .wui-scroll-area--snap-center[data-orientation="horizontal"]
+    > .wui-scroll-area__viewport
+    > .wui-scroll-area__content
+    > * {
+    inline-size: 100cqi;
+    block-size: auto;
+  }
+  .wui-scroll-area--bounded.wui-scroll-area--snap-center[data-orientation="horizontal"] {
+    block-size: auto;
+  }
+
+  /* ── What goes on past an end fades out towards it ─────────────────────────────────────────── */
+
+  .wui-scroll-area--fade > .wui-scroll-area__viewport {
+    --wui-scroll-area-fade: var(--wui-scroll-area-fade-size, 1.5rem);
+    --wui-scroll-area-fade-to: bottom;
+    --wui-scroll-area-fade-start: var(--wui-scroll-area-fade);
+    --wui-scroll-area-fade-end: var(--wui-scroll-area-fade);
+    mask-image: linear-gradient(
+      to var(--wui-scroll-area-fade-to),
+      transparent,
+      black var(--wui-scroll-area-fade-start),
+      black calc(100% - var(--wui-scroll-area-fade-end)),
+      transparent
+    );
+  }
+  .wui-scroll-area--fade[data-orientation="horizontal"] > .wui-scroll-area__viewport {
+    --wui-scroll-area-fade: var(--wui-scroll-area-fade-size, min(7rem, 25%));
+    --wui-scroll-area-fade-to: right;
+  }
+  .wui-scroll-area--fade[data-orientation="horizontal"]:dir(rtl) > .wui-scroll-area__viewport {
+    --wui-scroll-area-fade-to: left;
+  }
+  .wui-scroll-area--fade[data-at-start] > .wui-scroll-area__viewport {
+    --wui-scroll-area-fade-start: 0px;
+  }
+  .wui-scroll-area--fade[data-at-end] > .wui-scroll-area__viewport {
+    --wui-scroll-area-fade-end: 0px;
+  }
+  /* The ring of what has focus is seen whole. */
+  .wui-scroll-area--fade > .wui-scroll-area__viewport:is(:focus-visible, :has(:focus-visible)) {
+    mask-image: none;
+  }
+
+  /* ── The sign at the top, while a finger pulls and until what is new has come ──────────────── */
+
+  .wui-scroll-area__refresh {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(var(--wui-scroll-inset-start, 0px) + var(--wui-spacing-3));
+    inset-inline: 0;
+    display: grid;
+    inline-size: max-content;
+    margin-inline: auto;
+    padding: var(--wui-spacing-2);
+    border-radius: var(--wui-shape-radius-full);
+    color: var(--wui-color-foreground);
+    background-color: var(--wui-surface-overlay);
+    box-shadow: var(--wui-elevation-2);
+    opacity: var(--wui-scroll-area-pull, 1);
+    pointer-events: none;
+  }
+  .wui-scroll-area__refresh[data-state="pulling"] {
+    color: var(--wui-color-muted-foreground);
+  }
+  /* Until it asks for something, it turns with the finger alone. */
+  .wui-scroll-area__refresh:not([data-state="asked"]) > .wui-spinner {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-scroll-area--fade > .wui-scroll-area__viewport {
+      transition-property: --wui-scroll-area-fade-start, --wui-scroll-area-fade-end;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+    .wui-scroll-area__control {
+      transition: background-color var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    .wui-scroll-area__refresh {
+      translate: 0 calc((var(--wui-scroll-area-pull, 1) - 1) * 2.5rem);
+    }
+    .wui-scroll-area__refresh:not([data-state="asked"]) > .wui-spinner {
+      rotate: calc(var(--wui-scroll-area-pull, 0) * 270deg);
+    }
+  }
+}

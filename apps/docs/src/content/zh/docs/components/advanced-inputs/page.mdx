@@ -4,6 +4,7 @@ import { MultiSelectDemo } from "../../../../../components/demos/MultiSelectDemo
 import { FileUploadDemo } from "../../../../../components/demos/FileUploadDemo";
 import { SliderDemo } from "../../../../../components/demos/SliderDemo";
 import { SliderRangeDemo } from "../../../../../components/demos/SliderRangeDemo";
+import { SliderLineDemo } from "../../../../../components/demos/SliderLineDemo";
 import { RatingDemo } from "../../../../../components/demos/RatingDemo";
 import { InputNumberDemo } from "../../../../../components/demos/InputNumberDemo";
 import { InputNumberDisabledDemo } from "../../../../../components/demos/InputNumberDisabledDemo";
@@ -70,6 +71,62 @@ const [priceRange, setPriceRange] = useState<number[]>([20, 120]);
 />
 ```
 
+### 播放器用的细线
+
+`variant="line"` 是一条细线，用于歌曲或视频的播放位置，也可用于音量。它在布局中只占自身的高度，线周围的区域都可以按压和拖动。`buffered` 画出已加载的部分，`marks` 在各章节的起点断开，`handle` 决定圆点何时显示，`lineWidth` 和 `handleSize` 设置线和圆点的大小。设置 `readOnly` 后，它是一个进度条。
+
+`rate` 是数值每秒增加的量，设置后细线自己前进。只需在播放器开始、停止或跳转时给出 `value`，不必每一刻都更新，`onValueCommit` 报告用户放下的位置。`showTooltip` 在指针上方显示章节名和该处的值，`hint` 插槽可以在那里显示你自己的内容，例如视频截图。
+
+<Preview label="播放位置与音量">
+  <SliderLineDemo />
+</Preview>
+
+```tsx
+import { useRef, useState } from "react";
+import { Slider } from "@weiui/react";
+
+const audio = useRef<HTMLAudioElement>(null);
+const [length, setLength] = useState(1);
+const [place, setPlace] = useState(0);
+const [rate, setRate] = useState(0);
+const sync = () => {
+  const player = audio.current;
+  if (!player) return;
+  setPlace(player.currentTime);
+  setRate(player.paused || player.readyState < 3 ? 0 : player.playbackRate);
+};
+const clock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+<audio
+  ref={audio}
+  src="/episodes/pilot.mp3"
+  onLoadedMetadata={(event) => setLength(event.currentTarget.duration)}
+  onPlaying={sync}
+  onWaiting={sync}
+  onPause={sync}
+  onSeeked={sync}
+  onRateChange={sync}
+  onEnded={sync}
+/>
+<Slider
+  variant="line"
+  label="Place in the episode"
+  value={place}
+  max={length}
+  rate={rate}
+  marks={[
+    { value: 0, label: "Opening" },
+    { value: 64, label: "The map" },
+  ]}
+  showTooltip
+  formatValueText={(seconds) => `${clock(seconds)} of ${clock(length)}`}
+  onValueCommit={(seconds) => {
+    if (audio.current) audio.current.currentTime = seconds;
+  }}
+/>
+```
+
 <ApiReference component="Slider" />
 
 ### 无障碍
@@ -77,6 +134,8 @@ const [priceRange, setPriceRange] = useState<number[]>([20, 120]);
 - `role="slider"`，带 `aria-valuenow`、`aria-valuemin`、`aria-valuemax`
 - 键盘：ArrowRight/Up 增加，ArrowLeft/Down 减少，Home/End 跳到最小值/最大值
 - 范围模式下，每个滑钮都可以单独聚焦，标签分别是 `"{label} minimum"` / `"{label} maximum"`
+- `line` 的方向键每次移动 5，Page 键每次移动全长的十分之一。朗读的内容由 `formatValueText` 给出，例如“1:24 of 3:58”。
+- 减少动效时，自己前进的细线每秒移动一次。
 - 默认目标高度为 44 CSS 像素。
 
 ---

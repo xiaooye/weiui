@@ -21,10 +21,12 @@ hasControlLabel	value
 isExternalHref	value
 isKeyboardFocusable	value
 isPartElement	value
+measureElement	value
 mergeDOMProps	value
 outsideRootMessage	value
 ownParts	value
 partSelector	value
+readDirection	value
 registerUniqueValue	value
 semanticPart	value
 textContentOf	value

@@ -1,0 +1,364 @@
+@layer wui-elements {
+  /*
+   * A picture in a frame that keeps its size: before the picture comes, once it has, and if it
+   * never does. It cuts everything in it to its corners.
+   */
+  .wui-image {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    inline-size: var(--wui-image-width, 100%);
+    min-inline-size: 0;
+    aspect-ratio: var(--wui-image-ratio);
+    overflow: clip;
+    border-radius: var(--wui-shape-radius-md);
+    background-color: var(--wui-color-muted);
+    container-type: inline-size;
+  }
+  .wui-image--sized {
+    flex-shrink: 0;
+  }
+  /* No ratio, and a fit asked for: it fills the box it is in. */
+  .wui-image--fill {
+    block-size: 100%;
+  }
+  .wui-image--radius-none {
+    border-radius: 0;
+  }
+  .wui-image--radius-sm {
+    border-radius: var(--wui-shape-radius-sm);
+  }
+  .wui-image--radius-base {
+    border-radius: var(--wui-shape-radius-base);
+  }
+  .wui-image--radius-lg {
+    border-radius: var(--wui-shape-radius-lg);
+  }
+  .wui-image--radius-full {
+    border-radius: var(--wui-shape-radius-full);
+  }
+
+  /* A picture kept whole in a frame of another shape rests on the page's lowest surface. */
+  .wui-image[data-fit="contain"][data-state="loaded"] {
+    background-color: var(--wui-surface-sunken);
+  }
+  /* A fine edge, so that a pale picture does not run into the page. */
+  .wui-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--wui-color-foreground) 9%, transparent);
+    pointer-events: none;
+  }
+  .wui-image--radius-none::after {
+    content: none;
+  }
+  /* Out of focus and dimmed: the ground of the words that lie on it, in its own colors. */
+  .wui-image--soft {
+    border-radius: 0;
+  }
+  .wui-image--soft::after {
+    content: "";
+    box-shadow: none;
+    background-image: linear-gradient(
+      100deg,
+      color-mix(in oklch, var(--wui-surface-raised) 58%, transparent),
+      color-mix(in oklch, var(--wui-surface-raised) 80%, transparent)
+    );
+  }
+  .wui-image--soft .wui-image__name {
+    visibility: hidden;
+  }
+  .wui-image__picture {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+  }
+  /* Its own shape: the picture makes the height, and what stands in for it has one. */
+  .wui-image--natural > .wui-image__picture {
+    position: relative;
+    block-size: auto;
+  }
+  .wui-image--natural > .wui-image__fallback {
+    position: relative;
+    aspect-ratio: 4 / 3;
+  }
+
+  .wui-image--soft > .wui-image__picture {
+    filter: blur(2.5rem) saturate(1.7);
+    scale: 1.35;
+  }
+  .wui-image__picture[data-state="loading"] {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-image__picture[data-late] {
+      transition: opacity var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+  }
+  /* Less motion: it is simply there. */
+  .wui-image__picture:is([data-wui-motion="reduced"] *) {
+    transition: none;
+  }
+
+  /* What stands in for a picture: the icon or the name it is given. */
+  .wui-image__fallback {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    color: var(--wui-color-muted-foreground);
+    background-color: var(--wui-image-tone, transparent);
+  }
+  .wui-image__name {
+    box-sizing: border-box;
+    place-self: stretch;
+    padding: min(9cqi, var(--wui-spacing-4));
+    overflow: hidden;
+    font-size: clamp(0.5625rem, 10cqi, var(--wui-font-size-sm));
+    font-weight: var(--wui-font-weight-semibold);
+    line-height: var(--wui-font-lineHeight-tight);
+    overflow-wrap: anywhere;
+    text-align: start;
+    color: var(--wui-color-foreground);
+  }
+  /* Down the spine of a book, which is on its left whatever the page reads. */
+  .wui-image__name--vertical {
+    position: relative;
+    writing-mode: vertical-rl;
+    font-size: clamp(0.625rem, 13cqi, 1.25rem);
+    letter-spacing: 0.14em;
+  }
+  .wui-image__name--vertical::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: min(5cqi, 7px);
+    background-color: oklch(0 0 0 / 0.16);
+  }
+  .wui-image__fallback[data-tone] .wui-image__name {
+    color: oklch(0.95 0.02 90);
+  }
+  .wui-image__fallback[data-tone="1"] {
+    --wui-image-tone: oklch(0.42 0.05 40);
+  }
+  .wui-image__fallback[data-tone="2"] {
+    --wui-image-tone: oklch(0.4 0.045 150);
+  }
+  .wui-image__fallback[data-tone="3"] {
+    --wui-image-tone: oklch(0.4 0.05 235);
+  }
+  .wui-image__fallback[data-tone="4"] {
+    --wui-image-tone: oklch(0.44 0.05 85);
+  }
+  .wui-image__fallback[data-tone="5"] {
+    --wui-image-tone: oklch(0.38 0.05 300);
+  }
+  .wui-image__fallback[data-tone="6"] {
+    --wui-image-tone: oklch(0.42 0.06 20);
+  }
+  .wui-image__fallback[data-tone="7"] {
+    --wui-image-tone: oklch(0.4 0.04 200);
+  }
+  .wui-image__fallback[data-tone="8"] {
+    --wui-image-tone: oklch(0.36 0.012 70);
+  }
+
+  /* A picture that did not load says so, and is asked for again by a press anywhere on it. */
+  .wui-image__retry {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    font: inherit;
+    color: var(--wui-color-muted-foreground);
+    cursor: pointer;
+  }
+  .wui-image__retry:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  .wui-image__message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    padding: var(--wui-spacing-2);
+    font-size: var(--wui-font-size-xs);
+    line-height: var(--wui-font-lineHeight-tight);
+    text-align: center;
+    text-wrap: balance;
+  }
+  /* Over what stands in for the picture, only its sign, in the corner across from the badge's. */
+  .wui-image__message--corner {
+    position: absolute;
+    inset-block-end: min(4cqi, 6px);
+    inset-inline-end: min(4cqi, 6px);
+    padding: 2px;
+    border-radius: var(--wui-shape-radius-sm);
+    color: oklch(1 0 0);
+    background-color: oklch(0.15 0.005 70 / 0.72);
+  }
+  .wui-image__message--corner svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  .wui-image__message--corner .wui-image__words {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* No room for words. */
+  @container (max-width: 7rem) {
+    .wui-image__words {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /* What lies on it: a shade, the consumer's own layer, how far the reader has got. */
+  .wui-image__scrim {
+    position: absolute;
+    inset: 0;
+    background-color: oklch(0 0 0);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-image__scrim {
+      transition: opacity var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+  }
+  .wui-image__layer {
+    --wui-image-width: initial;
+    --wui-image-ratio: initial;
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+  .wui-image__layer
+    :where(
+      a[href],
+      button,
+      input,
+      select,
+      textarea,
+      label,
+      audio[controls],
+      video[controls],
+      [tabindex]:not([tabindex="-1"]),
+      [role="button"],
+      [data-wui-layer]
+    ) {
+    pointer-events: auto;
+  }
+  .wui-image__progress {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 3px;
+    background-color: oklch(0 0 0 / 0.45);
+    pointer-events: none;
+  }
+  .wui-image__progress::before {
+    content: "";
+    display: block;
+    block-size: 100%;
+    inline-size: calc(clamp(0, var(--wui-image-progress, 0), 1) * 100%);
+    background-color: color-mix(in oklch, var(--wui-color-primary) 65%, white);
+  }
+  .dark .wui-image__progress::before {
+    background-color: var(--wui-color-primary);
+  }
+
+  .wui-image__badge {
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-end: 6px;
+    box-sizing: border-box;
+    max-inline-size: calc(100% - 12px);
+    padding-inline: 6px;
+    border-radius: var(--wui-shape-radius-sm);
+    font-size: var(--wui-font-size-xs);
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: oklch(1 0 0);
+    background-color: oklch(0.15 0.005 70 / 0.72);
+  }
+  .wui-image__badge--danger {
+    background-color: oklch(0.5 0.19 25);
+  }
+  button.wui-image__badge {
+    margin: 0;
+    padding-block: 0;
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  /* Its reach, from the corner of the frame inwards: the badge stays as it is drawn. */
+  button.wui-image__badge::after {
+    content: "";
+    position: absolute;
+    inset-block-start: -6px;
+    inset-inline-end: -6px;
+    inline-size: calc(100% + 12px);
+    min-inline-size: var(--wui-size-target);
+    block-size: max(100% + 6px, var(--wui-size-target));
+  }
+  button.wui-image__badge:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+
+  /*
+   * On a dark page a picture may run out into it, under what lies on it; on a light one it keeps
+   * its edge.
+   */
+  .dark .wui-image--fade-bottom,
+  .dark .wui-image--fade-bottom[data-fit="contain"][data-state="loaded"] {
+    background-color: transparent;
+  }
+  .dark .wui-image--fade-bottom:not([data-state="loaded"]) {
+    background-image: linear-gradient(to bottom, var(--wui-color-muted) 55%, transparent);
+  }
+  .dark .wui-image--fade-bottom > :is(.wui-image__picture, .wui-image__fallback) {
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+  .dark .wui-image--fade-bottom::after {
+    content: none;
+  }
+
+  @media (forced-colors: active) {
+    .wui-image__progress::before {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+    .wui-image__badge {
+      border: 1px solid CanvasText;
+    }
+  }
+}

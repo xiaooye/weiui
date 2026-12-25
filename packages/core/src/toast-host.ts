@@ -26,6 +26,8 @@ interface ToastHost {
   element?: HTMLElement;
   /** The modals open in the top layer, the one on top last. */
   readonly modals: HTMLElement[];
+  /** Told each time one takes the toasts in or lets them go. */
+  readonly listeners: Set<() => void>;
 }
 
 const hosts = new WeakMap<Document, ToastHost>();
@@ -33,7 +35,7 @@ const hosts = new WeakMap<Document, ToastHost>();
 function hostOf(document: Document): ToastHost {
   let host = hosts.get(document);
   if (host === undefined) {
-    host = { modals: [] };
+    host = { modals: [], listeners: new Set() };
     hosts.set(document, host);
   }
   host.element ??= document.querySelector?.<HTMLElement>(`[${HOST_ATTRIBUTE}]`) ?? undefined;
@@ -92,6 +94,16 @@ function move(document: Document, host: ToastHost): void {
   for (const each of animations())
     if (!running.has(animated(each)) && Number.isFinite(each.effect?.getComputedTiming().endTime))
       each.finish();
+  for (const listener of host.listeners) listener();
+}
+
+/** Calls `listener` as a modal takes the toasts in or lets them go. Returns what stops it. */
+export function watchToastHost(document: Document, listener: () => void): () => void {
+  const { listeners } = hostOf(document);
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 /** Whether `node` is in the toasts that `container`, an open modal, holds. */

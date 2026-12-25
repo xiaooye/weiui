@@ -3,6 +3,7 @@ import {
   ownParts,
   type PartElement,
   partSelector,
+  readDirection,
   semanticPart,
   type WeiDOMProps,
   type WeiUIEvent,
@@ -14,7 +15,6 @@ import {
   localized,
 } from "../i18n";
 import { createIds } from "../ids";
-import { readDirection } from "../overlay";
 import { createStore } from "../store";
 import {
   baseController,

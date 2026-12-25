@@ -1,10 +1,13 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 199499b9bd6e75d8
+// @generated 28bac1db646d55f6
 import {
   createDrawerController,
   type DrawerController,
+  type DrawerDragFrom,
   type DrawerSide,
+  type DrawerSnap,
   dialogStrings,
+  drawerStrings,
   layerSupport,
   readDirection,
   showUnanchoredOverlay,
@@ -21,7 +24,7 @@ import {
   type VNode,
 } from "vue";
 import { asChild } from "../binding/as-child";
-import { stringsOf, useConfig, useReducedMotion } from "../binding/config";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
@@ -32,9 +35,9 @@ import {
   useFocusMoves,
   useOutsidePress,
 } from "../binding/page";
-import { addStyle, partProps, withListener } from "../binding/part-props";
+import { addStyle, partProps, useListens, withListener } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
-import { onRise } from "../binding/when";
+import { onRise, whileOn } from "../binding/when";
 
 export const DrawerContext = /* @__PURE__ */ createContext<BindingOf<DrawerController>>("Drawer");
 
@@ -43,6 +46,21 @@ export const Drawer = /* @__PURE__ */ defineComponent({
   inheritAttrs: false,
   props: {
     side: { type: String as PropType<DrawerSide>, default: "right" },
+    /**
+     * The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `"full"`: up
+     * to a strip at the top of the page. It opens at the first.
+     */
+    snapPoints: { type: Array as PropType<readonly DrawerSnap[]> },
+    /**
+     * The owner's snap, while it holds one: shown as given, and changes are only reported.
+     * `v-model:snap`.
+     */
+    snap: { type: [Number, String] as PropType<DrawerSnap> },
+    /**
+     * What a finger pulls it by: `"handle"`, a bottom drawer's handle and the bar of its title
+     * alone; `"anywhere"`, whatever in it does not scroll that way as well.
+     */
+    dragFrom: { type: String as PropType<DrawerDragFrom>, default: "anywhere" },
     /** The ID its parts' IDs are derived from. Generated when absent. */
     id: String,
     /**
@@ -58,19 +76,21 @@ export const Drawer = /* @__PURE__ */ defineComponent({
      */
     modal: { type: Boolean, default: true },
   },
-  emits: { "update:open": (_value: boolean) => true },
+  emits: { "update:snap": (_value: DrawerSnap) => true, "update:open": (_value: boolean) => true },
   slots: Object as SlotsType<{
     default?: (scope: { open: boolean; close: () => void }) => VNode[];
   }>,
   setup(props, { emit, slots }) {
     const env = useConfig();
-    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     ownerHeld("Drawer", props, ["open"]);
     const binding = bindController(() =>
       createDrawerController({
         side: () => props.side,
-        swipeable: () => !readReducedMotion(),
+        snapPoints: () => props.snapPoints,
+        snap: () => props.snap,
+        onSnapChange: (value) => emit("update:snap", value),
+        dragFrom: () => props.dragFrom,
         direction: readDirection,
         id: props.id ?? generatedId,
         open: () => props.open,
@@ -119,11 +139,17 @@ export const DrawerTrigger = /* @__PURE__ */ defineComponent({
   },
 });
 
-/** The drawer itself: name it with `aria-label` or `aria-labelledby`. */
+/**
+ * The drawer itself: name it with its `title`, or with `aria-label` or `aria-labelledby`. Its
+ * `back` event is that of the button at the start of its bar, which is there where someone
+ * listens: for a drawer that shows a next step in place of what it held.
+ */
 export const DrawerContent = /* @__PURE__ */ defineComponent({
   name: "WuiDrawerContent",
   inheritAttrs: false,
   props: {
+    /** What it is about: it names the drawer, and shows in a bar at its top. */
+    title: String,
     /**
      * Called when a press lands outside the drawer content. Call `event.preventDefault()` to keep
      * it open.
@@ -147,8 +173,11 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
      */
     asChild: Boolean,
   },
+  emits: { back: () => true },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
-  setup(props, { attrs, slots }) {
+  setup(props, { attrs, emit, slots }) {
+    const listens = useListens();
+    const env = useConfig();
     const root = DrawerContext.use("DrawerContent");
     const content = ref<HTMLElement | null>(null);
     // The top layer, known once on the page: the server, and hydration, render the content where it is written.
@@ -184,6 +213,10 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
         localOpened.value = true;
       },
     );
+    whileOn(
+      () => root.read().isOpen() && root.read().getSide() === "bottom",
+      () => root.read().holdSheet(content.value),
+    );
     return () => {
       const controller = root.read();
       const open =
@@ -200,11 +233,48 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
               ((ownProps) =>
                 props.asChild
                   ? asChild(slots.default?.(), ownProps)
-                  : h("dialog", ownProps, slots.default?.()))(
+                  : h("dialog", ownProps, [
+                      props.title !== undefined || listens("back")
+                        ? h(
+                            "div",
+                            { ...partProps(controller.getBarProps()), class: "wui-drawer__bar" },
+                            [
+                              listens("back")
+                                ? h(
+                                    "button",
+                                    {
+                                      ...partProps(
+                                        controller.getBackProps(() => emit("back")),
+                                        {
+                                          "aria-label": stringsOf(env, "drawer", drawerStrings)
+                                            .back,
+                                        },
+                                      ),
+                                      class: "wui-drawer__back",
+                                    },
+                                    glyph("chevron-left"),
+                                  )
+                                : null,
+                              props.title !== undefined
+                                ? h(
+                                    "h2",
+                                    {
+                                      ...partProps(controller.getTitleProps()),
+                                      class: "wui-drawer__title",
+                                    },
+                                    props.title,
+                                  )
+                                : null,
+                            ],
+                          )
+                        : null,
+                      slots.default?.(),
+                    ]))(
                 addStyle(
                   {
                     ...partProps(
                       controller.getContentProps({
+                        titled: props.title !== undefined,
                         onEscapeKeyDown: askOnEscape(props.onEscapeKeyDown),
                       }),
                       withListener({ tabindex: "-1", ...attrs }, "onKeydown", (event: Event) => {
@@ -224,7 +294,11 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
                       attrs.class,
                     ],
                   },
-                  { transition: root.state.value.dragOffset === 0 ? undefined : "none" },
+                  {
+                    transition: root.state.value.dragOffset === 0 ? undefined : "none",
+                    "--wui-drawer-snap": controller.getShares()?.now,
+                    "--wui-drawer-low": controller.getShares()?.lowest,
+                  },
                 ),
               ),
             ]
@@ -234,6 +308,61 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
         { to: props.to, disabled: props.inline || !known.value || native.value },
         open,
       );
+    };
+  },
+});
+
+/**
+ * The grip at the top of a bottom drawer, wherever in it it is written: a finger pulls the drawer
+ * by it, and a press takes it to its next height, or closes one that has a single height.
+ */
+export const DrawerHandle = /* @__PURE__ */ defineComponent({
+  name: "WuiDrawerHandle",
+  inheritAttrs: false,
+  setup(_props, { attrs }) {
+    const env = useConfig();
+    const root = DrawerContext.use("DrawerHandle");
+    return () => {
+      const controller = root.read();
+      return h("button", {
+        ...partProps(controller.getHandleProps(), {
+          ...attrs,
+          "aria-label": controller.canExpand()
+            ? stringsOf(env, "drawer", drawerStrings).expand
+            : stringsOf(env, "drawer", drawerStrings).collapse,
+        }),
+        ...diagnosed({ name: "DrawerHandle", visible: "DrawerHandle" }),
+        class: ["wui-drawer__handle", attrs.class],
+      });
+    };
+  },
+});
+
+/**
+ * The part of a bottom drawer that scrolls: only from its top does a finger pull the drawer down.
+ */
+export const DrawerBody = /* @__PURE__ */ defineComponent({
+  name: "WuiDrawerBody",
+  inheritAttrs: false,
+  props: {
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const root = DrawerContext.use("DrawerBody");
+    return () => {
+      const controller = root.read();
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getBodyProps(), attrs),
+        class: ["wui-drawer__body", attrs.class],
+      });
     };
   },
 });
@@ -310,7 +439,7 @@ export const DrawerClose = /* @__PURE__ */ defineComponent({
           attrs,
         ),
         ...diagnosed({ name: "DrawerClose", visible: "DrawerClose" }, props.asChild),
-        class: [attrs.class],
+        class: ["wui-drawer__close", attrs.class],
       });
     };
   },

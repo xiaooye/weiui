@@ -1,13 +1,20 @@
 WuiDrawerElement	class WuiDrawerElement extends WuiElement<WuiDrawerEventMap>
+WuiDrawerElement.dragFrom	dragFrom: DrawerDragFrom
 WuiDrawerElement.family	static readonly family: Family
 WuiDrawerElement.modal	modal: boolean
 WuiDrawerElement.open	open: boolean
 WuiDrawerElement.side	side: DrawerSide
+WuiDrawerElement.snap	snap: DrawerSnap
+WuiDrawerElement.snapPoints	snapPoints: readonly DrawerSnap[] | undefined
 WuiDrawerEventMap	interface WuiDrawerEventMap extends HTMLElementEventMap
 WuiDrawerEventMap."escape-key-down"	"escape-key-down": CustomEvent<KeyboardEvent>
 WuiDrawerEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiDrawerEventMap."open-change"	"open-change": CustomEvent<boolean>
+WuiDrawerEventMap."snap-change"	"snap-change": CustomEvent<DrawerSnap>
+WuiDrawerEventMap.back	back: CustomEvent<unknown>
 defineDrawer	function defineDrawer(): void
+internal:DrawerDragFrom	as in core/index.sig.txt
 internal:DrawerSide	as in core/index.sig.txt
+internal:DrawerSnap	as in core/index.sig.txt
 internal:Family	as in elements/index.sig.txt
 internal:WuiElement	as in elements/index.sig.txt

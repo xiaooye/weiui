@@ -1,0 +1,22 @@
+WuiVirtualListElement	class WuiVirtualListElement extends WuiElement<WuiVirtualListEventMap>
+WuiVirtualListElement.content	content: ((scope: { index: NonNullable<NonNullable<readonly VirtualItem[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => Node | string | null | undefined) | undefined
+WuiVirtualListElement.count	count: number
+WuiVirtualListElement.estimateSize	estimateSize: number | ((index: number, laneWidth: number) => number)
+WuiVirtualListElement.family	static readonly family: Family
+WuiVirtualListElement.gap	gap: number
+WuiVirtualListElement.getKey	getKey: ((index: number) => RowKey) | undefined
+WuiVirtualListElement.isHeading	isHeading: ((index: number) => boolean) | undefined
+WuiVirtualListElement.label	label: string | undefined
+WuiVirtualListElement.lanes	lanes: number | undefined
+WuiVirtualListElement.maxLanes	maxLanes: number | undefined
+WuiVirtualListElement.minLaneWidth	minLaneWidth: number | undefined
+WuiVirtualListElement.overscan	overscan: number
+WuiVirtualListElement.rowGap	rowGap: number | undefined
+WuiVirtualListElement.scrollToKey	scrollToKey(...given: Parameters<VirtualListController["scrollToKey"]>): void
+WuiVirtualListEventMap	interface WuiVirtualListEventMap extends HTMLElementEventMap
+defineVirtualList	function defineVirtualList(): void
+internal:Family	as in elements/index.sig.txt
+internal:RowKey	as in core/index.sig.txt
+internal:VirtualItem	as in core/index.sig.txt
+internal:VirtualListController	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

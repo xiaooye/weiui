@@ -1,16 +1,17 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 73c4fbcaadec461c
+// @generated 41840ba408a39826
 import {
   announceFormValue,
   type FileRejection,
   fieldValidityProps,
   fileNames,
   fileUploadStrings,
+  fillFileInput,
   formFieldInvalid,
   keyedEntries,
 } from "@weiui/core";
 import { createFileUploadController } from "@weiui/core/controllers";
-import { openFilePicker, setFiles } from "./runtime/actions.js";
+import { openFilePicker } from "./runtime/actions.js";
 import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { dispose } from "./runtime/dispose.js";
@@ -375,7 +376,7 @@ const family: Family = {
         [
           {
             f: (x: X) => x.c.getFiles?.(),
-            run: (x: X) => setFiles(x.ref("input"), x.c.getFiles?.()),
+            run: (x: X) => fillFileInput(x.ref("input") as never, x.c.getFiles?.() as never),
           },
           { f: (x: X) => x.c.getFiles?.(), run: (x: X) => x.c.releasePreviews?.() },
           {

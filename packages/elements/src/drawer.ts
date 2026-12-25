@@ -1,22 +1,40 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 3a394bd7f7aa9ea2
-import { type DrawerSide, dialogStrings, readDirection } from "@weiui/core";
+// @generated 56515f28135068c5
+import {
+  type DrawerDragFrom,
+  type DrawerSide,
+  type DrawerSnap,
+  dialogStrings,
+  drawerStrings,
+  readDirection,
+} from "@weiui/core";
 import { createDrawerController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
 import { checks } from "./runtime/checks.js";
 import { effects } from "./runtime/effects.js";
-import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
+import {
+  type Dyn,
+  define,
+  type Family,
+  type Place,
+  WuiElement,
+  w,
+  type X,
+} from "./runtime/element.js";
 import { focus } from "./runtime/focus.js";
-import { closeIcon } from "./runtime/glyphs.js";
+import { chevronLeftIcon, closeIcon } from "./runtime/glyphs.js";
 import { unanchoredLayer } from "./runtime/layer.js";
+import { hear, ls } from "./runtime/listens.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { outsidePress } from "./runtime/outside.js";
 import { discover } from "./runtime/parts.js";
-import { locale, reducedMotion } from "./runtime/provided.js";
-import { advance, el, make, slot, slotted } from "./runtime/render.js";
+import { locale } from "./runtime/provided.js";
+import { advance, el, hide, make, slot, slotted, text } from "./runtime/render.js";
 
 /** The events `<wui-drawer>` and its parts dispatch. */
 export interface WuiDrawerEventMap extends HTMLElementEventMap {
+  /** The snap a user asked for. Cancelable: preventing it keeps the snap as it was. */
+  "snap-change": CustomEvent<DrawerSnap>;
   /** The open a user asked for. Cancelable: preventing it keeps the open as it was. */
   "open-change": CustomEvent<boolean>;
   /**
@@ -29,6 +47,11 @@ export interface WuiDrawerEventMap extends HTMLElementEventMap {
    * its detail; it bubbles. Cancelable: preventing it refuses the step.
    */
   "escape-key-down": CustomEvent<KeyboardEvent>;
+  /**
+   * DrawerContent's `back`, dispatched on its element; it bubbles. The detail is what Core
+   * reports with it.
+   */
+  back: CustomEvent<unknown>;
 }
 
 /** Drawer's plan, compiled: its parts, its models and its controller. */
@@ -41,6 +64,8 @@ const family: Family = {
     },
     p: {
       side: [2, "right"],
+      snapPoints: [24],
+      dragFrom: [2, "anywhere"],
       id: [2],
       defaultOpen: [1, false, undefined, "open"],
       modal: [1, true],
@@ -79,7 +104,10 @@ const family: Family = {
             w(
               x,
               node,
-              x.c.getContentProps?.({ onEscapeKeyDown: ask(x, "escape-key-down") }),
+              x.c.getContentProps?.({
+                titled: x.p("title") !== undefined,
+                onEscapeKeyDown: ask(x, "escape-key-down"),
+              }),
               [
                 "wui-drawer",
                 (x.c.getSide?.() as unknown) === "left" ? "wui-drawer--left" : undefined,
@@ -93,16 +121,84 @@ const family: Family = {
                 d: { tabindex: "-1" },
                 s: {
                   transition: (x.c.getState?.().dragOffset as unknown) === 0 ? undefined : "none",
+                  "--wui-drawer-snap": (x.c.getShares?.() as unknown as Dyn)?.now,
+                  "--wui-drawer-low": (x.c.getShares?.() as unknown as Dyn)?.lowest,
                 },
               },
             );
           },
           (pl: Place) => {
+            if (x.p("title") !== undefined || ls(x, "back")) {
+              el(
+                x,
+                pl,
+                "6",
+                {
+                  m: ["div", "bar"],
+                  q: [
+                    ["button", "back"],
+                    ["h2", "title"],
+                  ],
+                },
+                (node: Element) => {
+                  w(x, node, x.c.getBarProps?.(), ["wui-drawer__bar"]);
+                },
+                (pl: Place) => {
+                  if (ls(x, "back")) {
+                    el(
+                      x,
+                      pl,
+                      "8",
+                      { m: ["button", "back"] },
+                      (node: Element) => {
+                        w(
+                          x,
+                          node,
+                          x.c.getBackProps?.((d?: unknown) => x.emit("back", d)),
+                          ["wui-drawer__back"],
+                          { a: { "aria-label": drawerStrings.back } },
+                        );
+                      },
+                      (pl: Place) => {
+                        advance(
+                          pl,
+                          make(x, pl, "9", () => chevronLeftIcon(x.s.h.ownerDocument)),
+                        );
+                      },
+                    );
+                  } else {
+                    hide(x, [["button", "back"]]);
+                  }
+                  if (x.p("title") !== undefined) {
+                    el(
+                      x,
+                      pl,
+                      "11",
+                      { m: ["h2", "title"] },
+                      (node: Element) => {
+                        w(x, node, x.c.getTitleProps?.(), ["wui-drawer__title"]);
+                      },
+                      (pl: Place) => {
+                        text(x, pl, "12", x.p("title"));
+                      },
+                    );
+                  } else {
+                    hide(x, [["h2", "title"]]);
+                  }
+                },
+              );
+            } else {
+              hide(x, [
+                ["div", "bar"],
+                ["button", "back"],
+                ["h2", "title"],
+              ]);
+            }
             slot(x, pl, "default", undefined, 1);
           },
         );
       },
-      p: { to: [2, "body"], inline: [1, false] },
+      p: { title: [2, undefined, ["h2", "title"]], to: [2, "body"], inline: [1, false] },
       rf: [["content", 0]],
       b: [
         [
@@ -123,12 +219,55 @@ const family: Family = {
         ],
         [focus, { t: (x: X) => x.c.isModal?.() }],
         [outsidePress, { i: () => [], k: "interact-outside" }],
-        [effects, [{ r: (x: X) => x.c.isOpen?.(), run: (x: X) => x.so("opened", true) }]],
+        [
+          effects,
+          [
+            { r: (x: X) => x.c.isOpen?.(), run: (x: X) => x.so("opened", true) },
+            {
+              w: (x: X) => x.c.isOpen?.() && (x.c.getSide?.() as unknown) === "bottom",
+              run: (x: X) => x.c.holdSheet?.(x.n.o),
+            },
+          ],
+        ],
         [checks, { c: { overlay: ["Drawer"] } }],
       ],
       when: (x: X) =>
         x.c.isOpen?.() || (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()),
       sl: { default: [["dialog", "content", 1]] },
+      pe: [
+        ["div", "bar"],
+        ["button", "back"],
+        ["h2", "title"],
+      ],
+    },
+    handle: {
+      n: "DrawerHandle",
+      r: (x: X, pl: Place) => {
+        el(x, pl, "14", { m: ["button", "handle", 1] }, (node: Element) => {
+          w(x, node, x.c.getHandleProps?.(), ["wui-drawer__handle"], {
+            a: { "aria-label": x.c.canExpand?.() ? drawerStrings.expand : drawerStrings.collapse },
+          });
+        });
+      },
+      b: [[checks, { c: { name: "DrawerHandle", visible: "DrawerHandle" } }]],
+    },
+    body: {
+      n: "DrawerBody",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "15",
+          { m: ["div", "body", 1] },
+          (node: Element) => {
+            w(x, node, x.c.getBodyProps?.(), ["wui-drawer__body"]);
+          },
+          (pl: Place) => {
+            slot(x, pl, "default", undefined, 1);
+          },
+        );
+      },
+      sl: { default: [["div", "body", 1]] },
     },
     header: {
       n: "DrawerHeader",
@@ -136,7 +275,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "6",
+          "17",
           { m: ["div", undefined, 1] },
           (node: Element) => {
             w(x, node, undefined, ["wui-drawer__header"]);
@@ -154,7 +293,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "8",
+          "19",
           { m: ["div", undefined, 1] },
           (node: Element) => {
             w(x, node, undefined, ["wui-drawer__footer"]);
@@ -172,21 +311,18 @@ const family: Family = {
         el(
           x,
           pl,
-          "10",
+          "21",
           { m: ["button", "close", 1] },
           (node: Element) => {
-            w(
-              x,
-              node,
-              x.c.getCloseProps?.({ label: slotted(x, "default") ? null : undefined }),
-              [],
-            );
+            w(x, node, x.c.getCloseProps?.({ label: slotted(x, "default") ? null : undefined }), [
+              "wui-drawer__close",
+            ]);
           },
           (pl: Place) => {
             slot(x, pl, "default", (pl: Place) => {
               advance(
                 pl,
-                make(x, pl, "12", () => closeIcon(x.s.h.ownerDocument)),
+                make(x, pl, "23", () => closeIcon(x.s.h.ownerDocument)),
               );
             });
           },
@@ -196,12 +332,18 @@ const family: Family = {
       sl: { default: [["button", "close", 1]] },
     },
   },
-  k: ["close", "content", "footer", "header", "trigger"],
-  models: { open: [1, "open-change", (x: X) => x.c.isOpen?.(), "defaultOpen"] },
+  k: ["back", "bar", "body", "close", "content", "footer", "handle", "header", "title", "trigger"],
+  models: {
+    snap: [6, "snap-change", (x: X) => x.c.getSnap?.()],
+    open: [1, "open-change", (x: X) => x.c.isOpen?.(), "defaultOpen"],
+  },
   ctl: (x: X) =>
     createDrawerController({
       side: () => x.p("side"),
-      swipeable: () => !reducedMotion(),
+      snapPoints: () => x.p("snapPoints"),
+      snap: () => ov(x.s, "snap"),
+      onSnapChange: (v: unknown) => ch(x.s, undefined, "snap", v),
+      dragFrom: () => x.p("dragFrom"),
       direction: readDirection,
       id: x.s.id(),
       open: () => ov(x.s, "open"),
@@ -216,6 +358,7 @@ const family: Family = {
     } as never),
   pd: discover,
   cb: binding,
+  h: hear,
 };
 
 /**
@@ -228,10 +371,28 @@ export class WuiDrawerElement extends WuiElement<WuiDrawerEventMap> {
   declare side: DrawerSide;
 
   /**
+   * The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `"full"`: up to
+   * a strip at the top of the page. It opens at the first.
+   */
+  declare snapPoints: readonly DrawerSnap[] | undefined;
+
+  /**
+   * What a finger pulls it by: `"handle"`, a bottom drawer's handle and the bar of its title
+   * alone; `"anywhere"`, whatever in it does not scroll that way as well.
+   */
+  declare dragFrom: DrawerDragFrom;
+
+  /**
    * Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus
    * in it.
    */
   declare modal: boolean;
+
+  /**
+   * The snap now: setting it changes it without an event. Its attribute `snap` is where it
+   * starts.
+   */
+  declare snap: DrawerSnap;
 
   /**
    * The open now: setting it changes it without an event. Its attribute `open` is where it starts

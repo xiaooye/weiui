@@ -190,6 +190,29 @@ const [decision, setDecision] = useState<"pending" | "approved" | "denied" | "ed
 - It is inline by default (`role="region"`), so it does not steal focus from someone typing; `presentation="dialog"` is an `alertdialog` with Tab kept inside.
 - It announces itself politely ("Approval needed: …") and then the decision; once decided, the buttons go and the result takes focus if a button had it.
 
+Where it stands in something that has an edge and padding already (a card, a sheet, a row of a list), `variant="bare"` leaves out its own. The dialog presentation is always framed.
+
+```tsx
+import { useState } from "react";
+import { Card } from "@weiui/react";
+import { AiProvider, Confirmation } from "@weiui/react/ai";
+
+const [decision, setDecision] = useState<"pending" | "approved" | "denied">("pending");
+
+<AiProvider>
+  <Card variant="flat">
+    <Confirmation
+      variant="bare"
+      title="Send the report to 3 people?"
+      description="Ana, Bo and Chen get it by email."
+      status={decision}
+      onApprove={() => setDecision("approved")}
+      onDeny={() => setDecision("denied")}
+    />
+  </Card>
+</AiProvider>
+```
+
 ## Untrusted content
 
 Model output, tool input and output, source titles and snippets and file names are untrusted, and are rendered so that they cannot run or load anything:

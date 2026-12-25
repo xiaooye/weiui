@@ -98,6 +98,11 @@ export const EXCEPTIONS = [
     evidence: "packages/core/src/layer.ts",
   },
   {
+    attribute: "data-wui-toast-host",
+    reason: "Core marks the element it lifts a page's toasts into the top layer with.",
+    evidence: "packages/core/src/toast-host.ts",
+  },
+  {
     attribute: "data-wui-component",
     value: "announcer",
     reason:
@@ -137,7 +142,6 @@ export const EXCEPTIONS = [
     reason: HOOK,
     evidence: "packages/core/src/blueprint/components/combobox.ts",
   },
-  { class: "wui-dialog__close", reason: HOOK, evidence: `${REACT}/Dialog/Dialog.tsx` },
   {
     class: "wui-dialog__description",
     reason: HOOK,
@@ -171,11 +175,6 @@ export const EXCEPTIONS = [
   },
   {
     class: "wui-menu__item",
-    reason: HOOK,
-    evidence: "packages/core/src/blueprint/components/menu.ts",
-  },
-  {
-    class: "wui-menu__separator",
     reason: HOOK,
     evidence: "packages/core/src/blueprint/components/menu.ts",
   },
@@ -368,7 +367,17 @@ const parser = createRequire(realpathSync(cssRequire.resolve("postcss-nesting"))
   "postcss-selector-parser",
 );
 const cssDir = join(root, "packages", "css", "src");
-const css = { classes: new Map(), attributes: new Map(), pairs: new Map(), leads: new Map() };
+const css = {
+  classes: new Map(),
+  attributes: new Map(),
+  pairs: new Map(),
+  leads: new Map(),
+  styled: new Map(),
+};
+const insideRule = (node) => {
+  for (let at = node.parent; at; at = at.parent) if (at.type === "rule") return true;
+  return false;
+};
 const sheets = readdirSync(cssDir, { recursive: true })
   .map(slash)
   .filter((file) => file.endsWith(".css"))
@@ -376,9 +385,12 @@ const sheets = readdirSync(cssDir, { recursive: true })
 for (const sheet of sheets) {
   const file = `packages/css/src/${sheet}`;
   const parsed = postcss.parse(readFileSync(join(cssDir, sheet), "utf8"), { from: file });
+  const own = `wui-${sheet.replace(/^.*\/|\.css$/g, "")}`;
+  const isOwn = (name) =>
+    name === own || /^[-_]/.test(name.startsWith(own) ? name.slice(own.length) : "");
   parsed.walkRules((rule) => {
     if (rule.parent?.type === "atrule" && /keyframes$/i.test(rule.parent.name)) return;
-    const { classes, attributes, compounds, leads } = selectorFacts(rule.selector, parser);
+    const { classes, attributes, compounds } = selectorFacts(rule.selector, parser);
     for (const compound of compounds)
       for (const name of compound.classes)
         for (const attribute of compound.attributes) {
@@ -390,7 +402,18 @@ for (const sheet of sheets) {
         }
     for (const name of classes)
       css.classes.set(name, new Set([...(css.classes.get(name) ?? []), file]));
-    for (const hook of leads) css.leads.set(hook, new Set([...(css.leads.get(hook) ?? []), file]));
+    // A rule inside another is one for what that one leads with. A card that holds a list item is
+    // the list's to style: a card alone needs nothing of it. And a class only asked about, in a
+    // `:has()` or a `:not()`, gets no look from the rule.
+    if (!insideRule(rule))
+      for (const selector of rule.selectors) {
+        const facts = selectorFacts(selector, parser);
+        if (facts.classes.some(isOwn) && !facts.leads.some(isOwn)) continue;
+        for (const hook of facts.leads)
+          css.leads.set(hook, new Set([...(css.leads.get(hook) ?? []), file]));
+      }
+    for (const name of compounds.flatMap((compound) => compound.classes))
+      css.styled.set(name, new Set([...(css.styled.get(name) ?? []), file]));
     for (const { name, value } of attributes) {
       if (!name.startsWith("data-")) continue;
       const entry = css.attributes.get(name) ?? { values: new Map(), bare: [] };
@@ -408,7 +431,9 @@ const { findings, used } = compare({
   // Component styles: the files a component's look lives in (the utilities, the reset, the base
   // and the accessibility helpers are a consumer's classes, not a component's).
   inScope: (file) =>
-    file.startsWith("packages/css/src/elements/") || file === "packages/css/src/ai.css",
+    file.startsWith("packages/css/src/elements/") ||
+    file === "packages/css/src/ai.css" ||
+    file === "packages/css/src/lit.css",
   ownsAttribute: (name) => name.startsWith("data-wui-") || written.attributes.has(name),
 });
 const styledClasses = [...css.classes.keys()];
@@ -418,7 +443,7 @@ const faults = exceptionFaults(EXCEPTIONS, used, read, styledClasses);
 // knows the stylesheets and not the components.
 const fragmentOf = (file) => /^packages\/css\/src\/((?:elements|a11y)\/.+)\.css$/.exec(file)?.[1];
 const requires = fragmentRequires(writers, (hook) => {
-  const files = css.leads.get(hook) ?? css.classes.get(hook) ?? [];
+  const files = css.leads.get(hook) ?? css.styled.get(hook) ?? [];
   return [...files].map(fragmentOf).filter(Boolean);
 });
 const requiresFile = "packages/css/src/requires.generated.json";

@@ -5,6 +5,7 @@
     min-inline-size: 10rem;
     padding: var(--wui-spacing-1);
     color: var(--wui-color-foreground);
+    text-align: start;
     background-color: var(--wui-surface-overlay);
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-md);
@@ -14,14 +15,69 @@
   [data-wui-component="menu"][data-part="content"][data-wui-layer="popover"] {
     scale: none;
   }
+  /*
+   * What the menu belongs to: a finger held on it opens the menu, and nothing of the browser's own
+   * (a preview of the link, a selection).
+   */
+  .wui-menu__context-trigger {
+    -webkit-touch-callout: none;
+  }
+  @media (pointer: coarse) {
+    .wui-menu__context-trigger {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  }
+
   .wui-menu__label {
     flex: 1;
+  }
+  .wui-menu__separator {
+    block-size: 1px;
+    margin-block: var(--wui-spacing-1);
+    background-color: var(--wui-color-border);
+  }
+  .wui-menu__description {
+    display: block;
+    font-size: var(--wui-font-size-xs);
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-menu__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.25em;
+    margin-inline-end: var(--wui-spacing-3);
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-menu__icon svg {
+    inline-size: 1.125em;
+    block-size: 1.125em;
+  }
+  .wui-menu__item--destructive,
+  .wui-menu__item--destructive .wui-menu__icon {
+    color: var(--wui-color-destructive-text);
+  }
+  /* Not possible for now, though it still answers a press. */
+  [data-wui-component="menu"][data-dim],
+  [data-wui-component="menu"][data-dim] .wui-menu__icon {
+    color: var(--wui-color-muted-foreground);
+  }
+  [data-wui-component="menu"][data-dim] .wui-menu__icon {
+    opacity: 0.6;
   }
   .wui-menu__shortcut {
     margin-inline-start: var(--wui-spacing-4);
     font-family: var(--wui-font-family-mono);
     font-size: var(--wui-font-size-xs);
     color: var(--wui-color-muted-foreground);
+  }
+  /* For a keyboard: a phone has none to press it on. */
+  @media (pointer: coarse) {
+    .wui-menu__sheet .wui-menu__shortcut {
+      display: none;
+    }
   }
   .wui-menu__indicator {
     inline-size: 1em;
@@ -42,5 +98,191 @@
     display: flex;
     align-items: center;
     padding-inline: var(--wui-spacing-2);
+  }
+
+  /*
+   * A menu that is a sheet on a phone (`narrow="sheet"`). Its items sit in one more box: elsewhere
+   * that box is not there for the layout, and neither is what only the sheet shows. It stays on the
+   * page once it has opened, for the sheet to slide out; anywhere else it goes at once.
+   */
+  .wui-menu__sheet {
+    display: contents;
+  }
+  .wui-menu__grip,
+  .wui-menu__title {
+    display: none;
+  }
+  [data-wui-component="menu"][data-part="content"][data-narrow="sheet"] {
+    --wui-menu-row: max(36px, var(--wui-size-target));
+    transition-duration: 0s;
+  }
+  [data-wui-component="menu"][data-part="content"][data-narrow="sheet"][data-state="open"] {
+    transition-duration: var(--wui-motion-duration-fast);
+  }
+  /* Out of the top layer nothing else takes a closed one off the page. */
+  [data-wui-component="menu"][data-part="content"][data-narrow="sheet"][data-state="closed"]:not(
+    [data-wui-layer="popover"]
+  ) {
+    display: none;
+  }
+  [data-narrow="sheet"] [data-wui-component="menu"][data-part="item"] {
+    min-block-size: var(--wui-menu-row);
+    padding-inline: var(--wui-spacing-3);
+    border-radius: var(--wui-shape-radius-base);
+  }
+
+  /*
+   * On a phone, upright or on its side, the content is the whole page, dimmed, and the sheet rests
+   * on its bottom edge. `runtime-contract.css` takes it from its trigger's side.
+   */
+  @media (max-width: 40rem), ((pointer: coarse) and (max-height: 37.5rem)) {
+    [data-wui-component="menu"][data-part="content"][data-narrow="sheet"] {
+      --wui-menu-row: 48px;
+      inline-size: auto;
+      block-size: auto;
+      min-inline-size: 0;
+      max-inline-size: none;
+      max-block-size: none;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background-color: oklch(0 0 0 / 0.42);
+      /* Not `hidden`: focus on an item would scroll the sheet up, that is still sliding in. */
+      overflow: clip;
+      touch-action: none;
+      opacity: 1;
+    }
+    .wui-menu__sheet {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      box-sizing: border-box;
+      display: block;
+      max-inline-size: 40rem;
+      max-block-size: calc(100% - 3.5rem);
+      margin-inline: auto;
+      padding-inline: var(--wui-spacing-2);
+      padding-block-end: max(var(--wui-spacing-2), env(safe-area-inset-bottom, 0px));
+      overflow: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      background-color: var(--wui-surface-overlay);
+      border-start-start-radius: calc(var(--wui-shape-radius-xl) * 1.25);
+      border-start-end-radius: calc(var(--wui-shape-radius-xl) * 1.25);
+      box-shadow: var(--wui-elevation-4);
+      translate: 0 var(--wui-sheet-drag, 0px);
+    }
+    /* These two stay in place as the items scroll under them. */
+    .wui-menu__grip {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      display: block;
+      box-sizing: border-box;
+      block-size: 20px;
+      padding-block-start: 8px;
+      background-color: inherit;
+    }
+    .wui-menu__grip::before {
+      content: "";
+      display: block;
+      inline-size: 40px;
+      block-size: 4px;
+      margin-inline: auto;
+      border-radius: var(--wui-shape-radius-full);
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 15%, transparent);
+    }
+    .wui-menu__title {
+      position: sticky;
+      inset-block-start: 20px;
+      z-index: 1;
+      display: block;
+      background-color: inherit;
+      padding-inline: var(--wui-spacing-3);
+      padding-block: var(--wui-spacing-1) var(--wui-spacing-3);
+      font-size: var(--wui-font-size-sm);
+      color: var(--wui-color-muted-foreground);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* The keyboard's place shows once there is a keyboard; a finger's sheet opens on no item. */
+    .wui-menu__sheet [data-wui-component="menu"][data-highlighted]:not(:focus-visible) {
+      outline: none;
+      background-color: transparent;
+    }
+    .wui-menu__sheet [data-wui-component="menu"][data-part="item"]:active {
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+    }
+  }
+
+  @media (max-width: 40rem) and (prefers-reduced-motion: no-preference),
+    ((pointer: coarse) and (max-height: 37.5rem)) and (prefers-reduced-motion: no-preference) {
+    [data-wui-component="menu"][data-part="content"][data-narrow="sheet"] {
+      transition-property: background-color, display, overlay;
+      transition-duration: var(--wui-motion-duration-base);
+      transition-timing-function: var(--wui-motion-easing-standard);
+      transition-behavior: allow-discrete;
+    }
+    [data-wui-component="menu"][data-part="content"][data-narrow="sheet"][data-state="open"] {
+      transition-duration: var(--wui-motion-duration-slow);
+    }
+    [data-wui-component="menu"][data-part="content"][data-narrow="sheet"][data-state="closed"] {
+      background-color: transparent;
+    }
+    .wui-menu__sheet {
+      transition: translate var(--wui-motion-duration-slow) var(--wui-motion-easing-emphasized);
+    }
+    .wui-menu__sheet[data-dragging] {
+      transition: none;
+    }
+    [data-narrow="sheet"][data-state="closed"] > .wui-menu__sheet {
+      translate: 0 100%;
+      transition: translate var(--wui-motion-duration-base) var(--wui-motion-easing-accelerated);
+    }
+    @starting-style {
+      [data-wui-component="menu"][data-part="content"][data-narrow="sheet"][data-state="open"] {
+        background-color: transparent;
+      }
+      [data-narrow="sheet"][data-state="open"] > .wui-menu__sheet {
+        translate: 0 100%;
+      }
+    }
+    /* Opened from a section of the page that asks for less motion, it fades where it stands. */
+    [data-wui-motion="reduced"][data-narrow="sheet"][data-state="closed"] > .wui-menu__sheet {
+      translate: none;
+    }
+    [data-wui-component="menu"][data-part="content"][data-narrow="sheet"][data-state="closed"]:is(
+      [data-wui-motion="reduced"],
+      [data-wui-motion="reduced"] *
+    ) {
+      opacity: 0;
+    }
+    @starting-style {
+      [data-wui-component="menu"][data-part="content"][data-narrow="sheet"][data-state="open"]:is(
+        [data-wui-motion="reduced"],
+        [data-wui-motion="reduced"] *
+      ) {
+        opacity: 0;
+      }
+    }
+  }
+  /* Less motion: the whole of it fades, and nothing slides. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-wui-component="menu"][data-part="content"][data-narrow="sheet"] {
+      transition-property: opacity, display, overlay;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: linear;
+      transition-behavior: allow-discrete;
+    }
+    [data-wui-component="menu"][data-part="content"][data-narrow="sheet"][data-state="closed"] {
+      opacity: 0;
+    }
+    @starting-style {
+      [data-wui-component="menu"][data-part="content"][data-narrow="sheet"][data-state="open"] {
+        opacity: 0;
+      }
+    }
   }
 }

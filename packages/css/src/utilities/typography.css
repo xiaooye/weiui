@@ -59,6 +59,11 @@
   .wui-text-end {
     text-align: end;
   }
+  /* A Text drawn smaller while it waits its turn (`focus`) shrinks about the middle it is set on. */
+  .wui-text-center.wui-text--turn,
+  .wui-text-center > .wui-text--turn {
+    transform-origin: 50% 50%;
+  }
 
   .wui-truncate {
     display: block;

@@ -55,6 +55,7 @@ ContrastKind	type ContrastKind = "text" | "ui-text" | "non-text"
 DEFAULT_THEME_INPUT	const DEFAULT_THEME_INPUT: Readonly<Required<Omit<ThemeInput, "fonts">>> & {…}
 DEFAULT_THEME_INPUT.fonts	fonts: Readonly<Required<ThemeFonts>>
 Density	type Density = "compact" | "comfortable" | "spacious"
+Depth	type Depth = "flat" | "lit"
 DesignToken	interface DesignToken
 DesignToken.$description	$description?: string
 DesignToken.$extensions	$extensions?: Record<string, unknown>
@@ -126,7 +127,9 @@ SHAPE_BORDER_WIDTH_THICK	const SHAPE_BORDER_WIDTH_THICK: "var(--wui-shape-border
 SHAPE_BORDER_WIDTH_THIN	const SHAPE_BORDER_WIDTH_THIN: "var(--wui-shape-border-width-thin)"
 SHAPE_RADIUS_2XL	const SHAPE_RADIUS_2XL: "var(--wui-shape-radius-2xl)"
 SHAPE_RADIUS_BASE	const SHAPE_RADIUS_BASE: "var(--wui-shape-radius-base)"
+SHAPE_RADIUS_CONTROL	const SHAPE_RADIUS_CONTROL: "var(--wui-shape-radius-control)"
 SHAPE_RADIUS_FULL	const SHAPE_RADIUS_FULL: "var(--wui-shape-radius-full)"
+SHAPE_RADIUS_ISLAND	const SHAPE_RADIUS_ISLAND: "var(--wui-shape-radius-island)"
 SHAPE_RADIUS_LG	const SHAPE_RADIUS_LG: "var(--wui-shape-radius-lg)"
 SHAPE_RADIUS_MD	const SHAPE_RADIUS_MD: "var(--wui-shape-radius-md)"
 SHAPE_RADIUS_NONE	const SHAPE_RADIUS_NONE: "var(--wui-shape-radius-none)"
@@ -151,9 +154,20 @@ SPACING_4	const SPACING_4: "var(--wui-spacing-4)"
 SPACING_5	const SPACING_5: "var(--wui-spacing-5)"
 SPACING_6	const SPACING_6: "var(--wui-spacing-6)"
 SPACING_8	const SPACING_8: "var(--wui-spacing-8)"
+SURFACE_ACCENT	const SURFACE_ACCENT: "var(--wui-surface-accent)"
+SURFACE_AMBIENT	const SURFACE_AMBIENT: "var(--wui-surface-ambient)"
+SURFACE_CONTROL	const SURFACE_CONTROL: "var(--wui-surface-control)"
+SURFACE_EDGE	const SURFACE_EDGE: "var(--wui-surface-edge)"
+SURFACE_GLASS	const SURFACE_GLASS: "var(--wui-surface-glass)"
+SURFACE_GLASS_FILTER	const SURFACE_GLASS_FILTER: "var(--wui-surface-glass-filter)"
+SURFACE_GLINT	const SURFACE_GLINT: "var(--wui-surface-glint)"
+SURFACE_LINE	const SURFACE_LINE: "var(--wui-surface-line)"
 SURFACE_OVERLAY	const SURFACE_OVERLAY: "var(--wui-surface-overlay)"
 SURFACE_RAISED	const SURFACE_RAISED: "var(--wui-surface-raised)"
+SURFACE_SELECTED	const SURFACE_SELECTED: "var(--wui-surface-selected)"
+SURFACE_SELECTED_SHADOW	const SURFACE_SELECTED_SHADOW: "var(--wui-surface-selected-shadow)"
 SURFACE_SUNKEN	const SURFACE_SUNKEN: "var(--wui-surface-sunken)"
+SURFACE_THUMB	const SURFACE_THUMB: "var(--wui-surface-thumb)"
 Scheme	type Scheme = "light" | "dark"
 Theme	interface Theme
 Theme.adjustments	adjustments: ThemeAdjustment[]
@@ -173,6 +187,7 @@ ThemeFonts.sans	sans?: string
 ThemeInput	interface ThemeInput
 ThemeInput.brand	brand: string
 ThemeInput.density	density?: Density
+ThemeInput.depth	depth?: Depth
 ThemeInput.fonts	fonts?: ThemeFonts
 ThemeInput.neutral	neutral?: string
 ThemeInput.radius	radius?: number

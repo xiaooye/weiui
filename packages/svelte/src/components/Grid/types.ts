@@ -1,5 +1,6 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7daf7fa1f5515a68
+// @generated 4c55523341c4c6af
+import type { SpacingInset } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -19,6 +20,8 @@ export interface GridProps
     | "gap"
     | "rowGap"
     | "columnGap"
+    | "paddingInline"
+    | "paddingBlock"
     | "justifyItems"
     | "alignItems"
     | "justifyContent"
@@ -86,6 +89,16 @@ export interface GridProps
    * Over `gap` for the columns.
    */
   columnGap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
+  /**
+   * The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale
+   * for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   */
+  paddingInline?: SpacingInset;
+  /**
+   * The room between its edges and its items, CSS `padding-block`: a step of the spacing scale
+   * for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   */
+  paddingBlock?: SpacingInset;
   /**
    * Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a
    * `GridItem`'s `justifySelf` overrides it. `start` / `end` follow the writing direction. Unset:

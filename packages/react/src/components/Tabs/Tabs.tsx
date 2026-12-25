@@ -1,28 +1,45 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4accb47f88440cb9
+// @generated dd0f12591700c675
 "use client";
-import type { TabsActivationMode, TabsController, TabsOrientation } from "@weiui/core";
+import {
+  keepTabInView,
+  type TabsActivationMode,
+  type TabsController,
+  type TabsOrientation,
+} from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
   forwardRef,
   type ReactNode,
   useContext,
+  useEffect,
+  useMemo,
+  useRef,
 } from "react";
 import { useTabs } from "../../headless/components/Tabs/use-tabs";
 import { useAccessibleNameRef, useUniqueValue } from "../../headless/hooks/use-diagnostics";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
+import { mergeRefs } from "../../headless/utils/merge-refs";
 import { Slot } from "../../headless/utils/slot";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Tabs gives its parts: a new object each render, so that each reads the controller afresh. */
 const TabsContext = /* @__PURE__ */ createContext<{
   readonly controller: TabsController;
+  readonly variant: "segmented" | "plain";
   readonly attrAriaDescribedby: string | undefined;
   readonly attrAriaLabel: string | undefined;
   readonly attrAriaLabelledby: string | undefined;
 } | null>(null);
+
+/** The classes of Tabs's variants, by prop and value. */
+const tabsVariants = { variant: { segmented: "", plain: "wui-tabs--plain" } } as const;
+
+/** The classes of TabsList's variants, by prop and value. */
+const tabsListVariants = { overflow: { wrap: "", scroll: "wui-tabs__list--scroll" } } as const;
 
 export interface TabsProps
   extends Omit<
@@ -31,10 +48,12 @@ export interface TabsProps
     | "asChild"
     | "children"
     | "defaultValue"
+    | "detached"
     | "loop"
     | "onValueChange"
     | "orientation"
     | "value"
+    | "variant"
   > {
   /**
    * The owner's value, while it holds one: shown as given, and changes are only reported. With
@@ -47,6 +66,14 @@ export interface TabsProps
   /** Whether the arrow keys wrap from the last tab to the first and back. */
   loop?: boolean;
   activationMode?: TabsActivationMode;
+  /** What the tabs show is elsewhere on the page: they name no panel of their own. */
+  detached?: boolean;
+  /**
+   * @remarks `segmented`: tabs in a tray, the selected one raised. `plain`: words alone, the
+   * selected one darker and bolder, with its panel right under them, unpadded and as tall as the
+   * space left.
+   */
+  variant?: "segmented" | "plain";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
   /** Its content, or a function of what it gives its content. */
@@ -66,6 +93,8 @@ export const Tabs = /* @__PURE__ */ Object.assign(
       orientation = "horizontal",
       loop = true,
       activationMode = "automatic",
+      detached = false,
+      variant: suppliedVariant,
       onValueChange,
       asChild = false,
       "aria-label": attrAriaLabel,
@@ -77,6 +106,9 @@ export const Tabs = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.Tabs;
+    const variant =
+      suppliedVariant === undefined ? (configured?.variant ?? "segmented") : suppliedVariant;
     const controller = useTabs({
       id: rest.id,
       value,
@@ -85,6 +117,7 @@ export const Tabs = /* @__PURE__ */ Object.assign(
       orientation,
       loop,
       activationMode,
+      detached,
     });
     const content =
       typeof children === "function"
@@ -92,11 +125,17 @@ export const Tabs = /* @__PURE__ */ Object.assign(
         : children;
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest),
-      className: cn("wui-tabs", className),
+      className: cn("wui-tabs", tabsVariants.variant[variant], className),
     } as const;
     return (
       <TabsContext.Provider
-        value={{ controller, attrAriaDescribedby, attrAriaLabel, attrAriaLabelledby }}
+        value={{
+          controller,
+          variant: variant,
+          attrAriaDescribedby,
+          attrAriaLabel,
+          attrAriaLabelledby,
+        }}
       >
         {asChild ? (
           <Slot ref={ref} {...elementProps}>
@@ -115,7 +154,12 @@ export const Tabs = /* @__PURE__ */ Object.assign(
 
 /** The list of tabs: name it with `aria-label` or `aria-labelledby`, on it or on the tabs. */
 export interface TabsListProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "overflow"> {
+  /**
+   * @remarks Tabs that do not fit wrap onto another row, or `scroll` sideways in one: that row
+   * fades where there is more, and the selected tab comes into view by itself.
+   */
+  overflow?: "wrap" | "scroll";
   /** TabsTrigger parts forming the tab list. */
   children?: ReactNode;
   /**
@@ -129,6 +173,7 @@ export interface TabsListProps
 export const TabsList = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, TabsListProps>(function TabsList(
     {
+      overflow: suppliedOverflow,
       asChild = false,
       "aria-label": attrAriaLabel,
       "aria-labelledby": attrAriaLabelledby,
@@ -139,8 +184,19 @@ export const TabsList = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.TabsList;
+    const overflow =
+      suppliedOverflow === undefined ? (configured?.overflow ?? "wrap") : suppliedOverflow;
     const root = requireRoot(useContext(TabsContext), "Tabs", "TabsList");
     const controller = root.controller;
+    const listRef = useRef<HTMLDivElement>(null);
+    const effect0 = overflow === "scroll";
+    useEffect(() => {
+      if (!effect0) return undefined;
+      const release: unknown = keepTabInView(listRef.current);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect0]);
+    const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, listRef), [ref]);
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"div">>(controller.getListProps(), {
         "aria-label": attrAriaLabel ?? root.attrAriaLabel,
@@ -149,14 +205,19 @@ export const TabsList = /* @__PURE__ */ Object.assign(
         "aria-describedby": attrAriaDescribedby ?? root.attrAriaDescribedby,
         ...rest,
       }),
-      className: cn("wui-tabs__list", className),
+      className: cn(
+        "wui-tabs__list",
+        root.variant === "plain" && "wui-tabs__list--plain",
+        tabsListVariants.overflow[overflow],
+        className,
+      ),
     } as const;
     return asChild ? (
-      <Slot ref={ref} {...elementProps}>
+      <Slot ref={setRef} {...elementProps}>
         {children}
       </Slot>
     ) : (
-      <div ref={ref} {...elementProps}>
+      <div ref={setRef} {...elementProps}>
         {children}
       </div>
     );
@@ -193,7 +254,11 @@ export const TabsTrigger = /* @__PURE__ */ Object.assign(
         controller.getTriggerProps(value, disabled),
         rest,
       ),
-      className: cn("wui-tabs__trigger", className),
+      className: cn(
+        "wui-tabs__trigger",
+        root.variant === "plain" && "wui-tabs__trigger--plain",
+        className,
+      ),
     } as const;
     return asChild ? (
       <Slot ref={nameRef} {...elementProps}>
@@ -230,7 +295,11 @@ export const TabsContent = /* @__PURE__ */ Object.assign(
     const controller = root.controller;
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"div">>(controller.getContentProps(value), rest),
-      className: cn("wui-tabs__content", className),
+      className: cn(
+        "wui-tabs__content",
+        root.variant === "plain" && "wui-tabs__content--plain",
+        className,
+      ),
     } as const;
     return asChild ? (
       <Slot ref={ref} {...elementProps}>

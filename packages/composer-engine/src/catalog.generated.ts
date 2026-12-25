@@ -176,6 +176,7 @@ export const render = {
     defaults: {
       variant: "solid",
       color: "primary",
+      shape: "box",
       fullWidth: false,
     },
   },
@@ -226,6 +227,7 @@ export const render = {
     },
     defaults: {
       size: "md",
+      variant: "field",
     },
   },
   Textarea: {
@@ -351,7 +353,9 @@ export const render = {
       },
     },
     defaults: {
+      variant: "segmented",
       size: "md",
+      fullWidth: false,
     },
   },
   "ToggleGroup.item": {
@@ -367,11 +371,17 @@ export const render = {
         as: "defaultValue",
       },
     },
+    defaults: {
+      variant: "segmented",
+    },
   },
   "Tabs.list": {
     family: "Tabs",
     marker: "list",
     export: "TabsList",
+    defaults: {
+      overflow: "wrap",
+    },
   },
   "Tabs.trigger": {
     family: "Tabs",
@@ -781,11 +791,18 @@ export const render = {
     family: "Menu",
     marker: "content",
     export: "MenuContent",
+    defaults: {
+      narrow: "popover",
+    },
   },
   "Menu.item": {
     family: "Menu",
     marker: "item",
     export: "MenuItem",
+    defaults: {
+      closeOnSelect: true,
+      color: "default",
+    },
   },
   "Menu.separator": {
     family: "Menu",
@@ -1109,6 +1126,9 @@ export const render = {
         slot: "details",
       },
     },
+    defaults: {
+      variant: "framed",
+    },
   },
   "Confirmation.approve": {
     family: "Confirmation",
@@ -1235,12 +1255,31 @@ export const render = {
   },
 } as const;
 export const excluded = {
+  AppShell:
+    "registry status stable: GenUI does not map it: it is the host's own page: its navigation, its bars and its player",
+  AppShellNotice:
+    "registry status stable: GenUI does not map it: it is what the host itself says, at the edge of its own page: use an Alert",
   GridItem:
     "registry status stable: GenUI does not map it: use the Grid child's own `layout.span` (columns and rows, 1–12), width, height and align for span, size and block-axis alignment. Native GridItem's explicit grid lines, named areas and independent justifySelf have no design mapping",
+  IconTile:
+    "registry status stable: GenUI does not map it: a mark the component draws: a document carries no icons",
+  Image:
+    "registry status stable: GenUI does not map it: the one picture a document gives is an Avatar's: this one's retry, badge and layer are the host's to answer",
+  List: "registry status stable: GenUI does not map it: its items are ListItems, which a document does not give: use a Stack of Cards",
+  ListGroup:
+    "registry status stable: GenUI does not map it: its items are ListItems, which a document does not give: use a Card with a Heading in its header",
+  ListItem:
+    "registry status stable: GenUI does not map it: a press anywhere on it, and its swipes, run the host's own handlers: use a Card that holds a Link or a Button, which says what its press does",
   PromptTrigger:
     "registry status preview: GenUI does not map it: it wraps a PromptInput and takes a list of trigger definitions (`triggers`: `char`, `kind`, `label`, `startOfInput`, `allowSpaces`, its `items`, a `filter` function), and the registry gives no part for one definition: PromptTrigger's parts are popup, listbox, item, itemLabel, itemDescription and status, PromptInput's root, textarea, hint, toolbar and submit. It needs a registry part `trigger` of PromptTrigger (fields char, kind, label, startOfInput, allowSpaces; holding its `item` parts)",
+  Prose:
+    "registry status stable: GenUI does not map it: it sets plain HTML (paragraphs, headings, lists), which a document does not give: use Heading and Text in a Stack",
+  ScrollArea:
+    "registry status stable: GenUI does not map it: what scrolls is the host's own page, or a part of it: a document is as long as what it says",
   StackItem:
     "registry status stable: GenUI does not map it: use the Stack child's own `layout.width`, `layout.height` and `layout.align` for fill, hug, bounded size and cross-axis alignment. Native StackItem's independent grow, shrink, basis and other alignSelf values have no design mapping",
+  VirtualList:
+    "registry status stable: GenUI does not map it: it draws each of its rows with a function of the host's, which a document does not give: use a Stack of Cards",
 } as const;
 /** Where React, Vue and Svelte export a family, when not from their root entry. */
 export const modules = {

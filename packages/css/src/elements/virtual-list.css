@@ -1,0 +1,53 @@
+/*
+ * A long list, of which only the rows near the view are on the page. Core writes on each how far
+ * down it stands (its inline style) and in which lane; how the lanes share the width is here.
+ */
+@layer wui-elements {
+  .wui-virtual-list {
+    display: block;
+    position: relative;
+    min-inline-size: 0;
+  }
+  .wui-virtual-list__item {
+    position: absolute;
+    inset-inline-start: calc(
+      var(--wui-virtual-list-lane, 0) *
+      (100% + var(--wui-virtual-list-gap, 0px)) /
+      var(--wui-virtual-list-lanes, 1)
+    );
+    inline-size: calc(
+      (100% - (var(--wui-virtual-list-lanes, 1) - 1) * var(--wui-virtual-list-gap, 0px)) /
+      var(--wui-virtual-list-lanes, 1)
+    );
+    contain: layout style;
+  }
+  /* The margins of what is in it are part of the height it is measured at. */
+  .wui-virtual-list__row {
+    display: flow-root;
+  }
+
+  /*
+   * A heading goes along with the rows under it: its item is as tall as they are together, over
+   * them and out of the way of a press, and its row stays at the top of the view inside that.
+   */
+  .wui-virtual-list__item[data-heading] {
+    z-index: 1;
+    inset-inline: 0;
+    inline-size: auto;
+    contain: none;
+    pointer-events: none;
+  }
+  .wui-virtual-list__item[data-heading] > .wui-virtual-list__row {
+    position: sticky;
+    inset-block-start: var(--wui-scroll-area-top, 0px);
+    background-color: var(--wui-virtual-list-surface, var(--wui-color-background));
+    pointer-events: auto;
+  }
+  .wui-virtual-list__item[data-heading] + .wui-virtual-list__item {
+    --wui-list-item-line: transparent;
+  }
+  /* What the browser itself scrolls to is not left under a heading. */
+  .wui-virtual-list :focus-visible {
+    scroll-margin-block-start: var(--wui-virtual-list-cover, 0px);
+  }
+}

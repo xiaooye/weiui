@@ -59,8 +59,19 @@
     --wui-button-accent-foreground: var(--wui-color-warning-foreground);
     --wui-button-accent-text: var(--wui-color-warning-text);
   }
+  .wui-button--neutral {
+    --wui-button-accent: var(--wui-color-foreground);
+    --wui-button-accent-foreground: var(--wui-color-background);
+    --wui-button-accent-text: var(--wui-color-foreground);
+  }
 
   /* Sizes */
+  .wui-button--xs {
+    gap: var(--wui-spacing-1\.5);
+    min-block-size: 32px;
+    padding-inline: var(--wui-spacing-2\.5);
+    padding-block: 0;
+  }
   .wui-button--sm {
     min-block-size: max(36px, var(--wui-size-target));
     padding-inline: var(--wui-spacing-3);
@@ -76,6 +87,12 @@
     min-block-size: 56px;
     padding-inline: var(--wui-spacing-8);
     font-size: var(--wui-font-size-lg);
+    border-radius: var(--wui-shape-radius-lg);
+  }
+  .wui-button--2xl {
+    min-block-size: 64px;
+    padding-inline: var(--wui-spacing-10);
+    font-size: var(--wui-font-size-xl);
     border-radius: var(--wui-shape-radius-lg);
   }
   .wui-button--icon {
@@ -117,6 +134,30 @@
   }
   .wui-button--icon-only.wui-button--xl {
     --wui-button-square: max(56px, var(--wui-size-target), var(--wui-button-content));
+  }
+  .wui-button--icon-only.wui-button--2xl {
+    --wui-button-square: max(64px, var(--wui-size-target), var(--wui-button-content));
+  }
+  /* The least of them has no line of text to match: 32px, or the target where a finger presses. */
+  .wui-button--icon-only.wui-button--xs {
+    --wui-button-square: max(32px, var(--wui-size-target));
+  }
+
+  /* Round: a pill, a circle when icon-only. */
+  .wui-button--round {
+    border-radius: var(--wui-shape-radius-full);
+  }
+  .wui-button--round.wui-button--lg {
+    --wui-button-square: max(44px, var(--wui-size-target));
+    min-block-size: var(--wui-button-square);
+  }
+  .wui-button--round.wui-button--xl {
+    --wui-button-square: 64px;
+    min-block-size: var(--wui-button-square);
+  }
+  .wui-button--round.wui-button--2xl {
+    --wui-button-square: 68px;
+    min-block-size: var(--wui-button-square);
   }
 
   /* Full-width — stretches to container */
@@ -168,6 +209,53 @@
     }
   }
 
+  /* Neutral keeps to the ink of the text: flat grounds, no light along an edge, no lift. An icon
+     alone takes the color of the text around it, faint among faint words. */
+  .wui-button.wui-button--neutral.wui-button--solid {
+    box-shadow: none;
+  }
+  .wui-button--neutral.wui-button--soft,
+  .wui-button--neutral.wui-button--ghost[aria-pressed="true"] {
+    background-color: color-mix(in oklch, var(--wui-button-accent) 7%, transparent);
+  }
+  .wui-button--neutral.wui-button--ghost.wui-button--icon-only:not(
+    [aria-pressed="true"],
+    [data-dim]
+  ) {
+    color: inherit;
+  }
+
+  /* Variant: overlay, over a picture: the same in every color and scheme, dark enough for white
+     words on a white picture. */
+  .wui-button--overlay {
+    background-color: oklch(0.15 0.005 70 / 0.62);
+    color: white;
+  }
+
+  /* On: the outline icon fills, in the same color. */
+  .wui-button:is(.wui-button--neutral, .wui-button--overlay)[aria-pressed="true"] svg {
+    fill: currentColor;
+  }
+
+  @media (hover: hover) {
+    .wui-button--neutral.wui-button--solid:not([data-disabled], [data-dim]):hover {
+      background-color: color-mix(
+        in oklch,
+        var(--wui-button-accent) 88%,
+        var(--wui-button-accent-foreground)
+      );
+    }
+    .wui-button--neutral.wui-button--ghost:not([data-disabled]):hover {
+      background-color: color-mix(in oklch, var(--wui-button-accent) 7%, transparent);
+    }
+    .wui-button--neutral.wui-button--soft:not([data-disabled]):hover {
+      background-color: color-mix(in oklch, var(--wui-button-accent) 11%, transparent);
+    }
+    .wui-button--overlay:not([data-disabled]):hover {
+      background-color: oklch(0.15 0.005 70 / 0.74);
+    }
+  }
+
   /* Variant: link */
   .wui-button--link {
     background-color: transparent;
@@ -179,8 +267,53 @@
     min-inline-size: 0;
     box-shadow: none;
   }
+  .wui-button--link.wui-button--neutral {
+    text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+  }
+
+  /* Drawn lower than the target, they take a press over all of it. */
+  .wui-button:is(.wui-button--xs, .wui-button--link.wui-button--neutral) {
+    position: relative;
+  }
+  .wui-button:is(.wui-button--xs, .wui-button--link.wui-button--neutral)::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--wui-size-target)) / 2));
+  }
+
+  /* Something new waits behind it. */
+  .wui-button--dotted {
+    position: relative;
+  }
+  .wui-button--dotted::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 22%;
+    inset-inline-end: 22%;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--wui-color-destructive);
+    box-shadow: 0 0 0 2px var(--wui-color-background);
+  }
+
+  /* A small square and a circle hold one glyph: the spinner takes the icon's place. */
+  .wui-button--icon-only:is(.wui-button--xs, .wui-button--round)[data-loading] > .wui-button-label {
+    display: none;
+  }
 
   /* States */
+  /* Not possible for now, but it can be pressed and says why: only fainter. */
+  .wui-button[data-dim] {
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-button.wui-button--solid[data-dim] {
+    background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+    box-shadow: none;
+  }
+  .wui-button--overlay[data-dim] {
+    color: oklch(1 0 0 / 0.7);
+  }
   .wui-button[data-disabled] {
     opacity: 0.5;
     cursor: not-allowed;

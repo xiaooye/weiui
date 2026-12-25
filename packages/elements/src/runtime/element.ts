@@ -814,11 +814,12 @@ export class State {
       (n === this.r && n.d.fw !== undefined && n.d.fw[0] === tag && n.d.fw[1] === part);
     if (!part && !byTag) return null;
     for (const node of Array.from(n.e.querySelectorAll(part ? "*" : tag))) {
-      if (claimed.has(node) || this.I.has(node) || isGen(node)) continue;
       const marked = consumerAttribute(node, "data-part");
-      if (ownerOf(node, marked) !== this.h || this.#nearest(node) !== n) continue;
-      if (part && marked === part) return node;
-      if (byTag && marked === null && node.localName === tag) return node;
+      // What it is, before whose it is: that walks up the page, for each node of a long list.
+      if (!(part && marked === part) && !(byTag && marked === null && node.localName === tag))
+        continue;
+      if (claimed.has(node) || this.I.has(node) || isGen(node)) continue;
+      if (ownerOf(node, marked) === this.h && this.#nearest(node) === n) return node;
     }
     return null;
   }

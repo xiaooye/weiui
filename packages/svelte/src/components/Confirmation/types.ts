@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2130931104ceee3e
+// @generated 95b3c08abafce48c
 import type { ConfirmationStatus } from "@weiui/core/ai";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -21,6 +21,7 @@ export interface ConfirmationProps
     | "focusOnAppear"
     | "initialFocus"
     | "announce"
+    | "variant"
     | "onApprove"
     | "onDeny"
     | "onEdit"
@@ -49,6 +50,11 @@ export interface ConfirmationProps
   initialFocus?: "deny" | "approve";
   /** Whether it says "Approval needed: …" and the decision. */
   announce?: boolean;
+  /**
+   * `framed`: a card of its own, its edge in the color of a warning. `bare`: no edge, ground or
+   * padding, where what holds it has them; a dialog is framed always.
+   */
+  variant?: "framed" | "bare";
   onApprove?: () => void;
   onDeny?: () => void;
   onEdit?: () => void;

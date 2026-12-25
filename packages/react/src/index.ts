@@ -1,5 +1,6 @@
 import type {
   CommandPaletteItem as CoreCommandPaletteItem,
+  ListItemAction as CoreListItemAction,
   TreeNode as CoreTreeNode,
 } from "@weiui/core";
 import type { ReactNode } from "react";
@@ -7,8 +8,33 @@ import type { ReactNode } from "react";
 // Provider
 
 // New components
-export type { ToastPosition } from "@weiui/core";
+export type { AppShellDockPull, ScrollPlace, SpacingInset, ToastPosition } from "@weiui/core";
 export { Alert, AlertDescription, type AlertProps, AlertTitle } from "./components/Alert";
+export {
+  AppShell,
+  AppShellActions,
+  type AppShellActionsProps,
+  AppShellBar,
+  type AppShellBarProps,
+  AppShellDock,
+  type AppShellDockProps,
+  AppShellIndex,
+  AppShellIndexGroup,
+  type AppShellIndexGroupProps,
+  AppShellIndexItem,
+  type AppShellIndexItemProps,
+  type AppShellIndexProps,
+  AppShellMain,
+  type AppShellMainProps,
+  AppShellNav,
+  AppShellNavItem,
+  type AppShellNavItemProps,
+  type AppShellNavProps,
+  AppShellPane,
+  type AppShellPaneProps,
+  type AppShellProps,
+} from "./components/AppShell";
+export { AppShellNotice, type AppShellNoticeProps } from "./components/AppShellNotice";
 export { AspectRatio, type AspectRatioProps } from "./components/AspectRatio";
 export { AutoComplete, type AutoCompleteProps } from "./components/AutoComplete";
 export {
@@ -74,11 +100,15 @@ export {
 export { Divider, type DividerProps } from "./components/Divider";
 export {
   Drawer,
+  DrawerBody,
+  type DrawerBodyProps,
   DrawerClose,
   type DrawerCloseProps,
   DrawerContent,
   type DrawerContentProps,
   DrawerFooter,
+  DrawerHandle,
+  type DrawerHandleProps,
   DrawerHeader,
   type DrawerProps,
   DrawerTrigger,
@@ -104,18 +134,25 @@ export { Grid, type GridProps } from "./components/Grid";
 export { GridItem, type GridItemProps } from "./components/GridItem";
 // Typography
 export { Heading, type HeadingProps } from "./components/Heading";
+export { IconTile, type IconTileProps } from "./components/IconTile";
+export { Image, type ImageProps } from "./components/Image";
 export { Input, type InputProps } from "./components/Input";
 export { InputNumber, type InputNumberProps } from "./components/InputNumber";
 export { InputOTP, type InputOTPProps } from "./components/InputOTP";
 export { Kbd, type KbdProps } from "./components/Kbd";
 export { Label, type LabelProps } from "./components/Label";
 export { Link, type LinkProps } from "./components/Link";
+export { List, type ListProps } from "./components/List";
+export { ListGroup, type ListGroupProps } from "./components/ListGroup";
+export { ListItem, type ListItemProps } from "./components/ListItem";
 export {
   Menu,
   MenuCheckboxItem,
   type MenuCheckboxItemProps,
   MenuContent,
   type MenuContentProps,
+  MenuContextTrigger,
+  type MenuContextTriggerProps,
   MenuGroup,
   type MenuGroupProps,
   MenuItem,
@@ -145,6 +182,7 @@ export {
 } from "./components/Popover";
 export { Portal, type PortalProps } from "./components/Portal";
 export { ProgressBar, type ProgressBarProps } from "./components/ProgressBar";
+export { Prose, type ProseProps } from "./components/Prose";
 export {
   RadioGroup,
   RadioGroupItem,
@@ -152,6 +190,7 @@ export {
   type RadioGroupProps,
 } from "./components/RadioGroup";
 export { Rating, type RatingProps } from "./components/Rating";
+export { ScrollArea, type ScrollAreaProps } from "./components/ScrollArea";
 export { SearchInput, type SearchInputProps } from "./components/SearchInput";
 // Layout components - Sidebar + Drawer
 export {
@@ -236,6 +275,13 @@ export { TreeView, type TreeViewProps } from "./components/TreeView";
 export type TreeNode = CoreTreeNode<ReactNode>;
 /** A command of the palette; its `icon` is anything React renders. */
 export type CommandPaletteItem = CoreCommandPaletteItem<ReactNode>;
+/** What a swipe on a `ListItem` does; its `icon` is anything React renders. */
+export type ListItemAction = CoreListItemAction<ReactNode>;
+export {
+  VirtualList,
+  type VirtualListHandle,
+  type VirtualListProps,
+} from "./components/VirtualList";
 // Utility
 export { VisuallyHidden } from "./components/VisuallyHidden";
 // Re-export headless Select for convenience
@@ -252,6 +298,7 @@ export {
   type SelectValueProps,
 } from "./headless";
 export { useEnvironment } from "./headless/hooks/use-environment";
+export { type UseAppShellReturn, useAppShell } from "./provider/use-app-shell";
 export {
   useLocalizedOptions,
   useStrings,

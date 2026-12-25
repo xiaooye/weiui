@@ -2,10 +2,11 @@ import {
   createDrawerController,
   createSwipeDismissController,
   type DrawerController,
+  type DrawerDragFrom,
   type DrawerSide,
+  type DrawerSnap,
   type SwipeDismissController,
 } from "@weiui/core";
-import { readEnvironment } from "@weiui/core/environment";
 import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
@@ -24,15 +25,27 @@ export interface UseDrawerOptions {
   /** Edge the drawer slides in from; `start` and `end` follow the writing direction. @default "right" */
   side?: DrawerSide;
   /**
+   * The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `"full"`: up to a
+   * strip at the top of the page. It opens at the first. @default as tall as what it holds
+   */
+  snapPoints?: readonly DrawerSnap[];
+  /** Which of `snapPoints` it stops at, when the owner holds the state. */
+  snap?: DrawerSnap;
+  /**
+   * Called with the one a finger or its handle takes it to, and with the first as it closes from
+   * another: it opens there again.
+   */
+  onSnapChange?: (snap: DrawerSnap) => void;
+  /**
+   * What a finger pulls it by: a bottom drawer's handle and the bar of its title alone, or whatever
+   * in it does not scroll that way as well. @default "anywhere"
+   */
+  dragFrom?: DrawerDragFrom;
+  /**
    * Whether it is modal: the page behind is inert and does not scroll, and focus stays inside.
    * Not modal, the page behind stays usable. @default true
    */
   modal?: boolean;
-}
-
-/** Whether the reader asked for less motion: then nothing follows a drag. */
-export function prefersReducedMotion(): boolean {
-  return readEnvironment("reducedMotion");
 }
 
 /**
@@ -52,8 +65,11 @@ export function useDrawer(options: UseDrawerOptions): DrawerController {
       open: () => latest.current.open,
       onOpenChange: (next) => latest.current.onOpenChange?.(next),
       side: () => latest.current.side ?? "right",
+      snapPoints: () => latest.current.snapPoints,
+      snap: () => latest.current.snap,
+      onSnapChange: (snap) => latest.current.onSnapChange?.(snap),
+      dragFrom: () => latest.current.dragFrom ?? "anywhere",
       modal: () => latest.current.modal ?? true,
-      swipeable: () => !prefersReducedMotion(),
       direction: readDirection,
       // The content is rendered only while open, and through its exit animation.
       closedContent: "unmounted",
@@ -77,7 +93,7 @@ export function useSwipeDismiss(options: UseSwipeDismissOptions): SwipeDismissCo
   const [controller] = useCoreController(() =>
     createSwipeDismissController({
       side: () => latest.current.side,
-      enabled: () => (latest.current.enabled ?? true) && !prefersReducedMotion(),
+      enabled: () => latest.current.enabled ?? true,
       onDismiss: () => latest.current.onDismiss(),
       direction: readDirection,
     }),

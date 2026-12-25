@@ -1,13 +1,20 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { CardDemo } from "../../../../../components/demos/CardDemo";
+import { CardFlatDemo } from "../../../../../components/demos/CardFlatDemo";
 import { BadgeDemo } from "../../../../../components/demos/BadgeDemo";
 import { AvatarDemo } from "../../../../../components/demos/AvatarDemo";
 import { AvatarGroupDemo } from "../../../../../components/demos/AvatarGroupDemo";
+import { IconTileDemo } from "../../../../../components/demos/IconTileDemo";
+import { ImageDemo } from "../../../../../components/demos/ImageDemo";
+import { ListDemo } from "../../../../../components/demos/ListDemo";
+import { ListGroupDemo } from "../../../../../components/demos/ListGroupDemo";
+import { ListItemDemo } from "../../../../../components/demos/ListItemDemo";
 import { SkeletonDemo } from "../../../../../components/demos/SkeletonDemo";
+import { VirtualListDemo } from "../../../../../components/demos/VirtualListDemo";
 
 # Data Display
 
-Static surfaces for rendering information — containers, labels, identity, and loading placeholders.
+Surfaces for rendering information — containers, labels, identity, pictures, lists, and loading placeholders.
 
 ## Card
 
@@ -45,10 +52,56 @@ import { Card, CardHeader, CardContent, CardFooter, Button } from "@weiui/react"
 | `elevated`  | Default — subtle shadow, raised feel                |
 | `outlined`  | Border only, no shadow — dense layouts              |
 | `filled`    | Sunken surface — summary panels inside other chrome |
+| `flat`      | No line, no shadow — quiet blocks on a tinted page  |
+
+### Flat cards
+
+A `flat` card is padded itself, so anything can go straight into it. `CardHeader`, `CardContent` and `CardFooter` add no padding of their own there.
+
+<Preview label="Flat cards on a tinted page">
+  <CardFlatDemo />
+</Preview>
+
+```tsx
+import { Button, Card, Heading, Stack, Text } from "@weiui/react";
+
+<Card variant="flat">
+  <Stack direction="row" gap={4} alignItems="center" justifyContent="space-between">
+    <div>
+      <Heading level={3} size={5}>
+        Harbour lights
+      </Heading>
+      <Text size="sm" color="muted" numeric>
+        Chapter 4 · 12 pages left
+      </Text>
+    </div>
+    <Button color="neutral" variant="soft" size="sm">
+      Continue
+    </Button>
+  </Stack>
+</Card>
+```
+
+### A color, or a picture under it
+
+`tint` is a color that shines over the card from one corner: a service's, a cover's. `picture` fills the card behind all of its content. `scheme="dark"` keeps the card dark on a light page as well, so that words on a dark picture can be read. A picture that is the card's first child, or its last, reaches the edges and has the card's corners. In Elements the picture is a child marked `slot="picture"`.
+
+```tsx
+import { Card, CardContent, CardHeader } from "@weiui/react";
+
+<Card
+  tint="oklch(0.62 0.16 30)"
+  scheme="dark"
+  picture={<img src="/covers/harbour-lights.jpg" alt="" />}
+>
+  <CardHeader>Harbour lights</CardHeader>
+  <CardContent>Chapter 4, 12 pages left</CardContent>
+</Card>
+```
 
 ### Interactive cards
 
-Add `asChild` and wrap a link to make the entire card clickable while preserving semantics:
+Add `asChild` and wrap a link to make the entire card clickable while preserving semantics (not together with `picture`):
 
 ```tsx
 <Card variant="outlined" asChild>
@@ -242,6 +295,380 @@ Mirror a real `<Card>` while its data is in-flight:
 - Wrap the skeleton region in a parent `aria-busy="true"` and swap to real content when loaded; screen readers track the change.
 - The shimmer animation is disabled when `prefers-reduced-motion: reduce` — the skeleton remains visible as a static rectangle.
 
+## Image
+
+<Runtimes name="Image" />
+
+<RuntimeTabs component="Image" />
+
+A picture in a frame that never changes size: not while the picture is on its way, not once it is there, and not when it does not come. What lies on it, such as a badge or a progress line, is cut to its corners.
+
+<Preview label="A picture, one that did not load, and one there is none of">
+  <ImageDemo />
+</Preview>
+
+```tsx
+import { Image } from "@weiui/react";
+
+<Image
+  src="/covers/harbour-lights.jpg"
+  alt="Harbour lights"
+  ratio="3 / 4"
+  width={150}
+  badge="3 new"
+  progress={0.4}
+/>
+```
+
+### Fit
+
+`ratio` gives the frame its shape. With `fit="auto"`, the default, a picture whose shape is within a tenth of the frame's fills it, and any other is shown whole. `cover` always fills the frame and cuts the picture, around `position`; `contain` always shows all of it. Without a `ratio` the picture keeps its own shape.
+
+### When there is no picture
+
+`fallbackText` writes a name in the frame, and `fallbackTone="name"` puts one of eight colors behind it, always the same for the same name. The `fallback` slot takes anything else. With `onRetry`, a press on a picture that did not load asks for it again, and focus goes on to the next control.
+
+```tsx
+import { Image } from "@weiui/react";
+import { useState } from "react";
+
+const [tries, setTries] = useState(0);
+
+<Image
+  src={`/covers/low-tide.jpg?try=${tries}`}
+  alt="Low tide"
+  ratio="3 / 4"
+  width={150}
+  fallbackText="Low tide"
+  fallbackTone="name"
+  fallbackDirection="vertical"
+  onRetry={() => setTries(tries + 1)}
+/>
+```
+
+### On the picture
+
+`badge` is a few words in the top corner, a button once `onBadge` is given. `progress` draws how far the reader has got along the bottom edge. The children are a layer of your own, as large as the picture: a press goes through it, except on a control in it. `scrim` darkens the picture under that layer. In Elements, write the layer yourself, as `<span data-part="layer">`.
+
+```tsx
+import { Button, Image } from "@weiui/react";
+
+<Image src="/stills/pilot.jpg" alt="" ratio="16 / 9" scrim={0.4}>
+  <Button style={{ position: "absolute", insetBlockEnd: 12, insetInlineStart: 12 }}>
+    Play Pilot
+  </Button>
+</Image>
+```
+
+### Image props
+
+<ApiReference component="Image" />
+
+### Accessibility
+
+- `alt` says what the picture shows, and what stands in for a missing one keeps it. Beside a title that says the same, leave it empty: screen readers then pass over the picture.
+- `badge` is read as its own text. `progress` is not read, so say it in words beside the picture.
+- With reduced motion the picture is simply there, instead of fading in.
+
+## List
+
+<Runtimes name="List" />
+
+<RuntimeTabs component="List" />
+
+Items one above another. The rows share their columns, so that times, sizes and buttons at the end stand on one line all the way down, with a thin line between one row and the next. `density` is the room a row takes: `dense` for a line of text, `comfortable` for a picture beside two lines, `relaxed` for longer text.
+
+<Preview label="Swipe a row, hold a finger on it, or right click it">
+  <ListDemo />
+</Preview>
+
+```tsx
+import { Bookmark, MoreHorizontal } from "@weiui/icons/react";
+import {
+  Button,
+  Image,
+  List,
+  ListItem,
+  Menu,
+  MenuContent,
+  MenuContextTrigger,
+  MenuItem,
+  MenuTrigger,
+} from "@weiui/react";
+import { useState } from "react";
+
+const [saved, setSaved] = useState(false);
+const save = {
+  label: saved ? "Remove from saved" : "Save",
+  icon: <Bookmark />,
+  on: saved,
+  onSelect: () => setSaved(!saved),
+};
+
+<List label="Episodes">
+  <Menu align="end">
+    <MenuContextTrigger asChild>
+      <ListItem
+        href="/episodes/pilot"
+        title="Pilot"
+        description="The harbour master finds a map nobody drew."
+        descriptionLines={1}
+        leading={<Image src="/stills/pilot.jpg" alt="" ratio="16 / 9" width={88} />}
+        meta="42 min"
+        swipeStart={save}
+        trailing={
+          <>
+            <MenuTrigger asChild>
+              <Button variant="ghost" color="neutral" iconOnly aria-label="More for Pilot">
+                <MoreHorizontal />
+              </Button>
+            </MenuTrigger>
+            <MenuContent narrow="sheet" title="Pilot">
+              <MenuItem icon={save.icon} onSelect={save.onSelect}>
+                {save.label}
+              </MenuItem>
+            </MenuContent>
+          </>
+        }
+      />
+    </MenuContextTrigger>
+  </Menu>
+  <ListItem href="/episodes/low-water" title="Low water" meta="39 min" read />
+</List>
+```
+
+### List props
+
+<ApiReference component="List" />
+
+### Accessibility
+
+- Name the list with `label`. A screen reader then says the name and how many items there are.
+- With nothing to show, render an [EmptyState](/docs/components/feedback#emptystate) instead of an empty list.
+- For hundreds of rows, put the same `ListItem` in a [VirtualList](#virtuallist). Its rows share no columns: give each the same `metaWidth` and `trailingWidth`. `metaWidth` is that of the text: `4ch` has room for four digits.
+
+## ListItem
+
+<Runtimes name="ListItem" />
+
+<RuntimeTabs component="ListItem" />
+
+One item: a row of a list, a setting, what a card holds. Its title is a link with `href` or a button with `onSelect`, and a press anywhere on the item is a press on the title. Controls in the slots (`leading`, `meta`, `trailing`, and the children below them) are never inside that link, so each keeps its own press.
+
+`variant="row"` is inset from its edges, with a thin line over it; `unlined` leaves the line out, for rows that a picture at their start keeps apart. `variant="bare"` draws nothing: a picture, the title under it, and a last line of small text. `variant="cover"` is its `leading`, a picture, with the words on it.
+
+<Preview label="Bare items as covers">
+  <ListItemDemo />
+</Preview>
+
+```tsx
+import { Image, ListItem } from "@weiui/react";
+
+<ListItem
+  variant="bare"
+  href="/books/harbour-lights"
+  title="Harbour lights"
+  titleLines={2}
+  leading={<Image src="/covers/harbour-lights.jpg" alt="" ratio="3 / 4" progress={0.9} />}
+  meta="12 pages left"
+/>
+```
+
+### States
+
+- `selected` is the one open beside the list. It is tinted, and a screen reader says "Open now" after its title. A bare one in a `ScrollArea` along the line has a ring around its picture instead; a `Card variant="filled"` around that is a sunken ground.
+- `current` is what plays or runs now. Its title takes the accent color.
+- `read` was opened before. Its title is fainter.
+- `status` draws a dot before the description, green, amber or gray, for how the thing itself is. Say it in words there as well.
+- `color="warning"` needs a look. Say why in `description`: the color alone does not.
+- `disabled` can be neither chosen nor swiped.
+
+### Swipes
+
+`swipeStart` and `swipeEnd` each take `{ label, icon, on, onSelect }`: what moving the item towards the end or the start of the line does, by finger or pen. Let go past three tenths of its width and it is done; slide it back first and nothing happens. `on` says that it is in force already, and that doing it again takes it back.
+
+The page still scrolls when a finger moves up or down, and a finger held still opens the item's menu. A mouse, a keyboard and a screen reader cannot swipe, so put the same actions in that [menu](/docs/components/overlays#context-menu), as the list above does.
+
+In Elements, `swipeStart` and `swipeEnd` are properties, set from a script, not attributes. What goes below the rest of the item is written in a `<div data-part="content">` there.
+
+### ListItem props
+
+<ApiReference component="ListItem" />
+
+### Accessibility
+
+- The title comes first in the reading order, whatever is drawn before it. Tab goes from it to the controls in the slots.
+- `current` sets `aria-current` on the title.
+- With reduced motion a swiped item follows the finger, and is back at once when it is let go.
+
+## ListGroup
+
+<Runtimes name="ListGroup" />
+
+<RuntimeTabs component="ListGroup" />
+
+Items that belong together, under a name, on one raised surface: the settings of one thing, or the accounts that are signed in.
+
+<Preview label="A group of settings">
+  <ListGroupDemo />
+</Preview>
+
+```tsx
+import { ListGroup, ListItem, Switch } from "@weiui/react";
+import { useState } from "react";
+
+const [subtitles, setSubtitles] = useState(true);
+
+<ListGroup label="Playback">
+  <ListItem title="Quality" meta="1080p" href="/settings/quality" />
+  <ListItem
+    title="Subtitles"
+    description="Shown when the spoken language is not yours."
+    trailing={
+      <Switch
+        aria-label="Subtitles"
+        checked={subtitles}
+        onChange={(event) => setSubtitles(event.target.checked)}
+      />
+    }
+  />
+</ListGroup>
+```
+
+Values (`meta`) and what follows them (`trailing`) stand in two columns that all the rows share. A row with a control and no `meta`, a row of choices for one, takes the room it needs and leaves the others theirs.
+
+In Elements, write the items in a `<div data-part="items">`.
+
+### ListGroup props
+
+<ApiReference component="ListGroup" />
+
+### Accessibility
+
+- `label` names the list for a screen reader too. Where it is a heading of the page, put a `Heading` in the `label` slot.
+- A row that holds one switch needs no `onSelect`. The switch is then its only control, named after the row.
+
+## IconTile
+
+<Runtimes name="IconTile" />
+
+<RuntimeTabs component="IconTile" />
+
+An icon on a small ground of its color: the sign of a service, or of a group of settings. `color` is any CSS color, and the icon on it is white: pick one dark enough for that. `variant="soft"` leaves the color to the icon alone. It comes in 18, 38 and 48 pixels (`size`), as a rounded box or a circle (`shape`).
+
+<Preview label="Signs of settings">
+  <IconTileDemo />
+</Preview>
+
+```tsx
+import { Bell, Globe } from "@weiui/icons/react";
+import { IconTile, ListGroup, ListItem } from "@weiui/react";
+
+<ListGroup label="This device">
+  <ListItem
+    title="Language"
+    meta="English"
+    href="/settings/language"
+    leading={
+      <IconTile color="#0a7d5a">
+        <Globe />
+      </IconTile>
+    }
+  />
+  <ListItem
+    title="Notifications"
+    description="On for replies"
+    status="success"
+    href="/settings/notifications"
+    leading={
+      <IconTile variant="soft">
+        <Bell />
+      </IconTile>
+    }
+  />
+</ListGroup>
+```
+
+<ApiReference component="IconTile" />
+
+It is decoration, and a screen reader passes it by: write what it stands for beside it.
+
+## VirtualList
+
+<Runtimes name="VirtualList" />
+
+<RuntimeTabs component="VirtualList" />
+
+A list of hundreds or thousands of rows, of which only those near the view are on the page. It stands in a [ScrollArea](/docs/components/layout#scrollarea), in one column or in several. A row is as tall as it needs to be. When a picture above the view comes late and makes its row taller, what the reader is looking at does not move.
+
+<Preview label="A thousand logbooks, under a heading for each decade">
+  <VirtualListDemo />
+</Preview>
+
+```tsx
+import { ListItem, ScrollArea, VirtualList } from "@weiui/react";
+
+const episodes = Array.from({ length: 1200 }, (_, at) => ({
+  id: `episode-${at + 1}`,
+  title: `Episode ${at + 1}`,
+}));
+
+<ScrollArea label="Episodes" restoreKey="episodes">
+  <VirtualList
+    label="Episodes"
+    count={episodes.length}
+    getKey={(index) => episodes[index]?.id ?? index}
+    estimateSize={44}
+  >
+    {({ index }) => (
+      <ListItem title={episodes[index]?.title} href={`#${episodes[index]?.id}`} />
+    )}
+  </VirtualList>
+</ScrollArea>
+```
+
+`getKey` gives each row its ID, so that rows that come in before the others are known as new. Without it a row is known by its index, which is right only for a list that never changes. `estimateSize` is how tall a row is taken to be until it has been measured: a number, or a function of its index and the width of its column. The nearer the guess, the steadier the scroll bar.
+
+### Columns
+
+`lanes={3}` makes three columns. With `minLaneWidth` there are as many as fit, `maxLanes` at most. `gap` is the room between two columns, in pixels, and `rowGap` that between two rows. Each new row goes to the shortest column, and stays in it. When the window changes how many columns there are, the row the reader was at is still at the top. In an AppShell the list tells where its columns end, so that a pane that opens over them leaves whole ones.
+
+### Headings
+
+A row that `isHeading` names takes all columns, and stays at the top of the view for as long as the rows under it show. It has the background of the page: on another one, set `--wui-virtual-list-surface` on the list.
+
+### Going to a row
+
+`scrollToKey` brings a row into view, by the least scrolling that shows it.
+
+```tsx
+import { Button, ScrollArea, VirtualList, type VirtualListHandle } from "@weiui/react";
+import { useRef } from "react";
+
+const list = useRef<VirtualListHandle>(null);
+
+<Button onClick={() => list.current?.scrollToKey("episode-600")}>Episode 600</Button>
+<ScrollArea label="Episodes" maxHeight={320}>
+  <VirtualList ref={list} count={1200} getKey={(index) => `episode-${index + 1}`}>
+    {({ index }) => `Episode ${index + 1}`}
+  </VirtualList>
+</ScrollArea>
+```
+
+It is on the component's `ref` in React and Vue, on its instance in Svelte (`bind:this`), and on the element itself in Elements. There a row is what the `content` property gives: a function of `{ index }` that returns a node.
+
+### VirtualList props
+
+<ApiReference component="VirtualList" />
+
+### Accessibility
+
+- It is a list, and each row says which one of how many it is, though most are not on the page. Name it with `label`.
+- With focus in a row, Arrow Up and Arrow Down go to the row before or after, Arrow Left and Arrow Right to the nearest one in the next column, Page Up and Page Down go a screen, and Home and End to the first row and the last. What stands above the list comes into view along with the first row. Focus only moves: Enter opens.
+- The row that has the focus stays on the page, however far the list is scrolled.
+- A screen reader reads the rows in the order of the data, whatever column they stand in.
+- With nothing to show, render an [EmptyState](/docs/components/feedback#emptystate) instead of an empty list.
+
 ## When to use which
 
 | Need                                 | Use                              |
@@ -250,6 +677,11 @@ Mirror a real `<Card>` while its data is in-flight:
 | Show a count, status, or category    | **Badge**                        |
 | Identify a person or entity          | **Avatar** (or **AvatarGroup**)  |
 | Hint that content is loading         | **Skeleton**                     |
+| Show a picture that may come late, or not at all | **Image**            |
+| Show entries one above another       | **List** with **ListItem**       |
+| Show hundreds of them, or more       | **VirtualList** in a **ScrollArea** |
+| Group a few settings or accounts     | **ListGroup** with **ListItem**  |
+| Give a service or a setting its sign | **IconTile**                    |
 | A transient foreground alert         | See [Feedback](/docs/components/feedback) → Alert |
 | A dismissible pill with actions      | See [Chip](/docs/components/toast-chip-progress#chip) |
 

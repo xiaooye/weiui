@@ -1,11 +1,19 @@
 /*
  * A stack: a flex container (CSS Flexible Box Layout). Each prop is one CSS property, under the
  * property's own name and with the values the specification gives it; each is written as a
- * `data-*` attribute that `@weiui/css` selects (`utilities/layout.css`), never as an inline style.
+ * `data-*` attribute that `@weiui/css` selects (`utilities/layout.css`), except the padding, an
+ * inline style of that one property from Core (`spacingInset`).
  * Its children are its flex items; a `StackItem` around one sets that item's own properties.
  */
-import { blueprint, ifElse, none, prop } from "../format";
-import { flexAlignContent, flexAlignItems, flexJustifyContent, spacingSteps } from "./shared";
+import { blueprint, eq, ifElse, none, prop } from "../format";
+import {
+  flexAlignContent,
+  flexAlignItems,
+  flexJustifyContent,
+  insetProps,
+  insetStyle,
+  spacingSteps,
+} from "./shared";
 
 const gapStep = (property: string) =>
   `The \`${property}\` between its items: a step of the spacing scale (\`--wui-spacing-<step>\`).`;
@@ -17,7 +25,7 @@ export const stack = blueprint({
       childrenDescription: "Items arranged using the stack's direction and spacing.",
       description: "Lays its children out in one direction, as a flex container.",
       tag: "div",
-      class: ["wui-stack"],
+      class: ["wui-stack", { class: "dark", when: eq(prop("tone"), "dark") }],
       props: {
         direction: {
           type: { oneOf: ["row", "row-reverse", "column", "column-reverse"] },
@@ -40,6 +48,7 @@ export const stack = blueprint({
           type: { oneOf: [...spacingSteps] },
           description: `${gapStep("column-gap")} Over \`gap\` for the columns.`,
         },
+        ...insetProps,
         justifyContent: {
           type: { oneOf: [...flexJustifyContent] },
           description:
@@ -60,6 +69,11 @@ export const stack = blueprint({
           description:
             "Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than as a block (`display: flex`).",
         },
+        tone: {
+          type: { oneOf: ["dark"] },
+          description:
+            "`dark` has what it holds in the dark theme, whatever the page's: controls over a picture.",
+        },
       },
       attrs: {
         "data-direction": prop("direction"),
@@ -72,6 +86,7 @@ export const stack = blueprint({
         "data-align-content": prop("alignContent"),
         "data-inline": ifElse(prop("inline"), "", none),
       },
+      style: insetStyle,
     },
   },
 });

@@ -6,7 +6,6 @@ import {
   clearInput,
   focusAfterRender,
   openFilePicker,
-  setFiles,
   tabFrom,
   useDomProperties,
   useFocusApply,
@@ -319,7 +318,7 @@ describe("useMeasure", () => {
 });
 
 describe("file input actions", () => {
-  it("opens the chooser of a file input only, and gives it the files where a list can be built", () => {
+  it("opens the chooser of a file input only", () => {
     const input = document.createElement("input");
     input.type = "file";
     const clicked = vi.fn();
@@ -329,19 +328,5 @@ describe("file input actions", () => {
     text.addEventListener("click", clicked);
     openFilePicker(text);
     expect(clicked).toHaveBeenCalledTimes(1);
-    const added: File[] = [];
-    vi.stubGlobal(
-      "DataTransfer",
-      class {
-        items = { add: (file: File) => added.push(file) };
-        files = "the list" as unknown as FileList;
-      },
-    );
-    Object.defineProperty(input, "files", { writable: true, value: null });
-    const file = new File(["x"], "a.txt");
-    setFiles(input, [file, "not a file"]);
-    expect(added).toEqual([file]);
-    expect(input.files).toBe("the list");
-    vi.unstubAllGlobals();
   });
 });

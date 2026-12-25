@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 759f6f398a45582f
+// @generated 4278dc2d80e99aa9
 import type { TabsActivationMode, TabsOrientation } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -14,6 +14,8 @@ export interface TabsProps
     | "orientation"
     | "loop"
     | "activationMode"
+    | "detached"
+    | "variant"
     | "onValueChange"
     | "child"
   > {
@@ -30,6 +32,14 @@ export interface TabsProps
   /** Whether the arrow keys wrap from the last tab to the first and back. */
   loop?: boolean;
   activationMode?: TabsActivationMode;
+  /** What the tabs show is elsewhere on the page: they name no panel of their own. */
+  detached?: boolean;
+  /**
+   * @remarks `segmented`: tabs in a tray, the selected one raised. `plain`: words alone, the
+   * selected one darker and bolder, with its panel right under them, unpadded and as tall as the
+   * space left.
+   */
+  variant?: "segmented" | "plain";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
   /** The content. */
@@ -42,7 +52,13 @@ export interface TabsProps
 }
 
 /** The list of tabs: name it with `aria-label` or `aria-labelledby`, on it or on the tabs. */
-export interface TabsListProps extends Omit<SvelteHTMLElements["div"], "children" | "child"> {
+export interface TabsListProps
+  extends Omit<SvelteHTMLElements["div"], "children" | "overflow" | "child"> {
+  /**
+   * @remarks Tabs that do not fit wrap onto another row, or `scroll` sideways in one: that row
+   * fades where there is more, and the selected tab comes into view by itself.
+   */
+  overflow?: "wrap" | "scroll";
   /** The content. */
   children?: Snippet;
   /**

@@ -1,5 +1,7 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { ButtonVariantsDemo } from "../../../../../components/demos/ButtonVariantsDemo";
+import { ButtonNeutralDemo } from "../../../../../components/demos/ButtonNeutralDemo";
+import { ButtonPlayerDemo } from "../../../../../components/demos/ButtonPlayerDemo";
 import { ButtonSizesDemo } from "../../../../../components/demos/ButtonSizesDemo";
 import { ButtonDestructiveDemo } from "../../../../../components/demos/ButtonDestructiveDemo";
 import { ButtonStatesDemo } from "../../../../../components/demos/ButtonStatesDemo";
@@ -81,10 +83,83 @@ Button defaults `type="button"`. If you want a form submit, set it explicitly:
 <Button type="submit">Create account</Button>
 ```
 
+### Not possible for now
+
+A `disabled` button takes no press and no focus, so nobody learns why. A `dim` one looks as unavailable and says `aria-disabled`, but it is still focused and pressed: answer the press with the reason.
+
+```tsx
+import { useState } from "react";
+import { Button, Text } from "@weiui/react";
+
+const [note, setNote] = useState("");
+
+<Button color="neutral" variant="soft" dim onClick={() => setNote("This is the first chapter.")}>
+  Previous chapter
+</Button>
+<Text role="status">{note}</Text>
+```
+
+## Neutral
+
+`color="neutral"` uses the text's own color, for buttons that should not call for attention: ink for `solid`, a light tint for `soft`, the words alone for `ghost`, an underline for `link`. A `ghost` that is switched on (`aria-pressed="true"`) gets the tint, and its icon is filled.
+
+<Preview label="Neutral buttons">
+  <ButtonNeutralDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Bookmark } from "@weiui/icons/react";
+import { Button } from "@weiui/react";
+
+const [saved, setSaved] = useState(false);
+
+<Button color="neutral">Continue reading</Button>
+<Button color="neutral" variant="soft">Add to shelf</Button>
+<Button color="neutral" variant="ghost">Not now</Button>
+<Button color="neutral" variant="link">All chapters</Button>
+<Button
+  color="neutral"
+  variant="ghost"
+  iconOnly
+  aria-label="Save"
+  aria-pressed={saved}
+  onClick={() => setSaved(!saved)}
+>
+  <Bookmark />
+</Button>
+```
+
+## Round, and over a picture
+
+`shape="round"` makes a button a pill, or a circle with `iconOnly`: 44, 64 and 68 pixels as `lg`, `xl` and `2xl`. `variant="overlay"` is white on a dark ground, and can be read on any picture or video. `size="xs"` looks 32 pixels tall; a finger still has the full target. `dot` puts a dot on the icon of a button behind which something is new; say so in its `aria-label` too.
+
+<Preview label="Buttons of a player">
+  <ButtonPlayerDemo />
+</Preview>
+
+```tsx
+import { Play } from "@weiui/icons/react";
+import { Button, Image } from "@weiui/react";
+
+<Image src="/stills/pilot.jpg" alt="" ratio="16 / 9">
+  <Button
+    variant="overlay"
+    size="xs"
+    style={{ position: "absolute", insetBlockEnd: 12, insetInlineEnd: 12 }}
+  >
+    Skip chapter
+  </Button>
+</Image>
+<Button color="neutral" shape="round" size="2xl" iconOnly aria-label="Play">
+  <Play />
+</Button>
+```
+
 ## Accessibility
 
 - The default target is 44×44 CSS pixels. Compact mode allows 24×24 when no coarse pointer is present.
 - `aria-busy` when loading, with an inline `<Spinner>`
-- `aria-disabled` when disabled
+- `aria-disabled` when disabled or `dim`; a `dim` button stays in the tab order
 - Keyboard: Enter and Space to activate
 - Focus ring: 3px solid, 2px offset

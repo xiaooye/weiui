@@ -25,6 +25,30 @@
   .wui-text--xl {
     font-size: var(--wui-font-size-xl);
   }
+  .wui-text--2xl {
+    font-size: var(--wui-font-size-2xl);
+  }
+  .wui-text--4xl {
+    font-size: var(--wui-font-size-4xl);
+  }
+
+  /* Line heights */
+  .wui-text--leading-tight {
+    line-height: var(--wui-font-lineHeight-tight);
+  }
+  .wui-text--leading-normal {
+    line-height: var(--wui-font-lineHeight-normal);
+  }
+  .wui-text--leading-relaxed {
+    line-height: var(--wui-font-lineHeight-relaxed);
+  }
+  .wui-text--leading-loose {
+    line-height: var(--wui-font-lineHeight-loose);
+  }
+
+  .wui-text--numeric {
+    font-variant-numeric: tabular-nums;
+  }
 
   /* Colors */
   .wui-text--muted {
@@ -39,6 +63,9 @@
   .wui-text--success {
     color: var(--wui-color-success-text);
   }
+  .wui-text--warning {
+    color: var(--wui-color-warning-text);
+  }
 
   /* Weights */
   .wui-text--weight-regular {
@@ -52,5 +79,37 @@
   }
   .wui-text--weight-bold {
     font-weight: var(--wui-font-weight-bold);
+  }
+
+  /* A line that takes turns with others: drawn smaller, about its start, in the room of its full
+     size, so that none of them moves as the turn passes. */
+  .wui-text--turn {
+    transform-origin: 0 50%;
+  }
+  .wui-text--turn:dir(rtl) {
+    transform-origin: 100% 50%;
+  }
+  span.wui-text--turn {
+    display: inline-block;
+  }
+  .wui-text--waiting {
+    color: color-mix(in oklab, currentcolor 62%, transparent);
+    transform: scale(0.75);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-text--turn {
+      transition-property: transform, color;
+      transition-duration: var(--wui-motion-duration-base);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+
+  /* The `lines` of a Text and of a Heading. Its words break where one is longer than a line. */
+  .wui-lines {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--wui-lines);
+    overflow: hidden;
+    overflow-wrap: anywhere;
   }
 }

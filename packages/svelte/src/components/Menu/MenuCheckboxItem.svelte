@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 66134b0c1223af52 -->
+<!-- @generated d0e9139e676b0f81 -->
 <script lang="ts">
 import {
   formatFor,
@@ -17,6 +17,7 @@ import { type MenuCheckboxItemProps } from "./types.ts";
 
 let {
   disabled = false,
+  closeOnSelect = true,
   shortcut,
   checked = $bindable(),
   defaultChecked = false,
@@ -38,7 +39,7 @@ const item = MenuContentItems.get("MenuCheckboxItem").register(() => ({ disabled
 </script>
 
 <div
-  {...partProps(root.controller.getItemProps(item.index, { type: "checkbox", checked: (checkedModel.current ?? ownChecked), disabled: disabled, onSelect: () => onSelect?.(), onCheckedChange: (next: boolean) => {
+  {...partProps(root.controller.getItemProps(item.index, { type: "checkbox", checked: (checkedModel.current ?? ownChecked), disabled: disabled, closeOnSelect: closeOnSelect, onSelect: () => onSelect?.(), onCheckedChange: (next: boolean) => {
   ownChecked = next;
   checkedModel.set(next);
   onCheckedChange?.(next);

@@ -1,5 +1,7 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { ButtonVariantsDemo } from "../../../../../components/demos/ButtonVariantsDemo";
+import { ButtonNeutralDemo } from "../../../../../components/demos/ButtonNeutralDemo";
+import { ButtonPlayerDemo } from "../../../../../components/demos/ButtonPlayerDemo";
 import { ButtonSizesDemo } from "../../../../../components/demos/ButtonSizesDemo";
 import { ButtonDestructiveDemo } from "../../../../../components/demos/ButtonDestructiveDemo";
 import { ButtonStatesDemo } from "../../../../../components/demos/ButtonStatesDemo";
@@ -81,10 +83,83 @@ import { Button } from "@weiui/react";
 <Button type="submit">Create account</Button>
 ```
 
+### 暂时不可用
+
+设置 `disabled` 后，按钮不能按下也不能聚焦，用户无从得知原因。`dim` 按钮的外观同样是不可用，并带有 `aria-disabled`，但仍可聚焦和按下，可以在按下时说明原因。
+
+```tsx
+import { useState } from "react";
+import { Button, Text } from "@weiui/react";
+
+const [note, setNote] = useState("");
+
+<Button color="neutral" variant="soft" dim onClick={() => setNote("This is the first chapter.")}>
+  Previous chapter
+</Button>
+<Text role="status">{note}</Text>
+```
+
+## 中性色
+
+`color="neutral"` 使用文字本身的颜色，适合不需要抢眼的按钮：`solid` 是深色底，`soft` 是浅色底，`ghost` 只有文字，`link` 带下划线。`ghost` 处于开启状态（`aria-pressed="true"`）时带浅色底，图标变为实心。
+
+<Preview label="中性色按钮">
+  <ButtonNeutralDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Bookmark } from "@weiui/icons/react";
+import { Button } from "@weiui/react";
+
+const [saved, setSaved] = useState(false);
+
+<Button color="neutral">Continue reading</Button>
+<Button color="neutral" variant="soft">Add to shelf</Button>
+<Button color="neutral" variant="ghost">Not now</Button>
+<Button color="neutral" variant="link">All chapters</Button>
+<Button
+  color="neutral"
+  variant="ghost"
+  iconOnly
+  aria-label="Save"
+  aria-pressed={saved}
+  onClick={() => setSaved(!saved)}
+>
+  <Bookmark />
+</Button>
+```
+
+## 圆形按钮与图片上的按钮
+
+`shape="round"` 让按钮变成胶囊形，与 `iconOnly` 同用时是圆形，`lg`、`xl`、`2xl` 分别为 44、64、68 像素。`variant="overlay"` 是深色底白字，放在任何图片或视频上都能看清。`size="xs"` 的外观高度为 32 像素，触控目标仍是完整尺寸。`dot` 在图标上加一个圆点，表示里面有新内容，请同时写进 `aria-label`。
+
+<Preview label="播放器按钮">
+  <ButtonPlayerDemo />
+</Preview>
+
+```tsx
+import { Play } from "@weiui/icons/react";
+import { Button, Image } from "@weiui/react";
+
+<Image src="/stills/pilot.jpg" alt="" ratio="16 / 9">
+  <Button
+    variant="overlay"
+    size="xs"
+    style={{ position: "absolute", insetBlockEnd: 12, insetInlineEnd: 12 }}
+  >
+    Skip chapter
+  </Button>
+</Image>
+<Button color="neutral" shape="round" size="2xl" iconOnly aria-label="Play">
+  <Play />
+</Button>
+```
+
 ## 无障碍
 
 - 默认点击区域至少为 44 × 44 CSS 像素。只有所有指针设备都支持精确定位时，紧凑模式才允许缩小至 24 × 24。
 - 加载时保留按钮文字，避免用 `<Spinner>` 替换按钮的可访问名称。
-- 禁用按钮后，辅助技术可以获取其禁用状态。
+- 按钮设置 `disabled` 或 `dim` 后，辅助技术可以获取其不可用状态，`dim` 按钮仍可用 Tab 聚焦。
 - 按 Enter 或 Space 触发按钮。
 - 键盘聚焦时，按钮外侧显示 3 px 宽的焦点环，间距为 2 px。

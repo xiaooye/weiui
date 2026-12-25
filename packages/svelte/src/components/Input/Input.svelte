@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated bea8f1749c2f9234 -->
+<!-- @generated 295d096563218c26 -->
 <script lang="ts">
 import { createInputController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -25,6 +25,7 @@ let {
   disabled,
   readOnly = false,
   size: explicitSize,
+  variant: explicitVariant,
   onValueChange,
   startAddon,
   prefix,
@@ -38,6 +39,9 @@ let {
 const env = useConfig();
 const size = $derived(
   explicitSize === undefined ? (env().defaults?.Input?.size ?? "md") : explicitSize,
+);
+const variant = $derived(
+  explicitVariant === undefined ? (env().defaults?.Input?.variant ?? "field") : explicitVariant,
 );
 const fieldContext = FieldContext.optional();
 let inputElement: HTMLElement | null = $state(null);
@@ -76,13 +80,21 @@ useFormReset(
   () => binding.controller.setValue(defaultValue ?? ""),
 );
 /** The classes of its variants, by prop and value. */
-const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } as const;
+const variants = {
+  size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" },
+  variant: { field: "", bare: "wui-input--bare" },
+} as const;
 </script>
 
 {#if clearable || showCount || binding.controller.hasRevealToggle() || startAddon !== undefined || prefix !== undefined || suffix !== undefined || endAddon !== undefined}
   <div
     {...partProps(binding.controller.getGroupProps(), { style })}
-    class={["wui-input-group", variants.size[size], className]}
+    class={[
+      "wui-input-group",
+      variants.size[size],
+      variants.variant[variant],
+      className,
+    ]}
   >
     {#if startAddon !== undefined}
       <span class="wui-input-group__addon">
@@ -107,6 +119,7 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
         binding.controller.isDisabled() && "wui-input--disabled",
         (clearable || showCount || binding.controller.hasRevealToggle() || startAddon !== undefined || prefix !== undefined || suffix !== undefined || endAddon !== undefined) && "wui-input--with-addons",
         variants.size[size],
+        variants.variant[variant],
       ]}
       {@attach diagnosed({"label":"Input","visible":"Input"})}
     />{#if showCount}
@@ -154,6 +167,7 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
       binding.controller.isDisabled() && "wui-input--disabled",
       (clearable || showCount || binding.controller.hasRevealToggle() || startAddon !== undefined || prefix !== undefined || suffix !== undefined || endAddon !== undefined) && "wui-input--with-addons",
       variants.size[size],
+      variants.variant[variant],
       className,
     ]}
     {@attach diagnosed({"label":"Input","visible":"Input"})}

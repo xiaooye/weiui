@@ -372,10 +372,13 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     attributes: {
       size: "size",
       disabled: "disabled",
+      dim: "dim",
       loading: "loading",
       iconOnly: "icon-only",
+      dot: "dot",
       variant: "variant",
       color: "color",
+      shape: "shape",
       fullWidth: "full-width",
     },
     properties: [],
@@ -442,9 +445,19 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     tag: "wui-card",
     file: "card",
     attributes: {
+      tint: "tint",
+      scheme: "scheme",
       variant: "variant",
     },
     properties: [],
+    inner: [
+      {
+        slot: "picture",
+      },
+      {
+        slot: "default",
+      },
+    ],
     parts: {
       header: {
         name: "CardHeader",
@@ -799,6 +812,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       focusOnAppear: "focus-on-appear",
       initialFocus: "initial-focus",
       announce: "announce",
+      variant: "variant",
     },
     properties: [],
     inner: [
@@ -994,12 +1008,18 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         name: "DialogContent",
         tag: "dialog",
         props: {
+          tone: "data-tone",
+          keepDock: "data-keep-dock",
+          swipeable: "data-swipeable",
           size: "data-size",
+          placement: "data-placement",
           to: "data-to",
           inline: "data-inline",
         },
         defaults: {
+          swipeable: true,
           size: "md",
+          placement: "center",
           to: "body",
         },
         inner: [
@@ -1067,11 +1087,13 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     file: "drawer",
     attributes: {
       side: "side",
+      dragFrom: "drag-from",
       modal: "modal",
+      snap: "snap",
       open: "open",
       defaultOpen: "open",
     },
-    properties: [],
+    properties: ["snapPoints"],
     inner: [
       {
         slot: "default",
@@ -1095,12 +1117,33 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         name: "DrawerContent",
         tag: "dialog",
         props: {
+          title: "data-title",
           to: "data-to",
           inline: "data-inline",
         },
         defaults: {
           to: "body",
         },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      handle: {
+        name: "DrawerHandle",
+        tag: "button",
+        parent: "content",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+      },
+      body: {
+        name: "DrawerBody",
+        tag: "div",
+        parent: "content",
+        props: {},
         inner: [
           {
             slot: "default",
@@ -1289,6 +1332,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       gap: "gap",
       rowGap: "row-gap",
       columnGap: "column-gap",
+      paddingInline: "padding-inline",
+      paddingBlock: "padding-block",
       justifyItems: "justify-items",
       alignItems: "align-items",
       justifyContent: "justify-content",
@@ -1304,6 +1349,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     file: "heading",
     attributes: {
       level: "level",
+      size: "size",
+      lines: "lines",
     },
     properties: [],
     own: {
@@ -1335,6 +1382,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       disabled: "disabled",
       readOnly: "read-only",
       size: "size",
+      variant: "variant",
       value: "value",
       defaultValue: "value",
     },
@@ -1497,17 +1545,40 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
           },
         ],
       },
+      contextTrigger: {
+        name: "MenuContextTrigger",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
       content: {
         name: "MenuContent",
         tag: "div",
         props: {
+          narrow: "data-narrow",
+          title: "data-title",
           to: "data-to",
           inline: "data-inline",
         },
         defaults: {
+          narrow: "popover",
           to: "body",
         },
         inner: [
+          {
+            tag: "div",
+            part: "sheet",
+            children: [
+              {
+                slot: "default",
+              },
+            ],
+            given: ["narrow", "sheet"],
+          },
           {
             slot: "default",
           },
@@ -1520,9 +1591,26 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         via: ["group"],
         props: {
           disabled: "data-disabled",
+          dim: "data-dim",
+          description: "data-description",
+          closeOnSelect: "data-close-on-select",
           shortcut: "data-shortcut",
+          color: "data-color",
+        },
+        defaults: {
+          closeOnSelect: true,
+          color: "default",
         },
         inner: [
+          {
+            tag: "span",
+            part: "itemIcon",
+            children: [
+              {
+                slot: "icon",
+              },
+            ],
+          },
           {
             slot: "default",
           },
@@ -1535,9 +1623,13 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         via: ["group"],
         props: {
           disabled: "data-disabled",
+          closeOnSelect: "data-close-on-select",
           shortcut: "data-shortcut",
           defaultChecked: "data-checked",
           checked: "data-checked",
+        },
+        defaults: {
+          closeOnSelect: true,
         },
         inner: [
           {
@@ -1555,6 +1647,10 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
           shortcut: "data-shortcut",
           value: "data-value",
           checked: "data-checked",
+          closeOnSelect: "data-close-on-select",
+        },
+        defaults: {
+          closeOnSelect: true,
         },
         inner: [
           {
@@ -2341,6 +2437,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       disabled: "disabled",
       readOnly: "read-only",
       size: "size",
+      variant: "variant",
       value: "value",
       defaultValue: "value",
     },
@@ -2604,15 +2701,22 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       max: "max",
       step: "step",
       disabled: "disabled",
+      readOnly: "read-only",
       orientation: "orientation",
+      variant: "variant",
+      buffered: "buffered",
+      rate: "rate",
+      lineWidth: "line-width",
+      handleSize: "handle-size",
       label: "label",
       showTooltip: "show-tooltip",
       name: "name",
       form: "form",
+      handle: "handle",
       value: "value",
       defaultValue: "value",
     },
-    properties: ["formatValueText"],
+    properties: ["marks", "formatValueText"],
     inner: [
       {
         tag: "div",
@@ -2620,6 +2724,15 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         children: [
           {
             slot: "default",
+          },
+          {
+            tag: "div",
+            part: "hint",
+            children: [
+              {
+                slot: "hint",
+              },
+            ],
           },
         ],
       },
@@ -2652,9 +2765,6 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       {
         tag: "a",
         part: "root",
-        attrs: {
-          type: "button",
-        },
         forward: true,
         children: [
           {
@@ -2828,10 +2938,13 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       gap: "gap",
       rowGap: "row-gap",
       columnGap: "column-gap",
+      paddingInline: "padding-inline",
+      paddingBlock: "padding-block",
       justifyContent: "justify-content",
       alignItems: "align-items",
       alignContent: "align-content",
       inline: "inline",
+      tone: "tone",
     },
     properties: [],
     parts: {},
@@ -2962,6 +3075,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       orientation: "orientation",
       loop: "loop",
       activationMode: "activation-mode",
+      detached: "detached",
+      variant: "variant",
       value: "value",
       defaultValue: "value",
     },
@@ -2975,7 +3090,12 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       list: {
         name: "TabsList",
         tag: "div",
-        props: {},
+        props: {
+          overflow: "data-overflow",
+        },
+        defaults: {
+          overflow: "wrap",
+        },
         inner: [
           {
             slot: "default",
@@ -3052,6 +3172,10 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       size: "size",
       color: "color",
       weight: "weight",
+      leading: "leading",
+      numeric: "numeric",
+      lines: "lines",
+      focus: "text-focus",
       as: "as",
     },
     properties: [],
@@ -3199,13 +3323,16 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     file: "toggle-group",
     attributes: {
       type: "type",
+      deselectable: "deselectable",
       disabled: "disabled",
       orientation: "orientation",
       label: "label",
       name: "name",
       form: "form",
       required: "required",
+      variant: "variant",
       size: "size",
+      fullWidth: "full-width",
       value: "value",
       defaultValue: "value",
     },

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3f4a900c6e4e39cc
+// @generated 7ffb6cbf4cac9313
 import { createInputController, type InputController, type InputPurpose } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { useConfig } from "../binding/config";
@@ -14,7 +14,10 @@ import { FieldContext } from "../Field/Field";
 export const InputContext = /* @__PURE__ */ createContext<BindingOf<InputController>>("Input");
 
 /** The classes of Input's variants, by prop and value. */
-const inputVariants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } as const;
+const inputVariants = {
+  size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" },
+  variant: { field: "", bare: "wui-input--bare" },
+} as const;
 
 export const Input = /* @__PURE__ */ defineComponent({
   name: "WuiInput",
@@ -51,6 +54,12 @@ export const Input = /* @__PURE__ */ defineComponent({
     readOnly: Boolean,
     /** @remarks Height, padding and typography scale of the input. */
     size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
+    /**
+     * @remarks `bare` has no frame and no ground: the one field of a panel that is all about it.
+     * It has no focus ring either: the panel around it is what shows that one is in it, as a
+     * dialog that opens with it does.
+     */
+    variant: { type: String as PropType<"field" | "bare">, default: undefined },
   },
   emits: { "update:modelValue": (_value: string) => true },
   slots: Object as SlotsType<{
@@ -61,7 +70,7 @@ export const Input = /* @__PURE__ */ defineComponent({
   }>,
   setup(supplied, { attrs, emit, slots }) {
     const env = useConfig();
-    const fallback = { size: "md" };
+    const fallback = { size: "md", variant: "field" };
     const props = new Proxy(supplied, {
       get(target, key) {
         const value = Reflect.get(target, key);
@@ -118,7 +127,12 @@ export const Input = /* @__PURE__ */ defineComponent({
             "div",
             {
               ...partProps(controller.getGroupProps(), { style: attrs.style }),
-              class: ["wui-input-group", inputVariants.size[props.size], attrs.class],
+              class: [
+                "wui-input-group",
+                inputVariants.size[props.size],
+                inputVariants.variant[props.variant],
+                attrs.class,
+              ],
             },
             [
               slots.startAddon !== undefined
@@ -158,6 +172,7 @@ export const Input = /* @__PURE__ */ defineComponent({
                     slots.endAddon !== undefined) &&
                     "wui-input--with-addons",
                   inputVariants.size[props.size],
+                  inputVariants.variant[props.variant],
                 ],
               }),
               props.showCount
@@ -220,6 +235,7 @@ export const Input = /* @__PURE__ */ defineComponent({
                 slots.endAddon !== undefined) &&
                 "wui-input--with-addons",
               inputVariants.size[props.size],
+              inputVariants.variant[props.variant],
               attrs.class,
             ],
           });

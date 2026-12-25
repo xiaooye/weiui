@@ -23,6 +23,14 @@
     border-width: var(--wui-shape-border-width-thin);
   }
 
+  /* Bare: what holds it has the edge and the ground. */
+  [data-wui-component="confirmation"][data-presentation="inline"][data-variant="bare"] {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
   /* As a dialog: centered over the page, everything else dimmed behind it. Centered by auto
      margins between zero insets, not by a translate, which is physical and would push it off
      the page in right-to-left. */

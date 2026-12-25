@@ -64,12 +64,18 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+  .wui-slider[data-readonly] {
+    cursor: default;
+  }
 
   .wui-slider__tooltip {
     position: absolute;
     inset-block-end: calc(100% + var(--wui-spacing-2));
     inset-inline-start: 50%;
     transform: translateX(var(--wui-slider-centre));
+  }
+  .wui-slider__tooltip,
+  .wui-slider__hint-text {
     padding-inline: var(--wui-spacing-2);
     padding-block: var(--wui-spacing-1);
     background-color: var(--wui-color-foreground);
@@ -164,6 +170,153 @@
     transform: translateY(-50%);
   }
 
+  /* A line: a player's, a volume's. It takes only its own height in the layout: the room it is
+     pressed in lies over its neighbours, and widens nothing that scrolls (`contain`). Its fill and
+     its dot move by `translate` and `scale` alone, which Core writes. A page may set its height,
+     its dot, and the room above and below it. */
+  .wui-slider--line {
+    --wui-slider-line: 2px;
+    --wui-slider-dot: 8px;
+    --wui-slider-above: calc((var(--wui-size-target) - var(--wui-slider-line)) / 2);
+    --wui-slider-below: var(--wui-slider-above);
+    --wui-slider-way: 1;
+    block-size: var(--wui-slider-line);
+    min-block-size: 0;
+    padding-inline: 0;
+    contain: layout;
+    touch-action: pan-y;
+  }
+  .wui-slider--line:dir(rtl) {
+    --wui-slider-way: -1;
+  }
+  .wui-slider--line[data-readonly] {
+    pointer-events: none;
+  }
+  .wui-slider__lane {
+    position: relative;
+    flex: 1;
+    block-size: 100%;
+  }
+  .wui-slider__line {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    border-radius: var(--wui-shape-radius-full);
+    background-color: color-mix(in oklch, var(--wui-color-foreground) 15%, transparent);
+  }
+  .wui-slider__buffered,
+  .wui-slider__played {
+    position: absolute;
+    inset: 0;
+    /* Its start: the left edge, or the right one right to left. */
+    transform-origin: calc(50% - var(--wui-slider-way) * 50%) 50%;
+  }
+  .wui-slider__buffered {
+    background-color: color-mix(in oklch, var(--wui-color-foreground) 20%, transparent);
+  }
+  .wui-slider__played,
+  .wui-slider__handle {
+    background-color: var(--wui-color-primary);
+  }
+  /* The room around the line: a press anywhere in it counts, and a screen reader's finger finds
+     it. */
+  .wui-slider__grip {
+    position: absolute;
+    inset-block: calc(-1 * var(--wui-slider-above)) calc(-1 * var(--wui-slider-below));
+  }
+  .wui-slider__handle {
+    position: absolute;
+    inset-block-start: calc(50% - var(--wui-slider-dot) / 2);
+    inset-inline-start: 0;
+    inline-size: var(--wui-slider-dot);
+    block-size: var(--wui-slider-dot);
+    border-radius: var(--wui-shape-radius-full);
+    pointer-events: none;
+  }
+  .wui-slider--handle-hover:not([data-dragging]) .wui-slider__handle {
+    scale: 0;
+  }
+  @media (hover: hover) {
+    .wui-slider--handle-hover:not([data-dragging]):hover .wui-slider__handle {
+      scale: 1;
+    }
+  }
+  .wui-slider--handle-none .wui-slider__handle {
+    display: none;
+  }
+  /* Focus shows on the dot, which has it back for that; with none, around the room. */
+  .wui-slider__grip:focus-visible {
+    outline: none;
+  }
+  .wui-slider--line .wui-slider__grip:focus-visible + .wui-slider__handle {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  .wui-slider--handle-hover:not([data-dragging])
+    .wui-slider__grip:focus-visible
+    + .wui-slider__handle {
+    scale: 1;
+  }
+  .wui-slider--handle-none .wui-slider__grip:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  /* Held, it is as thick and its dot as large as under a finger. */
+  .wui-slider--line[data-dragging] .wui-slider__line {
+    scale: 1 2;
+  }
+  .wui-slider--line[data-dragging] .wui-slider__handle {
+    scale: 1.5;
+  }
+  @media (pointer: coarse) {
+    .wui-slider--line:not([data-readonly]) {
+      --wui-slider-line: 4px;
+      --wui-slider-dot: 12px;
+    }
+    .wui-slider--line[data-dragging] :is(.wui-slider__line, .wui-slider__handle) {
+      scale: none;
+    }
+  }
+  /* A mouse alone, in a compact page: the line sits on the edge of what it belongs to, and the room
+     is below it. */
+  @media (any-pointer: fine) and (not (any-pointer: coarse)) {
+    [data-wui-density="compact"] .wui-slider--line {
+      --wui-slider-above: 4px;
+      --wui-slider-below: 20px;
+    }
+  }
+  .wui-slider__hint {
+    position: absolute;
+    inset-block-end: calc(100% + var(--wui-slider-above) + var(--wui-spacing-2));
+    inset-inline-start: 0;
+    z-index: 1;
+    max-inline-size: 100%;
+    pointer-events: none;
+  }
+  .wui-slider__hint-text {
+    display: flex;
+    gap: var(--wui-spacing-2);
+    line-height: var(--wui-font-lineHeight-tight);
+    font-variant-numeric: tabular-nums;
+  }
+  .wui-slider__hint-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-slider__line,
+    .wui-slider__handle {
+      transition-property: scale;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+  @media (prefers-contrast: more) {
+    .wui-slider__line {
+      background-color: var(--wui-color-border-control);
+    }
+  }
+
   @media (forced-colors: active) {
     /* Track, fill and thumb are fills and shadows: a bordered track, the fill and thumb in the
        selection color. */
@@ -178,8 +331,26 @@
     .wui-slider__thumb {
       border-color: Canvas;
     }
-    .wui-slider__thumb:focus-visible {
+    .wui-slider__thumb:focus-visible,
+    .wui-slider--line .wui-slider__grip:focus-visible,
+    .wui-slider--line .wui-slider__grip:focus-visible + .wui-slider__handle {
       outline-color: Highlight;
+    }
+    .wui-slider__line,
+    .wui-slider__buffered,
+    .wui-slider__played,
+    .wui-slider__handle {
+      forced-color-adjust: none;
+    }
+    .wui-slider__line {
+      background-color: GrayText;
+    }
+    .wui-slider__buffered {
+      background-color: CanvasText;
+    }
+    .wui-slider__played,
+    .wui-slider__handle {
+      background-color: Highlight;
     }
   }
 }

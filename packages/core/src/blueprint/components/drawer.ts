@@ -1,27 +1,40 @@
 /*
  * A drawer: a modal dialog that slides in from an edge of the page (`side`), and can be dragged
- * back out through it. Built on the dialog's controller; its content is named by the owner
- * (`aria-label`).
+ * back out through it. Built on the dialog's controller; its content is named by its `title` or by
+ * the owner (`aria-label`). At the bottom it is a sheet once it has one of a sheet's parts, or
+ * `snapPoints`: the stylesheet and the controller tell by that alone.
  */
 import {
+  and,
   asModel,
   asProp,
   blueprint,
   call,
+  defined,
+  el,
+  element,
+  emit,
   eq,
   fixed,
   from,
+  get,
+  icon,
   ifElse,
+  listens,
   method,
   none,
-  not,
+  omit,
   or,
   own,
+  prop,
   provided,
   service,
   setOwn,
   slot,
   state,
+  string,
+  text,
+  when,
 } from "../format";
 import { closeButton, openScope } from "./shared";
 
@@ -33,10 +46,14 @@ export const drawer = blueprint({
   options: {
     open: asModel({ current: call("isOpen") }),
     side: asProp(),
+    snapPoints: asProp(),
+    snap: asModel({ current: call("getSnap") }),
+    dragFrom: asProp(),
+    swipeable: omit(
+      "Always: under reduced motion, too, it goes with the finger, and then at once.",
+    ),
     // Modal by default, as a dialog; not modal, the page behind stays usable.
     modal: asProp(),
-    // Nothing follows a drag for a reader who asked for less motion.
-    swipeable: from(not(provided("reducedMotion"))),
     direction: from(service("readDirection")),
     // A drawer's close button is a dialog's.
     strings: from(provided("strings", "dialog")),
@@ -62,23 +79,45 @@ export const drawer = blueprint({
       defaults: { type: "button" },
     },
     DrawerContent: {
-      childrenDescription: "Drawer body, including headings, actions and the close control.",
-      description: "The drawer itself: name it with `aria-label` or `aria-labelledby`.",
+      childrenDescription:
+        "Drawer body, including headings, actions and the close control. A bottom drawer is as tall as what it holds, or as its `snapPoints` say, once it holds a DrawerHandle or a DrawerBody.",
+      description:
+        "The drawer itself: name it with its `title`, or with `aria-label` or `aria-labelledby`. Its `back` event is that of the button at the start of its bar, which is there where someone listens: for a drawer that shows a next step in place of what it held.",
       tag: "dialog",
       part: "content",
+      asChild: true,
+      props: {
+        title: {
+          type: "string",
+          description: "What it is about: it names the drawer, and shows in a bar at its top.",
+          hostName: "drawer-content-title",
+        },
+      },
+      events: ["back"],
+      args: [{ titled: defined(prop("title")) }],
       class: [
         "wui-drawer",
         ...SIDES.map((side) => ({ class: `wui-drawer--${side}`, when: eq(call("getSide"), side) })),
       ],
       // Focusable itself, for when nothing inside is.
       defaults: { tabindex: "-1" },
-      // While dragged it follows the finger, with no transition.
-      style: { transition: ifElse(eq(state("dragOffset"), 0), none, "none") },
+      style: {
+        // While dragged it follows the finger, with no transition.
+        transition: ifElse(eq(state("dragOffset"), 0), none, "none"),
+        "--wui-drawer-snap": get(call("getShares"), "now"),
+        "--wui-drawer-low": get(call("getShares"), "lowest"),
+      },
       // On the page from its first opening on: closed, it stays, so that the stylesheet can slide
       // it out (`data-state`). Never opened, it is not there.
       when: or(call("isOpen"), own("opened")),
       own: { opened: call("isOpen") },
-      effects: [{ rises: call("isOpen"), run: setOwn("opened", true) }],
+      effects: [
+        { rises: call("isOpen"), run: setOwn("opened", true) },
+        {
+          while: and(call("isOpen"), eq(call("getSide"), "bottom")),
+          run: call("holdSheet", element("self")),
+        },
+      ],
       outsidePress: [],
       // A modal `<dialog>` in the top layer where the browser has it; otherwise over an overlay,
       // moved to the end of the page. The page does not scroll.
@@ -104,15 +143,61 @@ export const drawer = blueprint({
             "Called when Escape is pressed, or the browser asks for the drawer to close (Android's back). Call `event.preventDefault()` to keep it open.",
         },
       },
+      children: [
+        when(or(defined(prop("title")), listens("back")), [
+          el("div", {
+            part: "bar",
+            class: ["wui-drawer__bar"],
+            children: [
+              when(listens("back"), [
+                el("button", {
+                  part: "back",
+                  args: [emit("back")],
+                  class: ["wui-drawer__back"],
+                  attrs: { "aria-label": string("drawer", "back") },
+                  children: [icon("chevron-left")],
+                }),
+              ]),
+              when(defined(prop("title")), [
+                el("h2", {
+                  part: "title",
+                  class: ["wui-drawer__title"],
+                  children: [text(prop("title"))],
+                }),
+              ]),
+            ],
+          }),
+        ]),
+        slot(),
+      ],
+    },
+    DrawerHandle: {
+      description:
+        "The grip at the top of a bottom drawer, wherever in it it is written: a finger pulls the drawer by it, and a press takes it to its next height, or closes one that has a single height.",
+      tag: "button",
+      part: "handle",
+      class: ["wui-drawer__handle"],
+      attrs: {
+        "aria-label": ifElse(
+          call("canExpand"),
+          string("drawer", "expand"),
+          string("drawer", "collapse"),
+        ),
+      },
+      children: [],
+    },
+    DrawerBody: {
+      childrenDescription: "What a bottom drawer holds between its bar and its footer.",
+      description:
+        "The part of a bottom drawer that scrolls: only from its top does a finger pull the drawer down.",
+      tag: "div",
+      part: "body",
+      class: ["wui-drawer__body"],
     },
     DrawerHeader: { tag: "div", class: ["wui-drawer__header"] },
     DrawerFooter: { tag: "div", class: ["wui-drawer__footer"] },
-    // A dialog's close button, with no class of its own: the stylesheet gives it none.
-    DrawerClose: {
-      childrenDescription: "Custom close-button content; defaults to the standard close icon.",
-      ...closeButton("drawer"),
-      class: [],
-    },
+    // A dialog's close button, with no class of its own: a sheet's stylesheet knows it by its part.
+    DrawerClose: closeButton("drawer"),
   },
   unrendered: {
     root: "A drawer renders no element of its own around its parts.",

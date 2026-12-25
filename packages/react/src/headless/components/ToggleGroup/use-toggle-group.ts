@@ -21,6 +21,8 @@ export interface UseToggleGroupOptions {
   value?: ToggleGroupValue;
   /** Called with the value an interaction asks for: a string in `single` mode, a list in `multiple`. */
   onValueChange?: (value: ToggleGroupValue) => void;
+  /** Whether the last pressed item can be let go of. @default true */
+  deselectable?: boolean;
   disabled?: boolean;
   /** @default "horizontal" */
   orientation?: "horizontal" | "vertical";
@@ -45,6 +47,7 @@ export function useToggleGroup(options: UseToggleGroupOptions): ToggleGroupContr
       type: () => latest.current.type ?? "single",
       value: () => latest.current.value,
       onValueChange: (next) => latest.current.onValueChange?.(next),
+      deselectable: () => latest.current.deselectable ?? true,
       disabled: () => latest.current.disabled ?? false,
       orientation: () => latest.current.orientation ?? "horizontal",
       label: () => latest.current.label,

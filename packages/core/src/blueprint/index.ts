@@ -7,6 +7,8 @@ import { accordion } from "./components/accordion";
 import { aiBlueprintFiles } from "./components/ai";
 import { alert } from "./components/alert";
 import { appBar } from "./components/app-bar";
+import { appShell } from "./components/app-shell";
+import { appShellNotice } from "./components/app-shell-notice";
 import { aspectRatio } from "./components/aspect-ratio";
 import { autocomplete } from "./components/autocomplete";
 import { avatar } from "./components/avatar";
@@ -36,19 +38,26 @@ import { form } from "./components/form";
 import { grid } from "./components/grid";
 import { gridItem } from "./components/grid-item";
 import { heading } from "./components/heading";
+import { iconTile } from "./components/icon-tile";
+import { image } from "./components/image";
 import { input } from "./components/input";
 import { inputNumber } from "./components/input-number";
 import { inputOTP } from "./components/input-otp";
 import { kbd } from "./components/kbd";
 import { label } from "./components/label";
 import { link } from "./components/link";
+import { list } from "./components/list";
+import { listGroup } from "./components/list-group";
+import { listItem } from "./components/list-item";
 import { menu } from "./components/menu";
 import { multiSelect } from "./components/multi-select";
 import { pagination } from "./components/pagination";
 import { popover } from "./components/popover";
 import { progressBar } from "./components/progress-bar";
+import { prose } from "./components/prose";
 import { radioGroup } from "./components/radio-group";
 import { rating } from "./components/rating";
+import { scrollArea } from "./components/scroll-area";
 import { searchInput } from "./components/search-input";
 import { select } from "./components/select";
 import { sidebar } from "./components/sidebar";
@@ -74,6 +83,7 @@ import { tooltip } from "./components/tooltip";
 import { tooltipProvider } from "./components/tooltip-provider";
 import { transfer } from "./components/transfer";
 import { treeView } from "./components/tree-view";
+import { virtualList } from "./components/virtual-list";
 import { visuallyHidden } from "./components/visually-hidden";
 import type { Blueprint } from "./format";
 
@@ -98,6 +108,7 @@ export const blueprintFiles: Readonly<Record<string, Blueprint>> = {
   kbd,
   label,
   "progress-bar": progressBar,
+  prose,
   skeleton,
   spacer,
   spinner,
@@ -107,12 +118,19 @@ export const blueprintFiles: Readonly<Record<string, Blueprint>> = {
   badge,
   alert,
   "app-bar": appBar,
+  "app-shell": appShell,
+  "app-shell-notice": appShellNotice,
   avatar,
   "avatar-group": avatarGroup,
   "bottom-nav": bottomNav,
   breadcrumb,
   chip,
+  "icon-tile": iconTile,
+  image,
   link,
+  list,
+  "list-group": listGroup,
+  "list-item": listItem,
   button,
   "button-group": buttonGroup,
   calendar,
@@ -147,6 +165,8 @@ export const blueprintFiles: Readonly<Record<string, Blueprint>> = {
   "toggle-group": toggleGroup,
   splitter,
   pagination,
+  "scroll-area": scrollArea,
+  "virtual-list": virtualList,
   drawer,
   sidebar,
   "sidebar-submenu": sidebarSubMenu,

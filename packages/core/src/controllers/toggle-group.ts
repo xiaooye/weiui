@@ -29,6 +29,12 @@ export interface ToggleGroupOptions {
   value?: () => ToggleGroupValue | undefined;
   /** Called with the value a toggle asks for, in the shape of the mode: a string in `single`, a list in `multiple`. */
   onValueChange?: (value: ToggleGroupValue) => void;
+  /**
+   * Whether the last pressed item can be let go of. When not, one stays pressed once one is:
+   * pressing it again changes nothing. (`required` is another matter: its form's check.)
+   * @default true
+   */
+  deselectable?: boolean | (() => boolean);
   /** Disables every item, and every toggle. */
   disabled?: boolean | (() => boolean);
   /** Which arrow keys walk the items. @default "horizontal" */
@@ -101,6 +107,7 @@ export function createToggleGroupController(options: ToggleGroupOptions): Toggle
       : type() === "single"
         ? [value]
         : [...before, value];
+    if (next.length === 0 && !(live(options.deselectable) ?? true)) return;
     if (held === undefined) store.setState({ value: next });
     options.onValueChange?.(shaped(next));
   };

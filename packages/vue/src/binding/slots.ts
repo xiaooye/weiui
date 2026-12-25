@@ -54,6 +54,17 @@ export function textOf(rendered: Rendered): string {
   return textOf(slotOf(rendered)?.());
 }
 
+/**
+ * The consumer's content of one entry of a list, a component of its own (a blueprint's default slot
+ * in an `each`), given what the slot is: it renders again as the slot, the scope or what the content
+ * reads changes, and not because the list around it does.
+ */
+export const SlotContent = /* @__PURE__ */ Object.assign(
+  ({ render, ...scope }: { render: unknown; [name: string]: unknown }) =>
+    (render as ((scope: Record<string, unknown>) => VNode[]) | undefined)?.(scope),
+  { inheritAttrs: false },
+);
+
 /** Whether a vnode's boolean prop is on: `<X disabled>` passes `""`. */
 export const isOn = (value: unknown) => value !== undefined && value !== false && value !== null;
 

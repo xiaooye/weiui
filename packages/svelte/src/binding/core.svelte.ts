@@ -90,6 +90,9 @@ export function partProps(
       value === null || (value === false && !name.startsWith("aria-")) ? undefined : value;
   for (const [name, value] of Object.entries(own))
     if (value !== undefined || !(name in props)) props[name] = value;
+  // An attachment is a prop too, a symbol its name: a trigger's, on the component it renders as.
+  for (const key of Object.getOwnPropertySymbols(own))
+    Object.assign(props, { [key]: Reflect.get(own, key) });
   for (const [event, core] of Object.entries(dom.listeners ?? {})) {
     const name = `on${event}`;
     const mine = props[name] as Handler | undefined;

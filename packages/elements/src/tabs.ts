@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 620f392f0dc04956
-import type { TabsActivationMode, TabsOrientation } from "@weiui/core";
+// @generated 4eae61904fd93bce
+import { keepTabInView, type TabsActivationMode, type TabsOrientation } from "@weiui/core";
 import { createTabsController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
+import { effects } from "./runtime/effects.js";
 import { attr, define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { discover } from "./runtime/parts.js";
@@ -26,7 +27,12 @@ const family: Family = {
         "1",
         { m: ["div", "root", 1] },
         (node: Element) => {
-          w(x, node, x.c.getRootProps?.(), ["wui-tabs"]);
+          w(x, node, x.c.getRootProps?.(), [
+            "wui-tabs",
+            ({ plain: "wui-tabs--plain" } as Record<string, string>)[
+              String(x.p("variant") ?? "segmented")
+            ],
+          ]);
         },
         (pl: Place) => {
           slot(x, pl, "default", undefined, 1);
@@ -39,6 +45,8 @@ const family: Family = {
       orientation: [2, "horizontal"],
       loop: [1, true],
       activationMode: [2, "automatic"],
+      detached: [1, false],
+      variant: [2, "segmented"],
     },
     sl: { default: [["div", "root", 1]] },
   },
@@ -52,21 +60,50 @@ const family: Family = {
           "3",
           { m: ["div", "list", 1] },
           (node: Element) => {
-            w(x, node, x.c.getListProps?.(), ["wui-tabs__list"], {
-              d: {
-                "aria-label": attr(x, "aria-label") ?? attr(x, "aria-label", 1),
-                "aria-labelledby":
-                  attr(x, "aria-labelledby") ??
-                  (attr(x, "aria-label") !== undefined ? undefined : attr(x, "aria-labelledby", 1)),
-                "aria-describedby": attr(x, "aria-describedby") ?? attr(x, "aria-describedby", 1),
+            w(
+              x,
+              node,
+              x.c.getListProps?.(),
+              [
+                "wui-tabs__list",
+                (x.s.p(x.s.r, "variant") as unknown) === "plain"
+                  ? "wui-tabs__list--plain"
+                  : undefined,
+                ({ scroll: "wui-tabs__list--scroll" } as Record<string, string>)[
+                  String(x.p("overflow") ?? "wrap")
+                ],
+              ],
+              {
+                d: {
+                  "aria-label": attr(x, "aria-label") ?? attr(x, "aria-label", 1),
+                  "aria-labelledby":
+                    attr(x, "aria-labelledby") ??
+                    (attr(x, "aria-label") !== undefined
+                      ? undefined
+                      : attr(x, "aria-labelledby", 1)),
+                  "aria-describedby": attr(x, "aria-describedby") ?? attr(x, "aria-describedby", 1),
+                },
               },
-            });
+            );
           },
           (pl: Place) => {
             slot(x, pl, "default", undefined, 1);
           },
         );
       },
+      p: { overflow: [2, "wrap"] },
+      rf: [["list", 0]],
+      b: [
+        [
+          effects,
+          [
+            {
+              w: (x: X) => (x.p("overflow") as unknown) === "scroll",
+              run: (x: X) => keepTabInView(x.n.o as never),
+            },
+          ],
+        ],
+      ],
       sl: { default: [["div", "list", 1]] },
     },
     trigger: {
@@ -78,7 +115,12 @@ const family: Family = {
           "5",
           { m: ["button", "trigger", 1] },
           (node: Element) => {
-            w(x, node, x.c.getTriggerProps?.(x.p("value"), x.p("disabled")), ["wui-tabs__trigger"]);
+            w(x, node, x.c.getTriggerProps?.(x.p("value"), x.p("disabled")), [
+              "wui-tabs__trigger",
+              (x.s.p(x.s.r, "variant") as unknown) === "plain"
+                ? "wui-tabs__trigger--plain"
+                : undefined,
+            ]);
           },
           (pl: Place) => {
             slot(x, pl, "default", undefined, 1);
@@ -101,7 +143,12 @@ const family: Family = {
           "7",
           { m: ["div", "content", 1] },
           (node: Element) => {
-            w(x, node, x.c.getContentProps?.(x.p("value")), ["wui-tabs__content"]);
+            w(x, node, x.c.getContentProps?.(x.p("value")), [
+              "wui-tabs__content",
+              (x.s.p(x.s.r, "variant") as unknown) === "plain"
+                ? "wui-tabs__content--plain"
+                : undefined,
+            ]);
           },
           (pl: Place) => {
             slot(x, pl, "default", undefined, 1);
@@ -123,6 +170,7 @@ const family: Family = {
       orientation: () => x.p("orientation"),
       loop: () => x.p("loop"),
       activationMode: () => x.p("activationMode"),
+      detached: () => x.p("detached"),
     } as never),
   pd: discover,
   cb: binding,
@@ -142,6 +190,16 @@ export class WuiTabsElement extends WuiElement<WuiTabsEventMap> {
   declare loop: boolean;
 
   declare activationMode: TabsActivationMode;
+
+  /** What the tabs show is elsewhere on the page: they name no panel of their own. */
+  declare detached: boolean;
+
+  /**
+   * @remarks `segmented`: tabs in a tray, the selected one raised. `plain`: words alone, the
+   * selected one darker and bolder, with its panel right under them, unpadded and as tall as the
+   * space left.
+   */
+  declare variant: "segmented" | "plain";
 
   /**
    * The value now: setting it changes it without an event. Its attribute `value` is where it

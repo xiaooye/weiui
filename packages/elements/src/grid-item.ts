@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/grid-item.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 177241c9e2ee4f7c
-import { gridLine } from "@weiui/core/dom";
+// @generated 14df26904726ac91
+import { gridLine } from "@weiui/core";
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** GridItem's plan, compiled: what the element writes on its root and its parts. */

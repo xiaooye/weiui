@@ -1,7 +1,7 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 082fd8006e6e3738
+// @generated 80e797d5c342f294
 "use client";
-import { cssValue, gridTracks, semanticPart } from "@weiui/core";
+import { cssValue, gridTracks, type SpacingInset, semanticPart, spacingInset } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
@@ -23,6 +23,8 @@ export interface GridProps
     | "inline"
     | "justifyContent"
     | "justifyItems"
+    | "paddingBlock"
+    | "paddingInline"
     | "rowGap"
     | "rows"
     | "templateAreas"
@@ -88,6 +90,16 @@ export interface GridProps
    * `gap` for the columns.
    */
   columnGap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
+  /**
+   * The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale for
+   * both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   */
+  paddingInline?: SpacingInset;
+  /**
+   * The room between its edges and its items, CSS `padding-block`: a step of the spacing scale for
+   * both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   */
+  paddingBlock?: SpacingInset;
   /**
    * Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a
    * `GridItem`'s `justifySelf` overrides it. `start` / `end` follow the writing direction. Unset:
@@ -175,6 +187,8 @@ export const Grid = /* @__PURE__ */ Object.assign(
       gap,
       rowGap,
       columnGap,
+      paddingInline,
+      paddingBlock,
       justifyItems,
       alignItems,
       justifyContent,
@@ -193,6 +207,8 @@ export const Grid = /* @__PURE__ */ Object.assign(
     const gridTemplateAreasStyle = cssValue(templateAreas);
     const gridAutoColumnsStyle = cssValue(autoColumns);
     const gridAutoRowsStyle = cssValue(autoRows);
+    const paddingInlineStyle = spacingInset(paddingInline);
+    const paddingBlockStyle = spacingInset(paddingBlock);
     const elementProps = {
       ...semanticPart("grid", "root"),
       ...rest,
@@ -216,8 +232,15 @@ export const Grid = /* @__PURE__ */ Object.assign(
           : { gridTemplateAreas: gridTemplateAreasStyle }),
         ...(gridAutoColumnsStyle === undefined ? {} : { gridAutoColumns: gridAutoColumnsStyle }),
         ...(gridAutoRowsStyle === undefined ? {} : { gridAutoRows: gridAutoRowsStyle }),
+        ...(paddingInlineStyle === undefined ? {} : { paddingInline: paddingInlineStyle }),
+        ...(paddingBlockStyle === undefined ? {} : { paddingBlock: paddingBlockStyle }),
       },
-      className: cn("wui-grid", className),
+      className: cn(
+        "wui-grid",
+        (columns != null || templateColumns != null) && "wui-grid--columns",
+        (rows != null || templateRows != null) && "wui-grid--rows",
+        className,
+      ),
     } as const;
     return asChild ? (
       <Slot ref={ref} {...elementProps}>

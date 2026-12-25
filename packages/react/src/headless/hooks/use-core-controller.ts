@@ -1,5 +1,5 @@
 import type { Controller } from "@weiui/core";
-import { useRef, useSyncExternalStore } from "react";
+import { useLayoutEffect, useReducer, useRef, useSyncExternalStore } from "react";
 
 type ControllerState<CoreController extends Controller<unknown>> = ReturnType<
   CoreController["getState"]
@@ -18,6 +18,17 @@ export function useCoreController<CoreController extends Controller<unknown>>(
     controller.getState,
   ) as ControllerState<CoreController>;
   return [controller, state] as const;
+}
+
+/**
+ * Has React hear of its controllers' states from before the first paint on, not from soon after it:
+ * what a controller learns of the page as that is first laid out (a size, from a `ResizeObserver`)
+ * is then drawn at once. A render asked for in a layout effect does that: React first completes the
+ * one before, its subscriptions included.
+ */
+export function useSubscribedAtOnce(): void {
+  const [, renderAgain] = useReducer((times: number) => times + 1, 0);
+  useLayoutEffect(() => renderAgain(), []);
 }
 
 export function useLatest<Value>(value: Value): { current: Value } {

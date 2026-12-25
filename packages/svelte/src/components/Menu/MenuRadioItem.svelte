@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated f3b5c45fc7963a78 -->
+<!-- @generated d52d7a7b01096d12 -->
 <!--
 @component
 One choice of several: checked while it is the one chosen.
@@ -22,6 +22,7 @@ let {
   shortcut,
   value,
   checked = false,
+  closeOnSelect = true,
   onSelect,
   children,
   class: className,
@@ -35,7 +36,7 @@ const item = MenuContentItems.get("MenuRadioItem").register(() => ({ disabled })
 </script>
 
 <div
-  {...partProps(root.controller.getItemProps(item.index, { type: "radio", checked: checked, disabled: disabled, onSelect: () => onSelect?.(value) }), rest)}
+  {...partProps(root.controller.getItemProps(item.index, { type: "radio", checked: checked, disabled: disabled, closeOnSelect: closeOnSelect, onSelect: () => onSelect?.(value) }), rest)}
   class={["wui-menu__item", className]}
   {@attach item.attach}
   {@attach diagnosed({"name":"MenuRadioItem","visible":"MenuRadioItem"})}

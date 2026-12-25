@@ -11,6 +11,7 @@ WuiSearchInputElement.showCount	showCount: boolean
 WuiSearchInputElement.size	size: "sm" | "md" | "lg"
 WuiSearchInputElement.type	type: string
 WuiSearchInputElement.value	value: string
+WuiSearchInputElement.variant	variant: "field" | "bare"
 WuiSearchInputEventMap	interface WuiSearchInputEventMap extends HTMLElementEventMap
 WuiSearchInputEventMap."value-change"	"value-change": CustomEvent<string>
 defineSearchInput	function defineSearchInput(): void

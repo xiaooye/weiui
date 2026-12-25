@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 69e28ba07ac80e43
+// @generated 709e1052b74e6390
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** ButtonGroup's plan, compiled: what the element writes on its root and its parts. */
@@ -47,7 +47,7 @@ export class WuiButtonGroupElement extends WuiVisualElement {
   declare variant: "attached" | "spaced";
 
   /** The size of each button that gives none of its own. The `size` attribute. */
-  declare size: "sm" | "md" | "lg" | "xl" | "icon" | undefined;
+  declare size: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon" | undefined;
 }
 
 /** Registers `<wui-button-group>`; safe to call more than once. */

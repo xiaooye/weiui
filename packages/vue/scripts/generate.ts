@@ -20,6 +20,7 @@ import {
   type ComponentPlan,
   classTemplate,
   type Expr,
+  eventDetail,
   exprType,
   isConfigurableVariant,
   isRef,
@@ -298,7 +299,8 @@ class ComponentPrinter {
       case "state":
         return `${scope.state}.${value.name}`;
       case "call":
-        return `${scope.controller}.${value.method}(${value.args.map((arg) => this.expr(arg, scope)).join(", ")})`;
+        // An action given to it is a callback it calls (`placeDock`), as one given to `core` is.
+        return `${scope.controller}.${value.method}(${value.args.map((arg) => this.expr(arg, { ...scope, event: false })).join(", ")})`;
       case "method":
         return `${scope.controller}.${value.name}`;
       case "get":
@@ -358,12 +360,16 @@ class ComponentPrinter {
       case "index":
         return "index()";
       case "emit": {
+        // In a listener it is told at once; elsewhere it is a function handed on.
+        const told = (detail = "") => {
+          const called = `emit(${scriptLiteral(value.event)}${detail})`;
+          return scope.event ? called : `() => ${called}`;
+        };
         // With a detail, the event carries it.
-        if (value.detail !== undefined)
-          return `() => emit(${scriptLiteral(value.event)}, ${this.expr(value.detail, scope)})`;
+        if (value.detail !== undefined) return told(`, ${this.expr(value.detail, scope)}`);
         // An event a callback option emits carries the callback's arguments.
         const payload = part.root ? this.payload(value.event) : undefined;
-        if (payload === undefined) return `() => emit(${scriptLiteral(value.event)})`;
+        if (payload === undefined) return told();
         return `(${payload.params.join(", ")}) => emit(${scriptLiteral(value.event)}, ${payload.names.join(", ")})`;
       }
       case "update": {
@@ -404,7 +410,8 @@ class ComponentPrinter {
         if (!this.types.exports(value.name))
           throw new Error(`${part.name}: @weiui/core exports no ${value.name}`);
         this.core(value.name);
-        return `${value.name}(${value.args.map((arg) => this.expr(arg, scope)).join(", ")})`;
+        // An action given to a Core function is a callback it calls (`removeKeepingFocus`).
+        return `${value.name}(${value.args.map((arg) => this.expr(arg, { ...scope, event: false })).join(", ")})`;
       case "math": {
         const [a, b] = value.args.map(sub);
         if (value.op === "round") return `Math.round(${a})`;
@@ -578,13 +585,10 @@ class ComponentPrinter {
         );
     for (const event of part.events) {
       const payload = part.root ? this.payload(event) : undefined;
-      const emitted = JSON.stringify(part.render).match(
-        new RegExp(`\\{"\\$":"emit","event":${JSON.stringify(event)},"detail":(\\{[^}]*\\})\\}`),
-      );
-      const detail = emitted?.[1] === undefined ? undefined : (JSON.parse(emitted[1]) as Expr);
+      const detail = eventDetail(part, event);
       const params =
         detail !== undefined
-          ? `_${isRef(detail) && detail.$ === "prop" ? detail.name : "detail"}: ${this.scopeType(detail, part)}`
+          ? `_${detail.name}: ${this.scopeType(detail.of, part)}`
           : (payload?.params.map((param) => `_${param}`).join(", ") ?? "");
       out.push(`${key(event)}: (${params}) => true`);
     }
@@ -750,7 +754,7 @@ class ComponentPrinter {
       // Escape asks the consumer first, through Core's content props (`PartSpec.asks`).
       const escapeAsk = node.own ? askOf(part, "escapeKey") : undefined;
       if (escapeAsk !== undefined) this.binding("page", "askOnEscape");
-      let given = `${scope.controller}.${method}(${escapeAsk === undefined ? args : `{ onEscapeKeyDown: askOnEscape(props.${escapeAsk}) }`})`;
+      let given = `${scope.controller}.${method}(${escapeAsk === undefined ? args : `{ ${args.slice(1, -1).trim()}${args === "" ? "" : ", "}onEscapeKeyDown: askOnEscape(props.${escapeAsk}) }`})`;
       if (node.validity !== undefined) {
         this.core("fieldValidityProps");
         const naming = node.validity.naming ? `, ${this.expr(node.validity.naming, scope)}` : "";
@@ -852,11 +856,15 @@ class ComponentPrinter {
         return this.element(node, part, scope);
       case "slot": {
         const name = node.name ?? "default";
-        const entries = Object.entries(node.scope ?? {});
-        const args =
-          entries.length === 0
-            ? ""
-            : `{ ${entries.map(([each, value]) => `${key(each)}: ${this.expr(value, scope)}`).join(", ")} }`;
+        const entries = Object.entries(node.scope ?? {}).map(
+          ([each, value]) => `${key(each)}: ${this.expr(value, scope)}`,
+        );
+        const args = entries.length === 0 ? "" : `{ ${entries.join(", ")} }`;
+        const repeated = part.uses.slots.some((slot) => slot.name === name && slot.repeated);
+        if (name === "default" && repeated && scope.children === undefined) {
+          this.binding("slots", "SlotContent");
+          return `h(SlotContent, { ${["render: slots.default", ...entries].join(", ")} })`;
+        }
         const rendered =
           name === "default" && scope.children !== undefined
             ? scope.children
@@ -1003,7 +1011,7 @@ class ComponentPrinter {
       );
     }
     for (const [provider, names] of Object.entries(part.uses.items)) {
-      // Read only where a part around it may give it (`item(name, { optional })`): null outside.
+      // Read only where a part around it may give it (`item(name, { optional })`): nothing outside.
       const optional = names.every((name) =>
         JSON.stringify(part).includes(`"$":"item","name":${JSON.stringify(name)},"optional":true`),
       );
@@ -1182,12 +1190,6 @@ class ComponentPrinter {
         `useScrollOutside(${main}, () => ${part.root ? "binding" : "root"}.controller.${part.scrollOutside}(), ${openFn});`,
       );
     }
-    if (part.focus?.followsHighlight && main && openFn) {
-      this.binding("page", "useFocusFollowsHighlight");
-      setup.push(
-        `useFocusFollowsHighlight(${shownFn}, ${main}, ${JSON.stringify(plan.component)}, () => ${closure.state});`,
-      );
-    }
     if (part.layer !== undefined && main && openFn) {
       const layer = part.layer;
       const options: string[] = [];
@@ -1241,6 +1243,13 @@ class ComponentPrinter {
         this.binding("page", "useOverlayLayer");
         setup.push(`useOverlayLayer(${shownFn}, ${main}, ${layerFn});`);
       }
+    }
+    // Once what had focus is noted, for it to go back there, and the content shows.
+    if (part.focus?.followsHighlight && main && openFn) {
+      this.binding("page", "useFocusFollowsHighlight");
+      setup.push(
+        `useFocusFollowsHighlight(${shownFn}, ${main}, ${JSON.stringify(plan.component)}, () => ${closure.state});`,
+      );
     }
     if (part.documentKeys !== undefined) {
       this.binding("page", "useDocumentKeys");
@@ -1342,6 +1351,12 @@ class ComponentPrinter {
       this.imports.add(`../fragments/${name}`, camel(name));
       setup.push(`const ${camel(name)}Fragment = ${camel(name)}(binding, props);`);
     }
+    // What its owner may call on its reference.
+    const methods = part.root ? plan.exposes : undefined;
+    if (methods !== undefined) {
+      const given = methods.map((name) => `${name}: binding.controller.${name}`);
+      setup.push(`expose({ ${given.join(", ")} });`);
+    }
 
     // The render.
     if (part.uses.controller && plan.controller !== undefined)
@@ -1422,7 +1437,7 @@ class ComponentPrinter {
       const [content] = part.render as [PlanElement];
       const backdrop = layer.backdrop;
       // A modal's only: one not modal leaves the page behind it usable.
-      const modal = layer.modal === undefined ? "false" : this.expr(layer.modal, render);
+      const modal = layer.modal === undefined ? "false" : this.wrapped(layer.modal, render);
       const hidden = modal === "true" ? "native.value" : `native.value || !${modal}`;
       const overlay =
         backdrop === undefined
@@ -1515,7 +1530,9 @@ class ComponentPrinter {
     const bodyText = this.shareFallbacks(body.join("\n"), setupText);
     const all = `${setupText}\n${bodyText}`;
     const used = (name: string) => new RegExp(`\\b${name}\\b`).test(all);
-    const context = ["attrs", "emit", "slots"].filter(used);
+    const context = ["attrs", "emit", "slots", ...(methods === undefined ? [] : ["expose"])].filter(
+      used,
+    );
     const propsParam = configurable ? "supplied" : /\bprops\b/.test(all) ? "props" : "_props";
     this.vue("defineComponent");
     this.vue("h");
@@ -1538,6 +1555,11 @@ ${bodyText}
 };
   },
 })`;
+    if (methods !== undefined) {
+      this.binding("use-core-controller", "WithMethods", true);
+      const names = methods.map((name) => JSON.stringify(name)).join(" | ");
+      return `const ${part.name}Component = ${component};\n\n${doc(part.description)}export const ${part.name} = ${part.name}Component as unknown as WithMethods<typeof ${part.name}Component, Pick<${plan.controller?.type}, ${names}>>;`;
+    }
     return `${doc(part.description)}export const ${part.name} = ${own ? `/* @__PURE__ */ withAiProvider(${component})` : component};`;
   }
 

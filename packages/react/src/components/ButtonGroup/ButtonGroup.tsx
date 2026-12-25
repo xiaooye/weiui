@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c54ee945f1dc1827
+// @generated 2e23f3f5055704e7
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -8,7 +8,7 @@ import { cn } from "../../utils/cn";
 
 /** What ButtonGroup gives the parts inside it. */
 export const ButtonGroupContext = /* @__PURE__ */ createContext<{
-  readonly size: "sm" | "md" | "lg" | "xl" | "icon" | undefined;
+  readonly size: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon" | undefined;
 } | null>(null);
 
 /**
@@ -25,7 +25,7 @@ export interface ButtonGroupProps
   /** `attached` joins the buttons; `spaced` keeps each one's corners, with a gap. */
   variant?: "attached" | "spaced";
   /** The size of each button that gives none of its own. */
-  size?: "sm" | "md" | "lg" | "xl" | "icon";
+  size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon";
   /** Buttons arranged together and sharing the group's default size. */
   children?: ReactNode;
   /**

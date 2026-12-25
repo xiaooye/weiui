@@ -63,7 +63,7 @@ export const extendedCatalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md", "full"],
+            enum: ["sm", "md", "lg", "full"],
           },
           source: "runtime",
         },
@@ -548,7 +548,25 @@ export const extendedCatalogData: CatalogData = {
       status: "stable",
       kind: "part",
       description: "The list of items.",
-      props: {},
+      props: {
+        narrow: {
+          type: {
+            type: "string",
+            enum: ["popover", "sheet"],
+          },
+          description:
+            "What it is on a phone (up to 40rem wide, or a touch screen up to 37.5rem high): a popover beside its trigger, or a sheet on the bottom edge that a finger can pull down.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          description:
+            "What it is about, the entry it belongs to: it names the menu, and shows at the top of the sheet.",
+          source: "runtime",
+        },
+      },
       children: "nodes",
       accepts: ["Menu.group", "Menu.label", "Menu.separator", "Menu.item"],
       parent: "Menu",
@@ -570,12 +588,41 @@ export const extendedCatalogData: CatalogData = {
           description: "Out of reach: the arrows pass over it, and it cannot be chosen.",
           source: "runtime",
         },
+        dim: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Not possible for now, yet reached and chosen as ever: it is drawn faintly and says `aria-disabled`, and choosing it can tell why.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "A line of fainter text under its label.",
+          source: "runtime",
+        },
+        closeOnSelect: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether choosing it closes the menu.",
+          source: "runtime",
+        },
         shortcut: {
           type: {
             type: "string",
           },
           description:
             'A keyboard shortcut hint at the end of the item: `"mod+k"` shows as ⌘K or Ctrl+K, other text as it is.',
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["destructive", "default"],
+          },
           source: "runtime",
         },
       },
@@ -772,6 +819,13 @@ export const extendedCatalogData: CatalogData = {
             type: "string",
           },
           description: "Accessible name, when no Field.label names it.",
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["field", "bare"],
+          },
           source: "runtime",
         },
         size: {
@@ -2406,6 +2460,14 @@ export const extendedCatalogData: CatalogData = {
           },
           description: 'Whether it says "Approval needed: …" and the decision.',
           source: "spec",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["bare", "framed"],
+          },
+          description: "`framed`: a card of its own, its edge in the color of a warning.",
+          source: "runtime",
         },
         details: {
           type: {

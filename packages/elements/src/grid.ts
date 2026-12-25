@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2ab6659b28962720
-import { cssValue, gridTracks } from "@weiui/core/dom";
+// @generated a40bd7651501e720
+import { cssValue, gridTracks, type SpacingInset, spacingInset } from "@weiui/core";
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** Grid's plan, compiled: what the element writes on its root and its parts. */
@@ -19,6 +19,8 @@ const family: VisualFamily = {
     gap: [4],
     rowGap: [4],
     columnGap: [4],
+    paddingInline: [12],
+    paddingBlock: [12],
     justifyItems: [2],
     alignItems: [2],
     justifyContent: [2],
@@ -28,7 +30,13 @@ const family: VisualFamily = {
   r: (node: HTMLElement, host: WuiGridElement) => {
     put(
       node,
-      ["wui-grid"],
+      [
+        "wui-grid",
+        host.columns !== undefined || host.templateColumns !== undefined
+          ? "wui-grid--columns"
+          : undefined,
+        host.rows !== undefined || host.templateRows !== undefined ? "wui-grid--rows" : undefined,
+      ],
       {
         "data-wui-component": "grid",
         "data-part": "root",
@@ -49,6 +57,8 @@ const family: VisualFamily = {
         "grid-template-areas": cssValue(host.templateAreas),
         "grid-auto-columns": cssValue(host.autoColumns),
         "grid-auto-rows": cssValue(host.autoRows),
+        "padding-inline": spacingInset(host.paddingInline),
+        "padding-block": spacingInset(host.paddingBlock),
       },
     );
   },
@@ -192,6 +202,20 @@ export class WuiGridElement extends WuiVisualElement {
     | 20
     | 24
     | undefined;
+
+  /**
+   * The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale
+   * for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   * The `padding-inline` attribute.
+   */
+  declare paddingInline: SpacingInset | undefined;
+
+  /**
+   * The room between its edges and its items, CSS `padding-block`: a step of the spacing scale
+   * for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   * The `padding-block` attribute.
+   */
+  declare paddingBlock: SpacingInset | undefined;
 
   /**
    * Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a

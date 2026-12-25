@@ -18,7 +18,10 @@ On Android, the back button and gesture close the overlay on top instead of leav
 | `moveBefore()` | toasts on screen as a modal opens or closes: they go into it, and back, with their focus and animation | they are taken out and put in again: focus inside a toast is lost, and a toast still sliding in starts over |
 | CSS anchor positioning (`anchor-name`, `position-area`, `position-try-fallbacks`) | placing an overlay against its trigger, flipping when it would leave the viewport | the overlay is placed by measuring the trigger and the viewport with JavaScript (`placement: "measured"`), re-measured on scroll and resize |
 | `ElementInternals` and form association | form value, validation and reset of Select and Combobox in the Elements runtime | add the hidden input the Elements guide shows; the form receives the value through it |
-| `ResizeObserver` | the AI message list's stick-to-newest scrolling | no automatic stick-to-end; the list scrolls as any list, and the jump-to-latest button is still there |
+| `ResizeObserver` | the AI message list's stick-to-newest scrolling; the sizes of a ScrollArea, and of the rows of a VirtualList | no automatic stick-to-end; the list scrolls as any list, and the jump-to-latest button is still there. An area is measured once, as it begins, and rows stand as `estimateSize` says |
+| `overflow-anchor` | ScrollArea: what comes in or grows above the reader does not move what they see | the area holds the item they stopped at itself, if it has a `data-keep`; a VirtualList always holds its own rows |
+| `:has()` | a bottom Drawer as a sheet, as tall as what it holds or as its `snapPoints` say | with `snapPoints` it is still a sheet; without them it takes half the height of the page |
+| `grid-template-columns: subgrid` | List and ListGroup: the rows share their columns | each row has columns of its own: times and buttons still stand at its end, but not in line with the next row's |
 | `prefers-reduced-motion`, `prefers-contrast`, `forced-colors`, `prefers-reduced-transparency` | accessibility adaptations | none of them applies: the default (full motion, normal contrast) shows |
 
 Detection uses the feature itself (`typeof el.showPopover === "function"`, `CSS.supports(...)`), never the user agent string.

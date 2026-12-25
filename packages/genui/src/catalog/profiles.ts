@@ -110,6 +110,9 @@ const cssLength: PropType = {
 /** A spacing token step: the scale `--wui-spacing-0` … `--wui-spacing-8`. */
 const spacing: PropType = { type: "integer", enum: [0, 1, 2, 3, 4, 5, 6, 8] };
 
+/** The most lines a text shows, the rest behind an ellipsis. */
+const lines = int(1, 20);
+
 /** Everything a component may hold in a block layout. */
 const flow = ["@flow"];
 
@@ -157,6 +160,12 @@ const arrow: PartProfile = {
 /** Where an anchored overlay sits beside its trigger. */
 const anchored = { offset: int(0, 32) };
 
+/** A Stack's and a Grid's room at the edges: one way to say it. */
+const insets = {
+  paddingInline: "the node's `layout.padding` says it",
+  paddingBlock: "the node's `layout.padding` says it",
+};
+
 /** A document's content is settled: GenUI streams the document, not a component's text. */
 const settled = "a document gives settled content: GenUI streams the document itself";
 /** A time on the page's clock (`Date.now()`), which a document cannot know. */
@@ -192,6 +201,10 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
       alignItems: oneOf(...place, "stretch", "baseline"),
       alignContent: oneOf(...spread, "stretch"),
     },
+    omit: {
+      ...insets,
+      tone: "it is for what lies over a picture, and a document lays nothing over one",
+    },
     children: "nodes",
     accepts: flow,
     events: ["submit"],
@@ -217,6 +230,7 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
       templateAreas: "a free CSS string: a document never writes CSS",
       autoColumns: "a free CSS string: a document never writes CSS",
       autoRows: "a free CSS string: a document never writes CSS",
+      ...insets,
     },
     children: "nodes",
     accepts: flow,
@@ -234,6 +248,11 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
   Card: {
     kind: "layout",
     description: "A surface grouping related content: header, content, footer.",
+    omit: {
+      tint: "it is a service's or a cover's color, which the host picks",
+      scheme: "it is for what is shown by its own light, and a document shows no such thing",
+      picture: "a document lays nothing over a picture",
+    },
     children: "nodes",
     accepts: flow,
     parts: {
@@ -251,11 +270,15 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
   Heading: {
     kind: "content",
     description: "A section heading. Keep levels in order.",
+    // Not `display`: that is a host's own page announcing itself.
+    narrow: { lines, size: { type: "number", enum: [2, 3, 4, 5] } },
     children: "text",
   },
   Text: {
     kind: "inline",
     description: "A paragraph, or a run of inline text inside one.",
+    narrow: { lines },
+    omit: { focus: "which line's turn it is changes as something plays: a document stands still" },
     children: "text-or-nodes",
     accepts: ["@inline"],
   },
@@ -317,6 +340,8 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
   Button: {
     kind: "action",
     description: "Does something when pressed: give it an `on.press` action.",
+    // Not `overlay`: it is for a button over a picture, and a document lays nothing over one.
+    narrow: { variant: oneOf("solid", "outline", "ghost", "soft", "link") },
     children: "text",
     events: ["press"],
   },
@@ -390,6 +415,15 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
   Slider: {
     kind: "control",
     description: "A number in a range: one value, or two for a range.",
+    omit: {
+      variant: "a line is a player's: a document plays nothing",
+      buffered: "a line is a player's: a document plays nothing",
+      marks: "a line is a player's: a document plays nothing",
+      rate: "a line is a player's: a document plays nothing",
+      handle: "a line is a player's: a document plays nothing",
+      lineWidth: "a line is a player's: a document plays nothing",
+      handleSize: "a line is a player's: a document plays nothing",
+    },
     state: "value",
     children: "none",
     events: ["change"],
@@ -636,7 +670,15 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
       trigger: trigger("Holds the one Button that opens the dialog."),
       content: {
         description: "The window: its Dialog.title, then anything.",
-        omit: placement,
+        // Not `screen`: a document does not cover the whole of its host.
+        narrow: { size: oneOf("sm", "md", "lg", "full") },
+        omit: {
+          ...placement,
+          placement: "it is for a search, whose height follows what is typed",
+          tone: "it is for a film or a picture that fills the window",
+          keepDock: "the dock is the host's",
+          swipeable: "only a dialog that covers the window is pulled down",
+        },
         children: "nodes",
         accepts: flow,
         // This representation does not expose Dialog.content's alternative accessible names.
@@ -651,6 +693,11 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
     kind: "action",
     description: "A panel that slides in from an edge of the page when its trigger is pressed.",
     optIn: overlayRisk,
+    omit: {
+      snapPoints: "how much of the page it covers is the host's to say",
+      snap: "how much of the page it covers is the host's to say",
+      dragFrom: "how a finger pulls it is the host's to say",
+    },
     state: "open",
     children: "nodes",
     parts: {
@@ -658,7 +705,7 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
       content: {
         description: "The panel; `label` names it.",
         named: true,
-        omit: placement,
+        omit: { ...placement, title: "`label` names it, and a Heading in it is its title" },
         children: "nodes",
         accepts: flow,
       },
@@ -709,6 +756,7 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
       content: { description: "The list of items.", omit: placement, children: "nodes" },
       item: {
         description: "One action: give it an `on.press` action, as a Button.",
+        omit: { icon: noIcons },
         children: "text",
         events: ["press"],
       },
@@ -1355,10 +1403,26 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
  * a registry component that is in neither list: a new component is a decision.
  */
 export const notExposed: Readonly<Record<string, string>> = {
+  Prose:
+    "it sets plain HTML (paragraphs, headings, lists), which a document does not give: use Heading and Text in a Stack",
   PromptTrigger:
     "it wraps a PromptInput and takes a list of trigger definitions (`triggers`: `char`, `kind`, `label`, `startOfInput`, `allowSpaces`, its `items`, a `filter` function), and the registry gives no part for one definition: PromptTrigger's parts are popup, listbox, item, itemLabel, itemDescription and status, PromptInput's root, textarea, hint, toolbar and submit. It needs a registry part `trigger` of PromptTrigger (fields char, kind, label, startOfInput, allowSpaces; holding its `item` parts)",
   StackItem:
     "use the Stack child's own `layout.width`, `layout.height` and `layout.align` for fill, hug, bounded size and cross-axis alignment. Native StackItem's independent grow, shrink, basis and other alignSelf values have no design mapping",
+  IconTile: noIcons,
+  AppShell: "it is the host's own page: its navigation, its bars and its player",
+  AppShellNotice: "it is what the host itself says, at the edge of its own page: use an Alert",
+  Image:
+    "the one picture a document gives is an Avatar's: this one's retry, badge and layer are the host's to answer",
+  List: "its items are ListItems, which a document does not give: use a Stack of Cards",
+  ListGroup:
+    "its items are ListItems, which a document does not give: use a Card with a Heading in its header",
+  ListItem:
+    "a press anywhere on it, and its swipes, run the host's own handlers: use a Card that holds a Link or a Button, which says what its press does",
+  ScrollArea:
+    "what scrolls is the host's own page, or a part of it: a document is as long as what it says",
+  VirtualList:
+    "it draws each of its rows with a function of the host's, which a document does not give: use a Stack of Cards",
   GridItem:
     "use the Grid child's own `layout.span` (columns and rows, 1–12), width, height and align for span, size and block-axis alignment. Native GridItem's explicit grid lines, named areas and independent justifySelf have no design mapping",
 };

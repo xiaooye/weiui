@@ -51,7 +51,7 @@ export function mover(s: State, moves: Moves | undefined) {
     if (open) {
       before = origin === undefined ? focusOrigin(content) : origin;
       if (moves.e !== false && content && !asked(content, moves.ai))
-        if (!focusFirst(focusableElements(content))) content.focus();
+        focusFirst([...focusableElements(content), content]);
       return;
     }
     const back = elementOf(s, moves.b?.(x)) ?? before;

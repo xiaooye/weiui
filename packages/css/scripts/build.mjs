@@ -101,6 +101,9 @@ for (const relative of aiImports) {
   await compile(path.join(SRC, relative), path.join(DIST, relative));
 }
 
+// What the lit depth of a theme adds, loaded after weiui.css: only a page with such a theme pays.
+await compile(path.join(SRC, "lit.css"), path.join(DIST, "lit.css"));
+
 const manifest = {
   schema: MANIFEST_SCHEMA,
   layer_order: layerOrder,
@@ -131,15 +134,17 @@ const lightning = path.join(
   path.dirname(createRequire(import.meta.url).resolve("lightningcss-cli/package.json")),
   process.platform === "win32" ? "lightningcss.exe" : "lightningcss",
 );
-const minify = spawnSync(
-  lightning,
-  ["--minify", path.join(DIST, "weiui.css"), "-o", path.join(DIST, "weiui.min.css")],
-  {
-    stdio: "inherit",
-  },
-);
-if (minify.status !== 0) {
-  throw new Error(`lightningcss failed: ${minify.error?.message ?? `status ${minify.status}`}`);
+for (const name of ["weiui", "lit"]) {
+  const minify = spawnSync(
+    lightning,
+    ["--minify", path.join(DIST, `${name}.css`), "-o", path.join(DIST, `${name}.min.css`)],
+    {
+      stdio: "inherit",
+    },
+  );
+  if (minify.status !== 0) {
+    throw new Error(`lightningcss failed: ${minify.error?.message ?? `status ${minify.status}`}`);
+  }
 }
 
 console.log(

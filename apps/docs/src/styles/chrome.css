@@ -2,8 +2,8 @@
  * Layers. The library declares `wui-reset, wui-tokens, wui-theme, wui-base, wui-elements,
  * wui-utilities`. The site's own chrome lives in `wui-docs`, which is declared after them and so
  * wins over a component's defaults: an application styles the components it uses, as any consumer's
- * CSS does. Only typography for raw content (`.wui-prose`, fonts, code blocks) stays in `wui-base`,
- * below the components, so that a component placed inside prose keeps its own look.
+ * CSS does. Only typography for raw content (`.wui-docs-prose`, fonts, code blocks) stays in
+ * `wui-base`, below the components, so that a component placed inside prose keeps its own look.
  */
 @layer wui-docs {
   /*
@@ -422,169 +422,193 @@
   }
 }
 
-/* Prose typography for MDX pages */
+/* Typography of the pages' own text (MDX) */
 @layer wui-base {
-  .wui-prose {
+  .wui-docs-prose {
     color: var(--wui-color-foreground);
     font-size: var(--wui-font-size-base);
     line-height: 1.7;
   }
 
-  /* Anchored headings clear the sticky header through the root's scroll-padding-block-start. */
-  .wui-prose :where(h1, h2, h3, h4, h5, h6) {
-    color: var(--wui-color-foreground);
-    font-weight: var(--wui-font-weight-semibold);
-    letter-spacing: -0.015em;
-  }
-  .wui-prose h1 {
-    font-size: var(--wui-font-size-4xl);
-    line-height: 1.15;
-    margin-block: 0 var(--wui-spacing-6);
-    letter-spacing: -0.025em;
-    font-weight: var(--wui-font-weight-bold);
-  }
-  .wui-prose h2 {
-    font-size: var(--wui-font-size-2xl);
-    line-height: 1.25;
-    margin-block: var(--wui-spacing-10) var(--wui-spacing-4);
-    padding-block-end: var(--wui-spacing-2);
-    border-block-end: 1px solid var(--wui-color-border);
-  }
-  .wui-prose h3 {
-    font-size: var(--wui-font-size-xl);
-    line-height: 1.3;
-    margin-block: var(--wui-spacing-8) var(--wui-spacing-3);
-  }
-  .wui-prose h4 {
-    font-size: var(--wui-font-size-lg);
-    line-height: 1.4;
-    margin-block: var(--wui-spacing-6) var(--wui-spacing-2);
-  }
+  /* Not of an article shown in an example: that one has the look of `Prose`. */
+  .wui-docs-prose :where(:not(.wui-prose *)) {
+    /* Anchored headings clear the sticky header through the root's scroll-padding-block-start. */
+    &:where(h1, h2, h3, h4, h5, h6) {
+      color: var(--wui-color-foreground);
+      font-weight: var(--wui-font-weight-semibold);
+      letter-spacing: -0.015em;
+    }
+    &:is(h1) {
+      font-size: var(--wui-font-size-4xl);
+      line-height: 1.15;
+      margin-block: 0 var(--wui-spacing-6);
+      letter-spacing: -0.025em;
+      font-weight: var(--wui-font-weight-bold);
+    }
+    &:is(h2) {
+      font-size: var(--wui-font-size-2xl);
+      line-height: 1.25;
+      letter-spacing: var(--wui-font-letterSpacing-tight);
+      margin-block: var(--wui-spacing-10) var(--wui-spacing-4);
+      padding-block-end: var(--wui-spacing-2);
+      border-block-end: 1px solid var(--wui-color-border);
+    }
+    &:is(h3) {
+      font-size: var(--wui-font-size-xl);
+      line-height: 1.3;
+      margin-block: var(--wui-spacing-8) var(--wui-spacing-3);
+    }
+    &:is(h4) {
+      font-size: var(--wui-font-size-lg);
+      line-height: 1.4;
+      margin-block: var(--wui-spacing-6) var(--wui-spacing-2);
+    }
 
-  .wui-prose p {
-    margin-block: var(--wui-spacing-4);
-  }
-  .wui-prose p:first-child {
-    margin-block-start: 0;
-  }
-  .wui-prose p:last-child {
-    margin-block-end: 0;
-  }
+    &:is(p) {
+      margin-block: var(--wui-spacing-4);
+    }
+    &:is(p):first-child {
+      margin-block-start: 0;
+    }
+    &:is(p):last-child {
+      margin-block-end: 0;
+    }
 
-  .wui-prose a {
-    color: var(--wui-color-primary);
-    text-decoration-line: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-  }
-  .wui-prose a:hover {
-    text-decoration-thickness: 2px;
-  }
+    &:is(a) {
+      color: var(--wui-color-primary);
+      text-decoration-line: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    &:is(a):hover {
+      text-decoration-thickness: 2px;
+    }
+    @media (hover: hover) {
+      &:is(a):hover {
+        opacity: 0.8;
+      }
+    }
 
-  .wui-prose strong {
-    font-weight: var(--wui-font-weight-semibold);
-  }
-  .wui-prose em {
-    font-style: italic;
-  }
+    &:is(strong) {
+      font-weight: var(--wui-font-weight-semibold);
+    }
+    &:is(em) {
+      font-style: italic;
+    }
 
-  .wui-prose ul,
-  .wui-prose ol {
-    margin-block: var(--wui-spacing-4);
-    padding-inline-start: var(--wui-spacing-6);
-  }
-  .wui-prose ul {
-    list-style: disc;
-  }
-  .wui-prose ol {
-    list-style: decimal;
-  }
-  .wui-prose li {
-    margin-block: var(--wui-spacing-1);
-  }
-  .wui-prose li::marker {
-    color: var(--wui-color-muted-foreground);
-  }
-  .wui-prose ul ul,
-  .wui-prose ul ol,
-  .wui-prose ol ul,
-  .wui-prose ol ol {
-    margin-block: var(--wui-spacing-1);
-  }
+    &:is(ul, ol) {
+      margin-block: var(--wui-spacing-4);
+      padding-inline-start: var(--wui-spacing-6);
+    }
+    &:is(ul) {
+      list-style: disc;
+    }
+    &:is(ol) {
+      list-style: decimal;
+    }
+    &:is(li) {
+      margin-block: var(--wui-spacing-1);
+    }
+    &:is(li)::marker {
+      color: var(--wui-color-muted-foreground);
+    }
+    &:is(ul ul, ul ol, ol ul, ol ol) {
+      margin-block: var(--wui-spacing-1);
+    }
 
-  .wui-prose blockquote {
-    margin-block: var(--wui-spacing-4);
-    padding-inline-start: var(--wui-spacing-4);
-    border-inline-start: 3px solid var(--wui-color-primary);
-    color: var(--wui-color-muted-foreground);
-    font-style: italic;
-  }
+    &:is(blockquote) {
+      margin-block: var(--wui-spacing-4);
+      padding-inline-start: var(--wui-spacing-4);
+      border-inline-start: 3px solid var(--wui-color-primary);
+      color: var(--wui-color-muted-foreground);
+      font-style: italic;
+    }
 
-  .wui-prose hr {
-    border: 0;
-    border-block-start: 1px solid var(--wui-color-border);
-    margin-block: var(--wui-spacing-8);
-  }
+    &:is(hr) {
+      border: 0;
+      border-block-start: 1px solid var(--wui-color-border);
+      margin-block: var(--wui-spacing-8);
+    }
 
-  /* Inline code */
-  .wui-prose :not(pre) > code {
-    font-family: var(--wui-font-family-mono);
-    font-size: 0.875em;
-    padding-inline: 0.35em;
-    padding-block: 0.15em;
-    background-color: var(--wui-surface-sunken);
-    border: 1px solid var(--wui-color-border);
-    border-radius: var(--wui-shape-radius-sm);
-    color: var(--wui-color-foreground);
-  }
+    /* Inline code */
+    &:is(code:not(pre code)) {
+      font-size: 0.875em;
+      padding: 0.15em 0.4em;
+      background-color: var(--wui-color-muted);
+      border: 1px solid var(--wui-color-border);
+      border-radius: var(--wui-shape-radius-sm);
+      color: var(--wui-color-foreground);
+    }
 
-  /* Code blocks — give them breathing room */
-  .wui-prose pre,
-  .wui-prose .wui-code-block {
-    margin-block: var(--wui-spacing-4);
-  }
+    /* Code blocks */
+    &:is(pre) {
+      margin-block: var(--wui-spacing-4);
+      padding: var(--wui-spacing-4);
+      overflow-x: auto;
+      font-size: var(--wui-font-size-sm);
+      line-height: var(--wui-font-lineHeight-relaxed);
+      background-color: var(--wui-color-muted);
+      border: 1px solid var(--wui-color-border);
+      border-radius: var(--wui-shape-radius-md);
+    }
+    &:is(.wui-code-block) {
+      margin-block: var(--wui-spacing-4);
+    }
+    /* The block's own ground, not the syntax theme's. */
+    &:is(pre code) {
+      background: none;
+    }
 
-  /* Tables */
-  /* The page's own tables: not a table inside a live example, which keeps its component's styles. */
-  .wui-prose table:not(.wui-preview table) {
-    inline-size: 100%;
-    margin-block: var(--wui-spacing-4);
-    border-collapse: collapse;
-    font-size: var(--wui-font-size-sm);
-    display: block;
-    overflow-x: auto;
-  }
-  .wui-prose thead {
-    background-color: var(--wui-surface-sunken);
-  }
-  .wui-prose th {
-    text-align: start;
-    font-weight: var(--wui-font-weight-semibold);
-    padding-inline: var(--wui-spacing-3);
-    padding-block: var(--wui-spacing-2);
-    border-block-end: 1px solid var(--wui-color-border);
-    color: var(--wui-color-foreground);
-  }
-  .wui-prose td {
-    padding-inline: var(--wui-spacing-3);
-    padding-block: var(--wui-spacing-2);
-    border-block-end: 1px solid var(--wui-color-border);
-    vertical-align: top;
-  }
-  .wui-prose tr:last-child td {
-    border-block-end: 0;
-  }
+    /* Tables */
+    &:is(table) {
+      inline-size: 100%;
+      margin-block-end: var(--wui-spacing-4);
+      border-collapse: collapse;
+      font-size: var(--wui-font-size-sm);
+    }
+    /* The page's own tables: not a table inside a live example, which keeps its component's styles. */
+    &:is(table:not(.wui-preview table)) {
+      margin-block-start: var(--wui-spacing-4);
+      display: block;
+      overflow-x: auto;
+    }
+    &:is(thead) {
+      background-color: var(--wui-surface-sunken);
+      border-block-end: 2px solid var(--wui-color-border);
+    }
+    @media (hover: hover) {
+      &:is(tbody tr):hover {
+        background-color: var(--wui-color-muted);
+      }
+    }
+    &:is(th) {
+      text-align: start;
+      font-weight: var(--wui-font-weight-semibold);
+      padding-inline: var(--wui-spacing-3);
+      padding-block: var(--wui-spacing-2);
+      border-block-end: 1px solid var(--wui-color-border);
+      color: var(--wui-color-foreground);
+    }
+    &:is(td) {
+      padding-inline: var(--wui-spacing-3);
+      padding-block: var(--wui-spacing-2);
+      border-block-end: 1px solid var(--wui-color-border);
+      vertical-align: top;
+    }
+    &:is(tr:last-child td) {
+      border-block-end: 0;
+    }
 
-  .wui-prose kbd {
-    font-family: var(--wui-font-family-mono);
-    font-size: 0.85em;
-    padding-inline: 0.45em;
-    padding-block: 0.1em;
-    background-color: var(--wui-surface-sunken);
-    border: 1px solid var(--wui-color-border);
-    border-block-end-width: 2px;
-    border-radius: var(--wui-shape-radius-sm);
-    color: var(--wui-color-foreground);
+    &:is(kbd) {
+      font-size: 0.85em;
+      padding-inline: 0.45em;
+      padding-block: 0.1em;
+      background-color: var(--wui-surface-sunken);
+      border: 1px solid var(--wui-color-border);
+      border-block-end-width: 2px;
+      border-radius: var(--wui-shape-radius-sm);
+      color: var(--wui-color-foreground);
+    }
   }
 }
 

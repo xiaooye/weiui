@@ -11,6 +11,23 @@ import { promptParents } from "../ai/prompt/spec-facts";
  */
 export const partParents: Readonly<Record<string, Readonly<Record<string, string | null>>>> = {
   accordion: { trigger: "item", content: "item" },
+  "app-shell": {
+    navItems: "nav",
+    navPinned: "nav",
+    navItem: "nav",
+    navLink: "navItem",
+    indexList: "index",
+    indexExpand: "index",
+    indexEnd: "index",
+    indexGroup: "indexList",
+    indexItem: "indexList",
+    indexButton: "indexItem",
+    indexAction: "indexItem",
+    paneBar: "pane",
+    paneBack: "paneBar",
+    paneBody: "pane",
+  },
+  "app-shell-notice": { words: "body", action: "body" },
   autocomplete: { item: "content", empty: "content", loading: "content" },
   calendar: {
     previousTrigger: "header",
@@ -37,11 +54,21 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
   },
   "date-picker": { preset: "presets" },
   dialog: { title: "content", description: "content", close: "content" },
-  drawer: { close: "content" },
+  drawer: {
+    bar: "content",
+    back: "bar",
+    title: "bar",
+    handle: "content",
+    body: "content",
+    close: "content",
+  },
   "file-upload": { remove: "item", progress: "item" },
   menu: {
+    sheet: "content",
+    title: "content",
     item: "content",
     itemIndicator: "item",
+    itemIcon: "item",
     separator: "content",
     label: "content",
     group: "content",
@@ -61,10 +88,12 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
     submenuContent: "submenu",
     submenuIndicator: "submenuTrigger",
   },
-  slider: { range: "track" },
+  "scroll-area": { content: "viewport" },
+  slider: { range: "track", line: "track", buffered: "line", handle: "track", hint: "track" },
   "speed-dial": { menu: "root", action: "menu" },
   tabs: { trigger: "list" },
   tooltip: { arrow: "content" },
+  "virtual-list": { row: "item" },
   "tree-view": { trigger: "item", indicator: "item", checkbox: "item", branch: "item" },
   ...conversationParents,
   ...promptParents,
@@ -79,9 +108,18 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
  * or a wrapper that does not sit where the part does.
  */
 export const partVia: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
+  "app-shell": { navItem: ["navItems", "navPinned"], indexItem: ["indexGroup"] },
   "command-palette": { item: ["group"] },
   // Every item the menu collects is looked for in its groups too (MenuContent's `collect.through`);
-  // the headings and separators between them go in a group as well.
-  menu: { item: ["group"], separator: ["group"], label: ["group"] },
+  // the headings and separators between them go in a group as well. A menu that is a sheet on a
+  // phone has all of them in one more box.
+  menu: {
+    title: ["sheet"],
+    item: ["sheet", "group"],
+    separator: ["sheet", "group"],
+    label: ["sheet", "group"],
+    group: ["sheet"],
+  },
   sidebar: { item: ["group"] },
+  slider: { range: ["line"] },
 };

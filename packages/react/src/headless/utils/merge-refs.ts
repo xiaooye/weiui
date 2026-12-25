@@ -13,3 +13,17 @@ export function mergeRefs<T>(...refs: readonly (Ref<T> | undefined)[]): RefCallb
     }
   };
 }
+
+/**
+ * A ref callback that hands `ref` the element with `methods` on it: what the owner of a component
+ * may call on its reference (a blueprint's `exposes`). Made once per ref, as `mergeRefs`.
+ */
+export function refWith<T extends object, Methods extends object>(
+  ref: Ref<T & Methods> | undefined,
+  methods: Methods,
+): RefCallback<T> {
+  const give = mergeRefs(ref);
+  return (node) => {
+    give(node && Object.assign(node, methods));
+  };
+}

@@ -199,6 +199,23 @@ UseAccordionOptions.value	value?: readonly string[]
 UseAlertOptions	interface UseAlertOptions
 UseAlertOptions.color	color?: AlertVariant
 UseAlertOptions.onDismiss	onDismiss?: () => void
+UseAppShellNoticeOptions	interface UseAppShellNoticeOptions
+UseAppShellNoticeOptions.action	action?: string
+UseAppShellNoticeOptions.label	label?: string
+UseAppShellNoticeOptions.onAction	onAction?: () => void
+UseAppShellNoticeOptions.onHold	onHold?: (held: boolean) => void
+UseAppShellNoticeOptions.open	open?: boolean
+UseAppShellNoticeOptions.urgent	urgent?: boolean
+UseAppShellOptions	interface UseAppShellOptions
+UseAppShellOptions.breakpoints	breakpoints?: Partial<AppShellBreakpoints>
+UseAppShellOptions.hideOnScroll	hideOnScroll?: { down?: number; up?: number; }
+UseAppShellOptions.hysteresis	hysteresis?: number
+UseAppShellOptions.id	id?: string
+UseAppShellOptions.keyboard	keyboard?: "cover" | "avoid"
+UseAppShellOptions.onLayoutChange	onLayoutChange?: (layout: AppShellLayout) => void
+UseAppShellOptions.skipLabel	skipLabel?: string
+UseAppShellOptions.solo	solo?: boolean
+UseAppShellOptions.widthSteps	widthSteps?: Partial<AppShellWidths<readonly number[]>>
 UseAutoCompleteOptions	interface UseAutoCompleteOptions
 UseAutoCompleteOptions.allowCustomValue	allowCustomValue?: boolean
 UseAutoCompleteOptions.autoHighlight	autoHighlight?: boolean
@@ -322,11 +339,15 @@ UseDisclosureReturn.onOpen	onOpen: () => void
 UseDisclosureReturn.onToggle	onToggle: () => void
 UseDrawerOptions	interface UseDrawerOptions
 UseDrawerOptions.defaultOpen	defaultOpen?: boolean
+UseDrawerOptions.dragFrom	dragFrom?: DrawerDragFrom
 UseDrawerOptions.id	id?: string
 UseDrawerOptions.modal	modal?: boolean
 UseDrawerOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseDrawerOptions.onSnapChange	onSnapChange?: (snap: DrawerSnap) => void
 UseDrawerOptions.open	open?: boolean
 UseDrawerOptions.side	side?: DrawerSide
+UseDrawerOptions.snap	snap?: DrawerSnap
+UseDrawerOptions.snapPoints	snapPoints?: readonly DrawerSnap[]
 UseFieldOptions	interface UseFieldOptions
 UseFieldOptions.announceError	announceError?: boolean
 UseFieldOptions.disabled	disabled?: boolean
@@ -374,6 +395,18 @@ UseFormValidationOptions.onInvalidSubmit	onInvalidSubmit?: (errors: Readonly<Rec
 UseFormValidationOptions.onValidSubmit	onValidSubmit?: (values: Output, details: { submitter: unknown; }) => void
 UseFormValidationOptions.schema	schema?: StandardSchemaV1<unknown, Output>
 UseFormValidationOptions.values	values?: unknown
+UseImageOptions	interface UseImageOptions
+UseImageOptions.alt	alt?: string
+UseImageOptions.fit	fit?: ImageFit
+UseImageOptions.loading	loading?: "lazy" | "eager"
+UseImageOptions.onBadge	onBadge?: () => void
+UseImageOptions.onRetry	onRetry?: () => void
+UseImageOptions.position	position?: string
+UseImageOptions.priority	priority?: boolean
+UseImageOptions.ratio	ratio?: number | string
+UseImageOptions.sizes	sizes?: string
+UseImageOptions.src	src?: string
+UseImageOptions.srcSet	srcSet?: string
 UseInputNumberOptions	interface UseInputNumberOptions
 UseInputNumberOptions.defaultValue	defaultValue?: number
 UseInputNumberOptions.describedBy	describedBy?: string
@@ -428,6 +461,17 @@ UseKeyboardNavReturn	interface UseKeyboardNavReturn
 UseKeyboardNavReturn.activeIndex	activeIndex: number
 UseKeyboardNavReturn.getItemProps	getItemProps: (index: number) => { tabIndex: number; onKeyDown: (e: React.KeyboardEvent) => void; }
 UseKeyboardNavReturn.setActiveIndex	setActiveIndex: (index: number) => void
+UseListGroupOptions	interface UseListGroupOptions
+UseListGroupOptions.id	id?: string
+UseListGroupOptions.labelled	labelled?: boolean
+UseListItemOptions	interface UseListItemOptions<Action extends ListItemAction = ListItemAction>
+UseListItemOptions.current	current?: boolean
+UseListItemOptions.disabled	disabled?: boolean
+UseListItemOptions.href	href?: string
+UseListItemOptions.onSelect	onSelect?: () => void
+UseListItemOptions.selected	selected?: boolean
+UseListItemOptions.swipeEnd	swipeEnd?: Action
+UseListItemOptions.swipeStart	swipeStart?: Action
 UseMenuOptions	interface UseMenuOptions
 UseMenuOptions.defaultOpen	defaultOpen?: boolean
 UseMenuOptions.id	id?: string
@@ -467,6 +511,10 @@ UsePopoverOptions.modal	modal?: boolean
 UsePopoverOptions.onOpenChange	onOpenChange?: (open: boolean) => void
 UsePopoverOptions.open	open?: boolean
 UsePopoverOptions.stickyOnScroll	stickyOnScroll?: boolean
+UseProseOptions	interface UseProseOptions
+UseProseOptions.mark	mark?: ProsePhrase
+UseProseOptions.onPhrase	onPhrase?: (index: number, phrase: ProsePhrase) => void
+UseProseOptions.phrases	phrases?: readonly ProsePhrase[]
 UseRadioGroupOptions	interface UseRadioGroupOptions
 UseRadioGroupOptions.defaultValue	defaultValue?: string
 UseRadioGroupOptions.disabled	disabled?: boolean
@@ -489,6 +537,19 @@ UseRatingOptions.max	max?: number
 UseRatingOptions.onValueChange	onValueChange?: (value: number) => void
 UseRatingOptions.readOnly	readOnly?: boolean
 UseRatingOptions.value	value?: number
+UseScrollAreaOptions	interface UseScrollAreaOptions
+UseScrollAreaOptions.anchor	anchor?: ScrollPlace | null
+UseScrollAreaOptions.axis	axis?: ScrollAxis
+UseScrollAreaOptions.follow	follow?: ScrollFollow | null
+UseScrollAreaOptions.label	label?: string
+UseScrollAreaOptions.labelledBy	labelledBy?: string
+UseScrollAreaOptions.onAnchor	onAnchor?: (place: ScrollPlace) => void
+UseScrollAreaOptions.onFollowChange	onFollowChange?: (following: boolean) => void
+UseScrollAreaOptions.onPull	onPull?: (pull: ScrollPull) => unknown
+UseScrollAreaOptions.onReachEnd	onReachEnd?: () => void
+UseScrollAreaOptions.pull	pull?: ScrollPull
+UseScrollAreaOptions.reachMargin	reachMargin?: number
+UseScrollAreaOptions.restoreKey	restoreKey?: string
 UseSelectOptions	interface UseSelectOptions
 UseSelectOptions.defaultValue	defaultValue?: string
 UseSelectOptions.id	id?: string
@@ -504,6 +565,7 @@ UseSidebarOptions.diagnostics	diagnostics?: false
 UseSidebarOptions.id	id?: string
 UseSidebarOptions.onCollapsedChange	onCollapsedChange?: (collapsed: boolean) => void
 UseSliderOptions	interface UseSliderOptions
+UseSliderOptions.buffered	buffered?: number
 UseSliderOptions.defaultValue	defaultValue?: SliderValue
 UseSliderOptions.describedBy	describedBy?: string
 UseSliderOptions.diagnostics	diagnostics?: false
@@ -512,13 +574,18 @@ UseSliderOptions.formatValueText	formatValueText?: (value: number) => string
 UseSliderOptions.id	id?: string
 UseSliderOptions.label	label?: string
 UseSliderOptions.labelledBy	labelledBy?: string
+UseSliderOptions.marks	marks?: readonly SliderSegment[]
 UseSliderOptions.max	max?: number
 UseSliderOptions.min	min?: number
 UseSliderOptions.onValueChange	onValueChange?: (value: number | number[]) => void
 UseSliderOptions.onValueCommit	onValueCommit?: (value: number | number[]) => void
 UseSliderOptions.orientation	orientation?: "horizontal" | "vertical"
+UseSliderOptions.rate	rate?: number
+UseSliderOptions.readOnly	readOnly?: boolean
+UseSliderOptions.showHint	showHint?: boolean
 UseSliderOptions.step	step?: number
 UseSliderOptions.value	value?: SliderValue
+UseSliderOptions.variant	variant?: SliderVariant
 UseSpeedDialOptions	interface UseSpeedDialOptions
 UseSpeedDialOptions.closeDelay	closeDelay?: number
 UseSpeedDialOptions.defaultOpen	defaultOpen?: boolean
@@ -553,6 +620,7 @@ UseSwitchOptions.onCheckedChange	onCheckedChange?: (checked: boolean) => void
 UseTabsOptions	interface UseTabsOptions
 UseTabsOptions.activationMode	activationMode?: TabsActivationMode
 UseTabsOptions.defaultValue	defaultValue?: string
+UseTabsOptions.detached	detached?: boolean
 UseTabsOptions.id	id?: string
 UseTabsOptions.loop	loop?: boolean
 UseTabsOptions.onValueChange	onValueChange?: (value: string) => void
@@ -576,6 +644,7 @@ UseToastOptions.onDismiss	onDismiss: () => void
 UseToastOptions.urgent	urgent?: boolean
 UseToggleGroupOptions	interface UseToggleGroupOptions
 UseToggleGroupOptions.defaultValue	defaultValue?: ToggleGroupValue
+UseToggleGroupOptions.deselectable	deselectable?: boolean
 UseToggleGroupOptions.diagnostics	diagnostics?: false
 UseToggleGroupOptions.disabled	disabled?: boolean
 UseToggleGroupOptions.firstItem	firstItem?: string
@@ -622,6 +691,19 @@ UseTreeViewOptions.onSelectedIdsChange	onSelectedIdsChange?: (ids: string[]) => 
 UseTreeViewOptions.selected	selected?: string
 UseTreeViewOptions.selectedIds	selectedIds?: readonly string[]
 UseTreeViewOptions.selectionMode	selectionMode?: "single" | "multiple"
+UseVirtualListOptions	interface UseVirtualListOptions
+UseVirtualListOptions.area	area?: ScrollAreaController
+UseVirtualListOptions.count	count: number
+UseVirtualListOptions.estimateSize	estimateSize?: number | ((index: number, laneWidth: number) => number)
+UseVirtualListOptions.gap	gap?: number
+UseVirtualListOptions.getKey	getKey?: (index: number) => RowKey
+UseVirtualListOptions.isHeading	isHeading?: (index: number) => boolean
+UseVirtualListOptions.label	label?: string
+UseVirtualListOptions.lanes	lanes?: number
+UseVirtualListOptions.maxLanes	maxLanes?: number
+UseVirtualListOptions.minLaneWidth	minLaneWidth?: number
+UseVirtualListOptions.overscan	overscan?: number
+UseVirtualListOptions.rowGap	rowGap?: number
 WeiUIConfig	interface WeiUIConfig
 WeiUIConfig.announce	readonly announce: AnnounceMode
 WeiUIConfig.announcer	readonly announcer: Announcer | undefined
@@ -647,6 +729,8 @@ getFocusableElements	function getFocusableElements(container: HTMLElement): HTML
 isShortcutDefinition	function isShortcutDefinition(shortcut: string): boolean
 useAccordion	function useAccordion(options: UseAccordionOptions): AccordionController
 useAlert	function useAlert(options: UseAlertOptions): AlertController
+useAppShell	function useAppShell(options?: UseAppShellOptions): AppShellController
+useAppShellNotice	function useAppShellNotice(options?: UseAppShellNoticeOptions): AppShellNoticeController
 useAutoComplete	function useAutoComplete(options: UseAutoCompleteOptions): ComboboxController
 useCalendar	function useCalendar(options: UseCalendarOptions): CalendarController
 useCheckbox	function useCheckbox(options: UseCheckboxOptions): ChoiceController
@@ -668,18 +752,23 @@ useFormValidation	function useFormValidation<Output = FormValues>(options: UseFo
 useFormValidationContext	function useFormValidationContext(): FormValidationController<unknown> | null
 useFormValidationState	function useFormValidationState(validation: FormValidationController<unknown> | null | undefined): FormValidationState | undefined
 useId	function useId(prefix?: string): string
+useImage	function useImage(options: UseImageOptions): ImageController
 useInput	function useInput(options: UseInputOptions): InputController
 useInputNumber	function useInputNumber(options: UseInputNumberOptions): InputNumberController
 useInputOTP	function useInputOTP(options: UseInputOTPOptions): InputOTPController
 useKeyboardNav	function useKeyboardNav(props: UseKeyboardNavProps): UseKeyboardNavReturn
+useListGroup	function useListGroup(options: UseListGroupOptions): ListGroupController
+useListItem	function useListItem<Action extends ListItemAction>(options: UseListItemOptions<Action>): ListItemController<Action>
 useLocalizedOptions	function useLocalizedOptions<Group extends keyof WeiStrings>(group: Group, locale?: string): { strings: () => Partial<WeiStrings[Group]> | undefined; locale: () => string; }
 useMenu	function useMenu(options?: UseMenuOptions): MenuController
 useMultiSelect	function useMultiSelect<Item extends CollectionItem>(options: UseMultiSelectOptions<Item>): MultiSelectController<Item>
 useOutsideClick	function useOutsideClick(ref: RefObject<HTMLElement | null>, handler: () => void, active: boolean, ignoreRef?: RefObject<HTMLElement | null>, activation?: "press" | "release"): void
 usePagination	function usePagination(options: UsePaginationOptions): PaginationController
 usePopover	function usePopover(options?: UsePopoverOptions): PopoverController
+useProse	function useProse(options: UseProseOptions): ProseController
 useRadioGroup	function useRadioGroup(options: UseRadioGroupOptions): RadioGroupController
 useRating	function useRating(options: UseRatingOptions): RatingController
+useScrollArea	function useScrollArea(options?: UseScrollAreaOptions): ScrollAreaController
 useSelect	function useSelect(options: UseSelectOptions): SelectController
 useShortcut	function useShortcut(shortcut: string): ShortcutDisplay
 useShortcut#2	function useShortcut(shortcut: string | undefined): ShortcutDisplay | undefined
@@ -698,12 +787,18 @@ useToggleGroup	function useToggleGroup(options: UseToggleGroupOptions): ToggleGr
 useTooltip	function useTooltip(options?: UseTooltipOptions): TooltipController
 useTransfer	function useTransfer<Item extends CollectionItem>(options: UseTransferOptions<Item>): TransferController<Item>
 useTreeView	function useTreeView<Node extends TreeViewNode>(options: UseTreeViewOptions<Node>): TreeViewController<Node>
+useVirtualList	function useVirtualList(options: UseVirtualListOptions): VirtualListController
 useWeiUI	function useWeiUI(): WeiUIConfig
 internal:AccordionController	as in core/index.sig.txt
 internal:AlertController	as in core/index.sig.txt
 internal:AlertVariant	as in core/index.sig.txt
 internal:AnnounceMode	as in core/ai.sig.txt
 internal:Announcer	as in core/ai.sig.txt
+internal:AppShellBreakpoints	as in core/index.sig.txt
+internal:AppShellController	as in core/index.sig.txt
+internal:AppShellLayout	as in core/index.sig.txt
+internal:AppShellNoticeController	as in core/index.sig.txt
+internal:AppShellWidths	as in core/index.sig.txt
 internal:CalendarController	as in core/index.sig.txt
 internal:CalendarRange	as in core/index.sig.txt
 internal:CalendarWeekday	as in core/index.sig.txt
@@ -720,7 +815,9 @@ internal:ComponentDefaults	as in core/index.sig.txt
 internal:DatePickerController	as in core/index.sig.txt
 internal:DialogController	as in core/index.sig.txt
 internal:DrawerController	as in core/index.sig.txt
+internal:DrawerDragFrom	as in core/index.sig.txt
 internal:DrawerSide	as in core/index.sig.txt
+internal:DrawerSnap	as in core/index.sig.txt
 internal:EnvironmentFact	as in core/environment.sig.txt
 internal:EnvironmentFacts	as in core/environment.sig.txt
 internal:FieldController	as in core/index.sig.txt
@@ -732,23 +829,38 @@ internal:FormFirstCheck	as in core/index.sig.txt
 internal:FormValidationController	as in core/index.sig.txt
 internal:FormValidationState	as in core/index.sig.txt
 internal:FormValues	as in core/index.sig.txt
+internal:ImageController	as in core/index.sig.txt
+internal:ImageFit	as in core/index.sig.txt
 internal:InputController	as in core/index.sig.txt
 internal:InputNumberController	as in core/index.sig.txt
 internal:InputOTPController	as in core/index.sig.txt
 internal:InputPurpose	as in core/index.sig.txt
+internal:ListGroupController	as in core/index.sig.txt
+internal:ListItemAction	as in core/index.sig.txt
+internal:ListItemController	as in core/index.sig.txt
 internal:ListboxFilter	as in core/index.sig.txt
 internal:MenuController	as in core/index.sig.txt
 internal:MultiSelectController	as in core/index.sig.txt
 internal:OtpPattern	as in core/index.sig.txt
 internal:PaginationController	as in core/index.sig.txt
 internal:PopoverController	as in core/index.sig.txt
+internal:ProseController	as in core/index.sig.txt
+internal:ProsePhrase	as in core/index.sig.txt
 internal:RadioGroupController	as in core/index.sig.txt
 internal:RatingController	as in core/index.sig.txt
+internal:RowKey	as in core/index.sig.txt
+internal:ScrollAreaController	as in core/index.sig.txt
+internal:ScrollAxis	as in core/index.sig.txt
+internal:ScrollFollow	as in core/index.sig.txt
+internal:ScrollPlace	as in core/index.sig.txt
+internal:ScrollPull	as in core/index.sig.txt
 internal:SelectController	as in core/index.sig.txt
 internal:ShortcutDisplay	as in core/index.sig.txt
 internal:SidebarController	as in core/index.sig.txt
 internal:SliderController	as in core/index.sig.txt
+internal:SliderSegment	as in core/index.sig.txt
 internal:SliderValue	as in core/index.sig.txt
+internal:SliderVariant	as in core/index.sig.txt
 internal:SpeedDialController	as in core/index.sig.txt
 internal:SpeedDialDirection	as in core/index.sig.txt
 internal:SpeedDialTriggerMode	as in core/index.sig.txt
@@ -771,6 +883,7 @@ internal:TransferChangeDetails	as in core/index.sig.txt
 internal:TransferController	as in core/index.sig.txt
 internal:TreeViewController	as in core/index.sig.txt
 internal:TreeViewNode	as in core/index.sig.txt
+internal:VirtualListController	as in core/index.sig.txt
 internal:WeiCoreStrings	as in core/index.sig.txt
 internal:WeiFormat	as in core/index.sig.txt
 internal:WeiStrings	as in core/index.sig.txt

@@ -95,25 +95,141 @@
   .wui-dialog__content--full {
     max-inline-size: none;
   }
+  /* At the top of the window, where it only grows downwards. */
+  .wui-dialog__content--top {
+    margin-block: calc(5rem + env(safe-area-inset-top, 0px)) auto;
+    max-inline-size: 40rem;
+    max-block-size: calc(
+      100dvh -
+      6rem -
+      env(safe-area-inset-top, 0px) -
+      env(safe-area-inset-bottom, 0px) -
+      var(--wui-keyboard-inset, 0px)
+    );
+  }
+  /*
+   * The window itself, no panel in it: no edge, no corner, nothing behind it to dim. What it holds
+   * fills it, clear of the safe areas, and ends over a dock that stays in reach
+   * (`--wui-dialog-dock`, Core's `keepShellDock`); it goes down with the finger that pulls it away.
+   */
+  .wui-dialog__content--screen {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: auto;
+    max-block-size: none;
+    padding-block: env(safe-area-inset-top, 0px)
+      var(--wui-dialog-dock, env(safe-area-inset-bottom, 0px));
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    border: 0;
+    border-radius: 0;
+    background-color: var(--wui-color-background);
+    box-shadow: none;
+    translate: 0 var(--wui-sheet-drag, 0px);
+  }
+  .wui-dialog__content--screen::backdrop {
+    background: none;
+  }
+  /* A ScrollArea in it has the height its other rows leave; so has a Stack that is last in it, or a
+     Grid that says what its rows are, and more if it holds more. */
+  /* A film or a cover fills it, in whatever colors: what is said more quietly takes some of them on. */
+  .wui-dialog__content--screen.dark {
+    --wui-color-muted-foreground: color-mix(in oklab, var(--wui-color-foreground) 66%, transparent);
+  }
+  .wui-dialog__content--screen[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  :where(.wui-dialog__content--screen) > * {
+    flex: none;
+  }
+  .wui-dialog__content--screen
+    > :where(
+      .wui-stack:not([data-direction^="row"]),
+      wui-stack:not([direction^="row"]),
+      .wui-grid--rows
+    ):where(
+      :nth-last-child(
+        1 of :not(
+          [hidden],
+          dialog,
+          wui-dialog,
+          wui-drawer,
+          [popover],
+          [data-part="content"],
+          .wui-sr-only
+        )
+      )
+    ) {
+    flex-grow: 1;
+  }
 
   /*
-   * In and out without timers. Content a runtime unmounts as it closes leaves at once; content
-   * that stays on the page (`<wui-dialog>`) fades out while `display` and `overlay` hold it.
+   * A title and a close button that is an icon, written straight into it, make its first line. The
+   * button is as large in a row of the consumer's own.
+   */
+  .wui-dialog__content--screen > [data-part="title"] {
+    margin: 0;
+    padding-block: 0.625rem;
+    padding-inline: var(--wui-spacing-4) 3.25rem;
+    font-size: var(--wui-font-size-base);
+    font-weight: var(--wui-font-weight-semibold);
+    line-height: var(--wui-font-lineHeight-normal);
+  }
+  .wui-dialog__content--screen .wui-dialog__close[aria-label]:not(.wui-button) {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: max(44px, var(--wui-size-target));
+    block-size: max(44px, var(--wui-size-target));
+    border-radius: var(--wui-shape-radius-md);
+    color: var(--wui-color-muted-foreground);
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  .wui-dialog__content--screen .wui-dialog__close[aria-label]:not(.wui-button) > svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    stroke-width: 1.5;
+  }
+  .wui-dialog__content--screen > .wui-dialog__close[aria-label] {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: env(safe-area-inset-top, 0px);
+    inset-inline-end: calc(
+      var(--wui-spacing-1) +
+      max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
+    );
+  }
+  .wui-dialog__content--screen > .wui-dialog__close[aria-label]:focus-visible {
+    outline-offset: -3px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wui-dialog__content--screen .wui-dialog__close[aria-label]:not(.wui-button):hover {
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+    }
+  }
+
+  /*
+   * In and out without timers, and out sooner than in. Content a runtime unmounts as it closes
+   * leaves at once; content that stays on the page (`<wui-dialog>`) fades out while `display` and
+   * `overlay` hold it.
    */
   @media (prefers-reduced-motion: no-preference) {
     .wui-dialog__content,
     .wui-dialog__content::backdrop {
       transition-property: opacity, scale, display, overlay;
       transition-duration: var(--wui-motion-duration-base);
-      transition-timing-function: var(--wui-motion-easing-emphasized);
+      transition-timing-function: var(--wui-motion-easing-standard);
       transition-behavior: allow-discrete;
     }
-    .wui-dialog__content[data-state="closed"] {
-      opacity: 0;
-      scale: 0.96;
-    }
+    .wui-dialog__content[data-state="closed"],
     .wui-dialog__content[data-state="closed"]::backdrop {
       opacity: 0;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-accelerated);
+    }
+    .wui-dialog__content[data-state="closed"] {
+      scale: 0.96;
     }
     @starting-style {
       .wui-dialog__content[data-state="open"] {
@@ -124,7 +240,28 @@
         opacity: 0;
       }
     }
+    /* The window's own comes up into its place, and goes from where it is: where a finger let it
+       go, or at rest. */
+    .wui-dialog__content--screen {
+      transition-property: opacity, translate, display, overlay;
+      transition-duration: var(--wui-motion-duration-slower);
+      transition-timing-function: var(--wui-motion-easing-emphasized);
+    }
+    .wui-dialog__content--screen[data-dragging] {
+      transition: none;
+    }
+    .wui-dialog__content--screen[data-state="closed"] {
+      scale: none;
+      transition-duration: var(--wui-motion-duration-base);
+    }
+    @starting-style {
+      .wui-dialog__content--screen[data-state="open"] {
+        scale: none;
+        translate: 0 0.75rem;
+      }
+    }
     .wui-dialog__content:is([data-wui-motion="reduced"], [data-wui-motion="reduced"] *) {
+      transition-property: opacity, display, overlay;
       scale: none;
       transition-timing-function: linear;
     }

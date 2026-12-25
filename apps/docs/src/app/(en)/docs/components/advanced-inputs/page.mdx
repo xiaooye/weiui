@@ -4,6 +4,7 @@ import { MultiSelectDemo } from "../../../../../components/demos/MultiSelectDemo
 import { FileUploadDemo } from "../../../../../components/demos/FileUploadDemo";
 import { SliderDemo } from "../../../../../components/demos/SliderDemo";
 import { SliderRangeDemo } from "../../../../../components/demos/SliderRangeDemo";
+import { SliderLineDemo } from "../../../../../components/demos/SliderLineDemo";
 import { RatingDemo } from "../../../../../components/demos/RatingDemo";
 import { InputNumberDemo } from "../../../../../components/demos/InputNumberDemo";
 import { InputNumberDisabledDemo } from "../../../../../components/demos/InputNumberDisabledDemo";
@@ -70,6 +71,62 @@ const [priceRange, setPriceRange] = useState<number[]>([20, 120]);
 />
 ```
 
+### A line for a player
+
+`variant="line"` is a thin line: where a song or a video is, or a volume. It takes only its own height in the layout, and is pressed and dragged in the room around it. `buffered` draws how much has arrived, `marks` cut the line where its chapters begin, `handle` says when the dot shows, and `lineWidth` and `handleSize` how large both are. With `readOnly` it is a progress bar.
+
+`rate` is what the value grows by each second, and the line moves by itself. Give `value` as the player starts, stops or jumps, not with every tick; `onValueCommit` says where a person put it. `showTooltip` shows the chapter and the value under the pointer, and the `hint` slot something of your own there, such as a still.
+
+<Preview label="A player's place, and its volume">
+  <SliderLineDemo />
+</Preview>
+
+```tsx
+import { useRef, useState } from "react";
+import { Slider } from "@weiui/react";
+
+const audio = useRef<HTMLAudioElement>(null);
+const [length, setLength] = useState(1);
+const [place, setPlace] = useState(0);
+const [rate, setRate] = useState(0);
+const sync = () => {
+  const player = audio.current;
+  if (!player) return;
+  setPlace(player.currentTime);
+  setRate(player.paused || player.readyState < 3 ? 0 : player.playbackRate);
+};
+const clock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+<audio
+  ref={audio}
+  src="/episodes/pilot.mp3"
+  onLoadedMetadata={(event) => setLength(event.currentTarget.duration)}
+  onPlaying={sync}
+  onWaiting={sync}
+  onPause={sync}
+  onSeeked={sync}
+  onRateChange={sync}
+  onEnded={sync}
+/>
+<Slider
+  variant="line"
+  label="Place in the episode"
+  value={place}
+  max={length}
+  rate={rate}
+  marks={[
+    { value: 0, label: "Opening" },
+    { value: 64, label: "The map" },
+  ]}
+  showTooltip
+  formatValueText={(seconds) => `${clock(seconds)} of ${clock(length)}`}
+  onValueCommit={(seconds) => {
+    if (audio.current) audio.current.currentTime = seconds;
+  }}
+/>
+```
+
 <ApiReference component="Slider" />
 
 ### Accessibility
@@ -77,6 +134,8 @@ const [priceRange, setPriceRange] = useState<number[]>([20, 120]);
 - `role="slider"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax`
 - Keyboard: ArrowRight/Up increments, ArrowLeft/Down decrements, Home/End jump to min/max
 - In range mode, each thumb is independently focusable and labelled `"{label} minimum"` / `"{label} maximum"`
+- On a line, an arrow key moves the value by 5 and a Page key by a tenth of its length. `formatValueText` gives the words that are read, such as "1:24 of 3:58".
+- With reduced motion, a line that moves by itself does so once a second.
 - The default target height is 44 CSS pixels.
 
 ---

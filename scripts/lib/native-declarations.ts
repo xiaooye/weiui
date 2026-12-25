@@ -81,7 +81,13 @@ function vueType(node: ts.Expression | undefined): string {
 
 function vueComponent(
   initializer: ts.Expression | undefined,
+  local: Map<string, ts.Expression>,
 ): ts.ObjectLiteralExpression | undefined {
+  // One whose reference has methods is typed once it is defined: `XComponent as WithMethods<…>`.
+  if (initializer && ts.isAsExpression(initializer))
+    return vueComponent(initializer.expression, local);
+  if (initializer && ts.isIdentifier(initializer))
+    return vueComponent(local.get(initializer.text), local);
   if (!initializer || !ts.isCallExpression(initializer)) return undefined;
   const arg = initializer.arguments[0];
   if (
@@ -90,7 +96,7 @@ function vueComponent(
     ts.isObjectLiteralExpression(arg)
   )
     return arg;
-  if (nameOf(initializer.expression) === "withAiProvider") return vueComponent(arg);
+  if (nameOf(initializer.expression) === "withAiProvider") return vueComponent(arg, local);
   return undefined;
 }
 
@@ -128,7 +134,7 @@ function vueDeclarations(file: ts.SourceFile, add: Add): void {
   for (const declaration of declarations) {
     if (!exported(declaration.parent.parent)) continue;
     const part = nameOf(declaration.name);
-    const component = vueComponent(declaration.initializer);
+    const component = vueComponent(declaration.initializer, local);
     if (!part || !component) continue;
     for (const property of vueFields(field(component, "props"), local)) {
       const name = nameOf(property.name);

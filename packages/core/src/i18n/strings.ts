@@ -22,6 +22,22 @@ export interface AlertStrings {
   readonly dismiss: string;
 }
 
+export interface AppShellStrings {
+  /** The link to the content, the first stop of the Tab key. */
+  readonly skip: string;
+  /** The names of its regions, for a screen reader: the navigation, the places of the page, … */
+  readonly nav: string;
+  readonly index: string;
+  readonly main: string;
+  readonly dock: string;
+  /** …and the row of a phone's dock that stands in for the navigation while something is open. */
+  readonly actions: string;
+  /** The button that shows all the places of a row that has no room for them. */
+  readonly expand: string;
+  /** The button that closes a pane. */
+  readonly back: string;
+}
+
 export interface AvatarStrings {
   /** The overflow badge of a group: how many avatars it stands for. */
   readonly more: (count: number, format: WeiFormat) => string;
@@ -124,6 +140,15 @@ export interface DialogStrings {
   readonly close: string;
 }
 
+export interface DrawerStrings {
+  /** The handle of a bottom drawer that can be taller. */
+  readonly expand: string;
+  /** The same handle where it is as tall as it gets: it makes the drawer lower, or closes it. */
+  readonly collapse: string;
+  /** The button back to what the drawer held before. */
+  readonly back: string;
+}
+
 export interface EditorStrings {
   readonly placeholder: string;
   readonly toolbar: string;
@@ -184,6 +209,13 @@ export interface FormStrings {
   readonly validating: string;
 }
 
+export interface ImageStrings {
+  /** In the place of a picture that did not load. */
+  readonly failed: string;
+  /** The same, on the button that asks for it again. */
+  readonly retry: string;
+}
+
 export interface InputStrings {
   readonly clear: string;
   readonly showPassword: string;
@@ -211,6 +243,11 @@ export interface KbdStrings {
   readonly modNeutral: string;
   /** How a shortcut is read out: its keys in order. */
   readonly shortcut: (keys: readonly string[], format: WeiFormat) => string;
+}
+
+export interface ListItemStrings {
+  /** Read after the title of the item that is open beside the list. */
+  readonly selected: string;
 }
 
 export interface MultiSelectStrings {
@@ -255,10 +292,21 @@ export interface ProgressBarStrings {
   readonly label: string;
 }
 
+export interface ProseStrings {
+  /** The name of what stands beside the words a person selected. */
+  readonly selection: string;
+}
+
 export interface RatingStrings {
   readonly label: string;
   /** One star's name: how many stars choosing it gives. */
   readonly value: (stars: number, format: WeiFormat) => string;
+}
+
+export interface ScrollAreaStrings {
+  /** The buttons at the two ends of an area that scrolls along the line. */
+  readonly previous: string;
+  readonly next: string;
 }
 
 export interface SelectStrings {
@@ -274,6 +322,8 @@ export interface SliderStrings {
   readonly label: string;
   /** A thumb of a range: `position` counts from 1. */
   readonly thumb: (label: string, position: number, count: number, format: WeiFormat) => string;
+  /** A value of a line in words, with the name of the segment it is in. */
+  readonly segment: (value: string, name: string) => string;
 }
 
 export interface SpeedDialStrings {
@@ -321,6 +371,7 @@ export interface TreeViewStrings {
 export interface WeiStrings {
   readonly ai: AiStrings;
   readonly alert: AlertStrings;
+  readonly appShell: AppShellStrings;
 
   readonly avatar: AvatarStrings;
   readonly bottomNav: BottomNavStrings;
@@ -334,19 +385,24 @@ export interface WeiStrings {
   readonly dataTable: DataTableStrings;
   readonly datePicker: DatePickerStrings;
   readonly dialog: DialogStrings;
+  readonly drawer: DrawerStrings;
   readonly editor: EditorStrings;
   readonly field: FieldStrings;
   readonly fileUpload: FileUploadStrings;
   readonly form: FormStrings;
+  readonly image: ImageStrings;
   readonly input: InputStrings;
   readonly inputNumber: InputNumberStrings;
   readonly inputOTP: InputOTPStrings;
   readonly kbd: KbdStrings;
+  readonly listItem: ListItemStrings;
   readonly multiSelect: MultiSelectStrings;
   readonly pagination: PaginationStrings;
   readonly popover: PopoverStrings;
   readonly progressBar: ProgressBarStrings;
+  readonly prose: ProseStrings;
   readonly rating: RatingStrings;
+  readonly scrollArea: ScrollAreaStrings;
   readonly select: SelectStrings;
   readonly sidebar: SidebarStrings;
   readonly slider: SliderStrings;
@@ -382,6 +438,17 @@ const englishCount = (length: number, max: number | undefined, format: WeiFormat
   max === undefined ? format.number(length) : `${format.number(length)} / ${format.number(max)}`;
 
 export const alertStrings: AlertStrings = { dismiss: "Dismiss" };
+
+export const appShellStrings: AppShellStrings = {
+  skip: "Skip to content",
+  nav: "Main navigation",
+  index: "Sections",
+  main: "Content",
+  dock: "Player",
+  actions: "Actions for this item",
+  expand: "Show all",
+  back: "Back",
+};
 
 export const avatarStrings: AvatarStrings = {
   more: (count, format) => `${format.number(count)} more`,
@@ -467,6 +534,12 @@ export const datePickerStrings: DatePickerStrings = {
 
 export const dialogStrings: DialogStrings = { close: "Close" };
 
+export const drawerStrings: DrawerStrings = {
+  expand: "Expand",
+  collapse: "Collapse",
+  back: "Back",
+};
+
 export const editorStrings: EditorStrings = {
   placeholder: "Write something…",
   toolbar: "Formatting options",
@@ -528,6 +601,11 @@ export const formStrings: FormStrings = {
   validating: "Checking…",
 };
 
+export const imageStrings: ImageStrings = {
+  failed: "Picture not loaded",
+  retry: "Picture not loaded. Try again",
+};
+
 export const inputStrings: InputStrings = {
   clear: "Clear input",
   showPassword: "Show password",
@@ -572,6 +650,8 @@ export const kbdStrings: KbdStrings = {
   shortcut: (keys) => keys.join(" "),
 };
 
+export const listItemStrings: ListItemStrings = { selected: "Open now" };
+
 export const multiSelectStrings: MultiSelectStrings = {
   placeholder: "Select…",
   search: "Search",
@@ -603,9 +683,16 @@ export const popoverStrings: PopoverStrings = { close: "Close" };
 
 export const progressBarStrings: ProgressBarStrings = { label: "Progress" };
 
+export const proseStrings: ProseStrings = { selection: "Selected text" };
+
 export const ratingStrings: RatingStrings = {
   label: "Rating",
   value: (stars, format) => englishPlural(stars, format, "star", "stars"),
+};
+
+export const scrollAreaStrings: ScrollAreaStrings = {
+  previous: "Scroll back",
+  next: "Scroll forward",
 };
 
 export const selectStrings: SelectStrings = { placeholder: "Select…" };
@@ -620,6 +707,7 @@ export const sliderStrings: SliderStrings = {
       : position === count
         ? `${label} maximum`
         : `${label} ${format.number(position)}`,
+  segment: (value, name) => `${value}, ${name}`,
 };
 
 export const speedDialStrings: SpeedDialStrings = {
@@ -666,6 +754,7 @@ export type WeiCoreStrings = Omit<WeiStrings, "ai">;
  */
 export const coreStrings: WeiCoreStrings = {
   alert: alertStrings,
+  appShell: appShellStrings,
 
   avatar: avatarStrings,
   bottomNav: bottomNavStrings,
@@ -679,19 +768,24 @@ export const coreStrings: WeiCoreStrings = {
   dataTable: dataTableStrings,
   datePicker: datePickerStrings,
   dialog: dialogStrings,
+  drawer: drawerStrings,
   editor: editorStrings,
   field: fieldStrings,
   fileUpload: fileUploadStrings,
   form: formStrings,
+  image: imageStrings,
   input: inputStrings,
   inputNumber: inputNumberStrings,
   inputOTP: inputOTPStrings,
   kbd: kbdStrings,
+  listItem: listItemStrings,
   multiSelect: multiSelectStrings,
   pagination: paginationStrings,
   popover: popoverStrings,
   progressBar: progressBarStrings,
+  prose: proseStrings,
   rating: ratingStrings,
+  scrollArea: scrollAreaStrings,
   select: selectStrings,
   sidebar: sidebarStrings,
   slider: sliderStrings,

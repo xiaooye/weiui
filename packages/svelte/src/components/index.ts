@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated d2f83ba720f079bc
+// @generated 7e33845bc65dbfea
 export { default as Accordion } from "./Accordion/Accordion.svelte";
 export { default as AccordionContent } from "./Accordion/AccordionContent.svelte";
 export { default as AccordionItem } from "./Accordion/AccordionItem.svelte";
@@ -26,6 +26,32 @@ export type {
   AppBarNavProps,
   AppBarProps,
 } from "./AppBar/types.ts";
+export { default as AppShell } from "./AppShell/AppShell.svelte";
+export { default as AppShellActions } from "./AppShell/AppShellActions.svelte";
+export { default as AppShellBar } from "./AppShell/AppShellBar.svelte";
+export { default as AppShellDock } from "./AppShell/AppShellDock.svelte";
+export { default as AppShellIndex } from "./AppShell/AppShellIndex.svelte";
+export { default as AppShellIndexGroup } from "./AppShell/AppShellIndexGroup.svelte";
+export { default as AppShellIndexItem } from "./AppShell/AppShellIndexItem.svelte";
+export { default as AppShellMain } from "./AppShell/AppShellMain.svelte";
+export { default as AppShellNav } from "./AppShell/AppShellNav.svelte";
+export { default as AppShellNavItem } from "./AppShell/AppShellNavItem.svelte";
+export { default as AppShellPane } from "./AppShell/AppShellPane.svelte";
+export type {
+  AppShellActionsProps,
+  AppShellBarProps,
+  AppShellDockProps,
+  AppShellIndexGroupProps,
+  AppShellIndexItemProps,
+  AppShellIndexProps,
+  AppShellMainProps,
+  AppShellNavItemProps,
+  AppShellNavProps,
+  AppShellPaneProps,
+  AppShellProps,
+} from "./AppShell/types.ts";
+export { default as AppShellNotice } from "./AppShellNotice/AppShellNotice.svelte";
+export type { AppShellNoticeProps } from "./AppShellNotice/types.ts";
 export { default as AspectRatio } from "./AspectRatio/AspectRatio.svelte";
 export type { AspectRatioProps } from "./AspectRatio/types.ts";
 export { default as AutoComplete } from "./AutoComplete/AutoComplete.svelte";
@@ -114,15 +140,19 @@ export type {
 export { default as Divider } from "./Divider/Divider.svelte";
 export type { DividerProps } from "./Divider/types.ts";
 export { default as Drawer } from "./Drawer/Drawer.svelte";
+export { default as DrawerBody } from "./Drawer/DrawerBody.svelte";
 export { default as DrawerClose } from "./Drawer/DrawerClose.svelte";
 export { default as DrawerContent } from "./Drawer/DrawerContent.svelte";
 export { default as DrawerFooter } from "./Drawer/DrawerFooter.svelte";
+export { default as DrawerHandle } from "./Drawer/DrawerHandle.svelte";
 export { default as DrawerHeader } from "./Drawer/DrawerHeader.svelte";
 export { default as DrawerTrigger } from "./Drawer/DrawerTrigger.svelte";
 export type {
+  DrawerBodyProps,
   DrawerCloseProps,
   DrawerContentProps,
   DrawerFooterProps,
+  DrawerHandleProps,
   DrawerHeaderProps,
   DrawerProps,
   DrawerTriggerProps,
@@ -150,6 +180,10 @@ export { default as GridItem } from "./GridItem/GridItem.svelte";
 export type { GridItemProps } from "./GridItem/types.ts";
 export { default as Heading } from "./Heading/Heading.svelte";
 export type { HeadingProps } from "./Heading/types.ts";
+export { default as IconTile } from "./IconTile/IconTile.svelte";
+export type { IconTileProps } from "./IconTile/types.ts";
+export { default as Image } from "./Image/Image.svelte";
+export type { ImageProps } from "./Image/types.ts";
 export { default as Input } from "./Input/Input.svelte";
 export type { InputProps } from "./Input/types.ts";
 export { default as InputNumber } from "./InputNumber/InputNumber.svelte";
@@ -162,9 +196,16 @@ export { default as Label } from "./Label/Label.svelte";
 export type { LabelProps } from "./Label/types.ts";
 export { default as Link } from "./Link/Link.svelte";
 export type { LinkProps } from "./Link/types.ts";
+export { default as List } from "./List/List.svelte";
+export type { ListProps } from "./List/types.ts";
+export { default as ListGroup } from "./ListGroup/ListGroup.svelte";
+export type { ListGroupProps } from "./ListGroup/types.ts";
+export { default as ListItem } from "./ListItem/ListItem.svelte";
+export type { ListItemProps } from "./ListItem/types.ts";
 export { default as Menu } from "./Menu/Menu.svelte";
 export { default as MenuCheckboxItem } from "./Menu/MenuCheckboxItem.svelte";
 export { default as MenuContent } from "./Menu/MenuContent.svelte";
+export { default as MenuContextTrigger } from "./Menu/MenuContextTrigger.svelte";
 export { default as MenuGroup } from "./Menu/MenuGroup.svelte";
 export { default as MenuItem } from "./Menu/MenuItem.svelte";
 export { default as MenuLabel } from "./Menu/MenuLabel.svelte";
@@ -174,6 +215,7 @@ export { default as MenuTrigger } from "./Menu/MenuTrigger.svelte";
 export type {
   MenuCheckboxItemProps,
   MenuContentProps,
+  MenuContextTriggerProps,
   MenuGroupProps,
   MenuItemProps,
   MenuLabelProps,
@@ -201,11 +243,15 @@ export type {
 } from "./Popover/types.ts";
 export { default as ProgressBar } from "./ProgressBar/ProgressBar.svelte";
 export type { ProgressBarProps } from "./ProgressBar/types.ts";
+export { default as Prose } from "./Prose/Prose.svelte";
+export type { ProseProps } from "./Prose/types.ts";
 export { default as RadioGroup } from "./RadioGroup/RadioGroup.svelte";
 export { default as RadioGroupItem } from "./RadioGroup/RadioGroupItem.svelte";
 export type { RadioGroupItemProps, RadioGroupProps } from "./RadioGroup/types.ts";
 export { default as Rating } from "./Rating/Rating.svelte";
 export type { RatingProps } from "./Rating/types.ts";
+export { default as ScrollArea } from "./ScrollArea/ScrollArea.svelte";
+export type { ScrollAreaProps } from "./ScrollArea/types.ts";
 export { default as SearchInput } from "./SearchInput/SearchInput.svelte";
 export type { SearchInputProps } from "./SearchInput/types.ts";
 export { default as Select } from "./Select/Select.svelte";
@@ -305,5 +351,7 @@ export { default as Transfer } from "./Transfer/Transfer.svelte";
 export type { TransferProps } from "./Transfer/types.ts";
 export { default as TreeView } from "./TreeView/TreeView.svelte";
 export type { TreeViewProps } from "./TreeView/types.ts";
+export type { VirtualListProps } from "./VirtualList/types.ts";
+export { default as VirtualList } from "./VirtualList/VirtualList.svelte";
 export type { VisuallyHiddenProps } from "./VisuallyHidden/types.ts";
 export { default as VisuallyHidden } from "./VisuallyHidden/VisuallyHidden.svelte";

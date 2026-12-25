@@ -207,6 +207,23 @@ function filesChosen(event: WeiUIEvent): FileInfo[] {
   return filesIn(input?.files);
 }
 
+/**
+ * Puts `files` in a native file input, so its form submits them, where the page can build a file
+ * list (`DataTransfer`); none empties it. The input's own `change` is not sent: nothing was chosen.
+ */
+export function fillFileInput(input: unknown, files: readonly unknown[]): void {
+  const target = input as { value?: unknown; files?: unknown } | null | undefined;
+  if (typeof target?.value !== "string") return;
+  if (files.length === 0) {
+    target.value = "";
+    return;
+  }
+  if (typeof DataTransfer !== "function") return;
+  const transfer = new DataTransfer();
+  for (const file of files) if (file instanceof File) transfer.items.add(file);
+  target.files = transfer.files;
+}
+
 export function createFileUploadController<Item extends FileInfo = FileInfo>(
   options: FileUploadOptions<Item> = {},
 ): FileUploadController<Item> {
@@ -428,7 +445,16 @@ export function createFileUploadController<Item extends FileInfo = FileInfo>(
         tabindex: -1,
       },
       style: { display: "none" },
-      listeners: { change: (event) => addFiles(asItems(filesChosen(event))) },
+      listeners: {
+        // A browser reports no choice of what the input already holds: it is empty while its
+        // chooser is open, and holds the upload's files again after that.
+        click: (event) => fillFileInput(event.currentTarget, []),
+        change: (event) => {
+          addFiles(asItems(filesChosen(event)));
+          fillFileInput(event.currentTarget, getFiles());
+        },
+        cancel: (event) => fillFileInput(event.currentTarget, getFiles()),
+      },
     }),
     getListProps: () => ({ attributes: semanticPart("file-upload", "list") }),
     getItemProps: () => ({ attributes: semanticPart("file-upload", "item") }),

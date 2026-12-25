@@ -10,6 +10,8 @@ type IconName =
   | "close"
   | "check"
   | "chevron-down"
+  | "chevron-left"
+  | "chevron-up"
   | "eye"
   | "eye-off"
   | "search"
@@ -29,8 +31,10 @@ const outlines: Partial<Record<IconName, readonly string[]>> = {
   ],
   search: ["M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0z", "M21 21l-4.35-4.35"],
 };
-/** The prompt's icons (`stop` is a filled square, drawn apart). */
+/** The 20px icons (`stop` is a filled square, drawn apart). */
 const promptPaths: Partial<Record<IconName, readonly string[]>> = {
+  "chevron-left": ["m15 18-6-6 6-6"],
+  "chevron-up": ["m18 15-6-6-6 6"],
   send: ["M12 19V5", "m5 12 7-7 7 7"],
   stop: [],
   attach: [

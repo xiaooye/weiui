@@ -2,6 +2,8 @@ ComponentAnatomy	interface ComponentAnatomy<Name extends string = string, Part e
 ComponentAnatomy.name	readonly name: Name
 ComponentAnatomy.parts	readonly parts: readonly Part[]
 anatomy	const anatomy: {…}
+anatomy."app-shell"	"app-shell": ComponentAnatomy<"app-shell", "root" | "skip" | "nav" | "navItems" | "navPinned" | "navItem" | "navLink" | "bar" | "index" | "indexList" | "indexExpand" | "indexAction" | "indexEnd" | "indexGroup" | "indexItem" | "indexButton" | "main" | "pane" | "paneBar" | "paneBack" | "paneBody" | "dock" | "actions">
+anatomy."app-shell-notice"	"app-shell-notice": ComponentAnatomy<"app-shell-notice", "root" | "body" | "action" | "words">
 anatomy."code-block"	"code-block": ComponentAnatomy<"code-block", "root" | "header" | "language" | "copy" | "wrap" | "code" | "line">
 anatomy."color-picker"	"color-picker": ComponentAnatomy<"color-picker", "root" | "input" | "preview" | "area" | "areaThumb" | "slider" | "formatGroup" | "format" | "liveRegion" | "swatchGroup" | "swatch">
 anatomy."command-palette"	"command-palette": ComponentAnatomy<"command-palette", "root" | "item" | "input" | "empty" | "loading" | "overlay" | "list" | "group" | "groupLabel">
@@ -9,6 +11,8 @@ anatomy."date-picker"	"date-picker": ComponentAnatomy<"date-picker", "root" | "t
 anatomy."file-upload"	"file-upload": ComponentAnatomy<"file-upload", "root" | "item" | "input" | "list" | "dropzone" | "remove" | "progress" | "progress-bar" | "errors">
 anatomy."input-number"	"input-number": ComponentAnatomy<"input-number", "root" | "input" | "incrementTrigger" | "decrementTrigger">
 anatomy."input-otp"	"input-otp": ComponentAnatomy<"input-otp", "root" | "separator" | "slot">
+anatomy."list-group"	"list-group": ComponentAnatomy<"list-group", "root" | "label" | "items">
+anatomy."list-item"	"list-item": ComponentAnatomy<"list-item", "root" | "content" | "action" | "link">
 anatomy."message-feedback"	"message-feedback": ComponentAnatomy<"message-feedback", "root" | "up" | "down" | "form" | "reasonLabel" | "reasons" | "reason" | "comment" | "submit" | "thanks">
 anatomy."message-list"	"message-list": ComponentAnatomy<"message-list", "root" | "content" | "scroller" | "historyStatus" | "jumpToLatest">
 anatomy."multi-select"	"multi-select": ComponentAnatomy<"multi-select", "root" | "item" | "trigger" | "content" | "input" | "loading" | "groupLabel" | "selectAll" | "create" | "value" | "valueRemove">
@@ -17,15 +21,17 @@ anatomy."prompt-input"	"prompt-input": ComponentAnatomy<"prompt-input", "root" |
 anatomy."prompt-suggestions"	"prompt-suggestions": ComponentAnatomy<"prompt-suggestions", "root" | "item">
 anatomy."prompt-trigger"	"prompt-trigger": ComponentAnatomy<"prompt-trigger", "item" | "status" | "popup" | "listbox" | "itemLabel" | "itemDescription">
 anatomy."radio-group"	"radio-group": ComponentAnatomy<"radio-group", "root" | "item" | "label" | "description">
-anatomy."response-error"	"response-error": ComponentAnatomy<"response-error", "root" | "title" | "details" | "message" | "detailsTrigger" | "retry">
+anatomy."response-error"	"response-error": ComponentAnatomy<"response-error", "root" | "title" | "details" | "retry" | "message" | "detailsTrigger">
+anatomy."scroll-area"	"scroll-area": ComponentAnatomy<"scroll-area", "root" | "content" | "previous" | "next" | "viewport" | "refresh">
 anatomy."source-card"	"source-card": ComponentAnatomy<"source-card", "root" | "icon" | "title" | "newTab" | "host" | "kind">
 anatomy."speed-dial"	"speed-dial": ComponentAnatomy<"speed-dial", "root" | "trigger" | "action" | "menu">
-anatomy."streaming-text"	"streaming-text": ComponentAnatomy<"streaming-text", "root" | "newTab" | "host" | "block" | "link" | "image" | "caret">
-anatomy."task-list"	"task-list": ComponentAnatomy<"task-list", "root" | "item" | "header" | "list" | "progress" | "heading" | "itemIcon" | "itemStatus" | "itemTitle" | "itemDetail" | "sublist">
+anatomy."streaming-text"	"streaming-text": ComponentAnatomy<"streaming-text", "root" | "newTab" | "link" | "host" | "block" | "image" | "caret">
+anatomy."task-list"	"task-list": ComponentAnatomy<"task-list", "root" | "item" | "header" | "list" | "progress" | "itemIcon" | "heading" | "itemStatus" | "itemTitle" | "itemDetail" | "sublist">
 anatomy."toggle-group"	"toggle-group": ComponentAnatomy<"toggle-group", "root" | "item">
 anatomy."tool-call"	"tool-call": ComponentAnatomy<"tool-call", "root" | "trigger" | "content" | "input" | "summary" | "status" | "name" | "statusIcon" | "inputLabel" | "inputValue" | "output" | "outputLabel" | "outputValue" | "truncated" | "showAll" | "approval">
 anatomy."tree-view"	"tree-view": ComponentAnatomy<"tree-view", "root" | "item" | "trigger" | "indicator" | "checkbox" | "branch">
-anatomy."usage-meter"	"usage-meter": ComponentAnatomy<"usage-meter", "root" | "label" | "value" | "track" | "bar" | "level">
+anatomy."usage-meter"	"usage-meter": ComponentAnatomy<"usage-meter", "root" | "bar" | "label" | "value" | "track" | "level">
+anatomy."virtual-list"	"virtual-list": ComponentAnatomy<"virtual-list", "root" | "item" | "row">
 anatomy."working-status"	"working-status": ComponentAnatomy<"working-status", "root" | "status" | "elapsed" | "indicator">
 anatomy.accordion	accordion: ComponentAnatomy<"accordion", "root" | "item" | "trigger" | "content">
 anatomy.alert	alert: ComponentAnatomy<"alert", "root" | "icon" | "body" | "action" | "close">
@@ -35,28 +41,30 @@ anatomy.calendar	calendar: ComponentAnatomy<"calendar", "root" | "header" | "pre
 anatomy.checkbox	checkbox: ComponentAnatomy<"checkbox", "root" | "hiddenInput" | "control" | "label" | "description" | "error">
 anatomy.citations	citations: ComponentAnatomy<"citations", "anchor" | "marker" | "preview" | "previewTitle" | "previewHost" | "previewSnippet" | "sources" | "sourcesHeading" | "sourcesList" | "source" | "sourceLink" | "sourceHost" | "sourceKind" | "newTab">
 anatomy.combobox	combobox: ComponentAnatomy<"combobox", "root" | "item" | "trigger" | "content" | "input" | "clearTrigger" | "empty" | "loading" | "hiddenInput">
-anatomy.confirmation	confirmation: ComponentAnatomy<"confirmation", "root" | "title" | "description" | "warning" | "details" | "actions" | "deny" | "edit" | "approve" | "editor" | "result">
+anatomy.confirmation	confirmation: ComponentAnatomy<"confirmation", "root" | "actions" | "title" | "description" | "warning" | "details" | "deny" | "edit" | "approve" | "editor" | "result">
 anatomy.dialog	dialog: ComponentAnatomy<"dialog", "root" | "trigger" | "content" | "close" | "title" | "description" | "overlay">
 anatomy.disclosure	disclosure: ComponentAnatomy<"disclosure", "root" | "trigger" | "content">
-anatomy.drawer	drawer: ComponentAnatomy<"drawer", "root" | "trigger" | "content" | "close" | "overlay">
+anatomy.drawer	drawer: ComponentAnatomy<"drawer", "root" | "trigger" | "content" | "body" | "close" | "bar" | "title" | "overlay" | "back" | "handle">
 anatomy.field	field: ComponentAnatomy<"field", "root" | "control" | "label" | "description" | "error" | "required" | "success" | "validating">
 anatomy.form	form: ComponentAnatomy<"form", "root" | "summary" | "summaryTitle" | "summaryLink" | "status">
+anatomy.image	image: ComponentAnatomy<"image", "root" | "picture" | "fallback" | "retry" | "layer" | "badge">
 anatomy.input	input: ComponentAnatomy<"input", "input" | "group" | "clear" | "reveal" | "count">
-anatomy.menu	menu: ComponentAnatomy<"menu", "root" | "item" | "trigger" | "content" | "label" | "group" | "separator" | "itemIndicator">
+anatomy.menu	menu: ComponentAnatomy<"menu", "root" | "item" | "trigger" | "content" | "title" | "label" | "group" | "separator" | "contextTrigger" | "sheet" | "itemIndicator" | "itemIcon">
 anatomy.message	message: ComponentAnatomy<"message", "root" | "body" | "actions" | "status" | "author" | "avatar" | "time">
 anatomy.pagination	pagination: ComponentAnatomy<"pagination", "root" | "item" | "first" | "previous" | "next" | "last" | "ellipsis" | "pageSizeSelect" | "jumpInput">
 anatomy.popover	popover: ComponentAnatomy<"popover", "root" | "trigger" | "content" | "close" | "arrow">
+anatomy.prose	prose: ComponentAnatomy<"prose", "root" | "selection">
 anatomy.rating	rating: ComponentAnatomy<"rating", "root" | "item">
 anatomy.reasoning	reasoning: ComponentAnatomy<"reasoning", "root" | "trigger" | "content" | "elapsed" | "redacted">
 anatomy.select	select: ComponentAnatomy<"select", "root" | "item" | "trigger" | "content" | "hiddenInput">
 anatomy.sidebar	sidebar: ComponentAnatomy<"sidebar", "root" | "item" | "trigger" | "content" | "header" | "group" | "groupLabel" | "footer" | "submenu" | "submenuTrigger" | "submenuIndicator" | "submenuContent">
-anatomy.slider	slider: ComponentAnatomy<"slider", "root" | "hiddenInput" | "track" | "range" | "thumb" | "tooltip" | "mark">
-anatomy.splitter	splitter: ComponentAnatomy<"splitter", "root" | "panel" | "handle">
+anatomy.slider	slider: ComponentAnatomy<"slider", "root" | "hiddenInput" | "line" | "handle" | "hint" | "track" | "buffered" | "range" | "thumb" | "tooltip" | "mark">
+anatomy.splitter	splitter: ComponentAnatomy<"splitter", "root" | "handle" | "panel">
 anatomy.stepper	stepper: ComponentAnatomy<"stepper", "root" | "separator" | "step">
 anatomy.switch	switch: ComponentAnatomy<"switch", "root" | "hiddenInput" | "control" | "label" | "description" | "error">
 anatomy.tabs	tabs: ComponentAnatomy<"tabs", "root" | "trigger" | "content" | "list">
 anatomy.textarea	textarea: ComponentAnatomy<"textarea", "count" | "textarea" | "wrapper">
-anatomy.toast	toast: ComponentAnatomy<"toast", "root" | "content" | "action" | "close" | "title" | "description" | "announcer" | "viewport">
+anatomy.toast	toast: ComponentAnatomy<"toast", "root" | "content" | "action" | "close" | "title" | "description" | "viewport" | "announcer">
 anatomy.tooltip	tooltip: ComponentAnatomy<"tooltip", "root" | "trigger" | "content" | "arrow">
 anatomy.transfer	transfer: ComponentAnatomy<"transfer", "root" | "item" | "source" | "list" | "selectAll" | "target" | "search" | "itemCheckbox" | "controls" | "moveTrigger">
 createAnatomy	function createAnatomy<const Name extends string, const Parts extends readonly string[]>(name: Name, parts: Parts): ComponentAnatomy<Name, Parts[number]>

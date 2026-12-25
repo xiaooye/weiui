@@ -5,10 +5,26 @@
  * generated from it (`packages/vue/scripts/generate.ts`); this list of exports is not.
  */
 // The page's toasts are Core's: `toast()` adds one to the queue every `Toaster` shows.
+
+export type { AppShellDockPull, ScrollPlace, SpacingInset } from "@weiui/core";
 export { toast } from "@weiui/core";
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./Accordion";
 export { Alert, AlertDescription, AlertTitle } from "./Alert";
 export { AppBar, AppBarActions, AppBarBrand, AppBarLink, AppBarNav } from "./AppBar";
+export {
+  AppShell,
+  AppShellActions,
+  AppShellBar,
+  AppShellDock,
+  AppShellIndex,
+  AppShellIndexGroup,
+  AppShellIndexItem,
+  AppShellMain,
+  AppShellNav,
+  AppShellNavItem,
+  AppShellPane,
+} from "./AppShell";
+export { AppShellNotice } from "./AppShellNotice";
 export { AspectRatio } from "./AspectRatio";
 export { AutoComplete, AutoCompleteList } from "./AutoComplete";
 export { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
@@ -18,6 +34,7 @@ export { BottomNav, BottomNavItem } from "./BottomNav";
 export { Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbSeparator } from "./Breadcrumb";
 export { Button } from "./Button";
 export { ButtonGroup } from "./ButtonGroup";
+export { type UseAppShellReturn, useAppShell } from "./binding/app-shell";
 export { partProps } from "./binding/part-props";
 export { Portal, type PortalProps } from "./binding/portal";
 export { useWeiUI, type WeiUIConfig, WeiUIProvider } from "./binding/provider";
@@ -50,9 +67,11 @@ export {
 export { Divider } from "./Divider";
 export {
   Drawer,
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerFooter,
+  DrawerHandle,
   DrawerHeader,
   DrawerTrigger,
 } from "./Drawer";
@@ -63,16 +82,22 @@ export { Form, FormErrorSummary } from "./Form";
 export { Grid } from "./Grid";
 export { GridItem } from "./GridItem";
 export { Heading } from "./Heading";
+export { IconTile } from "./IconTile";
+export { Image } from "./Image";
 export { Input } from "./Input";
 export { InputNumber } from "./InputNumber";
 export { InputOTP } from "./InputOTP";
 export { Kbd } from "./Kbd";
 export { Label } from "./Label";
 export { Link } from "./Link";
+export { List } from "./List";
+export { ListGroup } from "./ListGroup";
+export { ListItem } from "./ListItem";
 export {
   Menu,
   MenuCheckboxItem,
   MenuContent,
+  MenuContextTrigger,
   MenuGroup,
   MenuItem,
   MenuLabel,
@@ -90,8 +115,10 @@ export {
   PopoverTrigger,
 } from "./Popover";
 export { ProgressBar } from "./ProgressBar";
+export { Prose } from "./Prose";
 export { RadioGroup, RadioGroupItem } from "./RadioGroup";
 export { Rating } from "./Rating";
+export { ScrollArea } from "./ScrollArea";
 export { SearchInput } from "./SearchInput";
 export { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./Select";
 export {
@@ -126,4 +153,5 @@ export { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "./Tooltip
 export { TooltipProvider } from "./TooltipProvider";
 export { Transfer } from "./Transfer";
 export { TreeView } from "./TreeView";
+export { VirtualList } from "./VirtualList";
 export { VisuallyHidden } from "./VisuallyHidden";

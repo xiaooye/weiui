@@ -1,0 +1,1638 @@
+/*
+ * The shell of an application. Its parts are placed on its own box, never by their order in it:
+ * another window size moves them and takes none away. The sizes are Core's
+ * (`app-shell-layout.ts`), written on the shell as `--wui-app-shell-*`; what each layout looks like
+ * is here.
+ *
+ *   tablet, narrow, desk, wide   The navigation stands at the start, the bar over the rest. The
+ *                                player floats over the end of the content.
+ *   phone                        The dock floats over the content, all of it one piece: from the
+ *                                bottom of the window up, the navigation, the player, the places of
+ *                                the page as tabs.
+ *   phone-wide                   A phone on its side: the navigation and the player are a strip of
+ *                                icons at the start, and the places stand on the content.
+ *
+ * What scrolls in the content or in a pane keeps clear of what lies over its ends by
+ * `--wui-scroll-inset-start` and `--wui-scroll-inset-end`: a ScrollArea that fills it leaves that
+ * room itself, inside what it scrolls, and anything else gets it as padding while it scrolls. What
+ * lies over its end all the time, scrolled or not, is `--wui-app-shell-end`.
+ *
+ * The navigation, the player and a pane are islands: they float `--wui-app-shell-gap` from the edges
+ * of the window. What is drawn behind them all is the theme's light (`--wui-surface-ambient`).
+ */
+@property --wui-app-shell-index-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --wui-app-shell-index-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer wui-elements {
+  .wui-app-shell {
+    /* The room the window's own shape takes (a notch, the home indicator), by the writing. */
+    --wui-app-shell-above: env(safe-area-inset-top, 0px);
+    --wui-app-shell-below: env(safe-area-inset-bottom, 0px);
+    --wui-app-shell-before: env(safe-area-inset-left, 0px);
+    --wui-app-shell-after: env(safe-area-inset-right, 0px);
+    /* Where what is beside the navigation begins; without one, what it holds keeps clear itself. */
+    --wui-app-shell-from: calc(
+      var(--wui-app-shell-nav, 0px) +
+      min(var(--wui-app-shell-nav, 0px), var(--wui-app-shell-before))
+    );
+    --wui-app-shell-lead: max(0px, var(--wui-app-shell-before) - var(--wui-app-shell-nav, 0px));
+    /* How far an island floats from the edge of the window, and the room beside the content. */
+    --wui-app-shell-gap: 0.625rem;
+    --wui-app-shell-gutter: var(--wui-spacing-8);
+    /* How far a phone's dock has gone down, out of the window. */
+    --wui-app-shell-down: 0px;
+    display: block;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    block-size: calc(100dvh - var(--wui-app-shell-keyboard, 0px));
+    overflow: clip;
+    color: var(--wui-color-foreground);
+    background: var(--wui-surface-ambient), var(--wui-color-background);
+  }
+  .wui-app-shell:is([data-layout="desk"], [data-layout="wide"]) {
+    --wui-app-shell-gap: 0.875rem;
+  }
+  .wui-app-shell:dir(rtl) {
+    --wui-app-shell-before: env(safe-area-inset-right, 0px);
+    --wui-app-shell-after: env(safe-area-inset-left, 0px);
+  }
+
+  /* The first stop of the Tab key: in sight only while it has focus. */
+  .wui-app-shell__skip {
+    position: absolute;
+    z-index: 8;
+    inset-block-start: calc(var(--wui-app-shell-above) + var(--wui-spacing-2));
+    inset-inline-start: calc(var(--wui-app-shell-before) + var(--wui-spacing-2));
+    display: flex;
+    align-items: center;
+    min-block-size: var(--wui-size-target);
+    padding-inline: var(--wui-spacing-4);
+    border-radius: var(--wui-shape-radius-md);
+    background-color: var(--wui-surface-overlay);
+    box-shadow: var(--wui-elevation-3);
+    font-size: var(--wui-font-size-sm);
+  }
+  .wui-app-shell__skip:not(:focus, :active) {
+    min-block-size: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ── The islands ───────────────────────────────────────────────────────────────────────────── */
+
+  .wui-app-shell
+    :is(
+      .wui-app-shell__nav,
+      .wui-app-shell__actions,
+      .wui-app-shell__dock:not([data-lent]),
+      .wui-app-shell__pane:not([data-cover])
+    ) {
+    border-radius: var(--wui-shape-radius-island);
+    box-shadow:
+      0 0 0 1px var(--wui-surface-line),
+      var(--wui-elevation-4);
+  }
+  /* The line round an island, brighter where it faces the light; the theme draws it. */
+  .wui-app-shell:not([data-layout="phone"])
+    :is(
+      .wui-app-shell__nav,
+      .wui-app-shell__actions,
+      .wui-app-shell__dock:not([data-lent]),
+      .wui-app-shell__pane:not([data-cover])
+    )::before,
+  .wui-app-shell[data-layout="phone"]::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--wui-surface-edge);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  /* ── The navigation, beside the content ────────────────────────────────────────────────────── */
+
+  .wui-app-shell__nav,
+  .wui-app-shell__actions {
+    position: absolute;
+    z-index: 6;
+    box-sizing: border-box;
+    inset-block: calc(var(--wui-app-shell-gap) + var(--wui-app-shell-above))
+      calc(var(--wui-app-shell-gap) + var(--wui-app-shell-below));
+    inset-inline-start: calc(var(--wui-app-shell-gap) + var(--wui-app-shell-before));
+    inline-size: calc(var(--wui-app-shell-nav, 0px) - var(--wui-app-shell-gap));
+    padding-block: var(--wui-spacing-2);
+    display: flex;
+    flex-direction: column;
+    background-color: var(--wui-surface-glass);
+  }
+  .wui-app-shell:not([data-layout="phone"]) .wui-app-shell__nav {
+    box-shadow:
+      0 0 0 1px var(--wui-surface-line),
+      var(--wui-elevation-2);
+  }
+  .wui-app-shell__actions {
+    z-index: 7;
+  }
+  /* None of them is where the reader is: each can be done now, and is as plain as a button. */
+  .wui-app-shell__actions .wui-app-shell__nav-link {
+    color: var(--wui-color-foreground);
+  }
+  .wui-app-shell__nav-items,
+  .wui-app-shell__nav-pinned {
+    display: flex;
+    flex-direction: column;
+  }
+  /* Core leaves out the items that end below it: they are measured from its own box. */
+  .wui-app-shell__nav-items {
+    position: relative;
+    flex: 1 1 0;
+    min-block-size: 0;
+    overflow: clip;
+  }
+  .wui-app-shell__nav-pinned,
+  .wui-app-shell__nav-item {
+    flex: none;
+  }
+  .wui-app-shell__nav-item[data-folded] {
+    visibility: hidden;
+  }
+  .wui-app-shell__nav-item--separated {
+    margin-block-start: var(--wui-spacing-3);
+  }
+
+  .wui-app-shell__nav-link {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wui-spacing-1);
+    inline-size: calc(100% - 2 * var(--wui-spacing-1\.5));
+    min-block-size: 3.375rem;
+    margin-inline: auto;
+    padding-block: var(--wui-spacing-2);
+    border-radius: var(--wui-shape-radius-md);
+    color: var(--wui-color-muted-foreground);
+    font-size: 0.75rem;
+    line-height: 1.385;
+    text-align: center;
+    text-decoration: none;
+  }
+  .wui-app-shell__nav-link[aria-current] {
+    background-color: var(--wui-surface-selected);
+    color: var(--wui-color-foreground);
+  }
+  /* One ground for all of them, which slides from the last place to the next. */
+  @supports (anchor-scope: --a) {
+    .wui-app-shell:not([data-layout="phone"], [data-layout="phone-wide"]) {
+      .wui-app-shell__nav {
+        anchor-scope: --wui-app-shell-nav-current;
+      }
+      .wui-app-shell__nav::after {
+        content: "";
+        position: absolute;
+        position-anchor: --wui-app-shell-nav-current;
+        inset-block-start: anchor(start, 0px);
+        inset-inline-start: anchor(start, 0px);
+        inline-size: anchor-size(self-inline, 0px);
+        block-size: anchor-size(self-block, 0px);
+        border-radius: var(--wui-shape-radius-md);
+        background-color: var(--wui-surface-selected);
+        box-shadow: var(--wui-surface-selected-shadow);
+        pointer-events: none;
+      }
+      .wui-app-shell__nav-link {
+        z-index: 1;
+      }
+      .wui-app-shell__nav-link[aria-current] {
+        anchor-name: --wui-app-shell-nav-current;
+        background-color: transparent;
+      }
+    }
+  }
+  @media (hover: hover) {
+    .wui-app-shell__nav-link:not([aria-current]):hover {
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 4%, transparent);
+      color: var(--wui-color-foreground);
+    }
+  }
+  .wui-app-shell :is(.wui-app-shell__nav-link, .wui-app-shell__index-button):focus-visible {
+    outline-offset: -3px;
+  }
+  .wui-app-shell__nav-icon {
+    position: relative;
+    flex: none;
+    display: flex;
+  }
+  .wui-app-shell__nav-icon > svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    transition: fill var(--wui-motion-duration-fast);
+  }
+  /* Where the reader is, the icon takes the light. */
+  .wui-app-shell__nav-link[aria-current] .wui-app-shell__nav-icon > svg {
+    color: var(--wui-color-primary-text);
+    fill: color-mix(in oklch, currentColor 18%, transparent);
+  }
+  .wui-app-shell__nav-dot {
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-start: calc(100% - 1px);
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 50%;
+    background-color: var(--wui-color-destructive);
+  }
+  /* A long name gives way to the count after it. */
+  .wui-app-shell__nav-label {
+    display: flex;
+    justify-content: center;
+    gap: var(--wui-spacing-1);
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    white-space: nowrap;
+  }
+  .wui-app-shell__nav-name,
+  .wui-app-shell__nav-note {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wui-app-shell__nav-badge {
+    font-variant-numeric: tabular-nums;
+  }
+  .wui-app-shell__nav-away {
+    margin-inline-start: -2px;
+    font-size: 0.85em;
+  }
+  /* Read out, and in sight at the end of a wide rail alone. */
+  .wui-app-shell__nav-note {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* A picture in place of an icon: a small square over its name, a little apart from the others. */
+  .wui-app-shell__nav-item--picture {
+    margin-block-end: var(--wui-spacing-2);
+  }
+  .wui-app-shell__nav-picture {
+    position: relative;
+    flex: none;
+    display: block;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: var(--wui-shape-radius-md);
+    background-color: oklch(0.16 0.012 60);
+  }
+  .wui-app-shell__nav-picture > :first-child {
+    border-radius: inherit;
+  }
+  .wui-app-shell__nav-item--picture .wui-app-shell__nav-link[aria-current] {
+    background-color: transparent;
+  }
+  .wui-app-shell__nav-link[aria-current] > .wui-app-shell__nav-picture {
+    outline: 2px solid var(--wui-color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Its words beside its icons. */
+  .wui-app-shell[data-layout="wide"] .wui-app-shell__nav {
+    padding: 0.625rem;
+  }
+  .wui-app-shell[data-layout="wide"] .wui-app-shell__nav-link {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    inline-size: 100%;
+    min-block-size: 2.625rem;
+    padding-block: var(--wui-spacing-1);
+    padding-inline: 0.75rem;
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-medium);
+    line-height: 1.5;
+    text-align: start;
+  }
+  .wui-app-shell[data-layout="wide"] .wui-app-shell__nav-link[aria-current] {
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  .wui-app-shell[data-layout="wide"] .wui-app-shell__nav-item + .wui-app-shell__nav-item {
+    margin-block-start: 2px;
+  }
+  .wui-app-shell[data-layout="wide"]
+    .wui-app-shell__nav-item
+    + .wui-app-shell__nav-item--separated {
+    margin-block-start: 0.875rem;
+  }
+  /* The picture is a panel there, with the name and the note on the lower edge of it. */
+  .wui-app-shell[data-layout="wide"] .wui-app-shell__nav-item--picture {
+    margin-block-end: 0.625rem;
+  }
+  .wui-app-shell[data-layout="wide"] .wui-app-shell__nav-item--picture > .wui-app-shell__nav-link {
+    isolation: isolate;
+    align-items: flex-end;
+    block-size: 7.625rem;
+    padding-block-end: 0.5625rem;
+    border-radius: calc(var(--wui-shape-radius-island) - 0.5rem);
+    color: oklch(0.9 0.045 85);
+    text-shadow: 0 1px 6px oklch(0 0 0 / 0.6);
+  }
+  .wui-app-shell[data-layout="wide"] .wui-app-shell__nav-picture {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    inline-size: auto;
+    block-size: auto;
+    border-radius: inherit;
+  }
+  .wui-app-shell[data-layout="wide"] .wui-app-shell__nav-picture::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: linear-gradient(to top, oklch(0.12 0.01 60 / 0.72), transparent 46%);
+  }
+  .wui-app-shell[data-layout="wide"] .wui-app-shell__nav-note {
+    position: static;
+    flex: 0 1000 auto;
+    inline-size: auto;
+    block-size: auto;
+    margin-inline-start: auto;
+    clip-path: none;
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+    font-weight: var(--wui-font-weight-regular);
+  }
+  .wui-app-shell[data-layout="wide"] .wui-app-shell__nav-item--picture .wui-app-shell__nav-note {
+    color: inherit;
+    opacity: 0.86;
+  }
+  /* The note says what the dot means. */
+  .wui-app-shell[data-layout="wide"]
+    .wui-app-shell__nav-link:has(> .wui-app-shell__nav-note)
+    > .wui-app-shell__nav-icon
+    > .wui-app-shell__nav-dot {
+    display: none;
+  }
+
+  /* ── The row at the top ────────────────────────────────────────────────────────────────────── */
+
+  .wui-app-shell__bar {
+    position: absolute;
+    z-index: 1;
+    box-sizing: border-box;
+    inset-block-start: 0;
+    inset-inline: var(--wui-app-shell-from) 0;
+    block-size: calc(var(--wui-app-shell-bar, 0px) + var(--wui-app-shell-above));
+    padding-block-start: calc(var(--wui-app-shell-above) + 0.25rem);
+    padding-inline: calc(var(--wui-app-shell-gutter) + var(--wui-app-shell-lead))
+      calc(var(--wui-app-shell-gutter) + var(--wui-app-shell-after));
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  /* ── The places of a page: a row over the content … ────────────────────────────────────────── */
+
+  .wui-app-shell__index {
+    position: absolute;
+    z-index: 1;
+    box-sizing: border-box;
+    inset-block-start: calc(var(--wui-app-shell-above) + var(--wui-app-shell-bar, 0px));
+    inset-inline: var(--wui-app-shell-from) 0;
+    block-size: 2.75rem;
+    /* The names stand on the line of the content: the ground of the current one reaches past it. */
+    padding-inline: calc(
+        var(--wui-app-shell-gutter) +
+        var(--wui-app-shell-lead) -
+        var(--wui-app-shell-index-reach, 0.75rem)
+      )
+      calc(var(--wui-app-shell-gutter) + var(--wui-app-shell-after));
+    display: flex;
+    white-space: nowrap;
+  }
+  .wui-app-shell__index-list {
+    position: relative;
+    isolation: isolate;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    display: flex;
+    gap: 0.25rem;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    font-size: var(--wui-font-size-sm);
+  }
+  .wui-app-shell__index-list::-webkit-scrollbar {
+    display: none;
+  }
+  .wui-app-shell__index-group {
+    display: contents;
+  }
+  .wui-app-shell__index-group-label {
+    display: none;
+  }
+  .wui-app-shell__index-item {
+    flex: none;
+    display: flex;
+    align-items: center;
+  }
+  .wui-app-shell__index-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wui-spacing-2);
+    min-inline-size: 2.75rem;
+    block-size: 2.5rem;
+    padding-inline: 0.9375rem;
+    border-radius: var(--wui-shape-radius-control);
+    background-color: transparent;
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-base);
+    font-weight: var(--wui-font-weight-medium);
+    transition: color var(--wui-motion-duration-base) var(--wui-motion-easing-standard);
+  }
+  /* Drawn lower than the target where a finger may press it. */
+  .wui-app-shell__index-button::after {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, calc((100% - var(--wui-size-target)) / 2));
+    inset-inline: 0;
+  }
+  .wui-app-shell__index-item--current .wui-app-shell__index-button {
+    background-color: var(--wui-color-foreground);
+    color: var(--wui-color-background);
+  }
+  @media (hover: hover) {
+    .wui-app-shell__index-item:not(.wui-app-shell__index-item--current)
+      .wui-app-shell__index-button:hover {
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 6%, transparent);
+      color: var(--wui-color-foreground);
+    }
+  }
+  .wui-app-shell__index-icon {
+    flex: none;
+    display: flex;
+  }
+  .wui-app-shell__index-icon > svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+  .wui-app-shell__index-label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* One ground for the current one of them all, which slides to the next. */
+  @supports (anchor-scope: --a) {
+    .wui-app-shell__index-list {
+      anchor-scope: --wui-app-shell-index-current;
+    }
+    .wui-app-shell__index-list::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      position-anchor: --wui-app-shell-index-current;
+      inset-block-start: anchor(start, 0px);
+      inset-inline-start: anchor(start, 0px);
+      inline-size: anchor-size(self-inline, 0px);
+      block-size: anchor-size(self-block, 0px);
+      border-radius: var(--wui-shape-radius-control);
+      background-color: var(--wui-color-foreground);
+      pointer-events: none;
+    }
+    .wui-app-shell__index-button {
+      z-index: 1;
+    }
+    .wui-app-shell__index-item--current {
+      anchor-name: --wui-app-shell-index-current;
+    }
+    .wui-app-shell__index-item--current .wui-app-shell__index-button {
+      background-color: transparent;
+    }
+  }
+  .wui-app-shell__index-tail {
+    flex: none;
+    font-size: var(--wui-font-size-xs);
+    font-weight: var(--wui-font-weight-regular);
+    font-variant-numeric: tabular-nums;
+  }
+  /* A row with no room for all of them fades out at its end, and its last one clears the fade. */
+  .wui-app-shell__index[data-overflows] .wui-app-shell__index-list {
+    mask-image: linear-gradient(to right, #000 93%, transparent);
+  }
+  .wui-app-shell__index[data-overflows] .wui-app-shell__index-list:dir(rtl) {
+    mask-image: linear-gradient(to left, #000 93%, transparent);
+  }
+  .wui-app-shell__index[data-overflows] .wui-app-shell__index-list::after {
+    content: "";
+    flex: 0 0 7%;
+  }
+  /* Where the fade can follow the scroll, both ends have one, only as far as more lies that way. */
+  @supports (animation-timeline: scroll()) {
+    .wui-app-shell__index[data-overflows] .wui-app-shell__index-list {
+      --wui-app-shell-index-to: right;
+      /* It moves nothing: it stays under reduced motion. */
+      --wui-motion-reduced-animation: wui-app-shell-index-fade-start, wui-app-shell-index-fade-end;
+      mask-image: linear-gradient(
+        to var(--wui-app-shell-index-to),
+        transparent,
+        #000 var(--wui-app-shell-index-fade-start),
+        #000 calc(100% - var(--wui-app-shell-index-fade-end)),
+        transparent
+      );
+      animation-name: wui-app-shell-index-fade-start, wui-app-shell-index-fade-end;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(self inline);
+      animation-range:
+        0px 24px,
+        calc(100% - 24px) 100%;
+    }
+    .wui-app-shell__index[data-overflows] .wui-app-shell__index-list:dir(rtl) {
+      --wui-app-shell-index-to: left;
+      mask-image: linear-gradient(
+        to var(--wui-app-shell-index-to),
+        transparent,
+        #000 var(--wui-app-shell-index-fade-start),
+        #000 calc(100% - var(--wui-app-shell-index-fade-end)),
+        transparent
+      );
+    }
+    .wui-app-shell__index[data-overflows] .wui-app-shell__index-list::after {
+      content: none;
+    }
+    @keyframes wui-app-shell-index-fade-start {
+      to {
+        --wui-app-shell-index-fade-start: 24px;
+      }
+    }
+    @keyframes wui-app-shell-index-fade-end {
+      from {
+        --wui-app-shell-index-fade-end: 24px;
+      }
+    }
+  }
+  .wui-app-shell__index-expand {
+    flex: none;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    inline-size: max(2rem, var(--wui-size-target));
+    block-size: max(2rem, var(--wui-size-target));
+    border-radius: var(--wui-shape-radius-md);
+    color: var(--wui-color-muted-foreground);
+  }
+  @media (hover: hover) {
+    .wui-app-shell :is(.wui-app-shell__index-expand, .wui-app-shell__pane-back):hover {
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+      color: var(--wui-color-foreground);
+    }
+  }
+  .wui-app-shell__index-end {
+    flex: none;
+    display: flex;
+    align-items: center;
+    color: var(--wui-color-muted-foreground);
+  }
+
+  /* … and a column beside it. */
+  .wui-app-shell__index[data-form="column"] {
+    inset-block-end: 0;
+    inset-inline-end: auto;
+    inline-size: calc(var(--wui-app-shell-column, 0px) + var(--wui-app-shell-lead));
+    block-size: auto;
+    padding-inline: var(--wui-app-shell-lead) 0;
+    display: block;
+  }
+  .wui-app-shell__index[data-form="column"] .wui-app-shell__index-list {
+    display: block;
+    block-size: 100%;
+    overflow: hidden auto;
+    padding-block-end: calc(
+      var(--wui-app-shell-player, 0px) +
+      var(--wui-app-shell-below) +
+      var(--wui-spacing-4)
+    );
+    padding-inline-start: calc(var(--wui-app-shell-gutter) - 0.625rem);
+    scrollbar-width: none;
+  }
+  .wui-app-shell__index[data-form="column"] .wui-app-shell__index-group {
+    display: block;
+  }
+  .wui-app-shell__index[data-form="column"]
+    :is(
+      .wui-app-shell__index-list > * + .wui-app-shell__index-group,
+      .wui-app-shell__index-group + *
+    ) {
+    margin-block-start: var(--wui-spacing-5);
+  }
+  .wui-app-shell__index[data-form="column"] .wui-app-shell__index-group-label {
+    display: block;
+    block-size: 1.75rem;
+    padding-inline: var(--wui-spacing-4);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+    line-height: 1.75rem;
+  }
+  .wui-app-shell__index[data-form="column"] .wui-app-shell__index-item {
+    border-radius: var(--wui-shape-radius-lg);
+  }
+  .wui-app-shell__index[data-form="column"]
+    .wui-app-shell__index-item
+    + .wui-app-shell__index-item {
+    margin-block-start: 2px;
+  }
+  .wui-app-shell__index[data-form="column"] .wui-app-shell__index-item--current {
+    background-color: var(--wui-surface-selected);
+  }
+  @supports (anchor-scope: --a) {
+    .wui-app-shell__index[data-form="column"] .wui-app-shell__index-list::before {
+      border-radius: var(--wui-shape-radius-lg);
+      background-color: var(--wui-surface-selected);
+      box-shadow: var(--wui-surface-selected-shadow);
+    }
+    .wui-app-shell__index[data-form="column"] .wui-app-shell__index-item--current {
+      background-color: transparent;
+    }
+  }
+  @media (hover: hover) {
+    .wui-app-shell__index[data-form="column"]
+      .wui-app-shell__index-item:not(.wui-app-shell__index-item--current):hover {
+      background-color: color-mix(in oklch, var(--wui-color-foreground) 4%, transparent);
+    }
+  }
+  .wui-app-shell__index[data-form="column"] .wui-app-shell__index-button {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    justify-content: flex-start;
+    gap: 0.8125rem;
+    block-size: auto;
+    min-block-size: max(2.5rem, var(--wui-size-target));
+    padding-block: var(--wui-spacing-2);
+    padding-inline: 0.625rem 0.875rem;
+    border-radius: inherit;
+    background-color: transparent;
+    text-align: start;
+  }
+  .wui-app-shell__index[data-form="column"]
+    .wui-app-shell__index-item--current
+    .wui-app-shell__index-button {
+    color: var(--wui-color-foreground);
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  .wui-app-shell__index[data-form="column"] .wui-app-shell__index-icon > svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  .wui-app-shell__index[data-form="column"] .wui-app-shell__index-tail {
+    margin-inline-start: auto;
+    color: var(--wui-color-muted-foreground);
+  }
+  /* A word on how it stands, under the name in a column alone. */
+  .wui-app-shell__index-note {
+    display: none;
+  }
+  .wui-app-shell__index[data-form="column"] .wui-app-shell__index-note {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+    font-weight: var(--wui-font-weight-regular);
+    line-height: 1.4;
+  }
+  .wui-app-shell__index-action {
+    flex: none;
+    min-block-size: max(2.25rem, var(--wui-size-target));
+    padding-inline: var(--wui-spacing-1\.5) var(--wui-spacing-4);
+    border-radius: var(--wui-shape-radius-md);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+    text-underline-offset: 4px;
+  }
+
+  /* ── The content ───────────────────────────────────────────────────────────────────────────── */
+
+  .wui-app-shell__main {
+    position: absolute;
+    z-index: 0;
+    box-sizing: border-box;
+    inset-block: calc(
+        var(--wui-app-shell-above) +
+        var(--wui-app-shell-bar, 0px) +
+        var(--wui-app-shell-row, 0px)
+      )
+      0;
+    inset-inline: calc(var(--wui-app-shell-from) + var(--wui-app-shell-column, 0px))
+      var(--wui-app-shell-beside, 0px);
+    padding-inline: var(--wui-app-shell-lead) var(--wui-app-shell-after);
+  }
+  /* What scrolls goes out softly under the row at the top. */
+  .wui-app-shell:not([data-layout="phone"], [data-layout="phone-wide"])
+    :is(.wui-app-shell__main, .wui-app-shell__pane-body):not(
+      .wui-app-shell__pane:not([data-cover]) > *
+    ) {
+    mask-image: linear-gradient(to bottom, transparent, #000 0.75rem);
+  }
+  /* Beside a wide pane the lanes stay where they are, and end where it begins. */
+  .wui-app-shell[data-cut]:not([data-layout="phone"], [data-layout="phone-wide"])
+    .wui-app-shell__main:not([data-cover]) {
+    --wui-app-shell-to: right;
+    mask-image:
+      linear-gradient(to bottom, transparent, #000 0.75rem),
+      linear-gradient(
+        to var(--wui-app-shell-to),
+        #000 calc(100% - var(--wui-app-shell-cut, 0px) - 0.625rem),
+        transparent calc(100% - var(--wui-app-shell-cut, 0px))
+      );
+    mask-composite: intersect;
+  }
+  .wui-app-shell[data-cut] .wui-app-shell__main:dir(rtl) {
+    --wui-app-shell-to: left;
+  }
+  /* What a pane has taken the place of: it keeps its size and where it was scrolled to. */
+  .wui-app-shell[data-covered]:not([data-layout="phone"], [data-layout="phone-wide"])
+    :is(.wui-app-shell__main, .wui-app-shell__pane[data-under]),
+  .wui-app-shell[data-covered="all"]:not([data-layout="phone"], [data-layout="phone-wide"])
+    .wui-app-shell__index {
+    visibility: hidden;
+  }
+  .wui-app-shell :is(.wui-app-shell__main, .wui-app-shell__pane-body) {
+    --wui-app-shell-end: calc(
+      var(--wui-app-shell-player, 0px) +
+      var(--wui-app-shell-below) +
+      var(--wui-spacing-2)
+    );
+    --wui-scroll-inset-start: 0px;
+    --wui-scroll-inset-end: calc(var(--wui-app-shell-end) + var(--wui-spacing-4));
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding-block: var(--wui-scroll-inset-start) var(--wui-app-shell-end);
+    scroll-padding-block: var(--wui-scroll-inset-start) var(--wui-scroll-inset-end);
+  }
+
+  /*
+   * A ScrollArea in one of them, alone or with rows of the page's own over it and under it, in a
+   * Stack, a Grid or plain Tabs, has the height they leave, and keeps clear of both ends itself.
+   */
+  .wui-app-shell
+    :is(.wui-app-shell__main, .wui-app-shell__pane-body):where(
+      :has(
+        .wui-scroll-area--fill:not(
+          [hidden],
+          [hidden] *,
+          :is(.wui-app-shell__main, .wui-app-shell__pane-body)
+            :not(
+              .wui-stack,
+              .wui-grid,
+              .wui-tabs--plain,
+              .wui-tabs__content--plain,
+              wui-stack,
+              wui-grid,
+              wui-tabs,
+              wui-scroll-area
+            )
+            *
+        )
+      )
+    ) {
+    --wui-app-shell-grow: 0;
+    display: flex;
+    flex-direction: column;
+    padding-block: 0;
+  }
+  /* Such a Stack around another, or around the Tabs, hands that height on as well. */
+  .wui-app-shell
+    .wui-stack:where(
+      :has(
+        > :is(.wui-stack, .wui-grid) > .wui-scroll-area--fill,
+        > .wui-tabs--plain > .wui-tabs__content--plain > .wui-scroll-area--fill
+      )
+    ) {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    block-size: 100%;
+  }
+  /*
+   * Over a row that stays (what one writes in, the line of a page) it has nothing to keep clear
+   * of: that row does. What is in a dialog or a popover is laid out by that alone.
+   */
+  .wui-app-shell
+    :is(.wui-scroll-area--fill, .wui-tabs--plain):where(
+      :not(
+        .wui-app-shell :is(dialog, [popover]) *,
+        :is([data-direction^="row"], [direction^="row"], .wui-grid--columns) > *,
+        :nth-last-child(
+          1 of :not(
+            [hidden],
+            dialog,
+            wui-dialog,
+            wui-drawer,
+            [popover],
+            [data-part="content"],
+            .wui-sr-only
+          )
+        )
+      )
+    ) {
+    --wui-scroll-inset-end: 0px;
+  }
+  .wui-app-shell
+    :is(.wui-app-shell__main, .wui-app-shell__pane-body):where(
+      :has(
+        :is(.wui-scroll-area--fill, .wui-tabs--plain):not(
+          [hidden],
+          [hidden] *,
+          .wui-app-shell :is(dialog, [popover]) *,
+          .wui-scroll-area__content *,
+          :is([data-direction^="row"], [direction^="row"], .wui-grid--columns) > *,
+          :nth-last-child(
+            1 of :not(
+              [hidden],
+              dialog,
+              wui-dialog,
+              wui-drawer,
+              [popover],
+              [data-part="content"],
+              .wui-sr-only
+            )
+          )
+        )
+      )
+    ) {
+    padding-block-end: var(--wui-app-shell-end);
+  }
+
+  /*
+   * With no ScrollArea, plain Tabs reach the end of them, and so does what is last in them or in
+   * the Tabs: a Stack, or a Grid that says what its rows are. More than there is room for scrolls.
+   */
+  .wui-app-shell
+    :is(.wui-app-shell__main, .wui-app-shell__pane-body, .wui-tabs__content--plain):where(
+      :has(
+        > .wui-tabs--plain,
+        > .wui-scroll-area--fill,
+        > .wui-stack:not([data-direction^="row"]),
+        > wui-stack:not([direction^="row"]),
+        > .wui-grid--rows
+      )
+    ) {
+    display: flex;
+    flex-direction: column;
+  }
+  :where(.wui-app-shell__main, .wui-app-shell__pane-body, .wui-tabs__content--plain) > * {
+    flex: none;
+  }
+  .wui-app-shell
+    :where(.wui-app-shell__main, .wui-app-shell__pane-body, .wui-tabs__content--plain)
+    > :where(
+      .wui-stack:not([data-direction^="row"]),
+      wui-stack:not([direction^="row"]),
+      .wui-grid--rows
+    ):where(
+      :nth-last-child(
+        1 of :not(
+          [hidden],
+          dialog,
+          wui-dialog,
+          wui-drawer,
+          [popover],
+          [data-part="content"],
+          .wui-sr-only
+        )
+      )
+    ) {
+    flex-grow: var(--wui-app-shell-grow, 1);
+  }
+  .wui-app-shell
+    :where(.wui-app-shell__main, .wui-app-shell__pane-body)
+    :is(.wui-tabs--plain, .wui-tabs__content--plain) {
+    flex-shrink: calc(1 - var(--wui-app-shell-grow, 1));
+  }
+
+  /* One that scrolls as a whole (Core says so) keeps clear for all that is in it. */
+  .wui-app-shell :is(.wui-app-shell__main, .wui-app-shell__pane-body)[data-scrolls] {
+    padding-block: var(--wui-scroll-inset-start) var(--wui-scroll-inset-end);
+  }
+  .wui-app-shell :is(.wui-app-shell__main, .wui-app-shell__pane-body)[data-scrolls] > * {
+    --wui-scroll-inset-start: 0px;
+    --wui-scroll-inset-end: 0px;
+  }
+  /*
+   * What opens over the shell from inside one of its parts looks as it does anywhere: it breaks its
+   * lines, has no dock to keep clear of, and is no pane. No specificity: its own rules win.
+   */
+  :where(.wui-app-shell) :where(dialog, [popover]) {
+    --wui-app-shell-grow: 0;
+    --wui-scroll-inset-start: 0px;
+    --wui-scroll-inset-end: 0px;
+    white-space: normal;
+  }
+  /* What is no control and has all of the content needs no ring: nobody can miss where he is. */
+  .wui-app-shell :is(.wui-app-shell__main, .wui-app-shell__pane):focus-visible {
+    outline: none;
+  }
+  .wui-app-shell .wui-app-shell__pane:not([data-cover]):focus-visible {
+    outline: 2px solid var(--wui-color-ring);
+    outline-offset: -2px;
+  }
+  /* Over what is in the pane, which may have a ground of its own from edge to edge. */
+  .wui-app-shell__pane:not([data-cover]):focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    outline: inherit;
+    outline-offset: inherit;
+    pointer-events: none;
+  }
+
+  /* ── The panes ─────────────────────────────────────────────────────────────────────────────── */
+
+  /*
+   * One that stands beside the content is an island. One that has no room beside it takes its place,
+   * on the same ground and as far as it went, and nothing of the content is behind it.
+   */
+  .wui-app-shell__pane {
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+    inset-block: calc(
+        var(--wui-app-shell-above) +
+        var(--wui-app-shell-bar, 0px) +
+        var(--wui-app-shell-pane-top, var(--wui-app-shell-row, 0px))
+      )
+      calc(var(--wui-app-shell-gap) + var(--wui-app-shell-below));
+    inset-inline-end: calc(var(--wui-app-shell-gap) + var(--wui-app-shell-after));
+    inline-size: calc(var(--wui-app-shell-pane, auto) - var(--wui-app-shell-gap));
+    display: flex;
+    flex-direction: column;
+    /* It goes with the finger that pulls it away. `translate` is for what brings it in: a
+       `Presence` leaves alone what has one, so this is none at rest. */
+    transform: translateY(var(--wui-sheet-drag));
+  }
+  /* One that stands beside the content is as wide as the content leaves it, also while the window
+     is being dragged; on its way out it keeps the width it had. */
+  .wui-app-shell__pane[data-level="1"]:is([data-kind="read"], [data-kind="stay"]):not(
+    [data-cover],
+    [aria-hidden="true"]
+  ) {
+    inline-size: calc(var(--wui-app-shell-beside) - var(--wui-app-shell-gap));
+  }
+  /* The dock stands beside this one, not over it. */
+  .wui-app-shell__pane[data-kind="stay"]:not([data-cover]) {
+    --wui-app-shell-player: 0px;
+  }
+  .wui-app-shell__pane:not([data-cover]) {
+    /* A group of rows in it stands on the island itself, edge to edge. */
+    --wui-list-group-surface: transparent;
+    --wui-list-group-radius: 0;
+    --wui-list-group-inset-start: 0px;
+    --wui-list-group-inset-end: 0px;
+    background-color: var(--wui-surface-raised);
+  }
+  .wui-app-shell__pane[data-cover] {
+    inset-block: calc(
+        var(--wui-app-shell-above) +
+        var(--wui-app-shell-bar, 0px) +
+        var(--wui-app-shell-pane-top, 0px)
+      )
+      0;
+    inset-inline: calc(var(--wui-app-shell-from) + var(--wui-app-shell-column, 0px)) 0;
+    inline-size: auto;
+    padding-inline: var(--wui-app-shell-lead) var(--wui-app-shell-after);
+  }
+  .wui-app-shell__pane[data-cover][data-kind="full"] {
+    inset-inline-start: var(--wui-app-shell-from);
+  }
+  .wui-app-shell__pane[data-cover] > .wui-app-shell__pane-bar {
+    padding-inline: var(--wui-app-shell-gutter);
+  }
+  .wui-app-shell__pane[data-level="2"] {
+    z-index: 3;
+  }
+  .wui-app-shell__pane-bar {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    block-size: 3.75rem;
+    padding-inline: var(--wui-spacing-3) var(--wui-spacing-4);
+    white-space: nowrap;
+  }
+  /* Words beside a sign, one after another: a button's own padding would take them for apart. */
+  .wui-app-shell__pane-bar .wui-button--ghost:not(.wui-button--icon-only) {
+    padding-inline: var(--wui-spacing-2);
+  }
+  .wui-app-shell__pane-back {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-1\.5);
+    min-block-size: max(2rem, var(--wui-size-target));
+    padding-inline: var(--wui-spacing-1\.5) var(--wui-spacing-3\.5);
+    border-radius: var(--wui-shape-radius-control);
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-medium);
+  }
+  .wui-app-shell__pane-back > svg {
+    flex: none;
+  }
+  .wui-app-shell__pane-back:dir(rtl) > svg {
+    scale: -1 1;
+  }
+  .wui-app-shell__pane-back-label {
+    max-inline-size: 6em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wui-app-shell__pane-body {
+    position: relative;
+    flex: 1 1 0;
+    min-block-size: 0;
+    box-sizing: border-box;
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+  .wui-app-shell__pane-body:first-child {
+    border-radius: inherit;
+  }
+
+  /* ── The player ────────────────────────────────────────────────────────────────────────────── */
+
+  .wui-app-shell__dock {
+    position: absolute;
+    z-index: 5;
+    box-sizing: border-box;
+    inset-block-end: calc(var(--wui-app-shell-gap) + var(--wui-app-shell-below));
+    inset-inline: calc(var(--wui-app-shell-from) + var(--wui-app-shell-gutter))
+      calc(
+        var(--wui-app-shell-gutter) +
+        var(--wui-app-shell-after) +
+        var(--wui-app-shell-aside, 0px)
+      );
+    max-inline-size: 66rem;
+    margin-inline: auto;
+    block-size: calc(var(--wui-app-shell-player, 0px) - var(--wui-app-shell-gap));
+    padding-inline: var(--wui-spacing-3) var(--wui-spacing-4);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    background-color: var(--wui-surface-glass);
+    backdrop-filter: var(--wui-surface-glass-filter);
+  }
+  /* What stands alone in the bar has all of it. */
+  .wui-app-shell__bar > :only-child {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  /* The line of a player, along the lower edge of the dock, is pressed in the room that the controls
+     leave: they lie over it. */
+  :where(.wui-app-shell__dock) :where(a[href], button, input, label, [role="button"]) {
+    position: relative;
+    z-index: 1;
+  }
+  .wui-app-shell .wui-app-shell__dock .wui-slider--line {
+    --wui-slider-line: 3px;
+    --wui-slider-dot: 10px;
+    --wui-slider-above: 18px;
+    --wui-slider-below: 6px;
+  }
+
+  /* ── A phone: the dock over the content ────────────────────────────────────────────────────── */
+
+  .wui-app-shell[data-layout="phone"] {
+    --wui-app-shell-gutter: var(--wui-spacing-4);
+    /* Under the dock: the home indicator may touch the room that is left there. */
+    --wui-app-shell-under: max(var(--wui-app-shell-gap), var(--wui-app-shell-below) - 0.5rem);
+    --wui-app-shell-stack: calc(var(--wui-app-shell-player, 0px) + var(--wui-app-shell-base, 0px));
+  }
+  .wui-app-shell[data-layout="phone"][data-dock-hidden] {
+    --wui-app-shell-down: calc(var(--wui-app-shell-stack) + var(--wui-app-shell-under) + 1rem);
+  }
+  /* The one piece that its parts stand on. */
+  .wui-app-shell[data-layout="phone"]::after {
+    z-index: 4;
+    inset: auto calc(var(--wui-app-shell-gap) + var(--wui-app-shell-after))
+      var(--wui-app-shell-under) calc(var(--wui-app-shell-gap) + var(--wui-app-shell-before));
+    box-sizing: border-box;
+    block-size: var(--wui-app-shell-stack);
+    border-radius: var(--wui-shape-radius-island);
+    border: 1px solid transparent;
+    padding: 0;
+    mask: none;
+    background: var(--wui-surface-glass);
+    backdrop-filter: var(--wui-surface-glass-filter);
+    box-shadow:
+      0 0 0 1px var(--wui-surface-line),
+      inset 0 1px 0 0 var(--wui-surface-glint),
+      var(--wui-elevation-4);
+    translate: 0 var(--wui-app-shell-down);
+  }
+  .wui-app-shell[data-layout="phone"]
+    :is(.wui-app-shell__nav, .wui-app-shell__actions, .wui-app-shell__dock:not([data-lent])) {
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .wui-app-shell[data-layout="phone"] :is(.wui-app-shell__nav, .wui-app-shell__actions) {
+    inset-block: auto var(--wui-app-shell-under);
+    inset-inline: calc(var(--wui-app-shell-gap) + var(--wui-app-shell-before))
+      calc(var(--wui-app-shell-gap) + var(--wui-app-shell-after));
+    inline-size: auto;
+    block-size: var(--wui-app-shell-base, 0px);
+    padding-block: 0;
+    padding-inline: var(--wui-spacing-1\.5);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    translate: 0 var(--wui-app-shell-down);
+  }
+  .wui-app-shell[data-layout="phone"] :is(.wui-app-shell__nav-items, .wui-app-shell__nav-pinned) {
+    display: contents;
+  }
+  .wui-app-shell[data-layout="phone"] .wui-app-shell__nav-item {
+    margin: 0;
+  }
+  .wui-app-shell[data-layout="phone"] .wui-app-shell__nav-link {
+    gap: var(--wui-spacing-0\.5);
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 0;
+  }
+  .wui-app-shell[data-layout="phone"] .wui-app-shell__nav-link[aria-current] {
+    background-color: transparent;
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  .wui-app-shell[data-layout="phone"] .wui-app-shell__nav-icon > svg {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+  }
+  .wui-app-shell[data-layout="phone"] .wui-app-shell__dock {
+    inset-block-end: calc(var(--wui-app-shell-base, 0px) + var(--wui-app-shell-under));
+    inset-inline: calc(var(--wui-app-shell-gap) + var(--wui-app-shell-before))
+      calc(var(--wui-app-shell-gap) + var(--wui-app-shell-after));
+    max-inline-size: none;
+    block-size: var(--wui-app-shell-player, 0px);
+    padding: 0;
+    translate: 0 var(--wui-app-shell-down);
+    /* A finger that goes up on it opens the player. */
+    touch-action: pan-x pinch-zoom;
+  }
+
+  /*
+   * The places of a page stand in its content, under its title. As it goes on they stay at the top
+   * of the window, on a ground of their own; they step aside with the dock, and come back with it.
+   */
+  .wui-app-shell__index[data-form="tabs"] {
+    --wui-app-shell-index-reach: 0px;
+    position: sticky;
+    z-index: 3;
+    inset: var(--wui-app-shell-gap) auto auto;
+    /* Its first name begins at the line of the content. */
+    margin-inline: -0.3125rem;
+    block-size: 3.125rem;
+    padding: 0;
+    align-items: center;
+    border-radius: var(--wui-shape-radius-control);
+    container-type: scroll-state;
+    container-name: wui-app-shell-index;
+  }
+  .wui-app-shell__index[data-form="tabs"]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--wui-surface-glass);
+    backdrop-filter: var(--wui-surface-glass-filter);
+    box-shadow:
+      0 0 0 1px var(--wui-surface-line),
+      inset 0 1px 0 0 var(--wui-surface-glint),
+      var(--wui-elevation-3);
+  }
+  @supports (container-type: scroll-state) {
+    .wui-app-shell__index[data-form="tabs"]::before {
+      opacity: 0;
+    }
+    @container wui-app-shell-index scroll-state(stuck: top) {
+      .wui-app-shell__index[data-form="tabs"]::before {
+        opacity: 1;
+      }
+    }
+  }
+  .wui-app-shell[data-dock-hidden] .wui-app-shell__index[data-form="tabs"] {
+    translate: 0 calc(-100% - var(--wui-app-shell-gap) - 1rem);
+  }
+  .wui-app-shell__index[data-form="tabs"] .wui-app-shell__index-list {
+    gap: 0;
+    padding-inline: 0.3125rem;
+    scroll-padding-inline: 0.3125rem;
+  }
+  .wui-app-shell__index[data-form="tabs"] .wui-app-shell__index-button {
+    padding-inline: 0.875rem;
+  }
+  .wui-app-shell__index[data-form="tabs"]
+    :is(.wui-app-shell__index-expand, .wui-app-shell__index-end) {
+    margin-inline-end: 0.1875rem;
+  }
+  .wui-app-shell__index[data-form="tabs"] .wui-app-shell__index-expand {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+
+  .wui-app-shell[data-layout="phone"] .wui-app-shell__main {
+    --wui-app-shell-dock: calc(var(--wui-app-shell-player, 0px) + var(--wui-app-shell-base, 0px));
+    inset-block: var(--wui-app-shell-above) 0;
+  }
+  .wui-app-shell[data-layout="phone"] :is(.wui-app-shell__main, .wui-app-shell__pane-body) {
+    --wui-app-shell-end: calc(
+      var(--wui-app-shell-dock) +
+      var(--wui-app-shell-under) +
+      var(--wui-spacing-2)
+    );
+    --wui-scroll-inset-end: calc(var(--wui-app-shell-end) + var(--wui-spacing-3));
+  }
+  /* A page as tall as the window. It comes over the one before, so it has the ground of the shell. */
+  .wui-app-shell:is([data-layout="phone"], [data-layout="phone-wide"]) .wui-app-shell__pane {
+    border-radius: 0;
+    background: var(--wui-surface-ambient), var(--wui-color-background);
+    box-shadow: var(--wui-elevation-5);
+  }
+  .wui-app-shell[data-layout="phone"] .wui-app-shell__pane {
+    inset-block: 0;
+    inset-inline: 0;
+    padding: var(--wui-app-shell-above) var(--wui-app-shell-after) 0 var(--wui-app-shell-before);
+  }
+  .wui-app-shell[data-layout="phone"] .wui-app-shell__pane:dir(rtl) {
+    padding: var(--wui-app-shell-above) var(--wui-app-shell-before) 0 var(--wui-app-shell-after);
+  }
+  .wui-app-shell:is([data-layout="phone"], [data-layout="phone-wide"]) .wui-app-shell__pane-body {
+    border-radius: 0;
+  }
+  .wui-app-shell:is([data-layout="phone"], [data-layout="phone-wide"]) .wui-app-shell__pane-bar {
+    block-size: 3.75rem;
+    padding-inline: var(--wui-spacing-4);
+  }
+  .wui-app-shell[data-layout="phone"] .wui-app-shell__pane-body {
+    --wui-app-shell-dock: calc(var(--wui-app-shell-player, 0px) + var(--wui-app-shell-base, 0px));
+  }
+  /* Its dock is out of the window. */
+  .wui-app-shell[data-layout="phone"]:not([data-actions])
+    .wui-app-shell__pane[data-kind="full"]
+    .wui-app-shell__pane-body {
+    --wui-app-shell-dock: 0px;
+  }
+  /*
+   * One with actions of its own (a book): its bar and the dock lie over the text, and come and go
+   * as one. No line of the text moves with them; one that stays under it stands on the dock.
+   */
+  .wui-app-shell[data-layout="phone"][data-actions]
+    .wui-app-shell__pane[data-kind="full"]
+    .wui-app-shell__pane-body {
+    --wui-scroll-inset-start: 3.75rem;
+  }
+  .wui-app-shell[data-layout="phone"][data-actions][data-dock-hidden]
+    .wui-app-shell__pane[data-kind="full"]
+    .wui-app-shell__pane-body {
+    --wui-app-shell-end: var(--wui-app-shell-below);
+  }
+  .wui-app-shell[data-layout="phone"][data-actions]
+    .wui-app-shell__pane[data-kind="full"]
+    .wui-app-shell__pane-bar {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: calc(3.75rem + var(--wui-app-shell-above));
+    padding-block-start: var(--wui-app-shell-above);
+    background-color: var(--wui-surface-glass);
+    backdrop-filter: var(--wui-surface-glass-filter);
+  }
+  .wui-app-shell[data-layout="phone"][data-actions][data-dock-hidden]
+    .wui-app-shell__pane[data-kind="full"]
+    .wui-app-shell__pane-bar {
+    translate: 0 -100%;
+  }
+
+  /* ── A phone on its side: a strip of icons ─────────────────────────────────────────────────── */
+
+  .wui-app-shell[data-layout="phone-wide"] {
+    --wui-app-shell-gutter: var(--wui-spacing-4);
+  }
+  .wui-app-shell[data-layout="phone-wide"]::before {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    inset-block: var(--wui-app-shell-gap);
+    inset-inline-start: calc(var(--wui-app-shell-gap) + var(--wui-app-shell-before));
+    inline-size: calc(var(--wui-app-shell-nav, 0px) - var(--wui-app-shell-gap));
+    border-radius: var(--wui-shape-radius-island);
+    background-color: var(--wui-surface-glass);
+    box-shadow:
+      0 0 0 1px var(--wui-surface-line),
+      var(--wui-elevation-2);
+  }
+  .wui-app-shell[data-layout="phone-wide"]
+    :is(.wui-app-shell__nav, .wui-app-shell__actions, .wui-app-shell__dock:not([data-lent])) {
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .wui-app-shell[data-layout="phone-wide"]
+    :is(
+      .wui-app-shell__nav,
+      .wui-app-shell__actions,
+      .wui-app-shell__dock:not([data-lent])
+    )::before {
+    content: none;
+  }
+  /* The cells are as high as they are, and the player has the rest (`--wui-app-shell-cells`). */
+  .wui-app-shell[data-layout="phone-wide"] :is(.wui-app-shell__nav, .wui-app-shell__actions) {
+    inset-block: auto max(var(--wui-app-shell-gap), var(--wui-app-shell-below));
+    max-block-size: calc(100% - 2 * var(--wui-app-shell-gap));
+    padding-block: 0 var(--wui-spacing-1);
+    overflow: clip;
+  }
+  .wui-app-shell[data-layout="phone-wide"] .wui-app-shell__actions {
+    justify-content: flex-end;
+  }
+  .wui-app-shell[data-layout="phone-wide"]
+    :is(.wui-app-shell__nav-items, .wui-app-shell__nav-item, .wui-app-shell__nav-link) {
+    flex: none;
+    inline-size: 100%;
+    margin: 0;
+  }
+  .wui-app-shell[data-layout="phone-wide"] .wui-app-shell__nav-pinned {
+    inline-size: 100%;
+  }
+  .wui-app-shell[data-layout="phone-wide"] .wui-app-shell__nav-link {
+    min-block-size: 2.75rem;
+    padding-block: 0;
+  }
+  .wui-app-shell[data-layout="phone-wide"] .wui-app-shell__nav-link[aria-current] {
+    background-color: transparent;
+  }
+  .wui-app-shell[data-layout="phone-wide"] .wui-app-shell__nav-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* The first of its children stands lowest; one with no room left wraps out of sight. */
+  .wui-app-shell[data-layout="phone-wide"] .wui-app-shell__dock {
+    inset-block: calc(var(--wui-app-shell-gap) + var(--wui-app-shell-above))
+      calc(var(--wui-app-shell-cells, 0px) + var(--wui-app-shell-gap));
+    inset-inline: calc(var(--wui-app-shell-gap) + var(--wui-app-shell-before)) auto;
+    inline-size: calc(var(--wui-app-shell-nav, 0px) - var(--wui-app-shell-gap));
+    margin: 0;
+    block-size: auto;
+    padding: var(--wui-spacing-2) 0 0;
+    display: flex;
+    flex-flow: column-reverse wrap;
+    align-content: center;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--wui-spacing-1);
+    overflow: clip;
+  }
+  /* The places stand on the content, and go up with it. */
+  .wui-app-shell[data-layout="phone-wide"] .wui-app-shell__index {
+    translate: 0 calc(-1 * var(--wui-app-shell-row-gone, 0px));
+  }
+  .wui-app-shell[data-layout="phone-wide"] :is(.wui-app-shell__main, .wui-app-shell__pane-body) {
+    --wui-app-shell-end: var(--wui-app-shell-below);
+    --wui-scroll-inset-end: calc(1rem + var(--wui-app-shell-below));
+  }
+  .wui-app-shell[data-layout="phone-wide"] .wui-app-shell__main {
+    --wui-scroll-inset-start: var(--wui-app-shell-row, 0px);
+    inset-block: var(--wui-app-shell-above) 0;
+  }
+  .wui-app-shell[data-layout="phone-wide"] .wui-app-shell__pane {
+    inset-block: var(--wui-app-shell-above) 0;
+  }
+
+  /*
+   * The dock over a dialog that covers the window and leaves it in reach (`keepShellDock`): in the
+   * top layer, along the bottom of it, with nothing of its own behind it.
+   */
+  .wui-app-shell[data-layout] .wui-app-shell__dock[data-lent] {
+    position: fixed;
+    z-index: calc(var(--wui-zIndex-modal) + 1);
+    inset: auto 0 0;
+    inline-size: auto;
+    block-size: calc(var(--wui-app-shell-player, 0px) + var(--wui-app-shell-below));
+    margin: 0;
+    max-inline-size: none;
+    padding-block: 0 var(--wui-app-shell-below);
+    border: 0;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    color: var(--wui-color-foreground);
+    translate: none;
+  }
+
+  /* ── Motion ────────────────────────────────────────────────────────────────────────────────── */
+
+  @keyframes wui-app-shell-notice-in {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+      scale: 0.96;
+    }
+  }
+
+  .wui-app-shell :is(.wui-app-shell__nav-link, .wui-app-shell__index-button) {
+    transition-property: background-color, color, opacity;
+    transition-duration: var(--wui-motion-duration-fast);
+    transition-timing-function: var(--wui-motion-easing-standard);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-app-shell__nav::after,
+    .wui-app-shell__index-list::before {
+      transition-property: inset-block-start, inset-inline-start, inline-size, block-size;
+      transition-duration: var(--wui-motion-duration-slow);
+      transition-timing-function: var(--wui-motion-easing-emphasized);
+    }
+  }
+  /* What can be done with what is open fades in as the navigation fades out, on the same ground. */
+  .wui-app-shell:is([data-layout="phone"], [data-layout="phone-wide"])
+    .wui-app-shell__nav[inert]
+    .wui-app-shell__nav-link {
+    opacity: 0;
+  }
+  .wui-app-shell:is([data-layout="phone"], [data-layout="phone-wide"]) .wui-app-shell__actions {
+    transition: opacity var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+  }
+  @starting-style {
+    .wui-app-shell:is([data-layout="phone"], [data-layout="phone-wide"]) .wui-app-shell__actions {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* As one piece. Another layout is there at once (Core sets `--wui-app-shell-glide` to none). */
+    .wui-app-shell[data-layout="phone"]
+      :is(.wui-app-shell__nav, .wui-app-shell__dock, .wui-app-shell__pane-bar) {
+      transition: translate var(--wui-app-shell-glide, var(--wui-motion-duration-base))
+        var(--wui-motion-easing-emphasized);
+    }
+    .wui-app-shell[data-layout="phone"] .wui-app-shell__index,
+    .wui-app-shell[data-layout="phone"]::after {
+      transition-property: translate, block-size, opacity;
+      transition-duration: var(--wui-app-shell-glide, var(--wui-motion-duration-base));
+      transition-timing-function: var(--wui-motion-easing-emphasized);
+    }
+    .wui-app-shell[data-layout="phone"] .wui-app-shell__actions {
+      transition-property: opacity, translate;
+      transition-duration:
+        var(--wui-motion-duration-fast), var(--wui-app-shell-glide, var(--wui-motion-duration-base));
+      transition-timing-function:
+        var(--wui-motion-easing-standard), var(--wui-motion-easing-emphasized);
+    }
+    /* Let go too soon, a pane goes back up; pulled away, it fades out where it was let go. */
+    .wui-app-shell__pane {
+      transition: transform var(--wui-motion-duration-base) var(--wui-motion-easing-emphasized);
+    }
+    .wui-app-shell__pane[data-dragging] {
+      transition: none;
+    }
+    .wui-app-shell__pane[aria-hidden="true"] {
+      transition: transform 0s var(--wui-motion-duration-slower);
+    }
+    /* The first time there is something to play, it comes up from behind the navigation. */
+    @starting-style {
+      .wui-app-shell[data-layout="phone"] .wui-app-shell__dock:not([data-lent]) {
+        translate: 0 100%;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .wui-app-shell__nav-link[aria-current],
+    .wui-app-shell__index-item--current .wui-app-shell__index-button {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .wui-app-shell__nav-dot {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+    /* The lines that are drawn as shadows. */
+    .wui-app-shell
+      :is(.wui-app-shell__nav, .wui-app-shell__dock:not([data-lent]), .wui-app-shell__pane) {
+      outline: 1px solid CanvasText;
+    }
+    .wui-app-shell :is(.wui-app-shell__nav::after, .wui-app-shell__index-list::before) {
+      display: none;
+    }
+  }
+
+  /* ── What it says at the edge of the dock ──────────────────────────────────────────────────── */
+
+  /* As wide as what it is said to (Core's `placeNotice`), and its end on that edge. */
+  .wui-app-shell-notice {
+    position: fixed;
+    z-index: var(--wui-zIndex-toast);
+    box-sizing: border-box;
+    inset-block-end: 0;
+    inset-inline-start: var(--wui-app-shell-notice-start, 0px);
+    inline-size: var(--wui-app-shell-notice-width, 100%);
+    padding-block: var(--wui-spacing-4) var(--wui-spacing-2\.5);
+    padding-inline: var(--wui-spacing-4);
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    translate: 0 calc(-1 * var(--wui-app-shell-notice-end, 0px));
+  }
+  .wui-app-shell-notice__body {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: max(2.75rem, var(--wui-size-target));
+    margin-block-end: var(--wui-app-shell-notice-below, 0px);
+    padding-block: var(--wui-spacing-1);
+    padding-inline: var(--wui-spacing-6);
+    border-radius: min(1.5rem, var(--wui-shape-radius-control) * 3);
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-4);
+    background-color: var(--wui-color-foreground);
+    box-shadow: var(--wui-elevation-4);
+    color: var(--wui-color-background);
+    font-size: var(--wui-font-size-sm);
+    overflow-wrap: anywhere;
+    /* Closed it stays on the page, empty: a screen reader says what is written into it later. */
+    opacity: 0;
+    transition: opacity var(--wui-motion-duration-fast) var(--wui-motion-easing-accelerated);
+  }
+  .wui-app-shell-notice[data-state="open"] .wui-app-shell-notice__body {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .wui-app-shell-notice__action {
+    flex: none;
+    min-block-size: max(2.5rem, var(--wui-size-target));
+    min-inline-size: var(--wui-size-target);
+    border-radius: var(--wui-shape-radius-md);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+    text-underline-offset: 4px;
+  }
+  .wui-app-shell-notice__action:focus-visible {
+    outline-offset: -3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* It goes up and down with the dock it stands on. */
+    .wui-app-shell-notice {
+      transition: translate var(--wui-motion-duration-base) var(--wui-motion-easing-emphasized);
+    }
+    /* Out of the edge as it opens; as it closes it only fades. */
+    .wui-app-shell-notice[data-state="open"]:not(
+        [data-wui-motion="reduced"],
+        [data-wui-motion="reduced"] *
+      )
+      .wui-app-shell-notice__body {
+      transition-duration: 0s;
+      animation: wui-app-shell-notice-in var(--wui-motion-duration-base)
+        var(--wui-motion-easing-emphasized);
+    }
+  }
+  @media (forced-colors: active) {
+    .wui-app-shell-notice__body {
+      border: 1px solid CanvasText;
+      border-block-end: 0;
+    }
+  }
+}

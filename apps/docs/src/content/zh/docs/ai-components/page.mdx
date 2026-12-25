@@ -190,6 +190,29 @@ const [decision, setDecision] = useState<"pending" | "approved" | "denied" | "ed
 - 默认以内联形式（`role="region"`）显示，适合会话中的非模态审批，并保留用户已有的输入焦点。使用 `presentation="dialog"` 时渲染为 `alertdialog`，Tab 焦点限制在对话框内。
 - 组件使用礼貌播报（例如“Approval needed: …”）提示待审批操作，随后播报决定。操作完成后按钮消失，如果焦点原先位于按钮上，则将焦点移至结果。
 
+如果外层的卡片、底部面板或列表行已经有边框和内边距，设置 `variant="bare"` 可以去掉确认组件自己的。以对话框呈现时始终带有边框。
+
+```tsx
+import { useState } from "react";
+import { Card } from "@weiui/react";
+import { AiProvider, Confirmation } from "@weiui/react/ai";
+
+const [decision, setDecision] = useState<"pending" | "approved" | "denied">("pending");
+
+<AiProvider>
+  <Card variant="flat">
+    <Confirmation
+      variant="bare"
+      title="Send the report to 3 people?"
+      description="Ana, Bo and Chen get it by email."
+      status={decision}
+      onApprove={() => setDecision("approved")}
+      onDeny={() => setDecision("denied")}
+    />
+  </Card>
+</AiProvider>
+```
+
 ## 不可信内容
 
 模型输出、工具输入和输出、来源标题与摘要以及文件名都可能包含不可信数据。组件默认将这些信息按安全的方式渲染。如下表所示，涉及外部链接及图片时也会执行相应检查。

@@ -1,0 +1,53 @@
+import {
+  createListItemController,
+  type ListItemAction,
+  type ListItemController,
+} from "@weiui/core";
+import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { readDirection } from "../../utils/page";
+
+export interface UseListItemOptions<Action extends ListItemAction = ListItemAction> {
+  /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
+  href?: string;
+  /**
+   * Called when the item is chosen. With `href`, in place of following the link here; a press that
+   * asks for a new tab is still the browser's.
+   */
+  onSelect?: () => void;
+  /** Out of reach: it cannot be chosen, nor swiped. */
+  disabled?: boolean;
+  /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
+  selected?: boolean;
+  /** Whether it is the current one, what plays or runs now: its title takes the accent colour. */
+  current?: boolean;
+  /** What swiping it towards the end of the line does, by finger or pen. */
+  swipeStart?: Action;
+  /** What swiping it towards the start of the line does, by finger or pen. */
+  swipeEnd?: Action;
+}
+
+/**
+ * Core's list item, bound to the calling component: it renders again as a finger moves the item
+ * aside, and the controller always reads the options of the latest render.
+ */
+export function useListItem<Action extends ListItemAction>(
+  options: UseListItemOptions<Action>,
+): ListItemController<Action> {
+  const latest = useLatest(options);
+  const [controller] = useCoreController(() =>
+    createListItemController<Action>({
+      href: () => latest.current.href,
+      // Read as it is now: whether there is one decides what the title is.
+      get onSelect() {
+        return latest.current.onSelect;
+      },
+      disabled: () => latest.current.disabled ?? false,
+      selected: () => latest.current.selected ?? false,
+      current: () => latest.current.current ?? false,
+      swipeStart: () => latest.current.swipeStart,
+      swipeEnd: () => latest.current.swipeEnd,
+      direction: readDirection,
+    }),
+  );
+  return controller;
+}

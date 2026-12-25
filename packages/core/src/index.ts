@@ -1,4 +1,5 @@
 export * from "./anatomy";
+export * from "./app-shell-dock";
 export * from "./avatar";
 export * from "./collection";
 export * from "./component-defaults";
@@ -14,6 +15,8 @@ export * from "./layer";
 export * from "./live";
 export * from "./overlay";
 export * from "./positioning";
+export { watchSheetDrag } from "./press";
 export * from "./registry";
+export * from "./spacing";
 export * from "./standard-schema";
 export * from "./store";

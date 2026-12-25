@@ -1,0 +1,15 @@
+WuiProseElement	class WuiProseElement extends WuiElement<WuiProseEventMap>
+WuiProseElement.family	static readonly family: Family
+WuiProseElement.indent	indent: boolean
+WuiProseElement.mark	mark: ProsePhrase | undefined
+WuiProseElement.measure	measure: string | number | undefined
+WuiProseElement.onPhrase	onPhrase: ((index: number, phrase: ProsePhrase) => void) | undefined
+WuiProseElement.phrases	phrases: readonly ProsePhrase[] | undefined
+WuiProseElement.size	size: ProseSize
+WuiProseEventMap	interface WuiProseEventMap extends HTMLElementEventMap
+WuiProseEventMap."phrase-press"	"phrase-press": CustomEvent<{ index: number; } & ProsePhrase>
+defineProse	function defineProse(): void
+internal:Family	as in elements/index.sig.txt
+internal:ProsePhrase	as in core/index.sig.txt
+internal:ProseSize	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

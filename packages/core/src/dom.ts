@@ -123,6 +123,23 @@ export function ownParts(
   );
 }
 
+/** An element's box, in the coordinates pointer events use; `undefined` for anything else. */
+export function measureElement(
+  element: unknown,
+): { left: number; top: number; width: number; height: number } | undefined {
+  if (typeof (element as Partial<Element> | null)?.getBoundingClientRect !== "function")
+    return undefined;
+  const box = (element as Element).getBoundingClientRect();
+  return { left: box.left, top: box.top, width: box.width, height: box.height };
+}
+
+/** The writing direction `element` is laid out in, as the stylesheet resolved it. */
+export function readDirection(element: unknown): "ltr" | "rtl" {
+  const view = (element as Partial<Element> | null)?.ownerDocument?.defaultView;
+  if (view === null || view === undefined) return "ltr";
+  return view.getComputedStyle(element as Element).direction === "rtl" ? "rtl" : "ltr";
+}
+
 /**
  * Whether `href` leads off the site: an absolute `http(s)` or protocol-relative address, or a
  * `mailto:` or `tel:` one. A link to one opens in a new tab, and says so with its icon.
@@ -133,12 +150,13 @@ export function isExternalHref(href: string | null | undefined): boolean {
 }
 
 /**
- * A CSS length from a number (pixels) or any CSS length as written; `undefined` stays unset (a
- * skeleton's `width`).
+ * A CSS length from a number (pixels), also one an attribute gives as its text, or any CSS length as
+ * written; `undefined` stays unset (a skeleton's `width`).
  */
 export function cssLength(value: string | number | null | undefined): string | undefined {
-  if (value === null || value === undefined || value === "") return undefined;
-  return typeof value === "number" ? `${value}px` : value;
+  const length = String(value ?? "").trim();
+  if (length === "") return undefined;
+  return Number.isNaN(Number(length)) ? length : `${length}px`;
 }
 
 /**

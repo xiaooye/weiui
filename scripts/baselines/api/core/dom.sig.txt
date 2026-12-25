@@ -47,10 +47,12 @@ hasControlLabel	function hasControlLabel(element: Element): boolean
 isExternalHref	function isExternalHref(href: string | null | undefined): boolean
 isKeyboardFocusable	function isKeyboardFocusable(element: Element): boolean
 isPartElement	function isPartElement(value: unknown): value is PartElement
+measureElement	function measureElement(element: unknown): { left: number; top: number; width: number; height: number; } | undefined
 mergeDOMProps	function mergeDOMProps(...items: readonly WeiDOMProps[]): WeiDOMProps
 outsideRootMessage	function outsideRootMessage(root: string, part: string | undefined, pkg: string): string
 ownParts	function ownParts(root: PartElement, component: string, part: string, filter?: string): PartElement[]
 partSelector	function partSelector(component: string, part: string): string
+readDirection	function readDirection(element: unknown): "ltr" | "rtl"
 registerUniqueValue	function registerUniqueValue(group: object, component: string, item: string, value: string): () => void
 semanticPart	function semanticPart(component: string, part: string, options?: SemanticPartOptions): Record<string, WeiAttributeValue>
 textContentOf	function textContentOf(element: { textContent: string | null; } | null | undefined): string

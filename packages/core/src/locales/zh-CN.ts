@@ -143,6 +143,16 @@ export const zhCN: WeiLocalePack = {
       "working.elapsed": "{seconds} 秒",
     },
     alert: { dismiss: "关闭" },
+    appShell: {
+      skip: "跳到内容",
+      nav: "主导航",
+      index: "来源",
+      main: "内容",
+      dock: "播放条",
+      actions: "这一条的操作",
+      expand: "展开",
+      back: "返回",
+    },
     avatar: { more: (count, format) => `还有 ${format.number(count)} 个` },
     bottomNav: { label: "底部导航" },
     breadcrumb: { label: "面包屑导航", more: "更多项目" },
@@ -211,6 +221,7 @@ export const zhCN: WeiLocalePack = {
       presets: "预设",
     },
     dialog: { close: "关闭" },
+    drawer: { expand: "展开", collapse: "收起", back: "返回" },
     editor: {
       placeholder: "输入内容…",
       toolbar: "格式选项",
@@ -263,6 +274,7 @@ export const zhCN: WeiLocalePack = {
       summary: (count, format) => `有 ${format.number(count)} 个问题`,
       validating: "正在检查…",
     },
+    image: { failed: "图没取到", retry: "图没取到，点一下重试" },
     input: {
       clear: "清除输入",
       showPassword: "显示密码",
@@ -302,6 +314,7 @@ export const zhCN: WeiLocalePack = {
       modNeutral: "Ctrl/⌘",
       shortcut: (keys) => keys.join(" + "),
     },
+    listItem: { selected: "正在看" },
     multiSelect: {
       placeholder: "请选择…",
       search: "搜索",
@@ -329,10 +342,12 @@ export const zhCN: WeiLocalePack = {
     },
     popover: { close: "关闭" },
     progressBar: { label: "进度" },
+    prose: { selection: "选中的文字" },
     rating: {
       label: "评分",
       value: (stars, format) => `${format.number(stars)} 星`,
     },
+    scrollArea: { previous: "往前翻", next: "往后翻" },
     select: { placeholder: "请选择…" },
     sidebar: { toggle: "切换侧边栏" },
     slider: {
@@ -343,6 +358,7 @@ export const zhCN: WeiLocalePack = {
           : position === count
             ? `${label}最大值`
             : `${label} ${format.number(position)}`,
+      segment: (value, name) => `${value}，${name}`,
     },
     speedDial: { label: "快捷操作", open: "展开操作", close: "收起操作" },
     spinner: { label: "加载中" },

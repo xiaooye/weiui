@@ -89,13 +89,15 @@ describe("layout props", () => {
     }
   }
 
-  it("Grid writes what CSS writes freely as an inline style of that one property, through Core", () => {
+  it("Grid writes what CSS writes freely, and its padding, as an inline style of that one property, through Core", () => {
     expect(grid.parts.Grid?.style).toEqual({
       "grid-template-columns": core("gridTracks", prop("templateColumns"), prop("columns")),
       "grid-template-rows": core("gridTracks", prop("templateRows"), prop("rows")),
       "grid-template-areas": core("cssValue", prop("templateAreas")),
       "grid-auto-columns": core("cssValue", prop("autoColumns")),
       "grid-auto-rows": core("cssValue", prop("autoRows")),
+      "padding-inline": core("spacingInset", prop("paddingInline")),
+      "padding-block": core("spacingInset", prop("paddingBlock")),
     });
     expect(gridItem.parts.GridItem?.style).toEqual({
       "grid-column": core("gridLine", prop("column"), prop("columnSpan"), prop("area")),

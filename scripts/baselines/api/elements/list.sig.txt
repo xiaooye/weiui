@@ -1,0 +1,7 @@
+WuiListElement	class WuiListElement extends WuiVisualElement
+WuiListElement.density	density: "dense" | "comfortable" | "relaxed"
+WuiListElement.family	static readonly family: VisualFamily
+WuiListElement.label	label: string | undefined
+defineList	function defineList(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

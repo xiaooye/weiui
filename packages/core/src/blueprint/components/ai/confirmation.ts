@@ -87,6 +87,15 @@ export const confirmation = blueprint({
       tag: "div",
       part: "root",
       ref: "root",
+      props: {
+        variant: {
+          type: { oneOf: ["framed", "bare"] },
+          default: "framed",
+          description:
+            "`framed`: a card of its own, its edge in the color of a warning. `bare`: no edge, ground or padding, where what holds it has them; a dialog is framed always.",
+        },
+      },
+      attrs: { "data-variant": ifElse(eq(prop("variant"), "bare"), "bare", none) },
       events: ["approve", "deny", "edit"],
       focus: { trap: call("isDialog") },
       effects: [

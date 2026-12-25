@@ -234,6 +234,8 @@ export interface ProvidedOptionPlan {
 export interface SlotPlan {
   readonly name: string;
   readonly scope: Readonly<Record<string, Expr>>;
+  /** It is in an `each`: rendered once for each entry of a list. */
+  readonly repeated?: true;
 }
 
 /** What a part reads besides its own props. */
@@ -316,7 +318,7 @@ export interface PartPlan {
    */
   readonly numbers?: readonly string[];
   readonly layer?: LayerSpec;
-  /** Its element is rendered where Core's `toastPlace` says. (Added 2026-12-24.) */
+  /** Its element is rendered where Core's `toastPlace` says. */
   readonly host?: "toasts";
   readonly focus?: FocusSpec;
   readonly outsidePress?: readonly Expr[];
@@ -387,6 +389,8 @@ export interface ComponentPlan {
    * component, given the root's `announce`, when no provider is above it.
    */
   readonly provider?: "ai";
+  /** The blueprint's `exposes`: controller methods on the component itself. */
+  readonly exposes?: readonly string[];
 }
 
 /* ── Building it ─────────────────────────────────────────────────────────────────────────────── */
@@ -471,6 +475,24 @@ export function refsIn(value: unknown, out: Ref[] = []): Ref[] {
   return out;
 }
 
+/**
+ * What the part's event carries (`emit("select", prop("value"))`), and its name: the prop's it is,
+ * or that another only stands in for (`fallback(prop("value"), prop("label"))`), else `detail`.
+ * `undefined` where it carries nothing.
+ */
+export function eventDetail(
+  part: Pick<PartPlan, "render" | "effects">,
+  event: string,
+): { readonly name: string; readonly of: Expr } | undefined {
+  for (const ref of refsIn([part.render, part.effects]))
+    if (ref.$ === "emit" && ref.event === event && ref.detail !== undefined) {
+      const of = ref.detail;
+      const first = isRef(of) && of.$ === "fallback" ? of.of[0] : of;
+      return { name: isRef(first) && first.$ === "prop" ? first.name : "detail", of };
+    }
+  return undefined;
+}
+
 /** Every element node inside `nodes`, nested ones included. */
 function elementsIn(nodes: readonly PlanNode[], out: PlanElement[] = []): PlanElement[] {
   for (const node of nodes) {
@@ -488,19 +510,24 @@ function elementsIn(nodes: readonly PlanNode[], out: PlanElement[] = []): PlanEl
   return out;
 }
 
-function slotsIn(nodes: readonly PlanNode[], out: SlotPlan[] = []): SlotPlan[] {
+function slotsIn(
+  nodes: readonly PlanNode[],
+  out: SlotPlan[] = [],
+  repeated: { repeated?: true } = {},
+): SlotPlan[] {
   for (const node of nodes) {
     if (typeof node === "string") continue;
     if (node.$ === "slot") {
       const name = node.name ?? "default";
-      if (!out.some((slot) => slot.name === name)) out.push({ name, scope: node.scope ?? {} });
-      slotsIn(node.fallback ?? [], out);
-    } else if (node.$ === "el") slotsIn(node.children ?? [], out);
+      if (!out.some((slot) => slot.name === name))
+        out.push({ name, scope: node.scope ?? {}, ...repeated });
+      slotsIn(node.fallback ?? [], out, repeated);
+    } else if (node.$ === "el") slotsIn(node.children ?? [], out, repeated);
     else if (node.$ === "when") {
-      slotsIn(node.show, out);
-      slotsIn(node.otherwise ?? [], out);
-    } else if (node.$ === "each") slotsIn(node.children, out);
-    else if (node.$ === "use") slotsIn(useContent(node), out);
+      slotsIn(node.show, out, repeated);
+      slotsIn(node.otherwise ?? [], out, repeated);
+    } else if (node.$ === "each") slotsIn(node.children, out, { repeated: true });
+    else if (node.$ === "use") slotsIn(useContent(node), out, repeated);
   }
   return out;
 }
@@ -983,6 +1010,12 @@ function planOne(
     ...(spec?.methods ?? []).map((entry) => entry.name),
     ...(spec?.parts ?? []).flatMap((part) => part.methods),
   ]);
+
+  for (const name of blueprint.exposes ?? [])
+    if (!methods.has(name))
+      problems.push(
+        `${where(context)}: exposes "${name}", which is not a method of its controller`,
+      );
 
   // Which spec parts are rendered, by whom; which refs are declared, by whom.
   const rendered = new Set<string>();
@@ -1496,6 +1529,13 @@ function planOne(
     }
     if (part.forward !== undefined && !ownRefs.has(part.forward))
       problems.push(`${here}: forward "${part.forward}" names no element of its own`);
+    walk(render, (list) => {
+      if (list.$ !== "each") return;
+      walk(list.children, (node) => {
+        if (node.$ === "slot" && (node.name ?? "default") === "default" && node.fallback)
+          problems.push(`${here}: the default slot of a list (\`each\`) takes no fallback`);
+      });
+    });
 
     const local = [...ownRefs].filter((ref) => !sharedRefs.has(ref));
     const indexer = indexedBy.get(name);
@@ -1644,6 +1684,7 @@ function planOne(
     ...(blueprint.entry === undefined ? {} : { entry: blueprint.entry }),
     ...(blueprint.typeParameters === undefined ? {} : { typeParameters: blueprint.typeParameters }),
     ...(blueprint.provider === undefined ? {} : { provider: blueprint.provider }),
+    ...(blueprint.exposes === undefined ? {} : { exposes: blueprint.exposes }),
   };
 }
 
@@ -1869,9 +1910,12 @@ export function exprType(expr: Expr, part: PartPlan, plan: ComponentPlan): strin
     case "fallback": {
       const types = expr.of.map((each) => exprType(each, part, plan));
       if (types.length === 0 || types.includes("unknown")) return "unknown";
-      return types
-        .map((type, at) => (at === types.length - 1 ? type : `NonNullable<${type}>`))
-        .join(" | ");
+      const given = types.map((type, at) =>
+        at === types.length - 1
+          ? type
+          : (/^(\w+) \| undefined$/.exec(type)?.[1] ?? `NonNullable<${type}>`),
+      );
+      return [...new Set(given)].join(" | ");
     }
     // A list of values (added 2026-12-17, AI round): an empty one holds nothing.
     case "list": {

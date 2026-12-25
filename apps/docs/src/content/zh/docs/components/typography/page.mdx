@@ -1,16 +1,19 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { HeadingDemo } from "../../../../../components/demos/HeadingDemo";
 import { TextDemo } from "../../../../../components/demos/TextDemo";
+import { TextLinesDemo } from "../../../../../components/demos/TextLinesDemo";
+import { TextFocusDemo } from "../../../../../components/demos/TextFocusDemo";
+import { ProseDemo } from "../../../../../components/demos/ProseDemo";
 import { LabelDemo } from "../../../../../components/demos/LabelDemo";
 
 # 文本与排版
 
-用 Heading 建立内容层级，用 Text 呈现正文和辅助信息，用 Label 为表单控件提供名称。这些组件共享同一套字体样式。
+用 Heading 建立内容层级，用 Text 呈现正文和辅助信息，用 Prose 排版整篇文章，用 Label 为表单控件提供名称。这些组件共享同一套字体样式。
 
 ## 安装
 
 ```tsx
-import { Heading, Text, Label } from "@weiui/react";
+import { Heading, Text, Prose, Label } from "@weiui/react";
 ```
 
 ## 标题（Heading）
@@ -47,6 +50,18 @@ import { Heading } from "@weiui/react";
 | 5 | `<h5>` | `wui-heading--5` | `--wui-font-size-lg`，semibold |
 | 6 | `<h6>` | `wui-heading--6` | `--wui-font-size-base`，semibold |
 
+### 单独设置字号与行数
+
+`level` 是标题在页面大纲中的级别，屏幕阅读器据此导航。这个级别与需要的字号不一致时，用 `size` 指定外观对应的级别，`"display"` 比所有级别都大，用于页面开头的几个字。`lines` 限制长标题的行数，超出的部分以省略号结尾，屏幕阅读器仍会读出全文。
+
+```tsx
+import { Heading } from "@weiui/react";
+
+<Heading level={3} size={5} lines={1}>
+  The light goes out over the northern breakwater
+</Heading>
+```
+
 <ApiReference component="Heading" />
 
 ---
@@ -73,7 +88,161 @@ import { Text } from "@weiui/react";
 <Text color="success">Success message</Text>
 ```
 
+### 行数、行高与数字
+
+`lines` 限制显示的行数，适合列表中的摘要。`leading` 设置行高。`numeric` 使用等宽数字，时间跳动时旁边的内容不会移动。
+
+<Preview label="限制行数的标题与摘要">
+  <TextLinesDemo />
+</Preview>
+
+```tsx
+import { Heading, Stack, Text } from "@weiui/react";
+
+<Stack direction="row" gap={4} alignItems="baseline" justifyContent="space-between">
+  <Heading level={3} size={5} lines={1}>
+    The light goes out over the northern breakwater
+  </Heading>
+  <Text as="span" size="sm" color="muted" numeric>
+    1:08:11
+  </Text>
+</Stack>
+<Text size="sm" leading="relaxed" lines={2}>
+  Nobody has been up the tower for a year, and the lamp was cleaned this morning. Two people say
+  they saw it burn, and they do not agree on the night.
+</Text>
+```
+
+### 轮流成为当前行的文本
+
+`focus` 用于每次只突出其中一行的文本，例如歌词。每一行始终占用原始尺寸的空间，切换当前行时其他内容不会移动，等待中的行显示为淡色并缩小到四分之三。不设置 `focus` 时是普通文本。
+
+<Preview label="逐行切换的歌词">
+  <TextFocusDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Button, Stack, Text } from "@weiui/react";
+
+const lyrics = ["The lamps go out along the quay", "One by one, and none for me"];
+const [now, setNow] = useState(0);
+
+<Stack gap={2}>
+  {lyrics.map((line, index) => (
+    <Text key={line} size="2xl" weight="semibold" focus={index === now}>
+      {line}
+    </Text>
+  ))}
+</Stack>
+<Button onClick={() => setNow((now + 1) % lyrics.length)}>Next line</Button>
+```
+
 <ApiReference component="Text" />
+
+---
+
+## 文章（Prose）
+
+<Runtimes name="Prose" />
+
+<RuntimeTabs component="Prose" />
+
+为普通 HTML 写成的文章排版。段落、标题、列表、引用、链接、图片、表格和代码的字号、间距与行高都由它统一设置，放在文章中的组件保持自己的样式。
+
+<Preview label="逐句跟读的文章">
+  <ProseDemo />
+</Preview>
+
+```tsx
+import { Prose } from "@weiui/react";
+
+<Prose size="lg" measure="36em">
+  <h2>Reading a harbour at low water</h2>
+  <p>
+    The harbour looks different twice a day. At high water it is a sheet of grey with boats on it.
+  </p>
+  <blockquote>If you have to ask how deep it is, wait an hour.</blockquote>
+  <p>
+    Come in on a rising tide, and leave <a href="/charts">the map</a> in its drawer.
+  </p>
+</Prose>
+```
+
+### 字号、行宽与缩进
+
+`size` 可选用于帖子的 `base`、用于文章的 `lg`、用于书籍的 `xl`，也可传入读者选定的像素值，该值会随浏览器的文字大小缩放。`measure` 是每行的最大宽度，例如 `36em` 为 36 个汉字，设置后文章居中。`indent` 按中文书籍排版：段首缩进两个字，段落之间没有间距。
+
+### 已有的 HTML
+
+以字符串形式得到的 HTML，放进 `Prose` 内一个普通的 `div`。请先清理内容，`Prose` 只负责排版，不会移除任何标签。
+
+```tsx
+import { Prose } from "@weiui/react";
+
+const html = "<p>Come in on a rising tide.</p><p>Keep the green posts on your right.</p>";
+
+<Prose measure="36em">
+  <div dangerouslySetInnerHTML={{ __html: html }} />
+</Prose>
+```
+
+### 跟读
+
+`mark` 为文章中的一段文字着色，例如正在朗读的句子，不会添加元素。`from` 和 `to` 沿全文文字连续计数，段落之间不计任何字符。着色依赖 `CSS.highlights`（Chrome 和 Edge 105、Safari 17.2、Firefox 140 起支持），更早的浏览器只显示文章。
+
+`onPhrase` 报告按下的是第几句，朗读可以从那里继续。组件会自行划分句子。如果文本已有自己的分句，请通过 `phrases` 传入，让双方的序号一致。
+
+```tsx
+import { useState } from "react";
+import { Button, Prose } from "@weiui/react";
+
+const sentences = [
+  { from: 0, to: 22 },
+  { from: 23, to: 35 },
+  { from: 35, to: 64 },
+];
+const [now, setNow] = useState(0);
+
+<Prose phrases={sentences} mark={sentences[now]} onPhrase={setNow}>
+  <p>The tide turns at six. Wait for it.</p>
+  <p>Then keep to the green posts.</p>
+</Prose>
+<Button onClick={() => setNow((now + 1) % sentences.length)}>Next sentence</Button>
+```
+
+### 选中文字旁的操作
+
+`selection` 插槽的内容显示在选中文字的旁边，并通过 `text` 接收这段文字。点击其中的按钮不会取消选中。
+
+```tsx
+import { Button, Prose } from "@weiui/react";
+
+<Prose
+  selection={({ text }) => (
+    <Button
+      color="neutral"
+      variant="ghost"
+      size="sm"
+      onClick={() => navigator.clipboard.writeText(text)}
+    >
+      Copy
+    </Button>
+  )}
+>
+  <p>Weed halfway up a post means two metres there at high water.</p>
+</Prose>
+```
+
+<ApiReference component="Prose" />
+
+### Prose 无障碍
+
+- 文章就是你写的 HTML，标题、列表和引用按各自的语义朗读。请为图片提供 `alt`。
+- 着色只是画面效果，屏幕阅读器不会播报。
+- 按下某一句没有对应的按键，请另外提供作用相同的按钮，如示例中的 Previous sentence 和 Next sentence。
+- 选中文字旁的内容是一个名为“Selected text”的分组，位于文章末尾。
+- 强制颜色模式下，着色使用系统颜色。
 
 ---
 
@@ -106,4 +275,5 @@ import { Label } from "@weiui/react";
 
 - `Heading` 渲染正确的语义元素——请按文档顺序使用各级标题。
 - `Text` 默认是用于块级文本的 `<p>`；行内请用 `as="span"`。
+- 被 `lines` 截去的部分仍会由屏幕阅读器读出，也能被页内查找找到和复制。
 - `Label.required` 的标记是 `aria-hidden` 的；请在输入框上配 `aria-required`。

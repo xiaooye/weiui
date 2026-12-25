@@ -50,6 +50,25 @@
     z-index: 1;
   }
 
+  /* A menu that is a sheet on a phone covers the page there: where Core placed it, at its trigger
+     and in its inline style, gives way. */
+  @media (max-width: 40rem), ((pointer: coarse) and (max-height: 37.5rem)) {
+    [data-wui-component="menu"][data-part="content"][data-narrow="sheet"] {
+      position: fixed !important;
+      inset: 0 !important;
+      margin: 0 !important;
+      position-area: none !important;
+      position-try-fallbacks: none !important;
+    }
+  }
+
+  /* Nothing dims the page behind a popover, but its empty backdrop would lie over all of it, with
+     the `touch-action` of what the popover is written in: over a sheet, Chromium then sends the
+     sheet touches it can no longer keep from scrolling. */
+  :is([data-wui-layer="popover"], [data-wui-toast-host], .wui-app-shell__dock)::backdrop {
+    display: none;
+  }
+
   [data-wui-component] [data-part="content"]:focus-visible {
     outline: 3px solid var(--wui-color-ring);
     outline-offset: 2px;

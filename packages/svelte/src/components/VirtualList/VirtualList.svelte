@@ -1,0 +1,81 @@
+<!-- Generated from packages/core/src/blueprint/components/virtual-list.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 9d4d871cc21626b5 -->
+<!--
+@component
+A list of hundreds or thousands of rows, of which only those near the view are on the page. It stands in a ScrollArea.
+-->
+<script lang="ts">
+import { createVirtualListController, readDirection } from "@weiui/core";
+import { bindController, partProps } from "../../binding/core.svelte.ts";
+import { useSync, whileOn } from "../../binding/page.svelte.ts";
+import { ScrollAreaContext } from "../ScrollArea/context.ts";
+import { VirtualListContext } from "./context.ts";
+import { type VirtualListProps } from "./types.ts";
+
+let {
+  count,
+  getKey,
+  estimateSize = 48,
+  lanes,
+  minLaneWidth,
+  maxLanes,
+  gap = 0,
+  rowGap,
+  isHeading,
+  overscan = 1,
+  label,
+  children,
+  "aria-label": ariaLabelAttribute,
+  class: className,
+  ...rest
+}: VirtualListProps = $props();
+const scrollAreaContext = ScrollAreaContext.optional();
+let elementElement: HTMLElement | null = $state(null);
+const binding = bindController(() =>
+  createVirtualListController({
+    count: () => count,
+    get getKey() {
+      return getKey;
+    },
+    get estimateSize() {
+      return estimateSize;
+    },
+    lanes: () => lanes,
+    minLaneWidth: () => minLaneWidth,
+    maxLanes: () => maxLanes,
+    gap: () => gap,
+    rowGap: () => rowGap,
+    get isHeading() {
+      return isHeading;
+    },
+    overscan: () => overscan,
+    label: () => label ?? ariaLabelAttribute,
+    area: () => scrollAreaContext?.controller,
+    direction: readDirection,
+  }),
+);
+VirtualListContext.set(binding);
+whileOn(
+  () => true,
+  () => binding.controller.observe(elementElement),
+);
+useSync(
+  () => binding.controller.getRevision(),
+  () => binding.controller.rendered(),
+);
+export const scrollToKey = binding.controller.scrollToKey;
+</script>
+
+<div
+  {...partProps(binding.controller.getRootProps(), rest)}
+  bind:this={elementElement}
+  class={["wui-virtual-list", className]}
+>
+  {#each binding.controller.getItems() as row (row?.key)}
+    <div {...partProps(binding.controller.getItemProps(row))} class="wui-virtual-list__item">
+      <div {...partProps(binding.controller.getRowProps())} class="wui-virtual-list__row">
+        {@render children?.({ index: row?.index })}
+      </div>
+    </div>
+  {/each}
+</div>

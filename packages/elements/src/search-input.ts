@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/search-input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 16989f67800b402a
+// @generated 4fad36c08c0e93b9
 import { type InputPurpose, inputStrings } from "@weiui/core";
 import { createInputController } from "@weiui/core/controllers";
 import { clearInput } from "./runtime/actions.js";
@@ -39,6 +39,7 @@ const family: Family = {
               ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
                 String(x.p("size"))
               ],
+              ({ bare: "wui-input--bare" } as Record<string, string>)[String(x.p("variant"))],
             ],
             { hn: 1 },
           );
@@ -88,6 +89,7 @@ const family: Family = {
                 ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
                   String(x.p("size"))
                 ],
+                ({ bare: "wui-input--bare" } as Record<string, string>)[String(x.p("variant"))],
               ],
               {
                 a: {
@@ -218,6 +220,7 @@ const family: Family = {
       disabled: [1],
       readOnly: [1, false],
       size: [2, "md"],
+      variant: [2, "field"],
     },
     fw: ["input", "input"],
     rf: [["input", ["input", "input"]]],
@@ -299,6 +302,13 @@ export class WuiSearchInputElement extends WuiElement<WuiSearchInputEventMap> {
 
   /** @remarks Height, padding and typography scale of the input. */
   declare size: "sm" | "md" | "lg";
+
+  /**
+   * @remarks `bare` has no frame and no ground: the one field of a panel that is all about it. It
+   * has no focus ring either: the panel around it is what shows that one is in it, as a dialog
+   * that opens with it does.
+   */
+  declare variant: "field" | "bare";
 
   /**
    * The value now: setting it changes it without an event. Its attribute `value` is where it

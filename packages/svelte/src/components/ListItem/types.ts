@@ -1,0 +1,99 @@
+// Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
+// @generated 6c1936132a08715f
+import type { ListItemAction } from "@weiui/core";
+import type { Snippet } from "svelte";
+import type { SvelteHTMLElements } from "svelte/elements";
+
+/**
+ * One item: a title that is a link (`href`) or a button (`onSelect`) and takes a press anywhere
+ * on the item, and slots around it whose own controls keep theirs.
+ */
+export interface ListItemProps
+  extends Omit<
+    SvelteHTMLElements["div"],
+    | "children"
+    | "href"
+    | "disabled"
+    | "selected"
+    | "current"
+    | "swipeStart"
+    | "swipeEnd"
+    | "title"
+    | "description"
+    | "titleLines"
+    | "descriptionLines"
+    | "read"
+    | "unlined"
+    | "density"
+    | "status"
+    | "metaWidth"
+    | "trailingWidth"
+    | "variant"
+    | "color"
+    | "onSelect"
+    | "leading"
+    | "meta"
+    | "trailing"
+  > {
+  /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
+  href?: string;
+  /** Out of reach: it cannot be chosen, nor swiped. */
+  disabled?: boolean;
+  /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
+  selected?: boolean;
+  /** Whether it is the current one, what plays or runs now: its title takes the accent colour. */
+  current?: boolean;
+  /** What swiping it towards the end of the line does, by finger or pen. */
+  swipeStart?: ListItemAction<string>;
+  /** What swiping it towards the start of the line does, by finger or pen. */
+  swipeEnd?: ListItemAction<string>;
+  /**
+   * What the item is; the `title` slot can stand in for it. A snippet can stand in for the text.
+   */
+  title?: string | Snippet;
+  /**
+   * Smaller text under the title; the `description` slot can stand in for it. A snippet can stand
+   * in for the text.
+   */
+  description?: string | Snippet;
+  /** The most lines the title takes, the rest cut with an ellipsis. */
+  titleLines?: number;
+  /** The most lines the description takes, the rest cut with an ellipsis. */
+  descriptionLines?: number;
+  /** Whether it was opened before: its title is fainter. */
+  read?: boolean;
+  /** A row without the thin line over it, where a picture at its start keeps the rows apart. */
+  unlined?: boolean;
+  /** The room a row takes, over its List's. Default: the List's. */
+  density?: "dense" | "comfortable" | "relaxed";
+  /** A dot before its description, in the color of how the thing it stands for is. */
+  status?: "success" | "warning" | "neutral";
+  /**
+   * The width kept for `meta`, whether it has any: for rows that share no List, a virtual list's.
+   * A number is pixels.
+   */
+  metaWidth?: string | number;
+  /**
+   * The width kept for `trailing`, whether it has any: for rows that share no List, a virtual
+   * list's. A number is pixels.
+   */
+  trailingWidth?: string | number;
+  /**
+   * @remarks `row` is inset from its edges and has a thin line over it. `bare` draws nothing: a
+   * picture on top, the title under it, `meta` and `trailing` on the last line; it is there for
+   * the press, the tint and the swipes. `cover` is its `leading`, a picture, with its words on
+   * it.
+   */
+  variant?: "row" | "bare" | "cover";
+  /** @remarks `warning` gives its title the colour of something that needs a look. */
+  color?: "default" | "warning";
+  onSelect?: () => void;
+  /** The content of its leading slot. */
+  leading?: Snippet;
+  /** The content of its meta slot. */
+  meta?: Snippet;
+  /** The content of its trailing slot. */
+  trailing?: Snippet;
+  /** The content. */
+  children?: Snippet;
+}

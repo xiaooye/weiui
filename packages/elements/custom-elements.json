@@ -441,6 +441,15 @@
               "description": "Whether it says \"Approval needed: …\" and the decision.",
               "default": "true",
               "fieldName": "announce"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "\"framed\" | \"bare\""
+              },
+              "description": "`framed`: a card of its own, its edge in the color of a warning. `bare`: no edge, ground or padding, where what holds it has them; a dialog is framed always.",
+              "default": "\"framed\"",
+              "fieldName": "variant"
             }
           ],
           "members": [
@@ -551,6 +560,16 @@
               "description": "Whether it says \"Approval needed: …\" and the decision.",
               "default": "true",
               "attribute": "announce"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "\"framed\" | \"bare\""
+              },
+              "description": "`framed`: a card of its own, its edge in the color of a warning. `bare`: no edge, ground or padding, where what holds it has them; a dialog is framed always.",
+              "default": "\"framed\"",
+              "attribute": "variant"
             }
           ],
           "events": [
@@ -3104,6 +3123,316 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/app-shell.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiAppShellElement",
+          "description": "AppShell, upgraded in place. Parts: `data-part=\"nav\"` (AppShellNav), `data-part=\"navItem\"` (AppShellNavItem), `data-part=\"bar\"` (AppShellBar), `data-part=\"index\"` (AppShellIndex), `data-part=\"indexGroup\"` (AppShellIndexGroup), `data-part=\"indexItem\"` (AppShellIndexItem), `data-part=\"main\"` (AppShellMain), `data-part=\"pane\"` (AppShellPane), `data-part=\"dock\"` (AppShellDock), `data-part=\"actions\"` (AppShellActions).",
+          "tagName": "wui-app-shell",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "solo",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Puts the navigation, the row at the top and the dock away, for a video, a game, a book: a `full` pane has the whole window then.",
+              "fieldName": "solo"
+            },
+            {
+              "name": "hysteresis",
+              "type": {
+                "text": "number"
+              },
+              "description": "How far past its line, in pixels, a layout with more room is taken.",
+              "default": "24",
+              "fieldName": "hysteresis"
+            },
+            {
+              "name": "keyboard",
+              "type": {
+                "text": "\"cover\" | \"avoid\""
+              },
+              "description": "Whether an on-screen keyboard covers the end of the shell, or the shell ends above it.",
+              "default": "\"cover\"",
+              "fieldName": "keyboard"
+            },
+            {
+              "name": "skip-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The words of the link to the content, the first stop of the Tab key. Default: \"Skip to content\".",
+              "fieldName": "skipLabel"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "solo",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Puts the navigation, the row at the top and the dock away, for a video, a game, a book: a `full` pane has the whole window then.",
+              "attribute": "solo"
+            },
+            {
+              "kind": "field",
+              "name": "breakpoints",
+              "type": {
+                "text": "Partial<AppShellBreakpoints> | undefined"
+              },
+              "description": "Where one layout ends and the next begins, in pixels; those not given keep their default."
+            },
+            {
+              "kind": "field",
+              "name": "widthSteps",
+              "type": {
+                "text": "Partial<AppShellWidths<readonly number[]>> | undefined"
+              },
+              "description": "The widths, in pixels, at which `width` changes for those who read it: at no other."
+            },
+            {
+              "kind": "field",
+              "name": "hysteresis",
+              "type": {
+                "text": "number"
+              },
+              "description": "How far past its line, in pixels, a layout with more room is taken.",
+              "default": "24",
+              "attribute": "hysteresis"
+            },
+            {
+              "kind": "field",
+              "name": "hideOnScroll",
+              "type": {
+                "text": "{ down?: number; up?: number } | undefined"
+              },
+              "description": "How far, in pixels, the content of a phone is scrolled down before its dock steps aside, and up before it is back: 56 and 14."
+            },
+            {
+              "kind": "field",
+              "name": "keyboard",
+              "type": {
+                "text": "\"cover\" | \"avoid\""
+              },
+              "description": "Whether an on-screen keyboard covers the end of the shell, or the shell ends above it.",
+              "default": "\"cover\"",
+              "attribute": "keyboard"
+            },
+            {
+              "kind": "field",
+              "name": "skipLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The words of the link to the content, the first stop of the Tab key. Default: \"Skip to content\".",
+              "attribute": "skip-label"
+            },
+            {
+              "kind": "field",
+              "name": "onLayoutChange",
+              "type": {
+                "text": "((layout: AppShellLayout) => void) | undefined"
+              },
+              "description": "Called with the layout as it becomes another one."
+            }
+          ],
+          "events": [
+            {
+              "name": "layout-change",
+              "type": {
+                "text": "CustomEvent<{ layout: AppShellLayout }>"
+              },
+              "description": "`onLayoutChange` as an event, for a page that sets no property: dispatched on its element each time AppShell hands a layout over, before the `onLayoutChange` set (if any) is called, with the layout as the detail; it bubbles."
+            },
+            {
+              "name": "select",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "AppShellIndexItem's `select`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "expand",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "AppShellDock's `expand`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "action",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "AppShellIndexItem's `action`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "back",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "AppShellPane's `back`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "pull",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "AppShellDock's `pull`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiAppShellElement",
+          "declaration": {
+            "name": "WuiAppShellElement",
+            "module": "dist/app-shell.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-app-shell",
+          "declaration": {
+            "name": "WuiAppShellElement",
+            "module": "dist/app-shell.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/app-shell-notice.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiAppShellNoticeElement",
+          "description": "AppShellNotice, upgraded in place.",
+          "tagName": "wui-app-shell-notice",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it says something.",
+              "fieldName": "open"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What it says.",
+              "fieldName": "label"
+            },
+            {
+              "name": "action",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What can be done about it, as a button after the words: \"Undo\".",
+              "fieldName": "action"
+            },
+            {
+              "name": "urgent",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Has a screen reader say it at once, over what it is reading: something was not saved.",
+              "fieldName": "urgent"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it says something.",
+              "attribute": "open"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What it says.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "action",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What can be done about it, as a button after the words: \"Undo\".",
+              "attribute": "action"
+            },
+            {
+              "kind": "field",
+              "name": "urgent",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Has a screen reader say it at once, over what it is reading: something was not saved.",
+              "attribute": "urgent"
+            }
+          ],
+          "events": [
+            {
+              "name": "action",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "AppShellNotice's `action`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "hold",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "AppShellNotice's `hold`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiAppShellNoticeElement",
+          "declaration": {
+            "name": "WuiAppShellNoticeElement",
+            "module": "dist/app-shell-notice.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-app-shell-notice",
+          "declaration": {
+            "name": "WuiAppShellNoticeElement",
+            "module": "dist/app-shell-notice.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/aspect-ratio.js",
       "declarations": [
         {
@@ -3959,9 +4288,9 @@
             {
               "name": "size",
               "type": {
-                "text": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"icon\" | undefined"
+                "text": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"icon\" | undefined"
               },
-              "description": "Its size. Default: its ButtonGroup's, else `md`.",
+              "description": "Its size. Default: its ButtonGroup's, else `md`. `xs` is drawn 32 pixels tall and takes a press over the full target.",
               "fieldName": "size"
             },
             {
@@ -3971,6 +4300,14 @@
               },
               "description": "Out of reach: no press, and not in the tab order.",
               "fieldName": "disabled"
+            },
+            {
+              "name": "dim",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Not possible for now, yet pressed and focused as ever: it is drawn faintly and says `aria-disabled`, and its press can tell why.",
+              "fieldName": "dim"
             },
             {
               "name": "loading",
@@ -3989,22 +4326,39 @@
               "fieldName": "iconOnly"
             },
             {
+              "name": "dot",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether its icon has a dot: something is new. Say so in its `aria-label` as well.",
+              "fieldName": "dot"
+            },
+            {
               "name": "variant",
               "type": {
-                "text": "\"solid\" | \"outline\" | \"ghost\" | \"soft\" | \"link\""
+                "text": "\"solid\" | \"outline\" | \"ghost\" | \"soft\" | \"link\" | \"overlay\""
               },
-              "description": "@remarks Visual treatment of the button: solid, outline, ghost, soft or link.",
+              "description": "@remarks Visual treatment of the button: solid, outline, ghost, soft or link, or `overlay` (white on a dark ground, for a button over a picture, whatever its color).",
               "default": "\"solid\"",
               "fieldName": "variant"
             },
             {
               "name": "color",
               "type": {
-                "text": "\"primary\" | \"destructive\" | \"success\" | \"warning\""
+                "text": "\"primary\" | \"neutral\" | \"destructive\" | \"success\" | \"warning\""
               },
-              "description": "@remarks Semantic color of the button, such as primary or destructive.",
+              "description": "@remarks Semantic color of the button, such as primary or destructive. `neutral` is the text's own.",
               "default": "\"primary\"",
               "fieldName": "color"
+            },
+            {
+              "name": "shape",
+              "type": {
+                "text": "\"box\" | \"round\""
+              },
+              "description": "@remarks `box` has the theme's corners. `round` is a pill, or a circle with `iconOnly`: 44, 64 and 68 pixels as `lg`, `xl` and `2xl`.",
+              "default": "\"box\"",
+              "fieldName": "shape"
             },
             {
               "name": "full-width",
@@ -4021,9 +4375,9 @@
               "kind": "field",
               "name": "size",
               "type": {
-                "text": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"icon\" | undefined"
+                "text": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"icon\" | undefined"
               },
-              "description": "Its size. Default: its ButtonGroup's, else `md`.",
+              "description": "Its size. Default: its ButtonGroup's, else `md`. `xs` is drawn 32 pixels tall and takes a press over the full target.",
               "attribute": "size"
             },
             {
@@ -4034,6 +4388,15 @@
               },
               "description": "Out of reach: no press, and not in the tab order.",
               "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "dim",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Not possible for now, yet pressed and focused as ever: it is drawn faintly and says `aria-disabled`, and its press can tell why.",
+              "attribute": "dim"
             },
             {
               "kind": "field",
@@ -4055,11 +4418,20 @@
             },
             {
               "kind": "field",
+              "name": "dot",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether its icon has a dot: something is new. Say so in its `aria-label` as well.",
+              "attribute": "dot"
+            },
+            {
+              "kind": "field",
               "name": "variant",
               "type": {
-                "text": "\"solid\" | \"outline\" | \"ghost\" | \"soft\" | \"link\""
+                "text": "\"solid\" | \"outline\" | \"ghost\" | \"soft\" | \"link\" | \"overlay\""
               },
-              "description": "@remarks Visual treatment of the button: solid, outline, ghost, soft or link.",
+              "description": "@remarks Visual treatment of the button: solid, outline, ghost, soft or link, or `overlay` (white on a dark ground, for a button over a picture, whatever its color).",
               "default": "\"solid\"",
               "attribute": "variant"
             },
@@ -4067,11 +4439,21 @@
               "kind": "field",
               "name": "color",
               "type": {
-                "text": "\"primary\" | \"destructive\" | \"success\" | \"warning\""
+                "text": "\"primary\" | \"neutral\" | \"destructive\" | \"success\" | \"warning\""
               },
-              "description": "@remarks Semantic color of the button, such as primary or destructive.",
+              "description": "@remarks Semantic color of the button, such as primary or destructive. `neutral` is the text's own.",
               "default": "\"primary\"",
               "attribute": "color"
+            },
+            {
+              "kind": "field",
+              "name": "shape",
+              "type": {
+                "text": "\"box\" | \"round\""
+              },
+              "description": "@remarks `box` has the theme's corners. `round` is a pill, or a circle with `iconOnly`: 44, 64 and 68 pixels as `lg`, `xl` and `2xl`.",
+              "default": "\"box\"",
+              "attribute": "shape"
             },
             {
               "kind": "field",
@@ -4142,7 +4524,7 @@
             {
               "name": "size",
               "type": {
-                "text": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"icon\""
+                "text": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"icon\""
               },
               "description": "The size of each button that gives none of its own.",
               "fieldName": "size"
@@ -4173,7 +4555,7 @@
               "kind": "field",
               "name": "size",
               "type": {
-                "text": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"icon\""
+                "text": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"icon\""
               },
               "description": "The size of each button that gives none of its own.",
               "attribute": "size"
@@ -4462,7 +4844,7 @@
         {
           "kind": "class",
           "name": "WuiCardElement",
-          "description": "Card: classes and attributes only, written on the HTML a consumer writes. Parts: `data-part=\"header\"` (CardHeader), `data-part=\"content\"` (CardContent), `data-part=\"footer\"` (CardFooter).",
+          "description": "Card: classes and attributes only, written on the HTML a consumer writes. Parts: `data-part=\"header\"` (CardHeader), `data-part=\"content\"` (CardContent), `data-part=\"footer\"` (CardFooter). Children: `slot=\"picture\"`.",
           "tagName": "wui-card",
           "customElement": true,
           "superclass": {
@@ -4471,11 +4853,27 @@
           },
           "attributes": [
             {
+              "name": "tint",
+              "type": {
+                "text": "string"
+              },
+              "description": "A color that shines over it from the corner that faces the light: a service's, a cover's.",
+              "fieldName": "tint"
+            },
+            {
+              "name": "scheme",
+              "type": {
+                "text": "\"dark\""
+              },
+              "description": "`dark`: a card that is dark on a light page as well, for what is shown by its own light.",
+              "fieldName": "scheme"
+            },
+            {
               "name": "variant",
               "type": {
-                "text": "\"elevated\" | \"outlined\" | \"filled\""
+                "text": "\"elevated\" | \"outlined\" | \"filled\" | \"flat\""
               },
-              "description": "@remarks Surface treatment of the card: elevated, outlined or filled.",
+              "description": "@remarks Surface treatment of the card: elevated, outlined, filled, or `flat` (the raised surface with no line and no shadow, padded itself: its parts add none).",
               "default": "\"elevated\"",
               "fieldName": "variant"
             }
@@ -4483,11 +4881,29 @@
           "members": [
             {
               "kind": "field",
+              "name": "tint",
+              "type": {
+                "text": "string"
+              },
+              "description": "A color that shines over it from the corner that faces the light: a service's, a cover's.",
+              "attribute": "tint"
+            },
+            {
+              "kind": "field",
+              "name": "scheme",
+              "type": {
+                "text": "\"dark\""
+              },
+              "description": "`dark`: a card that is dark on a light page as well, for what is shown by its own light.",
+              "attribute": "scheme"
+            },
+            {
+              "kind": "field",
               "name": "variant",
               "type": {
-                "text": "\"elevated\" | \"outlined\" | \"filled\""
+                "text": "\"elevated\" | \"outlined\" | \"filled\" | \"flat\""
               },
-              "description": "@remarks Surface treatment of the card: elevated, outlined or filled.",
+              "description": "@remarks Surface treatment of the card: elevated, outlined, filled, or `flat` (the raised surface with no line and no shadow, padded itself: its parts add none).",
               "default": "\"elevated\"",
               "attribute": "variant"
             }
@@ -6155,7 +6571,7 @@
         {
           "kind": "class",
           "name": "WuiDrawerElement",
-          "description": "Drawer, upgraded in place. Parts: `data-part=\"trigger\"` (DrawerTrigger), `data-part=\"content\"` (DrawerContent), `data-part=\"header\"` (DrawerHeader), `data-part=\"footer\"` (DrawerFooter), `data-part=\"close\"` (DrawerClose).",
+          "description": "Drawer, upgraded in place. Parts: `data-part=\"trigger\"` (DrawerTrigger), `data-part=\"content\"` (DrawerContent), `data-part=\"handle\"` (DrawerHandle), `data-part=\"body\"` (DrawerBody), `data-part=\"header\"` (DrawerHeader), `data-part=\"footer\"` (DrawerFooter), `data-part=\"close\"` (DrawerClose).",
           "tagName": "wui-drawer",
           "customElement": true,
           "superclass": {
@@ -6172,6 +6588,15 @@
               "fieldName": "side"
             },
             {
+              "name": "drag-from",
+              "type": {
+                "text": "DrawerDragFrom"
+              },
+              "description": "What a finger pulls it by: `\"handle\"`, a bottom drawer's handle and the bar of its title alone; `\"anywhere\"`, whatever in it does not scroll that way as well.",
+              "default": "\"anywhere\"",
+              "fieldName": "dragFrom"
+            },
+            {
               "name": "modal",
               "type": {
                 "text": "boolean"
@@ -6179,6 +6604,14 @@
               "description": "Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus in it.",
               "default": "true",
               "fieldName": "modal"
+            },
+            {
+              "name": "snap",
+              "type": {
+                "text": "DrawerSnap"
+              },
+              "description": "The snap now: setting it changes it without an event. Its attribute `snap` is where it starts.",
+              "fieldName": "snap"
             },
             {
               "name": "open",
@@ -6201,6 +6634,24 @@
             },
             {
               "kind": "field",
+              "name": "snapPoints",
+              "type": {
+                "text": "readonly DrawerSnap[] | undefined"
+              },
+              "description": "The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `\"full\"`: up to a strip at the top of the page. It opens at the first."
+            },
+            {
+              "kind": "field",
+              "name": "dragFrom",
+              "type": {
+                "text": "DrawerDragFrom"
+              },
+              "description": "What a finger pulls it by: `\"handle\"`, a bottom drawer's handle and the bar of its title alone; `\"anywhere\"`, whatever in it does not scroll that way as well.",
+              "default": "\"anywhere\"",
+              "attribute": "drag-from"
+            },
+            {
+              "kind": "field",
               "name": "modal",
               "type": {
                 "text": "boolean"
@@ -6208,6 +6659,15 @@
               "description": "Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus in it.",
               "default": "true",
               "attribute": "modal"
+            },
+            {
+              "kind": "field",
+              "name": "snap",
+              "type": {
+                "text": "DrawerSnap"
+              },
+              "description": "The snap now: setting it changes it without an event. Its attribute `snap` is where it starts.",
+              "attribute": "snap"
             },
             {
               "kind": "field",
@@ -6220,6 +6680,13 @@
             }
           ],
           "events": [
+            {
+              "name": "snap-change",
+              "type": {
+                "text": "CustomEvent<DrawerSnap>"
+              },
+              "description": "The snap a user asked for. Cancelable: preventing it keeps the snap as it was."
+            },
             {
               "name": "open-change",
               "type": {
@@ -6240,6 +6707,13 @@
                 "text": "CustomEvent<KeyboardEvent>"
               },
               "description": "DrawerContent asks before Escape closes it, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step."
+            },
+            {
+              "name": "back",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "DrawerContent's `back`, dispatched on its element; it bubbles. The detail is what Core reports with it."
             }
           ]
         }
@@ -7011,6 +7485,22 @@
               "fieldName": "columnGap"
             },
             {
+              "name": "padding-inline",
+              "type": {
+                "text": "SpacingInset"
+              },
+              "description": "The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
+              "fieldName": "paddingInline"
+            },
+            {
+              "name": "padding-block",
+              "type": {
+                "text": "SpacingInset"
+              },
+              "description": "The room between its edges and its items, CSS `padding-block`: a step of the spacing scale for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
+              "fieldName": "paddingBlock"
+            },
+            {
               "name": "justify-items",
               "type": {
                 "text": "\"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
@@ -7150,6 +7640,24 @@
               },
               "description": "The `column-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`). Over `gap` for the columns.",
               "attribute": "column-gap"
+            },
+            {
+              "kind": "field",
+              "name": "paddingInline",
+              "type": {
+                "text": "SpacingInset"
+              },
+              "description": "The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
+              "attribute": "padding-inline"
+            },
+            {
+              "kind": "field",
+              "name": "paddingBlock",
+              "type": {
+                "text": "SpacingInset"
+              },
+              "description": "The room between its edges and its items, CSS `padding-block`: a step of the spacing scale for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
+              "attribute": "padding-block"
             },
             {
               "kind": "field",
@@ -7401,6 +7909,22 @@
               "description": "Its level in the page's outline.",
               "default": "2",
               "fieldName": "level"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "2 | 3 | 4 | 5 | \"display\""
+              },
+              "description": "The level it looks like, where its place in the outline asks for another size. Default: its `level`. `display` is larger than any of them, for the first words of a page.",
+              "fieldName": "size"
+            },
+            {
+              "name": "lines",
+              "type": {
+                "text": "number"
+              },
+              "description": "The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of the page and a copy still have all of it.",
+              "fieldName": "lines"
             }
           ],
           "members": [
@@ -7413,6 +7937,24 @@
               "description": "Its level in the page's outline.",
               "default": "2",
               "attribute": "level"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "2 | 3 | 4 | 5 | \"display\""
+              },
+              "description": "The level it looks like, where its place in the outline asks for another size. Default: its `level`. `display` is larger than any of them, for the first words of a page.",
+              "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "lines",
+              "type": {
+                "text": "number"
+              },
+              "description": "The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of the page and a copy still have all of it.",
+              "attribute": "lines"
             }
           ],
           "events": []
@@ -7433,6 +7975,529 @@
           "declaration": {
             "name": "WuiHeadingElement",
             "module": "dist/heading.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/icon-tile.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiIconTileElement",
+          "description": "IconTile: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-icon-tile",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "color",
+              "type": {
+                "text": "string"
+              },
+              "description": "The color of its ground, any CSS color. Default: the theme's accent.",
+              "fieldName": "color"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "description": "@remarks 18, 38 or 48 pixels.",
+              "default": "\"md\"",
+              "fieldName": "size"
+            },
+            {
+              "name": "shape",
+              "type": {
+                "text": "\"box\" | \"round\""
+              },
+              "description": "@remarks `round` is a circle, for a sign that says how something is.",
+              "default": "\"box\"",
+              "fieldName": "shape"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "\"solid\" | \"soft\""
+              },
+              "description": "@remarks `soft` is as quiet as a control, and only the icon has the color.",
+              "default": "\"solid\"",
+              "fieldName": "variant"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "color",
+              "type": {
+                "text": "string"
+              },
+              "description": "The color of its ground, any CSS color. Default: the theme's accent.",
+              "attribute": "color"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "description": "@remarks 18, 38 or 48 pixels.",
+              "default": "\"md\"",
+              "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "shape",
+              "type": {
+                "text": "\"box\" | \"round\""
+              },
+              "description": "@remarks `round` is a circle, for a sign that says how something is.",
+              "default": "\"box\"",
+              "attribute": "shape"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "\"solid\" | \"soft\""
+              },
+              "description": "@remarks `soft` is as quiet as a control, and only the icon has the color.",
+              "default": "\"solid\"",
+              "attribute": "variant"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiIconTileElement",
+          "declaration": {
+            "name": "WuiIconTileElement",
+            "module": "dist/icon-tile.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-icon-tile",
+          "declaration": {
+            "name": "WuiIconTileElement",
+            "module": "dist/icon-tile.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/image.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiImageElement",
+          "description": "Image, upgraded in place.",
+          "tagName": "wui-image",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "src",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The picture. Without it, the frame holds what stands in for it.",
+              "fieldName": "src"
+            },
+            {
+              "name": "src-set",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The same picture in other sizes, for the browser to choose from.",
+              "fieldName": "srcSet"
+            },
+            {
+              "name": "sizes",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "How wide the picture is shown, for the browser to choose from `srcSet`.",
+              "fieldName": "sizes"
+            },
+            {
+              "name": "alt",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What the picture shows. Empty, it is decoration, and a screen reader passes over it.",
+              "fieldName": "alt"
+            },
+            {
+              "name": "ratio",
+              "type": {
+                "text": "number | string | undefined"
+              },
+              "description": "The frame's width over its height: `3 / 4`, or `\"16 / 9\"`. The frame keeps it before the picture comes and if it never does. Without it the picture keeps its own shape or, with `fit` given as `cover` or `contain`, fills the box it is in.",
+              "fieldName": "ratio"
+            },
+            {
+              "name": "fit",
+              "type": {
+                "text": "ImageFit"
+              },
+              "description": "How a picture of another shape sits in the frame: whole (`contain`), or filling it and cut (`cover`). `auto` cuts one that is within a tenth of the frame's shape, and keeps any other whole.",
+              "default": "\"auto\"",
+              "fieldName": "fit"
+            },
+            {
+              "name": "position",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The part of the picture a cut keeps, as CSS `object-position`: `\"50% 30%\"`.",
+              "fieldName": "position"
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "\"lazy\" | \"eager\""
+              },
+              "description": "`lazy` waits until the picture is near the screen.",
+              "default": "\"lazy\"",
+              "fieldName": "loading"
+            },
+            {
+              "name": "priority",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "For a picture the page is about: it is loaded at once, before the others.",
+              "fieldName": "priority"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "Its width: pixels, or a CSS length. Default: all of its container's.",
+              "fieldName": "width"
+            },
+            {
+              "name": "fallback-text",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "A name written in the place of a picture there is none of, or that did not load; the `fallback` slot can stand in for it.",
+              "fieldName": "fallbackText"
+            },
+            {
+              "name": "fallback-direction",
+              "type": {
+                "text": "\"horizontal\" | \"vertical\""
+              },
+              "description": "How `fallbackText` is written: across, or down as on a book, its first eight letters.",
+              "default": "\"horizontal\"",
+              "fieldName": "fallbackDirection"
+            },
+            {
+              "name": "fallback-tone",
+              "type": {
+                "text": "\"default\" | \"name\""
+              },
+              "description": "The colour behind `fallbackText`: the frame's own, or one of eight, always the same for the same name.",
+              "default": "\"default\"",
+              "fieldName": "fallbackTone"
+            },
+            {
+              "name": "badge",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "A few words in its top corner: how many, how long. A button where `onBadge` is given; the `badge` slot can stand in for it.",
+              "fieldName": "badge"
+            },
+            {
+              "name": "badge-tone",
+              "type": {
+                "text": "\"default\" | \"danger\""
+              },
+              "description": "`danger` for what is about to end.",
+              "default": "\"default\"",
+              "fieldName": "badgeTone"
+            },
+            {
+              "name": "progress",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How far the reader has got, from 0 to 1: a line along its bottom edge, none at 0.",
+              "fieldName": "progress"
+            },
+            {
+              "name": "soft",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Out of focus and dimmed: the ground of the words that lie on it, in its own colors.",
+              "fieldName": "soft"
+            },
+            {
+              "name": "scrim",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How much it is darkened, from 0 to 1, for what lies on it to be read.",
+              "fieldName": "scrim"
+            },
+            {
+              "name": "radius",
+              "type": {
+                "text": "\"none\" | \"sm\" | \"base\" | \"md\" | \"lg\" | \"full\""
+              },
+              "description": "@remarks Its corners, from the theme; `none` for a picture that runs from edge to edge.",
+              "default": "\"md\"",
+              "fieldName": "radius"
+            },
+            {
+              "name": "fade",
+              "type": {
+                "text": "\"none\" | \"bottom\""
+              },
+              "description": "@remarks `bottom` lets its lower part run out into the page, on a dark theme only.",
+              "default": "\"none\"",
+              "fieldName": "fade"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "src",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The picture. Without it, the frame holds what stands in for it.",
+              "attribute": "src"
+            },
+            {
+              "kind": "field",
+              "name": "srcSet",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The same picture in other sizes, for the browser to choose from.",
+              "attribute": "src-set"
+            },
+            {
+              "kind": "field",
+              "name": "sizes",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "How wide the picture is shown, for the browser to choose from `srcSet`.",
+              "attribute": "sizes"
+            },
+            {
+              "kind": "field",
+              "name": "alt",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What the picture shows. Empty, it is decoration, and a screen reader passes over it.",
+              "attribute": "alt"
+            },
+            {
+              "kind": "field",
+              "name": "ratio",
+              "type": {
+                "text": "number | string | undefined"
+              },
+              "description": "The frame's width over its height: `3 / 4`, or `\"16 / 9\"`. The frame keeps it before the picture comes and if it never does. Without it the picture keeps its own shape or, with `fit` given as `cover` or `contain`, fills the box it is in.",
+              "attribute": "ratio"
+            },
+            {
+              "kind": "field",
+              "name": "fit",
+              "type": {
+                "text": "ImageFit"
+              },
+              "description": "How a picture of another shape sits in the frame: whole (`contain`), or filling it and cut (`cover`). `auto` cuts one that is within a tenth of the frame's shape, and keeps any other whole.",
+              "default": "\"auto\"",
+              "attribute": "fit"
+            },
+            {
+              "kind": "field",
+              "name": "position",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The part of the picture a cut keeps, as CSS `object-position`: `\"50% 30%\"`.",
+              "attribute": "position"
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "\"lazy\" | \"eager\""
+              },
+              "description": "`lazy` waits until the picture is near the screen.",
+              "default": "\"lazy\"",
+              "attribute": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "priority",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "For a picture the page is about: it is loaded at once, before the others.",
+              "attribute": "priority"
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "Its width: pixels, or a CSS length. Default: all of its container's.",
+              "attribute": "width"
+            },
+            {
+              "kind": "field",
+              "name": "fallbackText",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "A name written in the place of a picture there is none of, or that did not load; the `fallback` slot can stand in for it.",
+              "attribute": "fallback-text"
+            },
+            {
+              "kind": "field",
+              "name": "fallbackDirection",
+              "type": {
+                "text": "\"horizontal\" | \"vertical\""
+              },
+              "description": "How `fallbackText` is written: across, or down as on a book, its first eight letters.",
+              "default": "\"horizontal\"",
+              "attribute": "fallback-direction"
+            },
+            {
+              "kind": "field",
+              "name": "fallbackTone",
+              "type": {
+                "text": "\"default\" | \"name\""
+              },
+              "description": "The colour behind `fallbackText`: the frame's own, or one of eight, always the same for the same name.",
+              "default": "\"default\"",
+              "attribute": "fallback-tone"
+            },
+            {
+              "kind": "field",
+              "name": "badge",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "A few words in its top corner: how many, how long. A button where `onBadge` is given; the `badge` slot can stand in for it.",
+              "attribute": "badge"
+            },
+            {
+              "kind": "field",
+              "name": "badgeTone",
+              "type": {
+                "text": "\"default\" | \"danger\""
+              },
+              "description": "`danger` for what is about to end.",
+              "default": "\"default\"",
+              "attribute": "badge-tone"
+            },
+            {
+              "kind": "field",
+              "name": "progress",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How far the reader has got, from 0 to 1: a line along its bottom edge, none at 0.",
+              "attribute": "progress"
+            },
+            {
+              "kind": "field",
+              "name": "soft",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Out of focus and dimmed: the ground of the words that lie on it, in its own colors.",
+              "attribute": "soft"
+            },
+            {
+              "kind": "field",
+              "name": "scrim",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How much it is darkened, from 0 to 1, for what lies on it to be read.",
+              "attribute": "scrim"
+            },
+            {
+              "kind": "field",
+              "name": "radius",
+              "type": {
+                "text": "\"none\" | \"sm\" | \"base\" | \"md\" | \"lg\" | \"full\""
+              },
+              "description": "@remarks Its corners, from the theme; `none` for a picture that runs from edge to edge.",
+              "default": "\"md\"",
+              "attribute": "radius"
+            },
+            {
+              "kind": "field",
+              "name": "fade",
+              "type": {
+                "text": "\"none\" | \"bottom\""
+              },
+              "description": "@remarks `bottom` lets its lower part run out into the page, on a dark theme only.",
+              "default": "\"none\"",
+              "attribute": "fade"
+            }
+          ],
+          "events": [
+            {
+              "name": "retry",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Image's `retry`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "badge",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Image's `badge`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiImageElement",
+          "declaration": {
+            "name": "WuiImageElement",
+            "module": "dist/image.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-image",
+          "declaration": {
+            "name": "WuiImageElement",
+            "module": "dist/image.js"
           }
         }
       ]
@@ -7532,6 +8597,15 @@
               "fieldName": "size"
             },
             {
+              "name": "variant",
+              "type": {
+                "text": "\"field\" | \"bare\""
+              },
+              "description": "@remarks `bare` has no frame and no ground: the one field of a panel that is all about it. It has no focus ring either: the panel around it is what shows that one is in it, as a dialog that opens with it does.",
+              "default": "\"field\"",
+              "fieldName": "variant"
+            },
+            {
               "name": "value",
               "type": {
                 "text": "string"
@@ -7629,6 +8703,16 @@
               "description": "@remarks Height, padding and typography scale of the input.",
               "default": "\"md\"",
               "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "\"field\" | \"bare\""
+              },
+              "description": "@remarks `bare` has no frame and no ground: the one field of a panel that is all about it. It has no focus ring either: the panel around it is what shows that one is in it, as a dialog that opens with it does.",
+              "default": "\"field\"",
+              "attribute": "variant"
             },
             {
               "kind": "field",
@@ -8341,12 +9425,485 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/list.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiListElement",
+          "description": "List: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-list",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "density",
+              "type": {
+                "text": "\"dense\" | \"comfortable\" | \"relaxed\""
+              },
+              "description": "How much room its rows take. `dense` is for a line of text each, `comfortable` for a cover beside two lines, `relaxed` for longer text beside a picture, level with its top.",
+              "default": "\"comfortable\"",
+              "fieldName": "density"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the items are, for a screen reader.",
+              "fieldName": "label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "density",
+              "type": {
+                "text": "\"dense\" | \"comfortable\" | \"relaxed\""
+              },
+              "description": "How much room its rows take. `dense` is for a line of text each, `comfortable` for a cover beside two lines, `relaxed` for longer text beside a picture, level with its top.",
+              "default": "\"comfortable\"",
+              "attribute": "density"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the items are, for a screen reader.",
+              "attribute": "label"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiListElement",
+          "declaration": {
+            "name": "WuiListElement",
+            "module": "dist/list.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-list",
+          "declaration": {
+            "name": "WuiListElement",
+            "module": "dist/list.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/list-group.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiListGroupElement",
+          "description": "ListGroup, upgraded in place.",
+          "tagName": "wui-list-group",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The name over the items, theirs for a screen reader too; the `label` slot can stand in for it (a Heading).",
+              "fieldName": "label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The name over the items, theirs for a screen reader too; the `label` slot can stand in for it (a Heading).",
+              "attribute": "label"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiListGroupElement",
+          "declaration": {
+            "name": "WuiListGroupElement",
+            "module": "dist/list-group.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-list-group",
+          "declaration": {
+            "name": "WuiListGroupElement",
+            "module": "dist/list-group.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/list-item.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiListItemElement",
+          "description": "ListItem, upgraded in place.",
+          "tagName": "wui-list-item",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where it leads: its title is a link, and a press anywhere on the item follows it.",
+              "fieldName": "href"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Out of reach: it cannot be chosen, nor swiped.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
+              "fieldName": "selected"
+            },
+            {
+              "name": "current",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
+              "fieldName": "current"
+            },
+            {
+              "name": "list-item-title",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What the item is; the `title` slot can stand in for it.",
+              "fieldName": "listItemTitle"
+            },
+            {
+              "name": "description",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Smaller text under the title; the `description` slot can stand in for it.",
+              "fieldName": "description"
+            },
+            {
+              "name": "title-lines",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The most lines the title takes, the rest cut with an ellipsis.",
+              "fieldName": "titleLines"
+            },
+            {
+              "name": "description-lines",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The most lines the description takes, the rest cut with an ellipsis.",
+              "fieldName": "descriptionLines"
+            },
+            {
+              "name": "read",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it was opened before: its title is fainter.",
+              "fieldName": "read"
+            },
+            {
+              "name": "unlined",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A row without the thin line over it, where a picture at its start keeps the rows apart.",
+              "fieldName": "unlined"
+            },
+            {
+              "name": "density",
+              "type": {
+                "text": "\"dense\" | \"comfortable\" | \"relaxed\" | undefined"
+              },
+              "description": "The room a row takes, over its List's. Default: the List's.",
+              "fieldName": "density"
+            },
+            {
+              "name": "status",
+              "type": {
+                "text": "\"success\" | \"warning\" | \"neutral\" | undefined"
+              },
+              "description": "A dot before its description, in the color of how the thing it stands for is.",
+              "fieldName": "status"
+            },
+            {
+              "name": "meta-width",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The width kept for `meta`, whether it has any: for rows that share no List, a virtual list's. A number is pixels.",
+              "fieldName": "metaWidth"
+            },
+            {
+              "name": "trailing-width",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The width kept for `trailing`, whether it has any: for rows that share no List, a virtual list's. A number is pixels.",
+              "fieldName": "trailingWidth"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "\"row\" | \"bare\" | \"cover\""
+              },
+              "description": "@remarks `row` is inset from its edges and has a thin line over it. `bare` draws nothing: a picture on top, the title under it, `meta` and `trailing` on the last line; it is there for the press, the tint and the swipes. `cover` is its `leading`, a picture, with its words on it.",
+              "default": "\"row\"",
+              "fieldName": "variant"
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "\"default\" | \"warning\""
+              },
+              "description": "@remarks `warning` gives its title the colour of something that needs a look.",
+              "default": "\"default\"",
+              "fieldName": "color"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where it leads: its title is a link, and a press anywhere on the item follows it.",
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Out of reach: it cannot be chosen, nor swiped.",
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
+              "attribute": "selected"
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
+              "attribute": "current"
+            },
+            {
+              "kind": "field",
+              "name": "swipeStart",
+              "type": {
+                "text": "ListItemAction<string> | undefined"
+              },
+              "description": "What swiping it towards the end of the line does, by finger or pen."
+            },
+            {
+              "kind": "field",
+              "name": "swipeEnd",
+              "type": {
+                "text": "ListItemAction<string> | undefined"
+              },
+              "description": "What swiping it towards the start of the line does, by finger or pen."
+            },
+            {
+              "kind": "field",
+              "name": "listItemTitle",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What the item is; the `title` slot can stand in for it.",
+              "attribute": "list-item-title"
+            },
+            {
+              "kind": "field",
+              "name": "description",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Smaller text under the title; the `description` slot can stand in for it.",
+              "attribute": "description"
+            },
+            {
+              "kind": "field",
+              "name": "titleLines",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The most lines the title takes, the rest cut with an ellipsis.",
+              "attribute": "title-lines"
+            },
+            {
+              "kind": "field",
+              "name": "descriptionLines",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The most lines the description takes, the rest cut with an ellipsis.",
+              "attribute": "description-lines"
+            },
+            {
+              "kind": "field",
+              "name": "read",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it was opened before: its title is fainter.",
+              "attribute": "read"
+            },
+            {
+              "kind": "field",
+              "name": "unlined",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A row without the thin line over it, where a picture at its start keeps the rows apart.",
+              "attribute": "unlined"
+            },
+            {
+              "kind": "field",
+              "name": "density",
+              "type": {
+                "text": "\"dense\" | \"comfortable\" | \"relaxed\" | undefined"
+              },
+              "description": "The room a row takes, over its List's. Default: the List's.",
+              "attribute": "density"
+            },
+            {
+              "kind": "field",
+              "name": "status",
+              "type": {
+                "text": "\"success\" | \"warning\" | \"neutral\" | undefined"
+              },
+              "description": "A dot before its description, in the color of how the thing it stands for is.",
+              "attribute": "status"
+            },
+            {
+              "kind": "field",
+              "name": "metaWidth",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The width kept for `meta`, whether it has any: for rows that share no List, a virtual list's. A number is pixels.",
+              "attribute": "meta-width"
+            },
+            {
+              "kind": "field",
+              "name": "trailingWidth",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The width kept for `trailing`, whether it has any: for rows that share no List, a virtual list's. A number is pixels.",
+              "attribute": "trailing-width"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "\"row\" | \"bare\" | \"cover\""
+              },
+              "description": "@remarks `row` is inset from its edges and has a thin line over it. `bare` draws nothing: a picture on top, the title under it, `meta` and `trailing` on the last line; it is there for the press, the tint and the swipes. `cover` is its `leading`, a picture, with its words on it.",
+              "default": "\"row\"",
+              "attribute": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "color",
+              "type": {
+                "text": "\"default\" | \"warning\""
+              },
+              "description": "@remarks `warning` gives its title the colour of something that needs a look.",
+              "default": "\"default\"",
+              "attribute": "color"
+            }
+          ],
+          "events": [
+            {
+              "name": "select",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "ListItem's `select`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiListItemElement",
+          "declaration": {
+            "name": "WuiListItemElement",
+            "module": "dist/list-item.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-list-item",
+          "declaration": {
+            "name": "WuiListItemElement",
+            "module": "dist/list-item.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/menu.js",
       "declarations": [
         {
           "kind": "class",
           "name": "WuiMenuElement",
-          "description": "Menu, upgraded in place. Parts: `data-part=\"trigger\"` (MenuTrigger), `data-part=\"content\"` (MenuContent), `data-part=\"item\"` (MenuItem), `data-part=\"checkbox-item\"` (MenuCheckboxItem), `data-part=\"radio-item\"` (MenuRadioItem), `data-part=\"group\"` (MenuGroup), `data-part=\"label\"` (MenuLabel), `data-part=\"separator\"` (MenuSeparator).",
+          "description": "Menu, upgraded in place. Parts: `data-part=\"trigger\"` (MenuTrigger), `data-part=\"contextTrigger\"` (MenuContextTrigger), `data-part=\"content\"` (MenuContent), `data-part=\"item\"` (MenuItem), `data-part=\"checkbox-item\"` (MenuCheckboxItem), `data-part=\"radio-item\"` (MenuRadioItem), `data-part=\"group\"` (MenuGroup), `data-part=\"label\"` (MenuLabel), `data-part=\"separator\"` (MenuSeparator).",
           "tagName": "wui-menu",
           "customElement": true,
           "superclass": {
@@ -9466,6 +11023,131 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/prose.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiProseElement",
+          "description": "Prose, upgraded in place.",
+          "tagName": "wui-prose",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "size",
+              "type": {
+                "text": "ProseSize"
+              },
+              "description": "How big its words are, and what goes with that: `base` for a post, `lg` for an article, `xl` for a book, or a number of pixels its reader picked, which grows with the browser's own text size.",
+              "default": "\"base\"",
+              "fieldName": "size"
+            },
+            {
+              "name": "measure",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The widest its lines may be, as a CSS length (`36em` is 36 Chinese characters) or a number of pixels; it then stands in the middle. Unset: as wide as what it is in.",
+              "fieldName": "measure"
+            },
+            {
+              "name": "indent",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Set as a book: each paragraph begins two characters in and follows the last with no room between, its lines even at both edges.",
+              "fieldName": "indent"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "mark",
+              "type": {
+                "text": "ProsePhrase | undefined"
+              },
+              "description": "The words to mark, as the sentence being read aloud: `from` one character up to another, counted through the article's text, where a paragraph follows another with nothing between."
+            },
+            {
+              "kind": "field",
+              "name": "phrases",
+              "type": {
+                "text": "readonly ProsePhrase[] | undefined"
+              },
+              "description": "Its phrases, counted as `mark` is, for one that comes with them: `onPhrase` then tells the place in this list. Without them, each sentence of a block is one."
+            },
+            {
+              "kind": "field",
+              "name": "onPhrase",
+              "type": {
+                "text": "((index: number, phrase: ProsePhrase) => void) | undefined"
+              },
+              "description": "Called when a phrase is pressed, with which it is, from 0, and where: not for a press on a link or a control in it, nor for one that selects words or lets go of them. The keyboard has no part in it: give those who use one a button that does the same."
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "ProseSize"
+              },
+              "description": "How big its words are, and what goes with that: `base` for a post, `lg` for an article, `xl` for a book, or a number of pixels its reader picked, which grows with the browser's own text size.",
+              "default": "\"base\"",
+              "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "measure",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The widest its lines may be, as a CSS length (`36em` is 36 Chinese characters) or a number of pixels; it then stands in the middle. Unset: as wide as what it is in.",
+              "attribute": "measure"
+            },
+            {
+              "kind": "field",
+              "name": "indent",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Set as a book: each paragraph begins two characters in and follows the last with no room between, its lines even at both edges.",
+              "attribute": "indent"
+            }
+          ],
+          "events": [
+            {
+              "name": "phrase-press",
+              "type": {
+                "text": "CustomEvent<{ index: number } & ProsePhrase>"
+              },
+              "description": "`onPhrase` as an event, for a page that sets no property: dispatched on its element each time Prose hands a index over, before the `onPhrase` set (if any) is called, with the index and the fields of its phrase as the detail; it bubbles."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiProseElement",
+          "declaration": {
+            "name": "WuiProseElement",
+            "module": "dist/prose.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-prose",
+          "declaration": {
+            "name": "WuiProseElement",
+            "module": "dist/prose.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/radio-group.js",
       "declarations": [
         {
@@ -9853,6 +11535,307 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/scroll-area.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiScrollAreaElement",
+          "description": "ScrollArea, upgraded in place.",
+          "tagName": "wui-scroll-area",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "axis",
+              "type": {
+                "text": "ScrollAxis"
+              },
+              "description": "Which way it scrolls.",
+              "default": "\"y\"",
+              "fieldName": "axis"
+            },
+            {
+              "name": "restore-key",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Remembers where its reader was under this name, until the page is left: an area that comes back, or is given the name again, begins there. With another name, or none, it holds something else, which begins at its top. `anchor` is used over it.",
+              "fieldName": "restoreKey"
+            },
+            {
+              "name": "pull",
+              "type": {
+                "text": "ScrollPull | undefined"
+              },
+              "description": "What a finger does that pulls it down from its top; `onPull` is called for it.",
+              "fieldName": "pull"
+            },
+            {
+              "name": "reach-margin",
+              "type": {
+                "text": "number"
+              },
+              "description": "How much is left to scroll, in pixels, as `onReachEnd` is called.",
+              "default": "1200",
+              "fieldName": "reachMargin"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What it holds. A screen reader finds an area with a name as a region of the page.",
+              "fieldName": "label"
+            },
+            {
+              "name": "inset",
+              "type": {
+                "text": "SpacingInset | undefined"
+              },
+              "description": "The room between its sides and what it holds: a step of the spacing scale for both, or two for its start and its end (`[5, 2.5]`; as an attribute, `\"5 2.5\"`). The scroll bar stays at the edge.",
+              "fieldName": "inset"
+            },
+            {
+              "name": "max-height",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "Its height is that of what it holds, up to this: pixels, or a CSS length. Default: it fills what it stands in.",
+              "fieldName": "maxHeight"
+            },
+            {
+              "name": "fade",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether what goes on past an edge fades out towards it.",
+              "fieldName": "fade"
+            },
+            {
+              "name": "fade-size",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined"
+              },
+              "description": "How far from the edge it begins to fade: a step of the spacing scale. Default: 1.5rem at the top and the bottom; along the line a quarter of the area, 7rem at most.",
+              "fieldName": "fadeSize"
+            },
+            {
+              "name": "gutter",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it keeps the room of its scroll bar where nothing is left to scroll, so that what it holds stays where it is as it becomes longer or shorter.",
+              "fieldName": "gutter"
+            },
+            {
+              "name": "snap",
+              "type": {
+                "text": "\"start\" | \"center\" | undefined"
+              },
+              "description": "Where it comes to rest: `start` with an item at its start; `center` with one of its children at a time, each as large as the view, and no scroll bar.",
+              "fieldName": "snap"
+            },
+            {
+              "name": "controls",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether an area that scrolls along the line has a button at each end, for a mouse.",
+              "fieldName": "controls"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "axis",
+              "type": {
+                "text": "ScrollAxis"
+              },
+              "description": "Which way it scrolls.",
+              "default": "\"y\"",
+              "attribute": "axis"
+            },
+            {
+              "kind": "field",
+              "name": "restoreKey",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Remembers where its reader was under this name, until the page is left: an area that comes back, or is given the name again, begins there. With another name, or none, it holds something else, which begins at its top. `anchor` is used over it.",
+              "attribute": "restore-key"
+            },
+            {
+              "kind": "field",
+              "name": "anchor",
+              "type": {
+                "text": "ScrollPlace | null | undefined"
+              },
+              "description": "Where it begins: with this item, this far from the top. Given another one later, it goes there at once, unless that is the one `onAnchor` last told: the reader is there already."
+            },
+            {
+              "kind": "field",
+              "name": "pull",
+              "type": {
+                "text": "ScrollPull | undefined"
+              },
+              "description": "What a finger does that pulls it down from its top; `onPull` is called for it.",
+              "attribute": "pull"
+            },
+            {
+              "kind": "field",
+              "name": "onPull",
+              "type": {
+                "text": "((pull: ScrollPull) => unknown) | undefined"
+              },
+              "description": "Called when a pull was long enough, with what it asks for. For `refresh`, the sign at the top stays until the promise this gives back is settled."
+            },
+            {
+              "kind": "field",
+              "name": "reachMargin",
+              "type": {
+                "text": "number"
+              },
+              "description": "How much is left to scroll, in pixels, as `onReachEnd` is called.",
+              "default": "1200",
+              "attribute": "reach-margin"
+            },
+            {
+              "kind": "field",
+              "name": "follow",
+              "type": {
+                "text": "ScrollFollow | null | undefined"
+              },
+              "description": "Keeps this item in view, by its key in a VirtualList or its `data-keep`. It stops as soon as the reader scrolls, until `follow` is taken away and given again."
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What it holds. A screen reader finds an area with a name as a region of the page.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "inset",
+              "type": {
+                "text": "SpacingInset | undefined"
+              },
+              "description": "The room between its sides and what it holds: a step of the spacing scale for both, or two for its start and its end (`[5, 2.5]`; as an attribute, `\"5 2.5\"`). The scroll bar stays at the edge.",
+              "attribute": "inset"
+            },
+            {
+              "kind": "field",
+              "name": "maxHeight",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "Its height is that of what it holds, up to this: pixels, or a CSS length. Default: it fills what it stands in.",
+              "attribute": "max-height"
+            },
+            {
+              "kind": "field",
+              "name": "fade",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether what goes on past an edge fades out towards it.",
+              "attribute": "fade"
+            },
+            {
+              "kind": "field",
+              "name": "fadeSize",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined"
+              },
+              "description": "How far from the edge it begins to fade: a step of the spacing scale. Default: 1.5rem at the top and the bottom; along the line a quarter of the area, 7rem at most.",
+              "attribute": "fade-size"
+            },
+            {
+              "kind": "field",
+              "name": "gutter",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it keeps the room of its scroll bar where nothing is left to scroll, so that what it holds stays where it is as it becomes longer or shorter.",
+              "attribute": "gutter"
+            },
+            {
+              "kind": "field",
+              "name": "snap",
+              "type": {
+                "text": "\"start\" | \"center\" | undefined"
+              },
+              "description": "Where it comes to rest: `start` with an item at its start; `center` with one of its children at a time, each as large as the view, and no scroll bar.",
+              "attribute": "snap"
+            },
+            {
+              "kind": "field",
+              "name": "controls",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether an area that scrolls along the line has a button at each end, for a mouse.",
+              "attribute": "controls"
+            }
+          ],
+          "events": [
+            {
+              "name": "pull-down",
+              "type": {
+                "text": "CustomEvent<{ pull: ScrollPull }>"
+              },
+              "description": "`onPull` as an event, for a page that sets no property: dispatched on its element each time ScrollArea hands a pull over, before the `onPull` set (if any) is called, with the pull as the detail; it bubbles."
+            },
+            {
+              "name": "anchor",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "ScrollArea's `anchor`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "reachEnd",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "ScrollArea's `reachEnd`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "followChange",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "ScrollArea's `followChange`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiScrollAreaElement",
+          "declaration": {
+            "name": "WuiScrollAreaElement",
+            "module": "dist/scroll-area.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-scroll-area",
+          "declaration": {
+            "name": "WuiScrollAreaElement",
+            "module": "dist/scroll-area.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/search-input.js",
       "declarations": [
         {
@@ -9946,6 +11929,15 @@
               "description": "@remarks Height, padding and typography scale of the input.",
               "default": "\"md\"",
               "fieldName": "size"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "\"field\" | \"bare\""
+              },
+              "description": "@remarks `bare` has no frame and no ground: the one field of a panel that is all about it. It has no focus ring either: the panel around it is what shows that one is in it, as a dialog that opens with it does.",
+              "default": "\"field\"",
+              "fieldName": "variant"
             },
             {
               "name": "value",
@@ -10047,6 +12039,16 @@
               "description": "@remarks Height, padding and typography scale of the input.",
               "default": "\"md\"",
               "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "\"field\" | \"bare\""
+              },
+              "description": "@remarks `bare` has no frame and no ground: the one field of a panel that is all about it. It has no focus ring either: the panel around it is what shows that one is in it, as a dialog that opens with it does.",
+              "default": "\"field\"",
+              "attribute": "variant"
             },
             {
               "kind": "field",
@@ -10588,12 +12590,62 @@
               "fieldName": "disabled"
             },
             {
+              "name": "read-only",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The value is only shown: no pointer moves it, and Tab passes it by. A `line` is then a progress bar to assistive technology.",
+              "default": "false",
+              "fieldName": "readOnly"
+            },
+            {
               "name": "orientation",
               "type": {
                 "text": "SliderOrientation"
               },
               "default": "\"horizontal\"",
               "fieldName": "orientation"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "SliderVariant"
+              },
+              "description": "`track`: a track with a thumb for each value. `line`: a thin line, always horizontal, that takes only its own height in the layout (where a song is, a volume). It is pressed and dragged in the room around it; an arrow key moves it by 5, or by a tenth of its length where that is less, and a Page key by a tenth.",
+              "default": "\"track\"",
+              "fieldName": "variant"
+            },
+            {
+              "name": "buffered",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "On a line, how far what it plays has arrived: drawn between the line and its value.",
+              "fieldName": "buffered"
+            },
+            {
+              "name": "rate",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How much the value of a line grows each second by itself, so that a player says where it is only as it starts, stops or jumps. While it is given (`0`: it stands still), the line goes on from `value`, or from where a person puts it, and is back at `value` when that, `min` or `max` changes: with a new length, give the place anew. Where it has come to is not reported. For a line of one number.",
+              "fieldName": "rate"
+            },
+            {
+              "name": "line-width",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "How thick a line is: pixels, or a CSS length. Default: 2 pixels, 4 for a finger.",
+              "fieldName": "lineWidth"
+            },
+            {
+              "name": "handle-size",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "How large the dot at a line's value is: pixels, or a CSS length. Default: 8 pixels, 12 for a finger.",
+              "fieldName": "handleSize"
             },
             {
               "name": "label",
@@ -10608,7 +12660,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows the value above a thumb while it is focused or dragged.",
+              "description": "Shows the value above a thumb while it is focused or dragged; on a line, the value under the pointer, above it.",
               "fieldName": "showTooltip"
             },
             {
@@ -10626,6 +12678,15 @@
               },
               "description": "The ID of the form the values are submitted with, when not the one it sits in.",
               "fieldName": "form"
+            },
+            {
+              "name": "handle",
+              "type": {
+                "text": "\"always\" | \"hover\" | \"none\""
+              },
+              "description": "@remarks The dot at a line's value: `always` there, there on `hover` (and while it is dragged, or has the keyboard's focus), or `none`.",
+              "default": "\"always\"",
+              "fieldName": "handle"
             },
             {
               "name": "value",
@@ -10677,6 +12738,16 @@
             },
             {
               "kind": "field",
+              "name": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The value is only shown: no pointer moves it, and Tab passes it by. A `line` is then a progress bar to assistive technology.",
+              "default": "false",
+              "attribute": "read-only"
+            },
+            {
+              "kind": "field",
               "name": "orientation",
               "type": {
                 "text": "SliderOrientation"
@@ -10686,11 +12757,65 @@
             },
             {
               "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "SliderVariant"
+              },
+              "description": "`track`: a track with a thumb for each value. `line`: a thin line, always horizontal, that takes only its own height in the layout (where a song is, a volume). It is pressed and dragged in the room around it; an arrow key moves it by 5, or by a tenth of its length where that is less, and a Page key by a tenth.",
+              "default": "\"track\"",
+              "attribute": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "buffered",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "On a line, how far what it plays has arrived: drawn between the line and its value.",
+              "attribute": "buffered"
+            },
+            {
+              "kind": "field",
+              "name": "marks",
+              "type": {
+                "text": "readonly SliderSegment[] | undefined"
+              },
+              "description": "Where the segments of a line begin, in any order: it is cut there. The name of the segment under the pointer shows above the line, and a screen reader hears it after the value."
+            },
+            {
+              "kind": "field",
+              "name": "rate",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How much the value of a line grows each second by itself, so that a player says where it is only as it starts, stops or jumps. While it is given (`0`: it stands still), the line goes on from `value`, or from where a person puts it, and is back at `value` when that, `min` or `max` changes: with a new length, give the place anew. Where it has come to is not reported. For a line of one number.",
+              "attribute": "rate"
+            },
+            {
+              "kind": "field",
               "name": "formatValueText",
               "type": {
                 "text": "((value: number) => string) | undefined"
               },
               "description": "The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone."
+            },
+            {
+              "kind": "field",
+              "name": "lineWidth",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "How thick a line is: pixels, or a CSS length. Default: 2 pixels, 4 for a finger.",
+              "attribute": "line-width"
+            },
+            {
+              "kind": "field",
+              "name": "handleSize",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "How large the dot at a line's value is: pixels, or a CSS length. Default: 8 pixels, 12 for a finger.",
+              "attribute": "handle-size"
             },
             {
               "kind": "field",
@@ -10707,7 +12832,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows the value above a thumb while it is focused or dragged.",
+              "description": "Shows the value above a thumb while it is focused or dragged; on a line, the value under the pointer, above it.",
               "attribute": "show-tooltip"
             },
             {
@@ -10718,6 +12843,16 @@
               },
               "description": "The name the values are submitted under with a form, joined with commas: a hidden input carries them.",
               "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "handle",
+              "type": {
+                "text": "\"always\" | \"hover\" | \"none\""
+              },
+              "description": "@remarks The dot at a line's value: `always` there, there on `hover` (and while it is dragged, or has the keyboard's focus), or `none`.",
+              "default": "\"always\"",
+              "attribute": "handle"
             },
             {
               "kind": "field",
@@ -11183,6 +13318,22 @@
               "fieldName": "columnGap"
             },
             {
+              "name": "padding-inline",
+              "type": {
+                "text": "SpacingInset"
+              },
+              "description": "The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
+              "fieldName": "paddingInline"
+            },
+            {
+              "name": "padding-block",
+              "type": {
+                "text": "SpacingInset"
+              },
+              "description": "The room between its edges and its items, CSS `padding-block`: a step of the spacing scale for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
+              "fieldName": "paddingBlock"
+            },
+            {
               "name": "justify-content",
               "type": {
                 "text": "\"normal\" | \"start\" | \"end\" | \"center\" | \"flex-start\" | \"flex-end\" | \"space-between\" | \"space-around\" | \"space-evenly\""
@@ -11213,6 +13364,14 @@
               },
               "description": "Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than as a block (`display: flex`).",
               "fieldName": "inline"
+            },
+            {
+              "name": "tone",
+              "type": {
+                "text": "\"dark\""
+              },
+              "description": "`dark` has what it holds in the dark theme, whatever the page's: controls over a picture.",
+              "fieldName": "tone"
             }
           ],
           "members": [
@@ -11265,6 +13424,24 @@
             },
             {
               "kind": "field",
+              "name": "paddingInline",
+              "type": {
+                "text": "SpacingInset"
+              },
+              "description": "The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
+              "attribute": "padding-inline"
+            },
+            {
+              "kind": "field",
+              "name": "paddingBlock",
+              "type": {
+                "text": "SpacingInset"
+              },
+              "description": "The room between its edges and its items, CSS `padding-block`: a step of the spacing scale for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
+              "attribute": "padding-block"
+            },
+            {
+              "kind": "field",
               "name": "justifyContent",
               "type": {
                 "text": "\"normal\" | \"start\" | \"end\" | \"center\" | \"flex-start\" | \"flex-end\" | \"space-between\" | \"space-around\" | \"space-evenly\""
@@ -11298,6 +13475,15 @@
               },
               "description": "Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than as a block (`display: flex`).",
               "attribute": "inline"
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "type": {
+                "text": "\"dark\""
+              },
+              "description": "`dark` has what it holds in the dark theme, whatever the page's: controls over a picture.",
+              "attribute": "tone"
             }
           ],
           "events": []
@@ -11688,6 +13874,24 @@
               "fieldName": "activationMode"
             },
             {
+              "name": "detached",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "What the tabs show is elsewhere on the page: they name no panel of their own.",
+              "default": "false",
+              "fieldName": "detached"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "\"segmented\" | \"plain\""
+              },
+              "description": "@remarks `segmented`: tabs in a tray, the selected one raised. `plain`: words alone, the selected one darker and bolder, with its panel right under them, unpadded and as tall as the space left.",
+              "default": "\"segmented\"",
+              "fieldName": "variant"
+            },
+            {
               "name": "value",
               "type": {
                 "text": "string"
@@ -11724,6 +13928,26 @@
               },
               "default": "\"automatic\"",
               "attribute": "activation-mode"
+            },
+            {
+              "kind": "field",
+              "name": "detached",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "What the tabs show is elsewhere on the page: they name no panel of their own.",
+              "default": "false",
+              "attribute": "detached"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "\"segmented\" | \"plain\""
+              },
+              "description": "@remarks `segmented`: tabs in a tray, the selected one raised. `plain`: words alone, the selected one darker and bolder, with its panel right under them, unpadded and as tall as the space left.",
+              "default": "\"segmented\"",
+              "attribute": "variant"
             },
             {
               "kind": "field",
@@ -11783,7 +14007,7 @@
             {
               "name": "size",
               "type": {
-                "text": "\"xs\" | \"sm\" | \"base\" | \"lg\" | \"xl\""
+                "text": "\"xs\" | \"sm\" | \"base\" | \"lg\" | \"xl\" | \"2xl\" | \"4xl\""
               },
               "description": "Its size on the type scale.",
               "default": "\"base\"",
@@ -11792,7 +14016,7 @@
             {
               "name": "color",
               "type": {
-                "text": "\"foreground\" | \"muted\" | \"primary\" | \"destructive\" | \"success\""
+                "text": "\"foreground\" | \"muted\" | \"primary\" | \"destructive\" | \"success\" | \"warning\""
               },
               "description": "Its colour token.",
               "default": "\"foreground\"",
@@ -11805,6 +14029,38 @@
               },
               "description": "Its weight.",
               "fieldName": "weight"
+            },
+            {
+              "name": "leading",
+              "type": {
+                "text": "\"tight\" | \"normal\" | \"relaxed\" | \"loose\""
+              },
+              "description": "The height of its lines. Unset: `normal`.",
+              "fieldName": "leading"
+            },
+            {
+              "name": "numeric",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Figures of one width, so that a time or a count that changes does not move what is beside it.",
+              "fieldName": "numeric"
+            },
+            {
+              "name": "lines",
+              "type": {
+                "text": "number"
+              },
+              "description": "The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of the page and a copy still have all of it.",
+              "fieldName": "lines"
+            },
+            {
+              "name": "text-focus",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "For a line among others that take turns (a song's lyrics): `false` draws it faint and at three quarters of its size, `true` brings it back, and it takes the room of its full size either way. Left out, it is an ordinary text.",
+              "fieldName": "textFocus"
             },
             {
               "name": "as",
@@ -11821,7 +14077,7 @@
               "kind": "field",
               "name": "size",
               "type": {
-                "text": "\"xs\" | \"sm\" | \"base\" | \"lg\" | \"xl\""
+                "text": "\"xs\" | \"sm\" | \"base\" | \"lg\" | \"xl\" | \"2xl\" | \"4xl\""
               },
               "description": "Its size on the type scale.",
               "default": "\"base\"",
@@ -11831,7 +14087,7 @@
               "kind": "field",
               "name": "color",
               "type": {
-                "text": "\"foreground\" | \"muted\" | \"primary\" | \"destructive\" | \"success\""
+                "text": "\"foreground\" | \"muted\" | \"primary\" | \"destructive\" | \"success\" | \"warning\""
               },
               "description": "Its colour token.",
               "default": "\"foreground\"",
@@ -11845,6 +14101,42 @@
               },
               "description": "Its weight.",
               "attribute": "weight"
+            },
+            {
+              "kind": "field",
+              "name": "leading",
+              "type": {
+                "text": "\"tight\" | \"normal\" | \"relaxed\" | \"loose\""
+              },
+              "description": "The height of its lines. Unset: `normal`.",
+              "attribute": "leading"
+            },
+            {
+              "kind": "field",
+              "name": "numeric",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Figures of one width, so that a time or a count that changes does not move what is beside it.",
+              "attribute": "numeric"
+            },
+            {
+              "kind": "field",
+              "name": "lines",
+              "type": {
+                "text": "number"
+              },
+              "description": "The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of the page and a copy still have all of it.",
+              "attribute": "lines"
+            },
+            {
+              "kind": "field",
+              "name": "textFocus",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "For a line among others that take turns (a song's lyrics): `false` draws it faint and at three quarters of its size, `true` brings it back, and it takes the room of its full size either way. Left out, it is an ordinary text.",
+              "attribute": "text-focus"
             },
             {
               "kind": "field",
@@ -12420,6 +14712,15 @@
               "fieldName": "type"
             },
             {
+              "name": "deselectable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the last pressed item can be let go of. When not, one stays pressed once one is: pressing it again changes nothing. (`required` is another matter: its form's check.)",
+              "default": "true",
+              "fieldName": "deselectable"
+            },
+            {
               "name": "disabled",
               "type": {
                 "text": "boolean"
@@ -12469,6 +14770,15 @@
               "fieldName": "required"
             },
             {
+              "name": "variant",
+              "type": {
+                "text": "\"segmented\" | \"plain\""
+              },
+              "description": "@remarks `segmented`: buttons in a tray, a pressed one raised. `plain`: buttons on their own, a pressed one lightly tinted.",
+              "default": "\"segmented\"",
+              "fieldName": "variant"
+            },
+            {
               "name": "size",
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
@@ -12476,6 +14786,15 @@
               "description": "@remarks Size of the toggle buttons in the group.",
               "default": "\"md\"",
               "fieldName": "size"
+            },
+            {
+              "name": "full-width",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "@remarks All of the width it is given, which the buttons share.",
+              "default": "false",
+              "fieldName": "fullWidth"
             },
             {
               "name": "value",
@@ -12496,6 +14815,16 @@
               "description": "How many items may be pressed at once.",
               "default": "\"single\"",
               "attribute": "type"
+            },
+            {
+              "kind": "field",
+              "name": "deselectable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the last pressed item can be let go of. When not, one stays pressed once one is: pressing it again changes nothing. (`required` is another matter: its form's check.)",
+              "default": "true",
+              "attribute": "deselectable"
             },
             {
               "kind": "field",
@@ -12554,6 +14883,16 @@
             },
             {
               "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "\"segmented\" | \"plain\""
+              },
+              "description": "@remarks `segmented`: buttons in a tray, a pressed one raised. `plain`: buttons on their own, a pressed one lightly tinted.",
+              "default": "\"segmented\"",
+              "attribute": "variant"
+            },
+            {
+              "kind": "field",
               "name": "size",
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
@@ -12561,6 +14900,16 @@
               "description": "@remarks Size of the toggle buttons in the group.",
               "default": "\"md\"",
               "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "fullWidth",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "@remarks All of the width it is given, which the buttons share.",
+              "default": "false",
+              "attribute": "full-width"
             },
             {
               "kind": "field",
@@ -13222,6 +15571,234 @@
           "declaration": {
             "name": "WuiTreeViewElement",
             "module": "dist/tree-view.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/virtual-list.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiVirtualListElement",
+          "description": "VirtualList, upgraded in place.",
+          "tagName": "wui-virtual-list",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "count",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many rows there are.",
+              "fieldName": "count"
+            },
+            {
+              "name": "estimate-size",
+              "type": {
+                "text": "number | ((index: number, laneWidth: number) => number)"
+              },
+              "description": "How tall a row is, in pixels, until it has been on the page: a guess for all, or a function of its index and the width of its lane. The nearer, the steadier the scroll bar.",
+              "default": "48",
+              "fieldName": "estimateSize"
+            },
+            {
+              "name": "lanes",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How many lanes the rows stand in. Without it, as many as `minLaneWidth` lets in, or one.",
+              "fieldName": "lanes"
+            },
+            {
+              "name": "min-lane-width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The least a lane is wide, in pixels: there are as many as fit.",
+              "fieldName": "minLaneWidth"
+            },
+            {
+              "name": "max-lanes",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The most lanes `minLaneWidth` makes.",
+              "fieldName": "maxLanes"
+            },
+            {
+              "name": "gap",
+              "type": {
+                "text": "number"
+              },
+              "description": "The room between two lanes, in pixels.",
+              "default": "0",
+              "fieldName": "gap"
+            },
+            {
+              "name": "row-gap",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The room between two rows, in pixels.",
+              "fieldName": "rowGap"
+            },
+            {
+              "name": "overscan",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many screens of rows are on the page above the view, and below it.",
+              "default": "1",
+              "fieldName": "overscan"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What the rows are, for a screen reader.",
+              "fieldName": "label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "count",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many rows there are.",
+              "attribute": "count"
+            },
+            {
+              "kind": "field",
+              "name": "getKey",
+              "type": {
+                "text": "((index: number) => RowKey) | undefined"
+              },
+              "description": "What tells the row at an index from every other, wherever it stands: its ID. Rows that come in before the others are then known as new."
+            },
+            {
+              "kind": "field",
+              "name": "estimateSize",
+              "type": {
+                "text": "number | ((index: number, laneWidth: number) => number)"
+              },
+              "description": "How tall a row is, in pixels, until it has been on the page: a guess for all, or a function of its index and the width of its lane. The nearer, the steadier the scroll bar.",
+              "default": "48",
+              "attribute": "estimate-size"
+            },
+            {
+              "kind": "field",
+              "name": "lanes",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How many lanes the rows stand in. Without it, as many as `minLaneWidth` lets in, or one.",
+              "attribute": "lanes"
+            },
+            {
+              "kind": "field",
+              "name": "minLaneWidth",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The least a lane is wide, in pixels: there are as many as fit.",
+              "attribute": "min-lane-width"
+            },
+            {
+              "kind": "field",
+              "name": "maxLanes",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The most lanes `minLaneWidth` makes.",
+              "attribute": "max-lanes"
+            },
+            {
+              "kind": "field",
+              "name": "gap",
+              "type": {
+                "text": "number"
+              },
+              "description": "The room between two lanes, in pixels.",
+              "default": "0",
+              "attribute": "gap"
+            },
+            {
+              "kind": "field",
+              "name": "rowGap",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The room between two rows, in pixels.",
+              "attribute": "row-gap"
+            },
+            {
+              "kind": "field",
+              "name": "isHeading",
+              "type": {
+                "text": "((index: number) => boolean) | undefined"
+              },
+              "description": "Whether the row at an index is a heading: it takes all lanes, the rows after it start level, and it stays at the top of the view for as long as they show."
+            },
+            {
+              "kind": "field",
+              "name": "overscan",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many screens of rows are on the page above the view, and below it.",
+              "default": "1",
+              "attribute": "overscan"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What the rows are, for a screen reader.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "content",
+              "type": {
+                "text": "((scope: { index: (NonNullable<(NonNullable<readonly VirtualItem[]> extends readonly (infer Each)[] ? Each : unknown)> extends infer Each ? Each extends unknown ? \"index\" extends keyof Each ? Each[\"index\"] : undefined : never : never) }) => Node | string | null | undefined) | undefined"
+              },
+              "description": "What an entry holds: a function of what the entry is, asked once for each and again only when another function is set. It gives a node, several in a fragment, or text."
+            },
+            {
+              "kind": "method",
+              "name": "scrollToKey",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiVirtualListElement",
+          "declaration": {
+            "name": "WuiVirtualListElement",
+            "module": "dist/virtual-list.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-virtual-list",
+          "declaration": {
+            "name": "WuiVirtualListElement",
+            "module": "dist/virtual-list.js"
           }
         }
       ]

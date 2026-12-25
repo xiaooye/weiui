@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/file-upload.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 3ddaccf7d37e94d1 -->
+<!-- @generated edc31d6654341f74 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -7,13 +7,14 @@ import {
   fieldValidityProps,
   fileNames,
   fileUploadStrings as fileUploadDefaults,
+  fillFileInput,
   formFieldInvalid,
   keyedEntries,
 } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
-import { openFilePicker, setFiles, useFormReset, useSync } from "../../binding/page.svelte.ts";
+import { openFilePicker, useFormReset, useSync } from "../../binding/page.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
 import { FileUploadContext } from "./context.ts";
@@ -91,7 +92,7 @@ useFormReset(
 );
 useSync(
   () => binding.controller.getFiles(),
-  () => setFiles(inputElement, binding.controller.getFiles()),
+  () => fillFileInput(inputElement, binding.controller.getFiles()),
 );
 useSync(
   () => binding.controller.getFiles(),

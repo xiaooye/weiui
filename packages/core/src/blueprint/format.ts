@@ -202,13 +202,10 @@ export type PageService = "measureElement" | "readDirection";
  *   `target` — an element, or the ID of one (`call("focusAfterRemove", id)`); nothing when it is
  *   nothing or not on the page.
  * - `openFilePicker(element)`: open the file chooser of a native file input.
- * - `setFiles(element, files)`: put these files in a native file input (`DataTransfer`), so a form
- *   submits them.
  * - `scrollBy(element, instruction)`: carry out a controller's scroll instruction (`{ top }` or
  *   `{ to: "end" }`) on a scrolling element.
  */
-export type RuntimeAction =
-  "clearInput" | "focusAfterRender" | "openFilePicker" | "setFiles" | "scrollBy";
+export type RuntimeAction = "clearInput" | "focusAfterRender" | "openFilePicker" | "scrollBy";
 
 /* ── Rendering ───────────────────────────────────────────────────────────────────────────────── */
 
@@ -324,7 +321,10 @@ export type Node =
   | ({ readonly $: "el" } & ElementSpec)
   /**
    * The consumer's content: the default slot, or a named one. `scope` is what the consumer's slot
-   * receives; `fallback` renders while the consumer gave none.
+   * receives; `fallback` renders while the consumer gave none. The default slot in an `each` is a
+   * function of its scope, a row for an index, and one that is on the page is not rendered again
+   * for a render that hands it the same scope and the same function. In Elements that function is
+   * the element's `content` property. It takes no fallback.
    */
   | {
       readonly $: "slot";
@@ -391,6 +391,9 @@ export type IconName =
   | "close"
   | "check"
   | "chevron-down"
+  // Back, and what opens upwards.
+  | "chevron-left"
+  | "chevron-up"
   | "eye"
   | "eye-off"
   | "search"
@@ -451,7 +454,10 @@ export interface LayerSpec {
 export interface FocusSpec {
   /** Moves into it as it opens, to its first focusable element. @default true */
   readonly enter?: boolean;
-  /** Where focus returns as it closes. @default where it was as it opened */
+  /**
+   * Where focus returns as it closes: an element by its ref, or a choice between two (`ifElse`),
+   * where `none` stands for the default. @default where it was as it opened
+   */
   readonly back?: Expr;
   /** Return focus only when it went with the content, not when a press took it elsewhere. */
   readonly onlyWhenLost?: boolean;
@@ -459,7 +465,10 @@ export interface FocusSpec {
   readonly trap?: Expr;
   /** Focus follows the highlighted item (`[data-highlighted]` among the `item` parts), else the part. */
   readonly followsHighlight?: boolean;
-  /** Tab leaves as if from this element (the trigger), not from an item about to be gone. */
+  /**
+   * Tab leaves as if from this element (the trigger), not from an item about to be gone. A choice
+   * between two as well, `none` for the one that had focus as it opened.
+   */
   readonly tabFrom?: Expr;
   /**
    * After each render in which `when` holds, focus goes into the part: `call`, a controller
@@ -699,8 +708,7 @@ export interface PartSpec extends Partial<ElementSpec> {
   readonly layer?: LayerSpec;
   /**
    * `"toasts"`: once on the page, its element is rendered where Core's `toastPlace` says, in the
-   * element an open modal takes in; until then, and on the server, where it is written (added
-   * 2026-12-24).
+   * element an open modal takes in; until then, and on the server, where it is written.
    */
   readonly host?: "toasts";
   readonly focus?: FocusSpec;
@@ -780,7 +788,17 @@ export interface EffectSpec {
    * its remove button by its label's text, read from the page.
    */
   readonly afterRender?: true;
-  /** What is done: a call, a Core function, an action, or a `list` of them, in order. */
+  /**
+   * `run` measures its element, or moves it, before the page is painted: a part whose place on the
+   * page decides how the others are drawn. In React a layout effect; the other runtimes run every
+   * effect then. For `while` and `follows`.
+   */
+  readonly beforePaint?: true;
+  /**
+   * What is done: a call, a Core function, an action, or a `list` of them, in order. An action
+   * among the arguments of a call or a Core function is a callback for it to call, whenever that
+   * is: `call("placeDock", element("self"), prop("player"), emit("expand"))`.
+   */
   readonly run: Expr;
 }
 
@@ -821,6 +839,12 @@ export interface Blueprint {
    * its live regions (a MessageList on its own). (Added 2026-12-17.)
    */
   readonly provider?: "ai";
+  /**
+   * Methods of the controller the component's owner calls on the component: a list that is scrolled
+   * to one of its rows. They are on its reference in React and Vue, on its instance in Svelte, and
+   * on the element itself where it is one.
+   */
+  readonly exposes?: readonly string[];
   /** How each option of the controller is offered. */
   readonly options?: Readonly<Record<string, OptionBinding>>;
   readonly parts: Readonly<Record<string, PartSpec>>;

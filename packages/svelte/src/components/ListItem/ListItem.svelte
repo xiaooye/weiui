@@ -1,0 +1,216 @@
+<!-- Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 39cb5d8a7affab31 -->
+<!--
+@component
+One item: a title that is a link (`href`) or a button (`onSelect`) and takes a press anywhere on the item, and slots around it whose own controls keep theirs.
+-->
+<script lang="ts">
+import {
+  createListItemController,
+  cssLength,
+  type ListItemAction,
+  listItemStrings as listItemDefaults,
+  readDirection,
+} from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
+import { bindController, partProps } from "../../binding/core.svelte.ts";
+import { whileOn } from "../../binding/page.svelte.ts";
+import { ListContext } from "../List/context.ts";
+import { ListGroupContext } from "../ListGroup/context.ts";
+import { ListItemContext } from "./context.ts";
+import { type ListItemProps } from "./types.ts";
+
+let {
+  href,
+  disabled = false,
+  selected = false,
+  current = false,
+  swipeStart,
+  swipeEnd,
+  title,
+  description,
+  titleLines,
+  descriptionLines,
+  read = false,
+  unlined = false,
+  density,
+  status,
+  metaWidth,
+  trailingWidth,
+  variant: explicitVariant,
+  color: explicitColor,
+  onSelect,
+  leading,
+  meta,
+  trailing,
+  children,
+  class: className,
+  ...rest
+}: ListItemProps = $props();
+const env = useConfig();
+const variant = $derived(
+  explicitVariant === undefined ? (env().defaults?.ListItem?.variant ?? "row") : explicitVariant,
+);
+const color = $derived(
+  explicitColor === undefined ? (env().defaults?.ListItem?.color ?? "default") : explicitColor,
+);
+const listContext = ListContext.optional();
+const listGroupContext = ListGroupContext.optional();
+let elementElement: HTMLElement | null = $state(null);
+const binding = bindController(() =>
+  createListItemController<ListItemAction<string>>({
+    href: () => href,
+    onSelect: onSelect !== undefined ? () => onSelect?.() : undefined,
+    disabled: () => disabled,
+    selected: () => selected,
+    current: () => current,
+    swipeStart: () => swipeStart,
+    swipeEnd: () => swipeEnd,
+    direction: readDirection,
+  }),
+);
+ListItemContext.set(binding);
+whileOn(
+  () => selected,
+  () => binding.controller.markSelected(elementElement),
+);
+/** The classes of its variants, by prop and value. */
+const variants = {
+  variant: {
+    row: "wui-list-item--row",
+    bare: "wui-list-item--bare",
+    cover: "wui-list-item--cover",
+  },
+  color: { default: "", warning: "wui-list-item--warning" },
+} as const;
+</script>
+
+<div
+  {...partProps(binding.controller.getRootProps(), { role: ((listContext !== undefined) || (listGroupContext?.controller !== undefined)) ? "listitem" : undefined, ...rest })}
+  bind:this={elementElement}
+  class={[
+    "wui-list-item",
+    ((density ?? listContext?.density ?? "comfortable") === "dense") && "wui-list-item--dense",
+    ((density ?? listContext?.density ?? "comfortable") === "relaxed") && "wui-list-item--relaxed",
+    !(binding.controller.getElement() === "div") && "wui-list-item--pressable",
+    binding.controller.isSwipeable() && "wui-list-item--swipeable",
+    leading !== undefined && "wui-list-item--led",
+    (typeof description === "function" || ((typeof description === "function" ? undefined : description) !== undefined)) && "wui-list-item--described",
+    (trailing !== undefined && (!meta !== undefined)) && "wui-list-item--control",
+    read && "wui-list-item--read",
+    current && "wui-list-item--current",
+    unlined && "wui-list-item--unlined",
+    (metaWidth !== undefined) && "wui-list-item--meta-width",
+    (trailingWidth !== undefined) && "wui-list-item--trailing-width",
+    status !== undefined && `wui-list-item--status-${status}`,
+    variants.variant[variant],
+    variants.color[color],
+    className,
+  ]}
+  style:--wui-list-item-meta-width={cssLength(metaWidth)}
+  style:--wui-list-item-trailing-width={cssLength(trailingWidth)}
+>
+  {#if binding.controller.getAction("start") !== undefined}
+    <div
+      {...partProps(binding.controller.getActionProps("start"))}
+      class="wui-list-item__action"
+    >
+      <span class="wui-list-item__action-label">
+        {#if binding.controller.getAction("start")?.icon !== undefined}
+          {binding.controller.getAction("start")?.icon}
+        {/if}{binding.controller.getAction("start")?.label}
+      </span>
+    </div>
+  {/if}{#if binding.controller.getAction("end") !== undefined}
+    <div {...partProps(binding.controller.getActionProps("end"))} class="wui-list-item__action">
+      <span class="wui-list-item__action-label">
+        {#if binding.controller.getAction("end")?.icon !== undefined}
+          {binding.controller.getAction("end")?.icon}
+        {/if}{binding.controller.getAction("end")?.label}
+      </span>
+    </div>
+  {/if}{#if binding.controller.getElement() === "a"}
+    <a {...partProps(binding.controller.getLinkProps())} class="wui-list-item__link">
+      <span
+        class={["wui-list-item__title", (titleLines !== undefined) && "wui-lines"]}
+        style:--wui-lines={titleLines}
+      >
+        {#if typeof title === "function"}
+          {@render title()}
+        {:else}
+          {(typeof title === "function" ? undefined : title)}
+        {/if}
+      </span>{#if selected}
+        {" "}<span class="wui-sr-only">
+          {stringsOf(env, "listItem", listItemDefaults).selected}
+        </span>
+      {/if}
+    </a>
+  {:else}
+    {#if binding.controller.getElement() === "button"}
+      <button {...partProps(binding.controller.getLinkProps())} class="wui-list-item__link">
+        <span
+          class={["wui-list-item__title", (titleLines !== undefined) && "wui-lines"]}
+          style:--wui-lines={titleLines}
+        >
+          {#if typeof title === "function"}
+            {@render title()}
+          {:else}
+            {(typeof title === "function" ? undefined : title)}
+          {/if}
+        </span>{#if selected}
+          {" "}<span class="wui-sr-only">
+            {stringsOf(env, "listItem", listItemDefaults).selected}
+          </span>
+        {/if}
+      </button>
+    {:else}
+      <div class="wui-list-item__name">
+        <span
+          class={["wui-list-item__title", (titleLines !== undefined) && "wui-lines"]}
+          style:--wui-lines={titleLines}
+        >
+          {#if typeof title === "function"}
+            {@render title()}
+          {:else}
+            {(typeof title === "function" ? undefined : title)}
+          {/if}
+        </span>{#if selected}
+          {" "}<span class="wui-sr-only">
+            {stringsOf(env, "listItem", listItemDefaults).selected}
+          </span>
+        {/if}
+      </div>
+    {/if}
+  {/if}{#if typeof description === "function" || ((typeof description === "function" ? undefined : description) !== undefined)}
+    <div
+      class={[
+        "wui-list-item__description",
+        (descriptionLines !== undefined) && "wui-lines",
+      ]}
+      style:--wui-lines={descriptionLines}
+    >
+      {#if typeof description === "function"}
+        {@render description()}
+      {:else}
+        {(typeof description === "function" ? undefined : description)}
+      {/if}
+    </div>
+  {/if}{#if leading !== undefined}
+    <div class="wui-list-item__leading">
+      {@render leading?.()}
+    </div>
+  {/if}{#if meta !== undefined || (metaWidth !== undefined)}
+    <div class="wui-list-item__meta">
+      {@render meta?.()}
+    </div>
+  {/if}{#if trailing !== undefined || (trailingWidth !== undefined)}
+    <div class="wui-list-item__trailing">
+      {@render trailing?.()}
+    </div>
+  {/if}{#if children !== undefined}
+    <div {...partProps(binding.controller.getContentProps())} class="wui-list-item__content">
+      {@render children?.()}
+    </div>
+  {/if}
+</div>

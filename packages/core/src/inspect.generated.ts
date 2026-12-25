@@ -287,6 +287,11 @@ export const inspectedComponents: readonly InspectedComponent[] = [
       },
       { part: "content", checks: { overlay: ["Drawer"] } },
       {
+        part: "handle",
+        checks: { name: "DrawerHandle", visible: "DrawerHandle" },
+        within: ["content"],
+      },
+      {
         part: "close",
         checks: { name: "DrawerClose", visible: "DrawerClose" },
         within: ["content"],

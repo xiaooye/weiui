@@ -8,6 +8,7 @@ import {
 import { createIds } from "../ids";
 import {
   createDisclosureController,
+  type DisclosureContentOptions,
   type DisclosureController,
   type DisclosureOptions,
   type DisclosureState,
@@ -33,6 +34,10 @@ export interface DialogOptions
    */
   outsideInteraction?: "overlay" | "reported";
 }
+export interface DialogContentOptions extends DisclosureContentOptions {
+  /** Whether it says it is modal: not one that leaves a dock in reach (`keepShellDock`). */
+  modal?: boolean;
+}
 export interface DialogCloseOptions {
   /**
    * The close button's accessible name. The strings table's by default (`dialog.close`,
@@ -43,6 +48,7 @@ export interface DialogCloseOptions {
 }
 export interface DialogController extends DisclosureController {
   isModal(): boolean;
+  getContentProps(options?: DialogContentOptions): WeiDOMProps;
   getOverlayProps(): WeiDOMProps;
   getTitleProps(): WeiDOMProps;
   getDescriptionProps(): WeiDOMProps;
@@ -68,7 +74,7 @@ export function createDialogController(options: DialogOptions): DialogController
         attributes: {
           ...props.attributes,
           role: "dialog",
-          "aria-modal": isModal() ? true : undefined,
+          "aria-modal": (content?.modal ?? isModal()) ? true : undefined,
           "aria-labelledby": ids.part("title"),
           "aria-describedby": ids.part("description"),
         },

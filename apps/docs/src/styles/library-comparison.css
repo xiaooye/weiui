@@ -110,7 +110,7 @@
   .wei-matrix__foot a {
     color: var(--wui-color-primary);
   }
-  .wui-prose .wei-matrix .wei-matrix__table :is(th, td) {
+  .wui-docs-prose .wei-matrix .wei-matrix__table :is(th, td) {
     font-size: 0.84rem;
   }
   @container comparison (width < 34rem) {

@@ -1,0 +1,325 @@
+// Generated from packages/core/src/blueprint/components/list-item.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
+// @generated 4332c1b8ab9c5ef7
+import {
+  createListItemController,
+  cssLength,
+  type ListItemAction,
+  type ListItemController,
+  listItemStrings,
+  readDirection,
+} from "@weiui/core";
+import {
+  defineComponent,
+  h,
+  type PropType,
+  ref,
+  type SlotsType,
+  type VNode,
+  type VNodeChild,
+} from "vue";
+import { stringsOf, useConfig } from "../binding/config";
+import { createContext } from "../binding/context";
+import { addStyle, partProps, useListens } from "../binding/part-props";
+import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { whileOn } from "../binding/when";
+import { ListContext } from "../List/List";
+import { ListGroupContext } from "../ListGroup/ListGroup";
+
+export const ListItemContext =
+  /* @__PURE__ */ createContext<BindingOf<ListItemController>>("ListItem");
+
+/** The classes of ListItem's variants, by prop and value. */
+const listItemVariants = {
+  variant: {
+    row: "wui-list-item--row",
+    bare: "wui-list-item--bare",
+    cover: "wui-list-item--cover",
+  },
+  color: { default: "", warning: "wui-list-item--warning" },
+} as const;
+
+/**
+ * One item: a title that is a link (`href`) or a button (`onSelect`) and takes a press anywhere
+ * on the item, and slots around it whose own controls keep theirs.
+ */
+export const ListItem = /* @__PURE__ */ defineComponent({
+  name: "WuiListItem",
+  inheritAttrs: false,
+  props: {
+    /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
+    href: String,
+    /** Out of reach: it cannot be chosen, nor swiped. */
+    disabled: Boolean,
+    /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
+    selected: Boolean,
+    /** Whether it is the current one, what plays or runs now: its title takes the accent colour. */
+    current: Boolean,
+    /** What swiping it towards the end of the line does, by finger or pen. */
+    swipeStart: { type: Object as PropType<ListItemAction<VNodeChild>> },
+    /** What swiping it towards the start of the line does, by finger or pen. */
+    swipeEnd: { type: Object as PropType<ListItemAction<VNodeChild>> },
+    /** What the item is; the `title` slot can stand in for it. */
+    title: String,
+    /** Smaller text under the title; the `description` slot can stand in for it. */
+    description: String,
+    /** The most lines the title takes, the rest cut with an ellipsis. */
+    titleLines: Number,
+    /** The most lines the description takes, the rest cut with an ellipsis. */
+    descriptionLines: Number,
+    /** Whether it was opened before: its title is fainter. */
+    read: Boolean,
+    /** A row without the thin line over it, where a picture at its start keeps the rows apart. */
+    unlined: Boolean,
+    /** The room a row takes, over its List's. Default: the List's. */
+    density: { type: String as PropType<"dense" | "comfortable" | "relaxed"> },
+    /** A dot before its description, in the color of how the thing it stands for is. */
+    status: { type: String as PropType<"success" | "warning" | "neutral"> },
+    /**
+     * The width kept for `meta`, whether it has any: for rows that share no List, a virtual
+     * list's. A number is pixels.
+     */
+    metaWidth: { type: [Number, String] as PropType<string | number> },
+    /**
+     * The width kept for `trailing`, whether it has any: for rows that share no List, a virtual
+     * list's. A number is pixels.
+     */
+    trailingWidth: { type: [Number, String] as PropType<string | number> },
+    /**
+     * @remarks `row` is inset from its edges and has a thin line over it. `bare` draws nothing: a
+     * picture on top, the title under it, `meta` and `trailing` on the last line; it is there for
+     * the press, the tint and the swipes. `cover` is its `leading`, a picture, with its words on
+     * it.
+     */
+    variant: { type: String as PropType<"row" | "bare" | "cover">, default: undefined },
+    /** @remarks `warning` gives its title the colour of something that needs a look. */
+    color: { type: String as PropType<"default" | "warning">, default: undefined },
+  },
+  emits: { select: () => true },
+  slots: Object as SlotsType<{
+    title?: () => VNode[];
+    description?: () => VNode[];
+    leading?: () => VNode[];
+    meta?: () => VNode[];
+    trailing?: () => VNode[];
+    default?: () => VNode[];
+  }>,
+  setup(supplied, { attrs, emit, slots }) {
+    const listens = useListens();
+    const env = useConfig();
+    const fallback = { variant: "row", color: "default" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.ListItem?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
+    const list = ListContext.optional();
+    const listGroup = ListGroupContext.optional();
+    const element = ref<HTMLElement | null>(null);
+    const binding = bindController(() =>
+      createListItemController({
+        href: () => props.href,
+        onSelect: listens("select") ? () => emit("select") : undefined,
+        disabled: () => props.disabled,
+        selected: () => props.selected,
+        current: () => props.current,
+        swipeStart: () => props.swipeStart,
+        swipeEnd: () => props.swipeEnd,
+        direction: readDirection,
+      }),
+    );
+    ListItemContext.provide(binding);
+    whileOn(
+      () => props.selected,
+      () => binding.read().markSelected(element.value),
+    );
+    return () => {
+      const controller = binding.read();
+      return h(
+        "div",
+        addStyle(
+          {
+            ...partProps(controller.getRootProps(), {
+              role: list !== undefined || listGroup?.read() !== undefined ? "listitem" : undefined,
+              ...attrs,
+            }),
+            ref: element,
+            class: [
+              "wui-list-item",
+              (props.density ?? list?.density ?? "comfortable") === "dense" &&
+                "wui-list-item--dense",
+              (props.density ?? list?.density ?? "comfortable") === "relaxed" &&
+                "wui-list-item--relaxed",
+              !(controller.getElement() === "div") && "wui-list-item--pressable",
+              controller.isSwipeable() && "wui-list-item--swipeable",
+              slots.leading !== undefined && "wui-list-item--led",
+              (slots.description !== undefined || props.description !== undefined) &&
+                "wui-list-item--described",
+              slots.trailing !== undefined && !slots.meta !== undefined && "wui-list-item--control",
+              props.read && "wui-list-item--read",
+              props.current && "wui-list-item--current",
+              props.unlined && "wui-list-item--unlined",
+              props.metaWidth !== undefined && "wui-list-item--meta-width",
+              props.trailingWidth !== undefined && "wui-list-item--trailing-width",
+              props.status !== undefined && `wui-list-item--status-${props.status}`,
+              listItemVariants.variant[props.variant],
+              listItemVariants.color[props.color],
+              attrs.class,
+            ],
+          },
+          {
+            "--wui-list-item-meta-width": cssLength(props.metaWidth),
+            "--wui-list-item-trailing-width": cssLength(props.trailingWidth),
+          },
+        ),
+        [
+          controller.getAction("start") !== undefined
+            ? h(
+                "div",
+                {
+                  ...partProps(controller.getActionProps("start")),
+                  class: "wui-list-item__action",
+                },
+                h("span", { class: "wui-list-item__action-label" }, [
+                  controller.getAction("start")?.icon !== undefined
+                    ? controller.getAction("start")?.icon
+                    : null,
+                  controller.getAction("start")?.label,
+                ]),
+              )
+            : null,
+          controller.getAction("end") !== undefined
+            ? h(
+                "div",
+                { ...partProps(controller.getActionProps("end")), class: "wui-list-item__action" },
+                h("span", { class: "wui-list-item__action-label" }, [
+                  controller.getAction("end")?.icon !== undefined
+                    ? controller.getAction("end")?.icon
+                    : null,
+                  controller.getAction("end")?.label,
+                ]),
+              )
+            : null,
+          controller.getElement() === "a"
+            ? h("a", { ...partProps(controller.getLinkProps()), class: "wui-list-item__link" }, [
+                h(
+                  "span",
+                  addStyle(
+                    {
+                      class: [
+                        "wui-list-item__title",
+                        props.titleLines !== undefined && "wui-lines",
+                      ],
+                    },
+                    { "--wui-lines": props.titleLines },
+                  ),
+                  slots.title?.() ?? props.title,
+                ),
+                props.selected
+                  ? [
+                      " ",
+                      h(
+                        "span",
+                        { class: "wui-sr-only" },
+                        stringsOf(env, "listItem", listItemStrings).selected,
+                      ),
+                    ]
+                  : null,
+              ])
+            : [
+                controller.getElement() === "button"
+                  ? h(
+                      "button",
+                      { ...partProps(controller.getLinkProps()), class: "wui-list-item__link" },
+                      [
+                        h(
+                          "span",
+                          addStyle(
+                            {
+                              class: [
+                                "wui-list-item__title",
+                                props.titleLines !== undefined && "wui-lines",
+                              ],
+                            },
+                            { "--wui-lines": props.titleLines },
+                          ),
+                          slots.title?.() ?? props.title,
+                        ),
+                        props.selected
+                          ? [
+                              " ",
+                              h(
+                                "span",
+                                { class: "wui-sr-only" },
+                                stringsOf(env, "listItem", listItemStrings).selected,
+                              ),
+                            ]
+                          : null,
+                      ],
+                    )
+                  : h("div", { class: "wui-list-item__name" }, [
+                      h(
+                        "span",
+                        addStyle(
+                          {
+                            class: [
+                              "wui-list-item__title",
+                              props.titleLines !== undefined && "wui-lines",
+                            ],
+                          },
+                          { "--wui-lines": props.titleLines },
+                        ),
+                        slots.title?.() ?? props.title,
+                      ),
+                      props.selected
+                        ? [
+                            " ",
+                            h(
+                              "span",
+                              { class: "wui-sr-only" },
+                              stringsOf(env, "listItem", listItemStrings).selected,
+                            ),
+                          ]
+                        : null,
+                    ]),
+              ],
+          slots.description !== undefined || props.description !== undefined
+            ? h(
+                "div",
+                addStyle(
+                  {
+                    class: [
+                      "wui-list-item__description",
+                      props.descriptionLines !== undefined && "wui-lines",
+                    ],
+                  },
+                  { "--wui-lines": props.descriptionLines },
+                ),
+                slots.description?.() ?? props.description,
+              )
+            : null,
+          slots.leading !== undefined
+            ? h("div", { class: "wui-list-item__leading" }, slots.leading?.())
+            : null,
+          slots.meta !== undefined || props.metaWidth !== undefined
+            ? h("div", { class: "wui-list-item__meta" }, slots.meta?.())
+            : null,
+          slots.trailing !== undefined || props.trailingWidth !== undefined
+            ? h("div", { class: "wui-list-item__trailing" }, slots.trailing?.())
+            : null,
+          slots.default !== undefined
+            ? h(
+                "div",
+                { ...partProps(controller.getContentProps()), class: "wui-list-item__content" },
+                slots.default?.(),
+              )
+            : null,
+        ],
+      );
+    };
+  },
+});

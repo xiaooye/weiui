@@ -1,0 +1,30 @@
+WuiScrollAreaElement	class WuiScrollAreaElement extends WuiElement<WuiScrollAreaEventMap>
+WuiScrollAreaElement.anchor	anchor: ScrollPlace | null | undefined
+WuiScrollAreaElement.axis	axis: ScrollAxis
+WuiScrollAreaElement.controls	controls: boolean
+WuiScrollAreaElement.fade	fade: boolean
+WuiScrollAreaElement.fadeSize	fadeSize: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
+WuiScrollAreaElement.family	static readonly family: Family
+WuiScrollAreaElement.follow	follow: ScrollFollow | null | undefined
+WuiScrollAreaElement.gutter	gutter: boolean
+WuiScrollAreaElement.inset	inset: SpacingInset | undefined
+WuiScrollAreaElement.label	label: string | undefined
+WuiScrollAreaElement.maxHeight	maxHeight: string | number | undefined
+WuiScrollAreaElement.onPull	onPull: ((pull: ScrollPull) => unknown) | undefined
+WuiScrollAreaElement.pull	pull: ScrollPull | undefined
+WuiScrollAreaElement.reachMargin	reachMargin: number
+WuiScrollAreaElement.restoreKey	restoreKey: string | undefined
+WuiScrollAreaElement.snap	snap: "start" | "center" | undefined
+WuiScrollAreaEventMap	interface WuiScrollAreaEventMap extends HTMLElementEventMap
+WuiScrollAreaEventMap."pull-down"	"pull-down": CustomEvent<{ pull: ScrollPull; }>
+WuiScrollAreaEventMap.anchor	anchor: CustomEvent<unknown>
+WuiScrollAreaEventMap.followChange	followChange: CustomEvent<unknown>
+WuiScrollAreaEventMap.reachEnd	reachEnd: CustomEvent<unknown>
+defineScrollArea	function defineScrollArea(): void
+internal:Family	as in elements/index.sig.txt
+internal:ScrollAxis	as in core/index.sig.txt
+internal:ScrollFollow	as in core/index.sig.txt
+internal:ScrollPlace	as in core/index.sig.txt
+internal:ScrollPull	as in core/index.sig.txt
+internal:SpacingInset	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

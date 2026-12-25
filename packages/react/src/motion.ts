@@ -64,6 +64,8 @@ export function Presence({
   } | null>(null);
   const latest = useRef({ present, onExitComplete });
   const first = useRef(true);
+  // It was on the page for a frame, so it is no newcomer when an Activity shows it again.
+  const stood = useRef(false);
   const childRef = children.props.ref;
   const ref = useMemo(() => mergeRefs(target, childRef), [childRef]);
 
@@ -89,7 +91,7 @@ export function Presence({
       if (present && !retained) setRetained(true);
       adapter.current?.motion.update(present, {
         ...options,
-        appear: !initial || options.appear === true,
+        appear: !initial || (options.appear === true && !stood.current),
         returnFocus: typeof returnFocus === "function" ? returnFocus : () => returnFocus?.current,
       });
     } else if (!present && retained) {
@@ -98,14 +100,17 @@ export function Presence({
     }
   });
 
-  useLayoutEffect(
-    () => () => {
+  useLayoutEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      stood.current = true;
+    });
+    return () => {
+      cancelAnimationFrame(frame);
       adapter.current?.motion.destroy();
       adapter.current = null;
       first.current = true;
-    },
-    [],
-  );
+    };
+  }, []);
 
   return present || retained ? cloneElement(children, { ref }) : null;
 }

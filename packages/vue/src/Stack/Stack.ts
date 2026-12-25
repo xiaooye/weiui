@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 824934e47998ad35
-import { semanticPart } from "@weiui/core";
+// @generated bb3f1b2f4be424e0
+import { type SpacingInset, semanticPart, spacingInset } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
+import { addStyle } from "../binding/part-props";
 
 /** Lays its children out in one direction, as a flex container. */
 export const Stack = /* @__PURE__ */ defineComponent({
@@ -48,6 +49,16 @@ export const Stack = /* @__PURE__ */ defineComponent({
         0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
       >,
     },
+    /**
+     * The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale
+     * for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+     */
+    paddingInline: { type: [Array, Number] as PropType<SpacingInset> },
+    /**
+     * The room between its edges and its items, CSS `padding-block`: a step of the spacing scale
+     * for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+     */
+    paddingBlock: { type: [Array, Number] as PropType<SpacingInset> },
     /**
      * How the free space on the main axis is shared out, CSS `justify-content`. Unset: `normal`
      * (packed at the start).
@@ -108,6 +119,8 @@ export const Stack = /* @__PURE__ */ defineComponent({
      * as a block (`display: flex`).
      */
     inline: Boolean,
+    /** `dark` has what it holds in the dark theme, whatever the page's: controls over a picture. */
+    tone: { type: String as PropType<"dark"> },
     /**
      * Render the single child element in place of this part's own element, with the part's props
      * merged onto it; what the part would render inside it is the child's own.
@@ -120,20 +133,28 @@ export const Stack = /* @__PURE__ */ defineComponent({
       return ((ownProps) =>
         props.asChild
           ? asChild(slots.default?.(), ownProps)
-          : h("div", ownProps, slots.default?.()))({
-        ...semanticPart("stack", "root"),
-        ...attrs,
-        "data-direction": props.direction,
-        "data-wrap": props.wrap,
-        "data-gap": props.gap,
-        "data-row-gap": props.rowGap,
-        "data-column-gap": props.columnGap,
-        "data-justify-content": props.justifyContent,
-        "data-align-items": props.alignItems,
-        "data-align-content": props.alignContent,
-        "data-inline": props.inline ? "" : undefined,
-        class: ["wui-stack", attrs.class],
-      });
+          : h("div", ownProps, slots.default?.()))(
+        addStyle(
+          {
+            ...semanticPart("stack", "root"),
+            ...attrs,
+            "data-direction": props.direction,
+            "data-wrap": props.wrap,
+            "data-gap": props.gap,
+            "data-row-gap": props.rowGap,
+            "data-column-gap": props.columnGap,
+            "data-justify-content": props.justifyContent,
+            "data-align-items": props.alignItems,
+            "data-align-content": props.alignContent,
+            "data-inline": props.inline ? "" : undefined,
+            class: ["wui-stack", props.tone === "dark" && "dark", attrs.class],
+          },
+          {
+            "padding-inline": spacingInset(props.paddingInline),
+            "padding-block": spacingInset(props.paddingBlock),
+          },
+        ),
+      );
     };
   },
 });

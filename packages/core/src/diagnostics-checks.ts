@@ -147,7 +147,7 @@ export function partProblems(element: Element, checks: PartChecks): PartProblem[
 export const LONG_TOAST_LENGTH = 80;
 const compositeItems = new Set(["AutoComplete", "MultiSelect", "TreeView", "CommandPalette"]);
 const controls: Record<string, string> = {
-  Slider: '[data-part="thumb"][role="slider"]',
+  Slider: '[data-part="thumb"][role="slider"],[data-part="track"][role="progressbar"]',
   InputNumber: 'input[data-part="input"]',
   FileUpload: '[data-part="dropzone"]',
   DatePicker: '[data-part="input"],[data-part="trigger"]',

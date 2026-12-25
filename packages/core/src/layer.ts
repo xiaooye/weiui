@@ -168,6 +168,32 @@ export interface Layer {
   close(): void;
 }
 
+/** The point on an anchor its overlay opens at, from the top left of its box (`anchorAt`). */
+const anchorPoints = new WeakMap<Element, { readonly x: number; readonly y: number }>();
+/** The gap between that point and the overlay, in pixels: the pointer does not cover it. */
+const POINT_OFFSET = 2;
+
+/**
+ * From now on an overlay placed against `anchor` opens at a point of it, below and towards the end
+ * of the line, whatever its side: at `at`, in client coordinates (a pointer), or under the start of
+ * the element `at` (what has focus). The point stays where it is on the anchor as the page scrolls.
+ */
+export function anchorAt(
+  anchor: unknown,
+  at: { readonly x: number; readonly y: number } | Element,
+): void {
+  const element = elementOf(anchor);
+  if (element === undefined) return;
+  let { x, y } = at as { x: number; y: number };
+  if ("getBoundingClientRect" in at) {
+    const box = at.getBoundingClientRect();
+    x = readRtl(at) ? box.right : box.left;
+    y = box.bottom;
+  }
+  const { left, top } = element.getBoundingClientRect();
+  anchorPoints.set(element, { x: x - left, y: y - top });
+}
+
 /** The anchor name each anchor element was given, so that every overlay on it shares one. */
 const anchorNames = new WeakMap<Element, string>();
 let anchorCount = 0;
@@ -328,6 +354,36 @@ function hearEscape(content: HTMLElement): () => void {
   );
 }
 
+/** The contents of the layers open on each document that something may close, the last one last. */
+const dismissible = new WeakMap<Document, HTMLElement[]>();
+
+/**
+ * Has an Escape reach `content`, the layer on top, though focus is on nothing: what had it is gone
+ * from the page, say. The browser may ask for a close then, but not everywhere, nor where the page
+ * keeps that to itself; and a key pressed on the page is heard by no controller. The key is asked
+ * of the content as if it had been pressed there, so that its owner may refuse it as ever.
+ */
+function hearLostEscape(content: HTMLElement): () => void {
+  const document = content.ownerDocument;
+  const layers = dismissible.get(document) ?? [];
+  dismissible.set(document, layers);
+  layers.push(content);
+  const stop = listen(document, "keydown", (event) => {
+    const { key, target, defaultPrevented } = event as KeyboardEvent;
+    const view = document.defaultView;
+    if (key !== "Escape" || defaultPrevented || view === null) return;
+    if (target !== document.body && target !== document.documentElement) return;
+    if (layers[layers.length - 1] !== content) return;
+    const asked = new view.KeyboardEvent("keydown", event as KeyboardEvent);
+    content.dispatchEvent(asked);
+    if (asked.defaultPrevented) event.preventDefault();
+  });
+  return () => {
+    stop();
+    layers.splice(layers.indexOf(content), 1);
+  };
+}
+
 /** Shows a modal `<dialog>` in the top layer. Returns what hides it. */
 function showModal(
   content: HTMLDialogElement,
@@ -412,6 +468,7 @@ function open(content: HTMLElement, options: LayerOptions, place: Placer | undef
   const document = content.ownerDocument;
   const view = document.defaultView;
   const cleanups = [hearEscape(content)];
+  if (options.onDismiss !== undefined) cleanups.push(hearLostEscape(content));
   let closed = false;
   if (exiting.has(content)) {
     exiting.delete(content);
@@ -537,13 +594,14 @@ const placeAgainstAnchor: Placer = (content, options, support, isClosed, cleanup
     typeof options.anchor === "string"
       ? document.getElementById(options.anchor)
       : (options.anchor ?? null);
-  const side = options.side ?? "bottom";
-  const align = options.align ?? "start";
-  const offset = options.offset ?? 8;
+  const point = anchor === null ? undefined : anchorPoints.get(anchor);
+  const side = point ? "bottom" : (options.side ?? "bottom");
+  const align = point ? "start" : (options.align ?? "start");
+  const offset = point ? POINT_OFFSET : (options.offset ?? 8);
   const style = content.style;
   let placement: Layer["placement"] = "none";
   let update = () => {};
-  if (anchor !== null && support.anchor && "style" in anchor) {
+  if (anchor !== null && support.anchor && "style" in anchor && point === undefined) {
     placement = "anchor";
     const name = anchorNameOf(anchor as HTMLElement);
     style.setProperty("position", "fixed");
@@ -569,10 +627,16 @@ const placeAgainstAnchor: Placer = (content, options, support, isClosed, cleanup
     style.setProperty("position", "fixed");
     style.setProperty("inset", "auto");
     style.setProperty("margin", "0");
+    // Content that stays on the page may have been anchored by the browser the last time.
+    for (const name of ["position-anchor", "position-area", "position-try-fallbacks"])
+      style.removeProperty(name);
     update = () => {
-      if (isClosed()) return;
+      // What it was pressed on may go while it is open: it stays where it is then.
+      if (isClosed() || (point !== undefined && !anchor.isConnected)) return;
       const box: RectLike = (() => {
         const rect = anchor.getBoundingClientRect();
+        if (point !== undefined)
+          return { x: rect.left + point.x, y: rect.top + point.y, width: 0, height: 0 };
         return { x: rect.left, y: rect.top, width: rect.width, height: rect.height };
       })();
       if (options.matchWidth) style.setProperty("min-inline-size", `${box.width}px`);
@@ -853,6 +917,9 @@ export function pressedOutside(
       event.clientX <= box.right &&
       event.clientY >= box.top &&
       event.clientY <= box.bottom;
+    // Content that covers the page around a sheet is itself that sheet's backdrop.
+    const sheet = region.querySelector?.(':scope > [data-part="sheet"]');
+    if (within && (sheet?.getClientRects().length ?? 0) > 0) continue;
     // A press on the element's own box is inside; one beside it, on its backdrop, is not.
     if (within || (box.width === 0 && box.height === 0)) return false;
   }
@@ -945,6 +1012,23 @@ export function controlOf(content: Element): Element | null {
     document.querySelector(`[aria-controls~=${quoted}]`) ??
     document.querySelector(`[aria-describedby~=${quoted}]`)
   );
+}
+
+/**
+ * Calls `done` once `content`, which has just closed, is out of sight: when what its stylesheet
+ * plays for that has ended, or at once where it plays nothing. For content that is taken off the
+ * page as it closes. Returns what calls it off, for content that opens again meanwhile.
+ */
+export function afterExit(content: Element | null | undefined, done: () => void): () => void {
+  let isOff = false;
+  // A hidden page plays nothing, and would keep a film in it playing.
+  const leaving = content?.ownerDocument.hidden ? [] : (content?.getAnimations?.() ?? []);
+  void Promise.allSettled(leaving.map(({ finished }) => finished)).then(() => {
+    if (!isOff) done();
+  });
+  return () => {
+    isOff = true;
+  };
 }
 
 /** How `showOverlay` shows an overlay: `openLayer`'s options, and two more. */

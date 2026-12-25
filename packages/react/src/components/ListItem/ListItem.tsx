@@ -1,0 +1,357 @@
+// Generated from packages/core/src/blueprint/components/list-item.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 3377f37c1de0b1b9
+"use client";
+import {
+  cssLength,
+  type ListItemAction,
+  type ListItemController,
+  listItemStrings as listItemDefaults,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  type CSSProperties,
+  createContext,
+  forwardRef,
+  type ReactNode,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
+import { useListItem } from "../../headless/components/ListItem/use-list-item";
+import { domProps } from "../../headless/utils/dom-props";
+import { mergeRefs } from "../../headless/utils/merge-refs";
+import { useGroupStrings, useProvided } from "../../provider/config";
+import { cn } from "../../utils/cn";
+import { ListContext } from "../List/List";
+import { ListGroupContext } from "../ListGroup/ListGroup";
+
+/** What ListItem gives its parts: a new object each render, so that each reads the controller afresh. */
+const ListItemContext = /* @__PURE__ */ createContext<{
+  readonly controller: ListItemController<ListItemAction>;
+} | null>(null);
+
+/** The classes of ListItem's variants, by prop and value. */
+const listItemVariants = {
+  variant: {
+    row: "wui-list-item--row",
+    bare: "wui-list-item--bare",
+    cover: "wui-list-item--cover",
+  },
+  color: { default: "", warning: "wui-list-item--warning" },
+} as const;
+
+/**
+ * One item: a title that is a link (`href`) or a button (`onSelect`) and takes a press anywhere
+ * on the item, and slots around it whose own controls keep theirs.
+ */
+export interface ListItemProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "children"
+    | "color"
+    | "current"
+    | "density"
+    | "description"
+    | "descriptionLines"
+    | "disabled"
+    | "href"
+    | "leading"
+    | "meta"
+    | "metaWidth"
+    | "onSelect"
+    | "read"
+    | "selected"
+    | "status"
+    | "swipeEnd"
+    | "swipeStart"
+    | "title"
+    | "titleLines"
+    | "trailing"
+    | "trailingWidth"
+    | "unlined"
+    | "variant"
+  > {
+  /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
+  href?: string;
+  /** Out of reach: it cannot be chosen, nor swiped. */
+  disabled?: boolean;
+  /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
+  selected?: boolean;
+  /** Whether it is the current one, what plays or runs now: its title takes the accent colour. */
+  current?: boolean;
+  /** What swiping it towards the end of the line does, by finger or pen. */
+  swipeStart?: ListItemAction<ReactNode>;
+  /** What swiping it towards the start of the line does, by finger or pen. */
+  swipeEnd?: ListItemAction<ReactNode>;
+  /** What the item is; the `title` slot can stand in for it. */
+  title?: string | ReactNode;
+  /** Smaller text under the title; the `description` slot can stand in for it. */
+  description?: string | ReactNode;
+  /** The most lines the title takes, the rest cut with an ellipsis. */
+  titleLines?: number;
+  /** The most lines the description takes, the rest cut with an ellipsis. */
+  descriptionLines?: number;
+  /** Whether it was opened before: its title is fainter. */
+  read?: boolean;
+  /** A row without the thin line over it, where a picture at its start keeps the rows apart. */
+  unlined?: boolean;
+  /** The room a row takes, over its List's. Default: the List's. */
+  density?: "dense" | "comfortable" | "relaxed";
+  /** A dot before its description, in the color of how the thing it stands for is. */
+  status?: "success" | "warning" | "neutral";
+  /**
+   * The width kept for `meta`, whether it has any: for rows that share no List, a virtual list's. A
+   * number is pixels.
+   */
+  metaWidth?: string | number;
+  /**
+   * The width kept for `trailing`, whether it has any: for rows that share no List, a virtual
+   * list's. A number is pixels.
+   */
+  trailingWidth?: string | number;
+  /**
+   * @remarks `row` is inset from its edges and has a thin line over it. `bare` draws nothing: a
+   * picture on top, the title under it, `meta` and `trailing` on the last line; it is there for the
+   * press, the tint and the swipes. `cover` is its `leading`, a picture, with its words on it.
+   */
+  variant?: "row" | "bare" | "cover";
+  /** @remarks `warning` gives its title the colour of something that needs a look. */
+  color?: "default" | "warning";
+  /**
+   * Called when the item is chosen. With `href`, in place of following the link here; a press that
+   * asks for a new tab is still the browser's.
+   */
+  onSelect?: () => void;
+  /** The content of its `leading` slot. */
+  leading?: ReactNode;
+  /** The content of its `meta` slot. */
+  meta?: ReactNode;
+  /** The content of its `trailing` slot. */
+  trailing?: ReactNode;
+  /** More of the item, below the rest: a row of buttons, answers to it. */
+  children?: ReactNode;
+}
+
+/**
+ * One item: a title that is a link (`href`) or a button (`onSelect`) and takes a press anywhere
+ * on the item, and slots around it whose own controls keep theirs.
+ */
+export const ListItem = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ListItemProps>(function ListItem(
+    {
+      href,
+      disabled = false,
+      selected = false,
+      current = false,
+      swipeStart,
+      swipeEnd,
+      title,
+      description,
+      titleLines,
+      descriptionLines,
+      read = false,
+      unlined = false,
+      density,
+      status,
+      metaWidth,
+      trailingWidth,
+      variant: suppliedVariant,
+      color: suppliedColor,
+      onSelect,
+      leading,
+      meta,
+      trailing,
+      children,
+      className,
+      style,
+      ...rest
+    },
+    ref,
+  ) {
+    const configured = useProvided().defaults?.ListItem;
+    const variant =
+      suppliedVariant === undefined ? (configured?.variant ?? "row") : suppliedVariant;
+    const color = suppliedColor === undefined ? (configured?.color ?? "default") : suppliedColor;
+    const list = useContext(ListContext);
+    const listGroup = useContext(ListGroupContext);
+    const listItemStrings = useGroupStrings("listItem", listItemDefaults);
+    const elementRef = useRef<HTMLDivElement>(null);
+    const controller = useListItem({
+      href,
+      onSelect: onSelect !== undefined ? () => onSelect?.() : undefined,
+      disabled,
+      selected,
+      current,
+      swipeStart,
+      swipeEnd,
+    });
+    const effect0 = selected;
+    useLayoutEffect(() => {
+      if (!effect0) return undefined;
+      const release: unknown = controller.markSelected(elementRef.current);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [controller, effect0]);
+    const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
+    const wuiListItemMetaWidthStyle = cssLength(metaWidth);
+    const wuiListItemTrailingWidthStyle = cssLength(trailingWidth);
+    return (
+      <ListItemContext.Provider value={{ controller }}>
+        <div
+          ref={setRef}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), {
+            role: list != null || listGroup?.controller != null ? "listitem" : undefined,
+            ...rest,
+            style: {
+              ...style,
+              ...(wuiListItemMetaWidthStyle === undefined
+                ? {}
+                : { "--wui-list-item-meta-width": wuiListItemMetaWidthStyle }),
+              ...(wuiListItemTrailingWidthStyle === undefined
+                ? {}
+                : { "--wui-list-item-trailing-width": wuiListItemTrailingWidthStyle }),
+            },
+          })}
+          className={cn(
+            "wui-list-item",
+            (density ?? list?.density ?? "comfortable") === "dense" && "wui-list-item--dense",
+            (density ?? list?.density ?? "comfortable") === "relaxed" && "wui-list-item--relaxed",
+            !(controller.getElement() === "div") && "wui-list-item--pressable",
+            controller.isSwipeable() && "wui-list-item--swipeable",
+            leading != null && "wui-list-item--led",
+            (description != null || description != null) && "wui-list-item--described",
+            trailing != null && !(meta != null) && "wui-list-item--control",
+            read && "wui-list-item--read",
+            current && "wui-list-item--current",
+            unlined && "wui-list-item--unlined",
+            metaWidth != null && "wui-list-item--meta-width",
+            trailingWidth != null && "wui-list-item--trailing-width",
+            status !== undefined && `wui-list-item--status-${status}`,
+            listItemVariants.variant[variant],
+            listItemVariants.color[color],
+            className,
+          )}
+        >
+          {controller.getAction("start") != null ? (
+            <div
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getActionProps("start"))}
+              className="wui-list-item__action"
+            >
+              <span className="wui-list-item__action-label">
+                {controller.getAction("start")?.icon != null
+                  ? controller.getAction("start")?.icon
+                  : null}
+                {controller.getAction("start")?.label}
+              </span>
+            </div>
+          ) : null}
+          {controller.getAction("end") != null ? (
+            <div
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getActionProps("end"))}
+              className="wui-list-item__action"
+            >
+              <span className="wui-list-item__action-label">
+                {controller.getAction("end")?.icon != null
+                  ? controller.getAction("end")?.icon
+                  : null}
+                {controller.getAction("end")?.label}
+              </span>
+            </div>
+          ) : null}
+          {controller.getElement() === "a" ? (
+            <a
+              {...domProps<ComponentPropsWithoutRef<"a">>(controller.getLinkProps())}
+              className="wui-list-item__link"
+            >
+              <span
+                style={
+                  {
+                    ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
+                  } as CSSProperties
+                }
+                className={cn("wui-list-item__title", titleLines != null && "wui-lines")}
+              >
+                {title ?? title}
+              </span>
+              {selected ? (
+                <>
+                  {" "}
+                  <span className="wui-sr-only">{listItemStrings.selected}</span>
+                </>
+              ) : null}
+            </a>
+          ) : controller.getElement() === "button" ? (
+            <button
+              {...domProps<ComponentPropsWithoutRef<"button">>(controller.getLinkProps())}
+              className="wui-list-item__link"
+            >
+              <span
+                style={
+                  {
+                    ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
+                  } as CSSProperties
+                }
+                className={cn("wui-list-item__title", titleLines != null && "wui-lines")}
+              >
+                {title ?? title}
+              </span>
+              {selected ? (
+                <>
+                  {" "}
+                  <span className="wui-sr-only">{listItemStrings.selected}</span>
+                </>
+              ) : null}
+            </button>
+          ) : (
+            <div className="wui-list-item__name">
+              <span
+                style={
+                  {
+                    ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
+                  } as CSSProperties
+                }
+                className={cn("wui-list-item__title", titleLines != null && "wui-lines")}
+              >
+                {title ?? title}
+              </span>
+              {selected ? (
+                <>
+                  {" "}
+                  <span className="wui-sr-only">{listItemStrings.selected}</span>
+                </>
+              ) : null}
+            </div>
+          )}
+          {description != null || description != null ? (
+            <div
+              style={
+                {
+                  ...(descriptionLines === undefined ? {} : { "--wui-lines": descriptionLines }),
+                } as CSSProperties
+              }
+              className={cn("wui-list-item__description", descriptionLines != null && "wui-lines")}
+            >
+              {description ?? description}
+            </div>
+          ) : null}
+          {leading != null ? <div className="wui-list-item__leading">{leading}</div> : null}
+          {meta != null || metaWidth != null ? (
+            <div className="wui-list-item__meta">{meta}</div>
+          ) : null}
+          {trailing != null || trailingWidth != null ? (
+            <div className="wui-list-item__trailing">{trailing}</div>
+          ) : null}
+          {children != null ? (
+            <div
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getContentProps())}
+              className="wui-list-item__content"
+            >
+              {children}
+            </div>
+          ) : null}
+        </div>
+      </ListItemContext.Provider>
+    );
+  }),
+  { displayName: "ListItem" },
+);

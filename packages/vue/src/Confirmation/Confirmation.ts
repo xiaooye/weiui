@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e716c8a5a73c7d6d
+// @generated 808688f072daa282
 import { focusPart } from "@weiui/core";
 import {
   type ConfirmationController,
@@ -58,6 +58,11 @@ export const Confirmation = /* @__PURE__ */ defineComponent({
     initialFocus: { type: String as PropType<"deny" | "approve">, default: "deny" },
     /** Whether it says "Approval needed: …" and the decision. */
     announce: { type: Boolean, default: true },
+    /**
+     * `framed`: a card of its own, its edge in the color of a warning. `bare`: no edge, ground or
+     * padding, where what holds it has them; a dialog is framed always.
+     */
+    variant: { type: String as PropType<"framed" | "bare">, default: "framed" },
   },
   emits: { approve: () => true, deny: () => true, edit: () => true },
   slots: Object as SlotsType<{ default?: () => VNode[]; details?: () => VNode[] }>,
@@ -116,9 +121,13 @@ export const Confirmation = /* @__PURE__ */ defineComponent({
         {
           ...partProps(
             controller.getRootProps(),
-            withListener(attrs, "onKeydown", (event: Event) => {
-              if (binding.read().isDialog()) trapFocus(event as KeyboardEvent, root.value);
-            }),
+            withListener(
+              { ...attrs, "data-variant": props.variant === "bare" ? "bare" : undefined },
+              "onKeydown",
+              (event: Event) => {
+                if (binding.read().isDialog()) trapFocus(event as KeyboardEvent, root.value);
+              },
+            ),
           ),
           ref: root,
           ...diagnosed({ overlay: ["Confirmation", "ConfirmationTitle"] }),

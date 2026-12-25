@@ -242,6 +242,16 @@ export const ar: WeiLocalePack = {
       "working.elapsed": "{seconds} ث",
     },
     alert: { dismiss: "إغلاق" },
+    appShell: {
+      skip: "انتقل إلى المحتوى",
+      nav: "التنقل الرئيسي",
+      index: "الأقسام",
+      main: "المحتوى",
+      dock: "المشغّل",
+      actions: "إجراءات هذا العنصر",
+      expand: "عرض الكل",
+      back: "رجوع",
+    },
     avatar: { more: (n, format) => counted(n, format, otherPerson) },
     bottomNav: { label: "التنقل السفلي" },
     breadcrumb: { label: "مسار التنقل", more: "عناصر أخرى" },
@@ -312,6 +322,7 @@ export const ar: WeiLocalePack = {
       presets: "خيارات جاهزة",
     },
     dialog: { close: "إغلاق" },
+    drawer: { expand: "توسيع", collapse: "طي", back: "رجوع" },
     editor: {
       placeholder: "اكتب شيئًا…",
       toolbar: "خيارات التنسيق",
@@ -364,6 +375,10 @@ export const ar: WeiLocalePack = {
       summary: (n, format) => `هناك ${counted(n, format, problem)}`,
       validating: "جارٍ الفحص…",
     },
+    image: {
+      failed: "تعذّر تحميل الصورة",
+      retry: "تعذّر تحميل الصورة. أعد المحاولة",
+    },
     input: {
       clear: "مسح الإدخال",
       showPassword: "إظهار كلمة المرور",
@@ -400,6 +415,7 @@ export const ar: WeiLocalePack = {
       modNeutral: "Ctrl/⌘",
       shortcut: (keys) => keys.join(" + "),
     },
+    listItem: { selected: "مفتوح الآن" },
     multiSelect: {
       placeholder: "اختر…",
       search: "بحث",
@@ -427,10 +443,12 @@ export const ar: WeiLocalePack = {
     },
     popover: { close: "إغلاق" },
     progressBar: { label: "التقدم" },
+    prose: { selection: "النص المحدد" },
     rating: {
       label: "التقييم",
       value: (stars, format) => counted(stars, format, star),
     },
+    scrollArea: { previous: "التمرير إلى الخلف", next: "التمرير إلى الأمام" },
     select: { placeholder: "اختر…" },
     sidebar: { toggle: "تبديل الشريط الجانبي" },
     slider: {
@@ -441,6 +459,7 @@ export const ar: WeiLocalePack = {
           : position === total
             ? `${label}، الحد الأقصى`
             : `${label} ${format.number(position)}`,
+      segment: (value, name) => `${value}، ${name}`,
     },
     speedDial: { label: "إجراءات سريعة", open: "فتح الإجراءات", close: "إغلاق الإجراءات" },
     spinner: { label: "جارٍ التحميل" },

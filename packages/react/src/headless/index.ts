@@ -30,6 +30,11 @@ export {
 } from "./components/Accordion";
 export { type UseAccordionOptions, useAccordion } from "./components/Accordion/use-accordion";
 export { type UseAlertOptions, useAlert } from "./components/Alert/use-alert";
+export { type UseAppShellOptions, useAppShell } from "./components/AppShell/use-app-shell";
+export {
+  type UseAppShellNoticeOptions,
+  useAppShellNotice,
+} from "./components/AppShellNotice/use-app-shell-notice";
 export {
   type UseAutoCompleteOptions,
   useAutoComplete,
@@ -92,12 +97,15 @@ export {
   type UseFormValidationOptions,
   useFormValidation,
 } from "./components/Form/use-form-validation";
+export { type UseImageOptions, useImage } from "./components/Image/use-image";
 export { type UseInputOptions, useInput } from "./components/Input/use-input";
 export {
   type UseInputNumberOptions,
   useInputNumber,
 } from "./components/InputNumber/use-input-number";
 export { type UseInputOTPOptions, useInputOTP } from "./components/InputOTP/use-input-otp";
+export { type UseListGroupOptions, useListGroup } from "./components/ListGroup/use-list-group";
+export { type UseListItemOptions, useListItem } from "./components/ListItem/use-list-item";
 // Components - Menu
 export {
   Menu,
@@ -129,8 +137,10 @@ export {
   type PopoverTriggerProps,
 } from "./components/Popover";
 export { type UsePopoverOptions, usePopover } from "./components/Popover/use-popover";
+export { type UseProseOptions, useProse } from "./components/Prose/use-prose";
 export { type UseRadioGroupOptions, useRadioGroup } from "./components/RadioGroup/use-radio-group";
 export { type UseRatingOptions, useRating } from "./components/Rating/use-rating";
+export { type UseScrollAreaOptions, useScrollArea } from "./components/ScrollArea/use-scroll-area";
 // Components - Select
 export {
   Select,
@@ -181,6 +191,10 @@ export {
 export { type UseTooltipOptions, useTooltip } from "./components/Tooltip/use-tooltip";
 export { type UseTransferOptions, useTransfer } from "./components/Transfer/use-transfer";
 export { type UseTreeViewOptions, useTreeView } from "./components/TreeView/use-tree-view";
+export {
+  type UseVirtualListOptions,
+  useVirtualList,
+} from "./components/VirtualList/use-virtual-list";
 // Hooks
 export { useControllable } from "./hooks/use-controllable";
 export {

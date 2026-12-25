@@ -6,10 +6,13 @@ import { DividerDemo } from "../../../../../components/demos/DividerDemo";
 import { SpacerDemo } from "../../../../../components/demos/SpacerDemo";
 import { AspectRatioDemo } from "../../../../../components/demos/AspectRatioDemo";
 import { SplitterDemo } from "../../../../../components/demos/SplitterDemo";
+import { ScrollAreaDemo } from "../../../../../components/demos/ScrollAreaDemo";
+import { AppShellDemo } from "../../../../../components/demos/AppShellDemo";
+import { AppShellNoticeDemo } from "../../../../../components/demos/AppShellNoticeDemo";
 
 # 布局
 
-从整页的内容宽度，到一组按钮的间距，再到允许用户拖动的分栏，均可使用这里的布局组件组织。
+从整页的内容宽度，到一组按钮的间距，再到允许用户拖动的分栏，均可使用这里的布局组件组织。单独滚动的区域使用 ScrollArea，整个应用的骨架使用 AppShell。
 
 ---
 
@@ -52,11 +55,13 @@ Stack 基于 CSS 弹性盒布局，默认纵向排列子元素，也适合横向
 
 - `direction` 对应 `flex-direction`，`wrap` 对应 `flex-wrap`（`"nowrap"`、`"wrap"`、`"wrap-reverse"`）。
 - `gap`、`rowGap`、`columnGap` 从间距标度选择档位（`0`、`0.5`、`1` … `24`）。
+- `paddingInline`、`paddingBlock` 使用同样的档位，可传入一个用于两侧，或传入两个分别用于起始侧和结束侧（`[5, 2]`）。
 - `justifyContent`、`alignItems`、`alignContent` 调整对齐方式，`inline` 使用 `inline-flex`。
+- `tone="dark"` 让子元素始终使用深色主题，适合叠在图片上的控件。
 
 需要单独设置某个子项的 `grow`、`shrink`、`basis` 或 `alignSelf` 时，用 StackItem 包裹该子项即可。
 
-各运行时使用同一套布局样式，通过 `data-*` 表达配置（例如 `data-direction="row"`）。Web Component 的 `<wui-stack>` 在脚本运行前也能完成布局。`row`、`start`、`end` 遵循 CSS 书写方向，从右到左的页面自然从右侧开始排列。
+各运行时使用同一套布局样式，通过 `data-*` 表达配置（例如 `data-direction="row"`）。Web Component 的 `<wui-stack>` 在脚本运行前也能完成布局，只有内边距是内联样式，要等脚本运行后才生效。`row`、`start`、`end` 遵循 CSS 书写方向，从右到左的页面自然从右侧开始排列。
 
 `direction="row-reverse"` 和 `"column-reverse"` 会反转视觉排列，屏幕阅读器和 Tab 导航仍遵循文档顺序（WCAG 1.3.2、2.4.3）。仅在排列顺序不影响理解时使用。
 
@@ -65,7 +70,7 @@ Stack 基于 CSS 弹性盒布局，默认纵向排列子元素，也适合横向
 </Preview>
 
 ```tsx
-import { Stack, StackItem } from "@weiui/react";
+import { Button, Stack, StackItem } from "@weiui/react";
 
 // Vertical stack (default)
 <Stack gap={4}>
@@ -94,6 +99,18 @@ import { Stack, StackItem } from "@weiui/react";
     Aside
   </StackItem>
 </Stack>
+
+// A bar with more room beside its title than beside its button
+<Stack
+  direction="row"
+  justifyContent="space-between"
+  alignItems="center"
+  paddingInline={[5, 2]}
+  paddingBlock={2}
+>
+  <strong>Chapters</strong>
+  <Button variant="ghost">Close</Button>
+</Stack>
 ```
 
 <ApiReference component="Stack" />
@@ -121,7 +138,7 @@ import { Stack, StackItem } from "@weiui/react";
 - `columns` 和 `rows` 指定等尺寸轨道数量（正整数），生成 `repeat(n, minmax(0, 1fr))`。长内容可能在自身轨道内溢出，其他列的宽度保持不变。
 - `templateColumns`、`templateRows`、`templateAreas` 分别对应 `grid-template-columns`、`-rows`、`-areas`。可直接使用 CSS 写法，如 `minmax()`、`repeat(auto-fill, …)` / `auto-fit`、命名网格线和 `subgrid`。模板优先于轨道数量，例如 `columns={2} templateColumns="1fr 3fr"` 采用 `1fr 3fr`。
 - `autoFlow` 即 `grid-auto-flow`（`"row"`、`"column"`、`"dense"`、`"row dense"`、`"column dense"`）；`autoColumns` / `autoRows` 决定模板之外自动生成的轨道的尺寸（`"min-content"`、`"10rem"`、`"minmax(0, 1fr)"`）。
-- `gap` / `rowGap` / `columnGap` 取间距刻度的一档（`0`、`0.5`、`1` … `24`）。
+- `gap` / `rowGap` / `columnGap` 取间距刻度的一档（`0`、`0.5`、`1` … `24`）。`paddingInline` / `paddingBlock` 可传入一档用于两侧，或传入两档分别用于起始侧和结束侧（`[5, 2]`），以内联样式写出。
 - `justifyItems` / `alignItems` 决定每个子项在自己区域里的位置（`"stretch"`、`"start"`、`"end"`、`"center"`、`"baseline"` …）；`justifyContent` / `alignContent` 决定轨道总尺寸小于网格时轨道放在哪里（含 `"stretch"` 和 `space-*` 分布）；`inline` 让它成为 `inline-grid`。
 
 Grid 的直接子元素就是网格项。需要单独控制某个位置或对齐方式时，用 GridItem 包裹：
@@ -334,6 +351,294 @@ const [sizes, setSizes] = useState<number[]>([30, 70]);
 - 方向键以 5% 为一步调整大小（水平用 Left/Right；垂直用 Up/Down）。
 - 每个 `SplitterPanel` 的 `minSize`（默认 10）和 `maxSize` 限定它的尺寸——分隔条会停在允许的范围内。
 - 分隔条聚焦时显示焦点环，方便键盘用户定位当前操作目标。
+
+---
+
+## 滚动区域（ScrollArea）
+
+<Runtimes name="ScrollArea" />
+
+<RuntimeTabs component="ScrollArea" />
+
+页面中单独滚动的一块区域，占满它所在的位置；设置 `maxHeight` 后与内容一样高，到这个上限为止。里面可以放任何内容，有几百行时请放一个 [VirtualList](/docs/components/data-display#virtuallist)。
+
+<Preview label="一排图片，以及正在朗读的故事">
+  <ScrollAreaDemo />
+</Preview>
+
+```tsx
+import { Image, ScrollArea, Stack } from "@weiui/react";
+
+<ScrollArea axis="x" label="Stills" controls fade snap="start" inset={4}>
+  <Stack direction="row" gap={3}>
+    <Image src="/stills/harbour.jpg" alt="The harbour at six" ratio="16 / 9" width={200} />
+    <Image src="/stills/boats.jpg" alt="Eleven boats" ratio="16 / 9" width={200} />
+    <Image src="/stills/fog.jpg" alt="Fog over the bar" ratio="16 / 9" width={200} />
+  </Stack>
+</ScrollArea>
+```
+
+`axis="x"` 改为横向滚动，适合一排图片。`controls` 在两端各放一个按钮，供鼠标使用；手指直接滑动，不显示按钮。`snap="start"` 让滚动停在某一项的开头，`snap="center"` 每次只显示一项，每项与区域一样大。`fade` 让超出边缘的内容逐渐淡出，`fadeSize` 用间距级别指定淡出的长度。`inset` 在内容两侧留出空间，滚动条仍贴着边缘。`gutter` 在内容不足以滚动时也保留滚动条的位置，列表变长时不会左右移动。
+
+### 记住看到哪里
+
+设置 `restoreKey` 后，再次回到这个区域时，会从上次离开的地方开始。位置记的是哪一条、离顶部多远，不是滚动的像素数，窗口变窄以后仍然对得上。VirtualList 的行以 key 识别，其他条目请加上 `data-keep`。上方新增内容，或上方的图片晚到变高，这一条都不会移动。VirtualList 的各行也和离开时一样，每一条都在原来的那一列：请把已经加载的数据保存在会卸载的页面之外；换成另一份列表时，`restoreKey` 也要换。位置只保存在内存中，重新加载页面后清空。
+
+需要保存更久时，可以自己管理位置：每次滚动停下，`onAnchor` 都会给出当前位置；`anchor` 决定从哪里开始。
+
+```tsx
+import type { ScrollPlace } from "@weiui/core";
+import { List, ListItem, ScrollArea } from "@weiui/react";
+import { useState } from "react";
+
+const [place, setPlace] = useState<ScrollPlace>();
+
+<ScrollArea label="Episodes" anchor={place} onAnchor={setPlace}>
+  <List label="Episodes">
+    <ListItem data-keep="pilot" title="Pilot" href="/episodes/pilot" />
+    <ListItem data-keep="low-water" title="Low water" href="/episodes/low-water" />
+  </List>
+</ScrollArea>
+```
+
+### 跟随一行
+
+`follow` 让当前的条目始终可见，例如正在唱的歌词、正在朗读的句子。条目变化时，视图平滑移动，直到它位于四成高处（`at`）：0 表示它的顶边贴着视图顶边，1 表示它的底边贴着视图底边，对话中的最后一条消息适合用 1。读者一滚动，跟随就停止，并调用 `onFollowChange(false)`，此时可以显示一个返回当前行的按钮。去掉 `follow` 再重新设置，就会继续跟随。
+
+```tsx
+import { Button, ScrollArea, Text } from "@weiui/react";
+import { useState } from "react";
+
+const lines = ["At six he counts the boats.", "There are eleven.", "He counts them again."];
+const [now, setNow] = useState(0);
+const [following, setFollowing] = useState(true);
+
+<ScrollArea
+  label="Low water, read aloud"
+  maxHeight={208}
+  follow={following ? { key: now } : null}
+  onFollowChange={setFollowing}
+>
+  {lines.map((line, at) => (
+    <Text key={line} data-keep={at} focus={at === now}>
+      {line}
+    </Text>
+  ))}
+</ScrollArea>
+<Button onClick={() => setNow((now + 1) % lines.length)}>Next line</Button>
+{!following && <Button onClick={() => setFollowing(true)}>Back to this line</Button>}
+```
+
+设置 `after` 后，视图不必每次都移动：`{ key, after: 0.72 }` 表示条目的末尾低于 72% 高度时才移动。它更适合大段文字，而不是歌词。
+
+### 下拉与加载更多
+
+`pull="refresh"` 允许手指从顶部下拉来获取新内容。拉过 72 像素再松手就会调用 `onPull`，顶部的加载标记一直显示到它返回的 Promise 结束。设置 `pull="dismiss"` 时，区域连同它所在的 `AppShellPane` 会跟着手指移动，请在 `onPull` 中关闭它。页面左右两侧各 32 像素留给系统的返回手势。
+
+剩余的内容不足 `reachMargin`（默认 1200 像素）时调用 `onReachEnd`，可以在这时加载更多。同样的内容只调用一次；读者往回看了一段再回到末尾，会再次调用。
+
+在 Web Component 中，`anchor`、`follow` 和 `onPull` 是用脚本设置的元素属性（property），事件为 `anchor`、`followChange`、`pull-down` 和 `reachEnd`。
+
+### ScrollArea 属性
+
+<ApiReference component="ScrollArea" />
+
+### ScrollArea 无障碍
+
+- 用 `label` 命名后，屏幕阅读器会把它识别为页面中的一个区域。键盘可以聚焦它，并用方向键、Page Up 和 Page Down 滚动。没有内容可滚动时，Tab 会跳过它。横向滚动时，按 Tab 移到的内容会完整地滚动到可见处。
+- `controls` 的按钮只供鼠标使用，Tab 也会跳过，因为键盘可以直接滚动区域。
+- 只有手指能下拉，请另外提供作用相同的按钮。
+- 开启减少动态效果后，跟随的条目直接到位，按钮滚动时没有动画。
+
+---
+
+## 应用外壳（AppShell）
+
+<Runtimes name="AppShell" />
+
+<RuntimeTabs component="AppShell" />
+
+AppShell 搭好整个应用的骨架：导航、顶行、页面里的去处、内容、在内容旁边打开的窗格，以及播放条。每个部件只写一次，外壳按窗口大小决定它们的位置，窗口改变时只移动，不重建。换到另一档布局后，列表仍停在原处，写了一半的文字和焦点也都还在。
+
+外壳占满窗口，页面自身不滚动。下面的示例放在一个方框里：打开一篇故事，按下 Listen，再切换到较窄的预览宽度看看。
+
+<Preview label="故事列表，播放后出现播放条">
+  <AppShellDemo />
+</Preview>
+
+```tsx
+import { Bookmark, Home, Settings } from "@weiui/icons/react";
+import {
+  AppShell,
+  AppShellBar,
+  AppShellDock,
+  AppShellIndex,
+  AppShellIndexGroup,
+  AppShellIndexItem,
+  AppShellMain,
+  AppShellNav,
+  AppShellNavItem,
+  AppShellPane,
+  List,
+  ListItem,
+  Prose,
+} from "@weiui/react";
+import { useState } from "react";
+
+const [open, setOpen] = useState(false);
+
+<AppShell>
+  <AppShellNav
+    pinned={<AppShellNavItem label="Settings" href="/settings" icon={<Settings />} />}
+  >
+    <AppShellNavItem label="Home" href="/" icon={<Home />} current />
+    <AppShellNavItem label="Saved" href="/saved" icon={<Bookmark />} badge={2} />
+  </AppShellNav>
+  <AppShellBar>Harbour Radio</AppShellBar>
+  <AppShellIndex>
+    <AppShellIndexItem value="all" label="All" />
+    <AppShellIndexGroup label="Following">
+      <AppShellIndexItem value="harbour" label="Harbour" tail="3" current />
+      <AppShellIndexItem value="hills" label="Hills" action="Sign in" />
+    </AppShellIndexGroup>
+  </AppShellIndex>
+  <AppShellMain>
+    <List label="Harbour">
+      <ListItem title="Low water" selected={open} onSelect={() => setOpen(true)} />
+    </List>
+  </AppShellMain>
+  <AppShellPane
+    open={open}
+    kind="read"
+    label="Low water"
+    backLabel="Harbour"
+    onBack={() => setOpen(false)}
+  >
+    <Prose>
+      <p>By ten the last boat is in.</p>
+    </Prose>
+  </AppShellPane>
+  <AppShellDock player>Low water, 39 min</AppShellDock>
+</AppShell>
+```
+
+### 布局档位
+
+布局由外壳自身的尺寸决定，单位为像素。`breakpoints` 调整分界，换档时调用 `onLayoutChange`。
+
+| 布局 | 窗口 | 导航 | 页面里的去处 | `read` 窗格 |
+| --- | --- | --- | --- | --- |
+| `phone` | 宽度不足 640，或短边不超过 600 的触屏 | 底座最下面一行 | 停在内容顶部的一行 | 盖住底座以外的全部区域 |
+| `phone-wide` | 同一部手机横放，高度不足 480 | 一条宽 66 的图标竖栏，播放条在图标上方 | 一行，随内容一起滚走 | 盖住竖栏以外的全部区域 |
+| `tablet` | 640 起 | 宽 82 的左栏 | 内容上方的一行 | 盖住内容 |
+| `narrow` | 912 起 | 同上 | 同上 | 与宽 400 的列表并排 |
+| `desk` | 1280 起 | 宽 90 的左栏 | 宽 312 的一栏 | 与宽 440 的列表并排 |
+| `wide` | 1680 起 | 宽 230 的左栏，文字在图标旁边 | 同上 | 与宽 480 的列表并排 |
+
+窗口变宽时，要超出分界 24 像素才换到更宽的一档（`hysteresis`），因此沿着分界拖动窗口不会来回跳动。用不到的部件可以不写，外壳不会给它留位置。手机上没有 `AppShellBar`，页面自己画标题，标题随内容滚动。如果去处在任何窗口中都更适合排成一行，给 `AppShellIndex` 设置 `presentation="row"`。
+
+`solo` 收起导航、顶行和底座，用于视频、游戏和阅读。此时 `full` 窗格占满整个窗口。窗口较大时，其他几种窗格仍会露出页面的去处，旁边放得下时还会露出页面本身。需要全部盖住时，把窗格的 `kind` 改为 `full`。
+
+### 窗格
+
+`AppShellPane` 显示刚打开的内容，`kind` 说明内容的类型：
+
+- `read` 与原来的列表并排，列表收到最窄。
+- `look` 适合图片和影片，盖住内容的末端，宽 640 到 1180，边缘落在两列卡片之间的空隙处。
+- `side` 适合查看详情，行为同 `look`，宽 440 到 660。
+- `stay` 是常驻的一栏，仅在窗口放得下时显示，没有顶条。
+- `page` 替换内容，保留页面的去处一栏，适合更深一层的独立页面。
+- `full` 适合书页，盖住导航和播放条以外的全部区域，在竖放的手机上连这两者一起盖住。
+
+内容旁边放不下时，窗格会盖住内容，此时外观与页面相同：没有投影，铺满到边。第二张窗格设置 `level={2}`，可以盖在第一张上面。被盖住的部分在窗格关闭前无法操作，由页面在 `onBack` 和按下 Escape 时关闭窗格。需要进出场动效时，使用 `@weiui/react/motion` 的 `Presence`：用 `<Presence present={open} preset="slide">` 包住窗格，窗格自身始终设置 `open`，离场期间才仍在页面上。
+
+窗格的顶条放置返回按钮（`onBack`）和 `bar` 的内容，两者都没有时不显示顶条。
+
+手机上用 `AppShellActions` 把当前内容可用的操作放到导航的位置，窗格打开时渲染它即可。其他布局不显示 `AppShellActions`，请把同样的按钮也放进窗格的 `bar`。在 `full` 窗格上，它与窗格的顶条一起收起，向上滚动或调用 `showDock()` 时一起恢复。
+
+### 底座
+
+`AppShellDock` 放置播放条，有可播放的内容时设置 `player`。手机上在此之前不显示播放条，出现时底座向上长高，内容不动。手机上向下滚动 56 像素后底座收起，向上滚动 14 像素、回到顶部、换到另一个页面或键盘焦点移入底座时恢复（`hideOnScroll`）。`ScrollArea` 自己滚动的部分不计入，例如跟随某一行，或回到上次的位置。
+
+手指向上拉播放条时触发 `onExpand`，此时应打开完整的播放器。请在播放条里另放一个作用相同的按钮，供鼠标和键盘使用。`onPull` 报告上拉的过程，完整的播放器可以跟着手指升起：`state` 是 `move`、`release` 或 `cancel`；`progress` 从 0 到 1，到 1 时松手即打开；`distance` 是拉过的像素数。
+
+### 滚动的内容
+
+在 `AppShellMain` 和 `AppShellPane` 中，纵向的 `ScrollArea` 占满其余部分留下的高度，放在 `Stack`、`Grid` 或 `variant="plain"` 的 `Tabs` 里时也一样。没有 `ScrollArea` 时，其中的内容整体滚动。滚动内容的末尾都会留出底座和窗口安全区的空间。
+
+### 在外壳内部
+
+外壳内的组件用 `useAppShell()` 读取外壳的状态：`layout`；`touch`，指针是否为手指；`width`，窗口（`window`）、内容（`main`）和最上面一张窗格（`pane`）的宽度台阶；`solo`；`folded`，窗口高度不足时导航放不下的项；`dockHidden`，底座是否已收起，可用 `showDock()` 恢复；`index`，页面去处的显示方式（`column`、`row` 或 `tabs`）；`covered`，窗格替换了整个页面（`all`）还是只替换了内容（`content`）；`cover`，该窗格的层级，没有时为 0。组件只在读取过的值变化时重新渲染。
+
+```tsx
+import { Button, useAppShell } from "@weiui/react";
+
+function PageTitle({ title }: { title: string }) {
+  const { layout, dockHidden, showDock } = useAppShell();
+  // Every other layout has the title in its AppShellBar.
+  if (!layout.startsWith("phone")) return null;
+  return (
+    <header>
+      <h1>{title}</h1>
+      {dockHidden && <Button onClick={() => showDock()}>Show the player</Button>}
+    </header>
+  );
+}
+```
+
+在 Vue 中，每个值都是一个 ref。在 Svelte 中，直接从返回的对象读取。在 Web Component 中，监听 `layout-change` 事件，并用 `@weiui/core` 的 `appShellAround(element)` 找到元素所在的外壳。
+
+### AppShell 属性
+
+<ApiReference component="AppShell" />
+
+### AppShell 无障碍
+
+- 每个部件都是有名称的地标，名称使用 Provider 的语言。每个窗格都要用 `label` 命名。
+- 第一个 Tab 停靠位置是跳到内容的链接（`skipLabel`）。
+- 按 F6 移到下一个部件，按 Shift+F6 返回上一个，焦点回到该部件中上次停留的位置。
+- 被窗格盖住的部分设为 `inert`。焦点移入窗格，关闭后回到打开它的元素。
+- 导航项上的圆点只是一个图形，请在 `note` 中写明含义。
+- 开启减少动态效果后，底座直接显示或隐藏，用手指拉动的内容仍跟随手指。
+
+## 底边提示（AppShellNotice）
+
+<Runtimes name="AppShellNotice" />
+
+<RuntimeTabs component="AppShellNotice" />
+
+在底座的边缘用一行文字说明刚才做了什么，并可附带一个撤回按钮。它位于内容正中，窗格盖住内容时位于窗格正中，并显示在模态层之上。没有外壳时，它贴在窗口底边。
+
+<Preview label="保存与撤销">
+  <AppShellNoticeDemo />
+</Preview>
+
+```tsx
+import { AppShellNotice } from "@weiui/react";
+import { useEffect, useState } from "react";
+
+const [open, setOpen] = useState(true);
+const [held, setHeld] = useState(false);
+useEffect(() => {
+  if (!open || held) return;
+  const timer = setTimeout(() => setOpen(false), 6000);
+  return () => clearTimeout(timer);
+}, [open, held]);
+
+<AppShellNotice
+  open={open}
+  label="Saved for later"
+  action="Undo"
+  onAction={() => setOpen(false)}
+  onHold={setHeld}
+/>
+```
+
+让它以关闭状态一直留在页面上，需要时再打开并传入文字，屏幕阅读器会随之播报。`urgent` 会打断正在朗读的内容，用于未保存成功或未发送成功的情况。
+
+它自身不计时。`onHold(true)` 表示指针或焦点在提示上，`onHold(false)` 表示两者都已离开。这段时间内应暂停计时，避免用户正要按下时按钮消失。
+
+<ApiReference component="AppShellNotice" />
 
 ---
 

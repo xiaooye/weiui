@@ -114,6 +114,26 @@ const css = themeToCss(createTheme({ brand: "#006047" }), undefined, "parent");
 
 A name holds letters, digits and hyphens. The region follows `.dark`, on itself or on any ancestor. Motion and target sizes stay the page's, so reduced motion and compact density still reach it. Overlays opened inside it keep its theme, except in a browser without the top layer, where they move to the end of the page. Plain text keeps the color `body` gave it: put the attribute on a component that sets its own text and background, such as `Card` or `DialogContent`, or set `color` and `background-color` on the element.
 
+### Lamplight: `depth: "lit"`
+
+`depth` is what raises one surface over another. `"flat"`, the default, is a line and a soft shadow. With `"lit"` one lamp lights the page: every raised surface is brighter on the side that faces it, what floats is glass, and buttons, fields and tabs are capsules. All of the page's colors come from the same brand color, and are held to the same contrast.
+
+The tokens carry the light, and a stylesheet of its own draws the components by it. Load it after `weiui.css`; a page without such a theme does not need it:
+
+```ts
+import { createTheme, themeToCss } from "@weiui/tokens";
+
+export const appTheme = themeToCss(createTheme({ brand: "#155dfc", depth: "lit" }));
+```
+
+```css
+@import "@weiui/tokens/tokens.css";
+@import "@weiui/css";
+@import "@weiui/css/lit.css";
+```
+
+With no bundler, use `lit.min.css` after `weiui.min.css`. The stylesheet applies to the whole page: do not load it with a `flat` theme. In forced colors it draws nothing, and the components look as they do without it.
+
 ## Density and the 44 px target
 
 Two different things are called density, and they are independent.
@@ -132,7 +152,7 @@ Two different things are called density, and they are independent.
 | Level | How | What happens |
 |-------|-----|--------------|
 | Full | the default | components animate with the motion tokens, each inside `@media (prefers-reduced-motion: no-preference)` |
-| Reduced | `prefers-reduced-motion: reduce`, or `data-wui-motion="reduced"` on any ancestor | nothing moves or scales; colors and opacity fade in at most `--wui-motion-duration-fast`; keyframe animations stop except progress cues (the spinner and the indeterminate bar), which pulse in place |
+| Reduced | `prefers-reduced-motion: reduce`, or `data-wui-motion="reduced"` on any ancestor | nothing moves or scales by itself, and what a finger drags still goes with it; colors and opacity fade in at most `--wui-motion-duration-fast`; keyframe animations stop except progress cues (the spinner and the indeterminate bar), which pulse in place |
 | Off | `data-wui-motion="off"` on any ancestor | no transitions or animations at all |
 
 A component of yours keeps an essential cue under reduced motion by naming a non-moving animation in `--wui-motion-reduced-animation` (`wui-motion-pulse`, opacity only). The durations and easings are tokens (`--wui-motion-duration-*`, `--wui-motion-easing-*`), so one change retimes everything.

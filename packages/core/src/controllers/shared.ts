@@ -197,6 +197,9 @@ export function clamp(value: number, low: number, high: number): number {
   return Math.max(low, Math.min(high, value));
 }
 
+/** To a hundredth of a pixel. */
+export const round = (length: number) => Math.round(length * 100) / 100;
+
 /** Digits after the point, so that steps of 0.1 add up to 0.3 and not 0.30000000000000004. */
 export function decimals(value: number): number {
   const match = /(?:\.(\d+))?(?:e-(\d+))?$/i.exec(String(value));
@@ -249,19 +252,26 @@ export function pointOf(event: WeiUIEvent): Point | undefined {
  */
 export const DRAG_START_DISTANCE = 3;
 
-/** The presses taken by the part they landed on, each as the browser's own event. */
-const takenPresses = new WeakSet<object>();
+/** The presses taken by the part they landed on, each as the browser's own event, and that part. */
+const takenPresses = new WeakMap<object, unknown>();
 const pressOf = (event: WeiUIEvent): object =>
   (event as WeiUIEvent & { nativeEvent?: object | null }).nativeEvent ?? event;
 
 /** Takes a press for the part it is heard on: a drawer around it is not dragged by it. */
 export function takePointer(event: WeiUIEvent): void {
-  takenPresses.add(pressOf(event));
+  const press = pressOf(event);
+  if (!takenPresses.has(press)) takenPresses.set(press, event.currentTarget);
 }
 
 /** Whether a part inside this one took the press (`takePointer`). */
 export function pointerTaken(event: WeiUIEvent): boolean {
   return takenPresses.has(pressOf(event));
+}
+
+/** Whether what took the press is inside `element`: to ask later, when all around it have heard. */
+export function pointerTakenIn(event: WeiUIEvent, element: Element): boolean {
+  const part = takenPresses.get(pressOf(event)) as Node | null | undefined;
+  return part != null && part !== element && element.contains(part);
 }
 
 /**
@@ -376,6 +386,16 @@ export function isShortcut(event: WeiUIEvent): boolean {
     ("ctrlKey" in event && event.ctrlKey === true) ||
     ("metaKey" in event && event.metaKey === true) ||
     ("altKey" in event && event.altKey === true)
+  );
+}
+
+/** Whether a press on a link asks for more than going there: a new tab, a window, a download. */
+export function asksForNewTab(event: WeiUIEvent): boolean {
+  const button = "button" in event ? event.button : 0;
+  return (
+    isShortcut(event) ||
+    ("shiftKey" in event && event.shiftKey === true) ||
+    (typeof button === "number" && button > 0)
   );
 }
 

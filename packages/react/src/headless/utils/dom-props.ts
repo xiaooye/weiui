@@ -9,6 +9,8 @@ const EVENT_PROPS: Readonly<Record<string, string>> = {
   animationend: "onAnimationEnd",
   beforeinput: "onBeforeInput",
   blur: "onBlur",
+  // React gives a file input no `cancel` as it bubbles, only as it is captured.
+  cancel: "onCancelCapture",
   change: "onChange",
   click: "onClick",
   compositionend: "onCompositionEnd",
@@ -23,6 +25,7 @@ const EVENT_PROPS: Readonly<Record<string, string>> = {
   dragover: "onDragOver",
   dragstart: "onDragStart",
   drop: "onDrop",
+  error: "onError",
   focus: "onFocus",
   // React has no focusin/focusout props: its onFocus and onBlur bubble, as focusin and focusout do.
   focusin: "onFocus",
@@ -31,6 +34,7 @@ const EVENT_PROPS: Readonly<Record<string, string>> = {
   invalid: "onInvalid",
   keydown: "onKeyDown",
   keyup: "onKeyUp",
+  load: "onLoad",
   mousedown: "onMouseDown",
   mouseenter: "onMouseEnter",
   mouseleave: "onMouseLeave",
@@ -66,6 +70,7 @@ const ATTRIBUTE_PROPS: Readonly<Record<string, string>> = {
   colspan: "colSpan",
   contenteditable: "contentEditable",
   enterkeyhint: "enterKeyHint",
+  fetchpriority: "fetchPriority",
   for: "htmlFor",
   inputmode: "inputMode",
   maxlength: "maxLength",
@@ -74,6 +79,7 @@ const ATTRIBUTE_PROPS: Readonly<Record<string, string>> = {
   readonly: "readOnly",
   rowspan: "rowSpan",
   spellcheck: "spellCheck",
+  srcset: "srcSet",
   tabindex: "tabIndex",
 };
 

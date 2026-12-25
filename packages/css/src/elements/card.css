@@ -1,5 +1,6 @@
 @layer wui-elements {
   .wui-card {
+    position: relative;
     background-color: var(--wui-surface-raised);
     color: var(--wui-color-card-foreground);
     border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
@@ -41,6 +42,68 @@
     border-color: transparent;
     box-shadow: none;
   }
+  /* Flat: told from the page by its surface alone. The card is padded, whatever it holds. */
+  .wui-card--flat {
+    padding: var(--wui-spacing-5);
+    border-color: transparent;
+    border-radius: var(--wui-shape-radius-md);
+    box-shadow: none;
+  }
+  .wui-card--flat > :is(.wui-card__header, .wui-card__content, .wui-card__footer) {
+    padding: 0;
+  }
+  .wui-card--flat
+    > :is(.wui-card__header, .wui-card__content, .wui-card__footer):not(:first-child) {
+    margin-block-start: var(--wui-spacing-4);
+  }
+
+  /* A picture that reaches its edges has its corners: the card itself cuts nothing off, so that a
+     focus ring and what opens in it are seen whole. */
+  .wui-card:not(.wui-card--flat) {
+    --wui-card-corner: calc(var(--wui-shape-radius-lg) - var(--wui-shape-border-width-thin));
+  }
+  .wui-card:not(.wui-card--flat) > :is(img, video, .wui-image:not(.wui-image--sized)):first-child,
+  .wui-card:not(.wui-card--flat)
+    > .wui-list-item--bare
+    > .wui-list-item__leading
+    > :is(img, .wui-image:not(.wui-image--sized)):first-child {
+    border-start-start-radius: var(--wui-card-corner);
+    border-start-end-radius: var(--wui-card-corner);
+  }
+  .wui-card:not(.wui-card--flat) > :is(img, video, .wui-image:not(.wui-image--sized)):last-child {
+    border-end-start-radius: var(--wui-card-corner);
+    border-end-end-radius: var(--wui-card-corner);
+  }
+
+  /* A breath of a color of its own from the corner it begins in: that of the site it is from. */
+  .wui-card--tinted {
+    --wui-card-tint-share: 10%;
+    background-image: radial-gradient(
+      26rem 14rem at 0 0,
+      color-mix(in oklch, var(--wui-card-tint) var(--wui-card-tint-share), transparent),
+      transparent 76%
+    );
+  }
+  .dark .wui-card--tinted,
+  .wui-card--tinted.dark {
+    --wui-card-tint-share: 17%;
+  }
+  /* A dark one on any page: it has the dark half of the theme (`dark` is its class as well). */
+  .wui-card--dark {
+    color-scheme: dark;
+    border-color: transparent;
+  }
+
+  /* A picture as its ground: what it holds lies on it. */
+  .wui-card--pictured {
+    isolation: isolate;
+    overflow: clip;
+  }
+  .wui-card__picture {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
 
   /*
    * A card that is itself a link or a button — React's and Vue's `asChild`, Svelte's `child`
@@ -64,6 +127,15 @@
       border-color: var(--wui-color-border-control);
       box-shadow: var(--wui-elevation-3);
     }
+    .wui-card.wui-card--flat:is(a[href], button):hover {
+      background-color: color-mix(
+        in oklch,
+        var(--wui-color-foreground) 4%,
+        var(--wui-surface-raised)
+      );
+      border-color: transparent;
+      box-shadow: none;
+    }
   }
   .wui-card:is(a[href], button):focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -71,12 +143,12 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .wui-card:is(a[href], button) {
-      transition-property: box-shadow, border-color, translate;
+      transition-property: background-color, box-shadow, border-color, translate;
       transition-duration: var(--wui-motion-duration-fast);
       transition-timing-function: var(--wui-motion-easing-standard);
     }
     @media (hover: hover) {
-      .wui-card:is(a[href], button):hover {
+      .wui-card:is(a[href], button):not(.wui-card--flat):hover {
         translate: 0 -2px;
       }
     }

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3ad28e0cf9bd8e7f
+// @generated b0591cd50c67ee49
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -38,8 +38,30 @@ export interface DialogTriggerProps
 export interface DialogContentProps
   extends Omit<
     SvelteHTMLElements["dialog"],
-    "children" | "onInteractOutside" | "onEscapeKeyDown" | "size" | "to" | "inline" | "child"
+    | "children"
+    | "tone"
+    | "keepDock"
+    | "swipeable"
+    | "onInteractOutside"
+    | "onEscapeKeyDown"
+    | "size"
+    | "placement"
+    | "to"
+    | "inline"
+    | "child"
   > {
+  /** `dark` has what it holds in the dark theme, whatever the page's: a film. */
+  tone?: "dark";
+  /**
+   * With `size="screen"`, leaves the AppShellDock of the page in reach, over it: a film, and the
+   * player under it.
+   */
+  keepDock?: boolean;
+  /**
+   * With `size="screen"`, whether a finger that pulls it down closes it. Off for what is swiped
+   * up and down itself.
+   */
+  swipeable?: boolean;
   /**
    * Called when a press lands outside the dialog content. Call `event.preventDefault()` to keep
    * it open.
@@ -50,8 +72,17 @@ export interface DialogContentProps
    * Call `event.preventDefault()` to keep it open.
    */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
-  /** @remarks Size of the dialog panel. */
-  size?: "sm" | "md" | "lg" | "full";
+  /**
+   * @remarks Size of the dialog panel. `screen` is no panel: it covers the window, edge to edge,
+   * and keeps what it holds clear of the safe areas. A ScrollArea in it has the height the rest
+   * leaves, and a Stack that is last in it reaches the end of the window.
+   */
+  size?: "sm" | "md" | "lg" | "full" | "screen";
+  /**
+   * @remarks Where the panel stands: in the middle of the window, or at its `top`, where it grows
+   * downwards as it comes to hold more (a search).
+   */
+  placement?: "center" | "top";
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for
    * it. In the top layer it is rendered where it is written.
