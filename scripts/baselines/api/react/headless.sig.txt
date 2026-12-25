@@ -369,6 +369,7 @@ UseFileUploadOptions.accept	accept?: string
 UseFileUploadOptions.describedBy	describedBy?: string
 UseFileUploadOptions.disabled	disabled?: boolean
 UseFileUploadOptions.files	files?: readonly File[]
+UseFileUploadOptions.hint	hint?: string
 UseFileUploadOptions.label	label?: string
 UseFileUploadOptions.labelledBy	labelledBy?: string
 UseFileUploadOptions.maxFiles	maxFiles?: number
@@ -467,6 +468,8 @@ UseListGroupOptions.labelled	labelled?: boolean
 UseListItemOptions	interface UseListItemOptions<Action extends ListItemAction = ListItemAction>
 UseListItemOptions.current	current?: boolean
 UseListItemOptions.disabled	disabled?: boolean
+UseListItemOptions.expanded	expanded?: boolean
+UseListItemOptions.external	external?: boolean
 UseListItemOptions.href	href?: string
 UseListItemOptions.onSelect	onSelect?: () => void
 UseListItemOptions.selected	selected?: boolean
@@ -580,6 +583,7 @@ UseSliderOptions.min	min?: number
 UseSliderOptions.onValueChange	onValueChange?: (value: number | number[]) => void
 UseSliderOptions.onValueCommit	onValueCommit?: (value: number | number[]) => void
 UseSliderOptions.orientation	orientation?: "horizontal" | "vertical"
+UseSliderOptions.origin	origin?: number
 UseSliderOptions.rate	rate?: number
 UseSliderOptions.readOnly	readOnly?: boolean
 UseSliderOptions.showHint	showHint?: boolean

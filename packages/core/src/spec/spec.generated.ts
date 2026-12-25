@@ -377,7 +377,6 @@ export const componentSpecs: readonly ComponentSpec[] = [
           "--wui-app-shell-nav",
           "--wui-app-shell-player",
           "--wui-app-shell-row",
-          "--wui-app-shell-row-gone",
         ],
       },
       {
@@ -465,7 +464,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "inert", values: ["true"] },
         ],
         listeners: [],
-        style: [],
+        style: ["--wui-app-shell-row-gone"],
       },
       {
         name: "indexList",
@@ -4452,6 +4451,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "The drop zone's accessible name.",
       },
       {
+        name: "hint",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "What stands under its label in the drop zone, said after that.",
+      },
+      {
         name: "labelledBy",
         type: "Live<string | undefined>",
         optional: true,
@@ -5695,6 +5700,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
           "Where it leads: its title is a link, and a press anywhere on the item follows it.",
       },
       {
+        name: "external",
+        type: "Live<boolean | undefined>",
+        optional: true,
+        default: "told from `href`",
+        description: "Whether that leads off the site: it opens in a new tab.",
+      },
+      {
         name: "onSelect",
         type: "() => void",
         optional: true,
@@ -5720,6 +5732,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description:
           "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
+      },
+      {
+        name: "expanded",
+        type: "Live<boolean | undefined>",
+        optional: true,
+        description:
+          "Whether what a press on it opens below it is open now: said to a screen reader on its title. Left out, it opens nothing there.",
       },
       {
         name: "swipeStart",
@@ -5784,9 +5803,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
         attributes: [
           { name: "aria-current", values: ["true"] },
           { name: "aria-disabled", values: ["true"] },
+          { name: "aria-expanded", values: ["false"] },
           { name: "data-disabled", values: [""] },
           { name: "disabled", values: ["false", "true"] },
           { name: "href" },
+          { name: "rel" },
+          { name: "target" },
           { name: "type", values: ["button"] },
         ],
         listeners: ["click"],
@@ -9626,6 +9648,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
         default: "1",
         description:
           "How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`.",
+      },
+      {
+        name: "origin",
+        type: "Live<number | undefined>",
+        optional: true,
+        default: "min",
+        description:
+          "Where the fill of a slider with one thumb begins, for a value that goes both ways: more, or less, than usual.",
       },
       {
         name: "defaultValue",

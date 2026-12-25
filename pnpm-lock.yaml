@@ -445,6 +445,9 @@ importers:
 
   packages/css:
     devDependencies:
+      '@csstools/selector-specificity':
+        specifier: 6.0.1
+        version: 6.0.1(postcss-selector-parser@7.2.1)
       lightningcss-cli:
         specifier: 1.33.0
         version: 1.33.0
@@ -460,6 +463,9 @@ importers:
       postcss-nesting:
         specifier: 14.0.3
         version: 14.0.3(postcss@8.5.34)
+      postcss-selector-parser:
+        specifier: 7.2.1
+        version: 7.2.1
 
   packages/elements:
     dependencies:

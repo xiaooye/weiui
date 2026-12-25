@@ -455,7 +455,7 @@ const save = {
 
 一个条目：列表中的一行、一项设置、卡片里的内容。提供 `href` 时标题是链接，提供 `onSelect` 时标题是按钮，点条目的任何地方都等于点标题。插槽（`leading`、`meta`、`trailing` 以及下方的子内容）里的按钮不在标题的链接内，各点各的。
 
-`variant="row"` 有内边距，上方有一条细线；每行开头有图、本来就分得开时，用 `unlined` 去掉这条线。`variant="bare"` 不画任何边框和底色：图片在上，标题在下，最后一行是小字。`variant="cover"` 以 `leading` 中的图片为底，文字叠在图上。
+`variant="row"` 有内边距，上方有一条细线；每行开头有图、本来就分得开时，用 `unlined` 去掉这条线。点开后会展开内容的行，用 `expanded` 说明当前是否展开。指向其他网站的链接在新标签页打开，从 `href` 看不出来时用 `external` 指明。`variant="bare"` 不画任何边框和底色：图片在上，标题在下，最后一行是小字。`variant="cover"` 以 `leading` 中的图片为底，文字叠在图上。
 
 <Preview label="没有外框的条目">
   <ListItemDemo />
@@ -635,7 +635,7 @@ const episodes = Array.from({ length: 1200 }, (_, at) => ({
 
 ### 标题行
 
-`isHeading` 指定的行占满所有列，它下面的行可见时一直停在顶部。标题行的底色与页面相同，列表在其他底色上时，请为它设置 `--wui-virtual-list-surface`。
+`isHeading` 指定的行占满所有列，它下面的行可见时一直停在顶部。停在顶部时标题行带有页面的底色（浏览器无法判断时始终带有），列表在其他底色上时，请为它设置 `--wui-virtual-list-surface`。
 
 ### 跳到某一行
 

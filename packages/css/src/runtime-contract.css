@@ -1,16 +1,31 @@
 @layer wui-base {
   /* Give keyboard scrolling room for the default fixed chrome. The host owns
-     document padding at the two scroll limits and any unusually tall stacks. */
-  :where(:root:has(.wui-app-bar:is([data-position="fixed"], [data-position="sticky"]))) {
+     document padding at the two scroll limits and any unusually tall stacks.
+     Not around an AppShell, whose page does not scroll by its root: asked first, that spares the
+     browser a look through the whole page for each thing that comes into it. */
+  :where(
+    :root:not([data-wui-app-shell]):has(
+      .wui-app-bar:is([data-position="fixed"], [data-position="sticky"])
+    )
+  ) {
     scroll-padding-block-start: calc(64px + env(safe-area-inset-top, 0px));
   }
-  :where(:root:has(.wui-bottom-nav)) {
+  :where(:root:not([data-wui-app-shell]):has(.wui-bottom-nav)) {
     scroll-padding-block-end: calc(64px + env(safe-area-inset-bottom, 0px));
   }
-  :where(:root:has([class*="wui-toaster--top-"] .wui-toast)) {
+  :where(
+    :root:not([data-wui-app-shell]):has(
+      :is(.wui-toaster--top-left, .wui-toaster--top-center, .wui-toaster--top-right) .wui-toast
+    )
+  ) {
     scroll-padding-block-start: calc(min(40vh, 10rem) + env(safe-area-inset-top, 0px));
   }
-  :where(:root:has([class*="wui-toaster--bottom-"] .wui-toast)) {
+  :where(
+    :root:not([data-wui-app-shell]):has(
+      :is(.wui-toaster--bottom-left, .wui-toaster--bottom-center, .wui-toaster--bottom-right)
+        .wui-toast
+    )
+  ) {
     scroll-padding-block-end: calc(min(40vh, 10rem) + env(safe-area-inset-bottom, 0px));
   }
 

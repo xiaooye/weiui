@@ -24,6 +24,11 @@ export interface UseSliderOptions {
   /** @default 1 */
   step?: number;
   /**
+   * Where the fill of a slider with one thumb begins, for a value that goes both ways.
+   * @default min
+   */
+  origin?: number;
+  /**
    * The value at first, when the slider holds it itself: a number for one thumb, a list for one
    * thumb per value. @default min (one thumb)
    */
@@ -96,6 +101,7 @@ export function useSlider(options: UseSliderOptions): SliderController {
       min: () => latest.current.min ?? 0,
       max: () => latest.current.max ?? 100,
       step: () => latest.current.step ?? 1,
+      origin: () => latest.current.origin,
       value: () => latest.current.value,
       // A list is the owner's own copy to keep.
       onValueChange: (next) =>

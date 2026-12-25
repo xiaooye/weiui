@@ -47,8 +47,6 @@
     /* How far an island floats from the edge of the window, and the room beside the content. */
     --wui-app-shell-gap: 0.625rem;
     --wui-app-shell-gutter: var(--wui-spacing-8);
-    /* How far a phone's dock has gone down, out of the window. */
-    --wui-app-shell-down: 0px;
     display: block;
     position: relative;
     isolation: isolate;
@@ -754,7 +752,8 @@
   /* What scrolls goes out softly under the row at the top. */
   .wui-app-shell:not([data-layout="phone"], [data-layout="phone-wide"])
     :is(.wui-app-shell__main, .wui-app-shell__pane-body):not(
-      .wui-app-shell__pane:not([data-cover]) > *
+      .wui-app-shell__pane:not([data-cover]) > *,
+      .wui-app-shell__pane--flush > *
     ) {
     mask-image: linear-gradient(to bottom, transparent, #000 0.75rem);
   }
@@ -1082,6 +1081,9 @@
   .wui-app-shell__pane-body:first-child {
     border-radius: inherit;
   }
+  .wui-app-shell .wui-app-shell__pane--flush > .wui-app-shell__pane-body {
+    padding-block: 0;
+  }
 
   /* ── The player ────────────────────────────────────────────────────────────────────────────── */
 
@@ -1132,8 +1134,12 @@
     --wui-app-shell-under: max(var(--wui-app-shell-gap), var(--wui-app-shell-below) - 0.5rem);
     --wui-app-shell-stack: calc(var(--wui-app-shell-player, 0px) + var(--wui-app-shell-base, 0px));
   }
-  .wui-app-shell[data-layout="phone"][data-dock-hidden] {
-    --wui-app-shell-down: calc(var(--wui-app-shell-stack) + var(--wui-app-shell-under) + 1rem);
+  /* It goes down out of the window. A variable of the shell would be handed on to all of the page,
+     which the browser looks at again then, in the middle of a scroll. */
+  .wui-app-shell[data-layout="phone"][data-dock-hidden]::after,
+  .wui-app-shell[data-layout="phone"][data-dock-hidden]
+    :is(.wui-app-shell__nav, .wui-app-shell__actions, .wui-app-shell__dock:not([data-lent])) {
+    translate: 0 calc(var(--wui-app-shell-stack) + var(--wui-app-shell-under) + 1rem);
   }
   /* The one piece that its parts stand on. */
   .wui-app-shell[data-layout="phone"]::after {
@@ -1152,7 +1158,6 @@
       0 0 0 1px var(--wui-surface-line),
       inset 0 1px 0 0 var(--wui-surface-glint),
       var(--wui-elevation-4);
-    translate: 0 var(--wui-app-shell-down);
   }
   .wui-app-shell[data-layout="phone"]
     :is(.wui-app-shell__nav, .wui-app-shell__actions, .wui-app-shell__dock:not([data-lent])) {
@@ -1172,7 +1177,6 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    translate: 0 var(--wui-app-shell-down);
   }
   .wui-app-shell[data-layout="phone"] :is(.wui-app-shell__nav-items, .wui-app-shell__nav-pinned) {
     display: contents;
@@ -1201,7 +1205,6 @@
     max-inline-size: none;
     block-size: var(--wui-app-shell-player, 0px);
     padding: 0;
-    translate: 0 var(--wui-app-shell-down);
     /* A finger that goes up on it opens the player. */
     touch-action: pan-x pinch-zoom;
   }

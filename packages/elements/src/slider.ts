@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 28c96bca577ee32a
+// @generated a57a708e222cedfb
 import {
   announceFormValue,
   cssLength,
@@ -411,6 +411,7 @@ const family: Family = {
       min: [4, 0],
       max: [4, 100],
       step: [4, 1],
+      origin: [4],
       defaultValue: [12, undefined, undefined, "value"],
       disabled: [1, false],
       readOnly: [1, false],
@@ -531,6 +532,7 @@ const family: Family = {
       min: () => x.p("min"),
       max: () => x.p("max"),
       step: () => x.p("step"),
+      origin: () => x.p("origin"),
       value: () => ov(x.s, "value"),
       defaultValue: x.p("defaultValue"),
       onValueChange: (v: unknown) => ch(x.s, undefined, "value", v),
@@ -578,6 +580,12 @@ export class WuiSliderElement extends WuiFormElement<WuiSliderEventMap> {
 
   /** How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`. */
   declare step: number;
+
+  /**
+   * Where the fill of a slider with one thumb begins, for a value that goes both ways: more, or
+   * less, than usual.
+   */
+  declare origin: number | undefined;
 
   declare disabled: boolean;
 

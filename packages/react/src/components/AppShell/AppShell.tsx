@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/app-shell.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated cfed48ee5e986aaa
+// @generated 2e585390486b5796
 "use client";
 import {
   type AppShellBreakpoints,
@@ -784,7 +784,7 @@ export const AppShellMain = /* @__PURE__ */ Object.assign(
 export interface AppShellPaneProps
   extends Omit<
     ComponentPropsWithoutRef<"section">,
-    "backLabel" | "bar" | "children" | "kind" | "label" | "level" | "onBack" | "open"
+    "backLabel" | "bar" | "children" | "flush" | "kind" | "label" | "level" | "onBack" | "open"
   > {
   /** Whether it is open: its owner closes it. */
   open?: boolean;
@@ -806,6 +806,8 @@ export interface AppShellPaneProps
   label: string;
   /** Where its back button leads, in a few characters. Default: "Back". */
   backLabel?: string;
+  /** What is in it reaches its top and its bottom, with no room kept there: a picture, a game. */
+  flush?: boolean;
   /** Handles the back event. */
   onBack?: () => void;
   /** The content of its `bar` slot. */
@@ -827,6 +829,7 @@ export const AppShellPane = /* @__PURE__ */ Object.assign(
       level = 1,
       label,
       backLabel,
+      flush = false,
       onBack,
       bar,
       children,
@@ -852,7 +855,7 @@ export const AppShellPane = /* @__PURE__ */ Object.assign(
           controller.getPaneProps({ kind: kind, level: level, label: label }),
           rest,
         )}
-        className={cn("wui-app-shell__pane", className)}
+        className={cn("wui-app-shell__pane", flush && "wui-app-shell__pane--flush", className)}
       >
         {!(kind === "stay") && (onBack !== undefined || bar != null) ? (
           <div

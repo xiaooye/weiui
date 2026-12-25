@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 3be3110699acc1ea
+// @generated c5c6f34dffd52cc5
 import { textareaStrings } from "@weiui/core";
 import { createTextareaController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -54,6 +54,7 @@ const family: Family = {
                   ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
                     String(x.p("size"))
                   ],
+                  ({ bare: "wui-input--bare" } as Record<string, string>)[String(x.p("variant"))],
                 ],
                 {
                   a: { value: x.c.getValue?.(), maxlength: x.p("maxLength") },
@@ -99,6 +100,7 @@ const family: Family = {
               ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
                 String(x.p("size"))
               ],
+              ({ bare: "wui-input--bare" } as Record<string, string>)[String(x.p("variant"))],
             ],
             {
               a: { value: x.c.getValue?.(), maxlength: x.p("maxLength") },
@@ -130,6 +132,7 @@ const family: Family = {
       disabled: [1],
       showCount: [1, false],
       size: [2, "md"],
+      variant: [2, "field"],
     },
     o: ["textarea", "textarea", 1],
     fw: ["textarea", "textarea"],
@@ -202,6 +205,12 @@ export class WuiTextareaElement extends WuiElement<WuiTextareaEventMap> {
 
   /** @remarks Padding and typography scale of the textarea. */
   declare size: "sm" | "md" | "lg";
+
+  /**
+   * @remarks `field` has a frame of its own. `bare` is the text alone, for a panel that is all
+   * about it.
+   */
+  declare variant: "field" | "bare";
 
   /**
    * The value now: setting it changes it without an event. Its attribute `value` is where it

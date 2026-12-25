@@ -116,6 +116,7 @@ export const slider = blueprint({
     min: asProp(),
     max: asProp(),
     step: asProp(),
+    origin: asProp({ optional: true }),
     value: asModel({ current: call("getValue") }),
     // Given only where the consumer listens: a dragged thumb is then the slider's own to show.
     onValueCommit: from(ifElse(listens("valueCommit"), emit("valueCommit"), none)),

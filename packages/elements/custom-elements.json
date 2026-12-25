@@ -9580,6 +9580,14 @@
               "fieldName": "href"
             },
             {
+              "name": "external",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "Whether that leads off the site: it opens in a new tab.",
+              "fieldName": "external"
+            },
+            {
               "name": "disabled",
               "type": {
                 "text": "boolean"
@@ -9602,6 +9610,14 @@
               },
               "description": "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
               "fieldName": "current"
+            },
+            {
+              "name": "expanded",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "Whether what a press on it opens below it is open now: said to a screen reader on its title. Left out, it opens nothing there.",
+              "fieldName": "expanded"
             },
             {
               "name": "list-item-title",
@@ -9714,6 +9730,15 @@
             },
             {
               "kind": "field",
+              "name": "external",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "Whether that leads off the site: it opens in a new tab.",
+              "attribute": "external"
+            },
+            {
+              "kind": "field",
               "name": "disabled",
               "type": {
                 "text": "boolean"
@@ -9738,6 +9763,15 @@
               },
               "description": "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
               "attribute": "current"
+            },
+            {
+              "kind": "field",
+              "name": "expanded",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "Whether what a press on it opens below it is open now: said to a screen reader on its title. Left out, it opens nothing there.",
+              "attribute": "expanded"
             },
             {
               "kind": "field",
@@ -12583,6 +12617,14 @@
               "fieldName": "step"
             },
             {
+              "name": "origin",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Where the fill of a slider with one thumb begins, for a value that goes both ways: more, or less, than usual.",
+              "fieldName": "origin"
+            },
+            {
               "name": "disabled",
               "type": {
                 "text": "boolean"
@@ -12727,6 +12769,15 @@
               "description": "How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`.",
               "default": "1",
               "attribute": "step"
+            },
+            {
+              "kind": "field",
+              "name": "origin",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Where the fill of a slider with one thumb begins, for a value that goes both ways: more, or less, than usual.",
+              "attribute": "origin"
             },
             {
               "kind": "field",
@@ -14251,6 +14302,15 @@
               "fieldName": "size"
             },
             {
+              "name": "variant",
+              "type": {
+                "text": "\"field\" | \"bare\""
+              },
+              "description": "@remarks `field` has a frame of its own. `bare` is the text alone, for a panel that is all about it.",
+              "default": "\"field\"",
+              "fieldName": "variant"
+            },
+            {
               "name": "value",
               "type": {
                 "text": "string"
@@ -14331,6 +14391,16 @@
               "description": "@remarks Padding and typography scale of the textarea.",
               "default": "\"md\"",
               "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "\"field\" | \"bare\""
+              },
+              "description": "@remarks `field` has a frame of its own. `bare` is the text alone, for a panel that is all about it.",
+              "default": "\"field\"",
+              "attribute": "variant"
             },
             {
               "kind": "field",

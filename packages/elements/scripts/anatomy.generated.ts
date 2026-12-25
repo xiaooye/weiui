@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 267f303032373887
+// @generated 929e09a049ba9214
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -710,6 +710,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
           level: "data-level",
           label: "data-label",
           backLabel: "data-back-label",
+          flush: "data-flush",
         },
         defaults: { kind: "side", level: 1 },
         inner: [
@@ -1386,9 +1387,11 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     file: "list-item",
     attributes: {
       href: "href",
+      external: "external",
       disabled: "disabled",
       selected: "selected",
       current: "current",
+      expanded: "expanded",
       title: "list-item-title",
       description: "description",
       titleLines: "title-lines",
@@ -1872,6 +1875,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       min: "min",
       max: "max",
       step: "step",
+      origin: "origin",
       disabled: "disabled",
       readOnly: "read-only",
       orientation: "orientation",
@@ -2072,6 +2076,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       disabled: "disabled",
       showCount: "show-count",
       size: "size",
+      variant: "variant",
       value: "value",
       defaultValue: "value",
     },

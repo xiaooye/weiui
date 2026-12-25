@@ -23,13 +23,16 @@ import {
   when,
 } from "../format";
 
-const sizes = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } };
+const looks = {
+  size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" },
+  variant: { field: "", bare: "wui-input--bare" },
+};
 
 const control: Node = el("textarea", {
   part: "textarea",
   ref: "textarea",
   class: ["wui-input", { class: "wui-textarea--with-count", when: prop("showCount") }],
-  variants: sizes,
+  variants: looks,
   attrs: { value: call("getValue"), maxlength: prop("maxLength") },
   // Core takes what is typed from the input event; the owner hears of it here.
   on: { input: update("value", targetValue) },
@@ -57,10 +60,12 @@ export const textarea = blueprint({
     Textarea: {
       variantDescriptions: {
         size: "Padding and typography scale of the textarea.",
+        variant:
+          "`field` has a frame of its own. `bare` is the text alone, for a panel that is all about it.",
       },
       forward: "textarea",
       ref: "textarea",
-      defaultVariants: { size: "md" },
+      defaultVariants: { size: "md", variant: "field" },
       props: {
         showCount: {
           type: "boolean",

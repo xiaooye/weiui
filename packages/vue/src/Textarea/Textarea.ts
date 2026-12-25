@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7e1f765aafeb496b
+// @generated 796cadc46482891d
 import { createTextareaController, type TextareaController } from "@weiui/core";
 import { defineComponent, h, type PropType, ref } from "vue";
 import { useConfig } from "../binding/config";
@@ -14,7 +14,10 @@ export const TextareaContext =
   /* @__PURE__ */ createContext<BindingOf<TextareaController>>("Textarea");
 
 /** The classes of Textarea's variants, by prop and value. */
-const textareaVariants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } as const;
+const textareaVariants = {
+  size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" },
+  variant: { field: "", bare: "wui-input--bare" },
+} as const;
 
 export const Textarea = /* @__PURE__ */ defineComponent({
   name: "WuiTextarea",
@@ -42,11 +45,16 @@ export const Textarea = /* @__PURE__ */ defineComponent({
     showCount: Boolean,
     /** @remarks Padding and typography scale of the textarea. */
     size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
+    /**
+     * @remarks `field` has a frame of its own. `bare` is the text alone, for a panel that is all
+     * about it.
+     */
+    variant: { type: String as PropType<"field" | "bare">, default: undefined },
   },
   emits: { "update:modelValue": (_value: string) => true },
   setup(supplied, { attrs, emit }) {
     const env = useConfig();
-    const fallback = { size: "md" };
+    const fallback = { size: "md", variant: "field" };
     const props = new Proxy(supplied, {
       get(target, key) {
         const value = Reflect.get(target, key);
@@ -126,6 +134,7 @@ export const Textarea = /* @__PURE__ */ defineComponent({
                   "wui-input",
                   props.showCount && "wui-textarea--with-count",
                   textareaVariants.size[props.size],
+                  textareaVariants.variant[props.variant],
                 ],
               }),
               h(
@@ -157,6 +166,7 @@ export const Textarea = /* @__PURE__ */ defineComponent({
               "wui-input",
               props.showCount && "wui-textarea--with-count",
               textareaVariants.size[props.size],
+              textareaVariants.variant[props.variant],
               attrs.class,
             ],
           });

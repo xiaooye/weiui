@@ -607,7 +607,7 @@ walks.
 - AppShellIndexGroup: `data-part="indexGroup"` on a `<div>`; label `data-label`.
 - AppShellIndexItem: `data-part="indexItem"` on a `<div>`, inside its AppShellIndex; value `data-value`, label `data-label`, note `data-note`, tail `data-tail`, action `data-action`, current `data-current`.
 - AppShellMain: `data-part="main"` on a `<main>`.
-- AppShellPane: `data-part="pane"` on a `<section>`; open `data-open`, kind `data-kind`, level `data-level`, label `data-label`, backLabel `data-back-label`.
+- AppShellPane: `data-part="pane"` on a `<section>`; open `data-open`, kind `data-kind`, level `data-level`, label `data-label`, backLabel `data-back-label`, flush `data-flush`.
 - AppShellDock: `data-part="dock"` on a `<section>`; player `data-player`.
 - AppShellActions: `data-part="actions"` on a `<section>`.
 - Written by the element as needed: `<a data-part="skip" class="wui-app-shell__skip">`, `<span class="wui-app-shell__nav-dot">`, `<span class="wui-app-shell__nav-label">`, `<span class="wui-app-shell__nav-name">`, `<span class="wui-app-shell__nav-badge">`, `<span class="wui-app-shell__nav-away">`, `<span class="wui-app-shell__nav-note">`, `<button data-part="indexExpand" class="wui-app-shell__index-expand">`, `<div class="wui-app-shell__index-group-label">`, `<span class="wui-app-shell__index-label">`, `<span class="wui-app-shell__index-note">`, `<span class="wui-app-shell__index-tail">`, `<button data-part="indexAction" class="wui-app-shell__index-action">`, `<button data-part="paneBack" class="wui-app-shell__pane-back">`, `<span class="wui-app-shell__pane-back-label">`.
@@ -1228,7 +1228,7 @@ walks.
 
 - The element is ListItem's root (`div` in other runtimes).
 - Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`.
-- Attributes: `href`, `disabled`, `selected`, `current`, `list-item-title`, `description`, `title-lines`, `description-lines`, `read`, `unlined`, `density`, `status`, `meta-width`, `trailing-width`, `variant`, `color`.
+- Attributes: `href`, `external`, `disabled`, `selected`, `current`, `expanded`, `list-item-title`, `description`, `title-lines`, `description-lines`, `read`, `unlined`, `density`, `status`, `meta-width`, `trailing-width`, `variant`, `color`.
 - Events: `select`.
 
 ```html
@@ -1553,7 +1553,7 @@ walks.
 - The element is Slider's root (`div` in other runtimes).
 - SliderMark: `data-part="mark"` on a `<div>`; value `data-value`.
 - Written by the element as needed: `<div data-part="line" class="wui-slider__line">`, `<div data-part="buffered" class="wui-slider__buffered">`, `<div data-part="range" class="wui-slider__played">`, `<div data-part="range" class="wui-slider__fill">`, `<div data-part="thumb" class="wui-slider__grip">`, `<div data-part="handle" class="wui-slider__handle">`, `<div data-part="thumb" class="wui-slider__thumb">`, `<span data-part="tooltip" class="wui-slider__tooltip">`, `<input data-part="hiddenInput">`.
-- Attributes: `min`, `max`, `step`, `disabled`, `read-only`, `orientation`, `variant`, `buffered`, `rate`, `line-width`, `handle-size`, `label`, `show-tooltip`, `name`, `form`, `handle`, `value`.
+- Attributes: `min`, `max`, `step`, `origin`, `disabled`, `read-only`, `orientation`, `variant`, `buffered`, `rate`, `line-width`, `handle-size`, `label`, `show-tooltip`, `name`, `form`, `handle`, `value`.
 - Events: `value-change`, `valueCommit`.
 
 ```html
@@ -1684,7 +1684,7 @@ walks.
 
 - The element is Textarea's root (`div` in other runtimes).
 - Written by the element as needed: `<span data-part="count" class="wui-textarea__count">`.
-- Attributes: `max-length`, `autosize`, `min-rows`, `max-rows`, `invalid`, `disabled`, `show-count`, `size`, `value`.
+- Attributes: `max-length`, `autosize`, `min-rows`, `max-rows`, `invalid`, `disabled`, `show-count`, `size`, `variant`, `value`.
 - Events: `value-change`.
 
 ```html

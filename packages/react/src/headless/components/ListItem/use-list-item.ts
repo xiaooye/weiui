@@ -9,6 +9,8 @@ import { readDirection } from "../../utils/page";
 export interface UseListItemOptions<Action extends ListItemAction = ListItemAction> {
   /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
   href?: string;
+  /** Whether that leads off the site: it opens in a new tab. Default: told from `href`. */
+  external?: boolean;
   /**
    * Called when the item is chosen. With `href`, in place of following the link here; a press that
    * asks for a new tab is still the browser's.
@@ -20,6 +22,11 @@ export interface UseListItemOptions<Action extends ListItemAction = ListItemActi
   selected?: boolean;
   /** Whether it is the current one, what plays or runs now: its title takes the accent colour. */
   current?: boolean;
+  /**
+   * Whether what a press on it opens below it is open now: said to a screen reader on its title.
+   * Left out, it opens nothing there.
+   */
+  expanded?: boolean;
   /** What swiping it towards the end of the line does, by finger or pen. */
   swipeStart?: Action;
   /** What swiping it towards the start of the line does, by finger or pen. */
@@ -37,6 +44,7 @@ export function useListItem<Action extends ListItemAction>(
   const [controller] = useCoreController(() =>
     createListItemController<Action>({
       href: () => latest.current.href,
+      external: () => latest.current.external,
       // Read as it is now: whether there is one decides what the title is.
       get onSelect() {
         return latest.current.onSelect;
@@ -44,6 +52,7 @@ export function useListItem<Action extends ListItemAction>(
       disabled: () => latest.current.disabled ?? false,
       selected: () => latest.current.selected ?? false,
       current: () => latest.current.current ?? false,
+      expanded: () => latest.current.expanded,
       swipeStart: () => latest.current.swipeStart,
       swipeEnd: () => latest.current.swipeEnd,
       direction: readDirection,

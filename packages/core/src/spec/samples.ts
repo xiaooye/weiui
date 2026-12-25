@@ -436,7 +436,10 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
   }),
   FileUpload: sample({
     create: () => createFileUploadController({ files: () => FILES, progress: { "a.txt": 50 } }),
-    variants: { disabled: () => createFileUploadController({ disabled: true, multiple: true }) },
+    variants: {
+      disabled: () => createFileUploadController({ disabled: true, multiple: true }),
+      hinted: () => createFileUploadController({ label: "Photos", hint: "Up to 5 MB" }),
+    },
     args: {
       getItemProps: [[0]],
       getItemRemoveProps: [[0]],
@@ -539,6 +542,8 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
     },
     variants: {
       button: () => createListItemController({ onSelect: () => {}, selected: true, current: true }),
+      expandable: () => createListItemController({ onSelect: () => {}, expanded: false }),
+      external: () => createListItemController({ href: "/a", external: true }),
       disabledLink: () => createListItemController({ href: "/a", disabled: true }),
       disabledButton: () => createListItemController({ onSelect: () => {}, disabled: true }),
     },
@@ -693,6 +698,8 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
         return line;
       },
       shown: () => createSliderController({ id: "sl", variant: "line", readOnly: true }),
+      bothWays: () =>
+        createSliderController({ id: "sl", min: -1, max: 1, origin: 0, defaultValue: -0.5 }),
     },
     args: { getThumbProps: [[0], [1]], getHandleProps: [[0], [1]], getMarkProps: [[50]] },
   }),

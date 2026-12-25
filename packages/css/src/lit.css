@@ -311,7 +311,7 @@
     .wui-input:not(.wui-input--bare, .wui-input--with-addons) {
       padding-inline: 1rem;
     }
-    textarea.wui-input {
+    textarea.wui-input:not(.wui-input--bare) {
       padding-block: 0.6875rem;
       border-radius: var(--wui-shape-radius-md);
     }

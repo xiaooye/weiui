@@ -73,6 +73,12 @@ export interface SliderOptions<Value extends SliderValue = SliderValue>
   /** How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`. @default 1 */
   step?: Live<number>;
   /**
+   * Where the fill of a slider with one thumb begins, for a value that goes both ways: more, or
+   * less, than usual.
+   * @default min
+   */
+  origin?: Live<number | undefined>;
+  /**
    * The value at first, when the slider holds it itself: a number for one thumb, a list for one
    * thumb per value. Its shape is the shape `onValueChange` reports in. @default min (one thumb)
    */
@@ -857,12 +863,14 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
       const values = getValues();
       const first = values[0] ?? min();
       const last = values[values.length - 1] ?? first;
-      // One thumb fills from the start; several fill between the outermost.
-      const from = values.length > 1 ? first : min();
+      // One thumb fills from the start, or to either side of `origin`; several between the outermost.
+      const from = values.length > 1 ? first : clamp(live(options.origin) ?? min(), min(), max());
       const attributes = semanticPart("slider", "range", { orientation: orientation() });
-      if (isLine()) return { attributes, style: stretch(from, last) };
-      const start = percent(from);
-      const end = percent(last);
+      const low = Math.min(from, last);
+      const high = Math.max(from, last);
+      if (isLine()) return { attributes, style: stretch(low, high) };
+      const start = percent(low);
+      const end = percent(high);
       return {
         attributes,
         style:

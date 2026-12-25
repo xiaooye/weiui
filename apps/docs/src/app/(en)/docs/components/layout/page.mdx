@@ -539,7 +539,7 @@ A layout with more room is taken 24 pixels past its line (`hysteresis`), so a wi
 
 Where there is no room beside the content, a pane covers it, and is drawn as a page then: flat, from edge to edge. One more pane can open over the first with `level={2}`. What lies under a pane is out of reach until your page closes it: do so on `onBack`, and on Escape. `Presence` from `@weiui/react/motion` gives a pane a way in and out: put `<Presence present={open} preset="slide">` around it, and leave the pane itself always `open`, so that it is still there while it leaves.
 
-The row at the top of a pane holds the way back (`onBack`) and its `bar`. A pane with neither has no such row.
+The row at the top of a pane holds the way back (`onBack`) and its `bar`. A pane with neither has no such row. `flush` leaves out the padding and the faded edges of its body, for what fills the pane by itself, such as a map or a game.
 
 On a phone, `AppShellActions` puts what can be done with the open item in place of the navigation. Render it while the pane is open. Other layouts do not show it, so put the same buttons in the pane's `bar`. Over a `full` pane it steps aside together with the pane's top row, and both are back as the reader scrolls up, or on `showDock()`.
 

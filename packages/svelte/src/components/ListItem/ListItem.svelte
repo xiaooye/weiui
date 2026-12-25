@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 39cb5d8a7affab31 -->
+<!-- @generated 7571c7237adf1116 -->
 <!--
 @component
 One item: a title that is a link (`href`) or a button (`onSelect`) and takes a press anywhere on the item, and slots around it whose own controls keep theirs.
@@ -22,9 +22,11 @@ import { type ListItemProps } from "./types.ts";
 
 let {
   href,
+  external,
   disabled = false,
   selected = false,
   current = false,
+  expanded,
   swipeStart,
   swipeEnd,
   title,
@@ -60,10 +62,12 @@ let elementElement: HTMLElement | null = $state(null);
 const binding = bindController(() =>
   createListItemController<ListItemAction<string>>({
     href: () => href,
+    external: () => external,
     onSelect: onSelect !== undefined ? () => onSelect?.() : undefined,
     disabled: () => disabled,
     selected: () => selected,
     current: () => current,
+    expanded: () => expanded,
     swipeStart: () => swipeStart,
     swipeEnd: () => swipeEnd,
     direction: readDirection,

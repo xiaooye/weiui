@@ -275,6 +275,8 @@ export interface AppShellController extends Controller<AppShellState> {
 }
 
 const COMPONENT = "app-shell";
+/** On the page's own element while a shell stands in it: such a page does not scroll by itself. */
+const PAGE = "data-wui-app-shell";
 const part = (name: string) => partSelector(COMPONENT, name);
 const NOTHING = () => {};
 
@@ -551,7 +553,8 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
     const gone = goes ? Math.min(reached.get(main) ?? 0, frameOf(state).row) : 0;
     if (gone === rowGone) return;
     rowGone = gone;
-    shell?.style.setProperty("--wui-app-shell-row-gone", px(gone));
+    // On the row alone: from the shell, all of the page would have to be looked at for it.
+    latest<unknown>(indexes)?.[0].style.setProperty("--wui-app-shell-row-gone", px(gone));
   };
 
   /** Stands the notices on the dock's edge, in the middle of the content or of the pane over it. */
@@ -977,7 +980,6 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
             state.pane === "look" && state.covered === undefined
               ? px(paneWidth("look", frame) ?? 0)
               : undefined,
-          "--wui-app-shell-row-gone": px(rowGone),
           "--wui-app-shell-cells": px(cells),
           "--wui-app-shell-keyboard": px(keyboard),
           "--wui-app-shell-glide": still === undefined ? undefined : "0s",
@@ -1050,6 +1052,7 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
           hidden: (form === "tabs" && isSolo()) || undefined,
           inert: isUnder("index", state) || undefined,
         },
+        style: { "--wui-app-shell-row-gone": px(rowGone) },
       };
     },
     getIndexListProps: () => ({ attributes: semanticPart(COMPONENT, "indexList") }),
@@ -1145,6 +1148,8 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
       const window = root?.ownerDocument.defaultView;
       if (root === null || !window) return NOTHING;
       shell = root;
+      const page = root.ownerDocument.documentElement;
+      page.setAttribute(PAGE, "");
       const leave = keepShell(root, controller);
       markDock();
       const sizes =
@@ -1164,6 +1169,7 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
           sender?.disconnect();
           leave();
           shell = undefined;
+          if (page.querySelector(part("root")) === null) page.removeAttribute(PAGE);
         },
       );
     },

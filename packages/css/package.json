@@ -57,10 +57,12 @@
     "test": "node scripts/test-build.mjs"
   },
   "devDependencies": {
+    "@csstools/selector-specificity": "6.0.1",
     "lightningcss-cli": "1.33.0",
     "postcss": "8.5.34",
     "postcss-cli": "12.0.0",
     "postcss-import": "17.0.1",
-    "postcss-nesting": "14.0.3"
+    "postcss-nesting": "14.0.3",
+    "postcss-selector-parser": "7.2.1"
   }
 }

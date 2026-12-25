@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/app-shell.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 65ec3af4c1c6b15c
+// @generated c4e5c8931f8f67f6
 import {
   type AppShellBreakpoints,
   type AppShellLayout,
@@ -829,7 +829,7 @@ const family: Family = {
               x,
               node,
               x.c.getPaneProps?.({ kind: x.p("kind"), level: x.p("level"), label: x.p("label") }),
-              ["wui-app-shell__pane"],
+              ["wui-app-shell__pane", x.p("flush") ? "wui-app-shell__pane--flush" : undefined],
             );
           },
           (pl: Place) => {
@@ -904,7 +904,14 @@ const family: Family = {
           },
         );
       },
-      p: { open: [1, false], kind: [2, "side"], level: [4, 1], label: [2], backLabel: [2] },
+      p: {
+        open: [1, false],
+        kind: [2, "side"],
+        level: [4, 1],
+        label: [2],
+        backLabel: [2],
+        flush: [1, false],
+      },
       rf: [["pane", 0]],
       b: [
         [

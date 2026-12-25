@@ -800,6 +800,7 @@ FileUploadOptions.accept	accept?: Live<string | undefined>
 FileUploadOptions.describedBy	describedBy?: Live<string | undefined>
 FileUploadOptions.disabled	disabled?: Live<boolean | undefined>
 FileUploadOptions.files	files?: () => readonly Item[] | undefined
+FileUploadOptions.hint	hint?: Live<string | undefined>
 FileUploadOptions.label	label?: Live<string | undefined>
 FileUploadOptions.labelledBy	labelledBy?: Live<string | undefined>
 FileUploadOptions.maxFiles	maxFiles?: Live<number | undefined>
@@ -1117,6 +1118,8 @@ ListItemOptions	interface ListItemOptions<Action extends ListItemAction = ListIt
 ListItemOptions.current	current?: Live<boolean>
 ListItemOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
 ListItemOptions.disabled	disabled?: Live<boolean>
+ListItemOptions.expanded	expanded?: Live<boolean | undefined>
+ListItemOptions.external	external?: Live<boolean | undefined>
 ListItemOptions.href	href?: Live<string | undefined>
 ListItemOptions.onSelect	onSelect?: () => void
 ListItemOptions.selected	selected?: Live<boolean>
@@ -1698,6 +1701,7 @@ SliderOptions.min	min?: Live<number>
 SliderOptions.onValueChange	onValueChange?: (value: Value) => void
 SliderOptions.onValueCommit	onValueCommit?: (value: Value) => void
 SliderOptions.orientation	orientation?: Live<SliderOrientation>
+SliderOptions.origin	origin?: Live<number | undefined>
 SliderOptions.rate	rate?: Live<number | undefined>
 SliderOptions.readOnly	readOnly?: Live<boolean>
 SliderOptions.showHint	showHint?: Live<boolean>
@@ -2684,7 +2688,7 @@ internal:componentVariantValues.Slider	readonly Slider: { readonly handle: reado
 internal:componentVariantValues.Switch	readonly Switch: { readonly size: readonly [ "sm", "md", "lg" ]; }
 internal:componentVariantValues.Tabs	readonly Tabs: { readonly variant: readonly [ "segmented", "plain" ]; }
 internal:componentVariantValues.TabsList	readonly TabsList: { readonly overflow: readonly [ "wrap", "scroll" ]; }
-internal:componentVariantValues.Textarea	readonly Textarea: { readonly size: readonly [ "sm", "md", "lg" ]; }
+internal:componentVariantValues.Textarea	readonly Textarea: { readonly size: readonly [ "sm", "md", "lg" ]; readonly variant: readonly [ "field", "bare" ]; }
 internal:componentVariantValues.ToggleGroup	readonly ToggleGroup: { readonly variant: readonly [ "segmented", "plain" ]; readonly size: readonly [ "sm", "md", "lg" ]; readonly fullWidth: readonly [ true, false ]; }
 internal:RowSection	interface RowSection
 internal:RowSection.bottom	readonly bottom: number

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 96f7a7840e382a1d
+// @generated 4227afbd4be19c68
 "use client";
 import {
   announceFormValue,
@@ -74,6 +74,7 @@ export interface SliderProps<Value extends SliderValue = number>
     | "onValueChange"
     | "onValueCommit"
     | "orientation"
+    | "origin"
     | "rate"
     | "readOnly"
     | "showTooltip"
@@ -87,6 +88,11 @@ export interface SliderProps<Value extends SliderValue = number>
   max?: number;
   /** How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`. */
   step?: number;
+  /**
+   * Where the fill of a slider with one thumb begins, for a value that goes both ways: more, or
+   * less, than usual.
+   */
+  origin?: number;
   /**
    * The owner's value, while it holds one: shown as given, and changes are only reported. With
    * `onValueChange`, the owner holds it.
@@ -186,6 +192,7 @@ export const Slider = /* @__PURE__ */ Object.assign(
       min = 0,
       max = 100,
       step = 1,
+      origin,
       value,
       defaultValue,
       disabled = false,
@@ -229,6 +236,7 @@ export const Slider = /* @__PURE__ */ Object.assign(
       min,
       max,
       step,
+      origin,
       value,
       defaultValue,
       onValueChange,

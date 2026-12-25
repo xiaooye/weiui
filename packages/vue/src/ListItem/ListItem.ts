@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4332c1b8ab9c5ef7
+// @generated 3d68db1fcd60c809
 import {
   createListItemController,
   cssLength,
@@ -48,12 +48,19 @@ export const ListItem = /* @__PURE__ */ defineComponent({
   props: {
     /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
     href: String,
+    /** Whether that leads off the site: it opens in a new tab. */
+    external: { type: Boolean, default: undefined },
     /** Out of reach: it cannot be chosen, nor swiped. */
     disabled: Boolean,
     /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
     selected: Boolean,
     /** Whether it is the current one, what plays or runs now: its title takes the accent colour. */
     current: Boolean,
+    /**
+     * Whether what a press on it opens below it is open now: said to a screen reader on its
+     * title. Left out, it opens nothing there.
+     */
+    expanded: { type: Boolean, default: undefined },
     /** What swiping it towards the end of the line does, by finger or pen. */
     swipeStart: { type: Object as PropType<ListItemAction<VNodeChild>> },
     /** What swiping it towards the start of the line does, by finger or pen. */
@@ -123,10 +130,12 @@ export const ListItem = /* @__PURE__ */ defineComponent({
     const binding = bindController(() =>
       createListItemController({
         href: () => props.href,
+        external: () => props.external,
         onSelect: listens("select") ? () => emit("select") : undefined,
         disabled: () => props.disabled,
         selected: () => props.selected,
         current: () => props.current,
+        expanded: () => props.expanded,
         swipeStart: () => props.swipeStart,
         swipeEnd: () => props.swipeEnd,
         direction: readDirection,

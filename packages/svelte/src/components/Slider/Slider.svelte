@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 4bd1c1e9b2ea253d -->
+<!-- @generated 60b24b5af70f76db -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -26,6 +26,7 @@ let {
   min = 0,
   max = 100,
   step = 1,
+  origin,
   value = $bindable(),
   defaultValue,
   disabled = false,
@@ -73,6 +74,7 @@ const binding = bindController(
       min: () => min,
       max: () => max,
       step: () => step,
+      origin: () => origin,
       value: () => valueModel.current,
       defaultValue: defaultValue,
       onValueChange: (next) => {

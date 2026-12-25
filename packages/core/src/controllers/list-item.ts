@@ -1,4 +1,10 @@
-import { partSelector, semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import {
+  isExternalHref,
+  partSelector,
+  semanticPart,
+  type WeiDOMProps,
+  type WeiUIEvent,
+} from "../dom";
 import { swallowClick, targetIn } from "../press";
 import { createStore } from "../store";
 import {
@@ -45,6 +51,11 @@ export interface ListItemOptions<Action extends ListItemAction = ListItemAction>
   /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
   href?: Live<string | undefined>;
   /**
+   * Whether that leads off the site: it opens in a new tab.
+   * @default told from `href`
+   */
+  external?: Live<boolean | undefined>;
+  /**
    * Called when the item is chosen. With `href`, in place of following the link here; a press that
    * asks for a new tab is still the browser's.
    */
@@ -55,6 +66,11 @@ export interface ListItemOptions<Action extends ListItemAction = ListItemAction>
   selected?: Live<boolean>;
   /** Whether it is the current one, what plays or runs now: its title takes the accent colour. */
   current?: Live<boolean>;
+  /**
+   * Whether what a press on it opens below it is open now: said to a screen reader on its title.
+   * Left out, it opens nothing there.
+   */
+  expanded?: Live<boolean | undefined>;
   /** What swiping it towards the end of the line does, by finger or pen. */
   swipeStart?: Live<Action | undefined>;
   /** What swiping it towards the start of the line does, by finger or pen. */
@@ -263,8 +279,15 @@ export function createListItemController<Action extends ListItemAction = ListIte
             ? { type: "button", disabled }
             : disabled
               ? { role: "link", "aria-disabled": true }
-              : { href: live(options.href) }),
+              : {
+                  href: live(options.href),
+                  ...((live(options.external) ?? isExternalHref(live(options.href))) && {
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  }),
+                }),
           "aria-current": live(options.current ?? false) ? "true" : undefined,
+          "aria-expanded": live(options.expanded),
         },
         listeners: {
           click: (event: PressEvent) => {

@@ -98,11 +98,13 @@ export const listItem = blueprint({
   typeArguments: { Action: "ListItemAction<Content>" },
   options: {
     href: asProp(),
+    external: asProp({ optional: true }),
     // Given only where the consumer listens: an item without a link is then a button.
     onSelect: from(ifElse(listens("select"), emit("select"), none)),
     disabled: asProp(),
     selected: asProp(),
     current: asProp(),
+    expanded: asProp({ optional: true }),
     swipeStart: asProp(),
     swipeEnd: asProp(),
     direction: from(service("readDirection")),

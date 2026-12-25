@@ -642,6 +642,7 @@ FileUploadOptions.accept	accept?: Live<string | undefined>
 FileUploadOptions.describedBy	describedBy?: Live<string | undefined>
 FileUploadOptions.disabled	disabled?: Live<boolean | undefined>
 FileUploadOptions.files	files?: () => readonly Item[] | undefined
+FileUploadOptions.hint	hint?: Live<string | undefined>
 FileUploadOptions.label	label?: Live<string | undefined>
 FileUploadOptions.labelledBy	labelledBy?: Live<string | undefined>
 FileUploadOptions.maxFiles	maxFiles?: Live<number | undefined>
@@ -860,6 +861,8 @@ ListItemOptions	interface ListItemOptions<Action extends ListItemAction = ListIt
 ListItemOptions.current	current?: Live<boolean>
 ListItemOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
 ListItemOptions.disabled	disabled?: Live<boolean>
+ListItemOptions.expanded	expanded?: Live<boolean | undefined>
+ListItemOptions.external	external?: Live<boolean | undefined>
 ListItemOptions.href	href?: Live<string | undefined>
 ListItemOptions.onSelect	onSelect?: () => void
 ListItemOptions.selected	selected?: Live<boolean>
@@ -1322,6 +1325,7 @@ SliderOptions.min	min?: Live<number>
 SliderOptions.onValueChange	onValueChange?: (value: Value) => void
 SliderOptions.onValueCommit	onValueCommit?: (value: Value) => void
 SliderOptions.orientation	orientation?: Live<SliderOrientation>
+SliderOptions.origin	origin?: Live<number | undefined>
 SliderOptions.rate	rate?: Live<number | undefined>
 SliderOptions.readOnly	readOnly?: Live<boolean>
 SliderOptions.showHint	showHint?: Live<boolean>

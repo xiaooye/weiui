@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/app-shell.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated bd76b5a40514da52
+// @generated cc5db96e9a6ccf3c
 import type {
   AppShellBreakpoints,
   AppShellDockPull,
@@ -225,7 +225,7 @@ export interface AppShellMainProps extends Omit<SvelteHTMLElements["main"], "chi
 export interface AppShellPaneProps
   extends Omit<
     SvelteHTMLElements["section"],
-    "children" | "open" | "kind" | "level" | "label" | "backLabel" | "onBack" | "bar"
+    "children" | "open" | "kind" | "level" | "label" | "backLabel" | "flush" | "onBack" | "bar"
   > {
   /** Whether it is open: its owner closes it. */
   open?: boolean;
@@ -247,6 +247,8 @@ export interface AppShellPaneProps
   label: string;
   /** Where its back button leads, in a few characters. Default: "Back". */
   backLabel?: string;
+  /** What is in it reaches its top and its bottom, with no room kept there: a picture, a game. */
+  flush?: boolean;
   onBack?: () => void;
   /** The content of its bar slot. */
   bar?: Snippet;

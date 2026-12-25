@@ -552,7 +552,7 @@ const [open, setOpen] = useState(false);
 
 内容旁边放不下时，窗格会盖住内容，此时外观与页面相同：没有投影，铺满到边。第二张窗格设置 `level={2}`，可以盖在第一张上面。被盖住的部分在窗格关闭前无法操作，由页面在 `onBack` 和按下 Escape 时关闭窗格。需要进出场动效时，使用 `@weiui/react/motion` 的 `Presence`：用 `<Presence present={open} preset="slide">` 包住窗格，窗格自身始终设置 `open`，离场期间才仍在页面上。
 
-窗格的顶条放置返回按钮（`onBack`）和 `bar` 的内容，两者都没有时不显示顶条。
+窗格的顶条放置返回按钮（`onBack`）和 `bar` 的内容，两者都没有时不显示顶条。`flush` 去掉内容区的内边距和渐隐的边缘，用于自己铺满窗格的内容，例如地图或游戏。
 
 手机上用 `AppShellActions` 把当前内容可用的操作放到导航的位置，窗格打开时渲染它即可。其他布局不显示 `AppShellActions`，请把同样的按钮也放进窗格的 `bar`。在 `full` 窗格上，它与窗格的顶条一起收起，向上滚动或调用 `showDock()` 时一起恢复。
 

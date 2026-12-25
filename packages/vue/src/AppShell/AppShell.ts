@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/app-shell.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 71cdedbbacaa4f88
+// @generated 625a66332201c694
 import {
   type AppShellBreakpoints,
   type AppShellController,
@@ -632,6 +632,8 @@ export const AppShellPane = /* @__PURE__ */ defineComponent({
     label: { type: String, required: true },
     /** Where its back button leads, in a few characters. Default: "Back". */
     backLabel: String,
+    /** What is in it reaches its top and its bottom, with no room kept there: a picture, a game. */
+    flush: Boolean,
   },
   emits: { back: () => true },
   slots: Object as SlotsType<{ bar?: () => VNode[]; default?: () => VNode[] }>,
@@ -655,7 +657,7 @@ export const AppShellPane = /* @__PURE__ */ defineComponent({
             attrs,
           ),
           ref: pane,
-          class: ["wui-app-shell__pane", attrs.class],
+          class: ["wui-app-shell__pane", props.flush && "wui-app-shell__pane--flush", attrs.class],
         },
         [
           !(props.kind === "stay") && (listens("back") || slots.bar !== undefined)

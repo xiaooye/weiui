@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/app-shell.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated bee85ebd63fd0515 -->
+<!-- @generated 35f251bb961a8bf5 -->
 <!--
 @component
 What opens beside the content, or over it. It takes the whole content where there is no room for both. Name it with `label`: what it covers is out of reach until it closes. The row at its top holds the way back (`onBack`) and the `bar`; without either there is none.
@@ -19,6 +19,7 @@ let {
   level = 1,
   label,
   backLabel,
+  flush = false,
   onBack,
   bar,
   children,
@@ -38,7 +39,11 @@ useSync(
   <section
     {...partProps(root.controller.getPaneProps({ kind: kind, level: level, label: label }), rest)}
     bind:this={paneElement}
-    class={["wui-app-shell__pane", className]}
+    class={[
+      "wui-app-shell__pane",
+      flush && "wui-app-shell__pane--flush",
+      className,
+    ]}
   >
     {#if (!(kind === "stay")) && (onBack !== undefined || bar !== undefined)}
       <div {...partProps(root.controller.getPaneBarProps())} class="wui-app-shell__pane-bar">

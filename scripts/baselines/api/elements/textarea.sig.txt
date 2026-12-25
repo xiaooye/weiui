@@ -9,6 +9,7 @@ WuiTextareaElement.minRows	minRows: number
 WuiTextareaElement.showCount	showCount: boolean
 WuiTextareaElement.size	size: "sm" | "md" | "lg"
 WuiTextareaElement.value	value: string
+WuiTextareaElement.variant	variant: "field" | "bare"
 WuiTextareaEventMap	interface WuiTextareaEventMap extends HTMLElementEventMap
 WuiTextareaEventMap."value-change"	"value-change": CustomEvent<string>
 defineTextarea	function defineTextarea(): void

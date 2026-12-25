@@ -30,7 +30,7 @@ export const componentVariantValues = {
   Switch: { size: ["sm", "md", "lg"] },
   Tabs: { variant: ["segmented", "plain"] },
   TabsList: { overflow: ["wrap", "scroll"] },
-  Textarea: { size: ["sm", "md", "lg"] },
+  Textarea: { size: ["sm", "md", "lg"], variant: ["field", "bare"] },
   Slider: { handle: ["always", "hover", "none"] },
   ToggleGroup: {
     variant: ["segmented", "plain"],

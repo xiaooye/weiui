@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e76e30c516fedad6
+// @generated dcc8397a01d1fa28
 import { cssLength, type ListItemAction, listItemStrings, readDirection } from "@weiui/core";
 import { createListItemController } from "@weiui/core/controllers";
 import { cctx } from "./runtime/cctx.js";
@@ -410,9 +410,11 @@ const family: Family = {
     },
     p: {
       href: [2],
+      external: [1],
       disabled: [1, false],
       selected: [1, false],
       current: [1, false],
+      expanded: [1],
       swipeStart: [16],
       swipeEnd: [16],
       title: [2],
@@ -457,12 +459,14 @@ const family: Family = {
   ctl: (x: X) =>
     createListItemController({
       href: () => x.p("href"),
+      external: () => x.p("external"),
       get onSelect() {
         return ls(x, "select") ? (d?: unknown) => x.emit("select", d) : undefined;
       },
       disabled: () => x.p("disabled"),
       selected: () => x.p("selected"),
       current: () => x.p("current"),
+      expanded: () => x.p("expanded"),
       swipeStart: () => x.p("swipeStart"),
       swipeEnd: () => x.p("swipeEnd"),
       direction: readDirection,
@@ -481,6 +485,9 @@ export class WuiListItemElement extends WuiElement<WuiListItemEventMap> {
   /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
   declare href: string | undefined;
 
+  /** Whether that leads off the site: it opens in a new tab. */
+  declare external: boolean | undefined;
+
   /** Out of reach: it cannot be chosen, nor swiped. */
   declare disabled: boolean;
 
@@ -489,6 +496,12 @@ export class WuiListItemElement extends WuiElement<WuiListItemEventMap> {
 
   /** Whether it is the current one, what plays or runs now: its title takes the accent colour. */
   declare current: boolean;
+
+  /**
+   * Whether what a press on it opens below it is open now: said to a screen reader on its title.
+   * Left out, it opens nothing there.
+   */
+  declare expanded: boolean | undefined;
 
   /** What swiping it towards the end of the line does, by finger or pen. */
   declare swipeStart: ListItemAction<string> | undefined;

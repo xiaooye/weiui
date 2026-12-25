@@ -157,10 +157,11 @@ AppShellNoticeProps.open	open?: boolean
 AppShellNoticeProps.urgent	urgent?: boolean
 AppShellPane	from svelte
 AppShellPane#2	from svelte
-AppShellPaneProps	interface AppShellPaneProps extends Omit<SvelteHTMLElements["section"], "children" | "open" | "kind" | "level" | "label" | "backLabel" | "onBack" | "bar">
+AppShellPaneProps	interface AppShellPaneProps extends Omit<SvelteHTMLElements["section"], "children" | "open" | "kind" | "level" | "label" | "backLabel" | "flush" | "onBack" | "bar">
 AppShellPaneProps.backLabel	backLabel?: string
 AppShellPaneProps.bar	bar?: Snippet
 AppShellPaneProps.children	children?: Snippet
+AppShellPaneProps.flush	flush?: boolean
 AppShellPaneProps.kind	kind?: "read" | "look" | "side" | "stay" | "page" | "full"
 AppShellPaneProps.label	label: string
 AppShellPaneProps.level	level?: 1 | 2
@@ -842,7 +843,7 @@ ListGroupProps.id	id?: string
 ListGroupProps.label	label?: string | Snippet
 ListItem	from svelte
 ListItem#2	from svelte
-ListItemProps	interface ListItemProps extends Omit<SvelteHTMLElements["div"], "children" | "href" | "disabled" | "selected" | "current" | "swipeStart" | "swipeEnd" | "title" | "description" | "titleLines" | "descriptionLines" | "read" | "unlined" | "density" | "status" | "metaWidth" | "trailingWidth" | "variant" | "color" | "onSelect" | "leading" | "meta" | "trailing">
+ListItemProps	interface ListItemProps extends Omit<SvelteHTMLElements["div"], "children" | "href" | "external" | "disabled" | "selected" | "current" | "expanded" | "swipeStart" | "swipeEnd" | "title" | "description" | "titleLines" | "descriptionLines" | "read" | "unlined" | "density" | "status" | "metaWidth" | "trailingWidth" | "variant" | "color" | "onSelect" | "leading" | "meta" | "trailing">
 ListItemProps.children	children?: Snippet
 ListItemProps.color	color?: "default" | "warning"
 ListItemProps.current	current?: boolean
@@ -850,6 +851,8 @@ ListItemProps.density	density?: "dense" | "comfortable" | "relaxed"
 ListItemProps.description	description?: string | Snippet
 ListItemProps.descriptionLines	descriptionLines?: number
 ListItemProps.disabled	disabled?: boolean
+ListItemProps.expanded	expanded?: boolean
+ListItemProps.external	external?: boolean
 ListItemProps.href	href?: string
 ListItemProps.leading	leading?: Snippet
 ListItemProps.meta	meta?: Snippet
@@ -1238,7 +1241,7 @@ SliderMark#2	from svelte
 SliderMarkProps	interface SliderMarkProps extends Omit<SvelteHTMLElements["div"], "children" | "value">
 SliderMarkProps.children	children?: Snippet
 SliderMarkProps.value	value: number
-SliderProps	interface SliderProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "min" | "max" | "step" | "value" | "defaultValue" | "disabled" | "readOnly" | "orientation" | "variant" | "buffered" | "marks" | "rate" | "formatValueText" | "lineWidth" | "handleSize" | "label" | "showTooltip" | "name" | "form" | "handle" | "onValueChange" | "onValueCommit" | "hint">
+SliderProps	interface SliderProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "min" | "max" | "step" | "origin" | "value" | "defaultValue" | "disabled" | "readOnly" | "orientation" | "variant" | "buffered" | "marks" | "rate" | "formatValueText" | "lineWidth" | "handleSize" | "label" | "showTooltip" | "name" | "form" | "handle" | "onValueChange" | "onValueCommit" | "hint">
 SliderProps.buffered	buffered?: number
 SliderProps.children	children?: Snippet
 SliderProps.defaultValue	defaultValue?: SliderValue
@@ -1258,6 +1261,7 @@ SliderProps.name	name?: string
 SliderProps.onValueChange	onValueChange?: (value: SliderValue) => void
 SliderProps.onValueCommit	onValueCommit?: (value: SliderValue) => void
 SliderProps.orientation	orientation?: SliderOrientation
+SliderProps.origin	origin?: number
 SliderProps.rate	rate?: number
 SliderProps.readOnly	readOnly?: boolean
 SliderProps.showTooltip	showTooltip?: boolean
@@ -1431,7 +1435,7 @@ TextProps.size	size?: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "4xl"
 TextProps.weight	weight?: "regular" | "medium" | "semibold" | "bold"
 Textarea	from svelte
 Textarea#2	from svelte
-TextareaProps	interface TextareaProps extends Omit<SvelteHTMLElements["textarea"], "children" | "value" | "defaultValue" | "maxLength" | "autosize" | "minRows" | "maxRows" | "id" | "invalid" | "disabled" | "showCount" | "size" | "onValueChange">
+TextareaProps	interface TextareaProps extends Omit<SvelteHTMLElements["textarea"], "children" | "value" | "defaultValue" | "maxLength" | "autosize" | "minRows" | "maxRows" | "id" | "invalid" | "disabled" | "showCount" | "size" | "variant" | "onValueChange">
 TextareaProps.autosize	autosize?: boolean
 TextareaProps.defaultValue	defaultValue?: string
 TextareaProps.disabled	disabled?: boolean
@@ -1444,6 +1448,7 @@ TextareaProps.onValueChange	onValueChange?: (value: string) => void
 TextareaProps.showCount	showCount?: boolean
 TextareaProps.size	size?: "sm" | "md" | "lg"
 TextareaProps.value	value?: string
+TextareaProps.variant	variant?: "field" | "bare"
 Timeline	from svelte
 Timeline#2	from svelte
 TimelineItem	from svelte

@@ -71,6 +71,8 @@ const [priceRange, setPriceRange] = useState<number[]>([20, 120]);
 />
 ```
 
+`origin` is where the fill of a slider with one handle begins. On a scale from -10 to 10, `origin={0}` lets it grow to either side of the middle.
+
 ### A line for a player
 
 `variant="line"` is a thin line: where a song or a video is, or a volume. It takes only its own height in the layout, and is pressed and dragged in the room around it. `buffered` draws how much has arrived, `marks` cut the line where its chapters begin, `handle` says when the dot shows, and `lineWidth` and `handleSize` how large both are. With `readOnly` it is a progress bar.

@@ -455,7 +455,7 @@ const save = {
 
 One item: a row of a list, a setting, what a card holds. Its title is a link with `href` or a button with `onSelect`, and a press anywhere on the item is a press on the title. Controls in the slots (`leading`, `meta`, `trailing`, and the children below them) are never inside that link, so each keeps its own press.
 
-`variant="row"` is inset from its edges, with a thin line over it; `unlined` leaves the line out, for rows that a picture at their start keeps apart. `variant="bare"` draws nothing: a picture, the title under it, and a last line of small text. `variant="cover"` is its `leading`, a picture, with the words on it.
+`variant="row"` is inset from its edges, with a thin line over it; `unlined` leaves the line out, for rows that a picture at their start keeps apart. `expanded` says of a row that opens something whether that is open. A link to another site opens in a new tab; `external` says so where `href` does not tell. `variant="bare"` draws nothing: a picture, the title under it, and a last line of small text. `variant="cover"` is its `leading`, a picture, with the words on it.
 
 <Preview label="Bare items as covers">
   <ListItemDemo />
@@ -635,7 +635,7 @@ const episodes = Array.from({ length: 1200 }, (_, at) => ({
 
 ### Headings
 
-A row that `isHeading` names takes all columns, and stays at the top of the view for as long as the rows under it show. It has the background of the page: on another one, set `--wui-virtual-list-surface` on the list.
+A row that `isHeading` names takes all columns, and stays at the top of the view for as long as the rows under it show. While it is held there it has the background of the page, and always in a browser that cannot tell: on another one, set `--wui-virtual-list-surface` on the list.
 
 ### Going to a row
 

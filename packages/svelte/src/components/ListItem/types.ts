@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6c1936132a08715f
+// @generated 295a37e9f6765268
 import type { ListItemAction } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -13,9 +13,11 @@ export interface ListItemProps
     SvelteHTMLElements["div"],
     | "children"
     | "href"
+    | "external"
     | "disabled"
     | "selected"
     | "current"
+    | "expanded"
     | "swipeStart"
     | "swipeEnd"
     | "title"
@@ -37,12 +39,19 @@ export interface ListItemProps
   > {
   /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
   href?: string;
+  /** Whether that leads off the site: it opens in a new tab. */
+  external?: boolean;
   /** Out of reach: it cannot be chosen, nor swiped. */
   disabled?: boolean;
   /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
   selected?: boolean;
   /** Whether it is the current one, what plays or runs now: its title takes the accent colour. */
   current?: boolean;
+  /**
+   * Whether what a press on it opens below it is open now: said to a screen reader on its title.
+   * Left out, it opens nothing there.
+   */
+  expanded?: boolean;
   /** What swiping it towards the end of the line does, by finger or pen. */
   swipeStart?: ListItemAction<string>;
   /** What swiping it towards the start of the line does, by finger or pen. */

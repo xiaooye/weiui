@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 17fa6535a854b3ed
+// @generated cb4b84c59db82a79
 import {
   announceFormValue,
   createSliderController,
@@ -45,6 +45,11 @@ export const Slider = /* @__PURE__ */ defineComponent({
     max: { type: Number, default: 100 },
     /** How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`. */
     step: { type: Number, default: 1 },
+    /**
+     * Where the fill of a slider with one thumb begins, for a value that goes both ways: more, or
+     * less, than usual.
+     */
+    origin: Number,
     /**
      * The owner's value, while it holds one: shown as given, and changes are only reported.
      * `v-model`.
@@ -153,6 +158,7 @@ export const Slider = /* @__PURE__ */ defineComponent({
           min: () => props.min,
           max: () => props.max,
           step: () => props.step,
+          origin: () => props.origin,
           value: () => props.modelValue,
           defaultValue: props.defaultValue,
           onValueChange: (value) =>

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3377f37c1de0b1b9
+// @generated 9899aabf63cfe355
 "use client";
 import {
   cssLength,
@@ -55,6 +55,8 @@ export interface ListItemProps
     | "description"
     | "descriptionLines"
     | "disabled"
+    | "expanded"
+    | "external"
     | "href"
     | "leading"
     | "meta"
@@ -74,12 +76,19 @@ export interface ListItemProps
   > {
   /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
   href?: string;
+  /** Whether that leads off the site: it opens in a new tab. */
+  external?: boolean;
   /** Out of reach: it cannot be chosen, nor swiped. */
   disabled?: boolean;
   /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
   selected?: boolean;
   /** Whether it is the current one, what plays or runs now: its title takes the accent colour. */
   current?: boolean;
+  /**
+   * Whether what a press on it opens below it is open now: said to a screen reader on its title.
+   * Left out, it opens nothing there.
+   */
+  expanded?: boolean;
   /** What swiping it towards the end of the line does, by finger or pen. */
   swipeStart?: ListItemAction<ReactNode>;
   /** What swiping it towards the start of the line does, by finger or pen. */
@@ -141,9 +150,11 @@ export const ListItem = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, ListItemProps>(function ListItem(
     {
       href,
+      external,
       disabled = false,
       selected = false,
       current = false,
+      expanded,
       swipeStart,
       swipeEnd,
       title,
@@ -179,10 +190,12 @@ export const ListItem = /* @__PURE__ */ Object.assign(
     const elementRef = useRef<HTMLDivElement>(null);
     const controller = useListItem({
       href,
+      external,
       onSelect: onSelect !== undefined ? () => onSelect?.() : undefined,
       disabled,
       selected,
       current,
+      expanded,
       swipeStart,
       swipeEnd,
     });

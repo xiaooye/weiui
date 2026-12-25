@@ -144,10 +144,11 @@ AppShellNoticeProps.open	open?: boolean
 AppShellNoticeProps.urgent	urgent?: boolean
 AppShellPane	const AppShellPane: import("react").ForwardRefExoticComponent<AppShellPaneProps & import("react").RefAttributes<HTMLElement>> & {…}
 AppShellPane.displayName	displayName: string
-AppShellPaneProps	interface AppShellPaneProps extends Omit<ComponentPropsWithoutRef<"section">, "backLabel" | "bar" | "children" | "kind" | "label" | "level" | "onBack" | "open">
+AppShellPaneProps	interface AppShellPaneProps extends Omit<ComponentPropsWithoutRef<"section">, "backLabel" | "bar" | "children" | "flush" | "kind" | "label" | "level" | "onBack" | "open">
 AppShellPaneProps.backLabel	backLabel?: string
 AppShellPaneProps.bar	bar?: ReactNode
 AppShellPaneProps.children	children?: ReactNode
+AppShellPaneProps.flush	flush?: boolean
 AppShellPaneProps.kind	kind?: "read" | "look" | "side" | "stay" | "page" | "full"
 AppShellPaneProps.label	label: string
 AppShellPaneProps.level	level?: 1 | 2
@@ -820,7 +821,7 @@ ListGroupProps.label	label?: string | ReactNode
 ListItem	const ListItem: import("react").ForwardRefExoticComponent<ListItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 ListItem.displayName	displayName: string
 ListItemAction	type ListItemAction = CoreListItemAction<ReactNode>
-ListItemProps	interface ListItemProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "color" | "current" | "density" | "description" | "descriptionLines" | "disabled" | "href" | "leading" | "meta" | "metaWidth" | "onSelect" | "read" | "selected" | "status" | "swipeEnd" | "swipeStart" | "title" | "titleLines" | "trailing" | "trailingWidth" | "unlined" | "variant">
+ListItemProps	interface ListItemProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "color" | "current" | "density" | "description" | "descriptionLines" | "disabled" | "expanded" | "external" | "href" | "leading" | "meta" | "metaWidth" | "onSelect" | "read" | "selected" | "status" | "swipeEnd" | "swipeStart" | "title" | "titleLines" | "trailing" | "trailingWidth" | "unlined" | "variant">
 ListItemProps.children	children?: ReactNode
 ListItemProps.color	color?: "default" | "warning"
 ListItemProps.current	current?: boolean
@@ -828,6 +829,8 @@ ListItemProps.density	density?: "dense" | "comfortable" | "relaxed"
 ListItemProps.description	description?: string | ReactNode
 ListItemProps.descriptionLines	descriptionLines?: number
 ListItemProps.disabled	disabled?: boolean
+ListItemProps.expanded	expanded?: boolean
+ListItemProps.external	external?: boolean
 ListItemProps.href	href?: string
 ListItemProps.leading	leading?: ReactNode
 ListItemProps.meta	meta?: ReactNode
@@ -1185,7 +1188,7 @@ SliderMark.displayName	displayName: string
 SliderMarkProps	interface SliderMarkProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "value">
 SliderMarkProps.children	children?: ReactNode
 SliderMarkProps.value	value: number
-SliderProps	interface SliderProps<Value extends SliderValue = number> extends Omit<ComponentPropsWithoutRef<"div">, "buffered" | "children" | "defaultValue" | "disabled" | "form" | "formatValueText" | "handle" | "handleSize" | "hint" | "label" | "lineWidth" | "marks" | "max" | "min" | "name" | "onValueChange" | "onValueCommit" | "orientation" | "rate" | "readOnly" | "showTooltip" | "step" | "value" | "variant">
+SliderProps	interface SliderProps<Value extends SliderValue = number> extends Omit<ComponentPropsWithoutRef<"div">, "buffered" | "children" | "defaultValue" | "disabled" | "form" | "formatValueText" | "handle" | "handleSize" | "hint" | "label" | "lineWidth" | "marks" | "max" | "min" | "name" | "onValueChange" | "onValueCommit" | "orientation" | "origin" | "rate" | "readOnly" | "showTooltip" | "step" | "value" | "variant">
 SliderProps.buffered	buffered?: number
 SliderProps.children	children?: ReactNode
 SliderProps.defaultValue	defaultValue?: Value
@@ -1204,6 +1207,7 @@ SliderProps.name	name?: string
 SliderProps.onValueChange	onValueChange?: (value: Value) => void
 SliderProps.onValueCommit	onValueCommit?: (value: Value) => void
 SliderProps.orientation	orientation?: SliderOrientation
+SliderProps.origin	origin?: number
 SliderProps.rate	rate?: number
 SliderProps.readOnly	readOnly?: boolean
 SliderProps.showTooltip	showTooltip?: boolean
@@ -1374,7 +1378,7 @@ TextProps.size	size?: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "4xl"
 TextProps.weight	weight?: "regular" | "medium" | "semibold" | "bold"
 Textarea	const Textarea: import("react").ForwardRefExoticComponent<TextareaProps & import("react").RefAttributes<HTMLTextAreaElement>> & {…}
 Textarea.displayName	displayName: string
-TextareaProps	interface TextareaProps extends Omit<ComponentPropsWithoutRef<"textarea">, "autosize" | "children" | "defaultValue" | "disabled" | "invalid" | "maxLength" | "maxRows" | "minRows" | "onValueChange" | "showCount" | "size" | "value">
+TextareaProps	interface TextareaProps extends Omit<ComponentPropsWithoutRef<"textarea">, "autosize" | "children" | "defaultValue" | "disabled" | "invalid" | "maxLength" | "maxRows" | "minRows" | "onValueChange" | "showCount" | "size" | "value" | "variant">
 TextareaProps.autosize	autosize?: boolean
 TextareaProps.children	children?: ReactNode
 TextareaProps.defaultValue	defaultValue?: string
@@ -1387,6 +1391,7 @@ TextareaProps.onValueChange	onValueChange?: (value: string) => void
 TextareaProps.showCount	showCount?: boolean
 TextareaProps.size	size?: "sm" | "md" | "lg"
 TextareaProps.value	value?: string
+TextareaProps.variant	variant?: "field" | "bare"
 Timeline	const Timeline: import("react").ForwardRefExoticComponent<TimelineProps & import("react").RefAttributes<HTMLOListElement>> & {…}
 Timeline.displayName	displayName: string
 TimelineItem	const TimelineItem: import("react").ForwardRefExoticComponent<TimelineItemProps & import("react").RefAttributes<HTMLLIElement>> & {…}

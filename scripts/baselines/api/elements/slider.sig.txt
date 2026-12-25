@@ -12,6 +12,7 @@ WuiSliderElement.max	max: number
 WuiSliderElement.min	min: number
 WuiSliderElement.name	name: string | undefined
 WuiSliderElement.orientation	orientation: SliderOrientation
+WuiSliderElement.origin	origin: number | undefined
 WuiSliderElement.rate	rate: number | undefined
 WuiSliderElement.readOnly	readOnly: boolean
 WuiSliderElement.showTooltip	showTooltip: boolean

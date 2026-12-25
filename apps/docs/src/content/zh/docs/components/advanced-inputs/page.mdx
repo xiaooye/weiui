@@ -71,6 +71,8 @@ const [priceRange, setPriceRange] = useState<number[]>([20, 120]);
 />
 ```
 
+`origin` 指定单滑块的填充从哪里开始。刻度为 -10 到 10 时设为 `origin={0}`，填充就从中间向两侧延伸。
+
 ### 播放器用的细线
 
 `variant="line"` 是一条细线，用于歌曲或视频的播放位置，也可用于音量。它在布局中只占自身的高度，线周围的区域都可以按压和拖动。`buffered` 画出已加载的部分，`marks` 在各章节的起点断开，`handle` 决定圆点何时显示，`lineWidth` 和 `handleSize` 设置线和圆点的大小。设置 `readOnly` 后，它是一个进度条。

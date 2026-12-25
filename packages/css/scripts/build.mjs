@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import postcssImport from "postcss-import";
 import postcssNesting from "postcss-nesting";
+import spread from "./spread.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -53,7 +54,7 @@ function inferElementDependencies(source, ownId) {
 
 async function compile(sourcePath, outputPath) {
   const source = await readFile(sourcePath, "utf8");
-  const result = await postcss([postcssImport(), postcssNesting()]).process(source, {
+  const result = await postcss([postcssImport(), postcssNesting(), spread()]).process(source, {
     from: sourcePath,
     to: outputPath,
     map: false,

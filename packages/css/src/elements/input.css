@@ -101,6 +101,9 @@
     min-block-size: 80px;
     resize: vertical;
   }
+  textarea.wui-input--bare {
+    resize: none;
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     .wui-input {

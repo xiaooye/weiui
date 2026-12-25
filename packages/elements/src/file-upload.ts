@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 41840ba408a39826
+// @generated d4261175cd7e90df
 import {
   announceFormValue,
   type FileRejection,
@@ -409,6 +409,7 @@ const family: Family = {
       maxFiles: () => x.p("maxFiles"),
       disabled: () => x.p("disabled"),
       label: () => x.p("label") ?? attr(x, "aria-label"),
+      hint: () => x.p("hint"),
       labelledBy: () => attr(x, "aria-labelledby"),
       describedBy: () => attr(x, "aria-describedby"),
       files: () => ov(x.s, "files"),

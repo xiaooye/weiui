@@ -122,6 +122,7 @@ AppShellNotice.$props.open	open?: boolean
 AppShellNotice.$props.urgent	urgent?: boolean
 AppShellPane	const AppShellPane: Vue component
 AppShellPane.$props.backLabel	backLabel?: string
+AppShellPane.$props.flush	flush?: boolean
 AppShellPane.$props.kind	kind?: "full" | "look" | "page" | "read" | "side" | "stay"
 AppShellPane.$props.label	label: string
 AppShellPane.$props.level	level?: 1 | 2
@@ -663,6 +664,8 @@ ListItem.$props.density	density?: "comfortable" | "dense" | "relaxed"
 ListItem.$props.description	description?: string
 ListItem.$props.descriptionLines	descriptionLines?: number
 ListItem.$props.disabled	disabled?: boolean
+ListItem.$props.expanded	expanded?: boolean
+ListItem.$props.external	external?: boolean
 ListItem.$props.href	href?: string
 ListItem.$props.metaWidth	metaWidth?: number | string
 ListItem.$props.onSelect	onSelect?: () => any
@@ -978,6 +981,7 @@ Slider.$props.name	name?: string
 Slider.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: SliderValue) => any
 Slider.$props.onValueCommit	onValueCommit?: (_value: SliderValue) => any
 Slider.$props.orientation	orientation?: "horizontal" | "vertical"
+Slider.$props.origin	origin?: number
 Slider.$props.rate	rate?: number
 Slider.$props.readOnly	readOnly?: boolean
 Slider.$props.showTooltip	showTooltip?: boolean
@@ -1131,6 +1135,7 @@ Textarea.$props.modelValue	modelValue?: string
 Textarea.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: string) => any
 Textarea.$props.showCount	showCount?: boolean
 Textarea.$props.size	size?: "lg" | "md" | "sm"
+Textarea.$props.variant	variant?: "bare" | "field"
 Timeline	const Timeline: Vue component
 Timeline.$props.asChild	asChild?: boolean
 Timeline.$props.mode	mode?: "alternate" | "default" | "left" | "right"

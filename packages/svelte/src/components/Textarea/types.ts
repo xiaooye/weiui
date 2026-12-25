@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 61c152be25b079b1
+// @generated 6a48d8d9d988fceb
 import type { SvelteHTMLElements } from "svelte/elements";
 
 export interface TextareaProps
@@ -17,6 +17,7 @@ export interface TextareaProps
     | "disabled"
     | "showCount"
     | "size"
+    | "variant"
     | "onValueChange"
   > {
   /**
@@ -41,6 +42,11 @@ export interface TextareaProps
   showCount?: boolean;
   /** @remarks Padding and typography scale of the textarea. */
   size?: "sm" | "md" | "lg";
+  /**
+   * @remarks `field` has a frame of its own. `bare` is the text alone, for a panel that is all
+   * about it.
+   */
+  variant?: "field" | "bare";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
 }

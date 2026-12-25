@@ -103,6 +103,11 @@ export const EXCEPTIONS = [
     evidence: "packages/core/src/toast-host.ts",
   },
   {
+    attribute: "data-wui-app-shell",
+    reason: "Core's app shell marks the page it stands in, outside any part of it.",
+    evidence: "packages/core/src/controllers/app-shell.ts",
+  },
+  {
     attribute: "data-wui-component",
     value: "announcer",
     reason:

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6a465e53e228db77
+// @generated a1921effa3b99f6d
 "use client";
 import {
   announceFormValue,
@@ -158,6 +158,7 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
       maxFiles,
       disabled,
       label: label ?? attrAriaLabel,
+      hint,
       labelledBy: attrAriaLabelledby,
       describedBy: attrAriaDescribedby,
       files,

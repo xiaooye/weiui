@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/file-upload.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated edc31d6654341f74 -->
+<!-- @generated fffd4a9bda81321c -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -63,6 +63,7 @@ const binding = bindController(
       maxFiles: () => maxFiles,
       disabled: () => disabled,
       label: () => label ?? ariaLabelAttribute,
+      hint: () => hint,
       labelledBy: () => ariaLabelledbyAttribute ?? undefined,
       describedBy: () => ariaDescribedbyAttribute ?? undefined,
       files: () => filesModel.current,

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b3ce56af40089d56
+// @generated 0d2338f8fbb268f1
 "use client";
 import type { TextareaController } from "@weiui/core";
 import {
@@ -31,7 +31,10 @@ const TextareaContext = /* @__PURE__ */ createContext<{
 } | null>(null);
 
 /** The classes of Textarea's variants, by prop and value. */
-const textareaVariants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } as const;
+const textareaVariants = {
+  size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" },
+  variant: { field: "", bare: "wui-input--bare" },
+} as const;
 
 export interface TextareaProps
   extends Omit<
@@ -48,6 +51,7 @@ export interface TextareaProps
     | "showCount"
     | "size"
     | "value"
+    | "variant"
   > {
   /**
    * The owner's value, while it holds one: shown as given, and changes are only reported. With
@@ -69,6 +73,11 @@ export interface TextareaProps
   showCount?: boolean;
   /** @remarks Padding and typography scale of the textarea. */
   size?: "sm" | "md" | "lg";
+  /**
+   * @remarks `field` has a frame of its own. `bare` is the text alone, for a panel that is all
+   * about it.
+   */
+  variant?: "field" | "bare";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
   /** This part has no default content slot; children are not rendered. */
@@ -88,6 +97,7 @@ export const Textarea = /* @__PURE__ */ Object.assign(
       disabled,
       showCount = false,
       size: suppliedSize,
+      variant: suppliedVariant,
       onValueChange,
       "aria-describedby": attrAriaDescribedby,
       children,
@@ -99,6 +109,8 @@ export const Textarea = /* @__PURE__ */ Object.assign(
   ) {
     const configured = useProvided().defaults?.Textarea;
     const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
+    const variant =
+      suppliedVariant === undefined ? (configured?.variant ?? "field") : suppliedVariant;
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -158,6 +170,7 @@ export const Textarea = /* @__PURE__ */ Object.assign(
                 "wui-input",
                 showCount && "wui-textarea--with-count",
                 textareaVariants.size[size],
+                textareaVariants.variant[variant],
               )}
             />
             <span
@@ -192,6 +205,7 @@ export const Textarea = /* @__PURE__ */ Object.assign(
               "wui-input",
               showCount && "wui-textarea--with-count",
               textareaVariants.size[size],
+              textareaVariants.variant[variant],
               className,
             )}
           />

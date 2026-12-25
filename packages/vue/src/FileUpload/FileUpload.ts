@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated abf1b1d0c5dfe52b
+// @generated 186bb0d93198e378
 import {
   announceFormValue,
   createFileUploadController,
@@ -94,6 +94,7 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
           maxFiles: () => props.maxFiles,
           disabled: () => props.disabled,
           label: () => props.label ?? (attrs["aria-label"] as string | undefined),
+          hint: () => props.hint,
           labelledBy: () => attrs["aria-labelledby"] as string | undefined,
           describedBy: () => attrs["aria-describedby"] as string | undefined,
           files: () => props.files,

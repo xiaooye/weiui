@@ -84,7 +84,8 @@
   }
 
   /* The marked words (`mark`): painted by the browser, with no element around them. */
-  ::highlight(wui-prose-mark) {
+  .wui-prose::highlight(wui-prose-mark),
+  .wui-prose *::highlight(wui-prose-mark) {
     background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
   }
 
@@ -125,7 +126,8 @@
   }
 
   @media (forced-colors: active) {
-    ::highlight(wui-prose-mark) {
+    .wui-prose::highlight(wui-prose-mark),
+    .wui-prose *::highlight(wui-prose-mark) {
       color: MarkText;
       background-color: Mark;
     }

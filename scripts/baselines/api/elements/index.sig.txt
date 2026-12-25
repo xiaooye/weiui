@@ -450,6 +450,8 @@ WuiListItemElement.density	density: "dense" | "comfortable" | "relaxed" | undefi
 WuiListItemElement.description	description: string | undefined
 WuiListItemElement.descriptionLines	descriptionLines: number | undefined
 WuiListItemElement.disabled	disabled: boolean
+WuiListItemElement.expanded	expanded: boolean | undefined
+WuiListItemElement.external	external: boolean | undefined
 WuiListItemElement.family	static readonly family: Family
 WuiListItemElement.href	href: string | undefined
 WuiListItemElement.listItemTitle	listItemTitle: string | undefined
@@ -665,6 +667,7 @@ WuiSliderElement.max	max: number
 WuiSliderElement.min	min: number
 WuiSliderElement.name	name: string | undefined
 WuiSliderElement.orientation	orientation: SliderOrientation
+WuiSliderElement.origin	origin: number | undefined
 WuiSliderElement.rate	rate: number | undefined
 WuiSliderElement.readOnly	readOnly: boolean
 WuiSliderElement.showTooltip	showTooltip: boolean
@@ -764,6 +767,7 @@ WuiTextareaElement.minRows	minRows: number
 WuiTextareaElement.showCount	showCount: boolean
 WuiTextareaElement.size	size: "sm" | "md" | "lg"
 WuiTextareaElement.value	value: string
+WuiTextareaElement.variant	variant: "field" | "bare"
 WuiTextareaEventMap	interface WuiTextareaEventMap extends HTMLElementEventMap
 WuiTextareaEventMap."value-change"	"value-change": CustomEvent<string>
 WuiTimelineElement	class WuiTimelineElement extends WuiElement<WuiTimelineEventMap>

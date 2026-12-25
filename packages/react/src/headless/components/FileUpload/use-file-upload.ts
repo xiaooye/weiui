@@ -15,6 +15,8 @@ export interface UseFileUploadOptions {
   disabled?: boolean;
   /** The drop zone's accessible name. */
   label?: string;
+  /** What stands under its label in the drop zone, said after that. */
+  hint?: string;
   /** The IDs of the elements that name the drop zone, over `label`. */
   labelledBy?: string;
   /** The IDs of the elements that describe the drop zone. */
@@ -52,6 +54,7 @@ export function useFileUpload(options: UseFileUploadOptions): FileUploadControll
       disabled: () => latest.current.disabled,
       // Without one, the strings table's `fileUpload.dropzone`, in the provider's language.
       label: () => latest.current.label,
+      hint: () => latest.current.hint,
       labelledBy: () => latest.current.labelledBy,
       describedBy: () => latest.current.describedBy,
       files: () => latest.current.files,

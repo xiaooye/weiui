@@ -63,6 +63,8 @@ export interface FileUploadOptions<Item extends FileInfo = FileInfo>
   disabled?: Live<boolean | undefined>;
   /** The drop zone's accessible name. @default the strings table's `fileUpload.dropzone` */
   label?: Live<string | undefined>;
+  /** What stands under its label in the drop zone, said after that. */
+  hint?: Live<string | undefined>;
   /** The IDs of the elements that name the drop zone, over `label`. */
   labelledBy?: Live<string | undefined>;
   /** The IDs of the elements that describe the drop zone. */
@@ -418,7 +420,9 @@ export function createFileUploadController<Item extends FileInfo = FileInfo>(
         "aria-labelledby": live(options.labelledBy) || undefined,
         "aria-label": live(options.labelledBy)
           ? undefined
-          : live(options.label) || text.strings().dropzone,
+          : [live(options.label) || text.strings().dropzone, live(options.hint)]
+              .filter(Boolean)
+              .join(" "),
         "aria-describedby": live(options.describedBy) || undefined,
         "aria-disabled": disabled() || undefined,
       },

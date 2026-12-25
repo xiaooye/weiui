@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 610f2ec05268ad41
+// @generated dcd9a14a71b93c3e
 import type { SliderOrientation, SliderSegment, SliderValue, SliderVariant } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -12,6 +12,7 @@ export interface SliderProps
     | "min"
     | "max"
     | "step"
+    | "origin"
     | "value"
     | "defaultValue"
     | "disabled"
@@ -41,6 +42,11 @@ export interface SliderProps
   max?: number;
   /** How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`. */
   step?: number;
+  /**
+   * Where the fill of a slider with one thumb begins, for a value that goes both ways: more, or
+   * less, than usual.
+   */
+  origin?: number;
   /**
    * The owner's value, while it holds one: shown as given, and changes are only reported.
    * `bind:value`.

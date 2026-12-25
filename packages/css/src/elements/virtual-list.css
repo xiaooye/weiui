@@ -43,6 +43,27 @@
     background-color: var(--wui-virtual-list-surface, var(--wui-color-background));
     pointer-events: auto;
   }
+  /* Where the browser can tell, only while rows go under it: on a page with light of its own, a
+     surface at rest would show as a box. */
+  @supports (container-type: scroll-state) {
+    .wui-virtual-list__item[data-heading] > .wui-virtual-list__row {
+      container-type: scroll-state;
+      background-color: transparent;
+    }
+    .wui-virtual-list__item[data-heading] > .wui-virtual-list__row::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-color: var(--wui-virtual-list-surface, var(--wui-color-background));
+      opacity: 0;
+    }
+    @container scroll-state(stuck: top) {
+      .wui-virtual-list__item[data-heading] > .wui-virtual-list__row::before {
+        opacity: 1;
+      }
+    }
+  }
   .wui-virtual-list__item[data-heading] + .wui-virtual-list__item {
     --wui-list-item-line: transparent;
   }

@@ -355,7 +355,7 @@ export const appShell = blueprint({
       tag: "section",
       part: "pane",
       args: [{ kind: prop("kind"), level: prop("level"), label: prop("label") }],
-      class: ["wui-app-shell__pane"],
+      class: ["wui-app-shell__pane", { class: "wui-app-shell__pane--flush", when: prop("flush") }],
       when: prop("open"),
       props: {
         open: { type: "boolean", description: "Whether it is open: its owner closes it." },
@@ -380,6 +380,11 @@ export const appShell = blueprint({
           type: "string",
           optional: true,
           description: 'Where its back button leads, in a few characters. Default: "Back".',
+        },
+        flush: {
+          type: "boolean",
+          description:
+            "What is in it reaches its top and its bottom, with no room kept there: a picture, a game.",
         },
       },
       events: ["back"],
