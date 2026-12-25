@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated dcc8397a01d1fa28
+// @generated 6bc17f2d046f2b62
 import { cssLength, type ListItemAction, listItemStrings, readDirection } from "@weiui/core";
 import { createListItemController } from "@weiui/core/controllers";
 import { cctx } from "./runtime/cctx.js";
@@ -527,7 +527,10 @@ export class WuiListItemElement extends WuiElement<WuiListItemEventMap> {
   /** A row without the thin line over it, where a picture at its start keeps the rows apart. */
   declare unlined: boolean;
 
-  /** The room a row takes, over its List's. Default: the List's. */
+  /**
+   * The room a row takes, over its List's. Default: the List's. A `dense` cover is a low one: its
+   * words stand near its lower edge.
+   */
   declare density: "dense" | "comfortable" | "relaxed" | undefined;
 
   /** A dot before its description, in the color of how the thing it stands for is. */

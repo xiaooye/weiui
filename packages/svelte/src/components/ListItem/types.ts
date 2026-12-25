@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 295a37e9f6765268
+// @generated 5070829a62da153c
 import type { ListItemAction } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -73,7 +73,10 @@ export interface ListItemProps
   read?: boolean;
   /** A row without the thin line over it, where a picture at its start keeps the rows apart. */
   unlined?: boolean;
-  /** The room a row takes, over its List's. Default: the List's. */
+  /**
+   * The room a row takes, over its List's. Default: the List's. A `dense` cover is a low one: its
+   * words stand near its lower edge.
+   */
   density?: "dense" | "comfortable" | "relaxed";
   /** A dot before its description, in the color of how the thing it stands for is. */
   status?: "success" | "warning" | "neutral";

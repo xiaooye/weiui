@@ -561,6 +561,13 @@
     border-radius: inherit;
     background-image: linear-gradient(to bottom, transparent 34%, oklch(0.13 0.008 270 / 0.78));
   }
+  /* A low one: its words stand near its lower edge, where the shade begins sooner. */
+  .wui-list-item--cover.wui-list-item--dense {
+    padding: var(--wui-spacing-3);
+  }
+  .wui-list-item--cover.wui-list-item--dense > .wui-list-item__leading > .wui-image::before {
+    background-image: linear-gradient(to bottom, transparent, oklch(0.13 0.008 270 / 0.78) 78%);
+  }
   .wui-list-item--cover
     > .wui-list-item__leading
     > .wui-image

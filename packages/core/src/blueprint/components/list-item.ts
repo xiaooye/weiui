@@ -184,7 +184,8 @@ export const listItem = blueprint({
         density: {
           type: listDensities,
           optional: true,
-          description: "The room a row takes, over its List's. Default: the List's.",
+          description:
+            "The room a row takes, over its List's. Default: the List's. A `dense` cover is a low one: its words stand near its lower edge.",
         },
         status: {
           type: { oneOf: ["success", "warning", "neutral"] },

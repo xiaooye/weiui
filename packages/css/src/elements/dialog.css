@@ -135,9 +135,12 @@
   .wui-dialog__content--screen.dark {
     --wui-color-muted-foreground: color-mix(in oklab, var(--wui-color-foreground) 66%, transparent);
   }
+  /* Its rows stay below each other while it closes, too. */
+  .wui-dialog__content--screen {
+    flex-direction: column;
+  }
   .wui-dialog__content--screen[open] {
     display: flex;
-    flex-direction: column;
   }
   :where(.wui-dialog__content--screen) > * {
     flex: none;

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3d68db1fcd60c809
+// @generated a396b8bc992d06a7
 import {
   createListItemController,
   cssLength,
@@ -77,7 +77,10 @@ export const ListItem = /* @__PURE__ */ defineComponent({
     read: Boolean,
     /** A row without the thin line over it, where a picture at its start keeps the rows apart. */
     unlined: Boolean,
-    /** The room a row takes, over its List's. Default: the List's. */
+    /**
+     * The room a row takes, over its List's. Default: the List's. A `dense` cover is a low one:
+     * its words stand near its lower edge.
+     */
     density: { type: String as PropType<"dense" | "comfortable" | "relaxed"> },
     /** A dot before its description, in the color of how the thing it stands for is. */
     status: { type: String as PropType<"success" | "warning" | "neutral"> },

@@ -1117,8 +1117,11 @@
     min-inline-size: 0;
   }
   /* The line of a player, along the lower edge of the dock, is pressed in the room that the controls
-     leave: they lie over it. */
-  :where(.wui-app-shell__dock) :where(a[href], button, input, label, [role="button"]) {
+     leave: they lie over it. An item does so whole, for its title takes the press for all of it. */
+  :where(.wui-app-shell__dock)
+    :where(a[href], button, input, label, [role="button"], .wui-list-item):where(
+      :not(.wui-list-item__link)
+    ) {
     position: relative;
     z-index: 1;
   }

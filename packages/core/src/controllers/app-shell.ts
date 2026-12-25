@@ -896,8 +896,9 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
     const look = () => {
       if (list.clientWidth === 0) return;
       const room = list.clientWidth + (expand()?.offsetWidth ?? 0);
-      // From the first to the last of them: what they scroll in has more room at its end.
-      const places = list.querySelectorAll(part("indexItem"));
+      // From the first to the last of them: what they scroll in has more room at its end. An item
+      // that opens a menu has taken on the name of the menu's trigger, its button has not.
+      const places = list.querySelectorAll(part("indexButton"));
       const first = places[0]?.getBoundingClientRect();
       const last = places[places.length - 1]?.getBoundingClientRect();
       const taken =

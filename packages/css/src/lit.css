@@ -160,7 +160,8 @@
     .wui-drawer--bottom {
       background-color: var(--wui-color-background);
     }
-    .dark .wui-drawer--bottom {
+    .dark .wui-drawer--bottom,
+    .dark.wui-drawer--bottom {
       background-color: var(--wui-surface-overlay);
     }
     .wui-dialog__content:not(.wui-dialog__content--screen)::backdrop,
@@ -320,6 +321,7 @@
 
     .wui-input:not(.wui-input--bare, .wui-input--with-addons),
     .wui-input-group,
+    .wui-input-number,
     .wui-select__trigger {
       min-block-size: max(2.5rem, var(--wui-size-target));
       border-color: transparent;
@@ -339,13 +341,20 @@
       box-shadow: none;
       border-radius: 0;
     }
+    :is(.wui-input-number__input, .wui-input-number__btn, .wui-input-number__affix) {
+      background: transparent;
+    }
     @media (hover: hover) {
       .wui-input:not(.wui-input--bare, .wui-input--with-addons, :focus, [data-invalid]):hover,
-      .wui-input-group:not(:focus-within, [data-invalid]):hover {
+      .wui-input-group:not(:focus-within, [data-invalid]):hover,
+      .wui-input-number:not(:focus-within, [data-disabled]):hover {
         border-color: color-mix(in oklch, var(--wui-color-foreground) 16%, transparent);
       }
       .wui-input-group .wui-input:hover {
         border-color: transparent;
+      }
+      .wui-input-number__btn:hover {
+        background-color: color-mix(in oklch, var(--wui-color-foreground) 6%, transparent);
       }
     }
     .wui-input:not(.wui-input--bare, .wui-input--with-addons):is([data-invalid], :user-invalid),
@@ -353,7 +362,8 @@
       border-color: var(--wui-color-destructive);
     }
     .wui-input:not(.wui-input--bare, .wui-input--with-addons):focus-within,
-    .wui-input-group:focus-within {
+    .wui-input-group:focus-within,
+    .wui-input-number:focus-within {
       border-color: var(--wui-color-ring);
     }
 

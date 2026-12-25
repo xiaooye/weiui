@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9899aabf63cfe355
+// @generated 1e7205cc2d3f5ede
 "use client";
 import {
   cssLength,
@@ -105,7 +105,10 @@ export interface ListItemProps
   read?: boolean;
   /** A row without the thin line over it, where a picture at its start keeps the rows apart. */
   unlined?: boolean;
-  /** The room a row takes, over its List's. Default: the List's. */
+  /**
+   * The room a row takes, over its List's. Default: the List's. A `dense` cover is a low one: its
+   * words stand near its lower edge.
+   */
   density?: "dense" | "comfortable" | "relaxed";
   /** A dot before its description, in the color of how the thing it stands for is. */
   status?: "success" | "warning" | "neutral";
