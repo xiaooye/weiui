@@ -1575,12 +1575,14 @@
     position: fixed;
     z-index: var(--wui-zIndex-toast);
     box-sizing: border-box;
-    inset-block-end: 0;
+    /* From its bottom up, or from its top down where that is said. */
+    inset-block: var(--wui-app-shell-notice-top, auto) 0;
     inset-inline-start: var(--wui-app-shell-notice-start, 0px);
     inline-size: var(--wui-app-shell-notice-width, 100%);
     padding-block: var(--wui-spacing-4) var(--wui-spacing-2\.5);
     padding-inline: var(--wui-spacing-4);
     display: flex;
+    align-items: flex-start;
     justify-content: center;
     pointer-events: none;
     translate: 0 calc(-1 * var(--wui-app-shell-notice-end, 0px));

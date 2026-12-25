@@ -291,6 +291,8 @@ const NEIGHBOUR_ROOM = 44;
 const EXPAND_PULL = 40;
 /** The height of the row at the top of a pane, until it is on the page. */
 const PANE_BAR = 60;
+/** In pixels, what a notice of a few lines needs over a sheet, and what one of a line covers. */
+const NOTICE_ROOM = { over: 160, line: 76 };
 const TRAVEL = { down: 56, up: 14 };
 
 /* ── Parts on the page ───────────────────────────────────────────────────────────────────────── */
@@ -306,6 +308,18 @@ const placed = <Fact>(places: Places<Fact>) =>
 const latest = <Fact>(places: Places<Fact>) => {
   const all = placed(places);
   return all.filter(([element]) => isDrawn(element)).pop() ?? all.pop();
+};
+
+/** Whether a scroll takes `element` out of the way: not one that goes a whole page at a time. */
+const scrollsAway = (element: HTMLElement, within: HTMLElement) => {
+  const view = element.ownerDocument.defaultView;
+  let at: HTMLElement | null = element;
+  for (; at !== null; at = at === within ? null : at.parentElement) {
+    if (at.scrollHeight <= at.clientHeight + 1) continue;
+    const { overflowY, scrollSnapType } = view?.getComputedStyle(at) ?? {};
+    if (/auto|scroll/.test(overflowY ?? "") && !scrollSnapType?.includes("mandatory")) return true;
+  }
+  return false;
 };
 
 /**
@@ -557,8 +571,55 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
     latest<unknown>(indexes)?.[0].style.setProperty("--wui-app-shell-row-gone", px(gone));
   };
 
+  /** The modal at the end of the window that has the notices, heard as its height changes. */
+  let modal: { element: HTMLElement; leave: () => void } | undefined;
+  const watchModal = (element?: HTMLElement) => {
+    if (modal?.element === element) return;
+    modal?.leave();
+    const window = view();
+    if (element === undefined || window === undefined) {
+      modal = undefined;
+      return;
+    }
+    const sizes =
+      typeof window.ResizeObserver === "function" ? new window.ResizeObserver(standNotices) : null;
+    // A sheet goes to another of its heights as a whole.
+    const moved = (event: Event) => {
+      if (event.target === element) standNotices();
+    };
+    modal = {
+      element,
+      leave: both(listen(element, "transitionend", moved), () => sizes?.disconnect()),
+    };
+    sizes?.observe(element, { box: "border-box" });
+  };
+  /**
+   * Where in it they stand: over a sheet that leaves them the room, and else at its end. Where they
+   * would cover a button there that no scroll takes away, under its first row, if that is free.
+   */
+  const standIn = (element: HTMLElement): { top?: number; end: number; below: number } => {
+    const height = element.ownerDocument.documentElement.clientHeight;
+    const { translate, paddingTop } = view()?.getComputedStyle(element) ?? {};
+    // Where it comes to rest. As it opens it is still on its way there (`transform`).
+    const down = Number.parseFloat(translate?.split(" ")[1] ?? "") || 0;
+    const top = height - element.offsetHeight + down;
+    if (top >= NOTICE_ROOM.over) return { end: height - top, below: 0 };
+    const box = element.getBoundingClientRect();
+    const row = (Number.parseFloat(paddingTop ?? "") || 0) + PANE_BAR;
+    const buttons = focusableElements(element);
+    const isFree = (from: number) =>
+      !buttons.some((button) => {
+        const { top, bottom } = button.getBoundingClientRect();
+        const covered = bottom > from && top < from + NOTICE_ROOM.line;
+        return covered && !scrollsAway(button, element);
+      });
+    if (isFree(box.bottom - NOTICE_ROOM.line) || !isFree(box.top + row))
+      return { end: 0, below: size.below };
+    return { top: Math.max(0, top) + row, end: 0, below: 0 };
+  };
+
   /** Stands the notices on the dock's edge, in the middle of the content or of the pane over it. */
-  const standNotices = () => {
+  function standNotices() {
     if (shell === undefined || notices.size === 0) return;
     const page = shell.ownerDocument.documentElement;
     const state = store.getState();
@@ -579,14 +640,16 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
     const startOf = ({ left, right }: DOMRect) => (isRtl ? page.clientWidth - right : left);
     const under = dock.getState().hidden ? 0 : dockHeight(state);
     const onDock = {
+      top: undefined as number | undefined,
       start: startOf(box) + from,
       width,
       end: page.clientHeight - box.bottom + (under > 0 ? under + size.below : 0),
       // On the edge of the screen it keeps clear of the strip for the phone's gestures itself.
       below: under > 0 ? 0 : size.below,
     };
+    let holder: HTMLElement | undefined;
     for (const { element } of notices) {
-      const dialog = element.closest('[role="dialog"]');
+      const dialog = element.closest<HTMLElement>('[role="dialog"]');
       const over = dialog?.getBoundingClientRect();
       const middle = onDock.start + width / 2;
       let spot = onDock;
@@ -598,14 +661,20 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
         startOf(over) + over.width >= middle
       ) {
         spot = { ...onDock, start: startOf(over), width: over.width };
-        // … and stands on its end, but for one that leaves the dock in reach.
-        if (dialog?.getAttribute("aria-modal") === "true")
-          spot = { ...spot, end: 0, below: size.below };
+        // … and stands at its edge, but for one that leaves the dock in reach.
+        if (dialog?.getAttribute("aria-modal") === "true") {
+          spot = { ...spot, ...standIn(dialog) };
+          holder = dialog;
+        }
       }
-      for (const [name, length] of Object.entries(spot))
-        element.style.setProperty(`--wui-app-shell-notice-${name}`, px(length));
+      for (const [name, length] of Object.entries(spot)) {
+        const property = `--wui-app-shell-notice-${name}`;
+        if (length === undefined) element.style.removeProperty(property);
+        else element.style.setProperty(property, px(length));
+      }
     }
-  };
+    watchModal(holder);
+  }
 
   /* Focus */
 
@@ -1169,6 +1238,7 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
         () => {
           sizes?.disconnect();
           sender?.disconnect();
+          watchModal();
           leave();
           shell = undefined;
           if (page.querySelector(part("root")) === null) page.removeAttribute(PAGE);

@@ -141,7 +141,9 @@ export function createAppShellNoticeController(
     }),
     update: (root, words, shell) => {
       if (root === null || words === null) return;
-      if (place?.root !== root || place.shell !== shell) {
+      // Each time it opens, too: what it would cover there may have come since.
+      const opens = isOpen() && !said?.words;
+      if (place?.root !== root || place.shell !== shell || opens) {
         place?.leave();
         const region = () => (live(options.action) ? root : undefined);
         const leave = shell?.placeNotice({ element: root, isOpen, region }) ?? (() => {});
