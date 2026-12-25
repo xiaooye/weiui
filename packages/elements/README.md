@@ -1923,7 +1923,7 @@ These components have no behavior: each element writes its component's classes a
 - CardContent: `data-part="content"` on a `<div>`.
 - CardFooter: `data-part="footer"` on a `<div>`.
 - Its picture: `slot="picture"` on a child.
-- Attributes: `tint`, `scheme`, `variant`.
+- Attributes: `tint`, `scheme`, `flush`, `variant`.
 
 ```html
 <wui-card variant="outlined">

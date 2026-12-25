@@ -447,6 +447,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     attributes: {
       tint: "tint",
       scheme: "scheme",
+      flush: "flush",
       variant: "variant",
     },
     properties: [],

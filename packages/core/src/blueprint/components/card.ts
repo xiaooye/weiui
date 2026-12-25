@@ -20,6 +20,7 @@ export const card = blueprint({
         // The theme's own class: what is in it has the dark half of the theme.
         { class: "dark", when: eq(prop("scheme"), "dark") },
         { class: "wui-card--pictured", when: slotted("picture") },
+        { class: "wui-card--flush", when: prop("flush") },
       ],
       style: { "--wui-card-tint": prop("tint") },
       variants: {
@@ -41,6 +42,11 @@ export const card = blueprint({
           type: { oneOf: ["dark"] },
           description:
             "`dark`: a card that is dark on a light page as well, for what is shown by its own light.",
+        },
+        flush: {
+          type: "boolean",
+          description:
+            "What it holds reaches its edges and is cut by its corners, such as a map or a frame. The card has no padding then.",
         },
       },
       data: { variant: prop("variant") },

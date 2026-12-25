@@ -136,6 +136,7 @@ WuiCalendarEventMap	interface WuiCalendarEventMap extends HTMLElementEventMap
 WuiCalendarEventMap."value-change"	"value-change": CustomEvent<Date | null>
 WuiCardElement	class WuiCardElement extends WuiVisualElement
 WuiCardElement.family	static readonly family: VisualFamily
+WuiCardElement.flush	flush: boolean | undefined
 WuiCardElement.scheme	scheme: "dark" | undefined
 WuiCardElement.tint	tint: string | undefined
 WuiCardElement.variant	variant: "elevated" | "outlined" | "filled" | "flat"

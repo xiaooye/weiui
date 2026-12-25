@@ -1,12 +1,17 @@
 // Generated from packages/core/src/blueprint/components/card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 8ae9170b33affb4c
+// @generated 21488247e6ce910a
 import { defineCard } from "../../card";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
 
 familyTests("Card");
 visualTests("Card", defineCard, {
-  props: { tint: ["tint", null], scheme: ["scheme", null], variant: ["variant", "elevated"] },
+  props: {
+    tint: ["tint", null],
+    scheme: ["scheme", null],
+    flush: ["flush", null],
+    variant: ["variant", "elevated"],
+  },
   cases: [
     {
       attributes: {},
@@ -36,6 +41,30 @@ visualTests("Card", defineCard, {
       attributes: { scheme: "dark" },
       written: {
         classes: ["wui-card", "wui-card--dark", "dark"],
+        attributes: {
+          "data-wui-component": "card",
+          "data-part": "root",
+          "data-variant": "elevated",
+        },
+        style: {},
+      },
+    },
+    {
+      attributes: { flush: "" },
+      written: {
+        classes: ["wui-card", "wui-card--flush"],
+        attributes: {
+          "data-wui-component": "card",
+          "data-part": "root",
+          "data-variant": "elevated",
+        },
+        style: {},
+      },
+    },
+    {
+      attributes: { flush: "false" },
+      written: {
+        classes: ["wui-card"],
         attributes: {
           "data-wui-component": "card",
           "data-part": "root",

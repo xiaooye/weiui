@@ -347,9 +347,10 @@ CardHeader#2	from svelte
 CardHeaderProps	interface CardHeaderProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
 CardHeaderProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
 CardHeaderProps.children	children?: Snippet
-CardProps	interface CardProps extends Omit<SvelteHTMLElements["div"], "children" | "tint" | "scheme" | "variant" | "picture" | "child">
+CardProps	interface CardProps extends Omit<SvelteHTMLElements["div"], "children" | "tint" | "scheme" | "flush" | "variant" | "picture" | "child">
 CardProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
 CardProps.children	children?: Snippet
+CardProps.flush	flush?: boolean
 CardProps.picture	picture?: Snippet
 CardProps.scheme	scheme?: "dark"
 CardProps.tint	tint?: string

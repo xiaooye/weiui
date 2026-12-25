@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated ac4ff18390d2273b
+// @generated 14de4370d7d6a8e4
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
@@ -28,6 +28,11 @@ export const Card = /* @__PURE__ */ defineComponent({
     tint: String,
     /** `dark`: a card that is dark on a light page as well, for what is shown by its own light. */
     scheme: { type: String as PropType<"dark"> },
+    /**
+     * What it holds reaches its edges and is cut by its corners, such as a map or a frame. The
+     * card has no padding then.
+     */
+    flush: Boolean,
     /**
      * @remarks Surface treatment of the card: elevated, outlined, filled, or `flat` (the raised
      * surface with no line and no shadow, padded itself: its parts add none).
@@ -76,6 +81,7 @@ export const Card = /* @__PURE__ */ defineComponent({
               props.scheme === "dark" && "wui-card--dark",
               props.scheme === "dark" && "dark",
               slots.picture !== undefined && "wui-card--pictured",
+              props.flush && "wui-card--flush",
               cardVariants.variant[props.variant],
               attrs.class,
             ],

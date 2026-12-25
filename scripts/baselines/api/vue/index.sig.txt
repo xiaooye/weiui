@@ -250,6 +250,7 @@ Calendar.$props.yearRange	yearRange?: readonly [number, number]
 Calendar.$slots.day	day?: (scope: { date: NonNullable<NonNullable<NonNullable<readonly CalendarWeek[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "days" extends keyof Each ? Each["days"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; state: CalendarDayState; }) => VNode[]
 Card	const Card: Vue component
 Card.$props.asChild	asChild?: boolean
+Card.$props.flush	flush?: boolean
 Card.$props.scheme	scheme?: "dark"
 Card.$props.tint	tint?: string
 Card.$props.variant	variant?: "elevated" | "filled" | "flat" | "outlined"

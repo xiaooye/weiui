@@ -94,6 +94,14 @@
     border-color: transparent;
   }
 
+  /* What it holds reaches its edges, takes the height it is given and has its corners: a map, a frame. */
+  .wui-card--flush {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: clip;
+  }
+
   /* A picture as its ground: what it holds lies on it. */
   .wui-card--pictured {
     isolation: isolate;

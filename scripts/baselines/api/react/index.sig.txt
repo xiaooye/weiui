@@ -315,9 +315,10 @@ CardFooter	const CardFooter: import("react").ForwardRefExoticComponent<CardFoote
 CardFooter.displayName	displayName: string
 CardHeader	const CardHeader: import("react").ForwardRefExoticComponent<CardHeaderProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 CardHeader.displayName	displayName: string
-CardProps	interface CardProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "picture" | "scheme" | "tint" | "variant">
+CardProps	interface CardProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "flush" | "picture" | "scheme" | "tint" | "variant">
 CardProps.asChild	asChild?: boolean
 CardProps.children	children?: ReactNode
+CardProps.flush	flush?: boolean
 CardProps.picture	picture?: ReactNode
 CardProps.scheme	scheme?: "dark"
 CardProps.tint	tint?: string

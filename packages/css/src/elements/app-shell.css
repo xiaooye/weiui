@@ -111,7 +111,7 @@
       .wui-app-shell__dock:not([data-lent]),
       .wui-app-shell__pane:not([data-cover])
     )::before,
-  .wui-app-shell[data-layout="phone"][data-dock]::after {
+  .wui-app-shell[data-layout="phone"]:where([data-dock])::after {
     content: "";
     position: absolute;
     z-index: 1;
@@ -304,6 +304,8 @@
     background-color: oklch(0.16 0.012 60);
   }
   .wui-app-shell__nav-picture > :first-child {
+    block-size: 100%;
+    overflow: clip;
     border-radius: inherit;
   }
   .wui-app-shell__nav-item--picture .wui-app-shell__nav-link[aria-current] {

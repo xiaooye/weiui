@@ -4869,6 +4869,14 @@
               "fieldName": "scheme"
             },
             {
+              "name": "flush",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "What it holds reaches its edges and is cut by its corners, such as a map or a frame. The card has no padding then.",
+              "fieldName": "flush"
+            },
+            {
               "name": "variant",
               "type": {
                 "text": "\"elevated\" | \"outlined\" | \"filled\" | \"flat\""
@@ -4896,6 +4904,15 @@
               },
               "description": "`dark`: a card that is dark on a light page as well, for what is shown by its own light.",
               "attribute": "scheme"
+            },
+            {
+              "kind": "field",
+              "name": "flush",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "What it holds reaches its edges and is cut by its corners, such as a map or a frame. The card has no padding then.",
+              "attribute": "flush"
             },
             {
               "kind": "field",
