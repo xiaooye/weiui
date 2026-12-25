@@ -92,6 +92,25 @@
     .dark .wui-card--dark {
       --wui-lit-glow: 26%;
     }
+    /* With a color of its own its lamp hangs in the corner. It is a place, so it stays where it is. */
+    .wui-card.wui-card--dark.wui-card--tinted {
+      translate: none;
+      background:
+        radial-gradient(
+          44rem 24rem at 0 0,
+          color-mix(in oklch, var(--wui-card-tint) 30%, transparent),
+          color-mix(in oklch, var(--wui-card-tint) 9%, transparent) 46%,
+          transparent 84%
+        )
+        padding-box,
+        linear-gradient(var(--wui-lit-surface), var(--wui-lit-surface)) padding-box,
+        var(--wui-surface-edge) border-box,
+        linear-gradient(var(--wui-lit-surface), var(--wui-lit-surface)) border-box;
+      box-shadow:
+        0 2.125rem 5.5rem -2.5rem
+        color-mix(in oklch, var(--wui-color-primary) var(--wui-lit-glow, 70%), transparent),
+        var(--wui-elevation-2);
+    }
     @media (hover: hover) {
       .wui-card--tinted:hover {
         box-shadow: var(--wui-elevation-3);
