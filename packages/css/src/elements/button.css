@@ -262,6 +262,8 @@
     color: var(--wui-button-accent-text);
     text-decoration: underline;
     text-underline-offset: 4px;
+    /* It begins and ends where the words around it do. */
+    border-inline-width: 0;
     padding: 0;
     min-block-size: 0;
     min-inline-size: 0;
