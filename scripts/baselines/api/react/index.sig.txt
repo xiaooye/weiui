@@ -134,7 +134,8 @@ AppShellNavProps.children	children?: ReactNode
 AppShellNavProps.pinned	pinned?: ReactNode
 AppShellNotice	const AppShellNotice: import("react").ForwardRefExoticComponent<AppShellNoticeProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 AppShellNotice.displayName	displayName: string
-AppShellNoticeProps	interface AppShellNoticeProps extends Omit<ComponentPropsWithoutRef<"div">, "action" | "children" | "label" | "onAction" | "onHold" | "open" | "urgent">
+AppShellNoticeProps	interface AppShellNoticeProps extends Omit<ComponentPropsWithoutRef<"div">, "above" | "action" | "children" | "label" | "onAction" | "onHold" | "open" | "urgent">
+AppShellNoticeProps.above	above?: readonly Element[]
 AppShellNoticeProps.action	action?: string
 AppShellNoticeProps.children	children?: ReactNode
 AppShellNoticeProps.label	label?: string

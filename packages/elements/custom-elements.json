@@ -3392,6 +3392,14 @@
               },
               "description": "Has a screen reader say it at once, over what it is reading: something was not saved.",
               "attribute": "urgent"
+            },
+            {
+              "kind": "field",
+              "name": "above",
+              "type": {
+                "text": "readonly Element[] | undefined"
+              },
+              "description": "What floats over the page at that edge, such as a small window that goes on playing: the line stands above one it would cover."
             }
           ],
           "events": [

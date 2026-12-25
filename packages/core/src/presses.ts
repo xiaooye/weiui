@@ -73,6 +73,12 @@ export function notePresses(
 /** What the last press on `document` landed on, unless a key was pressed after it. */
 export const lastPressed = (document: object) => presses.get(document)?.target ?? undefined;
 
+/** Has what opens next not come from what was pressed: that is gone before it closes. */
+export function forgetPress(document: object): void {
+  const record = presses.get(document);
+  if (record) record.target = null;
+}
+
 /** What is typed in shows that it has focus, however it got it. */
 const TYPED_IN = "input, textarea, [contenteditable]";
 

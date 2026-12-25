@@ -148,7 +148,8 @@ AppShellNavProps.children	children?: Snippet
 AppShellNavProps.pinned	pinned?: Snippet
 AppShellNotice	from svelte
 AppShellNotice#2	from svelte
-AppShellNoticeProps	interface AppShellNoticeProps extends Omit<SvelteHTMLElements["div"], "children" | "open" | "label" | "action" | "urgent" | "onAction" | "onHold">
+AppShellNoticeProps	interface AppShellNoticeProps extends Omit<SvelteHTMLElements["div"], "children" | "open" | "label" | "action" | "urgent" | "above" | "onAction" | "onHold">
+AppShellNoticeProps.above	above?: readonly Element[]
 AppShellNoticeProps.action	action?: string
 AppShellNoticeProps.label	label?: string
 AppShellNoticeProps.onAction	onAction?: () => void

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/app-shell-notice.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6c28038aae2670cd
+// @generated b5ea43f13ec6d2dd
 "use client";
 import type { AppShellNoticeController } from "@weiui/core";
 import {
@@ -32,7 +32,7 @@ const AppShellNoticeContext = /* @__PURE__ */ createContext<{
 export interface AppShellNoticeProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
-    "action" | "children" | "label" | "onAction" | "onHold" | "open" | "urgent"
+    "above" | "action" | "children" | "label" | "onAction" | "onHold" | "open" | "urgent"
   > {
   /** Whether it says something. */
   open?: boolean;
@@ -42,6 +42,11 @@ export interface AppShellNoticeProps
   action?: string;
   /** Has a screen reader say it at once, over what it is reading: something was not saved. */
   urgent?: boolean;
+  /**
+   * What floats over the page at that edge, such as a small window that goes on playing: the line
+   * stands above one it would cover.
+   */
+  above?: readonly Element[];
   /** Called when its button is pressed. */
   onAction?: () => void;
   /**
@@ -59,7 +64,18 @@ export interface AppShellNoticeProps
  */
 export const AppShellNotice = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, AppShellNoticeProps>(function AppShellNotice(
-    { open = false, label, action, urgent = false, onAction, onHold, children, className, ...rest },
+    {
+      open = false,
+      label,
+      action,
+      urgent = false,
+      above,
+      onAction,
+      onHold,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
     const appShell = useContext(AppShellContext);
@@ -70,10 +86,11 @@ export const AppShellNotice = /* @__PURE__ */ Object.assign(
       label,
       action,
       urgent,
+      above,
       onAction: () => onAction?.(),
       onHold: (held: boolean) => onHold?.(held),
     });
-    const effect0 = [open, label, action, urgent];
+    const effect0 = [open, label, action, urgent, above];
     const effect0Arg0 = appShell?.controller;
     useFollowing(effect0, () =>
       controller.update(elementRef.current, wordsRef.current, effect0Arg0),

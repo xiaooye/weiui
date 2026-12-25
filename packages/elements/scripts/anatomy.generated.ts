@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 3a0f973d42a086dc
+// @generated ed9caee2a2f52a97
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -732,7 +732,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     tag: "wui-app-shell-notice",
     file: "app-shell-notice",
     attributes: { open: "open", label: "label", action: "action", urgent: "urgent" },
-    properties: [],
+    properties: ["above"],
     parts: {},
   },
   AutoComplete: {

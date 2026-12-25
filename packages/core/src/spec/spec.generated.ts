@@ -650,6 +650,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
           "Has a screen reader say it at once, over what it is reading: something was not saved.",
       },
       {
+        name: "above",
+        type: "Live<readonly Element[] | undefined>",
+        optional: true,
+        description:
+          "What floats over the page at that edge, such as a small window that goes on playing: the line stands above one it would cover.",
+      },
+      {
         name: "onAction",
         type: "() => void",
         optional: true,

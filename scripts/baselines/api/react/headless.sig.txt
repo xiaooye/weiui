@@ -200,6 +200,7 @@ UseAlertOptions	interface UseAlertOptions
 UseAlertOptions.color	color?: AlertVariant
 UseAlertOptions.onDismiss	onDismiss?: () => void
 UseAppShellNoticeOptions	interface UseAppShellNoticeOptions
+UseAppShellNoticeOptions.above	above?: readonly Element[]
 UseAppShellNoticeOptions.action	action?: string
 UseAppShellNoticeOptions.label	label?: string
 UseAppShellNoticeOptions.onAction	onAction?: () => void

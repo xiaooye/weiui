@@ -115,6 +115,7 @@ AppShellNoticeController.isOpen	isOpen(): boolean
 AppShellNoticeController.release	release(): void
 AppShellNoticeController.update	update(root: HTMLElement | null, words: HTMLElement | null, shell?: AppShellController | null): void
 AppShellNoticeOptions	interface AppShellNoticeOptions
+AppShellNoticeOptions.above	above?: Live<readonly Element[] | undefined>
 AppShellNoticeOptions.action	action?: Live<string | undefined>
 AppShellNoticeOptions.label	label?: Live<string | undefined>
 AppShellNoticeOptions.onAction	onAction?: () => void
@@ -122,6 +123,7 @@ AppShellNoticeOptions.onHold	onHold?: (held: boolean) => void
 AppShellNoticeOptions.open	open?: Live<boolean>
 AppShellNoticeOptions.urgent	urgent?: Live<boolean>
 AppShellNoticePart	interface AppShellNoticePart
+AppShellNoticePart.above	above(): readonly Element[]
 AppShellNoticePart.element	readonly element: HTMLElement
 AppShellNoticePart.isOpen	isOpen(): boolean
 AppShellNoticePart.region	region(): HTMLElement | undefined

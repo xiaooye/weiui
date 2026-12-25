@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/app-shell-notice.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 08fe75ea83a4fa21
+// @generated 825ab62ea144335f
 import type { SvelteHTMLElements } from "svelte/elements";
 
 /**
@@ -9,7 +9,7 @@ import type { SvelteHTMLElements } from "svelte/elements";
 export interface AppShellNoticeProps
   extends Omit<
     SvelteHTMLElements["div"],
-    "children" | "open" | "label" | "action" | "urgent" | "onAction" | "onHold"
+    "children" | "open" | "label" | "action" | "urgent" | "above" | "onAction" | "onHold"
   > {
   /** Whether it says something. */
   open?: boolean;
@@ -19,6 +19,11 @@ export interface AppShellNoticeProps
   action?: string;
   /** Has a screen reader say it at once, over what it is reading: something was not saved. */
   urgent?: boolean;
+  /**
+   * What floats over the page at that edge, such as a small window that goes on playing: the line
+   * stands above one it would cover.
+   */
+  above?: readonly Element[];
   onAction?: () => void;
   onHold?: (held: boolean) => void;
 }

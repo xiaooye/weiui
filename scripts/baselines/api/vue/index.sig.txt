@@ -114,6 +114,7 @@ AppShellNavItem.$props.value	value?: string
 AppShellNavItem.$slots.icon	icon?: () => VNode[]
 AppShellNavItem.$slots.picture	picture?: () => VNode[]
 AppShellNotice	const AppShellNotice: Vue component
+AppShellNotice.$props.above	above?: ReadonlyArray<Element>
 AppShellNotice.$props.action	action?: string
 AppShellNotice.$props.label	label?: string
 AppShellNotice.$props.onAction	onAction?: () => any

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/app-shell-notice.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated d80548ee915f7e70 -->
+<!-- @generated 5b7746e82357f33d -->
 <!--
 @component
 One line at the edge of the dock, in the middle of the content, or of the pane open over it. Keep it on the page, closed, and open it with its words: it keeps no time of its own.
@@ -17,6 +17,7 @@ let {
   label,
   action,
   urgent = false,
+  above,
   onAction,
   onHold,
   class: className,
@@ -32,6 +33,7 @@ const binding = bindController(
       label: () => label,
       action: () => action,
       urgent: () => urgent,
+      above: () => above,
       onAction: () => onAction?.(),
       onHold: (held: boolean) => onHold?.(held),
     }),
@@ -39,7 +41,7 @@ const binding = bindController(
 );
 AppShellNoticeContext.set(binding);
 useSync(
-  () => [open, label, action, urgent],
+  () => [open, label, action, urgent, above],
   () => binding.controller.update(elementElement, wordsElement, appShellContext?.controller),
 );
 afterRender(

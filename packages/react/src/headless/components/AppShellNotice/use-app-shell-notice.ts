@@ -11,6 +11,11 @@ export interface UseAppShellNoticeOptions {
   action?: string;
   /** Has a screen reader say it at once, over what it is reading: something was not saved. @default false */
   urgent?: boolean;
+  /**
+   * What floats over the page at that edge, such as a small window that goes on playing: the line
+   * stands above one it would cover.
+   */
+  above?: readonly Element[];
   /** Called when its button is pressed. */
   onAction?: () => void;
   /**
@@ -35,6 +40,7 @@ export function useAppShellNotice(
       label: () => latest.current.label,
       action: () => latest.current.action,
       urgent: () => latest.current.urgent ?? false,
+      above: () => latest.current.above,
       onAction: () => latest.current.onAction?.(),
       onHold: (held) => latest.current.onHold?.(held),
     }),

@@ -191,6 +191,8 @@ export interface AppShellNoticePart {
   isOpen(): boolean;
   /** What of it F6 goes to, while there is something to press. */
   region(): HTMLElement | undefined;
+  /** What floats over the page there, for it to stand above. */
+  above(): readonly Element[];
 }
 
 export interface AppShellController extends Controller<AppShellState> {
@@ -650,11 +652,20 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
       below: under > 0 ? 0 : size.below,
     };
     let holder: HTMLElement | undefined;
-    for (const { element } of notices) {
+    for (const { element, above } of notices) {
       const dialog = element.closest<HTMLElement>('[role="dialog"]');
       const over = dialog?.getBoundingClientRect();
       const middle = onDock.start + width / 2;
-      let spot = onDock;
+      // Above a small window that floats there, where it would lie on some of that.
+      const edge = page.clientHeight - onDock.end;
+      const reach = (element.firstElementChild?.getBoundingClientRect().width ?? 0) / 2;
+      let foot = edge;
+      for (const float of above()) {
+        const lies = float.getBoundingClientRect();
+        const apart = Math.abs(startOf(lies) + lies.width / 2 - middle) >= lies.width / 2 + reach;
+        if (!apart && lies.bottom > foot - NOTICE_ROOM.line && lies.top < foot) foot = lies.top;
+      }
+      let spot = foot < edge ? { ...onDock, below: edge - foot } : onDock;
       // It is in a dialog that lies over that edge (a sheet, a film that covers the window) …
       if (
         over !== undefined &&

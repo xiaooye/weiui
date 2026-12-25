@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/app-shell-notice.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 36b8716b4cc7dd56
+// @generated 671cb4b29265ea30
 import { createAppShellNoticeController } from "@weiui/core/controllers";
 import { ctx } from "./runtime/context.js";
 import { dispose } from "./runtime/dispose.js";
@@ -77,7 +77,7 @@ const family: Family = {
         },
       );
     },
-    p: { open: [1, false], label: [2], action: [2], urgent: [1, false] },
+    p: { open: [1, false], label: [2], action: [2], urgent: [1, false], above: [24] },
     rf: [
       ["element", 0],
       ["words", ["span", "words"]],
@@ -88,7 +88,7 @@ const family: Family = {
         effects,
         [
           {
-            f: (x: X) => [x.p("open"), x.p("label"), x.p("action"), x.p("urgent")],
+            f: (x: X) => [x.p("open"), x.p("label"), x.p("action"), x.p("urgent"), x.p("above")],
             run: (x: X) => x.c.update?.(x.n.o, x.ref("words"), ctx(x, "wui-app-shell")),
           },
           { a: 1, run: (x: X) => x.c.update?.(x.n.o, x.ref("words"), ctx(x, "wui-app-shell")) },
@@ -103,6 +103,7 @@ const family: Family = {
       label: () => x.p("label"),
       action: () => x.p("action"),
       urgent: () => x.p("urgent"),
+      above: () => x.p("above"),
       onAction: (d?: unknown) => x.emit("action", d),
       onHold: (d?: unknown) => x.emit("hold", d),
     } as never),
@@ -127,6 +128,12 @@ export class WuiAppShellNoticeElement extends WuiElement<WuiAppShellNoticeEventM
 
   /** Has a screen reader say it at once, over what it is reading: something was not saved. */
   declare urgent: boolean;
+
+  /**
+   * What floats over the page at that edge, such as a small window that goes on playing: the line
+   * stands above one it would cover.
+   */
+  declare above: readonly Element[] | undefined;
 }
 
 /** Registers `<wui-app-shell-notice>`; safe to call more than once. */

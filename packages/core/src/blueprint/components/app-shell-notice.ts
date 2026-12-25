@@ -29,6 +29,7 @@ export const appShellNotice = blueprint({
     label: asProp(),
     action: asProp({ optional: true }),
     urgent: asProp(),
+    above: asProp({ optional: true }),
     onAction: from(emit("action")),
     onHold: from(emit("hold")),
   },
@@ -42,7 +43,10 @@ export const appShellNotice = blueprint({
       class: ["wui-app-shell-notice"],
       events: ["action", "hold"],
       effects: [
-        { follows: list(prop("open"), prop("label"), prop("action"), prop("urgent")), run: update },
+        {
+          follows: list(prop("open"), prop("label"), prop("action"), prop("urgent"), prop("above")),
+          run: update,
+        },
         // It may have been moved, or rendered anew where the toasts are.
         { afterRender: true, run: update },
       ],

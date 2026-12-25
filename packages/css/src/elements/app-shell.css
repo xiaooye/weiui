@@ -954,7 +954,10 @@
     white-space: normal;
   }
   /* What is no control and has all of the content needs no ring: nobody can miss where he is. */
-  .wui-app-shell :is(.wui-app-shell__main, .wui-app-shell__pane):focus-visible {
+  .wui-app-shell :is(.wui-app-shell__main, .wui-app-shell__pane):focus-visible,
+  .wui-app-shell__pane[data-cover]
+    .wui-scroll-area--fill
+    > .wui-scroll-area__viewport:focus-visible {
     outline: none;
   }
   .wui-app-shell .wui-app-shell__pane:not([data-cover]):focus-visible {

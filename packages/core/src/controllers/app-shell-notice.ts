@@ -5,6 +5,7 @@
  */
 import { semanticPart, type WeiDOMProps } from "../dom";
 import { createLiveText, type LiveText } from "../live";
+import { forgetPress, giveFocus } from "../presses";
 import { createStore } from "../store";
 import type { AppShellController } from "./app-shell";
 import {
@@ -30,6 +31,11 @@ export interface AppShellNoticeOptions {
   action?: Live<string | undefined>;
   /** Has a screen reader say it at once, over what it is reading: something was not saved. */
   urgent?: Live<boolean>;
+  /**
+   * What floats over the page at that edge, such as a small window that goes on playing: the line
+   * stands above one it would cover.
+   */
+  above?: Live<readonly Element[] | undefined>;
   /** Called when its button is pressed. */
   onAction?: () => void;
   /**
@@ -65,14 +71,19 @@ export interface AppShellNoticeController extends Controller<AppShellNoticeState
 
 const COMPONENT = "app-shell-notice";
 
+const isSame = (before: readonly unknown[], now: readonly unknown[] = before) =>
+  before.length === now.length && before.every((each, at) => each === now[at]);
+
 export function createAppShellNoticeController(
   options: AppShellNoticeOptions = {},
 ): AppShellNoticeController {
   const store = createStore<AppShellNoticeState>({ action: undefined });
   const isOpen = () => live(options.open ?? false);
 
-  /** Its element, the shell it stands in, and the way to leave that. */
-  let place: { root: HTMLElement; shell: unknown; leave: () => void } | undefined;
+  /** Its element, the shell it stands in, what its place was chosen for, and the way to leave it. */
+  let place:
+    | { root: HTMLElement; shell: unknown; chosen: readonly unknown[]; leave: () => void }
+    | undefined;
   /** Its live region, and what it says there now. */
   let said: { region: HTMLElement; text: LiveText; words: string } | undefined;
   /** Where focus was before it came here. */
@@ -86,9 +97,17 @@ export function createAppShellNoticeController(
     if (now !== before) options.onHold?.(now);
   };
 
+  /** Focus on it goes back to where it was: soon the line is gone, or says something else. */
+  const giveBack = (root: HTMLElement) => {
+    const focused = root.ownerDocument.activeElement as HTMLElement | null;
+    if (!root.contains(focused)) return;
+    if (origin?.isConnected) giveFocus(origin, { preventScroll: true });
+    else focused?.blur();
+  };
+
   const close = (root: HTMLElement) => {
     hold({ pointer: false, focus: false });
-    if (root.contains(root.ownerDocument.activeElement)) origin?.focus({ preventScroll: true });
+    giveBack(root);
     origin = null;
     // The words stay until the line is out of sight.
     const leaving = root.getAnimations?.({ subtree: true }) ?? [];
@@ -135,30 +154,39 @@ export function createAppShellNoticeController(
       listeners: {
         // On its way out it is no longer what was said.
         click: () => {
-          if (isOpen()) options.onAction?.();
+          if (!isOpen()) return;
+          // What it opens closes onto where the user was before.
+          if (place) {
+            giveBack(place.root);
+            forgetPress(place.root.ownerDocument);
+          }
+          options.onAction?.();
         },
       },
     }),
     update: (root, words, shell) => {
       if (root === null || words === null) return;
-      // Each time it opens, too: what it would cover there may have come since.
-      const opens = isOpen() && !said?.words;
-      if (place?.root !== root || place.shell !== shell || opens) {
-        place?.leave();
-        const region = () => (live(options.action) ? root : undefined);
-        const leave = shell?.placeNotice({ element: root, isOpen, region }) ?? (() => {});
-        place = { root, shell, leave };
-      }
       if (said?.region !== words) {
         said?.text.dispose();
         said = { region: words, text: createLiveText(words), words: "" };
       }
       const now = isOpen() ? (live(options.label) ?? "") : "";
+      const opens = now !== "" && said.words === "";
       if (isOpen()) updateStore(store, { action: live(options.action) || undefined });
-      if (now === said.words) return;
-      said.words = now;
-      if (now === "") close(root);
-      else said.text.say(now);
+      if (now !== said.words) {
+        said.words = now;
+        if (now === "") close(root);
+        else said.text.say(now);
+      }
+      // As wide as its words are now, and clear of what is there now. Going, it stays where it is.
+      const above = () => live(options.above) ?? [];
+      const chosen = isOpen() ? [now, live(options.action), ...above()] : place?.chosen;
+      const stands = place?.root === root && place.shell === shell && isSame(place.chosen, chosen);
+      if (stands && !opens) return;
+      place?.leave();
+      const region = () => (live(options.action) ? root : undefined);
+      const leave = shell?.placeNotice({ element: root, isOpen, region, above }) ?? (() => {});
+      place = { root, shell, chosen: chosen ?? [], leave };
     },
     release: () => {
       hold({ pointer: false, focus: false });

@@ -36,6 +36,7 @@ WuiAppShellEventMap.expand	expand: CustomEvent<unknown>
 WuiAppShellEventMap.pull	pull: CustomEvent<unknown>
 WuiAppShellEventMap.select	select: CustomEvent<unknown>
 WuiAppShellNoticeElement	class WuiAppShellNoticeElement extends WuiElement<WuiAppShellNoticeEventMap>
+WuiAppShellNoticeElement.above	above: readonly Element[] | undefined
 WuiAppShellNoticeElement.action	action: string | undefined
 WuiAppShellNoticeElement.family	static readonly family: Family
 WuiAppShellNoticeElement.label	label: string | undefined
