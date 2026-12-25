@@ -111,7 +111,7 @@
       .wui-app-shell__dock:not([data-lent]),
       .wui-app-shell__pane:not([data-cover])
     )::before,
-  .wui-app-shell[data-layout="phone"]::after {
+  .wui-app-shell[data-layout="phone"][data-dock]::after {
     content: "";
     position: absolute;
     z-index: 1;
@@ -965,6 +965,7 @@
     position: absolute;
     inset: 0;
     z-index: 2;
+    border-radius: inherit;
     outline: inherit;
     outline-offset: inherit;
     pointer-events: none;

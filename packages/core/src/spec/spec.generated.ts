@@ -357,6 +357,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "data-actions", values: [""] },
           { name: "data-covered", values: ["all", "content"] },
           { name: "data-cut", values: [""] },
+          { name: "data-dock", values: [""] },
           { name: "data-index", values: ["column", "row", "tabs"] },
           {
             name: "data-layout",

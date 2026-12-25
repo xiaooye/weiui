@@ -964,6 +964,7 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
           "data-cut": state.pane === "look" && state.covered === undefined ? "" : undefined,
           "data-player": state.player ? "" : undefined,
           "data-actions": state.actions ? "" : undefined,
+          "data-dock": frame.player || frame.base ? "" : undefined,
         },
         style: {
           "--wui-app-shell-nav": px(frame.nav),
