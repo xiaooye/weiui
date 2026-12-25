@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 516f3c006792f7e1
+// @generated 3a0f973d42a086dc
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -1260,6 +1260,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       scrim: "scrim",
       radius: "radius",
       fade: "fade",
+      ground: "ground",
     },
     properties: [],
     inner: [

@@ -13,7 +13,11 @@ export const componentVariantValues = {
     variant: ["filled", "outlined"],
   },
   IconTile: { size: ["sm", "md", "lg"], shape: ["box", "round"], variant: ["solid", "soft"] },
-  Image: { radius: ["none", "sm", "base", "md", "lg", "full"], fade: ["none", "bottom"] },
+  Image: {
+    radius: ["none", "sm", "base", "md", "lg", "full"],
+    fade: ["none", "bottom"],
+    ground: ["sunken", "white"],
+  },
   ListItem: { variant: ["row", "bare", "cover"], color: ["default", "warning"] },
   Button: {
     variant: ["solid", "outline", "ghost", "soft", "link", "overlay"],

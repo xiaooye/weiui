@@ -8291,6 +8291,15 @@
               "description": "@remarks `bottom` lets its lower part run out into the page, on a dark theme only.",
               "default": "\"none\"",
               "fieldName": "fade"
+            },
+            {
+              "name": "ground",
+              "type": {
+                "text": "\"sunken\" | \"white\""
+              },
+              "description": "@remarks What a picture that does not fill the frame rests on. `white`, on a dark theme too, for what was taken on white, as goods are: the picture has no edge then.",
+              "default": "\"sunken\"",
+              "fieldName": "ground"
             }
           ],
           "members": [
@@ -8480,6 +8489,16 @@
               "description": "@remarks `bottom` lets its lower part run out into the page, on a dark theme only.",
               "default": "\"none\"",
               "attribute": "fade"
+            },
+            {
+              "kind": "field",
+              "name": "ground",
+              "type": {
+                "text": "\"sunken\" | \"white\""
+              },
+              "description": "@remarks What a picture that does not fill the frame rests on. `white`, on a dark theme too, for what was taken on white, as goods are: the picture has no edge then.",
+              "default": "\"sunken\"",
+              "attribute": "ground"
             }
           ],
           "events": [

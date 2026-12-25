@@ -732,7 +732,7 @@ IconTileProps.size	size?: "sm" | "md" | "lg"
 IconTileProps.variant	variant?: "solid" | "soft"
 Image	from svelte
 Image#2	from svelte
-ImageProps	interface ImageProps extends Omit<SvelteHTMLElements["span"], "children" | "src" | "srcSet" | "sizes" | "alt" | "ratio" | "fit" | "position" | "loading" | "priority" | "width" | "fallbackText" | "fallbackDirection" | "fallbackTone" | "badge" | "badgeTone" | "progress" | "soft" | "scrim" | "radius" | "fade" | "onRetry" | "onBadge" | "fallback">
+ImageProps	interface ImageProps extends Omit<SvelteHTMLElements["span"], "children" | "src" | "srcSet" | "sizes" | "alt" | "ratio" | "fit" | "position" | "loading" | "priority" | "width" | "fallbackText" | "fallbackDirection" | "fallbackTone" | "badge" | "badgeTone" | "progress" | "soft" | "scrim" | "radius" | "fade" | "ground" | "onRetry" | "onBadge" | "fallback">
 ImageProps.alt	alt?: string
 ImageProps.badge	badge?: string | Snippet
 ImageProps.badgeTone	badgeTone?: "default" | "danger"
@@ -743,6 +743,7 @@ ImageProps.fallbackDirection	fallbackDirection?: "horizontal" | "vertical"
 ImageProps.fallbackText	fallbackText?: string
 ImageProps.fallbackTone	fallbackTone?: "default" | "name"
 ImageProps.fit	fit?: ImageFit
+ImageProps.ground	ground?: "sunken" | "white"
 ImageProps.loading	loading?: "lazy" | "eager"
 ImageProps.onBadge	onBadge?: () => void
 ImageProps.onRetry	onRetry?: () => void

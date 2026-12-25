@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/image.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ae1a3012aa5a0fdb -->
+<!-- @generated 6452ae0ef4bcbe7f -->
 <!--
 @component
 A picture in a frame that keeps its size before the picture comes, once it has, and if it never does.
@@ -40,6 +40,7 @@ let {
   scrim,
   radius: explicitRadius,
   fade: explicitFade,
+  ground: explicitGround,
   onRetry,
   onBadge,
   fallback,
@@ -53,6 +54,9 @@ const radius = $derived(
 );
 const fade = $derived(
   explicitFade === undefined ? (env().defaults?.Image?.fade ?? "none") : explicitFade,
+);
+const ground = $derived(
+  explicitGround === undefined ? (env().defaults?.Image?.ground ?? "sunken") : explicitGround,
 );
 let pictureElement: HTMLElement | null = $state(null);
 const binding = bindController(() =>
@@ -90,6 +94,7 @@ const variants = {
     full: "wui-image--radius-full",
   },
   fade: { none: "", bottom: "wui-image--fade-bottom" },
+  ground: { sunken: "", white: "wui-image--ground-white" },
 } as const;
 </script>
 
@@ -103,6 +108,7 @@ const variants = {
     ((!(ratio !== undefined)) && (!(fit === "auto"))) && "wui-image--fill",
     variants.radius[radius],
     variants.fade[fade],
+    variants.ground[ground],
     className,
   ]}
   style:--wui-image-width={cssLength(width)}

@@ -566,6 +566,7 @@ Image.$props.fallbackDirection	fallbackDirection?: "horizontal" | "vertical"
 Image.$props.fallbackText	fallbackText?: string
 Image.$props.fallbackTone	fallbackTone?: "default" | "name"
 Image.$props.fit	fit?: "auto" | "contain" | "cover"
+Image.$props.ground	ground?: "sunken" | "white"
 Image.$props.loading	loading?: "eager" | "lazy"
 Image.$props.onBadge	onBadge?: () => any
 Image.$props.onRetry	onRetry?: () => any

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/image.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated ec2745c79c6a69bd
+// @generated 5ef222c8cf5e94f3
 import type { ImageFit } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -32,6 +32,7 @@ export interface ImageProps
     | "scrim"
     | "radius"
     | "fade"
+    | "ground"
     | "onRetry"
     | "onBadge"
     | "fallback"
@@ -93,6 +94,11 @@ export interface ImageProps
   radius?: "none" | "sm" | "base" | "md" | "lg" | "full";
   /** @remarks `bottom` lets its lower part run out into the page, on a dark theme only. */
   fade?: "none" | "bottom";
+  /**
+   * @remarks What a picture that does not fill the frame rests on. `white`, on a dark theme too,
+   * for what was taken on white, as goods are: the picture has no edge then.
+   */
+  ground?: "sunken" | "white";
   onRetry?: () => void;
   onBadge?: () => void;
   /** The content of its fallback slot. */

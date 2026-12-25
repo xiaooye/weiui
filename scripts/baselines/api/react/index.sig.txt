@@ -710,7 +710,7 @@ IconTileProps.size	size?: "sm" | "md" | "lg"
 IconTileProps.variant	variant?: "solid" | "soft"
 Image	const Image: import("react").ForwardRefExoticComponent<ImageProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
 Image.displayName	displayName: string
-ImageProps	interface ImageProps extends Omit<ComponentPropsWithoutRef<"span">, "alt" | "badge" | "badgeTone" | "children" | "fade" | "fallback" | "fallbackDirection" | "fallbackText" | "fallbackTone" | "fit" | "loading" | "onBadge" | "onRetry" | "position" | "priority" | "progress" | "radius" | "ratio" | "scrim" | "sizes" | "soft" | "src" | "srcSet" | "width">
+ImageProps	interface ImageProps extends Omit<ComponentPropsWithoutRef<"span">, "alt" | "badge" | "badgeTone" | "children" | "fade" | "fallback" | "fallbackDirection" | "fallbackText" | "fallbackTone" | "fit" | "ground" | "loading" | "onBadge" | "onRetry" | "position" | "priority" | "progress" | "radius" | "ratio" | "scrim" | "sizes" | "soft" | "src" | "srcSet" | "width">
 ImageProps.alt	alt?: string
 ImageProps.badge	badge?: string | ReactNode
 ImageProps.badgeTone	badgeTone?: "default" | "danger"
@@ -721,6 +721,7 @@ ImageProps.fallbackDirection	fallbackDirection?: "horizontal" | "vertical"
 ImageProps.fallbackText	fallbackText?: string
 ImageProps.fallbackTone	fallbackTone?: "default" | "name"
 ImageProps.fit	fit?: ImageFit
+ImageProps.ground	ground?: "sunken" | "white"
 ImageProps.loading	loading?: "lazy" | "eager"
 ImageProps.onBadge	onBadge?: () => void
 ImageProps.onRetry	onRetry?: () => void

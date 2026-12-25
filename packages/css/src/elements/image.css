@@ -42,6 +42,10 @@
   .wui-image[data-fit="contain"][data-state="loaded"] {
     background-color: var(--wui-surface-sunken);
   }
+  /* Goods are taken on white. On white they have no edge, whatever their picture's shape. */
+  .wui-image--ground-white[data-fit="contain"][data-state="loaded"] {
+    background-color: oklch(1 0 0);
+  }
   /* A fine edge, so that a pale picture does not run into the page. */
   .wui-image::after {
     content: "";

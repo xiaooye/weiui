@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/image.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 0d13005dee97c63c
+// @generated cd630b107b1c62fa
 import { cssLength, type ImageFit, imageNameOf, imageStrings, imageToneOf } from "@weiui/core";
 import { createImageController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
@@ -60,6 +60,9 @@ const family: Family = {
               )[String(x.p("radius") ?? "md")],
               ({ bottom: "wui-image--fade-bottom" } as Record<string, string>)[
                 String(x.p("fade") ?? "none")
+              ],
+              ({ white: "wui-image--ground-white" } as Record<string, string>)[
+                String(x.p("ground") ?? "sunken")
               ],
             ],
             {
@@ -327,6 +330,7 @@ const family: Family = {
       scrim: [4],
       radius: [2, "md"],
       fade: [2, "none"],
+      ground: [2, "sunken"],
     },
     rf: [["picture", ["img", "picture"]]],
     b: [
@@ -467,6 +471,12 @@ export class WuiImageElement extends WuiElement<WuiImageEventMap> {
 
   /** @remarks `bottom` lets its lower part run out into the page, on a dark theme only. */
   declare fade: "none" | "bottom";
+
+  /**
+   * @remarks What a picture that does not fill the frame rests on. `white`, on a dark theme too,
+   * for what was taken on white, as goods are: the picture has no edge then.
+   */
+  declare ground: "sunken" | "white";
 }
 
 /** Registers `<wui-image>`; safe to call more than once. */

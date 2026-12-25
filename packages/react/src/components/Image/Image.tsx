@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/image.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2840c93db1249f83
+// @generated 7c3ea5b54af0db0a
 "use client";
 import {
   cssLength,
@@ -40,6 +40,7 @@ const imageVariants = {
     full: "wui-image--radius-full",
   },
   fade: { none: "", bottom: "wui-image--fade-bottom" },
+  ground: { sunken: "", white: "wui-image--ground-white" },
 } as const;
 
 /**
@@ -59,6 +60,7 @@ export interface ImageProps
     | "fallbackText"
     | "fallbackTone"
     | "fit"
+    | "ground"
     | "loading"
     | "onBadge"
     | "onRetry"
@@ -131,6 +133,11 @@ export interface ImageProps
   radius?: "none" | "sm" | "base" | "md" | "lg" | "full";
   /** @remarks `bottom` lets its lower part run out into the page, on a dark theme only. */
   fade?: "none" | "bottom";
+  /**
+   * @remarks What a picture that does not fill the frame rests on. `white`, on a dark theme too,
+   * for what was taken on white, as goods are: the picture has no edge then.
+   */
+  ground?: "sunken" | "white";
   /** Called when the reader asks for a picture that did not load again. */
   onRetry?: () => void;
   /** Called when the badge on the picture is pressed. Without it, the badge is only text. */
@@ -171,6 +178,7 @@ export const Image = /* @__PURE__ */ Object.assign(
       scrim,
       radius: suppliedRadius,
       fade: suppliedFade,
+      ground: suppliedGround,
       onRetry,
       onBadge,
       fallback,
@@ -184,6 +192,7 @@ export const Image = /* @__PURE__ */ Object.assign(
     const configured = useProvided().defaults?.Image;
     const radius = suppliedRadius === undefined ? (configured?.radius ?? "md") : suppliedRadius;
     const fade = suppliedFade === undefined ? (configured?.fade ?? "none") : suppliedFade;
+    const ground = suppliedGround === undefined ? (configured?.ground ?? "sunken") : suppliedGround;
     const imageStrings = useGroupStrings("image", imageDefaults);
     const pictureRef = useRef<HTMLImageElement>(null);
     const controller = useImage({
@@ -230,6 +239,7 @@ export const Image = /* @__PURE__ */ Object.assign(
             !(ratio != null) && !(fit === "auto") && "wui-image--fill",
             imageVariants.radius[radius],
             imageVariants.fade[fade],
+            imageVariants.ground[ground],
             className,
           )}
         >

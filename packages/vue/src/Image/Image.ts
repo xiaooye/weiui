@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/image.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 159a11012f7661f1
+// @generated 683b04bae448365f
 import {
   createImageController,
   cssLength,
@@ -31,6 +31,7 @@ const imageVariants = {
     full: "wui-image--radius-full",
   },
   fade: { none: "", bottom: "wui-image--fade-bottom" },
+  ground: { sunken: "", white: "wui-image--ground-white" },
 } as const;
 
 /**
@@ -104,6 +105,11 @@ export const Image = /* @__PURE__ */ defineComponent({
     },
     /** @remarks `bottom` lets its lower part run out into the page, on a dark theme only. */
     fade: { type: String as PropType<"none" | "bottom">, default: undefined },
+    /**
+     * @remarks What a picture that does not fill the frame rests on. `white`, on a dark theme
+     * too, for what was taken on white, as goods are: the picture has no edge then.
+     */
+    ground: { type: String as PropType<"sunken" | "white">, default: undefined },
   },
   emits: { retry: () => true, badge: () => true },
   slots: Object as SlotsType<{
@@ -114,7 +120,7 @@ export const Image = /* @__PURE__ */ defineComponent({
   setup(supplied, { attrs, emit, slots }) {
     const listens = useListens();
     const env = useConfig();
-    const fallback = { radius: "md", fade: "none" };
+    const fallback = { radius: "md", fade: "none", ground: "sunken" };
     const props = new Proxy(supplied, {
       get(target, key) {
         const value = Reflect.get(target, key);
@@ -165,6 +171,7 @@ export const Image = /* @__PURE__ */ defineComponent({
               !(props.ratio !== undefined) && !(props.fit === "auto") && "wui-image--fill",
               imageVariants.radius[props.radius],
               imageVariants.fade[props.fade],
+              imageVariants.ground[props.ground],
               attrs.class,
             ],
           },

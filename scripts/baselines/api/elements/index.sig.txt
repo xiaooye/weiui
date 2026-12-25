@@ -360,6 +360,7 @@ WuiImageElement.fallbackText	fallbackText: string | undefined
 WuiImageElement.fallbackTone	fallbackTone: "default" | "name"
 WuiImageElement.family	static readonly family: Family
 WuiImageElement.fit	fit: ImageFit
+WuiImageElement.ground	ground: "sunken" | "white"
 WuiImageElement.loading	loading: "lazy" | "eager"
 WuiImageElement.position	position: string | undefined
 WuiImageElement.priority	priority: boolean

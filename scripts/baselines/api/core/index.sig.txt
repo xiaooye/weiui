@@ -2679,7 +2679,7 @@ internal:componentVariantValues.Chip	readonly Chip: { readonly color: readonly [
 internal:componentVariantValues.ColorPicker	readonly ColorPicker: { readonly variant: readonly [ "popover", "inline" ]; }
 internal:componentVariantValues.DialogContent	readonly DialogContent: { readonly size: readonly [ "sm", "md", "lg", "full", "screen" ]; readonly placement: readonly [ "center", "top" ]; }
 internal:componentVariantValues.IconTile	readonly IconTile: { readonly size: readonly [ "sm", "md", "lg" ]; readonly shape: readonly [ "box", "round" ]; readonly variant: readonly [ "solid", "soft" ]; }
-internal:componentVariantValues.Image	readonly Image: { readonly radius: readonly [ "none", "sm", "base", "md", "lg", "full" ]; readonly fade: readonly [ "none", "bottom" ]; }
+internal:componentVariantValues.Image	readonly Image: { readonly radius: readonly [ "none", "sm", "base", "md", "lg", "full" ]; readonly fade: readonly [ "none", "bottom" ]; readonly ground: readonly [ "sunken", "white" ]; }
 internal:componentVariantValues.Input	readonly Input: { readonly size: readonly [ "sm", "md", "lg" ]; readonly variant: readonly [ "field", "bare" ]; }
 internal:componentVariantValues.ListItem	readonly ListItem: { readonly variant: readonly [ "row", "bare", "cover" ]; readonly color: readonly [ "default", "warning" ]; }
 internal:componentVariantValues.MenuItem	readonly MenuItem: { readonly color: readonly [ "default", "destructive" ]; }

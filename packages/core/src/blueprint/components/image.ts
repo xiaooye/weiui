@@ -157,11 +157,14 @@ export const image = blueprint({
           full: "wui-image--radius-full",
         },
         fade: { none: "", bottom: "wui-image--fade-bottom" },
+        ground: { sunken: "", white: "wui-image--ground-white" },
       },
-      defaultVariants: { radius: "md", fade: "none" },
+      defaultVariants: { radius: "md", fade: "none", ground: "sunken" },
       variantDescriptions: {
         radius: "Its corners, from the theme; `none` for a picture that runs from edge to edge.",
         fade: "`bottom` lets its lower part run out into the page, on a dark theme only.",
+        ground:
+          "What a picture that does not fill the frame rests on. `white`, on a dark theme too, for what was taken on white, as goods are: the picture has no edge then.",
       },
       props: {
         width: {
