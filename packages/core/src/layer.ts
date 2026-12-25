@@ -233,6 +233,16 @@ export function positionArea(side: FloatingSide, align: FloatingAlign): string {
   return `${side} ${block}`;
 }
 
+/** The side across from each, logical ones too. */
+const FAR_SIDE: Record<FloatingSide, FloatingSide> = {
+  top: "bottom",
+  bottom: "top",
+  start: "end",
+  end: "start",
+  left: "right",
+  right: "left",
+};
+
 /** The margin that holds the gap, on the content's side that faces the anchor. */
 function gapMargin(side: FloatingSide): string {
   switch (side) {
@@ -609,6 +619,9 @@ const placeAgainstAnchor: Placer = (content, options, support, isClosed, cleanup
     style.setProperty("inset", "auto");
     style.setProperty("margin", "0");
     style.setProperty(gapMargin(side), `${offset}px`);
+    // Away from the anchor it stays inside the window's padding, as measured. Along its side a
+    // margin would move it off the anchor's edge.
+    style.setProperty(gapMargin(FAR_SIDE[side]), `${options.padding ?? 8}px`);
     style.setProperty("position-area", positionArea(side, align));
     // Flipped to the other side when there is no room, and to the other alignment.
     const [first, second] =
