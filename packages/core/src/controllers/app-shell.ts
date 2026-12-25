@@ -609,8 +609,10 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
     const buttons = focusableElements(element);
     const isFree = (from: number) =>
       !buttons.some((button) => {
+        // By its middle: a cover that is as large as the page still has room to be pressed.
         const { top, bottom } = button.getBoundingClientRect();
-        const covered = bottom > from && top < from + NOTICE_ROOM.line;
+        const middle = (top + bottom) / 2;
+        const covered = middle > from && middle < from + NOTICE_ROOM.line;
         return covered && !scrollsAway(button, element);
       });
     if (isFree(box.bottom - NOTICE_ROOM.line) || !isFree(box.top + row))
