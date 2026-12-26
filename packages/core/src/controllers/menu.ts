@@ -217,6 +217,7 @@ export function createMenuController(options: MenuOptions): MenuController {
   const syncOpen = (open: boolean) =>
     store.setState({ open, highlightedIndex: open ? store.getState().highlightedIndex : -1 });
   let fromContext = false;
+  let contextTriggerId: string | undefined;
   /**
    * `from`: the item an opening highlights, when the way it was opened says. `context`: whether the
    * context trigger opens it; closed again, how it was opened still says where focus goes back.
@@ -254,6 +255,9 @@ export function createMenuController(options: MenuOptions): MenuController {
   let touched = false;
   const openAt = (trigger: unknown, at: Point | Element) => {
     cancelPress();
+    // A shared trigger (a tab, for example) may own its ID. Remember only the ID, not the node.
+    const id = (trigger as { id?: unknown } | null)?.id;
+    contextTriggerId = typeof id === "string" && id ? id : ids.part("contextTrigger");
     anchorAt(trigger, at);
     setOpen(true, undefined, true);
   };
@@ -399,7 +403,11 @@ export function createMenuController(options: MenuOptions): MenuController {
         ...semanticPart("menu", "content", { state: state() }),
         id: ids.part("content"),
         role: "menu",
-        "aria-labelledby": ids.part(titled ? "title" : fromContext ? "contextTrigger" : "trigger"),
+        "aria-labelledby": titled
+          ? ids.part("title")
+          : fromContext
+            ? contextTriggerId
+            : ids.part("trigger"),
         ...(closedContent === "unmounted"
           ? {}
           : closedContent === "inert"
