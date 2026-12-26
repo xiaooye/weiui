@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 60b24b5af70f76db -->
+<!-- @generated f140a6faf46ca10f -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -37,6 +37,7 @@ let {
   marks,
   rate,
   formatValueText,
+  mediaTime,
   lineWidth,
   handleSize,
   label,
@@ -130,6 +131,7 @@ const variants = {
   class={[
     "wui-slider",
     (variant === "line") && "wui-slider--line",
+    ((variant === "line") && (mediaTime !== undefined)) && "wui-slider--media",
     ((orientation === "vertical") && (!(variant === "line"))) && "wui-slider--vertical",
     variants.handle[handle],
     className,
@@ -219,7 +221,13 @@ const variants = {
         </div>
       {/if}
     {/if}
-  </div>{#if name !== undefined}
+  </div>{#if (variant === "line") && (mediaTime !== undefined)}
+    <span aria-hidden="true" dir="ltr" class="wui-slider__clock">
+      {mediaTime(binding.controller.getValues()?.[0] ?? 0)}<span class="wui-slider__duration">
+        {" / "}{mediaTime(max ?? 100)}
+      </span>
+    </span>
+  {/if}{#if name !== undefined}
     <input
       {...partProps(binding.controller.getHiddenInputProps(name), { form: form, disabled: disabled })}
     />

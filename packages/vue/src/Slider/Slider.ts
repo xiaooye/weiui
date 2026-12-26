@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated cb4b84c59db82a79
+// @generated 38e27f9deb27b811
 import {
   announceFormValue,
   createSliderController,
@@ -93,6 +93,8 @@ export const Slider = /* @__PURE__ */ defineComponent({
      * The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone.
      */
     formatValueText: { type: Function as PropType<(value: number) => string> },
+    /** 在定位容器或 Image 图层底部叠放单值 line 滑块。传入时间格式化函数，指向、拖动或键盘聚焦时显示当前位置和总时长。读屏文字由 formatValueText 指定。 */
+    mediaTime: { type: Function as PropType<(value: number) => string> },
     /** How thick a line is: pixels, or a CSS length. Default: 2 pixels, 4 for a finger. */
     lineWidth: { type: [Number, String] as PropType<string | number> },
     /**
@@ -215,6 +217,7 @@ export const Slider = /* @__PURE__ */ defineComponent({
             class: [
               "wui-slider",
               props.variant === "line" && "wui-slider--line",
+              props.variant === "line" && props.mediaTime !== undefined && "wui-slider--media",
               props.orientation === "vertical" &&
                 !(props.variant === "line") &&
                 "wui-slider--vertical",
@@ -376,6 +379,15 @@ export const Slider = /* @__PURE__ */ defineComponent({
                   ],
             ],
           ),
+          props.variant === "line" && props.mediaTime !== undefined
+            ? h("span", { "aria-hidden": "true", dir: "ltr", class: "wui-slider__clock" }, [
+                props.mediaTime(controller.getValues()?.[0] ?? 0),
+                h("span", { class: "wui-slider__duration" }, [
+                  " / ",
+                  props.mediaTime(props.max ?? 100),
+                ]),
+              ])
+            : null,
           props.name !== undefined
             ? h("input", {
                 ...partProps(controller.getHiddenInputProps(props.name), {

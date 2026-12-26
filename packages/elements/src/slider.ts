@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated a57a708e222cedfb
+// @generated 3de23d7793135ccf
 import {
   announceFormValue,
   cssLength,
@@ -20,6 +20,7 @@ import { ctx } from "./runtime/context.js";
 import { dispose } from "./runtime/dispose.js";
 import { effects } from "./runtime/effects.js";
 import { attr, type Dyn, define, type Family, type Place, w, type X } from "./runtime/element.js";
+import { invoke } from "./runtime/expr.js";
 import { hidden, sync, WuiFormElement } from "./runtime/form.js";
 import { formReset } from "./runtime/hooks.js";
 import { hear, ls } from "./runtime/listens.js";
@@ -58,6 +59,9 @@ const family: Family = {
             [
               "wui-slider",
               (x.p("variant") as unknown) === "line" ? "wui-slider--line" : undefined,
+              (x.p("variant") as unknown) === "line" && x.p("mediaTime") !== undefined
+                ? "wui-slider--media"
+                : undefined,
               (x.p("orientation") as unknown) === "vertical" &&
               !((x.p("variant") as unknown) === "line")
                 ? "wui-slider--vertical"
@@ -378,12 +382,47 @@ const family: Family = {
               }
             },
           );
+          if ((x.p("variant") as unknown) === "line" && x.p("mediaTime") !== undefined) {
+            el(
+              x,
+              pl,
+              "39",
+              { m: ["span"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-slider__clock"], {
+                  a: { "aria-hidden": "true", dir: "ltr" },
+                });
+              },
+              (pl: Place) => {
+                text(
+                  x,
+                  pl,
+                  "40",
+                  invoke(x.p("mediaTime"), (x.c.getValues?.() as unknown as Dyn)?.["0"] ?? 0),
+                );
+                el(
+                  x,
+                  pl,
+                  "41",
+                  { m: ["span"] },
+                  (node: Element) => {
+                    w(x, node, undefined, ["wui-slider__duration"]);
+                  },
+                  (pl: Place) => {
+                    text(x, pl, "42", " / ");
+                    text(x, pl, "43", invoke(x.p("mediaTime"), x.p("max") ?? 100));
+                  },
+                );
+              },
+            );
+          } else {
+          }
           if (x.p("name") !== undefined) {
             hidden(x, x.c.getHiddenInputProps?.(x.p("name")));
           } else {
             hide(x, [["input", "hiddenInput"]]);
           }
-          el(x, pl, "40", { m: ["input", "hiddenInput"], r: "formAnchor" }, (node: Element) => {
+          el(x, pl, "46", { m: ["input", "hiddenInput"], r: "formAnchor" }, (node: Element) => {
             w(x, node, undefined, [], {
               a: {
                 "data-wui-component": "slider",
@@ -401,7 +440,7 @@ const family: Family = {
                 value: formValueText(x.c.getValues?.() as never),
               },
             });
-            formReset(x, node, "40", () => x.c.syncValue?.(x.p("defaultValue") ?? x.p("min") ?? 0));
+            formReset(x, node, "46", () => x.c.syncValue?.(x.p("defaultValue") ?? x.p("min") ?? 0));
           });
         },
       );
@@ -421,6 +460,7 @@ const family: Family = {
       marks: [24],
       rate: [4],
       formatValueText: [16],
+      mediaTime: [16],
       lineWidth: [6],
       handleSize: [6],
       label: [2],
@@ -484,7 +524,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "41",
+          "47",
           { m: ["div", "mark", 1] },
           (node: Element) => {
             w(x, node, x.c.getMarkProps?.(x.p("value")), ["wui-slider__mark"]);
@@ -494,7 +534,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "43",
+                "49",
                 { m: ["span"], sl: ["default"] },
                 (node: Element) => {
                   w(x, node, undefined, ["wui-slider__mark-label"]);
@@ -625,6 +665,9 @@ export class WuiSliderElement extends WuiFormElement<WuiSliderEventMap> {
 
   /** The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone. */
   declare formatValueText: ((value: number) => string) | undefined;
+
+  /** 在定位容器或 Image 图层底部叠放单值 line 滑块。传入时间格式化函数，指向、拖动或键盘聚焦时显示当前位置和总时长。读屏文字由 formatValueText 指定。 */
+  declare mediaTime: ((value: number) => string) | undefined;
 
   /** How thick a line is: pixels, or a CSS length. Default: 2 pixels, 4 for a finger. */
   declare lineWidth: string | number | undefined;

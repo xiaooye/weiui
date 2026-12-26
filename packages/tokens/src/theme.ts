@@ -24,9 +24,10 @@ export type Density = "compact" | "comfortable" | "spacious";
  * What raises one surface over another. `flat`: a line around it and a soft shadow. `lit`: one lamp,
  * at the top start of the window. It leaves a glow of the brand on the page, a bright edge on the
  * side of a surface that faces it and the shadow on the other, and what floats over the content is
- * glass. Buttons and fields are capsules.
+ * glass. Buttons and fields are capsules. `matte`: opaque surfaces on a neutral ground, with
+ * thin boundaries and short shadows. Only the selected surface takes a tint of the brand.
  */
-export type Depth = "flat" | "lit";
+export type Depth = "flat" | "lit" | "matte";
 export type Scheme = "light" | "dark";
 
 export interface ThemeFonts {
@@ -47,7 +48,7 @@ export interface ThemeInput {
   radius?: number;
   /** Spacing scale: `compact` ×0.75, `comfortable` ×1 (today), `spacious` ×1.25, rounded to 0.5px. */
   density?: Density;
-  /** What raises a surface: `flat` (today), or `lit` by one lamp. */
+  /** What raises a surface: `flat` (default), `lit` by one lamp, or `matte` on a neutral ground. */
   depth?: Depth;
   fonts?: ThemeFonts;
 }
@@ -224,11 +225,16 @@ export function createTheme(input: ThemeInput): Theme {
   }
   const radiusTokens = new Set(["shape.radius.none", "shape.radius.full"]);
   const build = (scheme: Scheme): FlatToken[] => {
-    const lit = options.depth === "lit" ? litTokens(scheme, options) : undefined;
+    const finish =
+      options.depth === "lit"
+        ? litTokens(scheme, options)
+        : options.depth === "matte"
+          ? matteTokens(scheme)
+          : undefined;
     return base.map(({ path, token }) => {
       const key = path.join(".");
-      const light = lit?.get(key);
-      if (light !== undefined) return { path, token: { ...token, $value: light } };
+      const override = finish?.get(key);
+      if (override !== undefined) return { path, token: { ...token, $value: override } };
       const solved = schemes[scheme].get(key);
       if (solved !== undefined)
         return { path, token: { ...token, $value: solved, $type: "color" } };
@@ -290,8 +296,8 @@ function normalize(input: unknown): Normalized {
   }
 
   const depth = record.depth ?? DEFAULT_THEME_INPUT.depth;
-  if (depth !== "flat" && depth !== "lit") {
-    throw new ThemeInputError(`"depth" must be "flat" or "lit"; got ${describe(depth)}`);
+  if (depth !== "flat" && depth !== "lit" && depth !== "matte") {
+    throw new ThemeInputError(`"depth" must be "flat", "lit" or "matte"; got ${describe(depth)}`);
   }
 
   const fontsInput = record.fonts ?? {};
@@ -430,7 +436,7 @@ function preferredColors(
   // By lamplight the page is darker than what is raised over it, in both schemes.
   const at = ramps.neutralAt;
   const surfaces: [string, Oklch][] =
-    depth === "flat"
+    depth !== "lit"
       ? []
       : light
         ? [
@@ -446,6 +452,23 @@ function preferredColors(
             ["surface.overlay", at(0.25, 0.008)],
             ["surface.sunken", at(0.14, 0.006)],
           ];
+  if (depth === "matte") {
+    // Set the surfaces before solving contrast so the text, accents and focus rings are
+    // measured against the actual grounds. The brand never tints the whole page.
+    const ink = light ? at(0.247, 0.024) : at(0.952, 0.006);
+    const card = light ? n("0") : at(0.228, 0.012);
+    surfaces.push(
+      ["color.background", light ? at(0.973, 0.006) : at(0.182, 0.009)],
+      ["color.foreground", ink],
+      ["color.card", card],
+      ["color.card-foreground", ink],
+      ["color.muted", light ? at(0.946, 0.009) : at(0.282, 0.014)],
+      ["color.border", light ? at(0.905, 0.011) : at(0.348, 0.015)],
+      ["surface.raised", card],
+      ["surface.overlay", light ? card : at(0.258, 0.013)],
+      ["surface.sunken", light ? at(0.955, 0.008) : at(0.156, 0.008)],
+    );
+  }
   const entries: [string, Oklch][] = [
     ["color.background", light ? n("0") : n("950")],
     ["color.foreground", light ? n("950") : n("50")],
@@ -471,6 +494,36 @@ function preferredColors(
     ...surfaces,
   ];
   return new Map(entries);
+}
+
+/** Matte uses the base theme's opaque overlays, no ambient image and no backdrop filter. */
+function matteTokens(scheme: Scheme): Map<string, string> {
+  const light = scheme === "light";
+  const shade = (offsets: string, day: number, night: number) =>
+    `${offsets} oklch(0 0 0 / ${light ? day : night})`;
+  const least = shade("0 1px 1px", 0.025, 0.08);
+  const small = shade("0 1px 2px", 0.04, 0.12);
+  const middle = shade("0 2px 5px -1px", 0.08, 0.2);
+  const large = shade("0 4px 12px -4px", 0.12, 0.28);
+  const most = shade("0 8px 24px -8px", 0.18, 0.4);
+  return new Map([
+    [
+      "surface.selected",
+      `color-mix(in oklab, var(--wui-color-primary) ${light ? 11 : 17}%, var(--wui-surface-raised))`,
+    ],
+    ["shadow.xs", least],
+    ["shadow.sm", small],
+    ["shadow.base", small],
+    ["shadow.md", middle],
+    ["shadow.lg", large],
+    ["shadow.xl", most],
+    ["shadow.2xl", most],
+    ["elevation.1", least],
+    ["elevation.2", small],
+    ["elevation.3", middle],
+    ["elevation.4", large],
+    ["elevation.5", most],
+  ]);
 }
 
 /**

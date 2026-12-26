@@ -12896,6 +12896,14 @@
             },
             {
               "kind": "field",
+              "name": "mediaTime",
+              "type": {
+                "text": "((value: number) => string) | undefined"
+              },
+              "description": "在定位容器或 Image 图层底部叠放单值 line 滑块。传入时间格式化函数，指向、拖动或键盘聚焦时显示当前位置和总时长。读屏文字由 formatValueText 指定。"
+            },
+            {
+              "kind": "field",
               "name": "lineWidth",
               "type": {
                 "text": "string | number | undefined"

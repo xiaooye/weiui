@@ -1552,7 +1552,7 @@ walks.
 
 - The element is Slider's root (`div` in other runtimes).
 - SliderMark: `data-part="mark"` on a `<div>`; value `data-value`.
-- Written by the element as needed: `<div data-part="line" class="wui-slider__line">`, `<div data-part="buffered" class="wui-slider__buffered">`, `<div data-part="range" class="wui-slider__played">`, `<div data-part="range" class="wui-slider__fill">`, `<div data-part="thumb" class="wui-slider__grip">`, `<div data-part="handle" class="wui-slider__handle">`, `<div data-part="thumb" class="wui-slider__thumb">`, `<span data-part="tooltip" class="wui-slider__tooltip">`, `<input data-part="hiddenInput">`.
+- Written by the element as needed: `<div data-part="line" class="wui-slider__line">`, `<div data-part="buffered" class="wui-slider__buffered">`, `<div data-part="range" class="wui-slider__played">`, `<div data-part="range" class="wui-slider__fill">`, `<div data-part="thumb" class="wui-slider__grip">`, `<div data-part="handle" class="wui-slider__handle">`, `<div data-part="thumb" class="wui-slider__thumb">`, `<span data-part="tooltip" class="wui-slider__tooltip">`, `<span class="wui-slider__clock">`, `<span class="wui-slider__duration">`, `<input data-part="hiddenInput">`.
 - Attributes: `min`, `max`, `step`, `origin`, `disabled`, `read-only`, `orientation`, `variant`, `buffered`, `rate`, `line-width`, `handle-size`, `label`, `show-tooltip`, `name`, `form`, `handle`, `value`.
 - Events: `value-change`, `valueCommit`.
 

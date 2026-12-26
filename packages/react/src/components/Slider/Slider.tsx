@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4227afbd4be19c68
+// @generated 8afbe7ed76e50c95
 "use client";
 import {
   announceFormValue,
@@ -69,6 +69,7 @@ export interface SliderProps<Value extends SliderValue = number>
     | "lineWidth"
     | "marks"
     | "max"
+    | "mediaTime"
     | "min"
     | "name"
     | "onValueChange"
@@ -134,6 +135,8 @@ export interface SliderProps<Value extends SliderValue = number>
   rate?: number;
   /** The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone. */
   formatValueText?: (value: number) => string;
+  /** 在定位容器或 Image 图层底部叠放单值 line 滑块。传入时间格式化函数，指向、拖动或键盘聚焦时显示当前位置和总时长。读屏文字由 formatValueText 指定。 */
+  mediaTime?: (value: number) => string;
   /** How thick a line is: pixels, or a CSS length. Default: 2 pixels, 4 for a finger. */
   lineWidth?: string | number;
   /**
@@ -203,6 +206,7 @@ export const Slider = /* @__PURE__ */ Object.assign(
       marks,
       rate,
       formatValueText,
+      mediaTime,
       lineWidth,
       handleSize,
       label,
@@ -281,6 +285,7 @@ export const Slider = /* @__PURE__ */ Object.assign(
           className={cn(
             "wui-slider",
             variant === "line" && "wui-slider--line",
+            variant === "line" && mediaTime != null && "wui-slider--media",
             orientation === "vertical" && !(variant === "line") && "wui-slider--vertical",
             sliderVariants.handle[handle],
             className,
@@ -440,6 +445,15 @@ export const Slider = /* @__PURE__ */ Object.assign(
               </>
             )}
           </div>
+          {variant === "line" && mediaTime != null ? (
+            <span aria-hidden="true" dir="ltr" className="wui-slider__clock">
+              {mediaTime(controller.getValues()?.[0] ?? 0)}
+              <span className="wui-slider__duration">
+                {" / "}
+                {mediaTime(max ?? 100)}
+              </span>
+            </span>
+          ) : null}
           {name != null ? (
             <input
               {...domProps<ComponentPropsWithoutRef<"input">>(

@@ -27,6 +27,7 @@ import {
   from,
   get,
   ifElse,
+  invoke,
   listens,
   none,
   not,
@@ -41,6 +42,7 @@ import {
 import { formAnchor, formAnchorEffect, formValidity } from "./form-values";
 
 const line = eq(prop("variant"), "line");
+const media = and(line, defined(prop("mediaTime")));
 const valueAt = (index: number) => get(call("getValues"), String(index));
 
 /** The thumb of the value at `index`, while there is one. */
@@ -147,6 +149,7 @@ export const slider = blueprint({
       class: [
         "wui-slider",
         { class: "wui-slider--line", when: line },
+        { class: "wui-slider--media", when: media },
         {
           class: "wui-slider--vertical",
           when: and(eq(prop("orientation"), "vertical"), not(line)),
@@ -165,6 +168,11 @@ export const slider = blueprint({
         "--wui-slider-dot": core("cssLength", prop("handleSize")),
       },
       props: {
+        mediaTime: {
+          type: { core: "(value: number) => string" },
+          description:
+            "在定位容器或 Image 图层底部叠放单值 line 滑块。传入时间格式化函数，指向、拖动或键盘聚焦时显示当前位置和总时长。读屏文字由 formatValueText 指定。",
+        },
         lineWidth: {
           type: "string | number",
           description:
@@ -240,6 +248,19 @@ export const slider = blueprint({
             ),
           ],
         }),
+        when(media, [
+          el("span", {
+            class: ["wui-slider__clock"],
+            attrs: { "aria-hidden": "true", dir: "ltr" },
+            children: [
+              text(invoke(prop("mediaTime"), fallback(valueAt(0), 0))),
+              el("span", {
+                class: ["wui-slider__duration"],
+                children: [text(" / "), text(invoke(prop("mediaTime"), fallback(prop("max"), 100)))],
+              }),
+            ],
+          }),
+        ]),
         when(defined(prop("name")), [
           el("input", {
             part: "hiddenInput",
