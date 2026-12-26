@@ -493,9 +493,37 @@ export function createScrollAreaController(options: ScrollAreaOptions = {}): Scr
 
   /* The reader's own scrolling. */
   let touching = false;
+  let swipeFrom: number | undefined;
+  // A browser can leave two pages in view after a swipe. Only settle a full-width centre
+  // snap, once the finger and the momentum are gone, before remembering the visible item.
+  const settlePage = () => {
+    if (!viewport || !content || vertical || target || glide || lists.size || live(options.follow))
+      return;
+    const { size, top, before, after } = view;
+    if (!size || before || after || top <= SLIVER || top >= length - size - SLIVER) return;
+    const count = content.childElementCount;
+    if (count < 2) return;
+    const width = length / count;
+    const index = Math.round(top / width);
+    const goal = index * width;
+    if (Math.abs(width - size) > SLIVER || Math.abs(top - goal) <= SLIVER) return;
+    const snap = face()?.scrollSnapType;
+    if ((snap !== "inline mandatory" && snap !== "x mandatory") || read() !== top) return;
+    const owner = viewport.ownerDocument.defaultView;
+    const page = content.children.item(index);
+    if (!owner || !(page instanceof owner.HTMLElement)) return;
+    const style = owner.getComputedStyle(page);
+    if (style.scrollSnapAlign !== "center" || style.scrollSnapStop !== "always") return;
+    const box = boxIn(viewport, page, false, mirrored);
+    if (Math.abs(box.size - size) > SLIVER || Math.abs(box.top - goal) > SLIVER) return;
+    put(box.top);
+    stale = true;
+  };
   let resting = () => {};
   const rest = () => {
     if (touching) return;
+    if (swipeFrom !== undefined && Math.abs(view.top - swipeFrom) > SLIVER) settlePage();
+    swipeFrom = undefined;
     view = { ...view, moving: false };
     keep();
     for (const list of lists) list.moved();
@@ -623,6 +651,7 @@ export function createScrollAreaController(options: ScrollAreaOptions = {}): Scr
   /** It scrolls the other way from now on: the page is asked again, and the reader put back. */
   const turn = () => {
     vertical = isVertical();
+    swipeFrom = undefined;
     view = { ...view, top: 0, size: 0, moving: false };
     stale = false;
     viewport?.scrollTo({ left: 0, top: 0, behavior: "instant" });
@@ -738,12 +767,15 @@ export function createScrollAreaController(options: ScrollAreaOptions = {}): Scr
       } else sized([{ target: element } as unknown as ResizeObserverEntry]);
       const quiet = { passive: true };
       const act = () => {
+        swipeFrom = undefined;
         target = undefined;
         stopGlide();
       };
-      const lift = () => {
+      const lift = (event: Event) => {
         touching = false;
-        if (view.moving) restSoon();
+        if (event.type === "touchcancel") swipeFrom = undefined;
+        if (view.moving || (swipeFrom !== undefined && view.top !== swipeFrom)) restSoon();
+        else swipeFrom = undefined;
       };
       const stops = [
         listen(element, "scroll", scrolled, quiet),
@@ -754,8 +786,9 @@ export function createScrollAreaController(options: ScrollAreaOptions = {}): Scr
           element,
           "touchstart",
           () => {
-            touching = true;
             act();
+            if (!vertical && !touching) swipeFrom = view.top;
+            touching = true;
           },
           quiet,
         ),
@@ -777,6 +810,7 @@ export function createScrollAreaController(options: ScrollAreaOptions = {}): Scr
         apart = false;
         late = undefined;
         touching = false;
+        swipeFrom = undefined;
         viewport = undefined;
         content = undefined;
         view = { ...view, size: 0, moving: false };
