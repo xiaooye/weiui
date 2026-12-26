@@ -46,6 +46,7 @@
     --wui-app-shell-lead: max(0px, var(--wui-app-shell-before) - var(--wui-app-shell-nav, 0px));
     /* How far an island floats from the edge of the window, and the room beside the content. */
     --wui-app-shell-gap: 0.625rem;
+    --wui-app-shell-player-room: var(--wui-app-shell-player, 0px);
     --wui-app-shell-gutter: var(--wui-spacing-8);
     display: block;
     position: relative;
@@ -58,6 +59,18 @@
   }
   .wui-app-shell:is([data-layout="desk"], [data-layout="wide"]) {
     --wui-app-shell-gap: 0.875rem;
+  }
+  /* The frame gives the minimum in pixels. As text grows, keep space for
+   * two lines, the controls and the seek bar. On desktop the gap outside
+   * the dock grows too. Scroll insets and the lifted dock share this size. */
+  .wui-app-shell[data-dock]:not([data-layout="phone"], [data-layout="phone-wide"]) {
+    --wui-app-shell-player-room: max(
+      var(--wui-app-shell-player, 0px),
+      calc(2.75rem + 24px + var(--wui-app-shell-gap))
+    );
+  }
+  .wui-app-shell[data-dock][data-player][data-layout="phone"] {
+    --wui-app-shell-player-room: max(var(--wui-app-shell-player, 0px), calc(2.875rem + 14px));
   }
   .wui-app-shell:dir(rtl) {
     --wui-app-shell-before: env(safe-area-inset-right, 0px);
@@ -631,7 +644,7 @@
     block-size: 100%;
     overflow: hidden auto;
     padding-block-end: calc(
-      var(--wui-app-shell-player, 0px) +
+      var(--wui-app-shell-player-room, 0px) +
       var(--wui-app-shell-below) +
       var(--wui-spacing-4)
     );
@@ -784,7 +797,7 @@
   }
   .wui-app-shell :is(.wui-app-shell__main, .wui-app-shell__pane-body) {
     --wui-app-shell-end: calc(
-      var(--wui-app-shell-player, 0px) +
+      var(--wui-app-shell-player-room, 0px) +
       var(--wui-app-shell-below) +
       var(--wui-spacing-2)
     );
@@ -1010,7 +1023,7 @@
   }
   /* The dock stands beside this one, not over it. */
   .wui-app-shell__pane[data-kind="stay"]:not([data-cover]) {
-    --wui-app-shell-player: 0px;
+    --wui-app-shell-player-room: 0px;
   }
   .wui-app-shell__pane:not([data-cover]) {
     /* A group of rows in it stands on the island itself, edge to edge. */
@@ -1106,7 +1119,7 @@
       );
     max-inline-size: 66rem;
     margin-inline: auto;
-    block-size: calc(var(--wui-app-shell-player, 0px) - var(--wui-app-shell-gap));
+    block-size: calc(var(--wui-app-shell-player-room, 0px) - var(--wui-app-shell-gap));
     padding-inline: var(--wui-spacing-3) var(--wui-spacing-4);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1141,7 +1154,7 @@
     --wui-app-shell-gutter: var(--wui-spacing-4);
     /* Under the dock: the home indicator may touch the room that is left there. */
     --wui-app-shell-under: max(var(--wui-app-shell-gap), var(--wui-app-shell-below) - 0.5rem);
-    --wui-app-shell-stack: calc(var(--wui-app-shell-player, 0px) + var(--wui-app-shell-base, 0px));
+    --wui-app-shell-stack: calc(var(--wui-app-shell-player-room, 0px) + var(--wui-app-shell-base, 0px));
   }
   /* It goes down out of the window. A variable of the shell would be handed on to all of the page,
      which the browser looks at again then, in the middle of a scroll. */
@@ -1212,7 +1225,7 @@
     inset-inline: calc(var(--wui-app-shell-gap) + var(--wui-app-shell-before))
       calc(var(--wui-app-shell-gap) + var(--wui-app-shell-after));
     max-inline-size: none;
-    block-size: var(--wui-app-shell-player, 0px);
+    block-size: var(--wui-app-shell-player-room, 0px);
     padding: 0;
     /* A finger that goes up on it opens the player. */
     touch-action: pan-x pinch-zoom;
@@ -1280,7 +1293,7 @@
   }
 
   .wui-app-shell[data-layout="phone"] .wui-app-shell__main {
-    --wui-app-shell-dock: calc(var(--wui-app-shell-player, 0px) + var(--wui-app-shell-base, 0px));
+    --wui-app-shell-dock: calc(var(--wui-app-shell-player-room, 0px) + var(--wui-app-shell-base, 0px));
     inset-block: var(--wui-app-shell-above) 0;
   }
   .wui-app-shell[data-layout="phone"] :is(.wui-app-shell__main, .wui-app-shell__pane-body) {
@@ -1313,7 +1326,7 @@
     padding-inline: var(--wui-spacing-4);
   }
   .wui-app-shell[data-layout="phone"] .wui-app-shell__pane-body {
-    --wui-app-shell-dock: calc(var(--wui-app-shell-player, 0px) + var(--wui-app-shell-base, 0px));
+    --wui-app-shell-dock: calc(var(--wui-app-shell-player-room, 0px) + var(--wui-app-shell-base, 0px));
   }
   /* Its dock is out of the window. */
   .wui-app-shell[data-layout="phone"]:not([data-actions])
@@ -1461,7 +1474,7 @@
     z-index: calc(var(--wui-zIndex-modal) + 1);
     inset: auto 0 0;
     inline-size: auto;
-    block-size: calc(var(--wui-app-shell-player, 0px) + var(--wui-app-shell-below));
+    block-size: calc(var(--wui-app-shell-player-room, 0px) + var(--wui-app-shell-below));
     margin: 0;
     max-inline-size: none;
     padding-block: 0 var(--wui-app-shell-below);
