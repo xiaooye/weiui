@@ -285,6 +285,15 @@
       --wui-slider-below: 20px;
     }
   }
+  /* Slider variant="line" data-hit-area="above" keeps the controls below the line in reach.
+     The grip and its hint move together without changing the track's place in the layout. */
+  .wui-slider--line[data-hit-area="above"]:not(.wui-slider--media, [data-readonly]) {
+    --wui-slider-below: 8px;
+    --wui-slider-above: max(
+      0px,
+      max(44px, var(--wui-size-target)) - var(--wui-slider-line) - var(--wui-slider-below)
+    );
+  }
   .wui-slider__hint {
     position: absolute;
     inset-block-end: calc(100% + var(--wui-slider-above) + var(--wui-spacing-2));
