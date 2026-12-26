@@ -60,8 +60,8 @@
     padding: var(--wui-spacing-4);
   }
 
-  /* Plain: no tray, line or raised tab. The selected tab is told by its color and weight; its
-     panel follows at once, unpadded, and takes the height the tabs leave. */
+  /* Plain: no tray or raised tab. The panel follows immediately, unpadded, and takes the
+     height the tabs leave. Matte marks selection without changing the width of the text. */
   .wui-tabs--plain {
     flex: 1 1 auto;
     gap: 0;
@@ -74,12 +74,14 @@
     /* What the first tab says begins where the text around it does. */
     max-inline-size: calc(100% + var(--wui-spacing-2\.5));
     margin-inline-start: calc(-1 * var(--wui-spacing-2\.5));
-    gap: 0;
+    flex-shrink: 0;
+    gap: 0 var(--wui-tabs-plain-gap, 0px);
     padding: 0;
     background-color: transparent;
     border: 0;
   }
   .wui-tabs__trigger--plain {
+    position: relative;
     min-block-size: max(44px, var(--wui-size-target));
     min-inline-size: max(44px, var(--wui-size-target));
     padding-inline: var(--wui-spacing-2\.5);
@@ -87,7 +89,19 @@
   .wui-tabs__trigger--plain[aria-selected="true"] {
     background-color: transparent;
     box-shadow: none;
-    font-weight: var(--wui-font-weight-semibold);
+    font-weight: var(--wui-tabs-plain-selected-weight, var(--wui-font-weight-semibold));
+  }
+  .wui-tabs__trigger--plain[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    margin-inline: auto;
+    inset-block-end: 4px;
+    inline-size: clamp(18px, 1.25em, 32px);
+    block-size: 3px;
+    border-radius: var(--wui-shape-radius-full);
+    background-color: var(--wui-tabs-plain-indicator, transparent);
+    pointer-events: none;
   }
   .wui-tabs__content--plain {
     flex: 1 1 auto;
@@ -108,6 +122,8 @@
     /* The fade follows the scroll and moves nothing: it stays under reduced motion. */
     --wui-motion-reduced-animation: wui-tabs-fade-start, wui-tabs-fade-end;
     flex-wrap: nowrap;
+    min-inline-size: 0;
+    scroll-padding-inline: min(10%, var(--wui-spacing-3));
     overflow: auto hidden;
     overscroll-behavior-inline: contain;
     scrollbar-width: none;
@@ -174,6 +190,9 @@
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
+    }
+    .wui-tabs__trigger--plain[aria-selected="true"]::after {
+      content: none;
     }
     .wui-tabs__trigger:disabled {
       color: GrayText;

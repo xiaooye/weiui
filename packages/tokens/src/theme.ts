@@ -229,7 +229,7 @@ export function createTheme(input: ThemeInput): Theme {
       options.depth === "lit"
         ? litTokens(scheme, options)
         : options.depth === "matte"
-          ? matteTokens(scheme)
+          ? matteTokens(scheme, schemes[scheme])
           : undefined;
     return base.map(({ path, token }) => {
       const key = path.join(".");
@@ -497,7 +497,7 @@ function preferredColors(
 }
 
 /** Matte uses the base theme's opaque overlays, no ambient image and no backdrop filter. */
-function matteTokens(scheme: Scheme): Map<string, string> {
+function matteTokens(scheme: Scheme, colors: ReadonlyMap<string, string>): Map<string, string> {
   const light = scheme === "light";
   const shade = (offsets: string, day: number, night: number) =>
     `${offsets} oklch(0 0 0 / ${light ? day : night})`;
@@ -511,6 +511,12 @@ function matteTokens(scheme: Scheme): Map<string, string> {
       "surface.selected",
       `color-mix(in oklab, var(--wui-color-primary) ${light ? 11 : 17}%, var(--wui-surface-raised))`,
     ],
+    // Use each scheme's solved colors even when .dark starts below the theme root.
+    ["switch.thumb-off", colors.get("color.muted-foreground") as string],
+    ["switch.min-target", "44px"],
+    ["tabs.plain-indicator", colors.get("color.primary") as string],
+    ["tabs.plain-gap", "clamp(6px, 0.5rem, 12px)"],
+    ["tabs.plain-selected-weight", "var(--wui-font-weight-medium)"],
     ["shadow.xs", least],
     ["shadow.sm", small],
     ["shadow.base", small],

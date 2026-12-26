@@ -39,6 +39,15 @@
     "accent": { "$value": "none" },
     "ambient": { "$value": "none" }
   },
+  "tabs": {
+    "plain-gap": { "$value": "0px" },
+    "plain-indicator": { "$value": "transparent" },
+    "plain-selected-weight": { "$value": "var(--wui-font-weight-semibold)" }
+  },
+  "switch": {
+    "thumb-off": { "$value": "currentColor" },
+    "min-target": { "$value": "0px" }
+  },
   "elevation": {
     "0": { "$value": "none" },
     "1": { "$value": "{shadow.xs}" },
