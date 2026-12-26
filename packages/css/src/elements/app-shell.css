@@ -1033,6 +1033,13 @@
     --wui-list-group-inset-end: 0px;
     background-color: var(--wui-surface-raised);
   }
+  /* AppShellPane data-empty-surface="canvas" keeps the empty reading column on the dark
+     page's ground. Its edge and the room it reserves for the next entry stay in place. */
+  :root.dark
+    .wui-app-shell:is([data-layout="narrow"], [data-layout="desk"], [data-layout="wide"])
+    .wui-app-shell__pane[data-kind="read"][data-empty-surface="canvas"]:not([data-cover]) {
+    background-color: var(--wui-color-background);
+  }
   .wui-app-shell__pane[data-cover] {
     inset-block: calc(
         var(--wui-app-shell-above) +
