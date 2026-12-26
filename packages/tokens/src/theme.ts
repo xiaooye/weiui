@@ -50,6 +50,8 @@ export interface ThemeInput {
   density?: Density;
   /** What raises a surface: `flat` (default), `lit` by one lamp, or `matte` on a neutral ground. */
   depth?: Depth;
+  /** Use a pure black canvas without ambient light in the dark scheme. Defaults to false. */
+  oled?: boolean;
   fonts?: ThemeFonts;
 }
 
@@ -93,6 +95,8 @@ export interface ThemeAdjustment {
 }
 
 export interface Theme {
+  /** A page theme paints its dark canvas and fullscreen backdrop black when enabled. */
+  oled?: boolean;
   /** Every token the package emits, with the light scheme's values. */
   light: FlatToken[];
   /** Every token the package emits, with the dark scheme's values. */
@@ -119,6 +123,7 @@ export const DEFAULT_THEME_INPUT: Readonly<Required<Omit<ThemeInput, "fonts">>> 
   radius: 1,
   density: "comfortable",
   depth: "flat",
+  oled: false,
   fonts: {
     sans: "'Inter', system-ui, sans-serif",
     mono: "'JetBrains Mono', monospace",
@@ -127,7 +132,8 @@ export const DEFAULT_THEME_INPUT: Readonly<Required<Omit<ThemeInput, "fonts">>> 
 };
 
 const DENSITY_SCALE: Record<Density, number> = { compact: 0.75, comfortable: 1, spacious: 1.25 };
-const INPUT_KEYS = ["brand", "neutral", "radius", "density", "depth", "fonts"];
+const INPUT_KEYS = ["brand", "neutral", "radius", "density", "depth", "oled", "fonts"];
+const OLED_BLACK = "#000000";
 const FONT_KEYS = ["sans", "mono", "display"] as const;
 /** Solved ratios clear their target by this much, so rounding in any consumer's math cannot tip them under. */
 const MARGIN = 0.01;
@@ -203,6 +209,7 @@ interface Normalized {
   radius: number;
   density: Density;
   depth: Depth;
+  oled: boolean;
   fonts: Required<ThemeFonts>;
 }
 
@@ -221,7 +228,7 @@ export function createTheme(input: ThemeInput): Theme {
   const schemes = {} as Record<Scheme, Map<string, string>>;
   for (const scheme of ["light", "dark"] as const) {
     const preferred = preferredColors(scheme, ramps, template, options.depth);
-    schemes[scheme] = solveScheme(scheme, preferred, adjustments, pairs);
+    schemes[scheme] = solveScheme(scheme, preferred, adjustments, pairs, options.oled);
   }
   const radiusTokens = new Set(["shape.radius.none", "shape.radius.full"]);
   const build = (scheme: Scheme): FlatToken[] => {
@@ -231,6 +238,7 @@ export function createTheme(input: ThemeInput): Theme {
         : options.depth === "matte"
           ? matteTokens(scheme, schemes[scheme])
           : undefined;
+    if (options.oled && scheme === "dark") finish?.set("surface.ambient", "none");
     return base.map(({ path, token }) => {
       const key = path.join(".");
       const override = finish?.get(key);
@@ -257,7 +265,9 @@ export function createTheme(input: ThemeInput): Theme {
       return { path, token: { ...token } };
     });
   };
-  return { light: build("light"), dark: build("dark"), pairs, adjustments };
+  const theme: Theme = { light: build("light"), dark: build("dark"), pairs, adjustments };
+  if (options.oled) theme.oled = true;
+  return theme;
 }
 
 // --- input ------------------------------------------------------------------------------------
@@ -299,6 +309,10 @@ function normalize(input: unknown): Normalized {
   if (depth !== "flat" && depth !== "lit" && depth !== "matte") {
     throw new ThemeInputError(`"depth" must be "flat", "lit" or "matte"; got ${describe(depth)}`);
   }
+  const oled = record.oled ?? DEFAULT_THEME_INPUT.oled;
+  if (typeof oled !== "boolean") {
+    throw new ThemeInputError(`"oled" must be a boolean; got ${describe(oled)}`);
+  }
 
   const fontsInput = record.fonts ?? {};
   if (typeof fontsInput !== "object" || fontsInput === null || Array.isArray(fontsInput)) {
@@ -329,7 +343,7 @@ function normalize(input: unknown): Normalized {
       fontRecord.sans === undefined ? DEFAULT_THEME_INPUT.fonts.display : sans,
     ),
   };
-  return { brand, neutral, radius, density: density as Density, depth, fonts };
+  return { brand, neutral, radius, density: density as Density, depth, oled, fonts };
 }
 
 function readColor(name: string, value: unknown): Oklch {
@@ -685,6 +699,7 @@ function solveScheme(
   preferred: Map<string, Oklch>,
   adjustments: ThemeAdjustment[],
   pairs: ThemePair[],
+  oled: boolean,
 ): Map<string, string> {
   const out = new Map<string, Emitted>();
   const want = (key: string) => preferred.get(key) as Oklch;
@@ -706,6 +721,10 @@ function solveScheme(
 
   // Surfaces are the fixed points; everything drawn on them is solved against them.
   for (const key of SURFACES) {
+    if (oled && scheme === "dark" && key === "color.background") {
+      out.set(key, { value: OLED_BLACK, luminance: 0 });
+      continue;
+    }
     out.set(key, emit(want(key)));
     note(key, want(key), "mapped into the sRGB gamut");
   }
@@ -905,10 +924,24 @@ export function themeToCss(theme: Theme, comment?: string, name?: string): strin
   }
   lines.push("  }", "", scheme.dark);
   for (const { path, token } of theme.dark) {
-    if (light.get(path.join(".")) !== token.$value) {
+    const key = path.join(".");
+    if (light.get(key) !== token.$value || (theme.oled && key === "surface.ambient")) {
       lines.push(`    ${pathToCssVar(path)}: ${token.$value};`);
     }
   }
-  lines.push("  }", "}", "");
+  lines.push("  }");
+  // Only the page owns the safe areas and fullscreen backdrop. A named region stays local.
+  if (theme.oled && name === undefined) {
+    lines.push(
+      "",
+      "  :root.dark, :root.dark > body {",
+      "    background: var(--wui-color-background);",
+      "  }",
+      "  :root.dark:fullscreen::backdrop, :root.dark :fullscreen::backdrop {",
+      `    background: ${OLED_BLACK};`,
+      "  }",
+    );
+  }
+  lines.push("}", "");
   return lines.join("\n");
 }
