@@ -144,11 +144,11 @@ export function fieldDescribedBy(
   existing: string | undefined,
 ): string | undefined {
   if (!field) return existing;
-  const list: string[] = [];
-  if (existing) list.push(existing);
-  if (field.hasDescription) list.push(field.descriptionId);
-  if (field.hasError) list.push(field.errorId);
-  if (field.hasSuccess) list.push(field.successId);
+  // FieldControl may already have wired the control. Only HTML ASCII whitespace separates IDs.
+  const list = existing ? [...new Set(existing.match(/[^\t\n\f\r ]+/g) ?? [])] : [];
+  if (field.hasDescription && !list.includes(field.descriptionId)) list.push(field.descriptionId);
+  if (field.hasError && !list.includes(field.errorId)) list.push(field.errorId);
+  if (field.hasSuccess && !list.includes(field.successId)) list.push(field.successId);
   return list.length > 0 ? list.join(" ") : undefined;
 }
 
