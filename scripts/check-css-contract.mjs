@@ -114,6 +114,11 @@ export const EXCEPTIONS = [
       "Core's AI announcer creates its own live region, with no controller in the specification.",
     evidence: "packages/core/src/ai/announcer.ts",
   },
+  {
+    attribute: "data-wui-theme-portal",
+    reason: "React restores the nearest local theme outside the component tree at a portal target.",
+    evidence: "packages/react/src/headless/utils/popup-portal.tsx",
+  },
   // Set by the consumer on an ancestor: documented switches of the stylesheet.
   {
     attribute: "data-wui-density",
