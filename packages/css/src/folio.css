@@ -97,6 +97,19 @@
   .wui-switch {
     --wui-switch-min-target: 44px;
   }
+  /* An accessible name alone is not a clickable label. Reserve the whole
+     target in layout, then let the native input receive every press in it. */
+  :is(.wui-checkbox__row, .wui-radio__row):not(label *):has(> input:only-child) {
+    position: relative;
+    min-inline-size: max(44px, var(--wui-size-target));
+    min-block-size: max(44px, var(--wui-size-target));
+    justify-content: center;
+    & > input::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
   @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     .wui-tabs__list--scroll {
       animation: none;
