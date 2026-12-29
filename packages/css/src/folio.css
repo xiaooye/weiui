@@ -110,6 +110,24 @@
       inset: 0;
     }
   }
+  /* Keep the row pitch of the chosen size (including textarea rows), but
+     avoid the focus zoom of small editable text on touch screens. */
+  @media (pointer: coarse) {
+    :is(input.wui-input, textarea.wui-input, .wui-input-number__input) {
+      --wui-field-type: var(--wui-font-size-sm);
+      &.wui-input--sm {
+        --wui-field-type: var(--wui-font-size-xs);
+      }
+      &.wui-input--lg {
+        --wui-field-type: var(--wui-font-size-base);
+      }
+      &.wui-input--bare {
+        --wui-field-type: var(--wui-font-size-lg);
+      }
+      font-size: max(16px, var(--wui-field-type));
+      line-height: max(1em, calc(var(--wui-field-type) * var(--wui-font-lineHeight-normal)));
+    }
+  }
   @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     .wui-tabs__list--scroll {
       animation: none;

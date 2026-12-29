@@ -8,6 +8,10 @@ import type { ReactNode } from "react";
 // Provider
 
 // New components
+
+export { FilterBar, type FilterBarItem, type FilterBarProps } from "./compositions/FilterBar";
+export { LoadState, type LoadStateProps, type LoadStateAction } from "./compositions/LoadState";
+export { MediaItem, type MediaItemProps, type MediaFrame } from "./compositions/MediaItem";
 export type { AppShellDockPull, ScrollPlace, SpacingInset, ToastPosition } from "@weiui/core";
 export { Alert, AlertDescription, type AlertProps, AlertTitle } from "./components/Alert";
 export {
