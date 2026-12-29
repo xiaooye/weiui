@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 47bf690a607d3e06
+// @generated 69f2416b8f83a943
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -1640,7 +1640,13 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     name: "Prose",
     tag: "wui-prose",
     file: "prose",
-    attributes: { size: "size", measure: "measure", indent: "indent" },
+    attributes: {
+      fontFamily: "font-family",
+      leading: "leading",
+      size: "size",
+      measure: "measure",
+      indent: "indent",
+    },
     properties: ["mark", "phrases", "onPhrase"],
     inner: [
       { slot: "default" },

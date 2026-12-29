@@ -39,12 +39,22 @@ export const prose = blueprint({
         { class: "wui-prose--xl", when: eq(prop("size"), "xl") },
         { class: "wui-prose--indent", when: prop("indent") },
         { class: "wui-prose--measure", when: defined(prop("measure")) },
+        { class: "wui-prose--font-{fontFamily}", when: defined(prop("fontFamily")) },
+        { class: "wui-prose--leading-{leading}", when: defined(prop("leading")) },
       ],
       style: {
         "--wui-prose-size": core("proseFontSize", prop("size")),
         "--wui-prose-measure": core("cssLength", prop("measure")),
       },
       props: {
+        fontFamily: {
+          type: { oneOf: ["sans", "serif", "mono", "display"] },
+          description: "Font family for the article. Unset: inherit the surrounding typeface.",
+        },
+        leading: {
+          type: { oneOf: ["tight", "snug", "normal", "relaxed", "loose"] },
+          description: "Line height from the type scale. Unset: follow size and indent.",
+        },
         size: {
           type: { core: "ProseSize" },
           default: "base",

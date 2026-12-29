@@ -1364,7 +1364,7 @@ walks.
 `import { defineProse } from "@weiui/elements/prose";` Class `WuiProseElement`.
 
 - The element is Prose's root (`div` in other runtimes).
-- Attributes: `size`, `measure`, `indent`.
+- Attributes: `font-family`, `leading`, `size`, `measure`, `indent`.
 - Events: `phrase-press`.
 
 ```html

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/prose.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e7cda5170889069b
+// @generated 214caf70496402b8
 import {
   cssLength,
   type ProsePhrase,
@@ -47,6 +47,16 @@ const family: Family = {
               (x.p("size") as unknown) === "xl" ? "wui-prose--xl" : undefined,
               x.p("indent") ? "wui-prose--indent" : undefined,
               x.p("measure") !== undefined ? "wui-prose--measure" : undefined,
+              x.p("fontFamily") !== undefined
+                ? x.p("fontFamily") === undefined || x.p("fontFamily") === null
+                  ? undefined
+                  : `wui-prose--font-${x.p("fontFamily")}`
+                : undefined,
+              x.p("leading") !== undefined
+                ? x.p("leading") === undefined || x.p("leading") === null
+                  ? undefined
+                  : `wui-prose--leading-${x.p("leading")}`
+                : undefined,
             ],
             {
               s: {
@@ -82,6 +92,8 @@ const family: Family = {
       mark: [16],
       phrases: [24],
       onPhrase: [16],
+      fontFamily: [2],
+      leading: [2],
       size: [6, "base"],
       measure: [6],
       indent: [1, false],
@@ -149,6 +161,12 @@ export class WuiProseElement extends WuiElement<WuiProseEventMap> {
    * no part in it: give those who use one a button that does the same.
    */
   declare onPhrase: ((index: number, phrase: ProsePhrase) => void) | undefined;
+
+  /** Font family for the article. Unset: inherit the surrounding typeface. */
+  declare fontFamily: "sans" | "serif" | "mono" | "display" | undefined;
+
+  /** Line height from the type scale. Unset: follow size and indent. */
+  declare leading: "tight" | "snug" | "normal" | "relaxed" | "loose" | undefined;
 
   /**
    * How big its words are, and what goes with that: `base` for a post, `lg` for an article, `xl`

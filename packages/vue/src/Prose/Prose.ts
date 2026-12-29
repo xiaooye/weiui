@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/prose.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 22df44cddfe24429
+// @generated fb16fc7bb00f0b9d
 import {
   createProseController,
   cssLength,
@@ -38,6 +38,10 @@ export const Prose = /* @__PURE__ */ defineComponent({
      * has no part in it: give those who use one a button that does the same.
      */
     onPhrase: { type: Function as PropType<(index: number, phrase: ProsePhrase) => void> },
+    /** Font family for the article. Unset: inherit the surrounding typeface. */
+    fontFamily: { type: String as PropType<"sans" | "serif" | "mono" | "display"> },
+    /** Line height from the type scale. Unset: follow size and indent. */
+    leading: { type: String as PropType<"tight" | "snug" | "normal" | "relaxed" | "loose"> },
     /**
      * How big its words are, and what goes with that: `base` for a post, `lg` for an article,
      * `xl` for a book, or a number of pixels its reader picked, which grows with the browser's
@@ -98,6 +102,12 @@ export const Prose = /* @__PURE__ */ defineComponent({
               props.size === "xl" && "wui-prose--xl",
               props.indent && "wui-prose--indent",
               props.measure !== undefined && "wui-prose--measure",
+              props.fontFamily !== undefined &&
+                props.fontFamily !== undefined &&
+                `wui-prose--font-${props.fontFamily}`,
+              props.leading !== undefined &&
+                props.leading !== undefined &&
+                `wui-prose--leading-${props.leading}`,
               attrs.class,
             ],
           },

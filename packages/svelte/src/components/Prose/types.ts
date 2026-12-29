@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/prose.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated cad4b512e851b969
+// @generated dd744ec984e98fb3
 import type { ProsePhrase, ProseSize } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -7,7 +7,16 @@ import type { SvelteHTMLElements } from "svelte/elements";
 export interface ProseProps
   extends Omit<
     SvelteHTMLElements["div"],
-    "children" | "mark" | "phrases" | "onPhrase" | "size" | "measure" | "indent" | "selection"
+    | "children"
+    | "mark"
+    | "phrases"
+    | "onPhrase"
+    | "fontFamily"
+    | "leading"
+    | "size"
+    | "measure"
+    | "indent"
+    | "selection"
   > {
   /**
    * The words to mark, as the sentence being read aloud: `from` one character up to another,
@@ -25,6 +34,10 @@ export interface ProseProps
    * no part in it: give those who use one a button that does the same.
    */
   onPhrase?: (index: number, phrase: ProsePhrase) => void;
+  /** Font family for the article. Unset: inherit the surrounding typeface. */
+  fontFamily?: "sans" | "serif" | "mono" | "display";
+  /** Line height from the type scale. Unset: follow size and indent. */
+  leading?: "tight" | "snug" | "normal" | "relaxed" | "loose";
   /**
    * How big its words are, and what goes with that: `base` for a post, `lg` for an article, `xl`
    * for a book, or a number of pixels its reader picked, which grows with the browser's own text

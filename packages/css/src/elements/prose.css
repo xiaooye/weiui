@@ -30,6 +30,41 @@
   .wui-prose--indent {
     text-align: justify;
   }
+  .wui-prose--font-sans {
+    font-family: var(--wui-font-family-sans);
+  }
+  .wui-prose--font-serif {
+    font-family: var(
+      --wui-font-family-serif,
+      Georgia,
+      "Songti SC",
+      STSong,
+      SimSun,
+      "Noto Serif CJK SC",
+      serif
+    );
+  }
+  .wui-prose--font-mono {
+    font-family: var(--wui-font-family-mono);
+  }
+  .wui-prose--font-display {
+    font-family: var(--wui-font-family-display);
+  }
+  .wui-prose--leading-tight {
+    line-height: var(--wui-font-lineHeight-tight);
+  }
+  .wui-prose--leading-snug {
+    line-height: var(--wui-font-lineHeight-snug);
+  }
+  .wui-prose--leading-normal {
+    line-height: var(--wui-font-lineHeight-normal);
+  }
+  .wui-prose--leading-relaxed {
+    line-height: var(--wui-font-lineHeight-relaxed);
+  }
+  .wui-prose--leading-loose {
+    line-height: var(--wui-font-lineHeight-loose);
+  }
   .wui-prose--measure {
     inline-size: 100%;
     max-inline-size: var(--wui-prose-measure);

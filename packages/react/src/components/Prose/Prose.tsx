@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/prose.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 59d6727cbab91dc1
+// @generated 25b31e59db6c69b2
 "use client";
 import {
   cssLength,
@@ -31,7 +31,16 @@ const ProseContext = /* @__PURE__ */ createContext<{ readonly controller: ProseC
 export interface ProseProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
-    "children" | "indent" | "mark" | "measure" | "onPhrase" | "phrases" | "selection" | "size"
+    | "children"
+    | "fontFamily"
+    | "indent"
+    | "leading"
+    | "mark"
+    | "measure"
+    | "onPhrase"
+    | "phrases"
+    | "selection"
+    | "size"
   > {
   /**
    * The words to mark, as the sentence being read aloud: `from` one character up to another,
@@ -49,6 +58,10 @@ export interface ProseProps
    * in it: give those who use one a button that does the same.
    */
   onPhrase?: (index: number, phrase: ProsePhrase) => void;
+  /** Font family for the article. Unset: inherit the surrounding typeface. */
+  fontFamily?: "sans" | "serif" | "mono" | "display";
+  /** Line height from the type scale. Unset: follow size and indent. */
+  leading?: "tight" | "snug" | "normal" | "relaxed" | "loose";
   /**
    * How big its words are, and what goes with that: `base` for a post, `lg` for an article, `xl`
    * for a book, or a number of pixels its reader picked, which grows with the browser's own text
@@ -82,6 +95,8 @@ export const Prose = /* @__PURE__ */ Object.assign(
       mark,
       phrases,
       onPhrase,
+      fontFamily,
+      leading,
       size = "base",
       measure,
       indent = false,
@@ -126,6 +141,8 @@ export const Prose = /* @__PURE__ */ Object.assign(
             size === "xl" && "wui-prose--xl",
             indent && "wui-prose--indent",
             measure != null && "wui-prose--measure",
+            fontFamily != null && fontFamily !== undefined && `wui-prose--font-${fontFamily}`,
+            leading != null && leading !== undefined && `wui-prose--leading-${leading}`,
             className,
           )}
         >

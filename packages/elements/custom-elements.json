@@ -11115,6 +11115,22 @@
           },
           "attributes": [
             {
+              "name": "font-family",
+              "type": {
+                "text": "\"sans\" | \"serif\" | \"mono\" | \"display\" | undefined"
+              },
+              "description": "Font family for the article. Unset: inherit the surrounding typeface.",
+              "fieldName": "fontFamily"
+            },
+            {
+              "name": "leading",
+              "type": {
+                "text": "\"tight\" | \"snug\" | \"normal\" | \"relaxed\" | \"loose\" | undefined"
+              },
+              "description": "Line height from the type scale. Unset: follow size and indent.",
+              "fieldName": "leading"
+            },
+            {
               "name": "size",
               "type": {
                 "text": "ProseSize"
@@ -11164,6 +11180,24 @@
                 "text": "((index: number, phrase: ProsePhrase) => void) | undefined"
               },
               "description": "Called when a phrase is pressed, with which it is, from 0, and where: not for a press on a link or a control in it, nor for one that selects words or lets go of them. The keyboard has no part in it: give those who use one a button that does the same."
+            },
+            {
+              "kind": "field",
+              "name": "fontFamily",
+              "type": {
+                "text": "\"sans\" | \"serif\" | \"mono\" | \"display\" | undefined"
+              },
+              "description": "Font family for the article. Unset: inherit the surrounding typeface.",
+              "attribute": "font-family"
+            },
+            {
+              "kind": "field",
+              "name": "leading",
+              "type": {
+                "text": "\"tight\" | \"snug\" | \"normal\" | \"relaxed\" | \"loose\" | undefined"
+              },
+              "description": "Line height from the type scale. Unset: follow size and indent.",
+              "attribute": "leading"
             },
             {
               "kind": "field",
