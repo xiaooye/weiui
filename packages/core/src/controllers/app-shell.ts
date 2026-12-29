@@ -508,10 +508,34 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
     [navs, indexes, docks, actions].some((places) =>
       placed<unknown>(places).some(([element]) => element.contains(node)),
     );
+  // CSS can grow both rows with text. Cache their border boxes, not a layout read on every scroll.
+  const heights = new WeakMap<HTMLElement, number>();
+  const watchHeight = (element: HTMLElement | null) => {
+    const Sizes = element?.ownerDocument.defaultView?.ResizeObserver;
+    if (!element || !Sizes) return NOTHING;
+    const observer = new Sizes(([entry]) => {
+      const height = entry?.borderBoxSize?.[0]?.blockSize ?? element.offsetHeight;
+      if (heights.get(element) === height) return;
+      heights.set(element, height);
+      if (store.getState().layout === "phone") standNotices();
+    });
+    observer.observe(element, { box: "border-box" });
+    return () => {
+      observer.disconnect();
+      heights.delete(element);
+    };
+  };
   /** How much of the end of a phone its dock takes. */
   const dockHeight = (state: AppShellState) => {
     const { player, base } = frameOf(state);
-    return player + base;
+    if (state.layout !== "phone") return player + base;
+    const room = <T>(places: Places<T>, minimum: number) => {
+      if (!minimum) return 0;
+      let height = minimum;
+      for (const element of places.keys()) height = Math.max(height, heights.get(element) ?? 0);
+      return height;
+    };
+    return room(docks, player) + (state.actions ? room(actions, base) : room(navs, base));
   };
   const mayStepAside = (scroller: HTMLElement, left: number, state: AppShellState) => {
     const page = scroller.ownerDocument;
@@ -1273,7 +1297,11 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
     },
     placeNav: (nav) => {
       const list = partIn(nav, "navItems");
-      return both(place(navs, nav, true), list ? watchBox(list, () => fold(list)) : NOTHING);
+      return both(
+        place(navs, nav, true),
+        watchHeight(nav),
+        list ? watchBox(list, () => fold(list)) : NOTHING,
+      );
     },
     placeBar: (bar) => place(bars, bar, true),
     placeIndex: (index, presentation = "auto") => {
@@ -1307,10 +1335,15 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
     placeDock: (element, player = false, onExpand, onPull = NOTHING) =>
       both(
         place(docks, element, player),
+        watchHeight(element),
         element && onExpand ? watchPullUp(element, onExpand, onPull) : NOTHING,
       ),
     placeActions: (element) =>
-      both(place(actions, element, true), element ? watchBox(element, measureCells) : NOTHING),
+      both(
+        place(actions, element, true),
+        watchHeight(element),
+        element ? watchBox(element, measureCells) : NOTHING,
+      ),
     placeNotice: (notice) => {
       notices.add(notice);
       standNotices();

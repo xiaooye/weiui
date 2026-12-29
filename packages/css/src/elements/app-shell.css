@@ -1159,9 +1159,22 @@
 
   .wui-app-shell[data-layout="phone"] {
     --wui-app-shell-gutter: var(--wui-spacing-4);
+    --wui-app-shell-icon: min(1.375rem, 28px);
+    --wui-app-shell-base-room: var(--wui-app-shell-base, 0px);
     /* Under the dock: the home indicator may touch the room that is left there. */
     --wui-app-shell-under: max(var(--wui-app-shell-gap), var(--wui-app-shell-below) - 0.5rem);
-    --wui-app-shell-stack: calc(var(--wui-app-shell-player-room, 0px) + var(--wui-app-shell-base, 0px));
+    --wui-app-shell-stack: calc(
+      var(--wui-app-shell-player-room, 0px) +
+      var(--wui-app-shell-base-room)
+    );
+  }
+  /* One label (0.75rem × 1.385), the icon, their gap and space on both sides.
+   * A player on its own has no navigation row to reserve. */
+  .wui-app-shell[data-layout="phone"]:is([data-actions], :has(.wui-app-shell__nav:not([hidden]))) {
+    --wui-app-shell-base-room: max(
+      var(--wui-app-shell-base, 60px),
+      calc(var(--wui-app-shell-icon) + var(--wui-spacing-0\.5) + 1.04rem + 16px)
+    );
   }
   /* It goes down out of the window. A variable of the shell would be handed on to all of the page,
      which the browser looks at again then, in the middle of a scroll. */
@@ -1200,12 +1213,14 @@
     inset-inline: calc(var(--wui-app-shell-gap) + var(--wui-app-shell-before))
       calc(var(--wui-app-shell-gap) + var(--wui-app-shell-after));
     inline-size: auto;
-    block-size: var(--wui-app-shell-base, 0px);
+    block-size: var(--wui-app-shell-base-room);
     padding-block: 0;
     padding-inline: var(--wui-spacing-1\.5);
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-columns: minmax(44px, 1fr);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   .wui-app-shell[data-layout="phone"] :is(.wui-app-shell__nav-items, .wui-app-shell__nav-pinned) {
     display: contents;
@@ -1217,18 +1232,28 @@
     gap: var(--wui-spacing-0\.5);
     inline-size: 100%;
     block-size: 100%;
+    min-block-size: 44px;
     padding: 0;
+  }
+  .wui-app-shell[data-layout="phone"] .wui-app-shell__nav-label {
+    overflow: hidden;
+  }
+  .wui-app-shell[data-layout="phone"] .wui-app-shell__nav-badge {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .wui-app-shell[data-layout="phone"] .wui-app-shell__nav-link[aria-current] {
     background-color: transparent;
     font-weight: var(--wui-font-weight-semibold);
   }
-  .wui-app-shell[data-layout="phone"] .wui-app-shell__nav-icon > svg {
-    inline-size: 1.375rem;
-    block-size: 1.375rem;
+  .wui-app-shell[data-layout="phone"]
+    :is(.wui-app-shell__nav-icon > svg, .wui-app-shell__nav-picture) {
+    inline-size: var(--wui-app-shell-icon);
+    block-size: var(--wui-app-shell-icon);
   }
   .wui-app-shell[data-layout="phone"] .wui-app-shell__dock {
-    inset-block-end: calc(var(--wui-app-shell-base, 0px) + var(--wui-app-shell-under));
+    inset-block-end: calc(var(--wui-app-shell-base-room) + var(--wui-app-shell-under));
     inset-inline: calc(var(--wui-app-shell-gap) + var(--wui-app-shell-before))
       calc(var(--wui-app-shell-gap) + var(--wui-app-shell-after));
     max-inline-size: none;
@@ -1300,7 +1325,7 @@
   }
 
   .wui-app-shell[data-layout="phone"] .wui-app-shell__main {
-    --wui-app-shell-dock: calc(var(--wui-app-shell-player-room, 0px) + var(--wui-app-shell-base, 0px));
+    --wui-app-shell-dock: var(--wui-app-shell-stack);
     inset-block: var(--wui-app-shell-above) 0;
   }
   .wui-app-shell[data-layout="phone"] :is(.wui-app-shell__main, .wui-app-shell__pane-body) {
@@ -1333,7 +1358,7 @@
     padding-inline: var(--wui-spacing-4);
   }
   .wui-app-shell[data-layout="phone"] .wui-app-shell__pane-body {
-    --wui-app-shell-dock: calc(var(--wui-app-shell-player-room, 0px) + var(--wui-app-shell-base, 0px));
+    --wui-app-shell-dock: var(--wui-app-shell-stack);
   }
   /* Its dock is out of the window. */
   .wui-app-shell[data-layout="phone"]:not([data-actions])
