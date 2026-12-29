@@ -15,6 +15,85 @@
     min-inline-size: max(44px, var(--wui-size-target));
     min-block-size: max(44px, var(--wui-size-target));
   }
+  /* A link styled as a button in a toolbar, list or empty state takes real
+     space. Leave links inside sentences at the surrounding line height. */
+  :where(
+      :not(
+        p,
+        li,
+        dd,
+        dt,
+        td,
+        th,
+        blockquote,
+        figcaption,
+        label,
+        summary,
+        small,
+        span,
+        em,
+        strong,
+        a,
+        button,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        .wui-text,
+        wui-button
+      )
+    )
+    > .wui-button--link,
+  :where(
+      :not(
+        p,
+        li,
+        dd,
+        dt,
+        td,
+        th,
+        blockquote,
+        figcaption,
+        label,
+        summary,
+        small,
+        span,
+        em,
+        strong,
+        a,
+        button,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        .wui-text
+      )
+    )
+    > wui-button
+    > .wui-button--link {
+    min-inline-size: max(44px, var(--wui-size-target));
+    min-block-size: max(44px, var(--wui-size-target));
+  }
+  /* A sentence must not intercept a press meant for the row above it. */
+  .wui-button--link::after {
+    content: none;
+  }
+  /* Main can begin with a stationary toolbar. Fade only the side covered
+     by a pane, never the top of that toolbar. */
+  .wui-app-shell__main {
+    mask-image: none;
+  }
+  .wui-app-shell[data-cut]:not([data-layout^="phone"]) .wui-app-shell__main:not([data-cover]) {
+    mask-image: linear-gradient(
+      to var(--wui-app-shell-to),
+      #000 calc(100% - var(--wui-app-shell-cut, 0px) - 0.625rem),
+      transparent calc(100% - var(--wui-app-shell-cut, 0px))
+    );
+  }
   .wui-switch {
     --wui-switch-min-target: 44px;
   }
@@ -50,6 +129,15 @@
     text-wrap: pretty;
   }
   @media not (forced-colors: active) {
+    /* Keep the whole cover legible against a black canvas. The explicit
+       white ground for products and blurred backgrounds are unchanged. */
+    .dark
+      .wui-image[data-fit="contain"][data-state="loaded"]:not(
+        .wui-image--ground-white,
+        .wui-image--soft
+      ) {
+      background-color: var(--wui-color-muted);
+    }
     .wui-card--flat:not(.wui-card--pictured, .wui-card--dark),
     .wui-app-shell:not([data-layout^="phone"]) .wui-app-shell__nav,
     .wui-image:is(.wui-image--radius-sm, .wui-image--radius-base, .wui-image--radius-lg):not(
