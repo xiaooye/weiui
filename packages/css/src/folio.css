@@ -205,7 +205,17 @@
     ) {
       box-shadow: var(--wui-elevation-4);
     }
+    /* An affix or a clear button shares one surface with the field. */
+    .wui-input-group:not(
+      .wui-input--bare,
+      [data-invalid],
+      [data-disabled],
+      :has(> input:disabled)
+    ) {
+      background-color: var(--wui-surface-control);
+    }
     .wui-input:not(
+      .wui-input-group > .wui-input,
       .wui-input--bare,
       .wui-input--disabled,
       :disabled,
