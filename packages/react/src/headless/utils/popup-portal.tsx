@@ -1,9 +1,34 @@
 "use client";
 import { toastPlace } from "@weiui/core";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  createContext,
+  type ReactNode,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { useHydrated } from "../hooks/use-hydrated";
 import type { PopupLayer } from "../hooks/use-popup-layer";
+
+export const Region = /* @__PURE__ */ createContext<{
+  className: string;
+  style: CSSProperties;
+} | null>(null);
+
+/** A portal inherits React context but loses CSS inheritance. Restore only an explicit region. */
+export function usePortalTheme(children: ReactNode) {
+  const region = useContext(Region);
+  return region ? (
+    <div {...region} data-wui-theme-portal="">
+      {children}
+    </div>
+  ) : (
+    children
+  );
+}
 
 /**
  * Renders a popup where `usePopupLayer` says: in place while it is in the top layer, otherwise
@@ -20,9 +45,10 @@ export function PopupPortal({
   children: ReactNode;
 }) {
   const hydrated = useHydrated();
+  const content = usePortalTheme(children);
   if (layer.native) return children;
   if (layer.container === undefined || !hydrated) return null;
-  return createPortal(children, layer.container ?? document.body);
+  return createPortal(content, layer.container ?? document.body);
 }
 
 /**
@@ -32,6 +58,7 @@ export function PopupPortal({
  * server and in the render that hydrates the toaster is where it is written.
  */
 export function ToastPortal({ children }: { children: ReactNode }) {
+  const content = usePortalTheme(children);
   const hydrated = useHydrated();
   const mark = useRef<HTMLSpanElement>(null);
   const [place, setPlace] = useState<Element | null>();
@@ -39,7 +66,7 @@ export function ToastPortal({ children }: { children: ReactNode }) {
     if (mark.current) setPlace(toastPlace(mark.current) ?? null);
   });
   if (!hydrated || place === null) return children;
-  return place ? createPortal(children, place) : <span ref={mark} hidden />;
+  return place ? createPortal(content, place) : <span ref={mark} hidden />;
 }
 
 /**

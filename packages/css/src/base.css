@@ -1,4 +1,76 @@
 @layer wui-base {
+  .wui-local-theme[data-wui-theme-portal] {
+    display: contents;
+  }
+  .wui-local-theme--light {
+    color-scheme: light;
+    --wui-region-low: var(--wui-color-neutral-200);
+    --wui-region-high: var(--wui-color-neutral-0);
+    --wui-color-foreground: var(--wui-color-neutral-950);
+    --wui-color-muted-foreground: var(--wui-color-neutral-700);
+    --wui-color-border-control: var(--wui-color-neutral-600);
+    --wui-color-primary: var(--wui-color-blue-700);
+    --wui-color-primary-text: var(--wui-color-blue-900);
+    --wui-color-primary-foreground: var(--wui-color-neutral-0);
+  }
+  .wui-local-theme--dark {
+    color-scheme: dark;
+    --wui-region-low: var(--wui-color-neutral-1000);
+    --wui-region-high: var(--wui-color-neutral-800);
+    --wui-color-foreground: var(--wui-color-neutral-50);
+    --wui-color-muted-foreground: var(--wui-color-neutral-300);
+    --wui-color-border-control: var(--wui-color-neutral-400);
+    --wui-color-primary: var(--wui-color-blue-300);
+    --wui-color-primary-text: var(--wui-color-blue-100);
+    --wui-color-primary-foreground: var(--wui-color-neutral-1000);
+  }
+  .wui-local-theme {
+    /* The warmth is at most 18% of the warning hue. Tint the canvas, never its ink or media. */
+    --wui-region-base: color-mix(
+      in oklab,
+      var(--wui-region-high) var(--wui-region-light),
+      var(--wui-region-low)
+    );
+    --wui-color-background: color-mix(
+      in oklab,
+      var(--wui-color-warning) var(--wui-region-warm),
+      var(--wui-region-base)
+    );
+    --wui-color-card: color-mix(in oklab, var(--wui-color-background) 85%, var(--wui-region-high));
+    --wui-color-card-foreground: var(--wui-color-foreground);
+    --wui-color-muted: color-mix(
+      in oklab,
+      var(--wui-color-background) 94%,
+      var(--wui-color-foreground)
+    );
+    --wui-color-border: color-mix(
+      in oklab,
+      var(--wui-color-background) 80%,
+      var(--wui-color-foreground)
+    );
+    --wui-color-ring: var(--wui-color-primary);
+    --wui-color-ring-soft: color-mix(in oklab, var(--wui-color-ring) 35%, transparent);
+    --wui-color-warning-text: color-mix(
+      in oklab,
+      var(--wui-color-warning) 35%,
+      var(--wui-color-foreground)
+    );
+    --wui-color-success-text: color-mix(
+      in oklab,
+      var(--wui-color-success) 35%,
+      var(--wui-color-foreground)
+    );
+    --wui-color-destructive-text: color-mix(
+      in oklab,
+      var(--wui-color-destructive) 35%,
+      var(--wui-color-foreground)
+    );
+    --wui-surface-overlay: var(--wui-color-card);
+    --wui-surface-raised: var(--wui-color-card);
+    --wui-surface-sunken: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+    background-color: var(--wui-color-background);
+  }
   body {
     font-family: var(--wui-font-family-sans);
     font-size: var(--wui-font-size-base);

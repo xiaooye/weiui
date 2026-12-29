@@ -180,7 +180,7 @@ export {
   PopoverTrigger,
   type PopoverTriggerProps,
 } from "./components/Popover";
-export { Portal, type PortalProps } from "./components/Portal";
+export { LocalTheme, type LocalThemeProps, Portal, type PortalProps } from "./components/Portal";
 export { ProgressBar, type ProgressBarProps } from "./components/ProgressBar";
 export { Prose, type ProseProps } from "./components/Prose";
 export {

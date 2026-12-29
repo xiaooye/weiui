@@ -8,6 +8,12 @@
 [Upstream repository](https://github.com/xiaooye/weiui)
 WeiUI is an accessible design system that runs natively in React, Vue, Svelte and as Web Components. Behavior, state and accessibility live once in a framework-neutral core; each runtime binds it to its own rendering, and one CSS layer of `wui-` classes and design tokens styles them all. It also ships AI interface components (conversation, prompt input, tool calls) and machine-readable component metadata for coding agents.
 
+## Reading regions
+
+`Prose` accepts a `fontFamily` (sans, serif, mono, display) and `leading` (tight, snug, normal, relaxed, loose). Serif uses local fonts or your `--wui-font-family-serif`.
+
+In React, wrap content in `<LocalTheme surface="sepia" brightness={70} warmth={30}>…</LocalTheme>`. Paper and sepia default to light, grey and black to dark; `appearance` overrides this. Both controls take 0–100. `asChild` applies the colors to one child instead of a div. WeiUI portals keep the nearest region.
+
 ## Install
 
 ```bash
