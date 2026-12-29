@@ -149,7 +149,7 @@
         .wui-image--ground-white,
         .wui-image--soft
       ) {
-      background-color: var(--wui-color-muted);
+      background-color: var(--wui-surface-raised);
     }
     .wui-card--flat:not(.wui-card--pictured, .wui-card--dark),
     .wui-app-shell:not([data-layout^="phone"]) .wui-app-shell__nav,
