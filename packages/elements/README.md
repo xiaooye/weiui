@@ -312,7 +312,7 @@ walks.
 
 - The element is MessageList's root (`div` in other runtimes).
 - Written by the element as needed: `<div data-part="historyStatus">`.
-- Attributes: `label`, `labelled-by`, `count`, `total`, `more-history`, `loading-history`, `history-threshold`, `stick-threshold`, `announce`.
+- Attributes: `count`, `total`, `more-history`, `loading-history`, `history-threshold`, `stick-threshold`, `label`, `labelled-by`, `announce`.
 - Events: `loadHistory`, `stuckChange`, `requestVisible`, `leave`.
 
 ```html
@@ -853,7 +853,7 @@ walks.
 - The element is DatePicker's root (`div` in other runtimes).
 - DatePickerContent: `data-part="content"` on a `<div>`.
 - Written by the element as needed: `<input data-part="input" class="wui-date-picker__input">`, `<button data-part="clear" class="wui-date-picker__clear">`, `<div class="wui-date-picker__trigger-row">`, `<span class="wui-date-picker__placeholder">`, `<input data-part="hiddenInput">`, `<div data-part="presets" class="wui-date-picker__presets">`.
-- Attributes: `mode`, `disabled`, `label`, `placeholder`, `clearable`, `min`, `max`, `variant`, `first-day-of-week`, `month-choice`, `name`, `form`, `locale`, `value`.
+- Attributes: `mode`, `disabled`, `placeholder`, `clearable`, `min`, `max`, `variant`, `label`, `first-day-of-week`, `month-choice`, `name`, `form`, `locale`, `value`.
 - Events: `value-change`.
 
 ```html

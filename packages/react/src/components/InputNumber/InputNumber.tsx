@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-number.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 82b56e5d057e54cd
+// @generated e53329d1828dade2
 "use client";
 import {
   announceFormValue,
@@ -112,6 +112,7 @@ export const InputNumber = /* @__PURE__ */ Object.assign(
       suffix,
       "aria-label": attrAriaLabel,
       "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -138,6 +139,7 @@ export const InputNumber = /* @__PURE__ */ Object.assign(
       formatValueText,
       label: attrAriaLabel ?? (field ? null : undefined),
       labelledBy: attrAriaLabelledby,
+      describedBy: attrAriaDescribedby,
       inputId: field?.getIds()?.control,
       locale: locale ?? weiui.locale,
     });

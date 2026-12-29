@@ -1,11 +1,11 @@
 // Generated from packages/core/src/blueprint/components/ai/working-status.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1180ec356536348c
+// @generated 553889ef0600bba0
 import { createWorkingStatusController, type WorkingStatusController } from "@weiui/core/ai";
 import { defineComponent, h } from "vue";
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync, whileActive } from "../binding/page";
-import { partProps } from "../binding/part-props";
+import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
 export const WorkingStatusContext =
@@ -58,17 +58,33 @@ export const WorkingStatus = /* @__PURE__ */ defineComponent({
     );
     return () => {
       const controller = binding.read();
-      return h("div", { ...partProps(controller.getRootProps(), attrs), class: [attrs.class] }, [
-        h("span", { ...partProps(controller.getIndicatorProps()) }),
-        h(
-          "span",
-          { ...partProps(controller.getStatusProps()) },
-          controller.isActive() ? binding.state.value.label : "",
-        ),
-        !(controller.getElapsedText() === "")
-          ? h("span", { ...partProps(controller.getElapsedProps()) }, controller.getElapsedText())
-          : null,
-      ]);
+      return h(
+        "div",
+        {
+          ...partProps(
+            controller.getRootProps(),
+            without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+          ),
+          class: [attrs.class],
+        },
+        [
+          h("span", { ...partProps(controller.getIndicatorProps()) }),
+          h(
+            "span",
+            {
+              ...partProps(controller.getStatusProps(), {
+                "aria-label": attrs["aria-label"] as string | undefined,
+                "aria-labelledby": attrs["aria-labelledby"] as string | undefined,
+                "aria-describedby": attrs["aria-describedby"] as string | undefined,
+              }),
+            },
+            controller.isActive() ? binding.state.value.label : "",
+          ),
+          !(controller.getElapsedText() === "")
+            ? h("span", { ...partProps(controller.getElapsedProps()) }, controller.getElapsedText())
+            : null,
+        ],
+      );
     };
   },
 });

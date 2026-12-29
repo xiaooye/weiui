@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 73daf283b2efa666
+// @generated a7f52e697ce28b38
 import type { TabsActivationMode, TabsOrientation } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -41,7 +41,7 @@ export interface TabsProps
   child?: Snippet<[{ props: Record<string, unknown> }]>;
 }
 
-/** The list of tabs: name it with `aria-label` or `aria-labelledby`. */
+/** The list of tabs: name it with `aria-label` or `aria-labelledby`, on it or on the tabs. */
 export interface TabsListProps extends Omit<SvelteHTMLElements["div"], "children" | "child"> {
   /** The content. */
   children?: Snippet;

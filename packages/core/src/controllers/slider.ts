@@ -72,6 +72,13 @@ export interface SliderOptions<Value extends SliderValue = SliderValue>
   orientation?: Live<SliderOrientation>;
   /** Names the slider; a slider of two thumbs names them its minimum and maximum. */
   label?: Live<string | undefined>;
+  /**
+   * The IDs of the elements that name the slider, over `label`; a slider of two thumbs names them
+   * its minimum and maximum after it.
+   */
+  labelledBy?: Live<string | undefined>;
+  /** The IDs of the elements that describe the slider: each thumb's description. */
+  describedBy?: Live<string | undefined>;
   /** The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone. */
   formatValueText?: (value: number) => string | undefined;
   /**
@@ -292,6 +299,23 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
     return text.strings().thumb(label, index + 1, count, text.format());
   };
 
+  /**
+   * A thumb's name: by `labelledBy` where it is given (a range's thumb after it, by its own
+   * `aria-label`: its minimum or maximum), else by `label`.
+   */
+  const thumbName = (index: number, count: number) => {
+    const labelledBy = live(options.labelledBy);
+    if (!labelledBy) return { "aria-label": thumbLabel(index, count) };
+    if (count < 2) return { "aria-labelledby": labelledBy };
+    return {
+      "aria-labelledby": `${labelledBy} ${ids.part(`thumb-${index}`)}`,
+      "aria-label": text
+        .strings()
+        .thumb("", index + 1, count, text.format())
+        .trim(),
+    };
+  };
+
   /** Where a point along the track sits, as the logical inset that places it there. */
   const at = (value: number) =>
     orientation() === "vertical"
@@ -382,12 +406,13 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
           "aria-valuemax": high,
           "aria-valuetext": options.formatValueText?.(value),
           "aria-orientation": orientation(),
-          "aria-label": thumbLabel(index, values.length),
+          ...thumbName(index, values.length),
+          "aria-describedby": live(options.describedBy) || undefined,
           "aria-disabled": off || undefined,
           "data-thumb": index,
         },
         // With no label given, "Slider" is nobody's choice: a field's label takes its place.
-        defaultName: !live(options.label),
+        defaultName: !live(options.label) && !live(options.labelledBy),
         listeners: {
           keydown: (event) => {
             const current = getValues()[index];

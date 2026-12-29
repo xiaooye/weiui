@@ -17,7 +17,7 @@ import {
   targetValue,
 } from "../format";
 import { formValidity } from "./form-values";
-import { formProps, hiddenInput, listboxItem } from "./shared";
+import { formProps, hiddenInput, listboxItem, partNaming } from "./shared";
 
 export const combobox = blueprint({
   name: "Combobox",
@@ -67,7 +67,7 @@ export const combobox = blueprint({
       on: { input: call("setInputValue", targetValue) },
       // Where a person, and assistive technology, meet the control: its field's verdict and what
       // describes it show there, or its form's verdict for the value's name.
-      validity: formValidity(rootProp("name")),
+      validity: formValidity(rootProp("name"), partNaming),
       children: [],
     },
     ComboboxContent: {

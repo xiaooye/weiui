@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5e7fbd2a34e1509e -->
+<!-- @generated 423d181218d735bb -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -31,13 +31,13 @@ let {
   range,
   onRangeChange,
   disabled = false,
-  label,
   placeholder,
   clearable = false,
   min,
   max,
   isDateDisabled,
   variant = "trigger",
+  label,
   presets,
   firstDayOfWeek = 0,
   monthChoice = false,
@@ -46,6 +46,9 @@ let {
   locale,
   onValueChange,
   topSlot,
+  "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: DatePickerProps = $props();
@@ -78,7 +81,9 @@ const binding = bindController(() =>
       return onRangeChange;
     },
     disabled: () => disabled,
-    label: () => label,
+    label: () => label ?? ariaLabelAttribute,
+    labelledBy: () => ariaLabelledbyAttribute ?? undefined,
+    describedBy: () => ariaDescribedbyAttribute ?? undefined,
     placeholder: () => placeholder,
     clearable: () => clearable,
     min: () => min,

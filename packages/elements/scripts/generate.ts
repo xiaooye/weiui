@@ -924,6 +924,8 @@ const ASK_STEPS: Readonly<Record<string, string>> = {
 };
 
 class Compiler {
+  // A part may override a host name before the fallback expression ever reads it.
+  readonly rootNames = new Set<string>();
   readonly imports = new Map<string, Set<string>>();
   readonly hoisted: string[] = [];
   readonly fragments = new Set<string>();
@@ -1057,7 +1059,10 @@ class Compiler {
           ? `${this.rt("render", "cleared")}(${x}, ${q(e.name ?? "default")})`
           : `${this.rt("render", "slotted")}(${x}, ${q(e.name ?? "default")})`;
       case "attr":
-        return `${this.rt("element", "attr")}(${x}, ${q(name)})`;
+      case "rootAttr":
+        if ((e.$ === "rootAttr" || c.part.root) && name.startsWith("aria-"))
+          this.rootNames.add(name);
+        return `${this.rt("element", "attr")}(${x}, ${q(name)}${e.$ === "rootAttr" ? ", 1" : ""})`;
       case "element":
         return name === "self" ? `${x}.n.o` : `${x}.ref(${q(name)})`;
       case "labelOf":
@@ -1501,8 +1506,12 @@ class Compiler {
       core = `{ attributes: ${this.core("semanticPart")}(${q(c.owner.component)}, "root", { ${data.map(([name, value]) => `${q(name)}: ${this.ex(value, c)}`).join(", ")} } as never) }`;
     }
     // Where a person meets a composite control: its field's, or its form's, verdict on it.
-    if (element.validity !== undefined)
-      core = `${this.core("fieldValidityProps")}((${core} ?? {}) as never, ${this.ex(element.validity.field, c)} as never, ${this.ex(element.validity.invalid, c)} as never)`;
+    if (element.validity !== undefined) {
+      const naming = element.validity.naming
+        ? `, ${this.ex(element.validity.naming, c)} as never`
+        : "";
+      core = `${this.core("fieldValidityProps")}((${core} ?? {}) as never, ${this.ex(element.validity.field, c)} as never, ${this.ex(element.validity.invalid, c)} as never${naming})`;
+    }
     const record = (entries: [string, unknown][]) =>
       `{ ${entries.map(([name, value]) => `${q(name)}: ${this.ex(value, c)}`).join(", ")} }`;
     const attributes: [string, unknown][] = [
@@ -2064,6 +2073,7 @@ class Compiler {
     // Its parts ask whether the consumer listens (`listens`): the element hears its listeners.
     if (this.imports.get(`${RUNTIME}/listens.js`)?.has("ls"))
       fields.push(`h: ${this.rt("listens", "hear")}`);
+    if (this.rootNames.size) fields.push(`names: ${q([...this.rootNames].sort())}`);
     return `{ ${fields.join(", ")} }`;
   }
 }

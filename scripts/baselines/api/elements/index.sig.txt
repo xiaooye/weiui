@@ -851,6 +851,7 @@ internal:Family.dy	readonly dy?: Days
 internal:Family.h	readonly h?: (s: State, type: string, listener: unknown, on: boolean) => void
 internal:Family.k	readonly k?: readonly string[]
 internal:Family.models	readonly models?: Readonly<Record<string, Model>>
+internal:Family.names	readonly names?: readonly string[]
 internal:Family.parts	readonly parts?: Readonly<Record<string, Part>>
 internal:Family.pd	readonly pd?: (s: State) => boolean
 internal:Family.post	readonly post?: (s: State) => void

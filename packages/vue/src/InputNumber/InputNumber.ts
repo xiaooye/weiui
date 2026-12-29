@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-number.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated efcccbb29eb7fd17
+// @generated 3d4f7a3521c79dad
 import {
   announceFormValue,
   createInputNumberController,
@@ -82,6 +82,7 @@ export const InputNumber = /* @__PURE__ */ defineComponent({
         label: () =>
           (attrs["aria-label"] as string | undefined) ?? (field?.read() ? null : undefined),
         labelledBy: () => attrs["aria-labelledby"] as string | undefined,
+        describedBy: () => attrs["aria-describedby"] as string | undefined,
         inputId: () => field?.read()?.getIds()?.control,
         locale: () => props.locale ?? env().locale,
         strings: () => env().strings?.inputNumber,
@@ -107,7 +108,7 @@ export const InputNumber = /* @__PURE__ */ defineComponent({
         {
           ...partProps(
             controller.getRootProps(),
-            without(attrs, ["aria-label", "aria-labelledby"]),
+            without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
           ),
           class: ["wui-input-number", attrs.class],
         },

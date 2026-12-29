@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated b46b7f00bb575e30
+// @generated ad9110a6a3f729bc
 import {
   announceFormValue,
   fieldValidityProps,
@@ -293,6 +293,8 @@ const family: Family = {
       disabled: () => x.p("disabled"),
       orientation: () => x.p("orientation"),
       label: () => x.p("label") ?? attr(x, "aria-label"),
+      labelledBy: () => attr(x, "aria-labelledby"),
+      describedBy: () => attr(x, "aria-describedby"),
       get formatValueText() {
         return x.p("formatValueText");
       },
@@ -304,6 +306,7 @@ const family: Family = {
   pd: discover,
   cb: binding,
   post: sync,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**

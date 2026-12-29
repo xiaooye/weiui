@@ -158,7 +158,7 @@ MessageFeedbackReasons#2	from svelte
 MessageFeedbackReasonsProps	interface MessageFeedbackReasonsProps extends Omit<SvelteHTMLElements["div"], "children">
 MessageList	from svelte
 MessageList#2	from svelte
-MessageListProps	interface MessageListProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "label" | "labelledBy" | "count" | "total" | "moreHistory" | "loadingHistory" | "historyThreshold" | "stickThreshold" | "announce" | "onLoadHistory" | "onStuckChange" | "onRequestVisible" | "onLeave" | "jumpToLatest">
+MessageListProps	interface MessageListProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "count" | "total" | "moreHistory" | "loadingHistory" | "historyThreshold" | "stickThreshold" | "label" | "labelledBy" | "announce" | "onLoadHistory" | "onStuckChange" | "onRequestVisible" | "onLeave" | "jumpToLatest">
 MessageListProps.announce	announce?: "status" | "sentences" | "complete"
 MessageListProps.children	children?: Snippet
 MessageListProps.count	count: number

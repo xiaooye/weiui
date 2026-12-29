@@ -1,7 +1,7 @@
 {
   "name": "weiui",
   "private": true,
-  "packageManager": "pnpm@10.33.0",
+  "packageManager": "pnpm@11.25.0",
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test --concurrency=2",
@@ -48,18 +48,6 @@
     "spec:update": "tsx packages/core/scripts/spec.ts --write",
     "verify": "node scripts/full-run-gate.mjs verify && pnpm lint &&pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:package && pnpm check:spec && pnpm check:generated && pnpm check:api && pnpm check:consistency && pnpm check:contract && pnpm check:coverage && pnpm check:size && pnpm check:treeshake && pnpm typecheck && pnpm test && pnpm test:scripts && pnpm evals:test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm check:agents && pnpm --filter @weiui/tokens validate"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "lightningcss-cli"
-    ],
-    "packageExtensions": {
-      "tiptap-markdown": {
-        "peerDependencies": {
-          "@tiptap/pm": "^3.0.0"
-        }
-      }
-    }
-  },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@changesets/cli": "^2.29",
@@ -67,7 +55,7 @@
     "ts-morph": "^28.0.0",
     "tsx": "^4.21.0",
     "turbo": "^2.9",
-    "typescript": "^5.8",
+    "typescript": "5.9.3",
     "vitest": "^4.1",
     "vue-tsc": "3.3.14"
   }

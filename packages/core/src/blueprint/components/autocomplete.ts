@@ -11,6 +11,7 @@ import {
   and,
   asModel,
   asProp,
+  attr,
   blueprint,
   call,
   core,
@@ -40,7 +41,7 @@ import {
   when,
 } from "../format";
 import { formAnchor, formAnchorEffect, formValidity } from "./form-values";
-import { formProps } from "./shared";
+import { formProps, rootNaming } from "./shared";
 
 export const autocomplete = blueprint({
   name: "AutoComplete",
@@ -106,9 +107,11 @@ export const autocomplete = blueprint({
               part: "input",
               ref: "input",
               class: ["wui-autocomplete__input"],
-              attrs: { "aria-label": prop("label"), placeholder: prop("placeholder") },
-              // Where a person, and assistive technology, meet the control: its validity shows there.
-              validity: formValidity(prop("name")),
+              attrs: { placeholder: prop("placeholder") },
+              validity: formValidity(prop("name"), {
+                ...rootNaming,
+                "aria-label": fallback(prop("label"), attr("aria-label")),
+              }),
               on: { input: call("setInputValue", targetValue) },
               children: [],
             }),

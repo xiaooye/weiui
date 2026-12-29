@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3e38b8fef79940c0
+// @generated 523ec579f4dc65d7
 "use client";
 import {
   announceFormValue,
@@ -193,6 +193,9 @@ export const AutoComplete = /* @__PURE__ */ Object.assign(
       onOpenChange,
       option,
       emptyState,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -255,9 +258,13 @@ export const AutoComplete = /* @__PURE__ */ Object.assign(
                   controller.getInputProps(),
                   field,
                   formFieldInvalid(formContext, name),
+                  {
+                    "aria-label": label ?? attrAriaLabel,
+                    "aria-labelledby": attrAriaLabelledby,
+                    "aria-describedby": attrAriaDescribedby,
+                  },
                 ),
                 {
-                  "aria-label": label,
                   placeholder,
                   onInput: (event: ReactInputEvent<HTMLInputElement>) => {
                     controller.setInputValue(

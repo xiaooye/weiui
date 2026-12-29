@@ -1,9 +1,17 @@
 // Generated from packages/core/src/blueprint/components/ai/message-list.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 82b8429438665ded
+// @generated a0dc74ca7915856f
 import { AI_STRINGS, createMessageListController } from "@weiui/core/ai";
 import { announce, announcer } from "../runtime/ai.js";
 import { effects } from "../runtime/effects.js";
-import { define, type Family, type Place, WuiElement, w, type X } from "../runtime/element.js";
+import {
+  attr,
+  define,
+  type Family,
+  type Place,
+  WuiElement,
+  w,
+  type X,
+} from "../runtime/element.js";
 import { hear, ls } from "../runtime/listens.js";
 import { binding } from "../runtime/models.js";
 import { locale, reducedMotion } from "../runtime/provided.js";
@@ -62,7 +70,9 @@ const family: Family = {
               r: "scroller",
             },
             (node: Element) => {
-              w(x, node, x.c.getScrollerProps?.(), []);
+              w(x, node, x.c.getScrollerProps?.(), [], {
+                d: { "aria-describedby": attr(x, "aria-describedby") },
+              });
             },
             (pl: Place) => {
               el(
@@ -115,14 +125,14 @@ const family: Family = {
     },
     p: {
       id: [2],
-      label: [2],
-      labelledBy: [2],
       count: [4],
       total: [4],
       moreHistory: [1, false],
       loadingHistory: [1, false],
       historyThreshold: [4, 400],
       stickThreshold: [4, 48],
+      label: [2],
+      labelledBy: [2],
       announce: [2],
     },
     rf: [
@@ -160,8 +170,8 @@ const family: Family = {
   ctl: (x: X) =>
     createMessageListController({
       id: x.s.id(),
-      label: () => x.p("label"),
-      labelledBy: () => x.p("labelledBy"),
+      label: () => x.p("label") ?? attr(x, "aria-label"),
+      labelledBy: () => x.p("labelledBy") ?? attr(x, "aria-labelledby"),
       count: () => x.p("count"),
       total: () => x.p("total"),
       moreHistory: () => x.p("moreHistory"),
@@ -182,6 +192,7 @@ const family: Family = {
     } as never),
   cb: binding,
   h: hear,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**
@@ -190,12 +201,6 @@ const family: Family = {
  */
 export class WuiMessageListElement extends WuiElement<WuiMessageListEventMap> {
   static override readonly family: Family = family;
-
-  /** The list's name. */
-  declare label: string | undefined;
-
-  /** The id of the element that names the list. */
-  declare labelledBy: string | undefined;
 
   /** How many messages are loaded. */
   declare count: number;
@@ -214,6 +219,18 @@ export class WuiMessageListElement extends WuiElement<WuiMessageListEventMap> {
 
   /** How close to the end, in pixels, still counts as at the end. */
   declare stickThreshold: number;
+
+  /**
+   * The list's name. Without it, the `aria-label` written on the list; else "Conversation".
+   * Ignored with `labelledBy`.
+   */
+  declare label: string | undefined;
+
+  /**
+   * The IDs of the elements that name the list, over `label`. Without it, the `aria-labelledby`
+   * written on the list.
+   */
+  declare labelledBy: string | undefined;
 
   /**
    * How much of a response is spoken; the provider's when absent (the provider it renders is

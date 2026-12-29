@@ -11,3 +11,15 @@ minimumReleaseAge: 10080
 # The workspace's own packages are linked via workspace:* and never come from the
 # registry, so none is needed today.
 minimumReleaseAgeExclude: []
+
+autoInstallPeers: true
+strictPeerDependencies: false
+allowBuilds:
+  lightningcss-cli: true
+  esbuild: false
+  sharp: false
+  workerd: false
+packageExtensions:
+  tiptap-markdown:
+    peerDependencies:
+      "@tiptap/pm": "^3.0.0"

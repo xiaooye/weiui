@@ -282,10 +282,12 @@ UseCommandPaletteOptions.recent	recent?: CommandPaletteRecent
 UseDatePickerOptions	interface UseDatePickerOptions
 UseDatePickerOptions.clearable	clearable?: boolean
 UseDatePickerOptions.defaultValue	defaultValue?: Date | null
+UseDatePickerOptions.describedBy	describedBy?: string
 UseDatePickerOptions.disabled	disabled?: boolean
 UseDatePickerOptions.id	id?: string
 UseDatePickerOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
 UseDatePickerOptions.label	label?: string
+UseDatePickerOptions.labelledBy	labelledBy?: string
 UseDatePickerOptions.locale	locale?: string
 UseDatePickerOptions.max	max?: Date
 UseDatePickerOptions.min	min?: Date
@@ -337,9 +339,11 @@ UseFieldValidationOptions.name	name?: string
 UseFieldValidationOptions.validate	validate?: StandardSchemaV1
 UseFileUploadOptions	interface UseFileUploadOptions
 UseFileUploadOptions.accept	accept?: string
+UseFileUploadOptions.describedBy	describedBy?: string
 UseFileUploadOptions.disabled	disabled?: boolean
 UseFileUploadOptions.files	files?: readonly File[]
 UseFileUploadOptions.label	label?: string
+UseFileUploadOptions.labelledBy	labelledBy?: string
 UseFileUploadOptions.maxFiles	maxFiles?: number
 UseFileUploadOptions.maxSize	maxSize?: number
 UseFileUploadOptions.multiple	multiple?: boolean
@@ -366,6 +370,7 @@ UseFormValidationOptions.schema	schema?: StandardSchemaV1<unknown, Output>
 UseFormValidationOptions.values	values?: unknown
 UseInputNumberOptions	interface UseInputNumberOptions
 UseInputNumberOptions.defaultValue	defaultValue?: number
+UseInputNumberOptions.describedBy	describedBy?: string
 UseInputNumberOptions.diagnostics	diagnostics?: false
 UseInputNumberOptions.disabled	disabled?: boolean
 UseInputNumberOptions.formatOptions	formatOptions?: Intl.NumberFormatOptions
@@ -494,11 +499,13 @@ UseSidebarOptions.id	id?: string
 UseSidebarOptions.onCollapsedChange	onCollapsedChange?: (collapsed: boolean) => void
 UseSliderOptions	interface UseSliderOptions
 UseSliderOptions.defaultValue	defaultValue?: SliderValue
+UseSliderOptions.describedBy	describedBy?: string
 UseSliderOptions.diagnostics	diagnostics?: false
 UseSliderOptions.disabled	disabled?: boolean
 UseSliderOptions.formatValueText	formatValueText?: (value: number) => string
 UseSliderOptions.id	id?: string
 UseSliderOptions.label	label?: string
+UseSliderOptions.labelledBy	labelledBy?: string
 UseSliderOptions.max	max?: number
 UseSliderOptions.min	min?: number
 UseSliderOptions.onValueChange	onValueChange?: (value: number | number[]) => void

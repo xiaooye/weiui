@@ -35,6 +35,8 @@ export interface UseInputNumberOptions {
   label?: string | null;
   /** The IDs of the elements that name the spin button, instead of `label`. */
   labelledBy?: string;
+  /** The IDs of the elements that describe the spin button. */
+  describedBy?: string;
   /** The input's ID, for a `<label>` to name it by. */
   inputId?: string;
 }
@@ -64,6 +66,7 @@ export function useInputNumber(options: UseInputNumberOptions): InputNumberContr
       formatValueText: (value) => latest.current.formatValueText?.(value),
       label: () => latest.current.label,
       labelledBy: () => latest.current.labelledBy,
+      describedBy: () => latest.current.describedBy,
       inputId: () => latest.current.inputId,
     }),
   );

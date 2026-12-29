@@ -62,6 +62,8 @@ export interface InputNumberOptions extends LocalizedOptions<InputNumberStrings>
    * by `label`.
    */
   labelledBy?: Live<string | undefined>;
+  /** The IDs of the elements that describe the input. */
+  describedBy?: Live<string | undefined>;
   /** The input's ID, for a `<label>` to name it by (a field's). @default derived from `id` */
   inputId?: Live<string | undefined>;
 }
@@ -246,6 +248,7 @@ export function createInputNumberController(options: InputNumberOptions): InputN
           id: live(options.inputId) ?? ids.part("input"),
           role: "spinbutton",
           "aria-labelledby": live(options.labelledBy),
+          "aria-describedby": live(options.describedBy) || undefined,
           "aria-label": ownName(),
           "aria-valuenow": value,
           "aria-valuemin": Number.isFinite(min()) ? min() : undefined,

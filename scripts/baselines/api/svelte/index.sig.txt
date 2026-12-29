@@ -368,7 +368,7 @@ DatePickerContent	from svelte
 DatePickerContent#2	from svelte
 DatePickerContentProps	interface DatePickerContentProps extends Omit<SvelteHTMLElements["div"], "children">
 DatePickerContentProps.children	children?: Snippet
-DatePickerProps	interface DatePickerProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "mode" | "value" | "defaultValue" | "range" | "onRangeChange" | "disabled" | "label" | "placeholder" | "clearable" | "min" | "max" | "isDateDisabled" | "variant" | "presets" | "firstDayOfWeek" | "monthChoice" | "name" | "form" | "locale" | "onValueChange" | "topSlot">
+DatePickerProps	interface DatePickerProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "mode" | "value" | "defaultValue" | "range" | "onRangeChange" | "disabled" | "placeholder" | "clearable" | "min" | "max" | "isDateDisabled" | "variant" | "label" | "presets" | "firstDayOfWeek" | "monthChoice" | "name" | "form" | "locale" | "onValueChange" | "topSlot">
 DatePickerProps.clearable	clearable?: boolean
 DatePickerProps.defaultValue	defaultValue?: Date | null
 DatePickerProps.disabled	disabled?: boolean

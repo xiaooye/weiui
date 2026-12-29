@@ -1,4 +1,5 @@
 import { asModel, asProp, blueprint, model, prop, slot } from "../format";
+import { partNaming } from "./shared";
 
 const value = { type: "string", required: true } as const;
 
@@ -19,10 +20,12 @@ export const tabs = blueprint({
       children: [slot({ scope: { value: model("value") } })],
     },
     TabsList: {
-      description: "The list of tabs: name it with `aria-label` or `aria-labelledby`.",
+      description:
+        "The list of tabs: name it with `aria-label` or `aria-labelledby`, on it or on the tabs.",
       tag: "div",
       part: "list",
       class: ["wui-tabs__list"],
+      defaults: partNaming,
     },
     TabsTrigger: {
       tag: "button",

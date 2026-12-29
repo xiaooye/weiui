@@ -51,14 +51,14 @@
     "@weiui/elements": "workspace:*",
     "@weiui/svelte": "workspace:*",
     "@weiui/vue": "workspace:*",
-    "esbuild": "0.27.7",
+    "esbuild": "0.28.2",
     "jsdom": "^26.0",
     "svelte": "^5.0.0",
     "vue": "^3.5.0",
     "remark-gfm": "^4.0.1",
     "ts-morph": "^28.0.0",
     "tsx": "^4.21.0",
-    "typescript": "^5.8",
+    "typescript": "5.9.3",
     "vitest": "^4.1.10",
     "wrangler": "4.123.0"
   }

@@ -1,9 +1,17 @@
 // Generated from packages/core/src/blueprint/components/ai/working-status.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 96b20a971f8b9abd
+// @generated a62cea5b8cd2f472
 import { AI_STRINGS, createWorkingStatusController } from "@weiui/core/ai";
 import { active } from "../runtime/active.js";
 import { announcer } from "../runtime/ai.js";
-import { define, type Family, type Place, WuiElement, w, type X } from "../runtime/element.js";
+import {
+  attr,
+  define,
+  type Family,
+  type Place,
+  WuiElement,
+  w,
+  type X,
+} from "../runtime/element.js";
 import { binding } from "../runtime/models.js";
 import { locale, reducedMotion } from "../runtime/provided.js";
 import { el, hide, text } from "../runtime/render.js";
@@ -36,7 +44,13 @@ const family: Family = {
             "3",
             { m: ["span", "status"] },
             (node: Element) => {
-              w(x, node, x.c.getStatusProps?.(), []);
+              w(x, node, x.c.getStatusProps?.(), [], {
+                d: {
+                  "aria-label": attr(x, "aria-label"),
+                  "aria-labelledby": attr(x, "aria-labelledby"),
+                  "aria-describedby": attr(x, "aria-describedby"),
+                },
+              });
             },
             (pl: Place) => {
               text(x, pl, "4", x.c.isActive?.() ? x.c.getState?.().label : "");
@@ -89,6 +103,7 @@ const family: Family = {
       reducedMotion: () => reducedMotion(),
     } as never),
   cb: binding,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/task-list.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated a84bcdcfdf6305a4
+// @generated 0940b32f01a751b0
 import {
   AI_STRINGS,
   createTaskListController,
@@ -8,6 +8,7 @@ import {
 } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
 import {
+  attr,
   type Dyn,
   define,
   type Family,
@@ -91,7 +92,21 @@ const family: Family = {
             "8",
             { m: ["ol", "list"], sl: ["default"] },
             (node: Element) => {
-              w(x, node, x.c.getListProps?.(), []);
+              w(
+                x,
+                node,
+                x.c.getListProps?.(
+                  attr(x, "aria-label") !== undefined || attr(x, "aria-labelledby") !== undefined,
+                ),
+                [],
+                {
+                  d: {
+                    "aria-label": attr(x, "aria-label"),
+                    "aria-labelledby": attr(x, "aria-labelledby"),
+                    "aria-describedby": attr(x, "aria-describedby"),
+                  },
+                },
+              );
             },
             (pl: Place) => {
               slot(x, pl, "default", (pl: Place) => {
@@ -372,6 +387,7 @@ const family: Family = {
     } as never),
   pd: discover,
   cb: binding,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**

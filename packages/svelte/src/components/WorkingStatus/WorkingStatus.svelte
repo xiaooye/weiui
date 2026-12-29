@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/working-status.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b85864fdc8a722a5 -->
+<!-- @generated b8c2a1c000bb93ba -->
 <script lang="ts">
 import { createWorkingStatusController } from "@weiui/core/ai";
 import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
@@ -15,6 +15,9 @@ let {
   showElapsed = false,
   remindEvery = 10000,
   minLabelInterval = 2000,
+  "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: WorkingStatusProps = $props();
@@ -49,7 +52,9 @@ whileActive(
 </script>
 
 <div {...partProps(binding.controller.getRootProps(), rest)} class={[className]}>
-  <span {...partProps(binding.controller.getIndicatorProps())}></span><span {...partProps(binding.controller.getStatusProps())}>
+  <span {...partProps(binding.controller.getIndicatorProps())}></span><span
+    {...partProps(binding.controller.getStatusProps(), { "aria-label": (ariaLabelAttribute ?? undefined), "aria-labelledby": (ariaLabelledbyAttribute ?? undefined), "aria-describedby": (ariaDescribedbyAttribute ?? undefined) })}
+  >
     {binding.controller.isActive() ? binding.state.label : ""}
   </span>{#if !(binding.controller.getElapsedText() === "")}
     <span {...partProps(binding.controller.getElapsedProps())}>

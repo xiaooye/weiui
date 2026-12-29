@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 11026be3e06710de
+// @generated 596f81d0ae84095e
 "use client";
 import {
   type ComboboxController,
@@ -48,6 +48,9 @@ const ComboboxContext = /* @__PURE__ */ createContext<{
   readonly controller: ComboboxController;
   readonly input: RefObject<HTMLInputElement | null>;
   readonly name: string | undefined;
+  readonly attrAriaDescribedby: string | undefined;
+  readonly attrAriaLabel: string | undefined;
+  readonly attrAriaLabelledby: string | undefined;
 } | null>(null);
 
 export interface ComboboxProps
@@ -148,6 +151,9 @@ export const Combobox = /* @__PURE__ */ Object.assign(
       onInputValueChange,
       onValueChange,
       onOpenChange,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -181,7 +187,16 @@ export const Combobox = /* @__PURE__ */ Object.assign(
         : children;
     useCollected(controller.syncItems, declaredItems(content, ComboboxItem));
     return (
-      <ComboboxContext.Provider value={{ controller, input: inputRef, name: name }}>
+      <ComboboxContext.Provider
+        value={{
+          controller,
+          input: inputRef,
+          name: name,
+          attrAriaDescribedby,
+          attrAriaLabel,
+          attrAriaLabelledby,
+        }}
+      >
         <div
           ref={ref}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
@@ -209,7 +224,14 @@ export interface ComboboxInputProps extends Omit<ComponentPropsWithoutRef<"input
 
 export const ComboboxInput = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLInputElement, ComboboxInputProps>(function ComboboxInput(
-    { children, className, ...rest },
+    {
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
     const root = requireRoot(useContext(ComboboxContext), "Combobox", "ComboboxInput");
@@ -229,6 +251,12 @@ export const ComboboxInput = /* @__PURE__ */ Object.assign(
             controller.getInputProps(),
             field,
             formFieldInvalid(formContext, root.name),
+            {
+              "aria-label": attrAriaLabel ?? root.attrAriaLabel,
+              "aria-labelledby":
+                attrAriaLabelledby ?? (attrAriaLabel != null ? undefined : root.attrAriaLabelledby),
+              "aria-describedby": attrAriaDescribedby ?? root.attrAriaDescribedby,
+            },
           ),
           {
             type: "text",

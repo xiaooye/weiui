@@ -7,6 +7,7 @@
 import {
   asModel,
   asProp,
+  attr,
   blueprint,
   call,
   core,
@@ -62,7 +63,11 @@ export const datePicker = blueprint({
     range: asProp(),
     onRangeChange: asProp(),
     disabled: asProp(),
-    label: asProp(),
+    // Its `label`, else the `aria-label` written on it; the attributes that name and describe it,
+    // written on it: the trigger's, or the field's.
+    label: from(fallback(prop("label"), attr("aria-label"))),
+    labelledBy: from(attr("aria-labelledby")),
+    describedBy: from(attr("aria-describedby")),
     placeholder: asProp(),
     clearable: asProp(),
     min: asProp(),
@@ -82,6 +87,11 @@ export const datePicker = blueprint({
           default: "trigger",
           description:
             "`trigger`: a button reading the date. `input`: a field the date is typed into, popping up the calendar as it takes focus.",
+        },
+        label: {
+          type: "string",
+          description:
+            "Names the trigger, or the field. Without it, the `aria-label` written on the picker.",
         },
         presets: {
           type: { core: "readonly DatePickerPreset[]" },

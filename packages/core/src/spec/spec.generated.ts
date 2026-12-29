@@ -2814,6 +2814,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "Names the trigger, or the field.",
       },
       {
+        name: "labelledBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "The IDs of the elements that name the trigger, or the field, over `label`; the trigger's name goes on with what it shows.",
+      },
+      {
+        name: "describedBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The IDs of the elements that describe the trigger, or the field.",
+      },
+      {
         name: "placeholder",
         type: "Live<string | undefined>",
         optional: true,
@@ -3764,6 +3777,18 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "The drop zone's accessible name.",
       },
       {
+        name: "labelledBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The IDs of the elements that name the drop zone, over `label`.",
+      },
+      {
+        name: "describedBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The IDs of the elements that describe the drop zone.",
+      },
+      {
         name: "files",
         type: "() => readonly Item[] | undefined",
         optional: true,
@@ -4439,6 +4464,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description:
           "The IDs of the elements that name the spin button: given, it is named by them alone, and not by `label`.",
+      },
+      {
+        name: "describedBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The IDs of the elements that describe the input.",
       },
       {
         name: "inputId",
@@ -8124,6 +8155,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         type: "Live<string | undefined>",
         optional: true,
         description: "Names the slider; a slider of two thumbs names them its minimum and maximum.",
+      },
+      {
+        name: "labelledBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "The IDs of the elements that name the slider, over `label`; a slider of two thumbs names them its minimum and maximum after it.",
+      },
+      {
+        name: "describedBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The IDs of the elements that describe the slider: each thumb's description.",
       },
       {
         name: "formatValueText",

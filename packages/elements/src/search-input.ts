@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/search-input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 542d0e37c41223c5
+// @generated 96815c6c6b527435
 import { type InputPurpose, inputStrings } from "@weiui/core";
 import { createInputController } from "@weiui/core/controllers";
 import { clearInput } from "./runtime/actions.js";
@@ -258,6 +258,7 @@ const family: Family = {
       strings: () => inputStrings,
     } as never),
   cb: binding,
+  names: ["aria-describedby"],
 };
 
 /**

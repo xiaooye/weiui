@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-number.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 22348dbb915c0894
+// @generated ace4457c654d5b7f
 import {
   announceFormValue,
   fieldValidityProps,
@@ -218,11 +218,13 @@ const family: Family = {
       },
       label: () => attr(x, "aria-label") ?? (ctx(x, "wui-field") ? null : undefined),
       labelledBy: () => attr(x, "aria-labelledby"),
+      describedBy: () => attr(x, "aria-describedby"),
       inputId: () => (method(ctx(x, "wui-field"), "getIds") as unknown as Dyn)?.control,
       locale: () => x.p("locale") ?? locale(x.s.h),
       strings: () => inputNumberStrings,
     } as never),
   cb: binding,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**

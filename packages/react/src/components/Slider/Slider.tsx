@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 71ec2e23dd0aabd3
+// @generated 97adc7520240ddff
 "use client";
 import {
   announceFormValue,
@@ -115,6 +115,8 @@ export const Slider = /* @__PURE__ */ Object.assign(
       form,
       onValueChange,
       "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -137,6 +139,8 @@ export const Slider = /* @__PURE__ */ Object.assign(
       disabled,
       orientation,
       label: label ?? attrAriaLabel,
+      labelledBy: attrAriaLabelledby,
+      describedBy: attrAriaDescribedby,
       formatValueText,
     });
     useFormReset(formAnchorRef, () => controller.syncValue(defaultValue ?? min ?? 0));

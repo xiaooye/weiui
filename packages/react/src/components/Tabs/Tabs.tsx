@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 95b2bc1d9be633cd
+// @generated d001be042c2cb09c
 "use client";
 import type { TabsActivationMode, TabsController, TabsOrientation } from "@weiui/core";
 import {
@@ -17,9 +17,12 @@ import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
 /** What Tabs gives its parts: a new object each render, so that each reads the controller afresh. */
-const TabsContext = /* @__PURE__ */ createContext<{ readonly controller: TabsController } | null>(
-  null,
-);
+const TabsContext = /* @__PURE__ */ createContext<{
+  readonly controller: TabsController;
+  readonly attrAriaDescribedby: string | undefined;
+  readonly attrAriaLabel: string | undefined;
+  readonly attrAriaLabelledby: string | undefined;
+} | null>(null);
 
 export interface TabsProps
   extends Omit<
@@ -65,6 +68,9 @@ export const Tabs = /* @__PURE__ */ Object.assign(
       activationMode = "automatic",
       onValueChange,
       asChild = false,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -89,7 +95,9 @@ export const Tabs = /* @__PURE__ */ Object.assign(
       className: cn("wui-tabs", className),
     } as const;
     return (
-      <TabsContext.Provider value={{ controller }}>
+      <TabsContext.Provider
+        value={{ controller, attrAriaDescribedby, attrAriaLabel, attrAriaLabelledby }}
+      >
         {asChild ? (
           <Slot ref={ref} {...elementProps}>
             {content}
@@ -105,7 +113,7 @@ export const Tabs = /* @__PURE__ */ Object.assign(
   { displayName: "Tabs" },
 );
 
-/** The list of tabs: name it with `aria-label` or `aria-labelledby`. */
+/** The list of tabs: name it with `aria-label` or `aria-labelledby`, on it or on the tabs. */
 export interface TabsListProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
   children?: ReactNode;
@@ -116,16 +124,30 @@ export interface TabsListProps
   asChild?: boolean;
 }
 
-/** The list of tabs: name it with `aria-label` or `aria-labelledby`. */
+/** The list of tabs: name it with `aria-label` or `aria-labelledby`, on it or on the tabs. */
 export const TabsList = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, TabsListProps>(function TabsList(
-    { asChild = false, children, className, ...rest },
+    {
+      asChild = false,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
     const root = requireRoot(useContext(TabsContext), "Tabs", "TabsList");
     const controller = root.controller;
     const elementProps = {
-      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getListProps(), rest),
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getListProps(), {
+        "aria-label": attrAriaLabel ?? root.attrAriaLabel,
+        "aria-labelledby":
+          attrAriaLabelledby ?? (attrAriaLabel != null ? undefined : root.attrAriaLabelledby),
+        "aria-describedby": attrAriaDescribedby ?? root.attrAriaDescribedby,
+        ...rest,
+      }),
       className: cn("wui-tabs__list", className),
     } as const;
     return asChild ? (

@@ -120,7 +120,8 @@ export const formAnchorEffect = (value: Expr): EffectSpec => ({
  * The validity the element a person uses of a composite control shows: its field's, else whether
  * its form found the value of `name` invalid.
  */
-export const formValidity = (name: Expr) => ({
+export const formValidity = (name: Expr, naming?: Readonly<Record<string, Expr>>) => ({
+  ...(naming && { naming }),
   field: context("Field"),
   invalid: core("formFieldInvalid", context("Form"), name),
 });

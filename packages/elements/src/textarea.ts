@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2b471c7df53a86f5
+// @generated 3edc377aa75263bb
 import { textareaStrings } from "@weiui/core";
 import { createTextareaController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -172,6 +172,7 @@ const family: Family = {
       strings: () => textareaStrings,
     } as never),
   cb: binding,
+  names: ["aria-describedby"],
 };
 
 /**

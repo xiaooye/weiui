@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/input-number.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated c84e99fbeb9022fb -->
+<!-- @generated 74ad87c6ea274c15 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -34,6 +34,7 @@ let {
   suffix,
   "aria-label": ariaLabelAttribute,
   "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: InputNumberProps = $props();
@@ -67,6 +68,7 @@ const binding = bindController(() =>
     },
     label: () => ariaLabelAttribute ?? (fieldContext?.controller ? null : undefined),
     labelledBy: () => ariaLabelledbyAttribute ?? undefined,
+    describedBy: () => ariaDescribedbyAttribute ?? undefined,
     inputId: () => fieldContext?.controller?.getIds()?.control,
     locale: () => locale ?? env().locale,
     strings: () => env().strings?.inputNumber,

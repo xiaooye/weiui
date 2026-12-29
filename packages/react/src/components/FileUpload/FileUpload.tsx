@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6f5842b91788a44a
+// @generated 10f955230fd4b5e7
 "use client";
 import {
   announceFormValue,
@@ -132,6 +132,8 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
       required = false,
       onFilesChange,
       "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -153,6 +155,8 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
       maxFiles,
       disabled,
       label: label ?? attrAriaLabel,
+      labelledBy: attrAriaLabelledby,
+      describedBy: attrAriaDescribedby,
       files,
       onFilesChange,
       progress,

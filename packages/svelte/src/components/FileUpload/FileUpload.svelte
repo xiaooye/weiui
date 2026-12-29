@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/file-upload.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 99760adfe512575c -->
+<!-- @generated 5ef7c5db12719a2c -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -36,6 +36,8 @@ let {
   required = false,
   onFilesChange,
   "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: FileUploadProps = $props();
@@ -59,6 +61,8 @@ const binding = bindController(
       maxFiles: () => maxFiles,
       disabled: () => disabled,
       label: () => label ?? ariaLabelAttribute,
+      labelledBy: () => ariaLabelledbyAttribute ?? undefined,
+      describedBy: () => ariaDescribedbyAttribute ?? undefined,
       files: () => filesModel.current,
       onFilesChange: (next) => {
         const value = [...next];

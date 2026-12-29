@@ -6,7 +6,7 @@ Use the smallest correct change, preserve unrelated code, state concrete verific
 
 ## Working from the plan
 
-`SUBAGENT-PLAN.md` (its first section) holds the current state, the order of the remaining work and the run rules; `ROADMAP.md` holds the goals. Read both before starting work, do what they say, and when the work or the approach differs from them, change the file first. Update "现在的状态" and the matching `ROADMAP.md` entries when a piece of work lands, in the same step, from what the repository shows: `[~]` written but not yet verified and committed, `[x]` verified and committed. No entry is left unverified.
+For either milestone, read `SUBAGENT-PLAN.md`, the milestone section of `ROADMAP.md` and the current task sheet it links. Use history only for targeted lookups. Update the plan before deviating from it. Record task status and evidence in the sheet, the next ID in the execution plan, and phase conclusions in the roadmap. Mark completion only after verification and commit.
 
 Runtime components are not written by hand. A component's rendering knowledge lives in its Core blueprint (`packages/core/src/blueprint`, design in `docs/design/blueprints.md`); Vue, Svelte, Elements and React's styled layer are generated from it. Change the controller and the blueprint, then regenerate. A hand-written component exists only if it is on the recorded exception list, which may only shrink.
 
@@ -67,3 +67,9 @@ pnpm verify
 A `biome-ignore … baseline 2026-12-16` comment marks a finding that was in the code before the linter was: it is a debt, not a precedent. Settle it when you rework that code, and never add a new one with that reason.
 
 See `MULTI-RUNTIME-ARCHITECTURE.md`, `VERSIONING.md` and `MIGRATION.md`.
+
+## Windows development drive
+
+If `../versions.json` exists, read `../AGENTS.md` and `../../AGENTS.md` first. Use the shared pnpm version and store with this workspace's lockfile. Keep the TypeScript and Vite compatibility pins in the parent version file. Let transitive versions follow their upstream constraints.
+
+Use the current checkout unless the user requests isolation. After merging, check for unique files and active processes before removing your temporary worktree. Clean up your own logs and scratch files.

@@ -35,6 +35,9 @@ import {
 } from "../../core/src/blueprint/index";
 import { componentSpecs } from "../../core/src/spec/spec.generated";
 
+/** The name the root's context gives an attribute written on it (`rootAttr`). */
+const rootAttrVar = (name: string) =>
+  `attr${name.replace(/(^|-)([a-z])/g, (_, __, c: string) => c.toUpperCase())}`;
 const vue = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(vue, "..", "..");
 const src = join(vue, "src");
@@ -344,6 +347,8 @@ class ComponentPrinter {
         return `slots.${camel(value.name)} !== undefined`;
       case "attr":
         return `(attrs${/^[A-Za-z_$][\w$]*$/.test(value.name) ? `.${value.name}` : `[${JSON.stringify(value.name)}]`} as string | undefined)`;
+      case "rootAttr":
+        return `root.${rootAttrVar(value.name)}()`;
       case "element":
         return `${this.refVar(value.name, part)}.value`;
       case "labelOf":
@@ -744,7 +749,8 @@ class ComponentPrinter {
       let given = `${scope.controller}.${method}(${escapeAsk === undefined ? args : `{ onEscapeKeyDown: askOnEscape(props.${escapeAsk}) }`})`;
       if (node.validity !== undefined) {
         this.core("fieldValidityProps");
-        given = `fieldValidityProps(${given}, ${this.expr(node.validity.field, scope)}, ${this.expr(node.validity.invalid, scope)})`;
+        const naming = node.validity.naming ? `, ${this.expr(node.validity.naming, scope)}` : "";
+        given = `fieldValidityProps(${given}, ${this.expr(node.validity.field, scope)}, ${this.expr(node.validity.invalid, scope)}${naming})`;
       }
       fields.push(`...partProps(${given}${own ? `, ${own}` : ""})`);
     } else {
@@ -981,6 +987,7 @@ class ComponentPrinter {
     } else if (
       part.uses.controller ||
       part.uses.rootProps.length > 0 ||
+      part.uses.rootAttrs.length > 0 ||
       part.uses.sharedRefs.length > 0
     )
       setup.push(`const root = ${this.rootContext}.use(${JSON.stringify(part.name)});`);
@@ -1080,6 +1087,10 @@ class ComponentPrinter {
       const shared = [
         ...plan.shared.refs,
         ...plan.shared.props.map((prop) => `${prop.name}: () => props.${prop.name}`),
+        ...plan.shared.attrs.map(
+          (name) =>
+            `${rootAttrVar(name)}: () => attrs[${JSON.stringify(name)}] as string | undefined`,
+        ),
       ];
       setup.push(
         `${this.rootContext}.provide(${shared.length === 0 ? "binding" : `{ ...binding, ${shared.join(", ")} }`});`,
@@ -1541,6 +1552,9 @@ ${bodyText}
           const operand = prop.type.kinds.includes("function") ? `(${written})` : written;
           return `readonly ${prop.name}: () => ${operand} | undefined`;
         }),
+        ...plan.shared.attrs.map(
+          (name) => `readonly ${rootAttrVar(name)}: () => string | undefined`,
+        ),
       ];
       if (plan.shared.refs.length > 0) this.vue("Ref", true);
       // A generic component (`Form`) holds its controller for any of its parameters.

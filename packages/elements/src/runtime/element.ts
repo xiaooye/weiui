@@ -134,6 +134,8 @@ export interface Days {
 }
 
 export interface Family {
+  /** Host names and descriptions handled by the plan, including conditional fallbacks. */
+  readonly names?: readonly string[];
   /** Its `data-wui-component`, which its IDs start with. */
   readonly t: string;
   /** Every `data-part` it finds among the consumer's nodes. */
@@ -323,18 +325,10 @@ export class X {
 }
 
 /** A part's attribute as the consumer wrote it, on the element its attributes go to. */
-export const attr = (x: X, name: string) => {
-  if (x.n === x.s.r && (NAMING as readonly string[]).includes(name)) {
-    const read = reads.get(x.s) ?? new Set<string>();
-    reads.set(x.s, read);
-    // Read for the first time: the element renders again with it known (folded into a render
-    // that is running).
-    if (!read.has(name)) {
-      read.add(name);
-      x.s.u();
-    }
-  }
-  return consumerAttribute(x.n.f ?? x.n.e, name) ?? undefined;
+export const attr = (x: X, name: string, root?: 1) => {
+  // Or, from another part, as the consumer wrote it on the root (`rootAttr`).
+  const n = root ? x.s.r : x.n;
+  return consumerAttribute(n.f ?? n.e, name) ?? undefined;
 };
 
 /**
@@ -347,15 +341,13 @@ export const attr = (x: X, name: string) => {
  */
 const NAMING = ["aria-label", "aria-labelledby", "aria-describedby"] as const;
 
-/** The naming attributes each element's root reads (`attr`): Core writes them where they go. */
-const reads = new WeakMap<State, Set<string>>();
 /** The elements whose render now wrote their root's `fa` element: they are not the control. */
 const forwarding = new WeakSet<State>();
 
 /** The naming attributes `<wui-x>` has that are not its own (`NAMING`): emptied on it. */
 function notOwnNames(s: State, all: boolean): string[] {
   return NAMING.filter(
-    (name) => consumerAttribute(s.h, name) !== null && (all || reads.get(s)?.has(name) === true),
+    (name) => consumerAttribute(s.h, name) !== null && (all || s.f.names?.includes(name)),
   );
 }
 
@@ -404,7 +396,7 @@ export function w(
     // A name the controller reads it writes itself, where it belongs.
     for (const name of NAMING) {
       const value = consumerAttribute(s.h, name);
-      if (value !== null && !reads.get(s)?.has(name) && consumerAttribute(node, name) === null)
+      if (value !== null && !s.f.names?.includes(name) && consumerAttribute(node, name) === null)
         attributes[name] = value;
     }
     forwarding.add(s);

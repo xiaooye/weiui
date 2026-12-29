@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 54a28cf60813b681
+// @generated 0d1695e60eb47b45
 import type { SelectController } from "@weiui/core";
 import type { Collection } from "../../binding/collection.svelte.ts";
 import { type CoreBinding, defineContext } from "../../binding/core.svelte.ts";
@@ -10,6 +10,9 @@ export const SelectContext = defineContext<
     triggerElement: HTMLElement | null;
     readonly name: string | undefined;
     readonly disabled: boolean;
+    readonly ariaDescribedbyAttribute: string | null | undefined;
+    readonly ariaLabelAttribute: string | null | undefined;
+    readonly ariaLabelledbyAttribute: string | null | undefined;
   }
 >("Select");
 

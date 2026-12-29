@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 6a63f5383f27149f
+// @generated 3ffd9af8a8092afe
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -232,14 +232,14 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     tag: "wui-message-list",
     file: "ai/message-list",
     attributes: {
-      label: "label",
-      labelledBy: "labelled-by",
       count: "count",
       total: "total",
       moreHistory: "more-history",
       loadingHistory: "loading-history",
       historyThreshold: "history-threshold",
       stickThreshold: "stick-threshold",
+      label: "label",
+      labelledBy: "labelled-by",
       announce: "announce",
     },
     properties: [],
@@ -900,12 +900,12 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     attributes: {
       mode: "mode",
       disabled: "disabled",
-      label: "label",
       placeholder: "placeholder",
       clearable: "clearable",
       min: "min",
       max: "max",
       variant: "variant",
+      label: "label",
       firstDayOfWeek: "first-day-of-week",
       monthChoice: "month-choice",
       name: "name",

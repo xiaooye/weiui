@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 42754eee0c3892f6
+// @generated 04fd4a1ad219d969
 import { AI_STRINGS, createCodeBlockController, type HighlightToken } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
 import { checks } from "../runtime/checks.js";
 import { dispose } from "../runtime/dispose.js";
 import {
+  attr,
   type Dyn,
   define,
   type Family,
@@ -164,7 +165,29 @@ const family: Family = {
           "19",
           { m: ["pre", "code", 1] },
           (node: Element) => {
-            w(x, node, x.c.getCodeProps?.(), []);
+            w(
+              x,
+              node,
+              x.c.getCodeProps?.(
+                (attr(x, "aria-label") ?? attr(x, "aria-label", 1)) !== undefined ||
+                  (attr(x, "aria-labelledby") ??
+                    (attr(x, "aria-label") !== undefined
+                      ? undefined
+                      : attr(x, "aria-labelledby", 1))) !== undefined,
+              ),
+              [],
+              {
+                d: {
+                  "aria-label": attr(x, "aria-label") ?? attr(x, "aria-label", 1),
+                  "aria-labelledby":
+                    attr(x, "aria-labelledby") ??
+                    (attr(x, "aria-label") !== undefined
+                      ? undefined
+                      : attr(x, "aria-labelledby", 1)),
+                  "aria-describedby": attr(x, "aria-describedby") ?? attr(x, "aria-describedby", 1),
+                },
+              },
+            );
           },
           (pl: Place) => {
             el(
@@ -284,6 +307,7 @@ const family: Family = {
   pd: discover,
   cb: binding,
   h: hear,
+  names: ["aria-describedby", "aria-label", "aria-labelledby"],
 };
 
 /**

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a57d33f2e430a7b0
+// @generated f89e86dfe677f909
 import {
   announceFormValue,
   createSliderController,
@@ -90,6 +90,8 @@ export const Slider = /* @__PURE__ */ defineComponent({
         disabled: () => props.disabled,
         orientation: () => props.orientation,
         label: () => props.label ?? (attrs["aria-label"] as string | undefined),
+        labelledBy: () => attrs["aria-labelledby"] as string | undefined,
+        describedBy: () => attrs["aria-describedby"] as string | undefined,
         get formatValueText() {
           return props.formatValueText;
         },
@@ -113,7 +115,10 @@ export const Slider = /* @__PURE__ */ defineComponent({
       return h(
         "div",
         {
-          ...partProps(controller.getRootProps(), without(attrs, ["aria-label"])),
+          ...partProps(
+            controller.getRootProps(),
+            without(attrs, ["aria-label", "aria-labelledby", "aria-describedby"]),
+          ),
           class: [
             "wui-slider",
             props.orientation === "vertical" && "wui-slider--vertical",

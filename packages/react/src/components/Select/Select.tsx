@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 14e8bb3aa45fd29a
+// @generated 708c48b9bf8c7211
 "use client";
 import {
   announceFormValue,
@@ -53,6 +53,9 @@ const SelectContext = /* @__PURE__ */ createContext<{
   readonly trigger: RefObject<HTMLButtonElement | null>;
   readonly name: string | undefined;
   readonly disabled: boolean | undefined;
+  readonly attrAriaDescribedby: string | undefined;
+  readonly attrAriaLabel: string | undefined;
+  readonly attrAriaLabelledby: string | undefined;
 } | null>(null);
 
 export interface SelectProps
@@ -114,6 +117,9 @@ export const Select = /* @__PURE__ */ Object.assign(
       disabled = false,
       onValueChange,
       onOpenChange,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -141,7 +147,15 @@ export const Select = /* @__PURE__ */ Object.assign(
     useCollected(controller.syncItems, declaredItems(content, SelectItem));
     return (
       <SelectContext.Provider
-        value={{ controller, trigger: triggerRef, name: name, disabled: disabled }}
+        value={{
+          controller,
+          trigger: triggerRef,
+          name: name,
+          disabled: disabled,
+          attrAriaDescribedby,
+          attrAriaLabel,
+          attrAriaLabelledby,
+        }}
       >
         <div
           ref={ref}
@@ -194,7 +208,15 @@ export interface SelectTriggerProps
 
 export const SelectTrigger = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLButtonElement, SelectTriggerProps>(function SelectTrigger(
-    { asChild = false, children, className, ...rest },
+    {
+      asChild = false,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
     const root = requireRoot(useContext(SelectContext), "Select", "SelectTrigger");
@@ -212,6 +234,12 @@ export const SelectTrigger = /* @__PURE__ */ Object.assign(
           controller.getTriggerProps(),
           field,
           formFieldInvalid(formContext, root.name),
+          {
+            "aria-label": attrAriaLabel ?? root.attrAriaLabel,
+            "aria-labelledby":
+              attrAriaLabelledby ?? (attrAriaLabel != null ? undefined : root.attrAriaLabelledby),
+            "aria-describedby": attrAriaDescribedby ?? root.attrAriaDescribedby,
+          },
         ),
         { disabled: root.disabled, ...rest },
       ),

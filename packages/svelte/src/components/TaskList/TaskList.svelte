@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/task-list.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 785e80338aeb99d7 -->
+<!-- @generated b5724ce08ab9e1f4 -->
 <script lang="ts">
 import { createTaskListController } from "@weiui/core/ai";
 import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
@@ -16,6 +16,9 @@ let {
   announce = "failures",
   headingLevel = 3,
   children,
+  "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: TaskListProps = $props();
@@ -51,7 +54,9 @@ useSync(
     </svelte:element>{" "}<span {...partProps(binding.controller.getProgressProps())}>
       {binding.controller.getProgressText()}
     </span>
-  </div><ol {...partProps(binding.controller.getListProps())}>
+  </div><ol
+    {...partProps(binding.controller.getListProps(((ariaLabelAttribute ?? undefined) !== undefined) || ((ariaLabelledbyAttribute ?? undefined) !== undefined)), { "aria-label": (ariaLabelAttribute ?? undefined), "aria-labelledby": (ariaLabelledbyAttribute ?? undefined), "aria-describedby": (ariaDescribedbyAttribute ?? undefined) })}
+  >
     {#if children}
       {@render children()}
     {:else}

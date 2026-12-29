@@ -218,7 +218,7 @@ CitationsState.preview	preview: string | undefined
 CodeBlockController	interface CodeBlockController extends Controller<CodeBlockState>
 CodeBlockController.copy	copy(): Promise<void>
 CodeBlockController.dispose	dispose(): void
-CodeBlockController.getCodeProps	getCodeProps(): WeiDOMProps
+CodeBlockController.getCodeProps	getCodeProps(named?: boolean): WeiDOMProps
 CodeBlockController.getCopyLabel	getCopyLabel(): string
 CodeBlockController.getCopyProps	getCopyProps(): WeiDOMProps
 CodeBlockController.getHeaderProps	getHeaderProps(): WeiDOMProps
@@ -850,7 +850,7 @@ TaskListController.getItemProps	getItemProps(task: Task): WeiDOMProps
 TaskListController.getItemStatusProps	getItemStatusProps(task: Task): WeiDOMProps
 TaskListController.getItemTitleProps	getItemTitleProps(): WeiDOMProps
 TaskListController.getLabel	getLabel(): string
-TaskListController.getListProps	getListProps(): WeiDOMProps
+TaskListController.getListProps	getListProps(named?: boolean): WeiDOMProps
 TaskListController.getProgressProps	getProgressProps(): WeiDOMProps
 TaskListController.getProgressText	getProgressText(): string
 TaskListController.getRootProps	getRootProps(): WeiDOMProps

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/combobox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated bcc06d6b01b2d3b9 -->
+<!-- @generated 562396c2f84f902e -->
 <script lang="ts">
 import { createComboboxController } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
@@ -27,6 +27,9 @@ let {
   onValueChange,
   onOpenChange,
   children,
+  "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: ComboboxProps = $props();
@@ -91,6 +94,15 @@ ComboboxContext.set(
     },
     get name() {
       return name;
+    },
+    get ariaDescribedbyAttribute() {
+      return ariaDescribedbyAttribute;
+    },
+    get ariaLabelAttribute() {
+      return ariaLabelAttribute;
+    },
+    get ariaLabelledbyAttribute() {
+      return ariaLabelledbyAttribute;
     },
   }),
 );

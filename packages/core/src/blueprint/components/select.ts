@@ -19,7 +19,7 @@ import {
   text,
 } from "../format";
 import { formAnchor, formAnchorEffect, formValidity } from "./form-values";
-import { formProps, hiddenInput, listboxItem } from "./shared";
+import { formProps, hiddenInput, listboxItem, partNaming } from "./shared";
 
 /** The trigger's ID: what a failed submit focuses, and an error summary links to. */
 const triggerId = get(get(call("getTriggerProps"), "attributes"), "id");
@@ -68,7 +68,7 @@ export const select = blueprint({
       ref: "trigger",
       defaults: { disabled: rootProp("disabled") },
       // Its field's verdict, or its form's for the value's name.
-      validity: formValidity(rootProp("name")),
+      validity: formValidity(rootProp("name"), partNaming),
     },
     SelectValue: {
       description: "What the trigger reads: the chosen option's label, or the placeholder.",

@@ -114,7 +114,7 @@
     "@weiui/composer-engine": "workspace:*",
     "@weiui/tokens": "workspace:*",
     "tsup": "^8.3",
-    "typescript": "^5.8",
+    "typescript": "5.9.3",
     "vitest": "^4.1"
   }
 }

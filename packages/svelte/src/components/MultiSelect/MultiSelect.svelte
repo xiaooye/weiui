@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/multi-select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated faafd0da468b3c3f -->
+<!-- @generated 1767cada380bb3ba -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -37,6 +37,9 @@ let {
   placeholder,
   selectAll = false,
   onValueChange,
+  "aria-label": ariaLabelAttribute,
+  "aria-labelledby": ariaLabelledbyAttribute,
+  "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   ...rest
 }: MultiSelectProps = $props();
@@ -118,7 +121,7 @@ useSync(
 >
   <div bind:this={containerElement}>
     <div
-      {...partProps(fieldValidityProps(binding.controller.getTriggerProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)), { "aria-label": label })}
+      {...partProps(fieldValidityProps(binding.controller.getTriggerProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, name), { "aria-label": label ?? ariaLabelAttribute, "aria-labelledby": (ariaLabelledbyAttribute ?? undefined), "aria-describedby": (ariaDescribedbyAttribute ?? undefined) }))}
       bind:this={triggerElement}
       class="wui-multi-select__trigger"
     >

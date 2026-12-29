@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b8e78be1a2faff6c
+// @generated 9eae529c9d1122f3
 "use client";
 import {
   announceFormValue,
@@ -146,6 +146,9 @@ export const MultiSelect = /* @__PURE__ */ Object.assign(
       placeholder,
       selectAll = false,
       onValueChange,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      "aria-describedby": attrAriaDescribedby,
       children,
       className,
       ...rest
@@ -202,8 +205,12 @@ export const MultiSelect = /* @__PURE__ */ Object.assign(
                   controller.getTriggerProps(),
                   field,
                   formFieldInvalid(formContext, name),
+                  {
+                    "aria-label": label ?? attrAriaLabel,
+                    "aria-labelledby": attrAriaLabelledby,
+                    "aria-describedby": attrAriaDescribedby,
+                  },
                 ),
-                { "aria-label": label },
               )}
               className="wui-multi-select__trigger"
             >

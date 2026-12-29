@@ -72,6 +72,12 @@ export type Ref =
    * not forwarded as written (`aria-describedby` that Core extends).
    */
   | { readonly $: "attr"; readonly name: string }
+  /**
+   * An attribute the consumer wrote on the root, read by another part (added 2026-12-19): a name
+   * written on the component that belongs to the part with the role (a select's trigger). The
+   * root's element does not carry it.
+   */
+  | { readonly $: "rootAttr"; readonly name: string }
   /** A rendered element: one a part shares with `ref`, or `"self"`, the part's own. */
   | { readonly $: "element"; readonly name: string }
   /** Core's `labelOf`: how an element is named, for content named as it is. */
@@ -289,7 +295,12 @@ export interface ElementSpec {
    * validity (added 2026-12-17): its props pass through Core's `fieldValidityProps` with `field`,
    * the field it sits in, and `invalid`, whether its form found its value invalid.
    */
-  readonly validity?: { readonly field: Expr; readonly invalid: Expr };
+  readonly validity?: {
+    readonly field: Expr;
+    readonly invalid: Expr;
+    /** Names and descriptions to apply before Core composes the field's description and error. */
+    readonly naming?: Readonly<Record<string, Expr>>;
+  };
   /**
    * What is rendered inside. Default: on a part's own element, the consumer's default slot; on any
    * other element, nothing.
@@ -838,6 +849,7 @@ export const slotted = (name = "default"): Ref => ({ $: "slotted", name });
 /** Whether the consumer gave the slot `name` as nothing on purpose (added 2026-12-17). */
 export const cleared = (name: string): Ref => ({ $: "slotted", name, cleared: true });
 export const attr = (name: string): Ref => ({ $: "attr", name });
+export const rootAttr = (name: string): Ref => ({ $: "rootAttr", name });
 export const element = (name: string): Ref => ({ $: "element", name });
 export const labelOf = (of: Expr): Ref => ({ $: "labelOf", of });
 export const index: Ref = { $: "index" };
