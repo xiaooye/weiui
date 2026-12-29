@@ -48,8 +48,9 @@ export function lanesIn(main: Element): AppShellLanes | undefined {
 export function reportLanes(list: Element | null, lanes?: AppShellLanes): void {
   const main = list?.closest(part("main"));
   if (!list || !main) return;
-  if (lanes === undefined) lanesOf.delete(main);
-  else {
+  if (lanes === undefined) {
+    if (!lanesOf.delete(main)) return;
+  } else {
     const around = main.getBoundingClientRect();
     const own = list.getBoundingClientRect();
     const before =
@@ -59,5 +60,10 @@ export function reportLanes(list: Element | null, lanes?: AppShellLanes): void {
     if (known?.gap === lanes.gap && String(known.ends) === String(ends)) return;
     lanesOf.set(main, { ends, gap: lanes.gap });
   }
-  appShellAround(main)?.refresh();
+  // Only overlapping panes snap to lanes. Others will read the saved edges when they open.
+  // In particular, don't force layout halfway through a page's unmount.
+  const shell = appShellAround(main);
+  if (!shell) return;
+  const { pane, over } = shell.getState();
+  if (pane === "look" || pane === "side" || over === "look" || over === "side") shell.refresh();
 }

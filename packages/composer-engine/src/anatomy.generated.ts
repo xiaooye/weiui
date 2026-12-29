@@ -2718,7 +2718,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       value: "value",
       defaultValue: "value",
     },
-    properties: ["marks", "formatValueText"],
+    properties: ["marks", "formatValueText", "mediaTime"],
     inner: [
       {
         tag: "div",

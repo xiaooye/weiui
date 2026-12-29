@@ -328,9 +328,9 @@ const scrollsAway = (element: HTMLElement, within: HTMLElement) => {
  * Calls `look` as `box` or something directly in it changes its size, comes or goes. What has no
  * box of its own there (a custom element, a group in a row) stands for what it holds.
  */
-function watchBox(box: HTMLElement, look: () => void): () => void {
+function watchBox(box: HTMLElement, look: () => void, nav = false): () => void {
   const view = box.ownerDocument.defaultView;
-  look();
+  if (!nav || typeof view?.ResizeObserver !== "function") look();
   if (typeof view?.ResizeObserver !== "function") return NOTHING;
   const sizes = new view.ResizeObserver(look);
   const watchIn = (around: Element) => {
@@ -345,7 +345,13 @@ function watchBox(box: HTMLElement, look: () => void): () => void {
     sizes.disconnect();
     children.disconnect();
     sizes.observe(box, { box: "border-box" });
-    watchIn(box);
+    if (nav) {
+      // Observe the actual items through any display:contents wrappers. The first delivery
+      // runs after layout, before paint; a hidden list waits until it has a box.
+      children.observe(box, { childList: true, subtree: true });
+      for (const item of box.querySelectorAll(":scope > *, [data-value]"))
+        sizes.observe(item, { box: "border-box" });
+    } else watchIn(box);
   };
   const children = new view.MutationObserver(watch);
   watch();
@@ -417,7 +423,8 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
   const roomIn = (frame: AppShellFrame) => size.width - frame.nav - frame.column;
   /** How wide a pane is; `undefined` for one that covers all it lies over. */
   const paneWidth = (kind: AppShellPaneKind, frame: AppShellFrame) => {
-    const main = latest(mains)?.[0];
+    const main =
+      frame.list && (kind === "look" || kind === "side") ? latest(mains)?.[0] : undefined;
     return appShellPaneWidth(kind, roomIn(frame), frame.list, main && lanesIn(main));
   };
   /** The pane on top, and the one that stands beside the content. */
@@ -954,9 +961,8 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
   };
   /** What of the navigation its height has no room for, from the last item on. */
   const fold = (list: HTMLElement) => {
-    measureCells();
-    const room = list.clientHeight;
     const beside = !isPhone(store.getState());
+    const room = beside ? list.clientHeight : 0;
     if (beside && room === 0) return;
     // A menu around an item marks its element as a part of its own: found from the link in it.
     const items = beside
@@ -969,6 +975,7 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
       .slice(NEVER_FOLDED)
       .filter((item) => item.offsetTop + item.offsetHeight > room + 1)
       .map((item) => item.getAttribute("data-value") ?? "");
+    measureCells();
     if (String(folded) !== String(store.getState().folded)) updateStore(store, { folded });
   };
 
@@ -1300,7 +1307,7 @@ export function createAppShellController(options: AppShellOptions): AppShellCont
       return both(
         place(navs, nav, true),
         watchHeight(nav),
-        list ? watchBox(list, () => fold(list)) : NOTHING,
+        list ? watchBox(list, () => fold(list), true) : NOTHING,
       );
     },
     placeBar: (bar) => place(bars, bar, true),
