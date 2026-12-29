@@ -1,0 +1,190 @@
+/* Optional companion to weiui.css. A single raised surface per collection;
+   covers, rows and navigation carry their own selection and progress. */
+@layer wui-reset, wui-tokens, wui-theme, wui-base, wui-elements, wui-utilities, wui-folio;
+@layer wui-folio {
+  :is(
+    .wui-button:not(.wui-button--link),
+    .wui-app-shell__nav-link,
+    .wui-toggle-group__item,
+    .wui-tabs__trigger,
+    [data-wui-component="menu"][data-part="item"],
+    .wui-chip__remove,
+    .wui-input-group__clear,
+    .wui-input:not(.wui-input--bare)
+  ) {
+    min-inline-size: max(44px, var(--wui-size-target));
+    min-block-size: max(44px, var(--wui-size-target));
+  }
+  .wui-switch {
+    --wui-switch-min-target: 44px;
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .wui-tabs__list--scroll {
+      animation: none;
+      mask-image: none;
+    }
+  }
+  [data-wui-motion]:is([data-wui-motion="reduced"], [data-wui-motion="off"])
+    .wui-tabs__list--scroll {
+    animation: none;
+    mask-image: none;
+  }
+  .wui-card--flat:not(.wui-card--flush, .wui-card--pictured, .wui-stack, .wui-grid) {
+    padding: 12px var(--wui-spacing-5);
+    border-radius: var(--wui-shape-radius-lg);
+    @media (max-width: 540px) {
+      padding: var(--wui-spacing-3);
+    }
+  }
+  .wui-list-item--bare > .wui-list-item__leading {
+    margin-block-end: var(--wui-spacing-2);
+  }
+  .wui-list-item--bare .wui-list-item__title {
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  :is(.wui-list-item__meta, .wui-progress, .wui-data-table, .wui-badge) {
+    font-variant-numeric: tabular-nums;
+  }
+  .wui-empty-state__description {
+    max-inline-size: min(100%, 32em);
+    text-wrap: pretty;
+  }
+  @media not (forced-colors: active) {
+    .wui-card--flat:not(.wui-card--pictured, .wui-card--dark),
+    .wui-app-shell:not([data-layout^="phone"]) .wui-app-shell__nav,
+    .wui-image:is(.wui-image--radius-sm, .wui-image--radius-base, .wui-image--radius-lg):not(
+      .wui-image--soft
+    ) {
+      box-shadow: var(--wui-elevation-2);
+    }
+    .wui-card:not(.wui-card--pictured, .wui-card--dark, .wui-card--outlined),
+    .wui-app-shell:not([data-layout^="phone"]) .wui-app-shell__nav {
+      border-width: 0;
+    }
+    .wui-card--flat > .wui-card--flat:not(.wui-card--pictured, .wui-card--dark, .wui-card--tinted) {
+      background: transparent;
+      box-shadow: none;
+    }
+    .wui-app-shell__dock:not(:empty) {
+      border-width: 0;
+      box-shadow: var(--wui-elevation-2);
+    }
+    .wui-app-shell__nav-link[aria-current] {
+      color: var(--wui-color-primary-text);
+      font-weight: var(--wui-font-weight-bold);
+    }
+    .wui-app-shell:not([data-layout^="phone"]) .wui-app-shell__nav-link[aria-current],
+    .wui-list-item--row[data-selected] {
+      background-color: var(--wui-surface-selected);
+      box-shadow: inset 3px 0 var(--wui-color-primary);
+      &:dir(rtl) {
+        box-shadow: inset -3px 0 var(--wui-color-primary);
+      }
+    }
+    .wui-list-item--row .wui-icon-tile--soft {
+      background: var(--wui-color-muted);
+      color: var(--wui-color-primary-text);
+      box-shadow: none;
+      border-radius: var(--wui-shape-radius-base);
+    }
+    .wui-image__badge:not(.wui-image__badge--danger),
+    .wui-image__progress {
+      background-color: #17171ae6;
+      color: white;
+    }
+    .wui-image__progress::before {
+      background-color: white;
+    }
+    :is(
+      .wui-dialog__content,
+      .wui-drawer,
+      .wui-toast,
+      .wui-popover__content,
+      [data-wui-component="menu"][data-part="content"]:not([data-narrow="sheet"])
+    ) {
+      box-shadow: var(--wui-elevation-4);
+    }
+    .wui-input:not(
+      .wui-input--bare,
+      .wui-input--disabled,
+      :disabled,
+      [aria-invalid="true"],
+      :focus
+    ) {
+      border-color: var(--wui-color-border-control);
+      background-color: var(--wui-surface-control);
+    }
+    .wui-button--soft:not(
+      .wui-button--destructive,
+      .wui-button--warning,
+      .wui-button--success,
+      :disabled,
+      [aria-disabled="true"]
+    ) {
+      background-color: var(--wui-color-muted);
+      color: var(--wui-color-primary-text);
+      &.wui-button--neutral {
+        background-color: var(--wui-color-card);
+        color: var(--wui-color-foreground);
+      }
+    }
+    .wui-button:is(.wui-button--soft, .wui-button--ghost)[aria-pressed]:not(
+      .wui-button--destructive,
+      .wui-button--warning,
+      .wui-button--success,
+      :disabled,
+      [aria-disabled="true"]
+    ) {
+      border-radius: var(--wui-shape-radius-full);
+      &[aria-pressed="true"] {
+        background-color: var(--wui-color-muted);
+        color: var(--wui-color-primary-text);
+        box-shadow: inset 0 0 0 2px currentColor;
+      }
+    }
+    .wui-toggle-group__item[data-active]:not([data-disabled]),
+    .wui-tabs__trigger:not(.wui-tabs__trigger--plain, :disabled)[aria-selected="true"] {
+      background-color: var(--wui-color-primary);
+      color: var(--wui-color-primary-foreground);
+      box-shadow: none;
+    }
+    .wui-tabs__trigger--plain[aria-selected="true"] {
+      color: var(--wui-color-primary-text);
+      font-weight: var(--wui-font-weight-bold);
+      &::after {
+        background-color: currentColor;
+      }
+    }
+    :is(
+      .wui-button,
+      .wui-toggle-group__item,
+      .wui-tabs__trigger,
+      .wui-app-shell__nav-link
+    ):focus-visible {
+      outline: 3px solid var(--wui-color-ring);
+      outline-offset: 2px;
+    }
+    .wui-tabs__list--scroll .wui-tabs__trigger:focus-visible {
+      outline-offset: -3px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      :is(
+        .wui-button--soft,
+        .wui-button--ghost,
+        .wui-toggle-group__item,
+        .wui-tabs__trigger
+      ):enabled:not([aria-disabled="true"], [data-disabled]):hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+    }
+    :is(
+      .wui-button--soft,
+      .wui-button--ghost,
+      .wui-toggle-group__item,
+      .wui-tabs__trigger
+    ):enabled:not([aria-disabled="true"], [data-disabled]):active {
+      box-shadow: inset 0 0 0 2px currentColor;
+    }
+  }
+}

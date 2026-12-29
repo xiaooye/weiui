@@ -104,6 +104,7 @@ for (const relative of aiImports) {
 
 // What the lit depth of a theme adds, loaded after weiui.css: only a page with such a theme pays.
 await compile(path.join(SRC, "lit.css"), path.join(DIST, "lit.css"));
+await compile(path.join(SRC, "folio.css"), path.join(DIST, "folio.css"));
 
 const manifest = {
   schema: MANIFEST_SCHEMA,
@@ -135,7 +136,7 @@ const lightning = path.join(
   path.dirname(createRequire(import.meta.url).resolve("lightningcss-cli/package.json")),
   process.platform === "win32" ? "lightningcss.exe" : "lightningcss",
 );
-for (const name of ["weiui", "lit"]) {
+for (const name of ["weiui", "lit", "folio"]) {
   const minify = spawnSync(
     lightning,
     ["--minify", path.join(DIST, `${name}.css`), "-o", path.join(DIST, `${name}.min.css`)],
