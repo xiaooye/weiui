@@ -5,9 +5,11 @@ import {
   type AppShellWidths,
   createAppShellController,
 } from "@weiui/core";
+import { readEnvironment } from "@weiui/core/environment";
 import { useLayoutEffect, useState } from "react";
 import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useHydrated } from "../../hooks/use-hydrated";
 import { useId } from "../../hooks/use-id";
 
 export interface UseAppShellOptions {
@@ -47,8 +49,9 @@ export function useAppShell(options: UseAppShellOptions = {}): AppShellControlle
   const generatedId = useId("app-shell");
   const latest = useLatest(options);
   const text = useLocalizedOptions("appShell");
-  const [controller] = useCoreController(() =>
-    createAppShellController({
+  const hydrated = useHydrated();
+  const [controller] = useCoreController(() => {
+    const shell = createAppShellController({
       ...text,
       id: options.id ?? generatedId,
       solo: () => latest.current.solo ?? false,
@@ -59,8 +62,17 @@ export function useAppShell(options: UseAppShellOptions = {}): AppShellControlle
       keyboard: () => latest.current.keyboard ?? "cover",
       skipLabel: () => latest.current.skipLabel,
       onLayoutChange: (layout) => latest.current.onLayoutChange?.(layout),
-    }),
-  );
+    });
+    // A phone is not laid out as a desk first. Where someone waits to hear of the layout, it is
+    // told as before, once the shell is on the page, and not in the middle of a render.
+    if (hydrated && options.onLayoutChange === undefined)
+      shell.resize({
+        width: window.innerWidth,
+        height: window.innerHeight,
+        touch: readEnvironment("pointer") === "coarse",
+      });
+    return shell;
+  });
   // It learns its layout as its parts come onto the page, which React's own subscription is too
   // late for: rendered again before the page is painted, no one sees the layout it began with.
   const [, show] = useState(controller.getState);

@@ -309,6 +309,8 @@ const placed = <Fact>(places: Places<Fact>) =>
 /** The one that counts, of the pages a runtime keeps while another shows: the last that is drawn. */
 const latest = <Fact>(places: Places<Fact>) => {
   const all = placed(places);
+  // The only one counts, drawn or not: asking would lay the page out while it changes.
+  if (all.length < 2) return all[0];
   return all.filter(([element]) => isDrawn(element)).pop() ?? all.pop();
 };
 

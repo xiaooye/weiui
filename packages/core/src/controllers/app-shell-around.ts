@@ -12,7 +12,7 @@ const part = (name: string) => partSelector("app-shell", name);
 /** The shells on the page, by the element of each. */
 const shells = /* @__PURE__ */ new WeakMap<Element, AppShellController>();
 /** The lanes of the list in each shell's content, by the element of that content. */
-const lanesOf = /* @__PURE__ */ new WeakMap<Element, AppShellLanes>();
+const lanesOf = /* @__PURE__ */ new WeakMap<Element, () => AppShellLanes>();
 
 /** The shell `node` is in: for a page without a runtime's `useAppShell()`. */
 export function appShellAround(node: Element | null | undefined): AppShellController | undefined {
@@ -37,7 +37,7 @@ export const noteMove = (view: Element, distance: number) =>
 
 /** Where the lanes of the list in `main` end, from the start of it, while it has one. */
 export function lanesIn(main: Element): AppShellLanes | undefined {
-  return lanesOf.get(main);
+  return lanesOf.get(main)?.();
 }
 
 /**
@@ -48,22 +48,31 @@ export function lanesIn(main: Element): AppShellLanes | undefined {
 export function reportLanes(list: Element | null, lanes?: AppShellLanes): void {
   const main = list?.closest(part("main"));
   if (!list || !main) return;
+  const known = lanesOf.get(main);
   if (lanes === undefined) {
     if (!lanesOf.delete(main)) return;
   } else {
-    const around = main.getBoundingClientRect();
-    const own = list.getBoundingClientRect();
-    const before =
-      readDirection(main) === "rtl" ? around.right - own.right : own.left - around.left;
-    const ends = lanes.ends.map((end) => end + before);
-    const known = lanesOf.get(main);
-    if (known?.gap === lanes.gap && String(known.ends) === String(ends)) return;
-    lanesOf.set(main, { ends, gap: lanes.gap });
+    // Where the list stands is read once, when a pane asks: most pages never open one.
+    let read: AppShellLanes | undefined;
+    lanesOf.set(main, () => {
+      if (read === undefined) {
+        const around = main.getBoundingClientRect();
+        const own = list.getBoundingClientRect();
+        const before =
+          readDirection(main) === "rtl" ? around.right - own.right : own.left - around.left;
+        read = { ends: lanes.ends.map((end) => end + before), gap: lanes.gap };
+      }
+      return read;
+    });
   }
   // Only overlapping panes snap to lanes. Others will read the saved edges when they open.
   // In particular, don't force layout halfway through a page's unmount.
   const shell = appShellAround(main);
   if (!shell) return;
   const { pane, over } = shell.getState();
-  if (pane === "look" || pane === "side" || over === "look" || over === "side") shell.refresh();
+  if (pane !== "look" && pane !== "side" && over !== "look" && over !== "side") return;
+  const now = lanesIn(main);
+  const last = known?.();
+  if (now && last?.gap === now.gap && String(last.ends) === String(now.ends)) return;
+  shell.refresh();
 }
