@@ -1,4 +1,21 @@
-import { asModel, asProp, blueprint, call, fixed, method, omit, rootProp, slot } from "../format";
+import {
+  and,
+  asModel,
+  asProp,
+  blueprint,
+  call,
+  core,
+  element,
+  fixed,
+  method,
+  not,
+  omit,
+  or,
+  own,
+  rootProp,
+  setOwn,
+  slot,
+} from "../format";
 import { arrowPart, closeButton, openScope, placedBy, placementProps } from "./shared";
 
 export const popover = blueprint({
@@ -39,7 +56,16 @@ export const popover = blueprint({
       tag: "div",
       part: "content",
       class: ["wui-popover__content"],
-      when: call("isOpen"),
+      // Closed, it stays for as long as the stylesheet takes to fade it out.
+      when: or(call("isOpen"), own("opened")),
+      own: { opened: call("isOpen") },
+      effects: [
+        { rises: call("isOpen"), run: setOwn("opened", true) },
+        {
+          while: and(own("opened"), not(call("isOpen"))),
+          run: core("afterExit", element("self"), setOwn("opened", false)),
+        },
+      ],
       // Core decides what a press outside does (one on the trigger is the trigger's own).
       outsidePress: [],
       // Its anchor's position goes stale as what it is in scrolls: Core decides whether it closes.

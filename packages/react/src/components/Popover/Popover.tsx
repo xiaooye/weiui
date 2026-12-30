@@ -1,15 +1,17 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a6be656f70ae553e
+// @generated 332d14073b74643f
 "use client";
-import type { PopoverController } from "@weiui/core";
+import { afterExit, type PopoverController } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
   forwardRef,
   type ReactNode,
   useContext,
+  useEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 import { usePopover } from "../../headless/components/Popover/use-popover";
 import { useAccessibleNameRef, useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
@@ -203,6 +205,7 @@ export const PopoverContent = /* @__PURE__ */ Object.assign(
   ) {
     const root = requireRoot(useContext(PopoverContext), "Popover", "PopoverContent");
     const controller = root.controller;
+    const [localOpened, setLocalOpened] = useState(controller.isOpen());
     const contentRef = useRef<HTMLDivElement>(null);
     const overlay = useOutsidePress(
       [contentRef],
@@ -228,10 +231,24 @@ export const PopoverContent = /* @__PURE__ */ Object.assign(
       },
     });
     useFocusTrap(contentRef, controller.isOpen() && controller.isModal());
+    const effect0 = Boolean(controller.isOpen());
+    const effect0Was = useRef(effect0);
+    useEffect(() => {
+      const was = effect0Was.current;
+      effect0Was.current = effect0;
+      if (!effect0 || was) return;
+      setLocalOpened(true);
+    }, [effect0]);
+    const effect1 = localOpened && !controller.isOpen();
+    useEffect(() => {
+      if (!effect1) return undefined;
+      const release: unknown = afterExit(contentRef.current, () => setLocalOpened(false));
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect1]);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDivElement>("Popover", undefined, setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
-    if (!controller.isOpen()) return null;
+    if (!(controller.isOpen() || localOpened)) return null;
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"div">>(
         controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),

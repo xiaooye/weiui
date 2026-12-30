@@ -1,6 +1,7 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4a70bd878d0478df
+// @generated 0e9990f633ad48be
 import {
+  afterExit,
   createMenuController,
   formatFor,
   formatShortcut,
@@ -245,10 +246,17 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
     );
     const localOpened = ref(root.read().isOpen());
     onRise(
-      () => root.read().isOpen() && props.narrow === "sheet",
+      () => root.read().isOpen(),
       () => {
         localOpened.value = true;
       },
+    );
+    whileOn(
+      () => localOpened.value && !root.read().isOpen() && !(props.narrow === "sheet"),
+      () =>
+        afterExit(content.value, () => {
+          localOpened.value = false;
+        }),
     );
     whileOn(
       () => root.read().isOpen() && props.narrow === "sheet",
@@ -264,7 +272,7 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
       );
       controller.setItems(items);
       const open =
-        controller.isOpen() || (props.narrow === "sheet" && localOpened.value)
+        controller.isOpen() || localOpened.value
           ? [
               ((ownProps) =>
                 props.asChild

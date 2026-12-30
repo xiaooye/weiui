@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8dd6a8858da727e0
+// @generated 9ce97f89c86718f3
 "use client";
 import { afterExit, type DialogController, keepShellDock, watchSheetDrag } from "@weiui/core";
 import {
@@ -251,7 +251,7 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
       const release: unknown = watchSheetDrag(contentRef.current, effect1Arg0);
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [effect1, effect1Arg0]);
-    const effect2 = Boolean(controller.isOpen() && (size === "screen" || placement === "top"));
+    const effect2 = Boolean(controller.isOpen());
     const effect2Was = useRef(effect2);
     useEffect(() => {
       const was = effect2Was.current;
@@ -259,8 +259,7 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
       if (!effect2 || was) return;
       setLocalOpened(true);
     }, [effect2]);
-    const effect3 =
-      (size === "screen" || placement === "top") && localOpened && !controller.isOpen();
+    const effect3 = localOpened && !controller.isOpen();
     useEffect(() => {
       if (!effect3) return undefined;
       const release: unknown = afterExit(contentRef.current, () => setLocalOpened(false));
@@ -269,8 +268,7 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
     const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDialogElement>("Dialog", "DialogTitle", setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
-    if (!(controller.isOpen() || ((size === "screen" || placement === "top") && localOpened)))
-      return null;
+    if (!(controller.isOpen() || localOpened)) return null;
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"dialog">>(
         controller.getContentProps({

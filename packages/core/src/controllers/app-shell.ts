@@ -67,7 +67,7 @@ export type {
   AppShellPaneKind,
   AppShellWidths,
 } from "../app-shell-layout";
-export { appShellAround } from "./app-shell-around";
+export { appShellAround, movedBy } from "./app-shell-around";
 
 export interface AppShellState {
   /** Which of its layouts it has: `desk` until it has been on the page. */

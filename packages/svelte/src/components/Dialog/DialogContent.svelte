@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5fba3f21d1031b81 -->
+<!-- @generated cdc57d16edfd6f96 -->
 <script lang="ts">
 import {
   afterExit,
@@ -81,13 +81,13 @@ whileOn(
   () => watchSheetDrag(contentElement, root.controller.close),
 );
 onRise(
-  () => root.controller.isOpen() && (size === "screen" || placement === "top"),
+  () => root.controller.isOpen(),
   () => {
     localOpened = true;
   },
 );
 whileOn(
-  () => (size === "screen" || placement === "top") && localOpened && !root.controller.isOpen(),
+  () => localOpened && !root.controller.isOpen(),
   () =>
     afterExit(contentElement, () => {
       localOpened = false;
@@ -106,9 +106,9 @@ const variants = {
 } as const;
 </script>
 
-<!-- In the top layer the content's own ::backdrop stands for it. -->{#if (root.controller.isOpen() || (((size === "screen") || (placement === "top")) && localOpened)) && !topLayer.current && (root.controller.isModal() && (!keepDock))}
+<!-- In the top layer the content's own ::backdrop stands for it. -->{#if (root.controller.isOpen() || localOpened) && !topLayer.current && (root.controller.isModal() && (!keepDock))}
   <div {...partProps(root.controller.getOverlayProps())} class="wui-dialog__overlay" {@attach portal(target)}></div>
-{/if}{#if (root.controller.isOpen() || (((size === "screen") || (placement === "top")) && localOpened)) && child}
+{/if}{#if (root.controller.isOpen() || localOpened) && child}
   {@render child({ props: { ...partProps(root.controller.getContentProps({ modal: root.controller.isModal() && (!keepDock), onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }), withListener({ tabindex: "-1", ...rest }, "onkeydown", (event: Event) => {
 if (root.controller.isModal() && (!keepDock)) trapFocus(event as KeyboardEvent, contentElement);
 })), ...attachment((element) => {
@@ -123,7 +123,7 @@ contentElement = null;
   variants.placement[placement],
   className,
 ] } })}
-{/if}{#if (root.controller.isOpen() || (((size === "screen") || (placement === "top")) && localOpened)) && !child}
+{/if}{#if (root.controller.isOpen() || localOpened) && !child}
   <dialog
     {...partProps(root.controller.getContentProps({ modal: root.controller.isModal() && (!keepDock), onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }), withListener({ tabindex: "-1", ...rest }, "onkeydown", (event: Event) => {
     if (root.controller.isModal() && (!keepDock)) trapFocus(event as KeyboardEvent, contentElement);

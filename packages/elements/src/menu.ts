@@ -1,6 +1,12 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 836d8af6fbe6ed6e
-import { formatFor, formatShortcut, isShortcutDefinition, kbdStrings } from "@weiui/core";
+// @generated 06854008dfd795c1
+import {
+  afterExit,
+  formatFor,
+  formatShortcut,
+  isShortcutDefinition,
+  kbdStrings,
+} from "@weiui/core";
 import { createMenuController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
 import { collect } from "./runtime/collect.js";
@@ -225,9 +231,13 @@ const family: Family = {
         [
           effects,
           [
+            { r: (x: X) => x.c.isOpen?.(), run: (x: X) => x.so("opened", true) },
             {
-              r: (x: X) => x.c.isOpen?.() && (x.p("narrow") as unknown) === "sheet",
-              run: (x: X) => x.so("opened", true),
+              w: (x: X) =>
+                (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()) &&
+                !x.c.isOpen?.() &&
+                !((x.p("narrow") as unknown) === "sheet"),
+              run: (x: X) => afterExit(x.n.o as never, (() => x.so("opened", false)) as never),
             },
             {
               w: (x: X) => x.c.isOpen?.() && (x.p("narrow") as unknown) === "sheet",
@@ -238,9 +248,7 @@ const family: Family = {
         [checks, { c: { overlay: ["Menu"] } }],
       ],
       when: (x: X) =>
-        x.c.isOpen?.() ||
-        ((x.p("narrow") as unknown) === "sheet" &&
-          (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.())),
+        x.c.isOpen?.() || (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()),
       sl: {
         default: [
           ["div", "sheet"],

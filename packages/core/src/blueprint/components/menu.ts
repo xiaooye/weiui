@@ -3,6 +3,7 @@ import {
   asModel,
   blueprint,
   call,
+  core,
   defined,
   el,
   element,
@@ -16,6 +17,7 @@ import {
   method,
   model,
   none,
+  not,
   omit,
   or,
   own,
@@ -129,11 +131,16 @@ export const menu = blueprint({
         // Items inside a group are the menu's items too, in page order.
         through: ["MenuGroup"],
       },
-      // A sheet stays on the page from its first opening on: the stylesheet slides it out.
-      when: or(call("isOpen"), and(sheet, own("opened"))),
+      // A sheet stays on the page from its first opening on: the stylesheet slides it out. A
+      // popover stays for as long as it takes to fade out.
+      when: or(call("isOpen"), own("opened")),
       own: { opened: call("isOpen") },
       effects: [
-        { rises: and(call("isOpen"), sheet), run: setOwn("opened", true) },
+        { rises: call("isOpen"), run: setOwn("opened", true) },
+        {
+          while: and(own("opened"), not(call("isOpen")), not(sheet)),
+          run: core("afterExit", element("self"), setOwn("opened", false)),
+        },
         { while: and(call("isOpen"), sheet), run: call("holdSheet", element("sheet")) },
       ],
       outsidePress: [],

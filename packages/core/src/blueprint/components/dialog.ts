@@ -22,8 +22,6 @@ import { closeButton, openScope } from "./shared";
 /** What keeps a dock in reach is no modal: Core puts the rest of the page out of reach itself. */
 const isModal = and(call("isModal"), not(prop("keepDock")));
 const isScreen = eq(prop("size"), "screen");
-/** The stylesheet has these fade out: they stay for as long as that takes. */
-const leaves = or(isScreen, eq(prop("placement"), "top"));
 
 export const dialog = blueprint({
   name: "Dialog",
@@ -94,7 +92,8 @@ export const dialog = blueprint({
       },
       defaultVariants: { size: "md", placement: "center" },
       variantTypes: { size: "DialogSize" },
-      when: or(call("isOpen"), and(leaves, own("opened"))),
+      // Closed, it stays for as long as the stylesheet takes to fade it out.
+      when: or(call("isOpen"), own("opened")),
       own: { opened: call("isOpen") },
       // A `<dialog>`, shown with `showModal()` where the browser can (`::backdrop` dims the page,
       // the page behind is inert); the page behind does not scroll. Where the browser has no top
@@ -117,9 +116,9 @@ export const dialog = blueprint({
           while: and(call("isOpen"), isScreen, prop("swipeable")),
           run: core("watchSheetDrag", element("self"), method("close")),
         },
-        { rises: and(call("isOpen"), leaves), run: setOwn("opened", true) },
+        { rises: call("isOpen"), run: setOwn("opened", true) },
         {
-          while: and(leaves, own("opened"), not(call("isOpen"))),
+          while: and(own("opened"), not(call("isOpen"))),
           run: core("afterExit", element("self"), setOwn("opened", false)),
         },
       ],

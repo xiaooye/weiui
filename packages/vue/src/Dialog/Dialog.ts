@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated cf51a439fa1dff75
+// @generated d7b73d837526a80d
 import {
   afterExit,
   createDialogController,
@@ -227,16 +227,13 @@ export const DialogContent = /* @__PURE__ */ defineComponent({
       () => watchSheetDrag(content.value, root.read().close),
     );
     onRise(
-      () => root.read().isOpen() && (props.size === "screen" || props.placement === "top"),
+      () => root.read().isOpen(),
       () => {
         localOpened.value = true;
       },
     );
     whileOn(
-      () =>
-        (props.size === "screen" || props.placement === "top") &&
-        localOpened.value &&
-        !root.read().isOpen(),
+      () => localOpened.value && !root.read().isOpen(),
       () =>
         afterExit(content.value, () => {
           localOpened.value = false;
@@ -245,8 +242,7 @@ export const DialogContent = /* @__PURE__ */ defineComponent({
     return () => {
       const controller = root.read();
       const open =
-        controller.isOpen() ||
-        ((props.size === "screen" || props.placement === "top") && localOpened.value)
+        controller.isOpen() || localOpened.value
           ? [
               ...(native.value || !(controller.isModal() && !props.keepDock)
                 ? []

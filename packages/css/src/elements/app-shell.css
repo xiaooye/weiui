@@ -1541,6 +1541,10 @@
       transition-duration: var(--wui-motion-duration-slow);
       transition-timing-function: var(--wui-motion-easing-emphasized);
     }
+    /* A rail that folds is as narrow as it will be at once: its mark would lie over the page. */
+    .wui-app-shell__nav::after {
+      transition-property: inset-block-start, inset-inline-start;
+    }
   }
   /* What can be done with what is open fades in as the navigation fades out, on the same ground. */
   .wui-app-shell:is([data-layout="phone"], [data-layout="phone-wide"])

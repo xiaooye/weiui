@@ -1,7 +1,7 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 3a3ae3ed9a36768a -->
+<!-- @generated f1f0917cb72bea3e -->
 <script lang="ts">
-import { showOverlay } from "@weiui/core";
+import { afterExit, showOverlay } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
@@ -66,10 +66,17 @@ useFocusFollowsHighlight(
   () => root.state,
 );
 onRise(
-  () => root.controller.isOpen() && narrow === "sheet",
+  () => root.controller.isOpen(),
   () => {
     localOpened = true;
   },
+);
+whileOn(
+  () => localOpened && !root.controller.isOpen() && !(narrow === "sheet"),
+  () =>
+    afterExit(contentElement, () => {
+      localOpened = false;
+    }),
 );
 whileOn(
   () => root.controller.isOpen() && narrow === "sheet",
@@ -78,18 +85,18 @@ whileOn(
 </script>
 
 <!-- Closed, it stays on the page, hidden: its items are known before it opens. -->{#if true && child}
-  {@render child({ props: { ...((root.controller.isOpen() || ((narrow === "sheet") && localOpened)) ? partProps(root.controller.getContentProps({ titled: title !== undefined }), withListener({ ...rest, "data-narrow": (narrow === "sheet") ? "sheet" : undefined }, "onkeydown", tabFrom(() => root.controller.openedFromContext() ? undefined : root.triggerElement))) : { hidden: true }), ...attachment((element) => {
+  {@render child({ props: { ...((root.controller.isOpen() || localOpened) ? partProps(root.controller.getContentProps({ titled: title !== undefined }), withListener({ ...rest, "data-narrow": (narrow === "sheet") ? "sheet" : undefined }, "onkeydown", tabFrom(() => root.controller.openedFromContext() ? undefined : root.triggerElement))) : { hidden: true }), ...attachment((element) => {
 contentElement = element as HTMLElement;
 return () => {
 contentElement = null;
 };
-}), class: (root.controller.isOpen() || ((narrow === "sheet") && localOpened)) ? ["wui-menu__content", className] : undefined } })}
+}), class: (root.controller.isOpen() || localOpened) ? ["wui-menu__content", className] : undefined } })}
 {/if}{#if true && !child}
   <div
-    {...((root.controller.isOpen() || ((narrow === "sheet") && localOpened)) ? partProps(root.controller.getContentProps({ titled: title !== undefined }), withListener({ ...rest, "data-narrow": (narrow === "sheet") ? "sheet" : undefined }, "onkeydown", tabFrom(() => root.controller.openedFromContext() ? undefined : root.triggerElement))) : { hidden: true })}
+    {...((root.controller.isOpen() || localOpened) ? partProps(root.controller.getContentProps({ titled: title !== undefined }), withListener({ ...rest, "data-narrow": (narrow === "sheet") ? "sheet" : undefined }, "onkeydown", tabFrom(() => root.controller.openedFromContext() ? undefined : root.triggerElement))) : { hidden: true })}
     bind:this={contentElement}
-    class={(root.controller.isOpen() || ((narrow === "sheet") && localOpened)) ? ["wui-menu__content", className] : undefined}
-    {@attach portal((root.controller.isOpen() || ((narrow === "sheet") && localOpened)) ? target : undefined)}
+    class={(root.controller.isOpen() || localOpened) ? ["wui-menu__content", className] : undefined}
+    {@attach portal((root.controller.isOpen() || localOpened) ? target : undefined)}
     {@attach diagnosed({"overlay":["Menu"]})}
   >
     {#if narrow === "sheet"}

@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0b1e4bdc261c5b0c
+// @generated a5855e83ccba3a9a
 "use client";
 import {
+  afterExit,
   formatShortcut,
   isShortcutDefinition,
   kbdStrings as kbdDefaults,
@@ -280,7 +281,7 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
       onDismiss: () => controller.close(),
     });
     useFocusFollowsHighlight(shown, contentRef, "menu", controller.getState().highlightedIndex);
-    const effect0 = Boolean(controller.isOpen() && narrow === "sheet");
+    const effect0 = Boolean(controller.isOpen());
     const effect0Was = useRef(effect0);
     useEffect(() => {
       const was = effect0Was.current;
@@ -288,12 +289,18 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
       if (!effect0 || was) return;
       setLocalOpened(true);
     }, [effect0]);
-    const effect1 = shown && narrow === "sheet";
+    const effect1 = localOpened && !controller.isOpen() && !(narrow === "sheet");
     useEffect(() => {
       if (!effect1) return undefined;
+      const release: unknown = afterExit(contentRef.current, () => setLocalOpened(false));
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect1]);
+    const effect2 = shown && narrow === "sheet";
+    useEffect(() => {
+      if (!effect2) return undefined;
       const release: unknown = controller.holdSheet(sheetRef.current);
       return typeof release === "function" ? (release as () => void) : undefined;
-    }, [controller, effect1]);
+    }, [controller, effect2]);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDivElement>("Menu", undefined, setRef);
     const content = children;
@@ -304,7 +311,7 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
     );
     useCollected(controller.setItems, items);
     const overlaid = <OverlayContext.Provider value={overlay}>{numbered}</OverlayContext.Provider>;
-    if (!(controller.isOpen() || (narrow === "sheet" && localOpened))) return null;
+    if (!(controller.isOpen() || localOpened)) return null;
     const elementProps = {
       ...domProps<
         ComponentPropsWithoutRef<"div"> & Record<`data-${string}`, string | number | undefined>

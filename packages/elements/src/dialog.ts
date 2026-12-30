@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 8ae36184adf3dfa6
+// @generated 140ff8c9825cb5e1
 import { afterExit, dialogStrings, keepShellDock, watchSheetDrag } from "@weiui/core";
 import { createDialogController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -144,18 +144,10 @@ const family: Family = {
               run: (x: X) =>
                 watchSheetDrag(x.n.o as never, ((...a: unknown[]) => x.c.close?.(...a)) as never),
             },
-            {
-              r: (x: X) =>
-                x.c.isOpen?.() &&
-                ((x.p("size") as unknown) === "screen" || (x.p("placement") as unknown) === "top"),
-              run: (x: X) => x.so("opened", true),
-            },
+            { r: (x: X) => x.c.isOpen?.(), run: (x: X) => x.so("opened", true) },
             {
               w: (x: X) =>
-                ((x.p("size") as unknown) === "screen" ||
-                  (x.p("placement") as unknown) === "top") &&
-                (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()) &&
-                !x.c.isOpen?.(),
+                (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()) && !x.c.isOpen?.(),
               run: (x: X) => afterExit(x.n.o as never, (() => x.so("opened", false)) as never),
             },
           ],
@@ -163,9 +155,7 @@ const family: Family = {
         [checks, { c: { overlay: ["Dialog", "DialogTitle"] } }],
       ],
       when: (x: X) =>
-        x.c.isOpen?.() ||
-        (((x.p("size") as unknown) === "screen" || (x.p("placement") as unknown) === "top") &&
-          (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.())),
+        x.c.isOpen?.() || (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()),
       sl: { default: [["dialog", "content", 1]] },
     },
     overlay: {

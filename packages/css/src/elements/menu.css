@@ -114,9 +114,6 @@
   }
   [data-wui-component="menu"][data-part="content"][data-narrow="sheet"] {
     --wui-menu-row: max(36px, var(--wui-size-target));
-    transition-duration: 0s;
-  }
-  [data-wui-component="menu"][data-part="content"][data-narrow="sheet"][data-state="open"] {
     transition-duration: var(--wui-motion-duration-fast);
   }
   /* Out of the top layer nothing else takes a closed one off the page. */

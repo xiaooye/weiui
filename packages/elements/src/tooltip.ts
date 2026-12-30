@@ -1,9 +1,11 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 7c7cc765cc51e6c2
+// @generated 9b849c5814923168
+import { afterExit } from "@weiui/core";
 import { createTooltipController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { dispose } from "./runtime/dispose.js";
+import { effects } from "./runtime/effects.js";
 import { attr, define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { documentKeys } from "./runtime/keys.js";
 import { layer } from "./runtime/layer.js";
@@ -88,9 +90,21 @@ const family: Family = {
             ff: (x: X) => x.s.p(x.s.r, "offset"),
           },
         ],
+        [
+          effects,
+          [
+            { r: (x: X) => x.c.isOpen?.(), run: (x: X) => x.so("opened", true) },
+            {
+              w: (x: X) =>
+                (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()) && !x.c.isOpen?.(),
+              run: (x: X) => afterExit(x.n.o as never, (() => x.so("opened", false)) as never),
+            },
+          ],
+        ],
         [checks, { c: { overlay: ["Tooltip"] } }],
       ],
-      when: (x: X) => x.c.isOpen?.(),
+      when: (x: X) =>
+        x.c.isOpen?.() || (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()),
       sl: { default: [["span", "content", 1]] },
     },
     arrow: {

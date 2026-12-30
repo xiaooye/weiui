@@ -1036,6 +1036,10 @@ export function afterExit(content: Element | null | undefined, done: () => void)
   let isOff = false;
   // A hidden page plays nothing, and would keep a film in it playing.
   const leaving = content?.ownerDocument.hidden ? [] : (content?.getAnimations?.() ?? []);
+  if (leaving.length === 0) {
+    done();
+    return () => {};
+  }
   void Promise.allSettled(leaving.map(({ finished }) => finished)).then(() => {
     if (!isOff) done();
   });

@@ -9,6 +9,11 @@ import type { ReactNode } from "react";
 
 // New components
 
+export {
+  CollapsingHeader,
+  type CollapsingHeaderHandle,
+  type CollapsingHeaderProps,
+} from "./compositions/CollapsingHeader";
 export { FilterBar, type FilterBarItem, type FilterBarProps } from "./compositions/FilterBar";
 export { LoadState, type LoadStateProps, type LoadStateAction } from "./compositions/LoadState";
 export { MediaItem, type MediaItemProps, type MediaFrame } from "./compositions/MediaItem";

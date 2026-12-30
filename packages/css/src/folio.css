@@ -94,6 +94,74 @@
       transparent calc(100% - var(--wui-app-shell-cut, 0px))
     );
   }
+  /* A row over a list that steps aside. Core of it: the list always has the whole place and keeps
+     the room of the row at its top, so that only a transform changes. Until it is known that the
+     two begin level (`data-over`) the row stands above the list. */
+  .wui-collapsing-header {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    block-size: 100%;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  :is(.wui-stack, .wui-grid):has(
+    > .wui-collapsing-header,
+    > :is(.wui-stack, .wui-grid) > .wui-collapsing-header
+  ) {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    block-size: 100%;
+  }
+  .wui-collapsing-header__bar {
+    grid-area: 1 / 1;
+    z-index: 1;
+    align-self: start;
+    min-inline-size: 0;
+  }
+  .wui-collapsing-header__content {
+    grid-area: 2 / 1;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+  .wui-collapsing-header[data-over] {
+    grid-template-rows: 0 minmax(0, 1fr);
+    > .wui-collapsing-header__bar {
+      margin-inline-end: var(--wui-collapsing-header-edge, 0px);
+      background-color: var(--wui-color-background);
+      transition:
+        translate var(--wui-motion-duration-normal) var(--wui-motion-easing-standard),
+        opacity var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    > .wui-collapsing-header__bar + .wui-collapsing-header__content {
+      --wui-scroll-inset-start: var(--wui-collapsing-header-size, 0px);
+    }
+    /* What sticks stands below the padding of the view as it is: right under the row. */
+    .wui-virtual-list__item[data-heading] > .wui-virtual-list__row {
+      inset-block-start: 0;
+      transition: translate var(--wui-motion-duration-normal) var(--wui-motion-easing-standard);
+    }
+  }
+  .wui-collapsing-header:is([data-moving], [data-collapsed]) {
+    overflow: clip;
+  }
+  .wui-collapsing-header[data-collapsed] {
+    > .wui-collapsing-header__bar {
+      translate: 0 calc(-1 * var(--wui-collapsing-header-size, 0px));
+    }
+    .wui-virtual-list__item[data-heading] > .wui-virtual-list__row {
+      inset-block-start: calc(-1 * var(--wui-collapsing-header-size, 0px));
+    }
+  }
+  /* Nothing moves: it fades where it is. */
+  [data-wui-motion="reduced"] .wui-collapsing-header[data-collapsed] > .wui-collapsing-header__bar {
+    translate: none;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wui-collapsing-header[data-collapsed] > .wui-collapsing-header__bar {
+      translate: none;
+      opacity: 0;
+    }
+  }
   .wui-switch {
     --wui-switch-min-target: 44px;
   }
