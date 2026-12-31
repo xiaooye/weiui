@@ -1,10 +1,12 @@
 import { checkDocument, type Issue, isComponent } from "@weiui/composer-engine";
 import {
+  canonicalJson,
   createPatchStream,
   EXPRESSION_OPS,
   GEN_OPS,
   type GenDocumentInput,
   type GenNodeInput,
+  OP_EXAMPLES,
   toDocument,
   validateDocument,
 } from "@weiui/genui";
@@ -46,19 +48,36 @@ export function checkView(raw: GenDocumentInput) {
     : { ok: false as const, issues: errorsOf(result.errors) };
 }
 
+/** Each operation: what it does, and a complete one. */
 const OPERATIONS = {
-  add: '{ "op": "add", "node": { "id", "component", … }, "parent"?, "index"? }',
-  set: '{ "op": "set", "id", "prop", "value" }: null removes the prop',
-  text: '{ "op": "text", "id", "text" }',
-  bind: '{ "op": "bind", "id", "prop", "path" }: path is a data reference, null unbinds; a computed prop is set with the node',
-  on: '{ "op": "on", "id", "event", "action", "params"? }: action null removes the handler',
-  field:
-    '{ "op": "field", "id", "field", "value" }: field is when, each, loading, error, live, slot, layout, at, show or motion; null removes it',
-  child: '{ "op": "child", "id", "child", "index"? }',
-  move: '{ "op": "move", "from", "path" }: moves a value within data, as JSON Patch does',
-  remove: '{ "op": "remove", "id" }: the node and everything under it',
-  data: '{ "op": "data", "path", "value" }: sample data; an application gives its own',
-  root: '{ "op": "root", "id" }',
+  how: 'Send them as commands of edit_design, with base the revision read_design gave: { "document": …, "base": "…", "commands": [ … ] }. All or nothing. A key an operation does not have is refused.',
+  add: { does: "A new node, in parent at index (its end without one).", example: OP_EXAMPLES.add },
+  set: { does: "A prop as written; value null removes it.", example: OP_EXAMPLES.set },
+  text: { does: "Its text, whole.", example: OP_EXAMPLES.text },
+  append: { does: "More text after its text.", example: OP_EXAMPLES.append },
+  bind: {
+    does: "A prop, or children for its text, read from data: path is a reference or an expression; null unbinds.",
+    example: OP_EXAMPLES.bind,
+  },
+  on: { does: "What an event calls; action null removes it.", example: OP_EXAMPLES.on },
+  field: {
+    does: "when, each, loading, error, live, slot, layout, at, show or motion, whole; value null removes it.",
+    example: '{ "op": "field", "id": "grid", "field": "at", "value": { "lg": { "columns": 4 } } }',
+  },
+  child: {
+    does: "Moves a node into another, or to another place in its own: index counts without it.",
+    example: OP_EXAMPLES.child,
+  },
+  remove: { does: "The node and everything under it.", example: OP_EXAMPLES.remove },
+  data: {
+    does: "Sample data; an application gives its own. value null removes it.",
+    example: OP_EXAMPLES.data,
+  },
+  move: {
+    does: "A value within data, as JSON Patch does. For a node, see child.",
+    example: OP_EXAMPLES.move,
+  },
+  root: { does: "Which node everything sits in.", example: OP_EXAMPLES.root },
 } as const;
 
 /** What a view may say: the fields a design lacks, the operations, the components asked for. */
@@ -173,6 +192,9 @@ export function readView(
 /** Operations applied all or nothing, the result checked as a whole. */
 export function editView(document: GenDocumentInput, commands: readonly unknown[]) {
   const stream = createPatchStream(catalog, { initial: document });
+  /** Commands that left the view as it was: it said so already. */
+  const unchanged: number[] = [];
+  let before = JSON.stringify(toDocument(stream.getSnapshot()));
   for (const [index, command] of commands.entries()) {
     const known =
       typeof command === "object" &&
@@ -187,19 +209,35 @@ export function editView(document: GenDocumentInput, commands: readonly unknown[
             code: "invalid-command" as const,
             path: `commands.${index}`,
             message: "Not an operation of a view.",
-            hint: "A view takes { op, … }: describe_design with view: true lists them.",
+            hint: `A view takes { op, … }, such as ${OP_EXAMPLES.set}. describe_design with view: true lists them.`,
             severity: "error" as const,
             command: index,
             allowed: GEN_OPS,
           },
         ],
       };
-    stream.apply(command);
+    const problems = errorsOf(stream.apply(command).errors).filter(
+      // What a later command may still put right is judged at the end.
+      (issue) => issue.path.startsWith(`ops.${index}`),
+    );
+    if (problems.length > 0)
+      return {
+        ok: false as const,
+        issues: problems.map((issue) => ({
+          ...issue,
+          path: issue.path.replace(`ops.${index}`, `commands.${index}`),
+          command: index,
+        })),
+      };
+    const after = JSON.stringify(toDocument(stream.getSnapshot()));
+    if (after === before) unchanged.push(index);
+    before = after;
   }
   const tree = stream.end();
   const issues = errorsOf(tree.errors);
   if (issues.length > 0) return { ok: false as const, issues };
-  return checkView({ ...toDocument(tree), version: document.version });
+  const checked = checkView({ ...toDocument(tree), version: document.version });
+  return checked.ok ? { ...checked, unchanged } : checked;
 }
 
 /** What is wrong with a design or a view given as JSON; `undefined` when `code` is no such text. */
@@ -230,6 +268,29 @@ export function documentWarnings(code: string): CheckUsageOutput["warnings"] | u
       suggestion: issue.hint,
     } as unknown as CheckUsageOutput["warnings"][number];
   });
+}
+
+/** What an edit changed: each node added, removed or changed, a changed one with its fields. */
+export function viewChanges(before: GenDocumentInput, after: GenDocumentInput) {
+  const was = new Map(before.nodes.map((node) => [node.id, node]));
+  const now = new Map(after.nodes.map((node) => [node.id, node]));
+  const changes: ({ id: string; change: string } | { document: string })[] = [];
+  const same = (a: unknown, b: unknown) => canonicalJson(a ?? null) === canonicalJson(b ?? null);
+  for (const field of ["root", "data", "locale"] as const)
+    if (!same(before[field], after[field])) changes.push({ document: field });
+  for (const id of was.keys()) if (!now.has(id)) changes.push({ id, change: "removed" });
+  for (const [id, node] of now) {
+    const old = was.get(id);
+    if (old === undefined) {
+      changes.push({ id, change: "added" });
+      continue;
+    }
+    const fields = [...new Set([...Object.keys(old), ...Object.keys(node)])].filter(
+      (key) => !same(old[key as keyof GenNodeInput], node[key as keyof GenNodeInput]),
+    );
+    if (fields.length > 0) changes.push({ id, change: fields.join(", ") });
+  }
+  return changes;
 }
 
 /** The view as the code of one runtime: the compiler of `@weiui/genui/compile`. */

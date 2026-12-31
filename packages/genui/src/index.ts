@@ -139,6 +139,7 @@ export {
   type GenPatchStream,
   type GenSource,
   type GenStream,
+  OP_EXAMPLES,
   type PatchStreamOptions,
   sameNode,
   staticSource,

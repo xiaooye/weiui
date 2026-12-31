@@ -41,7 +41,15 @@ import { docsUrl } from "@weiui/core/distribution";
 import { canonicalJson, type GenDocumentInput } from "@weiui/genui";
 import type { CompileOptions } from "@weiui/genui/compile";
 import { findDiagnostic } from "../diagnostics-table.js";
-import { checkView, describeView, editView, exportView, isView, readView } from "./view.js";
+import {
+  checkView,
+  describeView,
+  editView,
+  exportView,
+  isView,
+  readView,
+  viewChanges,
+} from "./view.js";
 import { writeAtomic } from "./write-file.js";
 
 /*
@@ -376,9 +384,23 @@ async function changeView(
   const next = editView(view.document, commands);
   if (!next.ok) return { ...next, revision: view.revision };
   const revision = revisionOf(next.document as Document);
-  if (view.path === undefined) return { ok: true as const, revision, document: next.document };
-  const saved = await save(view.path, canonicalJson(next.document, true));
-  return saved.ok ? { ok: true as const, revision, file: view.path } : saved;
+  const changes = viewChanges(view.document, next.document);
+  const answer = {
+    ok: true as const,
+    revision,
+    changes,
+    ...(next.unchanged.length > 0
+      ? {
+          note: `Changed nothing, as the view says so already: ${next.unchanged.map((index) => `commands.${index}`).join(", ")}.`,
+        }
+      : {}),
+  };
+  if (view.path === undefined) return { ...answer, document: next.document };
+  if (changes.length > 0) {
+    const saved = await save(view.path, canonicalJson(next.document, true));
+    if (!saved.ok) return saved;
+  }
+  return { ...answer, file: view.path };
 }
 
 /**

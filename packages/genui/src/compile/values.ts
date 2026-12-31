@@ -84,6 +84,77 @@ function listCode(items: readonly ListItem[], drawn: (value: Value) => Doc): Doc
   );
 }
 
+/** `test` turned about. */
+export const not = (test: string): string => (test.includes(" ") ? `!(${test})` : `!${test}`);
+
+/** What a condition that holds says is there: `isTrue(data.art)`, of a test that needs all of it. */
+const truths = (test: string): string[] =>
+  / \|\| | \? /.test(test) ? [] : (test.match(/(?<!!)\bisTrue\([\w$.]+\)/g) ?? []);
+
+/**
+ * The conditions around what is being written. TypeScript forgets inside a function what a condition
+ * around it says of a property, so a function that reads one is given it again.
+ */
+export class Guards {
+  private held: string[] = [];
+
+  /** `run` where `test` holds. */
+  within<T>(test: string, run: () => T): T {
+    const before = this.held;
+    this.held = [...new Set([...before, ...truths(test)])];
+    try {
+      return run();
+    } finally {
+      this.held = before;
+    }
+  }
+
+  /** The conditions `content` reads the values of, as one; handlers in it have their own. */
+  needed(content: unknown): string | undefined {
+    if (this.held.length === 0) return undefined;
+    const text = JSON.stringify(content, (_, each) => (each?.kind === "handler" ? null : each));
+    const tests = this.held.filter((test) => {
+      const path = test.slice("isTrue(".length, -1).replace(/[$.]/g, "\\$&");
+      return new RegExp(`(?<![\\w$.])${path}(?![\\w$])`).test(text);
+    });
+    return tests.length === 0 ? undefined : tests.join(" && ");
+  }
+
+  /** What a function draws, under the conditions it needs. */
+  views(views: readonly View[]): readonly View[] {
+    const [only] = views;
+    // A condition of its own that says so already is enough.
+    const lone = views.length === 1 && only?.kind === "if" && only.other.length === 0;
+    const own = lone ? truths(only.test) : [];
+    const test = this.needed(views)
+      ?.split(" && ")
+      .filter((each) => !own.includes(each))
+      .join(" && ");
+    if (test === undefined || test === "") return views;
+    if (!lone) return [{ kind: "if", test, yes: views, other: [] }];
+    const rest = / \|\| | \?\?? /.test(only.test) ? `(${only.test})` : only.test;
+    return [{ ...only, test: `${test} && ${rest}` }];
+  }
+
+  /** A function given as a prop, each statement of it under the conditions it needs. */
+  value(name: string, value: Value): Value {
+    if (value.kind === "object")
+      return {
+        ...value,
+        entries: value.entries.map(([key, each]) => [key, this.value(key, each)] as const),
+      };
+    if (value.kind !== "handler" || this.held.length === 0) return value;
+    const body = value.body.map((statement): Doc => {
+      const test = this.needed(statement);
+      if (test === undefined) return statement;
+      return /^on[A-Z]/.test(name)
+        ? [`if (${test}) `, statement]
+        : [test, " ? ", statement, ` : ${value.param ?? "undefined"}`];
+    });
+    return { ...value, body };
+  }
+}
+
 export interface Import {
   readonly from: string;
   readonly type: boolean;

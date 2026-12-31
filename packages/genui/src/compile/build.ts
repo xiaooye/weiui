@@ -874,7 +874,7 @@ export function build(
           pictured === undefined
             ? other
             : pictured.length === 1 && lone?.kind === "if" && lone.other.length === 0
-              ? { kind: "draw", views: lone.yes, test: lone.test, other }
+              ? { kind: "draw", views: pictured, test: lone.test, other }
               : { kind: "draw", views: pictured };
         return drawn(
           [{ name: "image", value }, ...rest(), ...events(), ...attributes],

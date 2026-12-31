@@ -22,7 +22,7 @@ import {
   tag,
 } from "./markup.generated";
 import { attributeName } from "./table";
-import { arrow, moduleParts, type PrintOptions, valueCode } from "./values";
+import { arrow, Guards, moduleParts, not, type PrintOptions, valueCode } from "./values";
 
 type Element = Extract<View, { kind: "element" }>;
 interface Place {
@@ -99,6 +99,7 @@ export function elementsModule(built: Built, options: PrintOptions): Doc {
   const marks: Doc[] = [];
   const mark = (doc: Doc) => `${OPEN}${marks.push(doc) - 1}${CLOSE}`;
   const used = new Set<string>();
+  const guards = new Guards();
   let usesNode = false;
   let calling = false;
 
@@ -111,16 +112,21 @@ export function elementsModule(built: Built, options: PrintOptions): Doc {
       return "undefined";
     }
     usesNode = true;
+    const test = guards.needed([value.list, value.views]);
     const [only] = value.views;
-    const shown = only === undefined ? "null" : asCode(calls(print([only]))[0]);
+    const row = () => (only === undefined ? "null" : asCode(calls(print([only]))[0]));
+    const shown = test === undefined ? row() : guards.within(test, row);
+    const nothing = "return document.createTextNode('')";
     return [
       "({ index }: { index: number }) => {",
       indent(
         hardline,
         joinDocs(
           [
+            ...(test === undefined ? [] : [`if (${not(test)}) ${nothing}`]),
             `const ${value.item} = ${value.list}[index]`,
-            `return ${value.item} === undefined ? document.createTextNode('') : toNode(`,
+            `if (${value.item} === undefined) ${nothing}`,
+            "return toNode(",
           ],
           hardline,
         ),
@@ -149,7 +155,7 @@ export function elementsModule(built: Built, options: PrintOptions): Doc {
       case "if":
         return [
           raw(`<x-if test="${mark(view.test)}"><x-yes>`),
-          view.yes.map(toChild),
+          guards.within(view.test, () => view.yes.map(toChild)),
           raw("</x-yes><x-no>"),
           view.other.map(toChild),
           raw("</x-no></x-if>"),
@@ -159,7 +165,7 @@ export function elementsModule(built: Built, options: PrintOptions): Doc {
           raw(
             `<x-each list="${mark(view.list)}" item="${mark(`${view.item}${view.index === undefined ? "" : `, ${view.index}`}`)}">`,
           ),
-          toChild(view.body),
+          guards.views([view.body]).map(toChild),
           raw("</x-each>"),
         ];
       case "presence": {
@@ -289,7 +295,7 @@ export function elementsModule(built: Built, options: PrintOptions): Doc {
     const named = spec === undefined ? anatomy.attributes : spec.props;
     let handed = false;
     for (const prop of view.props) {
-      const { value } = prop;
+      const value = guards.value(prop.name, prop.value);
       const name = attributeName(prop.name);
       if (name === "asChild") handed = true;
       else if (name === "key") host.key = mark(valueCode(value, drawn));
@@ -341,7 +347,9 @@ export function elementsModule(built: Built, options: PrintOptions): Doc {
       const heard: Record<string, string> = {};
       for (const { name, value } of only.props) {
         const native = own !== undefined && NATIVE[own.tag]?.includes(name) === true;
-        if (value.kind === "handler" && name === "onClick") heard["@click"] = mark(listener(value));
+        const guarded = guards.value(name, value);
+        if (guarded.kind === "handler" && name === "onClick")
+          heard["@click"] = mark(listener(guarded));
         else if (!native && !/^(aria|data)-/.test(name)) continue;
         else if (value.kind === "text") taken[name.toLowerCase()] = value.text;
         else if (value.kind === "code") taken[name.toLowerCase()] = mark(value.code);

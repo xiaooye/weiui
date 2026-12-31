@@ -5,7 +5,14 @@ import { type Doc, group, hardline, indent, joinDocs, line, softline } from "./d
 import { quote } from "./expression";
 import { SLOTS } from "./runtimes.generated";
 import { attributeName } from "./table";
-import { isPlainText, moduleParts, type PrintOptions, presenceItems, valueCode } from "./values";
+import {
+  Guards,
+  isPlainText,
+  moduleParts,
+  type PrintOptions,
+  presenceItems,
+  valueCode,
+} from "./values";
 
 type Element = Extract<View, { kind: "element" }>;
 
@@ -23,6 +30,7 @@ export function svelteModule(built: Built, options: PrintOptions): Doc {
     );
     return "undefined";
   };
+  const guards = new Guards();
   /** Snippets the elements of the block being written need declared ahead of them. */
   let ahead: { name: string; doc: Doc }[] = [];
 
@@ -49,12 +57,16 @@ export function svelteModule(built: Built, options: PrintOptions): Doc {
     const outer = ahead;
     ahead = [];
     const body = children(views, false);
-    const own = ahead.map(({ doc }) => doc);
+    const own = ahead.length;
     ahead = outer;
-    return own.length === 0 ? body : [snippet("children()", [...own, ...body])];
+    return own === 0 ? body : [snippet("children()", again(views, false))];
   }
 
-  function attribute({ name: given, value }: Prop): Doc {
+  /** The same in a snippet, a function of its own: what it reads is tested in it again. */
+  const again = (views: readonly View[], handed: boolean) => inside(guards.views(views), handed);
+
+  function attribute({ name: given, value: written }: Prop): Doc {
+    const value = guards.value(given, written);
     const name = attributeName(given);
     if (value.kind === "spread") return `{...${value.code}}`;
     if (value.kind === "text") {
@@ -94,9 +106,9 @@ export function svelteModule(built: Built, options: PrintOptions): Doc {
           // Given only while there is something in it: declared ahead of the element.
           let named = name;
           for (let n = 2; ahead.some((each) => each.name === named); n++) named = `${name}${n}`;
-          ahead.push({ name: named, doc: snippet(`${named}()`, inside(only.yes, false)) });
+          ahead.push({ name: named, doc: snippet(`${named}()`, again(slot, false)) });
           attributes.push(`${name}={${only.test} ? ${named} : undefined}`);
-        } else inner.push(snippet(`${name}()`, inside(slot, false)));
+        } else inner.push(snippet(`${name}()`, again(slot, false)));
       } else {
         // A form's own handlers are the page's; a component's keep their names.
         const own =
@@ -105,7 +117,7 @@ export function svelteModule(built: Built, options: PrintOptions): Doc {
         attributes.push(own === prop ? doc : trimmed(doc));
       }
     }
-    if (hands(view)) inner.push(snippet("child({ props })", inside(view.children, true)));
+    if (hands(view)) inner.push(snippet("child({ props })", again(view.children, true)));
     else if (view.name === "form") inner.push(...inside(view.children, false));
     else inner.push(...content(view.children));
 
@@ -124,17 +136,29 @@ export function svelteModule(built: Built, options: PrintOptions): Doc {
       : [start, indent(hardline, joinDocs(inner, hardline)), hardline, `</${view.name}>`];
   }
 
-  const row = (value: Extract<Value, { kind: "row" }>): Doc =>
-    snippet("children({ index })", [
+  const row = (value: Extract<Value, { kind: "row" }>): Doc => {
+    const test = guards.needed([value.list, value.views]);
+    const body = (): Doc[] => [
       `{@const ${value.item} = ${value.list}[index]}`,
       block(`{#if ${value.item} !== undefined}`, inside(value.views, false), "{/if}"),
-    ]);
+    ];
+    return snippet(
+      "children({ index })",
+      test === undefined ? body() : [block(`{#if ${test}}`, guards.within(test, body), "{/if}")],
+    );
+  };
 
   function condition(view: Extract<View, { kind: "if" }>, handed: boolean, word = "{#if"): Doc[] {
     const [next] = view.other;
     const body = [
       `${word} ${view.test}}`,
-      indent(hardline, joinDocs(inside(view.yes, handed), hardline)),
+      indent(
+        hardline,
+        joinDocs(
+          guards.within(view.test, () => inside(view.yes, handed)),
+          hardline,
+        ),
+      ),
       hardline,
     ];
     if (next === undefined) return [...body, "{/if}"];

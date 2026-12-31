@@ -85,7 +85,10 @@ export function sameNode(a: GenNode, b: GenNode): boolean {
     jsonEqual(a.loading, b.loading) &&
     jsonEqual(a.error, b.error) &&
     a.live === b.live &&
-    jsonEqual(a.layout, b.layout)
+    jsonEqual(a.layout, b.layout) &&
+    jsonEqual(a.at, b.at) &&
+    jsonEqual(a.show, b.show) &&
+    jsonEqual(a.motion, b.motion)
   );
 }
 
@@ -478,6 +481,78 @@ function opError(at: string, message: string, hint: string, nodeId?: string): Ge
   return genError("invalid-op", at, message, hint, nodeId);
 }
 
+/** What each operation is written with: a complete one, the keys it needs, and those it may have. */
+const OP_FORMS: Readonly<
+  Record<
+    (typeof GEN_OPS)[number],
+    { needs: readonly string[]; may?: readonly string[]; as: string }
+  >
+> = {
+  add: {
+    needs: ["node"],
+    may: ["parent", "index"],
+    as: '{ "op": "add", "node": { "id": "note", "component": "Text", "children": "Hi" }, "parent": "page", "index": 0 }',
+  },
+  set: {
+    needs: ["id", "prop", "value"],
+    as: '{ "op": "set", "id": "grid", "prop": "columns", "value": 2 }',
+  },
+  text: { needs: ["id", "text"], as: '{ "op": "text", "id": "note", "text": "Hello" }' },
+  append: { needs: ["id", "text"], as: '{ "op": "append", "id": "note", "text": " again" }' },
+  child: {
+    needs: ["id", "child"],
+    may: ["index"],
+    as: '{ "op": "child", "id": "page", "child": "note", "index": 0 }',
+  },
+  remove: { needs: ["id"], as: '{ "op": "remove", "id": "note" }' },
+  data: {
+    needs: ["path", "value"],
+    as: '{ "op": "data", "path": "/form/email", "value": "a@b.c" }',
+  },
+  root: { needs: ["id"], as: '{ "op": "root", "id": "page" }' },
+  bind: {
+    needs: ["id", "prop", "path"],
+    as: '{ "op": "bind", "id": "note", "prop": "children", "path": "/title" }',
+  },
+  on: {
+    needs: ["id", "event", "action"],
+    may: ["params"],
+    as: '{ "op": "on", "id": "go", "event": "press", "action": "open", "params": { "id": 1 } }',
+  },
+  move: { needs: ["from", "path"], as: '{ "op": "move", "from": "/items/2", "path": "/items/0" }' },
+  field: {
+    needs: ["id", "field", "value"],
+    as: '{ "op": "field", "id": "grid", "field": "when", "value": "/ready" }',
+  },
+};
+/** A complete operation of each kind, as it is written. */
+export const OP_EXAMPLES: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(OP_FORMS).map(([op, { as }]) => [op, as]),
+);
+
+/** Why an operation cannot be read as it is written: a key it needs or does not know. */
+function misformed(raw: Record<string, unknown>, at: string, lenient: boolean): GenError[] {
+  const form = OP_FORMS[raw.op as (typeof GEN_OPS)[number]];
+  const known = ["op", ...form.needs, ...(form.may ?? [])];
+  const missing = form.needs.filter((key) => raw[key] === undefined);
+  const unknown = Object.keys(raw).filter((key) => raw[key] !== undefined && !known.includes(key));
+  if (missing.length === 0 && (unknown.length === 0 || lenient)) return [];
+  const words = [
+    ...(missing.length === 0 ? [] : [`needs ${missing.map((key) => `"${key}"`).join(", ")}`]),
+    ...(unknown.length === 0
+      ? []
+      : [`has no ${unknown.map((key) => `"${key.slice(0, 40)}"`).join(", ")}`]),
+  ];
+  return [
+    opError(
+      at,
+      `${String(raw.op)} ${words.join(" and ")}.`,
+      `Write it so: ${form.as}.`,
+      typeof raw.id === "string" ? raw.id : undefined,
+    ),
+  ];
+}
+
 /**
  * `state` with `op` applied, or `state` itself (and an error) when the op is invalid. `partial`:
  * the op is still being written; its strings may be cut short.
@@ -518,6 +593,14 @@ export function applyOp(
     );
     return state;
   }
+  // Whole, an operation that cannot be read is said, never passed over.
+  if (partial.streaming !== true) {
+    const problems = misformed(raw, at, partial.lenient === true);
+    if (problems.length > 0) {
+      errors.push(...problems);
+      return state;
+    }
+  }
   const nodes = state.nodes;
   const target = (): GenNode | undefined => {
     const node = typeof raw.id === "string" ? nodes.get(raw.id) : undefined;
@@ -550,6 +633,47 @@ export function applyOp(
     // An op that changes a node is all or nothing: one refused part leaves the node as it was.
     if (result.errors.some((error) => error.severity === "error")) return state;
     return replace(result.node, node);
+  };
+
+  /** A view's node put in a place, out of the one it had: its editor moves nodes about. */
+  const placeChild = (parent: GenNode, child: string, wanted: unknown): PatchState => {
+    const refuse = (path: string, message: string, hint: string) => {
+      errors.push(opError(`${at}.${path}`, message, hint, parent.id));
+      return state;
+    };
+    if (!nodes.has(child)) return refuse("child", `"${child}" is not a node.`, "Add it first.");
+    const seen = new Set<string>();
+    const holds = (id: string): boolean => {
+      if (id === parent.id) return true;
+      if (seen.has(id)) return false;
+      seen.add(id);
+      const node = nodes.get(id);
+      return node !== undefined && typeof node.children !== "string" && node.children.some(holds);
+    };
+    if (holds(child))
+      return refuse("child", "A node cannot go into itself.", "Name another parent.");
+    const map = new Map(nodes);
+    for (const [id, other] of nodes)
+      if (typeof other.children !== "string" && other.children.includes(child))
+        map.set(id, { ...other, children: other.children.filter((each) => each !== child) });
+    const held = map.get(parent.id) as GenNode;
+    const children = typeof held.children === "string" ? [] : [...held.children];
+    if (
+      wanted !== undefined &&
+      !(
+        Number.isInteger(wanted) &&
+        (wanted as number) >= 0 &&
+        (wanted as number) <= children.length
+      )
+    )
+      return refuse(
+        "index",
+        `${JSON.stringify(wanted)?.slice(0, 20)} is no place among its children.`,
+        `Give 0 to ${children.length}, or leave index out for the end.`,
+      );
+    children.splice((wanted as number | undefined) ?? children.length, 0, child);
+    map.set(parent.id, { ...held, children });
+    return { ...state, nodes: map };
   };
 
   switch (raw.op) {
@@ -652,6 +776,7 @@ export function applyOp(
         );
         return state;
       }
+      if (catalog.trusted) return placeChild(node, raw.child, raw.index);
       const children = typeof node.children === "string" ? [] : [...node.children];
       if (children.includes(raw.child)) return state;
       const index =

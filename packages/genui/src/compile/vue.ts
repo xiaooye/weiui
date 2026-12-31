@@ -5,7 +5,14 @@ import { type Doc, group, hardline, indent, joinDocs, line, mapText, softline } 
 import { quote } from "./expression";
 import { SLOTS } from "./runtimes.generated";
 import { attributeName } from "./table";
-import { isPlainText, moduleParts, type PrintOptions, presenceItems, valueCode } from "./values";
+import {
+  Guards,
+  isPlainText,
+  moduleParts,
+  type PrintOptions,
+  presenceItems,
+  valueCode,
+} from "./values";
 
 type Element = Extract<View, { kind: "element" }>;
 
@@ -47,6 +54,8 @@ export function vueModule(built: Built, options: PrintOptions): Doc {
     return "undefined";
   };
 
+  const guards = new Guards();
+
   function attribute(prop: Prop, form: boolean): Doc {
     const { value } = prop;
     const name =
@@ -69,7 +78,8 @@ export function vueModule(built: Built, options: PrintOptions): Doc {
             '"',
           ];
     }
-    return bound(`:${name}`, valueCode(value, drawn));
+    // A listener is checked under the conditions around it; another function is not.
+    return bound(`:${name}`, valueCode(guards.value(name, value), drawn));
   }
 
   /** `<name …>`, with directives ahead of its props. */
@@ -164,7 +174,7 @@ export function vueModule(built: Built, options: PrintOptions): Doc {
         { ...view, test: `!(${view.test})`, yes: view.other, other: [] },
         directive,
       );
-    const first = under(view.yes, [bound(directive, view.test)]);
+    const first = guards.within(view.test, () => under(view.yes, [bound(directive, view.test)]));
     const [next] = view.other;
     if (next === undefined) return [first];
     return view.other.length === 1 && next.kind === "if"

@@ -75,9 +75,12 @@ export type Change =
    * layout no longer holds (a `span` out of a Grid) removes that part: it shows here too.
    */
   | { type: "layout"; id: string; before?: GenLayout; after?: GenLayout }
-  /** Its `at`, `show` or `motion`, either way absent when it has none. */
-  | { type: "field"; id: string; field: NodeField; before?: unknown; after?: unknown }
+  /** Its `at`, `show` or `motion`, or what a view says of it (`when`, `bind`…), either way absent when it has none. */
+  | { type: "field"; id: string; field: NodeField | ViewField; before?: unknown; after?: unknown }
   | { type: "document"; key: "locale" | "root" | "data"; before?: string; after?: string };
+/** What a node of a view says of its data and its actions. */
+const VIEW_FIELDS = ["when", "each", "bind", "on", "loading", "error", "live"] as const;
+export type ViewField = (typeof VIEW_FIELDS)[number];
 export interface Applied {
   readonly ok: true;
   readonly editor: Editor;
@@ -605,7 +608,7 @@ export function diff(before: Document, after: Document): Change[] {
         ...(previous.layout ? { before: previous.layout } : {}),
         ...(node.layout ? { after: node.layout } : {}),
       });
-    for (const field of NODE_FIELDS) {
+    for (const field of [...NODE_FIELDS, ...VIEW_FIELDS]) {
       if (canonicalJson(previous[field] ?? null) !== canonicalJson(node[field] ?? null))
         changes.push({
           type: "field",

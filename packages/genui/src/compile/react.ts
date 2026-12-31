@@ -3,7 +3,9 @@
 import { type Built, keyed, type Prop, type Value, type View } from "./build";
 import { type Doc, group, hardline, indent, joinDocs, line, softline, whenBroken } from "./doc";
 import { isName, quote } from "./expression";
-import { isPlainText, moduleParts, type PrintOptions, valueCode } from "./values";
+import { Guards, isPlainText, moduleParts, not, type PrintOptions, valueCode } from "./values";
+
+const guards = new Guards();
 
 /** An element on the line it is on, or in parentheses on lines of its own. */
 const paren = (doc: Doc): Doc =>
@@ -27,11 +29,17 @@ function asCode(views: readonly View[]): Doc {
     case "code":
       return only.code;
     case "if":
-      return [only.test, " ? ", asCode(only.yes), " : ", asCode(only.other)];
+      return [
+        only.test,
+        " ? ",
+        guards.within(only.test, () => asCode(only.yes)),
+        " : ",
+        asCode(only.other),
+      ];
     case "each":
       return [
         `${only.list}.map((${only.item}${only.index === undefined ? "" : `, ${only.index}`}) => `,
-        arrowBody([only.body]),
+        arrowBody(guards.views([only.body])),
         ")",
       ];
   }
@@ -95,7 +103,8 @@ function element(name: string, props: readonly Prop[], children: readonly View[]
     : [start, indent(hardline, joinDocs(body, hardline)), hardline, `</${name}>`];
 }
 
-function attribute({ name, value }: Prop): Doc {
+function attribute({ name, value: given }: Prop): Doc {
+  const value = guards.value(name, given);
   if (value.kind === "spread") return `{...${value.code}}`;
   if (value.kind === "text") {
     return /["\\&\n\r]/.test(value.text)
@@ -118,20 +127,28 @@ function attribute({ name, value }: Prop): Doc {
 function drawn(value: Value): Doc {
   if (value.kind === "view") return asCode(value.views);
   if (value.kind === "draw") {
-    const draw: Doc = ["() => ", arrowBody(value.views)];
+    // The condition stays inside as well: the function is where the value is read.
+    const draw: Doc = ["() => ", arrowBody(guards.views(value.views))];
     if (value.test === undefined || value.other === undefined) return draw;
     return [value.test, " ? ", draw, " : ", valueCode(value.other, drawn)];
   }
   if (value.kind !== "row") return "undefined";
+  const test = guards.needed([value.list, value.views]);
   return [
     "({ index }) => {",
     indent(
       hardline,
       joinDocs(
         [
+          ...(test === undefined ? [] : [`if (${not(test)}) return null`]),
           `const ${value.item} = ${value.list}[index]`,
           `if (${value.item} === undefined) return null`,
-          ["return ", asCode(value.views)],
+          [
+            "return ",
+            test === undefined
+              ? asCode(value.views)
+              : guards.within(test, () => asCode(value.views)),
+          ],
         ],
         hardline,
       ),
