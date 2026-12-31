@@ -243,6 +243,7 @@ export const render = {
     },
     defaults: {
       size: "md",
+      variant: "field",
     },
   },
   Checkbox: {
