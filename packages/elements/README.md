@@ -1390,11 +1390,11 @@ walks.
 `import { defineMediaViewer } from "@weiui/elements/media-viewer";` Class `WuiMediaViewerElement`.
 
 - The element is MediaViewer's root (`div` in other runtimes).
-- Written by the element as needed: `<div data-part="backdrop" class="wui-media-viewer__backdrop">`, `<div data-part="space" class="wui-media-viewer__space">`, `<span class="wui-media-viewer__count">`, `<button data-part="pages" class="wui-media-viewer__button">`, `<button data-part="play" class="wui-media-viewer__button">`, `<button data-part="close" class="wui-media-viewer__button">`, `<button data-part="previous" class="wui-media-viewer__button wui-media-viewer__turn">`, `<button data-part="next" class="wui-media-viewer__button wui-media-viewer__turn wui-media-viewer__turn--next">`, `<div class="wui-media-viewer__rail">`, `<input data-part="scrub" class="wui-media-viewer__scrub">`.
-- Attributes: `layout`, `rtl`, `cover-alone`, `panes`, `strip-step`, `strip-speed`, `paused`, `preload`, `interval`, `tap-sides`, `label`, `rail`, `scrubber`, `pages`, `slideshow`, `at`, `scale`, `overview`, `playing`.
+- Written by the element as needed: `<div data-part="space" class="wui-media-viewer__space">`, `<button data-part="pages" class="wui-media-viewer__button">`, `<button data-part="play" class="wui-media-viewer__button">`, `<button data-part="close" class="wui-media-viewer__button">`, `<button data-part="previous" class="wui-media-viewer__button wui-media-viewer__turn">`, `<button data-part="next" class="wui-media-viewer__button wui-media-viewer__turn wui-media-viewer__turn--next">`, `<input data-part="scrub" class="wui-media-viewer__scrub">`.
+- Attributes: `layout`, `rtl`, `cover-alone`, `panes`, `strip-step`, `strip-speed`, `paused`, `preload`, `interval`, `chrome-delay`, `apart`, `tap-sides`, `label`, `ambient`, `framed`, `strip-gap`, `rail`, `scrubber`, `pages`, `slideshow`, `at`, `scale`, `overview`, `playing`, `chrome`.
 - What an entry holds is its `content` property: a function of what the entry is.
-- Methods: `goTo`, `turn`, `zoomTo`, `close`.
-- Events: `at-change`, `scale-change`, `overview-change`, `playing-change`, `past-end`, `close`.
+- Methods: `goTo`, `turn`, `zoomTo`, `close`, `getPlace`, `getScroller`, `setChrome`.
+- Events: `at-change`, `scale-change`, `overview-change`, `playing-change`, `chrome-change`, `place-change`, `past-end`, `close`.
 
 ```html
 <wui-media-viewer id="pictures"></wui-media-viewer>

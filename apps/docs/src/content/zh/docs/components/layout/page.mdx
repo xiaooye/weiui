@@ -444,7 +444,7 @@ const [following, setFollowing] = useState(true);
 
 `axis="x"` 加上 `gap` 或 `itemWidth`，滚动区域会自己把子项排成一行。左右方向键逐项移动，Home 和 End 到首项和末项。
 
-`insetBlock` 在上下留出阴影和焦点环的位置。给出 `itemHeight`（大致高度）后，看不见的子项才不绘制，并按这个高度占位，整排高度不会跳动。
+`insetBlock` 在上下留出阴影和焦点环的位置。`align="start"` 让每项保持自己的高度。同时给出 `itemWidth` 和 `itemHeight`（大致高度）后，看不见的子项才不绘制，并按这个高度占位，整排高度不会跳动。
 
 <Preview label="横向一排">
   <LaneDemo />

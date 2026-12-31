@@ -85,8 +85,12 @@ export const scrollArea = blueprint({
         },
         { class: "wui-scroll-area--lane", when: lane },
         {
+          class: "wui-scroll-area--align-{align}",
+          when: and(lane, not(eq(prop("align"), "stretch"))),
+        },
+        {
           class: "wui-scroll-area--sparing",
-          when: and(lane, defined(prop("itemHeight"))),
+          when: and(lane, defined(prop("itemHeight")), defined(prop("itemWidth"))),
         },
         { class: "wui-scroll-area--fade", when: prop("fade") },
         { class: "wui-scroll-area--gutter", when: prop("gutter") },
@@ -113,10 +117,16 @@ export const scrollArea = blueprint({
           description:
             "The room over and under the items of a lane, a step of the spacing scale or two: for their shadows and focus rings, which are cut at its edge.",
         },
+        align: {
+          type: { oneOf: ["start", "center", "end", "stretch"] },
+          default: "stretch",
+          description:
+            "How the items of a lane stand beside each other: as tall as the tallest, or not.",
+        },
         itemHeight: {
           type: "string | number",
           description:
-            "About how tall the items of a lane are, pixels or a CSS length: those out of sight are then left undrawn and keep that room, so that a long lane costs what a short one does and its height is steady.",
+            "With itemWidth, about how tall the items of a lane are, pixels or a CSS length: those out of sight are then left undrawn and keep that room, so that a long lane costs what a short one does and its height is steady.",
         },
         itemWidth: {
           type: "string | number",

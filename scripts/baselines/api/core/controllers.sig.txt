@@ -1095,17 +1095,23 @@ MediaViewerController.getColumnProps	getColumnProps(): WeiDOMProps
 MediaViewerController.getCountText	getCountText(): string
 MediaViewerController.getCurrent	getCurrent(): readonly ViewerPage[]
 MediaViewerController.getFrameProps	getFrameProps(page: ViewerPage): WeiDOMProps
+MediaViewerController.getGroundProps	getGroundProps(page: ViewerPage): WeiDOMProps
+MediaViewerController.getGrounds	getGrounds(): readonly ViewerPage[]
 MediaViewerController.getNextProps	getNextProps(): WeiDOMProps
 MediaViewerController.getOverviewProps	getOverviewProps(): WeiDOMProps
 MediaViewerController.getPacing	getPacing(): string
 MediaViewerController.getPages	getPages(): readonly ViewerPage[]
 MediaViewerController.getPagesProps	getPagesProps(): WeiDOMProps
+MediaViewerController.getPane	getPane(): number
+MediaViewerController.getPanes	getPanes(): number
 MediaViewerController.getPictureProps	getPictureProps(page: ViewerPage): WeiDOMProps
+MediaViewerController.getPlace	getPlace(): ViewerPlaceNow | undefined
 MediaViewerController.getPlayProps	getPlayProps(): WeiDOMProps
 MediaViewerController.getPreviousProps	getPreviousProps(): WeiDOMProps
 MediaViewerController.getRetryProps	getRetryProps(page: ViewerPage): WeiDOMProps
 MediaViewerController.getRevision	getRevision(): string
 MediaViewerController.getRootProps	getRootProps(): WeiDOMProps
+MediaViewerController.getScroller	getScroller(): HTMLElement | undefined
 MediaViewerController.getScrubProps	getScrubProps(): WeiDOMProps
 MediaViewerController.getSheets	getSheets(): readonly ViewerSheet[]
 MediaViewerController.getSlideProps	getSlideProps(sheet: ViewerSheet): WeiDOMProps
@@ -1115,7 +1121,9 @@ MediaViewerController.getThumbProps	getThumbProps(page: ViewerPage): WeiDOMProps
 MediaViewerController.getThumbs	getThumbs(): readonly ViewerPage[]
 MediaViewerController.getTrackProps	getTrackProps(): WeiDOMProps
 MediaViewerController.getZoomProps	getZoomProps(sheet: ViewerSheet): WeiDOMProps
-MediaViewerController.goTo	goTo(at: number): void
+MediaViewerController.goTo	goTo(at: number, place?: Pick<ViewerPlace, "pane" | "share">): void
+MediaViewerController.hasCount	hasCount(): boolean
+MediaViewerController.isChrome	isChrome(): boolean
 MediaViewerController.isFailed	isFailed(page: ViewerPage): boolean
 MediaViewerController.isOverview	isOverview(): boolean
 MediaViewerController.isPlaying	isPlaying(): boolean
@@ -1123,6 +1131,7 @@ MediaViewerController.isStrip	isStrip(): boolean
 MediaViewerController.observe	observe(root: unknown): () => void
 MediaViewerController.observeOverview	observeOverview(grid: unknown): () => void
 MediaViewerController.rendered	rendered(): void
+MediaViewerController.setChrome	setChrome(chrome: boolean): void
 MediaViewerController.setOverview	setOverview(overview: boolean): void
 MediaViewerController.setPacing	setPacing(): void
 MediaViewerController.setPlaying	setPlaying(playing: boolean): void
@@ -1138,10 +1147,15 @@ MediaViewerItem.srcSet	srcSet?: string
 MediaViewerItem.thumbnail	thumbnail?: string
 MediaViewerLayout	type MediaViewerLayout = "single" | "spread" | "strip"
 MediaViewerOptions	interface MediaViewerOptions extends LocalizedOptions<MediaViewerStrings>
+MediaViewerOptions.apart	apart?: Live<readonly string[] | undefined>
 MediaViewerOptions.at	at?: () => number | undefined
+MediaViewerOptions.chrome	chrome?: () => boolean | undefined
+MediaViewerOptions.chromeDelay	chromeDelay?: Live<number | undefined>
 MediaViewerOptions.coverAlone	coverAlone?: Live<boolean | undefined>
 MediaViewerOptions.defaultAt	defaultAt?: number
+MediaViewerOptions.defaultChrome	defaultChrome?: boolean
 MediaViewerOptions.defaultOverview	defaultOverview?: boolean
+MediaViewerOptions.defaultPlace	defaultPlace?: ViewerPlace
 MediaViewerOptions.defaultPlaying	defaultPlaying?: boolean
 MediaViewerOptions.defaultScale	defaultScale?: number
 MediaViewerOptions.interval	interval?: Live<number | undefined>
@@ -1149,9 +1163,11 @@ MediaViewerOptions.items	items: Live<readonly MediaViewerItem[]>
 MediaViewerOptions.label	label?: Live<string | undefined>
 MediaViewerOptions.layout	layout?: Live<MediaViewerLayout | undefined>
 MediaViewerOptions.onAtChange	onAtChange?: (at: number) => void
+MediaViewerOptions.onChromeChange	onChromeChange?: (chrome: boolean) => void
 MediaViewerOptions.onClose	onClose?: () => void
 MediaViewerOptions.onOverviewChange	onOverviewChange?: (overview: boolean) => void
 MediaViewerOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
+MediaViewerOptions.onPlaceChange	onPlaceChange?: (place: ViewerPlaceNow) => void
 MediaViewerOptions.onPlayingChange	onPlayingChange?: (playing: boolean) => void
 MediaViewerOptions.onScaleChange	onScaleChange?: (scale: number) => void
 MediaViewerOptions.onTap	onTap?: (x: number, y: number) => boolean | undefined
@@ -1169,12 +1185,13 @@ MediaViewerOptions.tapSides	tapSides?: Live<boolean | undefined>
 MediaViewerPanes	type MediaViewerPanes = "halves" | "rows" | "quarters"
 MediaViewerState	interface MediaViewerState
 MediaViewerState.at	at: number
-MediaViewerState.bars	bars: boolean
 MediaViewerState.cells	cells: { readonly from: number; readonly to: number; readonly columns: number; }
+MediaViewerState.chrome	chrome: boolean
 MediaViewerState.known	known: number
 MediaViewerState.large	large: boolean
 MediaViewerState.overview	overview: boolean
 MediaViewerState.pane	pane: number
+MediaViewerState.panes	panes: number
 MediaViewerState.playing	playing: boolean
 MediaViewerState.scale	scale: number
 MediaViewerState.scrub	scrub: number | undefined
@@ -2305,6 +2322,13 @@ ViewerPage.index	index: number
 ViewerPage.item	item: MediaViewerItem
 ViewerPage.key	key: string
 ViewerPage.near	near: boolean
+ViewerPlace	interface ViewerPlace
+ViewerPlace.item	item: string
+ViewerPlace.pane	pane?: number
+ViewerPlace.share	share?: number
+ViewerPlaceNow	interface ViewerPlaceNow extends Required<ViewerPlace>
+ViewerPlaceNow.index	index: number
+ViewerPlaceNow.panes	panes: number
 ViewerSheet	interface ViewerSheet
 ViewerSheet.current	current: boolean
 ViewerSheet.index	index: number

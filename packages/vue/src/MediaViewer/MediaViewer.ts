@@ -1,19 +1,22 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c346fdf550faf0a9
+// @generated 6f6556be3e85ecc2
 import {
   createMediaViewerController,
+  cssLength,
   type MediaViewerController,
   type MediaViewerItem,
   type MediaViewerLayout,
   type MediaViewerPanes,
   type ViewerPage,
+  type ViewerPlace,
+  type ViewerPlaceNow,
 } from "@weiui/core";
 import { defineComponent, Fragment, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { glyph } from "../binding/glyphs";
 import { useSync } from "../binding/page";
-import { partProps, useListens } from "../binding/part-props";
+import { addStyle, partProps, useListens } from "../binding/part-props";
 import { SlotContent } from "../binding/slots";
 import { type BindingOf, bindController, type WithMethods } from "../binding/use-core-controller";
 import { whileOn } from "../binding/when";
@@ -77,6 +80,24 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
     defaultPlaying: Boolean,
     /** How long a picture shows then, in milliseconds. */
     interval: { type: Number, default: 5000 },
+    /**
+     * The owner's chrome, while it holds one: shown as given, and changes are only reported.
+     * `v-model:chrome`.
+     */
+    chrome: { type: Boolean, default: undefined },
+    /** Whether what lies over the pictures shows. */
+    defaultChrome: { type: Boolean, default: true },
+    /**
+     * Has that go by itself: so many milliseconds after the last move or key, and while a picture
+     * is larger. It comes back with the mouse, a key or a press.
+     */
+    chromeDelay: Number,
+    /** The pictures that stand alone in a spread, by their IDs: those after them pair anew. */
+    apart: { type: Array as PropType<readonly string[]> },
+    /** Where the reader begins: over `defaultAt`. */
+    defaultPlace: { type: Object as PropType<ViewerPlace> },
+    /** Called with the place as the reader comes to rest at another. */
+    onPlaceChange: { type: Function as PropType<(place: ViewerPlaceNow) => void> },
     /** Whether a press near a side turns, and only one in the middle shows or hides the bars. */
     tapSides: Boolean,
     /**
@@ -90,6 +111,18 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
     origin: { type: Function as PropType<(item: MediaViewerItem, index: number) => unknown> },
     /** What it is, for a screen reader. */
     label: String,
+    /**
+     * Has a soft blur of the picture itself (its `thumbnail`) behind it, in place of the dark.
+     * The `ground` slot can stand in for what is blurred.
+     */
+    ambient: Boolean,
+    /**
+     * On a large screen the picture stands between what lies over it, with room for that; one
+     * made larger still has all of it.
+     */
+    framed: Boolean,
+    /** The room between the pictures of a strip; a number is pixels. */
+    stripGap: { type: [Number, String] as PropType<string | number> },
     /** Shows a rail of small pictures, those near the one that is looked at. */
     rail: Boolean,
     /** Shows a line to go along all pictures on, for more than a few. */
@@ -104,9 +137,30 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
     "update:scale": (_value: number) => true,
     "update:overview": (_value: boolean) => true,
     "update:playing": (_value: boolean) => true,
+    "update:chrome": (_value: boolean) => true,
     close: () => true,
   },
   slots: Object as SlotsType<{
+    ground?: (scope: {
+      item: NonNullable<
+        NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "item" extends keyof Each
+            ? Each["item"]
+            : undefined
+          : never
+        : never;
+      index: NonNullable<
+        NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "index" extends keyof Each
+            ? Each["index"]
+            : undefined
+          : never
+        : never;
+    }) => VNode[];
     default?: (scope: {
       item: NonNullable<
         NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
@@ -147,6 +201,50 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
           : never
         : never;
     }) => VNode[];
+    top?: (scope: {
+      item: NonNullable<
+        NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "item" extends keyof Each
+            ? Each["item"]
+            : undefined
+          : never
+        : never;
+      index: NonNullable<
+        NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "index" extends keyof Each
+            ? Each["index"]
+            : undefined
+          : never
+        : never;
+      pane: number;
+      panes: number;
+    }) => VNode[];
+    count?: (scope: {
+      item: NonNullable<
+        NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "item" extends keyof Each
+            ? Each["item"]
+            : undefined
+          : never
+        : never;
+      index: NonNullable<
+        NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "index" extends keyof Each
+            ? Each["index"]
+            : undefined
+          : never
+        : never;
+      pane: number;
+      panes: number;
+    }) => VNode[];
     actions?: (scope: {
       item: NonNullable<
         NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
@@ -167,7 +265,49 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
           : never
         : never;
     }) => VNode[];
+    bottom?: (scope: {
+      item: NonNullable<
+        NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "item" extends keyof Each
+            ? Each["item"]
+            : undefined
+          : never
+        : never;
+      index: NonNullable<
+        NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "index" extends keyof Each
+            ? Each["index"]
+            : undefined
+          : never
+        : never;
+      pane: number;
+      panes: number;
+    }) => VNode[];
     caption?: (scope: {
+      item: NonNullable<
+        NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "item" extends keyof Each
+            ? Each["item"]
+            : undefined
+          : never
+        : never;
+      index: NonNullable<
+        NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "index" extends keyof Each
+            ? Each["index"]
+            : undefined
+          : never
+        : never;
+    }) => VNode[];
+    thumb?: (scope: {
       item: NonNullable<
         NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
       > extends infer Each
@@ -237,6 +377,15 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
         defaultPlaying: props.defaultPlaying,
         onPlayingChange: (value) => emit("update:playing", value),
         interval: () => props.interval,
+        chrome: () => props.chrome,
+        defaultChrome: props.defaultChrome,
+        onChromeChange: (value) => emit("update:chrome", value),
+        chromeDelay: () => props.chromeDelay,
+        apart: () => props.apart,
+        defaultPlace: props.defaultPlace,
+        get onPlaceChange() {
+          return props.onPlaceChange;
+        },
         tapSides: () => props.tapSides,
         get onTap() {
           return props.onTap;
@@ -275,21 +424,57 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
       turn: binding.controller.turn,
       zoomTo: binding.controller.zoomTo,
       close: binding.controller.close,
+      getPlace: binding.controller.getPlace,
+      getScroller: binding.controller.getScroller,
+      setChrome: binding.controller.setChrome,
     });
     return () => {
       const controller = binding.read();
       return h(
         "div",
-        {
-          ...partProps(controller.getRootProps(), attrs),
-          ref: element,
-          class: ["wui-media-viewer", "dark", attrs.class],
-        },
+        addStyle(
+          {
+            ...partProps(controller.getRootProps(), attrs),
+            ref: element,
+            class: [
+              "wui-media-viewer",
+              "dark",
+              props.framed && "wui-media-viewer--framed",
+              props.rail && "wui-media-viewer--railed",
+              attrs.class,
+            ],
+          },
+          { "--wui-media-viewer-row-gap": cssLength(props.stripGap) },
+        ),
         [
-          h("div", {
-            ...partProps(controller.getBackdropProps()),
-            class: "wui-media-viewer__backdrop",
-          }),
+          h(
+            "div",
+            { ...partProps(controller.getBackdropProps()), class: "wui-media-viewer__backdrop" },
+            [
+              slots.ground !== undefined || props.ambient
+                ? controller.getGrounds().map((behind) =>
+                    h(Fragment, { key: behind?.key }, [
+                      h(
+                        "div",
+                        {
+                          ...partProps(controller.getGroundProps(behind)),
+                          class: "wui-media-viewer__ground",
+                        },
+                        [
+                          slots.ground !== undefined
+                            ? slots.ground?.({ item: behind?.item, index: behind?.index })
+                            : h("img", {
+                                src: behind?.item?.thumbnail ?? behind?.item?.src,
+                                alt: "",
+                                decoding: "async",
+                              }),
+                        ],
+                      ),
+                    ]),
+                  )
+                : null,
+            ],
+          ),
           h("div", { ...partProps(controller.getStageProps()), class: "wui-media-viewer__stage" }, [
             controller.isStrip()
               ? h(
@@ -423,45 +608,84 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
                 ),
           ]),
           h("div", { class: ["wui-media-viewer__bar", "wui-media-viewer__bar--top"] }, [
-            h(
-              "span",
-              { "aria-live": "polite", class: "wui-media-viewer__count" },
-              controller.getCountText(),
-            ),
-            slots.actions !== undefined
-              ? controller
-                  .getCurrent()
-                  .map((current) =>
-                    h(Fragment, {}, [
-                      h(
-                        "div",
-                        { class: "wui-media-viewer__actions" },
-                        slots.actions?.({ item: current?.item, index: current?.index }),
-                      ),
-                    ]),
-                  )
-              : null,
-            props.pages
-              ? h(
-                  "button",
-                  { ...partProps(controller.getPagesProps()), class: "wui-media-viewer__button" },
-                  "▦",
+            slots.top !== undefined
+              ? controller.getCurrent().map((current) =>
+                  h(Fragment, {}, [
+                    h(
+                      "div",
+                      { class: "wui-media-viewer__own" },
+                      slots.top?.({
+                        item: current?.item,
+                        index: current?.index,
+                        pane: controller.getPane(),
+                        panes: controller.getPanes(),
+                      }),
+                    ),
+                  ]),
                 )
-              : null,
-            props.slideshow
-              ? h(
-                  "button",
-                  { ...partProps(controller.getPlayProps()), class: "wui-media-viewer__button" },
-                  [controller.isPlaying() ? "❚❚" : "▶"],
-                )
-              : null,
-            listens("close")
-              ? h(
-                  "button",
-                  { ...partProps(controller.getCloseProps()), class: "wui-media-viewer__button" },
-                  glyph("close"),
-                )
-              : null,
+              : [
+                  h("span", { "aria-live": "polite", class: "wui-media-viewer__count" }, [
+                    slots.count !== undefined
+                      ? controller.getCurrent().map((current) =>
+                          h(Fragment, {}, [
+                            h(
+                              "div",
+                              { class: "wui-media-viewer__own" },
+                              slots.count?.({
+                                item: current?.item,
+                                index: current?.index,
+                                pane: controller.getPane(),
+                                panes: controller.getPanes(),
+                              }),
+                            ),
+                          ]),
+                        )
+                      : [controller.hasCount() ? controller.getCountText() : null],
+                  ]),
+                  slots.actions !== undefined
+                    ? controller
+                        .getCurrent()
+                        .map((current) =>
+                          h(Fragment, {}, [
+                            h(
+                              "div",
+                              { class: "wui-media-viewer__actions" },
+                              slots.actions?.({ item: current?.item, index: current?.index }),
+                            ),
+                          ]),
+                        )
+                    : null,
+                  props.pages
+                    ? h(
+                        "button",
+                        {
+                          ...partProps(controller.getPagesProps()),
+                          class: "wui-media-viewer__button",
+                        },
+                        "▦",
+                      )
+                    : null,
+                  props.slideshow
+                    ? h(
+                        "button",
+                        {
+                          ...partProps(controller.getPlayProps()),
+                          class: "wui-media-viewer__button",
+                        },
+                        [controller.isPlaying() ? "❚❚" : "▶"],
+                      )
+                    : null,
+                  listens("close")
+                    ? h(
+                        "button",
+                        {
+                          ...partProps(controller.getCloseProps()),
+                          class: "wui-media-viewer__button",
+                        },
+                        glyph("close"),
+                      )
+                    : null,
+                ],
           ]),
           !controller.isStrip()
             ? [
@@ -488,51 +712,72 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
               ]
             : null,
           h("div", { class: ["wui-media-viewer__bar", "wui-media-viewer__bar--bottom"] }, [
-            controller
-              .getCurrent()
-              .map((current) =>
-                h(Fragment, {}, [
-                  slots.caption !== undefined || current?.item?.caption !== undefined
-                    ? h("div", { class: "wui-media-viewer__caption" }, [
-                        slots.caption !== undefined
-                          ? slots.caption?.({ item: current?.item, index: current?.index })
-                          : current?.item?.caption,
-                      ])
-                    : null,
-                ]),
-              ),
-            props.rail
-              ? h(
-                  "div",
-                  { class: "wui-media-viewer__rail" },
-                  controller.getThumbs().map((thumb) =>
-                    h(Fragment, { key: thumb?.key }, [
-                      h(
-                        "button",
-                        {
-                          ...partProps(controller.getThumbProps(thumb)),
-                          class: "wui-media-viewer__thumb",
-                        },
-                        [
-                          thumb?.item?.thumbnail !== undefined
-                            ? h("img", {
-                                src: thumb?.item?.thumbnail,
-                                alt: "",
-                                decoding: "async",
-                              })
-                            : thumb?.index + 1,
-                        ],
-                      ),
-                    ]),
-                  ),
+            slots.bottom !== undefined
+              ? controller.getCurrent().map((current) =>
+                  h(Fragment, {}, [
+                    h(
+                      "div",
+                      { class: "wui-media-viewer__own" },
+                      slots.bottom?.({
+                        item: current?.item,
+                        index: current?.index,
+                        pane: controller.getPane(),
+                        panes: controller.getPanes(),
+                      }),
+                    ),
+                  ]),
                 )
-              : null,
-            props.scrubber
-              ? h("input", {
-                  ...partProps(controller.getScrubProps()),
-                  class: "wui-media-viewer__scrub",
-                })
-              : null,
+              : [
+                  controller
+                    .getCurrent()
+                    .map((current) =>
+                      h(Fragment, {}, [
+                        slots.caption !== undefined || current?.item?.caption !== undefined
+                          ? h("div", { class: "wui-media-viewer__caption" }, [
+                              slots.caption !== undefined
+                                ? slots.caption?.({ item: current?.item, index: current?.index })
+                                : current?.item?.caption,
+                            ])
+                          : null,
+                      ]),
+                    ),
+                  props.rail
+                    ? h(
+                        "div",
+                        { class: "wui-media-viewer__rail" },
+                        controller.getThumbs().map((small) =>
+                          h(Fragment, { key: small?.key }, [
+                            h(
+                              "button",
+                              {
+                                ...partProps(controller.getThumbProps(small)),
+                                class: "wui-media-viewer__thumb",
+                              },
+                              [
+                                slots.thumb !== undefined
+                                  ? slots.thumb?.({ item: small?.item, index: small?.index })
+                                  : [
+                                      small?.item?.thumbnail !== undefined
+                                        ? h("img", {
+                                            src: small?.item?.thumbnail,
+                                            alt: "",
+                                            decoding: "async",
+                                          })
+                                        : small?.index + 1,
+                                    ],
+                              ],
+                            ),
+                          ]),
+                        ),
+                      )
+                    : null,
+                  props.scrubber
+                    ? h("input", {
+                        ...partProps(controller.getScrubProps()),
+                        class: "wui-media-viewer__scrub",
+                      })
+                    : null,
+                ],
           ]),
           controller.isOverview()
             ? h(
@@ -589,5 +834,8 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
  */
 export const MediaViewer = MediaViewerComponent as unknown as WithMethods<
   typeof MediaViewerComponent,
-  Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close">
+  Pick<
+    MediaViewerController,
+    "goTo" | "turn" | "zoomTo" | "close" | "getPlace" | "getScroller" | "setChrome"
+  >
 >;

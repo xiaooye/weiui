@@ -186,6 +186,7 @@ export const componentParts = {
   lyrics: ["root", "viewport", "line", "word", "translation", "resume"],
   "media-bar": ["root"],
   "media-viewer": [
+    "ground",
     "pages",
     "overview",
     "cells",

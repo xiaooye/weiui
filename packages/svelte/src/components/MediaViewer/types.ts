@@ -1,6 +1,13 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated bc571d2bb71f60e5
-import type { MediaViewerItem, MediaViewerLayout, MediaViewerPanes, ViewerPage } from "@weiui/core";
+// @generated 17411ed3701a5587
+import type {
+  MediaViewerItem,
+  MediaViewerLayout,
+  MediaViewerPanes,
+  ViewerPage,
+  ViewerPlace,
+  ViewerPlaceNow,
+} from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -30,11 +37,20 @@ export interface MediaViewerProps
     | "playing"
     | "defaultPlaying"
     | "interval"
+    | "chrome"
+    | "defaultChrome"
+    | "chromeDelay"
+    | "apart"
+    | "defaultPlace"
+    | "onPlaceChange"
     | "tapSides"
     | "onTap"
     | "onPastEnd"
     | "origin"
     | "label"
+    | "ambient"
+    | "framed"
+    | "stripGap"
     | "rail"
     | "scrubber"
     | "pages"
@@ -43,10 +59,16 @@ export interface MediaViewerProps
     | "onScaleChange"
     | "onOverviewChange"
     | "onPlayingChange"
+    | "onChromeChange"
     | "onClose"
+    | "ground"
     | "overlay"
+    | "top"
+    | "count"
     | "actions"
+    | "bottom"
     | "caption"
+    | "thumb"
     | "cell"
   > {
   items: readonly MediaViewerItem[];
@@ -100,6 +122,24 @@ export interface MediaViewerProps
   defaultPlaying?: boolean;
   /** How long a picture shows then, in milliseconds. */
   interval?: number;
+  /**
+   * The owner's chrome, while it holds one: shown as given, and changes are only reported.
+   * `bind:chrome`.
+   */
+  chrome?: boolean;
+  /** Whether what lies over the pictures shows. */
+  defaultChrome?: boolean;
+  /**
+   * Has that go by itself: so many milliseconds after the last move or key, and while a picture
+   * is larger. It comes back with the mouse, a key or a press.
+   */
+  chromeDelay?: number;
+  /** The pictures that stand alone in a spread, by their IDs: those after them pair anew. */
+  apart?: readonly string[];
+  /** Where the reader begins: over `defaultAt`. */
+  defaultPlace?: ViewerPlace;
+  /** Called with the place as the reader comes to rest at another. */
+  onPlaceChange?: (place: ViewerPlaceNow) => void;
   /** Whether a press near a side turns, and only one in the middle shows or hides the bars. */
   tapSides?: boolean;
   /**
@@ -113,6 +153,18 @@ export interface MediaViewerProps
   origin?: (item: MediaViewerItem, index: number) => unknown;
   /** What it is, for a screen reader. */
   label?: string;
+  /**
+   * Has a soft blur of the picture itself (its `thumbnail`) behind it, in place of the dark. The
+   * `ground` slot can stand in for what is blurred.
+   */
+  ambient?: boolean;
+  /**
+   * On a large screen the picture stands between what lies over it, with room for that; one made
+   * larger still has all of it.
+   */
+  framed?: boolean;
+  /** The room between the pictures of a strip; a number is pixels. */
+  stripGap?: string | number;
   /** Shows a rail of small pictures, those near the one that is looked at. */
   rail?: boolean;
   /** Shows a line to go along all pictures on, for more than a few. */
@@ -129,7 +181,34 @@ export interface MediaViewerProps
   onOverviewChange?: (overview: boolean) => void;
   /** Called with the playing an interaction asks for. */
   onPlayingChange?: (playing: boolean) => void;
+  /** Called with the chrome an interaction asks for. */
+  onChromeChange?: (chrome: boolean) => void;
   onClose?: () => void;
+  /** The content of its ground slot. */
+  ground?: Snippet<
+    [
+      {
+        item: NonNullable<
+          NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "item" extends keyof Each
+              ? Each["item"]
+              : undefined
+            : never
+          : never;
+        index: NonNullable<
+          NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "index" extends keyof Each
+              ? Each["index"]
+              : undefined
+            : never
+          : never;
+      },
+    ]
+  >;
   /** The content. */
   children?: Snippet<
     [
@@ -180,6 +259,60 @@ export interface MediaViewerProps
       },
     ]
   >;
+  /** The content of its top slot. */
+  top?: Snippet<
+    [
+      {
+        item: NonNullable<
+          NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "item" extends keyof Each
+              ? Each["item"]
+              : undefined
+            : never
+          : never;
+        index: NonNullable<
+          NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "index" extends keyof Each
+              ? Each["index"]
+              : undefined
+            : never
+          : never;
+        pane: number;
+        panes: number;
+      },
+    ]
+  >;
+  /** The content of its count slot. */
+  count?: Snippet<
+    [
+      {
+        item: NonNullable<
+          NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "item" extends keyof Each
+              ? Each["item"]
+              : undefined
+            : never
+          : never;
+        index: NonNullable<
+          NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "index" extends keyof Each
+              ? Each["index"]
+              : undefined
+            : never
+          : never;
+        pane: number;
+        panes: number;
+      },
+    ]
+  >;
   /** The content of its actions slot. */
   actions?: Snippet<
     [
@@ -205,8 +338,60 @@ export interface MediaViewerProps
       },
     ]
   >;
+  /** The content of its bottom slot. */
+  bottom?: Snippet<
+    [
+      {
+        item: NonNullable<
+          NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "item" extends keyof Each
+              ? Each["item"]
+              : undefined
+            : never
+          : never;
+        index: NonNullable<
+          NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "index" extends keyof Each
+              ? Each["index"]
+              : undefined
+            : never
+          : never;
+        pane: number;
+        panes: number;
+      },
+    ]
+  >;
   /** The content of its caption slot. */
   caption?: Snippet<
+    [
+      {
+        item: NonNullable<
+          NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "item" extends keyof Each
+              ? Each["item"]
+              : undefined
+            : never
+          : never;
+        index: NonNullable<
+          NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "index" extends keyof Each
+              ? Each["index"]
+              : undefined
+            : never
+          : never;
+      },
+    ]
+  >;
+  /** The content of its thumb slot. */
+  thumb?: Snippet<
     [
       {
         item: NonNullable<

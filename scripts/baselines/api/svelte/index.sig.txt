@@ -1071,25 +1071,37 @@ MediaBarProps.showTime	showTime?: boolean
 MediaBarProps.title	title?: string | Snippet
 MediaViewer	from svelte
 MediaViewer#2	from svelte
-MediaViewerProps	interface MediaViewerProps extends Omit<SvelteHTMLElements["div"], "children" | "items" | "at" | "defaultAt" | "layout" | "rtl" | "coverAlone" | "panes" | "scale" | "defaultScale" | "stripStep" | "stripSpeed" | "paused" | "overview" | "defaultOverview" | "preload" | "playing" | "defaultPlaying" | "interval" | "tapSides" | "onTap" | "onPastEnd" | "origin" | "label" | "rail" | "scrubber" | "pages" | "slideshow" | "onAtChange" | "onScaleChange" | "onOverviewChange" | "onPlayingChange" | "onClose" | "overlay" | "actions" | "caption" | "cell">
+MediaViewerProps	interface MediaViewerProps extends Omit<SvelteHTMLElements["div"], "children" | "items" | "at" | "defaultAt" | "layout" | "rtl" | "coverAlone" | "panes" | "scale" | "defaultScale" | "stripStep" | "stripSpeed" | "paused" | "overview" | "defaultOverview" | "preload" | "playing" | "defaultPlaying" | "interval" | "chrome" | "defaultChrome" | "chromeDelay" | "apart" | "defaultPlace" | "onPlaceChange" | "tapSides" | "onTap" | "onPastEnd" | "origin" | "label" | "ambient" | "framed" | "stripGap" | "rail" | "scrubber" | "pages" | "slideshow" | "onAtChange" | "onScaleChange" | "onOverviewChange" | "onPlayingChange" | "onChromeChange" | "onClose" | "ground" | "overlay" | "top" | "count" | "actions" | "bottom" | "caption" | "thumb" | "cell">
 MediaViewerProps.actions	actions?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
+MediaViewerProps.ambient	ambient?: boolean
+MediaViewerProps.apart	apart?: readonly string[]
 MediaViewerProps.at	at?: number
+MediaViewerProps.bottom	bottom?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; pane: number; panes: number; } ]>
 MediaViewerProps.caption	caption?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
 MediaViewerProps.cell	cell?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
 MediaViewerProps.children	children?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
+MediaViewerProps.chrome	chrome?: boolean
+MediaViewerProps.chromeDelay	chromeDelay?: number
+MediaViewerProps.count	count?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; pane: number; panes: number; } ]>
 MediaViewerProps.coverAlone	coverAlone?: boolean
 MediaViewerProps.defaultAt	defaultAt?: number
+MediaViewerProps.defaultChrome	defaultChrome?: boolean
 MediaViewerProps.defaultOverview	defaultOverview?: boolean
+MediaViewerProps.defaultPlace	defaultPlace?: ViewerPlace
 MediaViewerProps.defaultPlaying	defaultPlaying?: boolean
 MediaViewerProps.defaultScale	defaultScale?: number
+MediaViewerProps.framed	framed?: boolean
+MediaViewerProps.ground	ground?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
 MediaViewerProps.interval	interval?: number
 MediaViewerProps.items	items: readonly MediaViewerItem[]
 MediaViewerProps.label	label?: string
 MediaViewerProps.layout	layout?: MediaViewerLayout
 MediaViewerProps.onAtChange	onAtChange?: (at: number) => void
+MediaViewerProps.onChromeChange	onChromeChange?: (chrome: boolean) => void
 MediaViewerProps.onClose	onClose?: () => void
 MediaViewerProps.onOverviewChange	onOverviewChange?: (overview: boolean) => void
 MediaViewerProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
+MediaViewerProps.onPlaceChange	onPlaceChange?: (place: ViewerPlaceNow) => void
 MediaViewerProps.onPlayingChange	onPlayingChange?: (playing: boolean) => void
 MediaViewerProps.onScaleChange	onScaleChange?: (scale: number) => void
 MediaViewerProps.onTap	onTap?: (x: number, y: number) => boolean
@@ -1106,9 +1118,12 @@ MediaViewerProps.rtl	rtl?: boolean
 MediaViewerProps.scale	scale?: number
 MediaViewerProps.scrubber	scrubber?: boolean
 MediaViewerProps.slideshow	slideshow?: boolean
+MediaViewerProps.stripGap	stripGap?: string | number
 MediaViewerProps.stripSpeed	stripSpeed?: number
 MediaViewerProps.stripStep	stripStep?: number
 MediaViewerProps.tapSides	tapSides?: boolean
+MediaViewerProps.thumb	thumb?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
+MediaViewerProps.top	top?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; pane: number; panes: number; } ]>
 Menu	from svelte
 Menu#2	from svelte
 MenuCheckboxItem	from svelte
@@ -2111,6 +2126,8 @@ internal:TransferChangeDetails	as in core/index.sig.txt
 internal:TreeNode	as in core/index.sig.txt
 internal:TreeViewSelectionMode	as in core/index.sig.txt
 internal:ViewerPage	as in core/index.sig.txt
+internal:ViewerPlace	as in core/index.sig.txt
+internal:ViewerPlaceNow	as in core/index.sig.txt
 internal:VirtualItem	as in core/index.sig.txt
 internal:WeiDOMProps	as in core/index.sig.txt
 internal:WeiFormat	as in core/index.sig.txt

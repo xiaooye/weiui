@@ -34,6 +34,10 @@ export const sparkline = blueprint({
     target: asProp(),
     onTargetChange: from(ifElse(listens("targetChange"), emit("targetChange"), none)),
     targetStep: asProp(),
+    targetSnap: asProp(),
+    targetLabel: asProp(),
+    floor: asProp(),
+    bare: asProp(),
     label: asProp(),
     formatValue: asProp(),
   },
@@ -47,6 +51,7 @@ export const sparkline = blueprint({
         "wui-sparkline",
         { class: "wui-sparkline--{color}", when: not(eq(prop("color"), "default")) },
         { class: "wui-sparkline--filled", when: prop("filled") },
+        { class: "wui-sparkline--bare", when: prop("bare") },
       ],
       props: {
         height: { type: "number", default: 48, description: "How tall it is, in pixels." },
@@ -55,6 +60,7 @@ export const sparkline = blueprint({
           default: "default",
           description: "Its colour: how what it shows is.",
         },
+        markLowest: { type: "boolean", description: "A ring at its lowest value." },
         filled: { type: "boolean", description: "A faint ground under its line." },
       },
       events: ["targetChange"],
@@ -63,7 +69,14 @@ export const sparkline = blueprint({
         el("div", {
           part: "plot",
           class: ["wui-sparkline__plot"],
-          children: [el("div", { part: "mark", class: ["wui-sparkline__mark"], children: [] })],
+          children: [
+            when(not(prop("bare")), [
+              when(prop("markLowest"), [
+                el("div", { part: "lowest", class: ["wui-sparkline__lowest"], children: [] }),
+              ]),
+              el("div", { part: "mark", class: ["wui-sparkline__mark"], children: [] }),
+            ]),
+          ],
         }),
         when(defined(state("point")), [
           el("div", {

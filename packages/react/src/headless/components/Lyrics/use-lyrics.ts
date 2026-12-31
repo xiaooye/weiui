@@ -17,6 +17,10 @@ export interface UseLyricsOptions {
   /** Called with where a line is sung, in seconds, as it is pressed. */
   onSeek?: (position: number) => void;
   onFollowChange?: (following: boolean) => void;
+  /** The place of the line a reader looked for: brought to where the eye is, and marked. */
+  foundLine?: number;
+  /** Called with the place of the line a reader has scrolled to where the eye is. */
+  onEyeLineChange?: (line: number | undefined) => void;
 }
 
 /** Core's words of a song, bound to the calling component. It always reads the options of the latest render. */
@@ -35,6 +39,10 @@ export function useLyrics(options: UseLyricsOptions): LyricsController {
       // Read as it is now: whether there is one decides whether a line is a button.
       get onSeek() {
         return latest.current.onSeek;
+      },
+      foundLine: () => latest.current.foundLine,
+      get onEyeLineChange() {
+        return latest.current.onEyeLineChange;
       },
       onFollowChange: (following) => latest.current.onFollowChange?.(following),
     }),

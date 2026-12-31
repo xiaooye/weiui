@@ -37,6 +37,14 @@ export interface SparklineOptions extends LocalizedOptions<SparklineStrings> {
   onTargetChange?: (target: number) => void;
   /** What a moved target is a whole number of. @default 1 */
   targetStep?: Live<number | undefined>;
+  /** Values a dragged target catches on: the lowest price there was. */
+  targetSnap?: Live<readonly number[] | undefined>;
+  /** What the target is, before its value. @default the value alone, and a name for a screen reader */
+  targetLabel?: Live<string | undefined>;
+  /** The lowest value there is room for: under a line that never comes near it there is a gap. */
+  floor?: Live<number | undefined>;
+  /** A drawing alone, from edge to edge: no mark, no points to read, nothing for a screen reader. */
+  bare?: Live<boolean>;
   /** What it shows, for a screen reader. */
   label?: Live<string | undefined>;
   /** A value as text. @default as the locale writes a number */
@@ -52,6 +60,8 @@ export interface SparklineController extends Controller<SparklineState> {
   getPlotProps(): WeiDOMProps;
   /** The mark on the point that is read, else on the last one. */
   getMarkProps(): WeiDOMProps;
+  /** The mark on the lowest value. */
+  getLowestProps(): WeiDOMProps;
   /** The words of the point that is read, over it. */
   getReadoutProps(): WeiDOMProps;
   getTargetProps(): WeiDOMProps;
@@ -106,6 +116,7 @@ export function createSparklineController(options: SparklineOptions): SparklineC
         of: readonly number[];
         shape: string;
         target: number | undefined;
+        floor: number | undefined;
         low: number;
         high: number;
         line: string;
@@ -117,9 +128,17 @@ export function createSparklineController(options: SparklineOptions): SparklineC
     const of = values();
     const shape = live(options.shape) ?? "line";
     const target = live(options.target);
-    if (drawn?.of === of && drawn.shape === shape && drawn.target === target) return drawn;
+    const floor = live(options.floor);
+    if (
+      drawn?.of === of &&
+      drawn.shape === shape &&
+      drawn.target === target &&
+      drawn.floor === floor
+    )
+      return drawn;
     let [low, high] = [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY];
-    for (const value of target === undefined ? of : [...of, target]) {
+    for (const value of [...of, target, floor]) {
+      if (value === undefined) continue;
       low = Math.min(low, value);
       high = Math.max(high, value);
     }
@@ -140,6 +159,7 @@ export function createSparklineController(options: SparklineOptions): SparklineC
       of,
       shape,
       target,
+      floor,
       low,
       high,
       line: image(
@@ -175,8 +195,13 @@ export function createSparklineController(options: SparklineOptions): SparklineC
 
   /** Where the target was taken hold of, and how much a pixel is. */
   let grip: { y: number; from: number; each: number } | undefined;
-  const put = (value: number) => {
+  const put = (value: number, dragged = false) => {
     const { low, high } = picture();
+    const reach = (high - low) * 0.04;
+    const caught = dragged
+      ? live(options.targetSnap)?.find((each) => Math.abs(each - value) <= reach)
+      : undefined;
+    if (caught !== undefined) return update({ target: clamp(caught, low, high) });
     const step = live(options.targetStep) || 1;
     update({ target: clamp(near(Math.round(value / step) * step), low, high) });
   };
@@ -193,7 +218,8 @@ export function createSparklineController(options: SparklineOptions): SparklineC
     getReadout: () => readoutOf(store.getState().point),
     getTargetText: () => {
       const target = getTarget();
-      return target === undefined ? "" : format(target);
+      const label = live(options.targetLabel);
+      return target === undefined ? "" : label ? ` ` : format(target);
     },
     hasTarget: () => getTarget() !== undefined,
     getRootProps: () => ({ attributes: semanticPart(COMPONENT, "root") }),
@@ -209,6 +235,8 @@ export function createSparklineController(options: SparklineOptions): SparklineC
           : text.strings().summary(format(first), format(last), format(Math.min(...all)));
       const interactive = live(options.interactive ?? false) && all.length > 1;
       const style = { "--wui-sparkline-line": line, "--wui-sparkline-area": area };
+      if (live(options.bare ?? false))
+        return { attributes: { ...semanticPart(COMPONENT, "plot"), "aria-hidden": true }, style };
       if (!interactive)
         return {
           attributes: {
@@ -271,6 +299,15 @@ export function createSparklineController(options: SparklineOptions): SparklineC
         style: { left: startOf(point), top: topOf(all[point] ?? 0) },
       };
     },
+    getLowestProps: () => {
+      const all = values();
+      let point = 0;
+      for (const [index, value] of all.entries()) if (value < (all[point] ?? value)) point = index;
+      return {
+        attributes: { ...semanticPart(COMPONENT, "lowest"), "aria-hidden": true },
+        style: { left: startOf(point), top: topOf(all[point] ?? 0) },
+      };
+    },
     getReadoutProps: () => ({
       attributes: { ...semanticPart(COMPONENT, "readout"), "aria-hidden": true },
       style: { left: startOf(store.getState().point ?? 0) },
@@ -280,7 +317,7 @@ export function createSparklineController(options: SparklineOptions): SparklineC
       const { low, high } = picture();
       const base = {
         ...semanticPart(COMPONENT, "target"),
-        "aria-label": text.strings().target,
+        "aria-label": live(options.targetLabel) || text.strings().target,
       };
       const style = { top: topOf(target) };
       if (!canMove()) return { attributes: { ...base, role: "img" }, style };
@@ -308,7 +345,7 @@ export function createSparklineController(options: SparklineOptions): SparklineC
           },
           pointermove: (event) => {
             const { clientY = 0 } = event as { clientY?: number };
-            if (grip) put(grip.from - (clientY - grip.y) * grip.each);
+            if (grip) put(grip.from - (clientY - grip.y) * grip.each, true);
           },
           pointerup: settle,
           pointercancel: () => {

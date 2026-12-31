@@ -1107,26 +1107,38 @@ MediaItemProps.title	title: ReactNode
 MediaItemProps.width	width?: ImageProps["width"]
 MediaViewer	const MediaViewer: import("react").ForwardRefExoticComponent<MediaViewerProps & import("react").RefAttributes<MediaViewerHandle>> & {…}
 MediaViewer.displayName	displayName: string
-MediaViewerHandle	type MediaViewerHandle = HTMLDivElement & Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close">
-MediaViewerProps	interface MediaViewerProps extends Omit<ComponentPropsWithoutRef<"div">, "actions" | "at" | "caption" | "cell" | "children" | "coverAlone" | "defaultAt" | "defaultOverview" | "defaultPlaying" | "defaultScale" | "interval" | "items" | "label" | "layout" | "onAtChange" | "onClose" | "onOverviewChange" | "onPastEnd" | "onPlayingChange" | "onScaleChange" | "onTap" | "origin" | "overlay" | "overview" | "pages" | "panes" | "paused" | "playing" | "preload" | "rail" | "rtl" | "scale" | "scrubber" | "slideshow" | "stripSpeed" | "stripStep" | "tapSides">
+MediaViewerHandle	type MediaViewerHandle = HTMLDivElement & Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close" | "getPlace" | "getScroller" | "setChrome">
+MediaViewerProps	interface MediaViewerProps extends Omit<ComponentPropsWithoutRef<"div">, "actions" | "ambient" | "apart" | "at" | "bottom" | "caption" | "cell" | "children" | "chrome" | "chromeDelay" | "count" | "coverAlone" | "defaultAt" | "defaultChrome" | "defaultOverview" | "defaultPlace" | "defaultPlaying" | "defaultScale" | "framed" | "ground" | "interval" | "items" | "label" | "layout" | "onAtChange" | "onChromeChange" | "onClose" | "onOverviewChange" | "onPastEnd" | "onPlaceChange" | "onPlayingChange" | "onScaleChange" | "onTap" | "origin" | "overlay" | "overview" | "pages" | "panes" | "paused" | "playing" | "preload" | "rail" | "rtl" | "scale" | "scrubber" | "slideshow" | "stripGap" | "stripSpeed" | "stripStep" | "tapSides" | "thumb" | "top">
 MediaViewerProps.actions	actions?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
+MediaViewerProps.ambient	ambient?: boolean
+MediaViewerProps.apart	apart?: readonly string[]
 MediaViewerProps.at	at?: number
+MediaViewerProps.bottom	bottom?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; pane: ReturnType<MediaViewerController["getPane"]>; panes: ReturnType<MediaViewerController["getPanes"]>; }) => ReactNode)
 MediaViewerProps.caption	caption?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
 MediaViewerProps.cell	cell?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getCells"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getCells"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
 MediaViewerProps.children	children?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getPages"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getPages"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
+MediaViewerProps.chrome	chrome?: boolean
+MediaViewerProps.chromeDelay	chromeDelay?: number
+MediaViewerProps.count	count?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; pane: ReturnType<MediaViewerController["getPane"]>; panes: ReturnType<MediaViewerController["getPanes"]>; }) => ReactNode)
 MediaViewerProps.coverAlone	coverAlone?: boolean
 MediaViewerProps.defaultAt	defaultAt?: number
+MediaViewerProps.defaultChrome	defaultChrome?: boolean
 MediaViewerProps.defaultOverview	defaultOverview?: boolean
+MediaViewerProps.defaultPlace	defaultPlace?: ViewerPlace
 MediaViewerProps.defaultPlaying	defaultPlaying?: boolean
 MediaViewerProps.defaultScale	defaultScale?: number
+MediaViewerProps.framed	framed?: boolean
+MediaViewerProps.ground	ground?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getGrounds"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getGrounds"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
 MediaViewerProps.interval	interval?: number
 MediaViewerProps.items	items: readonly MediaViewerItem[]
 MediaViewerProps.label	label?: string
 MediaViewerProps.layout	layout?: MediaViewerLayout
 MediaViewerProps.onAtChange	onAtChange?: (at: number) => void
+MediaViewerProps.onChromeChange	onChromeChange?: (chrome: boolean) => void
 MediaViewerProps.onClose	onClose?: () => void
 MediaViewerProps.onOverviewChange	onOverviewChange?: (overview: boolean) => void
 MediaViewerProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
+MediaViewerProps.onPlaceChange	onPlaceChange?: (place: ViewerPlaceNow) => void
 MediaViewerProps.onPlayingChange	onPlayingChange?: (playing: boolean) => void
 MediaViewerProps.onScaleChange	onScaleChange?: (scale: number) => void
 MediaViewerProps.onTap	onTap?: (x: number, y: number) => boolean
@@ -1143,9 +1155,12 @@ MediaViewerProps.rtl	rtl?: boolean
 MediaViewerProps.scale	scale?: number
 MediaViewerProps.scrubber	scrubber?: boolean
 MediaViewerProps.slideshow	slideshow?: boolean
+MediaViewerProps.stripGap	stripGap?: string | number
 MediaViewerProps.stripSpeed	stripSpeed?: number
 MediaViewerProps.stripStep	stripStep?: number
 MediaViewerProps.tapSides	tapSides?: boolean
+MediaViewerProps.thumb	thumb?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getThumbs"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getThumbs"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
+MediaViewerProps.top	top?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; pane: ReturnType<MediaViewerController["getPane"]>; panes: ReturnType<MediaViewerController["getPanes"]>; }) => ReactNode)
 Menu	const Menu: (({ moreAfter, actions, step, open, defaultOpen, side, align, offset, onOpenChange, onAction, onStepChange, children, ...rest }: MenuProps) => import("react").JSX.Element) & {…}
 Menu.displayName	displayName: string
 MenuCheckboxItem	const MenuCheckboxItem: import("react").ForwardRefExoticComponent<MenuCheckboxItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
@@ -2206,6 +2221,8 @@ internal:TooltipController	as in core/index.sig.txt
 internal:TransferChangeDetails	as in core/index.sig.txt
 internal:TreeNode	as in core/index.sig.txt
 internal:TreeViewSelectionMode	as in core/index.sig.txt
+internal:ViewerPlace	as in core/index.sig.txt
+internal:ViewerPlaceNow	as in core/index.sig.txt
 internal:VirtualListController	as in core/index.sig.txt
 internal:VisuallyHiddenProps	interface VisuallyHiddenProps extends Omit<ComponentPropsWithoutRef<"span">, "asChild" | "children">
 internal:VisuallyHiddenProps.asChild	asChild?: boolean

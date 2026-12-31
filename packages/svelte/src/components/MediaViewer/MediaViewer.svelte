@@ -1,11 +1,11 @@
 <!-- Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 3e7ddbac38f970f8 -->
+<!-- @generated 45e9f67f2e02db67 -->
 <!--
 @component
 Pictures as large as the window: fingers, wheel and keys make one larger, move it, turn to the next and pull it away. It stands in a Dialog of `size="screen"`.
 -->
 <script lang="ts">
-import { createMediaViewerController } from "@weiui/core";
+import { createMediaViewerController, cssLength } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import Glyph from "../../binding/Glyph.svelte";
@@ -32,11 +32,20 @@ let {
   playing = $bindable(),
   defaultPlaying = false,
   interval = 5000,
+  chrome = $bindable(),
+  defaultChrome = true,
+  chromeDelay,
+  apart,
+  defaultPlace,
+  onPlaceChange,
   tapSides = false,
   onTap,
   onPastEnd,
   origin,
   label,
+  ambient = false,
+  framed = false,
+  stripGap,
   rail = false,
   scrubber = false,
   pages = false,
@@ -45,11 +54,17 @@ let {
   onScaleChange,
   onOverviewChange,
   onPlayingChange,
+  onChromeChange,
   onClose,
+  ground,
   children,
   overlay,
+  top,
+  count,
   actions,
+  bottom,
   caption,
+  thumb,
   cell,
   class: className,
   ...rest
@@ -72,6 +87,10 @@ const overviewModel = ownerModel(
 const playingModel = ownerModel(
   () => playing,
   (next) => (playing = next),
+);
+const chromeModel = ownerModel(
+  () => chrome,
+  (next) => (chrome = next),
 );
 const binding = bindController(() =>
   createMediaViewerController({
@@ -113,6 +132,19 @@ const binding = bindController(() =>
       onPlayingChange?.(value);
     },
     interval: () => interval,
+    chrome: () => chromeModel.current,
+    defaultChrome: defaultChrome,
+    onChromeChange: (next) => {
+      const value = next;
+      chromeModel.set(value);
+      onChromeChange?.(value);
+    },
+    chromeDelay: () => chromeDelay,
+    apart: () => apart,
+    defaultPlace: defaultPlace,
+    get onPlaceChange() {
+      return onPlaceChange;
+    },
     tapSides: () => tapSides,
     get onTap() {
       return onTap;
@@ -150,14 +182,39 @@ export const goTo = binding.controller.goTo;
 export const turn = binding.controller.turn;
 export const zoomTo = binding.controller.zoomTo;
 export const close = binding.controller.close;
+export const getPlace = binding.controller.getPlace;
+export const getScroller = binding.controller.getScroller;
+export const setChrome = binding.controller.setChrome;
 </script>
 
 <div
   {...partProps(binding.controller.getRootProps(), rest)}
   bind:this={elementElement}
-  class={["wui-media-viewer", "dark", className]}
+  class={[
+    "wui-media-viewer",
+    "dark",
+    framed && "wui-media-viewer--framed",
+    rail && "wui-media-viewer--railed",
+    className,
+  ]}
+  style:--wui-media-viewer-row-gap={cssLength(stripGap)}
 >
-  <div {...partProps(binding.controller.getBackdropProps())} class="wui-media-viewer__backdrop"></div><div {...partProps(binding.controller.getStageProps())} class="wui-media-viewer__stage">
+  <div {...partProps(binding.controller.getBackdropProps())} class="wui-media-viewer__backdrop">
+    {#if ground !== undefined || ambient}
+      {#each binding.controller.getGrounds() as behind (behind?.key)}
+        <div
+          {...partProps(binding.controller.getGroundProps(behind))}
+          class="wui-media-viewer__ground"
+        >
+          {#if ground !== undefined}
+            {@render ground?.({ item: behind?.item, index: behind?.index })}
+          {:else}
+            <img src={behind?.item?.thumbnail ?? behind?.item?.src} alt="" decoding="async" />
+          {/if}
+        </div>
+      {/each}
+    {/if}
+  </div><div {...partProps(binding.controller.getStageProps())} class="wui-media-viewer__stage">
     {#if binding.controller.isStrip()}
       <div {...partProps(binding.controller.getColumnProps())} class="wui-media-viewer__column">
         <div
@@ -244,36 +301,57 @@ export const close = binding.controller.close;
       </div>
     {/if}
   </div><div class={["wui-media-viewer__bar", "wui-media-viewer__bar--top"]}>
-    <span aria-live="polite" class="wui-media-viewer__count">
-      {binding.controller.getCountText()}
-    </span>{#if actions !== undefined}
+    {#if top !== undefined}
       {#each binding.controller.getCurrent() as current}
-        <div class="wui-media-viewer__actions">
-          {@render actions?.({ item: current?.item, index: current?.index })}
+        <div class="wui-media-viewer__own">
+          {@render top?.({ item: current?.item, index: current?.index, pane: binding.controller.getPane(), panes: binding.controller.getPanes() })}
         </div>
       {/each}
-    {/if}{#if pages}
-      <button
-        {...partProps(binding.controller.getPagesProps())}
-        class="wui-media-viewer__button"
-      >
-        ▦
-      </button>
-    {/if}{#if slideshow}
-      <button {...partProps(binding.controller.getPlayProps())} class="wui-media-viewer__button">
-        {#if binding.controller.isPlaying()}
-          ❚❚
+    {:else}
+      <span aria-live="polite" class="wui-media-viewer__count">
+        {#if count !== undefined}
+          {#each binding.controller.getCurrent() as current}
+            <div class="wui-media-viewer__own">
+              {@render count?.({ item: current?.item, index: current?.index, pane: binding.controller.getPane(), panes: binding.controller.getPanes() })}
+            </div>
+          {/each}
         {:else}
-          ▶
+          {#if binding.controller.hasCount()}
+            {binding.controller.getCountText()}
+          {/if}
         {/if}
-      </button>
-    {/if}{#if onClose !== undefined}
-      <button
-        {...partProps(binding.controller.getCloseProps())}
-        class="wui-media-viewer__button"
-      >
-        <Glyph name="close" />
-      </button>
+      </span>{#if actions !== undefined}
+        {#each binding.controller.getCurrent() as current}
+          <div class="wui-media-viewer__actions">
+            {@render actions?.({ item: current?.item, index: current?.index })}
+          </div>
+        {/each}
+      {/if}{#if pages}
+        <button
+          {...partProps(binding.controller.getPagesProps())}
+          class="wui-media-viewer__button"
+        >
+          ▦
+        </button>
+      {/if}{#if slideshow}
+        <button
+          {...partProps(binding.controller.getPlayProps())}
+          class="wui-media-viewer__button"
+        >
+          {#if binding.controller.isPlaying()}
+            ❚❚
+          {:else}
+            ▶
+          {/if}
+        </button>
+      {/if}{#if onClose !== undefined}
+        <button
+          {...partProps(binding.controller.getCloseProps())}
+          class="wui-media-viewer__button"
+        >
+          <Glyph name="close" />
+        </button>
+      {/if}
     {/if}
   </div>{#if !binding.controller.isStrip()}
     <button
@@ -292,33 +370,48 @@ export const close = binding.controller.close;
       <Glyph name="chevron-left" />
     </button>
   {/if}<div class={["wui-media-viewer__bar", "wui-media-viewer__bar--bottom"]}>
-    {#each binding.controller.getCurrent() as current}
-      {#if caption !== undefined || (current?.item?.caption !== undefined)}
-        <div class="wui-media-viewer__caption">
-          {#if caption !== undefined}
-            {@render caption?.({ item: current?.item, index: current?.index })}
-          {:else}
-            {current?.item?.caption}
-          {/if}
+    {#if bottom !== undefined}
+      {#each binding.controller.getCurrent() as current}
+        <div class="wui-media-viewer__own">
+          {@render bottom?.({ item: current?.item, index: current?.index, pane: binding.controller.getPane(), panes: binding.controller.getPanes() })}
         </div>
-      {/if}
-    {/each}{#if rail}
-      <div class="wui-media-viewer__rail">
-        {#each binding.controller.getThumbs() as thumb (thumb?.key)}
-          <button
-            {...partProps(binding.controller.getThumbProps(thumb))}
-            class="wui-media-viewer__thumb"
-          >
-            {#if thumb?.item?.thumbnail !== undefined}
-              <img src={thumb?.item?.thumbnail} alt="" decoding="async" />
+      {/each}
+    {:else}
+      {#each binding.controller.getCurrent() as current}
+        {#if caption !== undefined || (current?.item?.caption !== undefined)}
+          <div class="wui-media-viewer__caption">
+            {#if caption !== undefined}
+              {@render caption?.({ item: current?.item, index: current?.index })}
             {:else}
-              {thumb?.index + 1}
+              {current?.item?.caption}
             {/if}
-          </button>
-        {/each}
-      </div>
-    {/if}{#if scrubber}
-      <input {...partProps(binding.controller.getScrubProps())} class="wui-media-viewer__scrub" />
+          </div>
+        {/if}
+      {/each}{#if rail}
+        <div class="wui-media-viewer__rail">
+          {#each binding.controller.getThumbs() as small (small?.key)}
+            <button
+              {...partProps(binding.controller.getThumbProps(small))}
+              class="wui-media-viewer__thumb"
+            >
+              {#if thumb !== undefined}
+                {@render thumb?.({ item: small?.item, index: small?.index })}
+              {:else}
+                {#if small?.item?.thumbnail !== undefined}
+                  <img src={small?.item?.thumbnail} alt="" decoding="async" />
+                {:else}
+                  {small?.index + 1}
+                {/if}
+              {/if}
+            </button>
+          {/each}
+        </div>
+      {/if}{#if scrubber}
+        <input
+          {...partProps(binding.controller.getScrubProps())}
+          class="wui-media-viewer__scrub"
+        />
+      {/if}
     {/if}
   </div>{#if binding.controller.isOverview()}
     <div

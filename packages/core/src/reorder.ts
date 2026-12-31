@@ -4,6 +4,8 @@
  * the list scrolls under it; on the way the items are only drawn elsewhere. The list's owner is told
  * where an item went, and puts its data in that order.
  */
+
+import { takePointer } from "./controllers/shared";
 import { partSelector } from "./dom";
 import { announceOnPage } from "./live";
 import { allowsMotion } from "./motion-preference";
@@ -151,6 +153,8 @@ export function watchReorder(list: HTMLElement, options: ReorderOptions): () => 
     if (!held) return;
     const box = area.getBoundingClientRect();
     const whole = area === page.scrollingElement;
+    // Its finger is no pull on the sheet the list is in.
+    takePointer(event as never);
     handle.setPointerCapture?.(event.pointerId);
     drag = {
       pointer: event.pointerId,
@@ -172,6 +176,7 @@ export function watchReorder(list: HTMLElement, options: ReorderOptions): () => 
   };
   const pointermove = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.pointer) return;
+    takePointer(event as never);
     drag.y = event.clientY;
     draw();
     drag.frame ||= view.requestAnimationFrame(roll);

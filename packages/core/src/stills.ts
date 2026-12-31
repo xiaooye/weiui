@@ -53,9 +53,10 @@ export function watchStills(strip: unknown, card: unknown): () => void {
     "click",
     (event) => {
       if ((event.target as Element).closest("a[href], button")) return;
-      const action = root.querySelector<HTMLElement>(
-        '.wui-poster-card__action :is(button, a[href]), [slot="action"]:is(button, a[href]), [data-part="link"]',
-      );
+      const action =
+        root.querySelector<HTMLElement>(
+          '.wui-poster-card__action :is(button, a[href]), [slot="action"]:is(button, a[href])',
+        ) ?? root.querySelector<HTMLElement>('[data-part="link"]');
       const { ctrlKey, metaKey, shiftKey, altKey } = event;
       event.stopPropagation();
       action?.dispatchEvent(

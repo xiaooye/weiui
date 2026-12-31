@@ -12335,6 +12335,22 @@
               "fieldName": "interval"
             },
             {
+              "name": "chrome-delay",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Has that go by itself: so many milliseconds after the last move or key, and while a picture is larger. It comes back with the mouse, a key or a press.",
+              "fieldName": "chromeDelay"
+            },
+            {
+              "name": "apart",
+              "type": {
+                "text": "readonly string[] | undefined"
+              },
+              "description": "The pictures that stand alone in a spread, by their IDs: those after them pair anew.",
+              "fieldName": "apart"
+            },
+            {
               "name": "tap-sides",
               "type": {
                 "text": "boolean"
@@ -12349,6 +12365,30 @@
               },
               "description": "What it is, for a screen reader.",
               "fieldName": "label"
+            },
+            {
+              "name": "ambient",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Has a soft blur of the picture itself (its `thumbnail`) behind it, in place of the dark. The `ground` slot can stand in for what is blurred.",
+              "fieldName": "ambient"
+            },
+            {
+              "name": "framed",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "On a large screen the picture stands between what lies over it, with room for that; one made larger still has all of it.",
+              "fieldName": "framed"
+            },
+            {
+              "name": "strip-gap",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The room between the pictures of a strip; a number is pixels.",
+              "fieldName": "stripGap"
             },
             {
               "name": "rail",
@@ -12413,6 +12453,14 @@
               },
               "description": "The playing now: setting it changes it without an event. Its attribute `playing` is where it starts (whether it goes on by itself).",
               "fieldName": "playing"
+            },
+            {
+              "name": "chrome",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The chrome now: setting it changes it without an event. Its attribute `chrome` is where it starts (whether what lies over the pictures shows).",
+              "fieldName": "chrome"
             }
           ],
           "members": [
@@ -12511,6 +12559,32 @@
             },
             {
               "kind": "field",
+              "name": "chromeDelay",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Has that go by itself: so many milliseconds after the last move or key, and while a picture is larger. It comes back with the mouse, a key or a press.",
+              "attribute": "chrome-delay"
+            },
+            {
+              "kind": "field",
+              "name": "apart",
+              "type": {
+                "text": "readonly string[] | undefined"
+              },
+              "description": "The pictures that stand alone in a spread, by their IDs: those after them pair anew.",
+              "attribute": "apart"
+            },
+            {
+              "kind": "field",
+              "name": "onPlaceChange",
+              "type": {
+                "text": "((place: ViewerPlaceNow) => void) | undefined"
+              },
+              "description": "Called with the place as the reader comes to rest at another."
+            },
+            {
+              "kind": "field",
               "name": "tapSides",
               "type": {
                 "text": "boolean"
@@ -12550,6 +12624,33 @@
               },
               "description": "What it is, for a screen reader.",
               "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "ambient",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Has a soft blur of the picture itself (its `thumbnail`) behind it, in place of the dark. The `ground` slot can stand in for what is blurred.",
+              "attribute": "ambient"
+            },
+            {
+              "kind": "field",
+              "name": "framed",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "On a large screen the picture stands between what lies over it, with room for that; one made larger still has all of it.",
+              "attribute": "framed"
+            },
+            {
+              "kind": "field",
+              "name": "stripGap",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The room between the pictures of a strip; a number is pixels.",
+              "attribute": "strip-gap"
             },
             {
               "kind": "field",
@@ -12632,6 +12733,15 @@
               "attribute": "playing"
             },
             {
+              "kind": "field",
+              "name": "chrome",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The chrome now: setting it changes it without an event. Its attribute `chrome` is where it starts (whether what lies over the pictures shows).",
+              "attribute": "chrome"
+            },
+            {
               "kind": "method",
               "name": "goTo",
               "description": "Core's method of this name; it does nothing until the element is on the page."
@@ -12649,6 +12759,21 @@
             {
               "kind": "method",
               "name": "close",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            },
+            {
+              "kind": "method",
+              "name": "getPlace",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            },
+            {
+              "kind": "method",
+              "name": "getScroller",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            },
+            {
+              "kind": "method",
+              "name": "setChrome",
               "description": "Core's method of this name; it does nothing until the element is on the page."
             }
           ],
@@ -12680,6 +12805,20 @@
                 "text": "CustomEvent<boolean>"
               },
               "description": "The playing a user asked for. Cancelable: preventing it keeps the playing as it was."
+            },
+            {
+              "name": "chrome-change",
+              "type": {
+                "text": "CustomEvent<boolean>"
+              },
+              "description": "The chrome a user asked for. Cancelable: preventing it keeps the chrome as it was."
+            },
+            {
+              "name": "place-change",
+              "type": {
+                "text": "CustomEvent<{ place: ViewerPlaceNow }>"
+              },
+              "description": "`onPlaceChange` as an event, for a page that sets no property: dispatched on its element each time MediaViewer hands a place over, before the `onPlaceChange` set (if any) is called, with the place as the detail; it bubbles."
             },
             {
               "name": "past-end",

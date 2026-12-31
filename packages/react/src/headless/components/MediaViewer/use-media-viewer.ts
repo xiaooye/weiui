@@ -4,6 +4,8 @@ import {
   type MediaViewerItem,
   type MediaViewerLayout,
   type MediaViewerPanes,
+  type ViewerPlace,
+  type ViewerPlaceNow,
 } from "@weiui/core";
 import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
@@ -44,6 +46,17 @@ export interface UseMediaViewerOptions {
   onPlayingChange?: (playing: boolean) => void;
   /** How long a picture shows as it goes on by itself, in milliseconds. @default 5000 */
   interval?: number;
+  defaultChrome?: boolean;
+  /** Whether what lies over the pictures shows. */
+  chrome?: boolean;
+  onChromeChange?: (chrome: boolean) => void;
+  /** Has that go by itself so many milliseconds after the last move, and while a picture is larger. */
+  chromeDelay?: number;
+  /** The pictures that stand alone in a spread, by their IDs. */
+  apart?: readonly string[];
+  /** Where the reader begins: over `defaultAt`. */
+  defaultPlace?: ViewerPlace;
+  onPlaceChange?: (place: ViewerPlaceNow) => void;
   /** Whether a press near a side turns. */
   tapSides?: boolean;
   /** A single press, at a share of the width and the height. Answering `true` takes it over. */
@@ -97,6 +110,13 @@ export function useMediaViewer(options: UseMediaViewerOptions): MediaViewerContr
       onPlayingChange: (playing) => latest.current.onPlayingChange?.(playing),
       interval: () => latest.current.interval,
       tapSides: () => latest.current.tapSides,
+      defaultChrome: options.defaultChrome,
+      chrome: () => latest.current.chrome,
+      onChromeChange: (chrome) => latest.current.onChromeChange?.(chrome),
+      chromeDelay: () => latest.current.chromeDelay,
+      apart: () => latest.current.apart,
+      defaultPlace: options.defaultPlace,
+      onPlaceChange: (place) => latest.current.onPlaceChange?.(place),
       // Read as they are now: whether there is one decides what a gesture does.
       get onTap() {
         return latest.current.onTap;

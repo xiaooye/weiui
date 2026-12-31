@@ -112,6 +112,7 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
   "feed-card": { title: "link" },
   "media-viewer": {
     track: "stage",
+    ground: "backdrop",
     column: "stage",
     space: "column",
     cells: "overview",

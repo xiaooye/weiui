@@ -851,7 +851,7 @@ MediaBar.$slots.cover	cover?: () => VNode[]
 MediaBar.$slots.default	default?: () => VNode[]
 MediaBar.$slots.description	description?: () => VNode[]
 MediaBar.$slots.title	title?: () => VNode[]
-MediaViewer	const MediaViewer: WithMethods<typeof MediaViewerComponent, Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close">>
+MediaViewer	const MediaViewer: WithMethods<typeof MediaViewerComponent, Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close" | "getPlace" | "getScroller" | "setChrome">>
 Menu	const Menu: Vue component
 Menu.$props.actions	actions?: ReadonlyArray<MenuAction<VNodeChild>>
 Menu.$props.align	align?: "center" | "end" | "start"
@@ -1584,20 +1584,29 @@ internal:FlexPosition	as in core/index.sig.txt
 internal:GapAndPadding	as in core/index.sig.txt
 internal:LyricsWord	as in core/index.sig.txt
 internal:MediaViewerComponent	const internal:MediaViewerComponent: Vue component
+internal:MediaViewerComponent.$props.ambient	ambient?: boolean
+internal:MediaViewerComponent.$props.apart	apart?: ReadonlyArray<string>
 internal:MediaViewerComponent.$props.at	at?: number
+internal:MediaViewerComponent.$props.chrome	chrome?: boolean
+internal:MediaViewerComponent.$props.chromeDelay	chromeDelay?: number
 internal:MediaViewerComponent.$props.coverAlone	coverAlone?: boolean
 internal:MediaViewerComponent.$props.defaultAt	defaultAt?: number
+internal:MediaViewerComponent.$props.defaultChrome	defaultChrome?: boolean
 internal:MediaViewerComponent.$props.defaultOverview	defaultOverview?: boolean
+internal:MediaViewerComponent.$props.defaultPlace	defaultPlace?: ViewerPlace
 internal:MediaViewerComponent.$props.defaultPlaying	defaultPlaying?: boolean
 internal:MediaViewerComponent.$props.defaultScale	defaultScale?: number
+internal:MediaViewerComponent.$props.framed	framed?: boolean
 internal:MediaViewerComponent.$props.interval	interval?: number
 internal:MediaViewerComponent.$props.items	items: ReadonlyArray<MediaViewerItem>
 internal:MediaViewerComponent.$props.label	label?: string
 internal:MediaViewerComponent.$props.layout	layout?: "single" | "spread" | "strip"
 internal:MediaViewerComponent.$props.onClose	onClose?: () => any
 internal:MediaViewerComponent.$props.onPastEnd	onPastEnd?: (way: 1 | -1) => void
+internal:MediaViewerComponent.$props.onPlaceChange	onPlaceChange?: (place: ViewerPlaceNow) => void
 internal:MediaViewerComponent.$props.onTap	onTap?: (x: number, y: number) => boolean
 internal:MediaViewerComponent.$props.onUpdate:at	onUpdate:at?: (_value: number) => any
+internal:MediaViewerComponent.$props.onUpdate:chrome	onUpdate:chrome?: (_value: boolean) => any
 internal:MediaViewerComponent.$props.onUpdate:overview	onUpdate:overview?: (_value: boolean) => any
 internal:MediaViewerComponent.$props.onUpdate:playing	onUpdate:playing?: (_value: boolean) => any
 internal:MediaViewerComponent.$props.onUpdate:scale	onUpdate:scale?: (_value: number) => any
@@ -1613,14 +1622,20 @@ internal:MediaViewerComponent.$props.rtl	rtl?: boolean
 internal:MediaViewerComponent.$props.scale	scale?: number
 internal:MediaViewerComponent.$props.scrubber	scrubber?: boolean
 internal:MediaViewerComponent.$props.slideshow	slideshow?: boolean
+internal:MediaViewerComponent.$props.stripGap	stripGap?: number | string
 internal:MediaViewerComponent.$props.stripSpeed	stripSpeed?: number
 internal:MediaViewerComponent.$props.stripStep	stripStep?: number
 internal:MediaViewerComponent.$props.tapSides	tapSides?: boolean
 internal:MediaViewerComponent.$slots.actions	actions?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
+internal:MediaViewerComponent.$slots.bottom	bottom?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; pane: number; panes: number; }) => VNode[]
 internal:MediaViewerComponent.$slots.caption	caption?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
 internal:MediaViewerComponent.$slots.cell	cell?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
+internal:MediaViewerComponent.$slots.count	count?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; pane: number; panes: number; }) => VNode[]
 internal:MediaViewerComponent.$slots.default	default?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
+internal:MediaViewerComponent.$slots.ground	ground?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
 internal:MediaViewerComponent.$slots.overlay	overlay?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
+internal:MediaViewerComponent.$slots.thumb	thumb?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
+internal:MediaViewerComponent.$slots.top	top?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; pane: number; panes: number; }) => VNode[]
 internal:MediaViewerController	as in core/index.sig.txt
 internal:PagedTextComponent	const internal:PagedTextComponent: Vue component
 internal:PagedTextComponent.$props.chapters	chapters: ReadonlyArray<TextChapter>

@@ -31,6 +31,8 @@ export interface MediaBarController {
   /** How long it is, as text. */
   getDurationText(): string;
   getProgressLabel(): string;
+  /** A time on its line, as words. */
+  formatTime(seconds: number): string;
   /** Lets a finger swipe `words` sideways, to another title. Returns what stops it. */
   holdSwipe(words: unknown): () => void;
   /** Keeps `time` at the time gone by. Returns what stops it. */
@@ -57,6 +59,7 @@ export function createMediaBarController(options: MediaBarOptions = {}): MediaBa
     },
     getDurationText: () => formatClock(live(options.duration)),
     getProgressLabel: () => text.strings().progress,
+    formatTime: formatClock,
     holdTime: (time) =>
       showPlayTime(time, {
         position: live(options.position),

@@ -58,18 +58,25 @@ export const mediaBar = blueprint({
   },
   parts: {
     MediaBar: {
-      childrenDescription: "Its few buttons: play, the next one. Each keeps its own press.",
+      childrenDescription:
+        "Its few buttons at the end: play, the next one. Each keeps its own press. On a computer the main ones go in `middle`, and what belongs to the title, a heart, in `aside`.",
       description:
         "What plays, at the foot of an application, in an AppShellDock or anywhere. `onOpen` answers a press on it, `onPrevious` and `onNext` a swipe sideways; give buttons for them too, since not everyone can swipe.",
       tag: "div",
       part: "root",
-      class: ["wui-media-bar"],
+      class: ["wui-media-bar", { class: "wui-media-bar--middle", when: slotted("middle") }],
+      style: { "--wui-media-bar-cover": prop("coverSize") },
       props: {
         title: { type: "string", description: "What plays.", hostName: "media-title" },
         description: { type: "string", description: "Whose it is: a fainter line under it." },
         openLabel: {
           type: "string",
           description: 'What a press on it does, read after its name ("open the player").',
+        },
+        coverSize: {
+          type: "number",
+          default: 40,
+          description: "How wide its cover is, in pixels.",
         },
         showTime: {
           type: "boolean",
@@ -110,23 +117,44 @@ export const mediaBar = blueprint({
               ],
               [el("div", { class: ["wui-media-bar__open"], children: words })],
             ),
+            when(slotted("aside"), [
+              el("div", {
+                attrs: { "data-part": "actions" },
+                class: ["wui-media-bar__aside"],
+                children: [slot({ name: "aside" })],
+              }),
+            ]),
           ],
         }),
-        when(prop("showTime"), [
-          el("div", {
-            class: ["wui-media-bar__time"],
-            children: [
-              el("span", { ref: "time", children: [] }),
-              el("span", { attrs: { "aria-hidden": "true" }, children: ["/"] }),
-              el("span", { children: [text(call("getDurationText"))] }),
-            ],
-          }),
-        ]),
-        when(slotted(), [
+        when(slotted("middle"), [
           el("div", {
             attrs: { "data-part": "actions" },
-            class: ["wui-media-bar__actions"],
-            children: [slot()],
+            class: ["wui-media-bar__middle"],
+            children: [slot({ name: "middle" })],
+          }),
+        ]),
+        when(or(prop("showTime"), slotted()), [
+          el("div", {
+            class: ["wui-media-bar__end"],
+            children: [
+              when(prop("showTime"), [
+                el("div", {
+                  class: ["wui-media-bar__time"],
+                  children: [
+                    el("span", { ref: "time", children: [] }),
+                    el("span", { attrs: { "aria-hidden": "true" }, children: ["/"] }),
+                    el("span", { children: [text(call("getDurationText"))] }),
+                  ],
+                }),
+              ]),
+              when(slotted(), [
+                el("div", {
+                  attrs: { "data-part": "actions" },
+                  class: ["wui-media-bar__actions"],
+                  children: [slot()],
+                }),
+              ]),
+            ],
           }),
         ]),
         when(defined(prop("duration")), [
@@ -141,6 +169,8 @@ export const mediaBar = blueprint({
                   max: prop("duration"),
                   rate: fallback(prop("rate"), 0),
                   readOnly: not(listens("seek")),
+                  formatValueText: method("formatTime"),
+                  showTooltip: listens("seek"),
                 },
                 on: { valueCommit: method("seek") },
               }),

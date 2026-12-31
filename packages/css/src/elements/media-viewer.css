@@ -6,6 +6,7 @@
 @layer wui-elements {
   .wui-media-viewer {
     --wui-media-viewer-gap: 32px;
+    container: wui-media-viewer / inline-size;
     position: relative;
     isolation: isolate;
     display: grid;
@@ -33,6 +34,45 @@
     inset: 0;
     z-index: -1;
     background-color: oklch(0.1 0 0);
+  }
+  /*
+   * The picture behind itself: drawn very small, blurred at that size and made large, which costs
+   * one small bitmap however large the window is. The next comes over the one before.
+   */
+  .wui-media-viewer__ground {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .wui-media-viewer__ground > * {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: block;
+    inline-size: 6.25%;
+    block-size: 6.25%;
+    max-inline-size: none;
+    object-fit: cover;
+    filter: blur(5px) saturate(1.4);
+    transform: translate(-50%, -50%) scale(20);
+    will-change: transform;
+  }
+  .wui-media-viewer__backdrop:has(> .wui-media-viewer__ground)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: oklch(0 0 0 / 0.5);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-media-viewer__ground[data-current] {
+      transition: opacity 500ms ease-out;
+    }
+    @starting-style {
+      .wui-media-viewer__ground[data-current] + .wui-media-viewer__ground[data-current],
+      .wui-media-viewer__ground:not([data-current]) + .wui-media-viewer__ground[data-current] {
+        opacity: 0;
+      }
+    }
   }
   .wui-media-viewer__stage {
     grid-area: 1 / 1;
@@ -65,7 +105,19 @@
     inset-block: 0;
     left: calc(var(--wui-media-viewer-slide, 0) * (100% + var(--wui-media-viewer-gap)));
     inline-size: 100%;
+    box-sizing: border-box;
     container-type: size;
+  }
+  /* Between the bars, where the screen has room for both. */
+  @container wui-media-viewer (width >= 44rem) {
+    @media (height >= 32rem) {
+      .wui-media-viewer--framed .wui-media-viewer__slide {
+        padding: 4.25rem 5rem 4.25rem;
+      }
+      .wui-media-viewer--framed.wui-media-viewer--railed .wui-media-viewer__slide {
+        padding-block-end: 8.25rem;
+      }
+    }
   }
   .wui-media-viewer__zoom {
     display: flex;
@@ -129,6 +181,7 @@
   .wui-media-viewer[data-layout="strip"] > .wui-media-viewer__stage {
     overflow: auto;
     overscroll-behavior: contain;
+    overflow-anchor: none;
     touch-action: pan-x pan-y;
   }
   .wui-media-viewer__column {
@@ -137,6 +190,7 @@
       var(--wui-media-viewer-scale, 1)
     );
     margin-inline: auto;
+    padding-block-end: var(--wui-media-viewer-end, 5rem);
   }
   .wui-media-viewer[data-layout="strip"] .wui-media-viewer__frame {
     inline-size: 100%;
@@ -166,7 +220,17 @@
     padding-inline: max(var(--wui-spacing-2), env(safe-area-inset-left, 0px))
       max(var(--wui-spacing-2), env(safe-area-inset-right, 0px));
   }
-  .wui-media-viewer__bar :is(button, a[href], input, [role="button"]) {
+  .wui-media-viewer__bar
+    :is(
+      button,
+      a[href],
+      input,
+      [role="button"],
+      [role="menu"],
+      [data-wui-layer],
+      dialog,
+      [popover]
+    ) {
     pointer-events: auto;
   }
   .wui-media-viewer__bar--top {
@@ -200,6 +264,10 @@
     margin-inline: var(--wui-spacing-2) auto;
     font-size: var(--wui-font-size-sm);
     font-variant-numeric: tabular-nums;
+  }
+  /* What the owner draws there stands in the bar itself. */
+  .wui-media-viewer__own {
+    display: contents;
   }
   .wui-media-viewer__actions {
     display: flex;
@@ -303,7 +371,7 @@
     opacity: 1;
     box-shadow: inset 0 0 0 2px oklch(1 0 0);
   }
-  .wui-media-viewer__thumb > img {
+  .wui-media-viewer__thumb > * {
     display: block;
     inline-size: 100%;
     block-size: 100%;

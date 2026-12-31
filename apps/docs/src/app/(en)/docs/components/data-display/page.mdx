@@ -992,6 +992,12 @@ Two fingers, a double tap or the wheel make a picture larger about the point the
 ### What the host decides
 
 - `preload`: how many on either side are loaded ahead, 0 for none. What is farther away is taken off the page.
+- `ambient`: a soft blur of the picture itself behind it, from its `thumbnail`; the `ground` slot stands in with a small picture of your own.
+- `chrome`: whether the buttons and words over the pictures show, for you to hold. `chromeDelay` has them go by themselves after so many milliseconds, and while a picture is larger. `framed` stands the picture between the bars on a large screen.
+- `top` and `bottom` draw a whole bar yourself, `count` only the number; each is given `item`, `index`, `pane` and `panes`. `thumb` draws a small picture of the rail. A single picture has no number.
+- `defaultPlace` and `onPlaceChange`: which picture, which part of it and which share of a long one the reader is at, to be kept and given back; `goTo(at, { pane, share })` on the reference goes there.
+- `apart`: the IDs of pictures that stand alone in a `spread`; those after them pair anew.
+- `stripGap` is the room between the pictures of a strip, and `getScroller()` the element that scrolls.
 - `origin`: the element a picture was opened from. It comes out of that and goes back into it.
 - Children: draw a picture yourself, for its `item` and `index`. `overlay` lies exactly over a picture (a translation), `caption` and `actions` over all of them.
 - `onTap`: a single press, at a share of the width and height. Return `true` to take it over. `tapSides` turns at the sides.
@@ -1133,6 +1139,8 @@ import { Button, MediaBar } from "@weiui/react";
 </MediaBar>
 ```
 
+On a computer the main buttons go in `middle`, and stay in the middle; `aside` stands beside the title, for a heart, and `coverSize` makes the cover larger. The line ends before the buttons, or goes the whole way under a `middle`; a pointer over it is shown the time. Give the bar another `key` for something else to play, since its clock is set only as `position`, `rate` or `duration` change.
+
 <ApiReference component="MediaBar" />
 
 ## Lyrics
@@ -1156,6 +1164,8 @@ import { Lyrics } from "@weiui/react";
   onSeek={(seconds) => console.log(seconds)}
 />
 ```
+
+`foundLine` brings a line to the eye and marks it, for a search in the words, timed or not. `onEyeLineChange` says which line the reader has scrolled to the eye, which is marked, to play from there. Only a new `position` or `rate` sets the clock, so a translation or an `offset` may come at any time; give another song another `key`. It fills the room it is given: in a column as wide as its content (`fit-content`) it has no width.
 
 <ApiReference component="Lyrics" />
 
@@ -1202,5 +1212,7 @@ import { Sparkline } from "@weiui/react";
   onTargetChange={(price) => console.log(price)}
 />
 ```
+
+`markLowest` puts a ring at the lowest value. A dragged target catches on the values of `targetSnap`, `targetLabel` says what it is, and `floor` keeps room under the line. `bare` is the drawing alone, from edge to edge, for a curve over a time line.
 
 <ApiReference component="Sparkline" />

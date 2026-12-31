@@ -71,12 +71,14 @@ export const lyrics = blueprint({
     label: asProp(),
     onSeek: from(ifElse(listens("seek"), emit("seek"), none)),
     onFollowChange: from(emit("followChange")),
+    foundLine: asProp(),
+    onEyeLineChange: from(ifElse(listens("eyeLineChange"), emit("eyeLineChange"), none)),
   },
   parts: {
     Lyrics: {
       childrenDescription: "What stands over the lines: a note, who wrote them.",
       description:
-        "The words of a song in the height it is given: the line that is sung stays where the eye is until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new position only as the song starts, stops or jumps.",
+        "The words of a song in the height it is given: the line that is sung stays where the eye is until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new position only as the song starts, stops or jumps, and another key for another song.",
       tag: "div",
       part: "root",
       class: [
@@ -87,10 +89,11 @@ export const lyrics = blueprint({
       props: {
         large: { type: "boolean", description: "Larger letters, for a page of their own." },
       },
-      events: ["seek", "followChange"],
+      events: ["seek", "followChange", "eyeLineChange"],
       effects: [
         { while: true, run: call("watch", element("viewport")) },
         { follows: call("getRules"), run: call("sync") },
+        { follows: prop("foundLine"), run: call("showFound") },
       ],
       children: [
         el("div", {

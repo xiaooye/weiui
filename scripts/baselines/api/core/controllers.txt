@@ -333,6 +333,8 @@ TreeViewOptions	type
 TreeViewSelectionMode	type
 TreeViewState	type
 ViewerPage	type
+ViewerPlace	type
+ViewerPlaceNow	type
 ViewerSheet	type
 VirtualItem	type
 VirtualListController	type

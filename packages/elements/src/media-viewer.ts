@@ -1,12 +1,14 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 38dd488d54757712
+// @generated 6389aafa19784f32
 import {
+  cssLength,
   type MediaViewerController,
   type MediaViewerItem,
   type MediaViewerLayout,
   type MediaViewerPanes,
   mediaViewerStrings,
   type ViewerPage,
+  type ViewerPlaceNow,
 } from "@weiui/core";
 import { createMediaViewerController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
@@ -39,6 +41,14 @@ export interface WuiMediaViewerEventMap extends Omit<HTMLElementEventMap, "close
   "overview-change": CustomEvent<boolean>;
   /** The playing a user asked for. Cancelable: preventing it keeps the playing as it was. */
   "playing-change": CustomEvent<boolean>;
+  /** The chrome a user asked for. Cancelable: preventing it keeps the chrome as it was. */
+  "chrome-change": CustomEvent<boolean>;
+  /**
+   * `onPlaceChange` as an event, for a page that sets no property: dispatched on its element each
+   * time MediaViewer hands a place over, before the `onPlaceChange` set (if any) is called, with
+   * the place as the detail; it bubbles.
+   */
+  "place-change": CustomEvent<{ place: ViewerPlaceNow }>;
   /**
    * `onPastEnd` as an event, for a page that sets no property: dispatched on its element each
    * time MediaViewer hands a way over, before the `onPastEnd` set (if any) is called, with the
@@ -64,16 +74,75 @@ const family: Family = {
         "1",
         { m: ["div", "root", 1] },
         (node: Element) => {
-          w(x, node, x.c.getRootProps?.(), ["wui-media-viewer", "dark"]);
+          w(
+            x,
+            node,
+            x.c.getRootProps?.(),
+            [
+              "wui-media-viewer",
+              "dark",
+              x.p("framed") ? "wui-media-viewer--framed" : undefined,
+              x.p("rail") ? "wui-media-viewer--railed" : undefined,
+            ],
+            { s: { "--wui-media-viewer-row-gap": cssLength(x.p("stripGap") as never) } },
+          );
         },
         (pl: Place) => {
-          el(x, pl, "2", { m: ["div", "backdrop"] }, (node: Element) => {
-            w(x, node, x.c.getBackdropProps?.(), ["wui-media-viewer__backdrop"]);
-          });
           el(
             x,
             pl,
-            "3",
+            "2",
+            { m: ["div", "backdrop"], q: [["div", "ground"]], sl: ["ground"] },
+            (node: Element) => {
+              w(x, node, x.c.getBackdropProps?.(), ["wui-media-viewer__backdrop"]);
+            },
+            (pl: Place) => {
+              if (slotted(x, "ground") || x.p("ambient")) {
+                const each1 = (x: X, pl: Place, k: string, of: unknown): void => {
+                  for (const v of list(of)) {
+                    const x1 = x.at(new Map<string, unknown>([...(x.i ?? []), ["behind", v]]));
+                    const k1 = JSON.stringify((it(x1, "behind") as unknown as Dyn)?.key);
+                    el(
+                      x1,
+                      pl,
+                      `${k}.${k1}.5`,
+                      { m: ["div", "ground"], sl: ["ground"] },
+                      (node: Element) => {
+                        w(x1, node, x1.c.getGroundProps?.(it(x1, "behind")), [
+                          "wui-media-viewer__ground",
+                        ]);
+                      },
+                      (pl: Place) => {
+                        if (slotted(x1, "ground")) {
+                        } else {
+                          el(x1, pl, `${k}.${k1}.8`, { m: ["img"] }, (node: Element) => {
+                            w(x1, node, undefined, [], {
+                              a: {
+                                src:
+                                  ((it(x1, "behind") as unknown as Dyn)?.item as unknown as Dyn)
+                                    ?.thumbnail ??
+                                  ((it(x1, "behind") as unknown as Dyn)?.item as unknown as Dyn)
+                                    ?.src,
+                                alt: "",
+                                decoding: "async",
+                              },
+                            });
+                          });
+                        }
+                      },
+                    );
+                  }
+                };
+                each1(x, pl, "4", x.c.getGrounds?.());
+              } else {
+                hide(x, [["div", "ground"]]);
+              }
+            },
+          );
+          el(
+            x,
+            pl,
+            "9",
             { m: ["div", "stage"], g: 1 },
             (node: Element) => {
               w(x, node, x.c.getStageProps?.(), ["wui-media-viewer__stage"]);
@@ -83,93 +152,93 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "5",
+                  "11",
                   { m: ["div", "column"], g: 1 },
                   (node: Element) => {
                     w(x, node, x.c.getColumnProps?.(), ["wui-media-viewer__column"]);
                   },
                   (pl: Place) => {
-                    el(x, pl, "6", { m: ["div", "space"] }, (node: Element) => {
+                    el(x, pl, "12", { m: ["div", "space"] }, (node: Element) => {
                       w(x, node, x.c.getSpaceProps?.("before"), ["wui-media-viewer__space"]);
                     });
-                    const each1 = (x: X, pl: Place, k: string, of: unknown): void =>
+                    const each2 = (x: X, pl: Place, k: string, of: unknown): void =>
                       entries(
                         x,
                         pl,
                         k,
                         list(of).map((v) => {
-                          const x1 = x.at(new Map<string, unknown>([...(x.i ?? []), ["page", v]]));
-                          const k1 = JSON.stringify((it(x1, "page") as unknown as Dyn)?.key);
+                          const x2 = x.at(new Map<string, unknown>([...(x.i ?? []), ["page", v]]));
+                          const k2 = JSON.stringify((it(x2, "page") as unknown as Dyn)?.key);
                           return [
-                            k1,
+                            k2,
                             () => {
                               el(
-                                x1,
+                                x2,
                                 pl,
-                                `${k}.${k1}.8`,
+                                `${k}.${k2}.14`,
                                 { m: ["div", "frame"], g: 1 },
                                 (node: Element) => {
-                                  w(x1, node, x1.c.getFrameProps?.(it(x1, "page")), [
+                                  w(x2, node, x2.c.getFrameProps?.(it(x2, "page")), [
                                     "wui-media-viewer__frame",
                                   ]);
                                 },
                                 (pl: Place) => {
-                                  if ((it(x1, "page") as unknown as Dyn)?.near) {
-                                    if (slotted(x1, "default")) {
-                                      fill(x1, pl, {
-                                        item: (it(x1, "page") as unknown as Dyn)?.item,
-                                        index: (it(x1, "page") as unknown as Dyn)?.index,
+                                  if ((it(x2, "page") as unknown as Dyn)?.near) {
+                                    if (slotted(x2, "default")) {
+                                      fill(x2, pl, {
+                                        item: (it(x2, "page") as unknown as Dyn)?.item,
+                                        index: (it(x2, "page") as unknown as Dyn)?.index,
                                       });
-                                      hide(x1, [
+                                      hide(x2, [
                                         ["button", "retry"],
                                         ["img", "picture"],
                                       ]);
                                     } else {
-                                      if (x1.c.isFailed?.(it(x1, "page"))) {
+                                      if (x2.c.isFailed?.(it(x2, "page"))) {
                                         el(
-                                          x1,
+                                          x2,
                                           pl,
-                                          `${k}.${k1}.13`,
+                                          `${k}.${k2}.19`,
                                           { m: ["button", "retry"] },
                                           (node: Element) => {
-                                            w(x1, node, x1.c.getRetryProps?.(it(x1, "page")), [
+                                            w(x2, node, x2.c.getRetryProps?.(it(x2, "page")), [
                                               "wui-media-viewer__retry",
                                             ]);
                                           },
                                           (pl: Place) => {
-                                            lit(x1, pl, `${k}.${k1}.14`, "↻");
+                                            lit(x2, pl, `${k}.${k2}.20`, "↻");
                                           },
                                         );
-                                        hide(x1, [["img", "picture"]]);
+                                        hide(x2, [["img", "picture"]]);
                                       } else {
                                         el(
-                                          x1,
+                                          x2,
                                           pl,
-                                          `${k}.${k1}.15`,
+                                          `${k}.${k2}.21`,
                                           { m: ["img", "picture"] },
                                           (node: Element) => {
-                                            w(x1, node, x1.c.getPictureProps?.(it(x1, "page")), [
+                                            w(x2, node, x2.c.getPictureProps?.(it(x2, "page")), [
                                               "wui-media-viewer__picture",
                                             ]);
                                           },
                                         );
-                                        hide(x1, [["button", "retry"]]);
+                                        hide(x2, [["button", "retry"]]);
                                       }
                                     }
-                                    if (slotted(x1, "overlay")) {
+                                    if (slotted(x2, "overlay")) {
                                       el(
-                                        x1,
+                                        x2,
                                         pl,
-                                        `${k}.${k1}.17`,
+                                        `${k}.${k2}.23`,
                                         { m: ["div"], sl: ["overlay"] },
                                         (node: Element) => {
-                                          w(x1, node, undefined, ["wui-media-viewer__overlay"]);
+                                          w(x2, node, undefined, ["wui-media-viewer__overlay"]);
                                         },
                                       );
                                     } else {
                                     }
                                   } else {
-                                    hide(x1, [
+                                    hide(x2, [
                                       ["button", "retry"],
                                       ["img", "picture"],
                                     ]);
@@ -180,8 +249,8 @@ const family: Family = {
                           ];
                         }),
                       );
-                    each1(x, pl, "7", x.c.getPages?.());
-                    el(x, pl, "19", { m: ["div", "space"] }, (node: Element) => {
+                    each2(x, pl, "13", x.c.getPages?.());
+                    el(x, pl, "25", { m: ["div", "space"] }, (node: Element) => {
                       w(x, node, x.c.getSpaceProps?.("after"), ["wui-media-viewer__space"]);
                     });
                   },
@@ -198,121 +267,121 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "20",
+                  "26",
                   { m: ["div", "track"], g: 1 },
                   (node: Element) => {
                     w(x, node, x.c.getTrackProps?.(), ["wui-media-viewer__track"]);
                   },
                   (pl: Place) => {
-                    const each2 = (x: X, pl: Place, k: string, of: unknown): void => {
+                    const each3 = (x: X, pl: Place, k: string, of: unknown): void => {
                       for (const v of list(of)) {
-                        const x2 = x.at(new Map<string, unknown>([...(x.i ?? []), ["sheet", v]]));
-                        const k2 = JSON.stringify((it(x2, "sheet") as unknown as Dyn)?.key);
+                        const x3 = x.at(new Map<string, unknown>([...(x.i ?? []), ["sheet", v]]));
+                        const k3 = JSON.stringify((it(x3, "sheet") as unknown as Dyn)?.key);
                         el(
-                          x2,
+                          x3,
                           pl,
-                          `${k}.${k2}.22`,
+                          `${k}.${k3}.28`,
                           { m: ["div", "slide"], g: 1 },
                           (node: Element) => {
-                            w(x2, node, x2.c.getSlideProps?.(it(x2, "sheet")), [
+                            w(x3, node, x3.c.getSlideProps?.(it(x3, "sheet")), [
                               "wui-media-viewer__slide",
                             ]);
                           },
                           (pl: Place) => {
                             el(
-                              x2,
+                              x3,
                               pl,
-                              `${k}.${k2}.23`,
+                              `${k}.${k3}.29`,
                               { m: ["div", "zoom"], g: 1 },
                               (node: Element) => {
-                                w(x2, node, x2.c.getZoomProps?.(it(x2, "sheet")), [
+                                w(x3, node, x3.c.getZoomProps?.(it(x3, "sheet")), [
                                   "wui-media-viewer__zoom",
                                 ]);
                               },
                               (pl: Place) => {
-                                const each3 = (x: X, pl: Place, k: string, of: unknown): void =>
+                                const each4 = (x: X, pl: Place, k: string, of: unknown): void =>
                                   entries(
                                     x,
                                     pl,
                                     k,
                                     list(of).map((v) => {
-                                      const x3 = x.at(
+                                      const x4 = x.at(
                                         new Map<string, unknown>([...(x.i ?? []), ["page", v]]),
                                       );
-                                      const k3 = JSON.stringify(
-                                        (it(x3, "page") as unknown as Dyn)?.key,
+                                      const k4 = JSON.stringify(
+                                        (it(x4, "page") as unknown as Dyn)?.key,
                                       );
                                       return [
-                                        k3,
+                                        k4,
                                         () => {
                                           el(
-                                            x3,
+                                            x4,
                                             pl,
-                                            `${k}.${k3}.25`,
+                                            `${k}.${k4}.31`,
                                             { m: ["div", "frame"], g: 1 },
                                             (node: Element) => {
-                                              w(x3, node, x3.c.getFrameProps?.(it(x3, "page")), [
+                                              w(x4, node, x4.c.getFrameProps?.(it(x4, "page")), [
                                                 "wui-media-viewer__frame",
                                               ]);
                                             },
                                             (pl: Place) => {
-                                              if ((it(x3, "page") as unknown as Dyn)?.near) {
-                                                if (slotted(x3, "default")) {
-                                                  fill(x3, pl, {
-                                                    item: (it(x3, "page") as unknown as Dyn)?.item,
-                                                    index: (it(x3, "page") as unknown as Dyn)
+                                              if ((it(x4, "page") as unknown as Dyn)?.near) {
+                                                if (slotted(x4, "default")) {
+                                                  fill(x4, pl, {
+                                                    item: (it(x4, "page") as unknown as Dyn)?.item,
+                                                    index: (it(x4, "page") as unknown as Dyn)
                                                       ?.index,
                                                   });
-                                                  hide(x3, [
+                                                  hide(x4, [
                                                     ["button", "retry"],
                                                     ["img", "picture"],
                                                   ]);
                                                 } else {
-                                                  if (x3.c.isFailed?.(it(x3, "page"))) {
+                                                  if (x4.c.isFailed?.(it(x4, "page"))) {
                                                     el(
-                                                      x3,
+                                                      x4,
                                                       pl,
-                                                      `${k}.${k3}.30`,
+                                                      `${k}.${k4}.36`,
                                                       { m: ["button", "retry"] },
                                                       (node: Element) => {
                                                         w(
-                                                          x3,
+                                                          x4,
                                                           node,
-                                                          x3.c.getRetryProps?.(it(x3, "page")),
+                                                          x4.c.getRetryProps?.(it(x4, "page")),
                                                           ["wui-media-viewer__retry"],
                                                         );
                                                       },
                                                       (pl: Place) => {
-                                                        lit(x3, pl, `${k}.${k3}.31`, "↻");
+                                                        lit(x4, pl, `${k}.${k4}.37`, "↻");
                                                       },
                                                     );
-                                                    hide(x3, [["img", "picture"]]);
+                                                    hide(x4, [["img", "picture"]]);
                                                   } else {
                                                     el(
-                                                      x3,
+                                                      x4,
                                                       pl,
-                                                      `${k}.${k3}.32`,
+                                                      `${k}.${k4}.38`,
                                                       { m: ["img", "picture"] },
                                                       (node: Element) => {
                                                         w(
-                                                          x3,
+                                                          x4,
                                                           node,
-                                                          x3.c.getPictureProps?.(it(x3, "page")),
+                                                          x4.c.getPictureProps?.(it(x4, "page")),
                                                           ["wui-media-viewer__picture"],
                                                         );
                                                       },
                                                     );
-                                                    hide(x3, [["button", "retry"]]);
+                                                    hide(x4, [["button", "retry"]]);
                                                   }
                                                 }
-                                                if (slotted(x3, "overlay")) {
+                                                if (slotted(x4, "overlay")) {
                                                   el(
-                                                    x3,
+                                                    x4,
                                                     pl,
-                                                    `${k}.${k3}.34`,
+                                                    `${k}.${k4}.40`,
                                                     { m: ["div"], sl: ["overlay"] },
                                                     (node: Element) => {
-                                                      w(x3, node, undefined, [
+                                                      w(x4, node, undefined, [
                                                         "wui-media-viewer__overlay",
                                                       ]);
                                                     },
@@ -320,7 +389,7 @@ const family: Family = {
                                                 } else {
                                                 }
                                               } else {
-                                                hide(x3, [
+                                                hide(x4, [
                                                   ["button", "retry"],
                                                   ["img", "picture"],
                                                 ]);
@@ -331,11 +400,11 @@ const family: Family = {
                                       ];
                                     }),
                                   );
-                                each3(
-                                  x2,
+                                each4(
+                                  x3,
                                   pl,
-                                  `${k}.${k2}.24`,
-                                  (it(x2, "sheet") as unknown as Dyn)?.pages,
+                                  `${k}.${k3}.30`,
+                                  (it(x3, "sheet") as unknown as Dyn)?.pages,
                                 );
                               },
                             );
@@ -343,7 +412,7 @@ const family: Family = {
                         );
                       }
                     };
-                    each2(x, pl, "21", x.c.getSheets?.());
+                    each3(x, pl, "27", x.c.getSheets?.());
                   },
                 );
                 hide(x, [
@@ -360,7 +429,7 @@ const family: Family = {
           el(
             x,
             pl,
-            "36",
+            "42",
             {
               m: ["div"],
               q: [
@@ -368,98 +437,138 @@ const family: Family = {
                 ["button", "play"],
                 ["button", "close"],
               ],
-              sl: ["actions"],
+              sl: ["top", "count", "actions"],
             },
             (node: Element) => {
               w(x, node, undefined, ["wui-media-viewer__bar", "wui-media-viewer__bar--top"]);
             },
             (pl: Place) => {
-              el(
-                x,
-                pl,
-                "37",
-                { m: ["span"] },
-                (node: Element) => {
-                  w(x, node, undefined, ["wui-media-viewer__count"], {
-                    a: { "aria-live": "polite" },
-                  });
-                },
-                (pl: Place) => {
-                  text(x, pl, "38", x.c.getCountText?.());
-                },
-              );
-              if (slotted(x, "actions")) {
-                const each4 = (x: X, pl: Place, k: string, of: unknown): void => {
-                  for (const [i4, v] of list(of).entries()) {
-                    const x4 = x.at(new Map<string, unknown>([...(x.i ?? []), ["current", v]]));
-                    el(
-                      x4,
-                      pl,
-                      `${k}.${i4}.41`,
-                      { m: ["div"], sl: ["actions"] },
-                      (node: Element) => {
-                        w(x4, node, undefined, ["wui-media-viewer__actions"]);
-                      },
-                    );
+              if (slotted(x, "top")) {
+                const each5 = (x: X, pl: Place, k: string, of: unknown): void => {
+                  for (const [i5, v] of list(of).entries()) {
+                    const x5 = x.at(new Map<string, unknown>([...(x.i ?? []), ["current", v]]));
+                    el(x5, pl, `${k}.${i5}.45`, { m: ["div"], sl: ["top"] }, (node: Element) => {
+                      w(x5, node, undefined, ["wui-media-viewer__own"]);
+                    });
                   }
                 };
-                each4(x, pl, "40", x.c.getCurrent?.());
+                each5(x, pl, "44", x.c.getCurrent?.());
+                hide(x, [
+                  ["button", "pages"],
+                  ["button", "play"],
+                  ["button", "close"],
+                ]);
               } else {
-              }
-              if (x.p("pages")) {
-                el(
-                  x,
-                  pl,
-                  "44",
-                  { m: ["button", "pages"] },
-                  (node: Element) => {
-                    w(x, node, x.c.getPagesProps?.(), ["wui-media-viewer__button"]);
-                  },
-                  (pl: Place) => {
-                    lit(x, pl, "45", "▦");
-                  },
-                );
-              } else {
-                hide(x, [["button", "pages"]]);
-              }
-              if (x.p("slideshow")) {
                 el(
                   x,
                   pl,
                   "47",
-                  { m: ["button", "play"] },
+                  { m: ["span"], sl: ["count"] },
                   (node: Element) => {
-                    w(x, node, x.c.getPlayProps?.(), ["wui-media-viewer__button"]);
+                    w(x, node, undefined, ["wui-media-viewer__count"], {
+                      a: { "aria-live": "polite" },
+                    });
                   },
                   (pl: Place) => {
-                    if (x.c.isPlaying?.()) {
-                      lit(x, pl, "49", "❚❚");
+                    if (slotted(x, "count")) {
+                      const each6 = (x: X, pl: Place, k: string, of: unknown): void => {
+                        for (const [i6, v] of list(of).entries()) {
+                          const x6 = x.at(
+                            new Map<string, unknown>([...(x.i ?? []), ["current", v]]),
+                          );
+                          el(
+                            x6,
+                            pl,
+                            `${k}.${i6}.50`,
+                            { m: ["div"], sl: ["count"] },
+                            (node: Element) => {
+                              w(x6, node, undefined, ["wui-media-viewer__own"]);
+                            },
+                          );
+                        }
+                      };
+                      each6(x, pl, "49", x.c.getCurrent?.());
                     } else {
-                      lit(x, pl, "50", "▶");
+                      if (x.c.hasCount?.()) {
+                        text(x, pl, "53", x.c.getCountText?.());
+                      } else {
+                      }
                     }
                   },
                 );
-              } else {
-                hide(x, [["button", "play"]]);
-              }
-              if (ls(x, "close")) {
-                el(
-                  x,
-                  pl,
-                  "52",
-                  { m: ["button", "close"] },
-                  (node: Element) => {
-                    w(x, node, x.c.getCloseProps?.(), ["wui-media-viewer__button"]);
-                  },
-                  (pl: Place) => {
-                    advance(
-                      pl,
-                      make(x, pl, "53", () => closeIcon(x.s.h.ownerDocument)),
-                    );
-                  },
-                );
-              } else {
-                hide(x, [["button", "close"]]);
+                if (slotted(x, "actions")) {
+                  const each7 = (x: X, pl: Place, k: string, of: unknown): void => {
+                    for (const [i7, v] of list(of).entries()) {
+                      const x7 = x.at(new Map<string, unknown>([...(x.i ?? []), ["current", v]]));
+                      el(
+                        x7,
+                        pl,
+                        `${k}.${i7}.56`,
+                        { m: ["div"], sl: ["actions"] },
+                        (node: Element) => {
+                          w(x7, node, undefined, ["wui-media-viewer__actions"]);
+                        },
+                      );
+                    }
+                  };
+                  each7(x, pl, "55", x.c.getCurrent?.());
+                } else {
+                }
+                if (x.p("pages")) {
+                  el(
+                    x,
+                    pl,
+                    "59",
+                    { m: ["button", "pages"] },
+                    (node: Element) => {
+                      w(x, node, x.c.getPagesProps?.(), ["wui-media-viewer__button"]);
+                    },
+                    (pl: Place) => {
+                      lit(x, pl, "60", "▦");
+                    },
+                  );
+                } else {
+                  hide(x, [["button", "pages"]]);
+                }
+                if (x.p("slideshow")) {
+                  el(
+                    x,
+                    pl,
+                    "62",
+                    { m: ["button", "play"] },
+                    (node: Element) => {
+                      w(x, node, x.c.getPlayProps?.(), ["wui-media-viewer__button"]);
+                    },
+                    (pl: Place) => {
+                      if (x.c.isPlaying?.()) {
+                        lit(x, pl, "64", "❚❚");
+                      } else {
+                        lit(x, pl, "65", "▶");
+                      }
+                    },
+                  );
+                } else {
+                  hide(x, [["button", "play"]]);
+                }
+                if (ls(x, "close")) {
+                  el(
+                    x,
+                    pl,
+                    "67",
+                    { m: ["button", "close"] },
+                    (node: Element) => {
+                      w(x, node, x.c.getCloseProps?.(), ["wui-media-viewer__button"]);
+                    },
+                    (pl: Place) => {
+                      advance(
+                        pl,
+                        make(x, pl, "68", () => closeIcon(x.s.h.ownerDocument)),
+                      );
+                    },
+                  );
+                } else {
+                  hide(x, [["button", "close"]]);
+                }
               }
             },
           );
@@ -467,7 +576,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "55",
+              "70",
               { m: ["button", "previous"] },
               (node: Element) => {
                 w(x, node, x.c.getPreviousProps?.(), [
@@ -478,14 +587,14 @@ const family: Family = {
               (pl: Place) => {
                 advance(
                   pl,
-                  make(x, pl, "56", () => chevronLeftIcon(x.s.h.ownerDocument)),
+                  make(x, pl, "71", () => chevronLeftIcon(x.s.h.ownerDocument)),
                 );
               },
             );
             el(
               x,
               pl,
-              "57",
+              "72",
               { m: ["button", "next"] },
               (node: Element) => {
                 w(x, node, x.c.getNextProps?.(), [
@@ -497,7 +606,7 @@ const family: Family = {
               (pl: Place) => {
                 advance(
                   pl,
-                  make(x, pl, "58", () => chevronLeftIcon(x.s.h.ownerDocument)),
+                  make(x, pl, "73", () => chevronLeftIcon(x.s.h.ownerDocument)),
                 );
               },
             );
@@ -510,117 +619,139 @@ const family: Family = {
           el(
             x,
             pl,
-            "59",
+            "74",
             {
               m: ["div"],
               q: [
                 ["button", "thumb"],
                 ["input", "scrub"],
               ],
-              sl: ["caption"],
+              sl: ["bottom", "caption", "thumb"],
             },
             (node: Element) => {
               w(x, node, undefined, ["wui-media-viewer__bar", "wui-media-viewer__bar--bottom"]);
             },
             (pl: Place) => {
-              const each5 = (x: X, pl: Place, k: string, of: unknown): void => {
-                for (const [i5, v] of list(of).entries()) {
-                  const x5 = x.at(new Map<string, unknown>([...(x.i ?? []), ["current", v]]));
-                  if (
-                    slotted(x5, "caption") ||
-                    ((it(x5, "current") as unknown as Dyn)?.item as unknown as Dyn)?.caption !==
-                      undefined
-                  ) {
-                    el(
-                      x5,
-                      pl,
-                      `${k}.${i5}.62`,
-                      { m: ["div"], sl: ["caption"] },
-                      (node: Element) => {
-                        w(x5, node, undefined, ["wui-media-viewer__caption"]);
-                      },
-                      (pl: Place) => {
-                        if (slotted(x5, "caption")) {
-                        } else {
-                          text(
-                            x5,
+              if (slotted(x, "bottom")) {
+                const each8 = (x: X, pl: Place, k: string, of: unknown): void => {
+                  for (const [i8, v] of list(of).entries()) {
+                    const x8 = x.at(new Map<string, unknown>([...(x.i ?? []), ["current", v]]));
+                    el(x8, pl, `${k}.${i8}.77`, { m: ["div"], sl: ["bottom"] }, (node: Element) => {
+                      w(x8, node, undefined, ["wui-media-viewer__own"]);
+                    });
+                  }
+                };
+                each8(x, pl, "76", x.c.getCurrent?.());
+                hide(x, [
+                  ["button", "thumb"],
+                  ["input", "scrub"],
+                ]);
+              } else {
+                const each9 = (x: X, pl: Place, k: string, of: unknown): void => {
+                  for (const [i9, v] of list(of).entries()) {
+                    const x9 = x.at(new Map<string, unknown>([...(x.i ?? []), ["current", v]]));
+                    if (
+                      slotted(x9, "caption") ||
+                      ((it(x9, "current") as unknown as Dyn)?.item as unknown as Dyn)?.caption !==
+                        undefined
+                    ) {
+                      el(
+                        x9,
+                        pl,
+                        `${k}.${i9}.81`,
+                        { m: ["div"], sl: ["caption"] },
+                        (node: Element) => {
+                          w(x9, node, undefined, ["wui-media-viewer__caption"]);
+                        },
+                        (pl: Place) => {
+                          if (slotted(x9, "caption")) {
+                          } else {
+                            text(
+                              x9,
+                              pl,
+                              `${k}.${i9}.84`,
+                              ((it(x9, "current") as unknown as Dyn)?.item as unknown as Dyn)
+                                ?.caption,
+                            );
+                          }
+                        },
+                      );
+                    } else {
+                    }
+                  }
+                };
+                each9(x, pl, "79", x.c.getCurrent?.());
+                if (x.p("rail")) {
+                  el(
+                    x,
+                    pl,
+                    "86",
+                    { m: ["div"], q: [["button", "thumb"]], sl: ["thumb"] },
+                    (node: Element) => {
+                      w(x, node, undefined, ["wui-media-viewer__rail"]);
+                    },
+                    (pl: Place) => {
+                      const each10 = (x: X, pl: Place, k: string, of: unknown): void => {
+                        for (const v of list(of)) {
+                          const x10 = x.at(
+                            new Map<string, unknown>([...(x.i ?? []), ["small", v]]),
+                          );
+                          const k10 = JSON.stringify((it(x10, "small") as unknown as Dyn)?.key);
+                          el(
+                            x10,
                             pl,
-                            `${k}.${i5}.65`,
-                            ((it(x5, "current") as unknown as Dyn)?.item as unknown as Dyn)
-                              ?.caption,
+                            `${k}.${k10}.88`,
+                            { m: ["button", "thumb"], sl: ["thumb"] },
+                            (node: Element) => {
+                              w(x10, node, x10.c.getThumbProps?.(it(x10, "small")), [
+                                "wui-media-viewer__thumb",
+                              ]);
+                            },
+                            (pl: Place) => {
+                              if (slotted(x10, "thumb")) {
+                              } else {
+                                if (
+                                  ((it(x10, "small") as unknown as Dyn)?.item as unknown as Dyn)
+                                    ?.thumbnail !== undefined
+                                ) {
+                                  el(x10, pl, `${k}.${k10}.92`, { m: ["img"] }, (node: Element) => {
+                                    w(x10, node, undefined, [], {
+                                      a: {
+                                        src: (
+                                          (it(x10, "small") as unknown as Dyn)
+                                            ?.item as unknown as Dyn
+                                        )?.thumbnail,
+                                        alt: "",
+                                        decoding: "async",
+                                      },
+                                    });
+                                  });
+                                } else {
+                                  text(
+                                    x10,
+                                    pl,
+                                    `${k}.${k10}.93`,
+                                    math("+", (it(x10, "small") as unknown as Dyn)?.index, 1),
+                                  );
+                                }
+                              }
+                            },
                           );
                         }
-                      },
-                    );
-                  } else {
-                  }
+                      };
+                      each10(x, pl, "87", x.c.getThumbs?.());
+                    },
+                  );
+                } else {
+                  hide(x, [["button", "thumb"]]);
                 }
-              };
-              each5(x, pl, "60", x.c.getCurrent?.());
-              if (x.p("rail")) {
-                el(
-                  x,
-                  pl,
-                  "67",
-                  { m: ["div"], q: [["button", "thumb"]] },
-                  (node: Element) => {
-                    w(x, node, undefined, ["wui-media-viewer__rail"]);
-                  },
-                  (pl: Place) => {
-                    const each6 = (x: X, pl: Place, k: string, of: unknown): void => {
-                      for (const v of list(of)) {
-                        const x6 = x.at(new Map<string, unknown>([...(x.i ?? []), ["thumb", v]]));
-                        const k6 = JSON.stringify((it(x6, "thumb") as unknown as Dyn)?.key);
-                        el(
-                          x6,
-                          pl,
-                          `${k}.${k6}.69`,
-                          { m: ["button", "thumb"] },
-                          (node: Element) => {
-                            w(x6, node, x6.c.getThumbProps?.(it(x6, "thumb")), [
-                              "wui-media-viewer__thumb",
-                            ]);
-                          },
-                          (pl: Place) => {
-                            if (
-                              ((it(x6, "thumb") as unknown as Dyn)?.item as unknown as Dyn)
-                                ?.thumbnail !== undefined
-                            ) {
-                              el(x6, pl, `${k}.${k6}.71`, { m: ["img"] }, (node: Element) => {
-                                w(x6, node, undefined, [], {
-                                  a: {
-                                    src: (
-                                      (it(x6, "thumb") as unknown as Dyn)?.item as unknown as Dyn
-                                    )?.thumbnail,
-                                    alt: "",
-                                    decoding: "async",
-                                  },
-                                });
-                              });
-                            } else {
-                              text(
-                                x6,
-                                pl,
-                                `${k}.${k6}.72`,
-                                math("+", (it(x6, "thumb") as unknown as Dyn)?.index, 1),
-                              );
-                            }
-                          },
-                        );
-                      }
-                    };
-                    each6(x, pl, "68", x.c.getThumbs?.());
-                  },
-                );
-              } else {
-                hide(x, [["button", "thumb"]]);
-              }
-              if (x.p("scrubber")) {
-                el(x, pl, "74", { m: ["input", "scrub"] }, (node: Element) => {
-                  w(x, node, x.c.getScrubProps?.(), ["wui-media-viewer__scrub"]);
-                });
-              } else {
-                hide(x, [["input", "scrub"]]);
+                if (x.p("scrubber")) {
+                  el(x, pl, "95", { m: ["input", "scrub"] }, (node: Element) => {
+                    w(x, node, x.c.getScrubProps?.(), ["wui-media-viewer__scrub"]);
+                  });
+                } else {
+                  hide(x, [["input", "scrub"]]);
+                }
               }
             },
           );
@@ -628,7 +759,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "76",
+              "97",
               {
                 m: ["div", "overview"],
                 q: [
@@ -645,38 +776,38 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "77",
+                  "98",
                   { m: ["div", "cells"], q: [["button", "cell"]], sl: ["cell"] },
                   (node: Element) => {
                     w(x, node, x.c.getCellsProps?.(), ["wui-media-viewer__cells"]);
                   },
                   (pl: Place) => {
-                    const each7 = (x: X, pl: Place, k: string, of: unknown): void => {
+                    const each11 = (x: X, pl: Place, k: string, of: unknown): void => {
                       for (const v of list(of)) {
-                        const x7 = x.at(new Map<string, unknown>([...(x.i ?? []), ["place", v]]));
-                        const k7 = JSON.stringify((it(x7, "place") as unknown as Dyn)?.key);
+                        const x11 = x.at(new Map<string, unknown>([...(x.i ?? []), ["place", v]]));
+                        const k11 = JSON.stringify((it(x11, "place") as unknown as Dyn)?.key);
                         el(
-                          x7,
+                          x11,
                           pl,
-                          `${k}.${k7}.79`,
+                          `${k}.${k11}.100`,
                           { m: ["button", "cell"], sl: ["cell"] },
                           (node: Element) => {
-                            w(x7, node, x7.c.getCellProps?.(it(x7, "place")), [
+                            w(x11, node, x11.c.getCellProps?.(it(x11, "place")), [
                               "wui-media-viewer__cell",
                             ]);
                           },
                           (pl: Place) => {
-                            if (slotted(x7, "cell")) {
+                            if (slotted(x11, "cell")) {
                             } else {
                               if (
-                                ((it(x7, "place") as unknown as Dyn)?.item as unknown as Dyn)
+                                ((it(x11, "place") as unknown as Dyn)?.item as unknown as Dyn)
                                   ?.thumbnail !== undefined
                               ) {
-                                el(x7, pl, `${k}.${k7}.83`, { m: ["img"] }, (node: Element) => {
-                                  w(x7, node, undefined, [], {
+                                el(x11, pl, `${k}.${k11}.104`, { m: ["img"] }, (node: Element) => {
+                                  w(x11, node, undefined, [], {
                                     a: {
                                       src: (
-                                        (it(x7, "place") as unknown as Dyn)?.item as unknown as Dyn
+                                        (it(x11, "place") as unknown as Dyn)?.item as unknown as Dyn
                                       )?.thumbnail,
                                       alt: "",
                                       decoding: "async",
@@ -687,19 +818,19 @@ const family: Family = {
                               }
                             }
                             el(
-                              x7,
+                              x11,
                               pl,
-                              `${k}.${k7}.84`,
+                              `${k}.${k11}.105`,
                               { m: ["span"] },
                               (node: Element) => {
-                                w(x7, node, undefined, ["wui-media-viewer__number"]);
+                                w(x11, node, undefined, ["wui-media-viewer__number"]);
                               },
                               (pl: Place) => {
                                 text(
-                                  x7,
+                                  x11,
                                   pl,
-                                  `${k}.${k7}.85`,
-                                  x7.c.getCellNumber?.(it(x7, "place")),
+                                  `${k}.${k11}.106`,
+                                  x11.c.getCellNumber?.(it(x11, "place")),
                                 );
                               },
                             );
@@ -707,7 +838,7 @@ const family: Family = {
                         );
                       }
                     };
-                    each7(x, pl, "78", x.c.getCells?.());
+                    each11(x, pl, "99", x.c.getCells?.());
                   },
                 );
               },
@@ -737,11 +868,19 @@ const family: Family = {
       preload: [4, 1],
       defaultPlaying: [1, false, undefined, "playing"],
       interval: [4, 5000],
+      defaultChrome: [1, true, undefined, "chrome"],
+      chromeDelay: [4],
+      apart: [8],
+      defaultPlace: [16],
+      onPlaceChange: [16],
       tapSides: [1, false],
       onTap: [16],
       onPastEnd: [16],
       origin: [16],
       label: [2],
+      ambient: [1, false],
+      framed: [1, false],
+      stripGap: [6],
       rail: [1, false],
       scrubber: [1, false],
       pages: [1, false],
@@ -767,6 +906,11 @@ const family: Family = {
       ],
     ],
     sl: {
+      ground: [
+        ["div", "ground"],
+        ["div", "backdrop"],
+        ["div", "root", 1],
+      ],
       default: [
         ["div", "frame"],
         ["div", "column"],
@@ -779,8 +923,15 @@ const family: Family = {
         ["div", "stage"],
         ["div", "root", 1],
       ],
+      top: [["div", "root", 1]],
+      count: [["div", "root", 1]],
       actions: [["div", "root", 1]],
+      bottom: [["div", "root", 1]],
       caption: [["div", "root", 1]],
+      thumb: [
+        ["button", "thumb"],
+        ["div", "root", 1],
+      ],
       cell: [
         ["button", "cell"],
         ["div", "cells"],
@@ -790,6 +941,7 @@ const family: Family = {
     },
     pe: [
       ["div", "backdrop"],
+      ["div", "ground"],
       ["div", "stage"],
       ["div", "column"],
       ["div", "space"],
@@ -822,6 +974,7 @@ const family: Family = {
     "close",
     "column",
     "frame",
+    "ground",
     "next",
     "overview",
     "pages",
@@ -843,6 +996,7 @@ const family: Family = {
     scale: [4, "scale-change", (x: X) => x.c.getState?.().scale, "defaultScale"],
     overview: [1, "overview-change", (x: X) => x.c.isOverview?.(), "defaultOverview"],
     playing: [1, "playing-change", (x: X) => x.c.isPlaying?.(), "defaultPlaying"],
+    chrome: [1, "chrome-change", (x: X) => x.c.isChrome?.(), "defaultChrome"],
   },
   ctl: (x: X) =>
     createMediaViewerController({
@@ -868,6 +1022,19 @@ const family: Family = {
       defaultPlaying: x.p("defaultPlaying"),
       onPlayingChange: (v: unknown) => ch(x.s, undefined, "playing", v),
       interval: () => x.p("interval"),
+      chrome: () => ov(x.s, "chrome"),
+      defaultChrome: x.p("defaultChrome"),
+      onChromeChange: (v: unknown) => ch(x.s, undefined, "chrome", v),
+      chromeDelay: () => x.p("chromeDelay"),
+      apart: () => x.p("apart"),
+      defaultPlace: x.p("defaultPlace"),
+      get onPlaceChange() {
+        const given = x.p("onPlaceChange") as ((...args: unknown[]) => unknown) | undefined;
+        return (place: unknown) => {
+          x.emit("place-change", { place });
+          return given?.(place);
+        };
+      },
       tapSides: () => x.p("tapSides"),
       get onTap() {
         return x.p("onTap");
@@ -934,6 +1101,18 @@ export class WuiMediaViewerElement extends WuiElement<WuiMediaViewerEventMap> {
   /** How long a picture shows then, in milliseconds. */
   declare interval: number;
 
+  /**
+   * Has that go by itself: so many milliseconds after the last move or key, and while a picture
+   * is larger. It comes back with the mouse, a key or a press.
+   */
+  declare chromeDelay: number | undefined;
+
+  /** The pictures that stand alone in a spread, by their IDs: those after them pair anew. */
+  declare apart: readonly string[] | undefined;
+
+  /** Called with the place as the reader comes to rest at another. */
+  declare onPlaceChange: ((place: ViewerPlaceNow) => void) | undefined;
+
   /** Whether a press near a side turns, and only one in the middle shows or hides the bars. */
   declare tapSides: boolean;
 
@@ -951,6 +1130,21 @@ export class WuiMediaViewerElement extends WuiElement<WuiMediaViewerEventMap> {
 
   /** What it is, for a screen reader. */
   declare label: string | undefined;
+
+  /**
+   * Has a soft blur of the picture itself (its `thumbnail`) behind it, in place of the dark. The
+   * `ground` slot can stand in for what is blurred.
+   */
+  declare ambient: boolean;
+
+  /**
+   * On a large screen the picture stands between what lies over it, with room for that; one made
+   * larger still has all of it.
+   */
+  declare framed: boolean;
+
+  /** The room between the pictures of a strip; a number is pixels. */
+  declare stripGap: string | number | undefined;
 
   /** Shows a rail of small pictures, those near the one that is looked at. */
   declare rail: boolean;
@@ -1015,6 +1209,12 @@ export class WuiMediaViewerElement extends WuiElement<WuiMediaViewerEventMap> {
    */
   declare playing: boolean;
 
+  /**
+   * The chrome now: setting it changes it without an event. Its attribute `chrome` is where it
+   * starts (whether what lies over the pictures shows).
+   */
+  declare chrome: boolean;
+
   /** Core's method of this name; it does nothing until the element is on the page. */
   goTo(...given: Parameters<MediaViewerController["goTo"]>): void {
     (stateOf(this)?.c as MediaViewerController | undefined)?.goTo(...given);
@@ -1033,6 +1233,21 @@ export class WuiMediaViewerElement extends WuiElement<WuiMediaViewerEventMap> {
   /** Core's method of this name; it does nothing until the element is on the page. */
   close(...given: Parameters<MediaViewerController["close"]>): void {
     (stateOf(this)?.c as MediaViewerController | undefined)?.close(...given);
+  }
+
+  /** Core's method of this name; it does nothing until the element is on the page. */
+  getPlace(...given: Parameters<MediaViewerController["getPlace"]>): void {
+    (stateOf(this)?.c as MediaViewerController | undefined)?.getPlace(...given);
+  }
+
+  /** Core's method of this name; it does nothing until the element is on the page. */
+  getScroller(...given: Parameters<MediaViewerController["getScroller"]>): void {
+    (stateOf(this)?.c as MediaViewerController | undefined)?.getScroller(...given);
+  }
+
+  /** Core's method of this name; it does nothing until the element is on the page. */
+  setChrome(...given: Parameters<MediaViewerController["setChrome"]>): void {
+    (stateOf(this)?.c as MediaViewerController | undefined)?.setChrome(...given);
   }
 }
 

@@ -992,6 +992,12 @@ import { Dialog, DialogContent, MediaViewer } from "@weiui/react";
 ### 由应用决定的部分
 
 - `preload`：前后各预读几张，0 为不预读。更远的图片会从页面移除。
+- `ambient`：用图片自身的柔和模糊作背景，取 `thumbnail`；`ground` 插槽可以换成自己的小图。
+- `chrome`：图片上方的按钮和文字是否显示，由应用控制；`chromeDelay` 让它们静止若干毫秒后或放大时自动隐藏。`framed` 在大屏上把图片放在上下栏之间。
+- `top`、`bottom`：自己画整条顶栏或底栏，`count` 只换页码，都能拿到 `item`、`index`、`pane`、`panes`。`thumb` 自己画缩略图条里的小图。只有一张时不显示页码。
+- `defaultPlace` 和 `onPlaceChange`：读到哪张、哪一格、长图的几分之几，保存后可原样恢复；ref 上的 `goTo(at, { pane, share })` 直接跳过去。
+- `apart`：在 `spread` 里单独占一屏的图片 ID，后面的重新配对。
+- `stripGap` 是长条的图间距，`getScroller()` 返回滚动的元素。
 - `origin`：打开图片的那个元素，图片从它展开，关闭时缩回去。
 - 子内容：按 `item` 和 `index` 自己画图。`overlay` 正好盖在图片上（例如译文），`caption` 和 `actions` 显示在所有图片之上。
 - `onTap`：单击回调，参数是横向和纵向的比例，返回 `true` 表示自行处理。`tapSides` 让左右两侧单击翻页。
@@ -1133,6 +1139,8 @@ import { Button, MediaBar } from "@weiui/react";
 </MediaBar>
 ```
 
+电脑上把主要按钮放进 `middle`，始终居中；`aside` 紧挨标题，适合放收藏按钮；`coverSize` 放大封面。进度线到按钮前为止，有 `middle` 时贯穿整条；鼠标停在线上会显示时间。只有 `position`、`rate`、`duration` 变化时才重新对时，所以换播另一首时请换 `key`。
+
 <ApiReference component="MediaBar" />
 
 ## 歌词（Lyrics）
@@ -1156,6 +1164,8 @@ import { Lyrics } from "@weiui/react";
   onSeek={(seconds) => console.log(seconds)}
 />
 ```
+
+`foundLine` 把找到的那一行带到视线处并标出，有没有时间都可以用。`onEyeLineChange` 告诉你读者把哪一行滚到了视线处（该行会标亮），用来“从这里播放”。只有 `position` 或 `rate` 变化才重新对时，译文和 `offset` 可以随时更新；换歌时请换 `key`。它填满给它的空间，放在 `fit-content` 宽的列里宽度会是 0。
 
 <ApiReference component="Lyrics" />
 
@@ -1202,5 +1212,7 @@ import { Sparkline } from "@weiui/react";
   onTargetChange={(price) => console.log(price)}
 />
 ```
+
+`markLowest` 圈出最低值。拖动目标线时会停在 `targetSnap` 给的值上，`targetLabel` 写明它是什么，`floor` 在线下留出空间。`bare` 只画线，两侧不留边，适合叠在视频进度条上。
 
 <ApiReference component="Sparkline" />

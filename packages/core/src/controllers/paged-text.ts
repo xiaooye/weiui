@@ -14,6 +14,7 @@ import {
   type PagedTextStrings,
   pagedTextStrings,
 } from "../i18n";
+import { allowsMotion } from "../motion-preference";
 import { targetIn } from "../press";
 import { createStore } from "../store";
 import {
@@ -252,9 +253,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
   const blockIn = (content: Element, id: string) =>
     content.querySelector<HTMLElement>(`${part("block")}[data-block="${CSS.escape(id)}"]`) ??
     undefined;
-  const isCalm = () =>
-    root?.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
-    true;
+  const isCalm = () => !root || !allowsMotion(root);
 
   /** The node and the place in it that `offset` signs into a block are at. */
   const nodeAt = (block: Element, offset: number): { node: Text; at: number } | undefined => {

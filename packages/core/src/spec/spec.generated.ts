@@ -7044,6 +7044,41 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "How long a picture shows then, in milliseconds.",
       },
       {
+        name: "defaultChrome",
+        type: "boolean",
+        optional: true,
+        default: "true",
+        description: "Whether what lies over the pictures shows.",
+      },
+      { name: "chrome", type: "() => boolean | undefined", optional: true },
+      { name: "onChromeChange", type: "(chrome: boolean) => void", optional: true },
+      {
+        name: "chromeDelay",
+        type: "Live<number | undefined>",
+        optional: true,
+        description:
+          "Has that go by itself: so many milliseconds after the last move or key, and while a picture is larger. It comes back with the mouse, a key or a press.",
+      },
+      {
+        name: "apart",
+        type: "Live<readonly string[] | undefined>",
+        optional: true,
+        description:
+          "The pictures that stand alone in a spread, by their IDs: those after them pair anew.",
+      },
+      {
+        name: "defaultPlace",
+        type: "ViewerPlace",
+        optional: true,
+        description: "Where the reader begins: over `defaultAt`.",
+      },
+      {
+        name: "onPlaceChange",
+        type: "(place: ViewerPlaceNow) => void",
+        optional: true,
+        description: "Called with the place as the reader comes to rest at another.",
+      },
+      {
         name: "tapSides",
         type: "Live<boolean | undefined>",
         optional: true,
@@ -7114,7 +7149,22 @@ export const componentSpecs: readonly ComponentSpec[] = [
       { name: "getAt" },
       { name: "isPlaying" },
       { name: "isStrip" },
-      { name: "goTo" },
+      { name: "goTo", description: "Goes to a picture, and to a part or a share of it." },
+      { name: "getPlace" },
+      { name: "getScroller", description: "What scrolls a strip." },
+      { name: "isChrome" },
+      { name: "setChrome" },
+      {
+        name: "getGrounds",
+        description:
+          "What lies behind the picture: the one before, and over it the one looked at now.",
+      },
+      { name: "hasCount", description: "Whether there is more than one." },
+      {
+        name: "getPane",
+        description: "Which part of the picture is read, from 0, and of how many.",
+      },
+      { name: "getPanes" },
       { name: "turn", description: "One on or back, as a finger does it." },
       { name: "setPlaying" },
       { name: "close", description: "Back to where it was opened from, and `onClose`." },
@@ -7144,6 +7194,18 @@ export const componentSpecs: readonly ComponentSpec[] = [
       { name: "canTurn", description: "Whether there is one that way." },
     ],
     parts: [
+      {
+        name: "ground",
+        parent: "backdrop",
+        methods: ["getGroundProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-hidden", values: ["true"] },
+          { name: "data-current", values: [""] },
+        ],
+        listeners: [],
+        style: [],
+      },
       {
         name: "pages",
         parent: "root",

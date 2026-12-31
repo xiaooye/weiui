@@ -461,6 +461,8 @@ TreeViewStrings	type
 UnanchoredLayerOptions	type
 UnanchoredOverlayOptions	type
 ViewerPage	type
+ViewerPlace	type
+ViewerPlaceNow	type
 ViewerSheet	type
 VirtualItem	type
 VirtualListController	type

@@ -547,10 +547,15 @@ UseMediaBarOptions.onSeek	onSeek?: (seconds: number) => void
 UseMediaBarOptions.position	position?: number
 UseMediaBarOptions.rate	rate?: number
 UseMediaViewerOptions	interface UseMediaViewerOptions
+UseMediaViewerOptions.apart	apart?: readonly string[]
 UseMediaViewerOptions.at	at?: number
+UseMediaViewerOptions.chrome	chrome?: boolean
+UseMediaViewerOptions.chromeDelay	chromeDelay?: number
 UseMediaViewerOptions.coverAlone	coverAlone?: boolean
 UseMediaViewerOptions.defaultAt	defaultAt?: number
+UseMediaViewerOptions.defaultChrome	defaultChrome?: boolean
 UseMediaViewerOptions.defaultOverview	defaultOverview?: boolean
+UseMediaViewerOptions.defaultPlace	defaultPlace?: ViewerPlace
 UseMediaViewerOptions.defaultPlaying	defaultPlaying?: boolean
 UseMediaViewerOptions.defaultScale	defaultScale?: number
 UseMediaViewerOptions.interval	interval?: number
@@ -558,9 +563,11 @@ UseMediaViewerOptions.items	items: readonly MediaViewerItem[]
 UseMediaViewerOptions.label	label?: string
 UseMediaViewerOptions.layout	layout?: MediaViewerLayout
 UseMediaViewerOptions.onAtChange	onAtChange?: (at: number) => void
+UseMediaViewerOptions.onChromeChange	onChromeChange?: (chrome: boolean) => void
 UseMediaViewerOptions.onClose	onClose?: () => void
 UseMediaViewerOptions.onOverviewChange	onOverviewChange?: (overview: boolean) => void
 UseMediaViewerOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
+UseMediaViewerOptions.onPlaceChange	onPlaceChange?: (place: ViewerPlaceNow) => void
 UseMediaViewerOptions.onPlayingChange	onPlayingChange?: (playing: boolean) => void
 UseMediaViewerOptions.onScaleChange	onScaleChange?: (scale: number) => void
 UseMediaViewerOptions.onTap	onTap?: (x: number, y: number) => boolean | undefined
@@ -1105,6 +1112,8 @@ internal:TransferChangeDetails	as in core/index.sig.txt
 internal:TransferController	as in core/index.sig.txt
 internal:TreeViewController	as in core/index.sig.txt
 internal:TreeViewNode	as in core/index.sig.txt
+internal:ViewerPlace	as in core/index.sig.txt
+internal:ViewerPlaceNow	as in core/index.sig.txt
 internal:VirtualListController	as in core/index.sig.txt
 internal:WeiCoreStrings	as in core/index.sig.txt
 internal:WeiFormat	as in core/index.sig.txt

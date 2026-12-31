@@ -49,6 +49,16 @@ export interface LyricsOptions extends LocalizedOptions<LyricsStrings> {
   /** Called with where a line is sung, in seconds, as it is pressed: a line is a button then. */
   onSeek?: (position: number) => void;
   onFollowChange?: (following: boolean) => void;
+  /**
+   * The place of the line a reader looked for, from 0: brought to where the eye is, and marked. The
+   * line that is sung is let go of.
+   */
+  foundLine?: Live<number | undefined>;
+  /**
+   * Called with the place of the line a reader has scrolled to where the eye is, which is marked, to
+   * play from there; with none once the line that is sung is followed again.
+   */
+  onEyeLineChange?: (line: number | undefined) => void;
 }
 export interface LyricsController extends Controller<LyricsState> {
   /** Whether any line says when it is sung. */
@@ -61,6 +71,8 @@ export interface LyricsController extends Controller<LyricsState> {
   watch(viewport: unknown): () => void;
   /** For a runtime to call as `getRules` changes: goes on from there. */
   sync(): void;
+  /** For a runtime to call as `foundLine` changes: brings it to where the eye is. */
+  showFound(): void;
   /** Back to the line that is sung, and with it from there on. */
   resume(): void;
   getRootProps(): WeiDOMProps;
@@ -95,16 +107,49 @@ export function createLyricsController(options: LyricsOptions): LyricsController
   const elementAt = (index: number) =>
     viewport?.querySelectorAll<HTMLElement>('[data-part="line"]')[index];
 
-  /** Brings the line that is sung to where the eye is: one look at the page for each line. */
-  const center = (instantly = false) => {
-    const line = elementAt(current);
-    if (!viewport || !line || !store.getState().following) return;
+  /** Brings a line to where the eye is: one look at the page for each. */
+  const show = (line: HTMLElement | undefined, instantly = false) => {
+    if (!viewport || !line) return;
     const eye = live(options.eye) ?? 0.4;
     viewport.scrollTo({
       top: line.offsetTop + line.offsetHeight / 2 - viewport.clientHeight * eye,
       behavior: instantly || !allowsMotion(viewport) ? "instant" : "smooth",
     });
   };
+  const center = (instantly = false) => {
+    if (store.getState().following) show(elementAt(current), instantly);
+  };
+
+  /* The line at the eye: the browser says which one crosses there, with nothing read as it scrolls. */
+  let eyed: HTMLElement | undefined;
+  let watcher: IntersectionObserver | undefined;
+  const markEye = (on: boolean) => {
+    if (!options.onEyeLineChange) return;
+    for (const line of viewport?.querySelectorAll("[data-eye]") ?? [])
+      if (!on || line !== eyed) line.removeAttribute("data-eye");
+    if (!on || !eyed) return options.onEyeLineChange(undefined);
+    eyed.setAttribute("data-eye", "");
+    const all = viewport?.querySelectorAll('[data-part="line"]') ?? [];
+    options.onEyeLineChange(Array.from(all).indexOf(eyed));
+  };
+  const watchEye = () => {
+    watcher?.disconnect();
+    watcher = undefined;
+    const Observer = viewport?.ownerDocument.defaultView?.IntersectionObserver;
+    if (!viewport || !Observer || !options.onEyeLineChange) return;
+    const eye = (live(options.eye) ?? 0.4) * 100;
+    watcher = new Observer(
+      (entries) => {
+        const found = entries.filter((entry) => entry.isIntersecting).pop();
+        if (!found || found.target === eyed) return;
+        eyed = found.target as HTMLElement;
+        if (!store.getState().following) markEye(true);
+      },
+      { root: viewport, rootMargin: `${-eye}% 0px ${eye - 99}% 0px` },
+    );
+    for (const line of viewport.querySelectorAll('[data-part="line"]')) watcher.observe(line);
+  };
+
   /** The words not sung yet are fainter: each is lit in its time by the browser. */
   const light = () => {
     for (const animation of running) animation.cancel();
@@ -162,9 +207,13 @@ export function createLyricsController(options: LyricsOptions): LyricsController
     if (store.getState().following === following) return;
     updateStore(store, { following });
     options.onFollowChange?.(following);
+    markEye(!following);
   };
 
   let rules: readonly unknown[] = [];
+  /** What the clock was last set by, and the lines the eye is watched among. */
+  let given: { position: number; rate: number } | undefined;
+  let watched: readonly LyricsLine[] | undefined;
   const getRules = () => {
     const next = [options.lines, options.position, options.rate, options.offset].map((each) =>
       live(each as Live<unknown>),
@@ -199,6 +248,10 @@ export function createLyricsController(options: LyricsOptions): LyricsController
       for (const kind of kinds) node.addEventListener(kind, left, { passive: true });
       return () => {
         for (const kind of kinds) node.removeEventListener(kind, left);
+        watcher?.disconnect();
+        watcher = undefined;
+        watched = undefined;
+        eyed = undefined;
         clock.stop();
         for (const animation of running) animation.cancel();
         running = [];
@@ -207,13 +260,30 @@ export function createLyricsController(options: LyricsOptions): LyricsController
       };
     },
     sync: () => {
-      clock.set(live(options.position) ?? 0, live(options.rate) ?? 0);
+      const [position, rate] = [live(options.position) ?? 0, live(options.rate) ?? 0];
+      // Only a start, a stop or a jump sets it: other lines, or another offset, come as it goes on.
+      if (given?.position !== position || given.rate !== rate) clock.set(position, rate);
+      given = { position, rate };
+      if (watched !== lines()) {
+        watched = lines();
+        watchEye();
+      }
       // Other lines may stand in the places of these.
       const line = elementAt(current);
       if (line && !line.hasAttribute("data-current")) current = -1;
       const was = current;
       tick();
       if (was === current) light();
+    },
+    showFound: () => {
+      const place = live(options.foundLine);
+      for (const line of viewport?.querySelectorAll("[data-found]") ?? [])
+        line.removeAttribute("data-found");
+      const line = place === undefined ? undefined : elementAt(place);
+      if (!line) return;
+      line.setAttribute("data-found", "");
+      if (isTimed()) follow(false);
+      show(line);
     },
     resume: () => {
       follow(true);

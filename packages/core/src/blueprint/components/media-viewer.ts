@@ -8,12 +8,14 @@ import {
   asProp,
   blueprint,
   call,
+  core,
   defined,
   type Expr,
   each,
   el,
   element,
   emit,
+  fallback,
   from,
   get,
   icon,
@@ -78,11 +80,13 @@ const frame: Node = el("div", {
 
 const current = item("current");
 const scope = scopeOf(current);
+/** And which part of it is read, of how many. */
+const placeScope = { ...scope, pane: call("getPane"), panes: call("getPanes") };
 
 export const mediaViewer = blueprint({
   name: "MediaViewer",
   controller: "MediaViewer",
-  exposes: ["goTo", "turn", "zoomTo", "close"],
+  exposes: ["goTo", "turn", "zoomTo", "close", "getPlace", "getScroller", "setChrome"],
   options: {
     items: asProp({ required: true }),
     at: asModel({ current: call("getAt") }),
@@ -99,6 +103,11 @@ export const mediaViewer = blueprint({
     playing: asModel({ current: call("isPlaying") }),
     interval: asProp(),
     tapSides: asProp(),
+    chrome: asModel({ current: call("isChrome") }),
+    chromeDelay: asProp(),
+    apart: asProp(),
+    defaultPlace: asProp(),
+    onPlaceChange: asProp({ event: "place-change" }),
     onTap: asProp(),
     // Only a viewer whose owner listens can be pulled away.
     onClose: from(ifElse(listens("close"), emit("close"), none)),
@@ -114,9 +123,29 @@ export const mediaViewer = blueprint({
         'Pictures as large as the window: fingers, wheel and keys make one larger, move it, turn to the next and pull it away. It stands in a Dialog of `size="screen"`.',
       tag: "div",
       part: "root",
-      class: ["wui-media-viewer", "dark"],
+      class: [
+        "wui-media-viewer",
+        "dark",
+        { class: "wui-media-viewer--framed", when: prop("framed") },
+        { class: "wui-media-viewer--railed", when: prop("rail") },
+      ],
+      style: { "--wui-media-viewer-row-gap": core("cssLength", prop("stripGap")) },
       events: ["close"],
       props: {
+        ambient: {
+          type: "boolean",
+          description:
+            "Has a soft blur of the picture itself (its `thumbnail`) behind it, in place of the dark. The `ground` slot can stand in for what is blurred.",
+        },
+        framed: {
+          type: "boolean",
+          description:
+            "On a large screen the picture stands between what lies over it, with room for that; one made larger still has all of it.",
+        },
+        stripGap: {
+          type: "string | number",
+          description: "The room between the pictures of a strip; a number is pixels.",
+        },
         rail: {
           type: "boolean",
           description: "Shows a rail of small pictures, those near the one that is looked at.",
@@ -145,7 +174,45 @@ export const mediaViewer = blueprint({
         },
       ],
       children: [
-        el("div", { part: "backdrop", class: ["wui-media-viewer__backdrop"], children: [] }),
+        el("div", {
+          part: "backdrop",
+          class: ["wui-media-viewer__backdrop"],
+          children: [
+            when(or(slotted("ground"), prop("ambient")), [
+              each(
+                call("getGrounds"),
+                "behind",
+                [
+                  el("div", {
+                    part: "ground",
+                    args: [item("behind")],
+                    class: ["wui-media-viewer__ground"],
+                    children: [
+                      when(
+                        slotted("ground"),
+                        [slot({ name: "ground", scope: scopeOf(item("behind")) })],
+                        [
+                          el("img", {
+                            attrs: {
+                              src: fallback(
+                                get(get(item("behind"), "item"), "thumbnail"),
+                                get(get(item("behind"), "item"), "src"),
+                              ),
+                              alt: "",
+                              decoding: "async",
+                            },
+                            children: [],
+                          }),
+                        ],
+                      ),
+                    ],
+                  }),
+                ],
+                get(item("behind"), "key"),
+              ),
+            ]),
+          ],
+        }),
         el("div", {
           part: "stage",
           class: ["wui-media-viewer__stage"],
@@ -209,40 +276,66 @@ export const mediaViewer = blueprint({
         el("div", {
           class: ["wui-media-viewer__bar", "wui-media-viewer__bar--top"],
           children: [
-            el("span", {
-              class: ["wui-media-viewer__count"],
-              attrs: { "aria-live": "polite" },
-              children: [text(call("getCountText"))],
-            }),
-            when(slotted("actions"), [
-              each(call("getCurrent"), "current", [
-                el("div", {
-                  class: ["wui-media-viewer__actions"],
-                  children: [slot({ name: "actions", scope })],
+            when(
+              slotted("top"),
+              [
+                each(call("getCurrent"), "current", [
+                  el("div", {
+                    class: ["wui-media-viewer__own"],
+                    children: [slot({ name: "top", scope: placeScope })],
+                  }),
+                ]),
+              ],
+              [
+                el("span", {
+                  class: ["wui-media-viewer__count"],
+                  attrs: { "aria-live": "polite" },
+                  children: [
+                    when(
+                      slotted("count"),
+                      [
+                        each(call("getCurrent"), "current", [
+                          el("div", {
+                            class: ["wui-media-viewer__own"],
+                            children: [slot({ name: "count", scope: placeScope })],
+                          }),
+                        ]),
+                      ],
+                      [when(call("hasCount"), [text(call("getCountText"))])],
+                    ),
+                  ],
                 }),
-              ]),
-            ]),
-            when(prop("pages"), [
-              el("button", {
-                part: "pages",
-                class: ["wui-media-viewer__button"],
-                children: ["▦"],
-              }),
-            ]),
-            when(prop("slideshow"), [
-              el("button", {
-                part: "play",
-                class: ["wui-media-viewer__button"],
-                children: [when(call("isPlaying"), ["❚❚"], ["▶"])],
-              }),
-            ]),
-            when(listens("close"), [
-              el("button", {
-                part: "close",
-                class: ["wui-media-viewer__button"],
-                children: [icon("close")],
-              }),
-            ]),
+                when(slotted("actions"), [
+                  each(call("getCurrent"), "current", [
+                    el("div", {
+                      class: ["wui-media-viewer__actions"],
+                      children: [slot({ name: "actions", scope })],
+                    }),
+                  ]),
+                ]),
+                when(prop("pages"), [
+                  el("button", {
+                    part: "pages",
+                    class: ["wui-media-viewer__button"],
+                    children: ["▦"],
+                  }),
+                ]),
+                when(prop("slideshow"), [
+                  el("button", {
+                    part: "play",
+                    class: ["wui-media-viewer__button"],
+                    children: [when(call("isPlaying"), ["❚❚"], ["▶"])],
+                  }),
+                ]),
+                when(listens("close"), [
+                  el("button", {
+                    part: "close",
+                    class: ["wui-media-viewer__button"],
+                    children: [icon("close")],
+                  }),
+                ]),
+              ],
+            ),
           ],
         }),
         when(not(call("isStrip")), [
@@ -264,58 +357,77 @@ export const mediaViewer = blueprint({
         el("div", {
           class: ["wui-media-viewer__bar", "wui-media-viewer__bar--bottom"],
           children: [
-            each(call("getCurrent"), "current", [
-              when(or(slotted("caption"), defined(get(get(current, "item"), "caption"))), [
-                el("div", {
-                  class: ["wui-media-viewer__caption"],
-                  children: [
-                    when(
-                      slotted("caption"),
-                      [slot({ name: "caption", scope })],
-                      [text(get(get(current, "item"), "caption"))],
-                    ),
-                  ],
-                }),
-              ]),
-            ]),
-            when(prop("rail"), [
-              el("div", {
-                class: ["wui-media-viewer__rail"],
-                children: [
-                  each(
-                    call("getThumbs"),
-                    "thumb",
-                    [
-                      el("button", {
-                        part: "thumb",
-                        args: [item("thumb")],
-                        class: ["wui-media-viewer__thumb"],
-                        children: [
-                          when(
-                            defined(get(get(item("thumb"), "item"), "thumbnail")),
-                            [
-                              el("img", {
-                                attrs: {
-                                  src: get(get(item("thumb"), "item"), "thumbnail"),
-                                  alt: "",
-                                  decoding: "async",
-                                },
-                                children: [],
-                              }),
+            when(
+              slotted("bottom"),
+              [
+                each(call("getCurrent"), "current", [
+                  el("div", {
+                    class: ["wui-media-viewer__own"],
+                    children: [slot({ name: "bottom", scope: placeScope })],
+                  }),
+                ]),
+              ],
+              [
+                each(call("getCurrent"), "current", [
+                  when(or(slotted("caption"), defined(get(get(current, "item"), "caption"))), [
+                    el("div", {
+                      class: ["wui-media-viewer__caption"],
+                      children: [
+                        when(
+                          slotted("caption"),
+                          [slot({ name: "caption", scope })],
+                          [text(get(get(current, "item"), "caption"))],
+                        ),
+                      ],
+                    }),
+                  ]),
+                ]),
+                when(prop("rail"), [
+                  el("div", {
+                    class: ["wui-media-viewer__rail"],
+                    children: [
+                      each(
+                        call("getThumbs"),
+                        "small",
+                        [
+                          el("button", {
+                            part: "thumb",
+                            args: [item("small")],
+                            class: ["wui-media-viewer__thumb"],
+                            children: [
+                              when(
+                                slotted("thumb"),
+                                [slot({ name: "thumb", scope: scopeOf(item("small")) })],
+                                [
+                                  when(
+                                    defined(get(get(item("small"), "item"), "thumbnail")),
+                                    [
+                                      el("img", {
+                                        attrs: {
+                                          src: get(get(item("small"), "item"), "thumbnail"),
+                                          alt: "",
+                                          decoding: "async",
+                                        },
+                                        children: [],
+                                      }),
+                                    ],
+                                    [text(mathNext(get(item("small"), "index")))],
+                                  ),
+                                ],
+                              ),
                             ],
-                            [text(mathNext(get(item("thumb"), "index")))],
-                          ),
+                          }),
                         ],
-                      }),
+                        get(item("small"), "key"),
+                      ),
                     ],
-                    get(item("thumb"), "key"),
-                  ),
-                ],
-              }),
-            ]),
-            when(prop("scrubber"), [
-              el("input", { part: "scrub", class: ["wui-media-viewer__scrub"] }),
-            ]),
+                  }),
+                ]),
+                when(prop("scrubber"), [
+                  el("input", { part: "scrub", class: ["wui-media-viewer__scrub"] }),
+                ]),
+              ],
+            ),
           ],
         }),
         when(call("isOverview"), [

@@ -129,6 +129,15 @@
   .wui-scroll-area--lane > .wui-scroll-area__viewport > .wui-scroll-area__content > * {
     inline-size: var(--wui-scroll-area-item, auto);
   }
+  .wui-scroll-area--align-start > .wui-scroll-area__viewport > .wui-scroll-area__content {
+    align-items: start;
+  }
+  .wui-scroll-area--align-center > .wui-scroll-area__viewport > .wui-scroll-area__content {
+    align-items: center;
+  }
+  .wui-scroll-area--align-end > .wui-scroll-area__viewport > .wui-scroll-area__content {
+    align-items: end;
+  }
   .wui-scroll-area--sparing > .wui-scroll-area__viewport > .wui-scroll-area__content > * {
     content-visibility: auto;
     contain-intrinsic-size: auto var(--wui-scroll-area-item, 12rem) auto

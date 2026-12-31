@@ -16,6 +16,14 @@ export interface UseSparklineOptions {
   onTargetChange?: (target: number) => void;
   /** What a moved target is a whole number of. @default 1 */
   targetStep?: number;
+  /** Values a dragged target catches on. */
+  targetSnap?: readonly number[];
+  /** What the target is, before its value. */
+  targetLabel?: string;
+  /** The lowest value there is room for. */
+  floor?: number;
+  /** A drawing alone, from edge to edge, with nothing for a screen reader. */
+  bare?: boolean;
   label?: string;
   formatValue?: (value: number) => string;
 }
@@ -36,6 +44,10 @@ export function useSparkline(options: UseSparklineOptions): SparklineController 
         return latest.current.onTargetChange;
       },
       targetStep: () => latest.current.targetStep,
+      targetSnap: () => latest.current.targetSnap,
+      targetLabel: () => latest.current.targetLabel,
+      floor: () => latest.current.floor,
+      bare: () => latest.current.bare ?? false,
       label: () => latest.current.label,
       get formatValue() {
         return latest.current.formatValue;

@@ -1052,6 +1052,7 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
       getRetryProps: (c) => c.getThumbs().map((page) => [page]),
       getThumbProps: (c) => c.getThumbs().map((page) => [page]),
       getCellProps: (c) => c.getCells().map((page) => [page]),
+      getGroundProps: (c) => c.getGrounds().map((page) => [page]),
       getSpaceProps: [["before"], ["after"]],
     },
   }),

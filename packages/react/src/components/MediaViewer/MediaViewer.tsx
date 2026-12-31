@@ -1,11 +1,14 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated d431594c283e32af
+// @generated a366f38c14ce0d0d
 "use client";
-import type {
-  MediaViewerController,
-  MediaViewerItem,
-  MediaViewerLayout,
-  MediaViewerPanes,
+import {
+  cssLength,
+  type MediaViewerController,
+  type MediaViewerItem,
+  type MediaViewerLayout,
+  type MediaViewerPanes,
+  type ViewerPlace,
+  type ViewerPlaceNow,
 } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
@@ -37,23 +40,35 @@ export interface MediaViewerProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
     | "actions"
+    | "ambient"
+    | "apart"
     | "at"
+    | "bottom"
     | "caption"
     | "cell"
     | "children"
+    | "chrome"
+    | "chromeDelay"
+    | "count"
     | "coverAlone"
     | "defaultAt"
+    | "defaultChrome"
     | "defaultOverview"
+    | "defaultPlace"
     | "defaultPlaying"
     | "defaultScale"
+    | "framed"
+    | "ground"
     | "interval"
     | "items"
     | "label"
     | "layout"
     | "onAtChange"
+    | "onChromeChange"
     | "onClose"
     | "onOverviewChange"
     | "onPastEnd"
+    | "onPlaceChange"
     | "onPlayingChange"
     | "onScaleChange"
     | "onTap"
@@ -70,9 +85,12 @@ export interface MediaViewerProps
     | "scale"
     | "scrubber"
     | "slideshow"
+    | "stripGap"
     | "stripSpeed"
     | "stripStep"
     | "tapSides"
+    | "thumb"
+    | "top"
   > {
   items: readonly MediaViewerItem[];
   /**
@@ -126,6 +144,24 @@ export interface MediaViewerProps
   defaultPlaying?: boolean;
   /** How long a picture shows then, in milliseconds. */
   interval?: number;
+  /**
+   * The owner's chrome, while it holds one: shown as given, and changes are only reported. With
+   * `onChromeChange`, the owner holds it.
+   */
+  chrome?: boolean;
+  /** Whether what lies over the pictures shows. */
+  defaultChrome?: boolean;
+  /**
+   * Has that go by itself: so many milliseconds after the last move or key, and while a picture is
+   * larger. It comes back with the mouse, a key or a press.
+   */
+  chromeDelay?: number;
+  /** The pictures that stand alone in a spread, by their IDs: those after them pair anew. */
+  apart?: readonly string[];
+  /** Where the reader begins: over `defaultAt`. */
+  defaultPlace?: ViewerPlace;
+  /** Called with the place as the reader comes to rest at another. */
+  onPlaceChange?: (place: ViewerPlaceNow) => void;
   /** Whether a press near a side turns, and only one in the middle shows or hides the bars. */
   tapSides?: boolean;
   /**
@@ -139,6 +175,18 @@ export interface MediaViewerProps
   origin?: (item: MediaViewerItem, index: number) => unknown;
   /** What it is, for a screen reader. */
   label?: string;
+  /**
+   * Has a soft blur of the picture itself (its `thumbnail`) behind it, in place of the dark. The
+   * `ground` slot can stand in for what is blurred.
+   */
+  ambient?: boolean;
+  /**
+   * On a large screen the picture stands between what lies over it, with room for that; one made
+   * larger still has all of it.
+   */
+  framed?: boolean;
+  /** The room between the pictures of a strip; a number is pixels. */
+  stripGap?: string | number;
   /** Shows a rail of small pictures, those near the one that is looked at. */
   rail?: boolean;
   /** Shows a line to go along all pictures on, for more than a few. */
@@ -155,8 +203,41 @@ export interface MediaViewerProps
   onOverviewChange?: (overview: boolean) => void;
   /** Called with the playing an interaction asks for. */
   onPlayingChange?: (playing: boolean) => void;
+  /** Called with the chrome an interaction asks for. */
+  onChromeChange?: (chrome: boolean) => void;
   /** It was pulled away, closed by its button or by Escape, and is back where it came from. */
   onClose?: () => void;
+  /** The content of its `ground` slot, or a function of what it gives that content. */
+  ground?:
+    | ReactNode
+    | ((scope: {
+        item: NonNullable<
+          NonNullable<
+            ReturnType<MediaViewerController["getGrounds"]>
+          > extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "item" extends keyof Each
+              ? Each["item"]
+              : undefined
+            : never
+          : never;
+        index: NonNullable<
+          NonNullable<
+            ReturnType<MediaViewerController["getGrounds"]>
+          > extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "index" extends keyof Each
+              ? Each["index"]
+              : undefined
+            : never
+          : never;
+      }) => ReactNode);
   /** The content of its `overlay` slot, or a function of what it gives that content. */
   overlay?:
     | ReactNode
@@ -183,6 +264,72 @@ export interface MediaViewerProps
               : undefined
             : never
           : never;
+      }) => ReactNode);
+  /** The content of its `top` slot, or a function of what it gives that content. */
+  top?:
+    | ReactNode
+    | ((scope: {
+        item: NonNullable<
+          NonNullable<
+            ReturnType<MediaViewerController["getCurrent"]>
+          > extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "item" extends keyof Each
+              ? Each["item"]
+              : undefined
+            : never
+          : never;
+        index: NonNullable<
+          NonNullable<
+            ReturnType<MediaViewerController["getCurrent"]>
+          > extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "index" extends keyof Each
+              ? Each["index"]
+              : undefined
+            : never
+          : never;
+        pane: ReturnType<MediaViewerController["getPane"]>;
+        panes: ReturnType<MediaViewerController["getPanes"]>;
+      }) => ReactNode);
+  /** The content of its `count` slot, or a function of what it gives that content. */
+  count?:
+    | ReactNode
+    | ((scope: {
+        item: NonNullable<
+          NonNullable<
+            ReturnType<MediaViewerController["getCurrent"]>
+          > extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "item" extends keyof Each
+              ? Each["item"]
+              : undefined
+            : never
+          : never;
+        index: NonNullable<
+          NonNullable<
+            ReturnType<MediaViewerController["getCurrent"]>
+          > extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "index" extends keyof Each
+              ? Each["index"]
+              : undefined
+            : never
+          : never;
+        pane: ReturnType<MediaViewerController["getPane"]>;
+        panes: ReturnType<MediaViewerController["getPanes"]>;
       }) => ReactNode);
   /** The content of its `actions` slot, or a function of what it gives that content. */
   actions?:
@@ -215,6 +362,39 @@ export interface MediaViewerProps
             : never
           : never;
       }) => ReactNode);
+  /** The content of its `bottom` slot, or a function of what it gives that content. */
+  bottom?:
+    | ReactNode
+    | ((scope: {
+        item: NonNullable<
+          NonNullable<
+            ReturnType<MediaViewerController["getCurrent"]>
+          > extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "item" extends keyof Each
+              ? Each["item"]
+              : undefined
+            : never
+          : never;
+        index: NonNullable<
+          NonNullable<
+            ReturnType<MediaViewerController["getCurrent"]>
+          > extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "index" extends keyof Each
+              ? Each["index"]
+              : undefined
+            : never
+          : never;
+        pane: ReturnType<MediaViewerController["getPane"]>;
+        panes: ReturnType<MediaViewerController["getPanes"]>;
+      }) => ReactNode);
   /** The content of its `caption` slot, or a function of what it gives that content. */
   caption?:
     | ReactNode
@@ -235,6 +415,37 @@ export interface MediaViewerProps
         index: NonNullable<
           NonNullable<
             ReturnType<MediaViewerController["getCurrent"]>
+          > extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "index" extends keyof Each
+              ? Each["index"]
+              : undefined
+            : never
+          : never;
+      }) => ReactNode);
+  /** The content of its `thumb` slot, or a function of what it gives that content. */
+  thumb?:
+    | ReactNode
+    | ((scope: {
+        item: NonNullable<
+          NonNullable<
+            ReturnType<MediaViewerController["getThumbs"]>
+          > extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "item" extends keyof Each
+              ? Each["item"]
+              : undefined
+            : never
+          : never;
+        index: NonNullable<
+          NonNullable<
+            ReturnType<MediaViewerController["getThumbs"]>
           > extends readonly (infer Each)[]
             ? Each
             : unknown
@@ -307,7 +518,10 @@ export interface MediaViewerProps
 
 /** Its element, with what its owner may call on it. */
 export type MediaViewerHandle = HTMLDivElement &
-  Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close">;
+  Pick<
+    MediaViewerController,
+    "goTo" | "turn" | "zoomTo" | "close" | "getPlace" | "getScroller" | "setChrome"
+  >;
 
 /**
  * Pictures as large as the window: fingers, wheel and keys make one larger, move it, turn to the
@@ -334,11 +548,20 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
       playing,
       defaultPlaying = false,
       interval = 5000,
+      chrome,
+      defaultChrome = true,
+      chromeDelay,
+      apart,
+      defaultPlace,
+      onPlaceChange,
       tapSides = false,
       onTap,
       onPastEnd,
       origin,
       label,
+      ambient = false,
+      framed = false,
+      stripGap,
       rail = false,
       scrubber = false,
       pages = false,
@@ -347,13 +570,20 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
       onScaleChange,
       onOverviewChange,
       onPlayingChange,
+      onChromeChange,
       onClose,
+      ground,
       overlay,
+      top,
+      count,
       actions,
+      bottom,
       caption,
+      thumb,
       cell,
       children,
       className,
+      style,
       ...rest
     },
     ref,
@@ -383,6 +613,13 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
       defaultPlaying,
       onPlayingChange,
       interval,
+      chrome,
+      defaultChrome,
+      onChromeChange,
+      chromeDelay,
+      apart,
+      defaultPlace,
+      onPlaceChange,
       tapSides,
       onTap,
       onClose: onClose !== undefined ? () => onClose?.() : undefined,
@@ -406,29 +643,77 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
     }, [controller, effect3]);
     const handleRef = useMemo(
       () =>
-        refWith<HTMLDivElement, Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close">>(
-          ref,
-          {
-            goTo: controller.goTo,
-            turn: controller.turn,
-            zoomTo: controller.zoomTo,
-            close: controller.close,
-          },
-        ),
+        refWith<
+          HTMLDivElement,
+          Pick<
+            MediaViewerController,
+            "goTo" | "turn" | "zoomTo" | "close" | "getPlace" | "getScroller" | "setChrome"
+          >
+        >(ref, {
+          goTo: controller.goTo,
+          turn: controller.turn,
+          zoomTo: controller.zoomTo,
+          close: controller.close,
+          getPlace: controller.getPlace,
+          getScroller: controller.getScroller,
+          setChrome: controller.setChrome,
+        }),
       [ref, controller],
     );
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(handleRef, elementRef), [handleRef]);
+    const wuiMediaViewerRowGapStyle = cssLength(stripGap);
     return (
       <MediaViewerContext.Provider value={{ controller }}>
         <div
           ref={setRef}
-          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
-          className={cn("wui-media-viewer", "dark", className)}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), {
+            ...rest,
+            style: {
+              ...style,
+              ...(wuiMediaViewerRowGapStyle === undefined
+                ? {}
+                : { "--wui-media-viewer-row-gap": wuiMediaViewerRowGapStyle }),
+            },
+          })}
+          className={cn(
+            "wui-media-viewer",
+            "dark",
+            framed && "wui-media-viewer--framed",
+            rail && "wui-media-viewer--railed",
+            className,
+          )}
         >
           <div
             {...domProps<ComponentPropsWithoutRef<"div">>(controller.getBackdropProps())}
             className="wui-media-viewer__backdrop"
-          />
+          >
+            {ground != null || ambient
+              ? controller.getGrounds().map((behind) => (
+                  <Fragment key={behind.key}>
+                    <div
+                      {...domProps<ComponentPropsWithoutRef<"div">>(
+                        controller.getGroundProps(behind),
+                      )}
+                      className="wui-media-viewer__ground"
+                    >
+                      {ground != null ? (
+                        typeof ground === "function" ? (
+                          ground({ item: behind.item, index: behind.index })
+                        ) : (
+                          ground
+                        )
+                      ) : (
+                        <img
+                          src={behind.item?.thumbnail ?? behind.item?.src}
+                          alt=""
+                          decoding="async"
+                        />
+                      )}
+                    </div>
+                  </Fragment>
+                ))
+              : null}
+          </div>
           <div
             {...domProps<ComponentPropsWithoutRef<"div">>(controller.getStageProps())}
             className="wui-media-viewer__stage"
@@ -562,59 +847,95 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
             )}
           </div>
           <div className={cn("wui-media-viewer__bar", "wui-media-viewer__bar--top")}>
-            <span aria-live="polite" className="wui-media-viewer__count">
-              {controller.getCountText()}
-            </span>
-            {actions != null
-              ? controller.getCurrent().map((current, currentIndex) => (
-                  <Fragment key={currentIndex}>
-                    <div className="wui-media-viewer__actions">
-                      {typeof actions === "function"
-                        ? actions({ item: current.item, index: current.index })
-                        : actions}
-                    </div>
-                  </Fragment>
-                ))
-              : null}
-            {pages ? (
-              <button
-                {...domProps<ComponentPropsWithoutRef<"button">>(controller.getPagesProps())}
-                className="wui-media-viewer__button"
-              >
-                {"▦"}
-              </button>
-            ) : null}
-            {slideshow ? (
-              <button
-                {...domProps<ComponentPropsWithoutRef<"button">>(controller.getPlayProps())}
-                className="wui-media-viewer__button"
-              >
-                {controller.isPlaying() ? "❚❚" : "▶"}
-              </button>
-            ) : null}
-            {onClose !== undefined ? (
-              <button
-                {...domProps<ComponentPropsWithoutRef<"button">>(controller.getCloseProps())}
-                className="wui-media-viewer__button"
-              >
-                {
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="14"
-                    height="14"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+            {top != null ? (
+              controller.getCurrent().map((current, currentIndex) => (
+                <Fragment key={currentIndex}>
+                  <div className="wui-media-viewer__own">
+                    {typeof top === "function"
+                      ? top({
+                          item: current.item,
+                          index: current.index,
+                          pane: controller.getPane(),
+                          panes: controller.getPanes(),
+                        })
+                      : top}
+                  </div>
+                </Fragment>
+              ))
+            ) : (
+              <>
+                <span aria-live="polite" className="wui-media-viewer__count">
+                  {count != null
+                    ? controller.getCurrent().map((current, currentIndex) => (
+                        <Fragment key={currentIndex}>
+                          <div className="wui-media-viewer__own">
+                            {typeof count === "function"
+                              ? count({
+                                  item: current.item,
+                                  index: current.index,
+                                  pane: controller.getPane(),
+                                  panes: controller.getPanes(),
+                                })
+                              : count}
+                          </div>
+                        </Fragment>
+                      ))
+                    : controller.hasCount()
+                      ? controller.getCountText()
+                      : null}
+                </span>
+                {actions != null
+                  ? controller.getCurrent().map((current, currentIndex) => (
+                      <Fragment key={currentIndex}>
+                        <div className="wui-media-viewer__actions">
+                          {typeof actions === "function"
+                            ? actions({ item: current.item, index: current.index })
+                            : actions}
+                        </div>
+                      </Fragment>
+                    ))
+                  : null}
+                {pages ? (
+                  <button
+                    {...domProps<ComponentPropsWithoutRef<"button">>(controller.getPagesProps())}
+                    className="wui-media-viewer__button"
                   >
-                    <path d="M18 6 6 18" />
-                    <path d="m6 6 12 12" />
-                  </svg>
-                }
-              </button>
-            ) : null}
+                    {"▦"}
+                  </button>
+                ) : null}
+                {slideshow ? (
+                  <button
+                    {...domProps<ComponentPropsWithoutRef<"button">>(controller.getPlayProps())}
+                    className="wui-media-viewer__button"
+                  >
+                    {controller.isPlaying() ? "❚❚" : "▶"}
+                  </button>
+                ) : null}
+                {onClose !== undefined ? (
+                  <button
+                    {...domProps<ComponentPropsWithoutRef<"button">>(controller.getCloseProps())}
+                    className="wui-media-viewer__button"
+                  >
+                    {
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="14"
+                        height="14"
+                        aria-hidden="true"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                      </svg>
+                    }
+                  </button>
+                ) : null}
+              </>
+            )}
           </div>
           {!controller.isStrip() ? (
             <>
@@ -667,45 +988,70 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
             </>
           ) : null}
           <div className={cn("wui-media-viewer__bar", "wui-media-viewer__bar--bottom")}>
-            {controller.getCurrent().map((current, currentIndex) => (
-              <Fragment key={currentIndex}>
-                {caption != null || current.item?.caption != null ? (
-                  <div className="wui-media-viewer__caption">
-                    {caption != null
-                      ? typeof caption === "function"
-                        ? caption({ item: current.item, index: current.index })
-                        : caption
-                      : current.item?.caption}
+            {bottom != null ? (
+              controller.getCurrent().map((current, currentIndex) => (
+                <Fragment key={currentIndex}>
+                  <div className="wui-media-viewer__own">
+                    {typeof bottom === "function"
+                      ? bottom({
+                          item: current.item,
+                          index: current.index,
+                          pane: controller.getPane(),
+                          panes: controller.getPanes(),
+                        })
+                      : bottom}
                   </div>
-                ) : null}
-              </Fragment>
-            ))}
-            {rail ? (
-              <div className="wui-media-viewer__rail">
-                {controller.getThumbs().map((thumb) => (
-                  <Fragment key={thumb.key}>
-                    <button
-                      {...domProps<ComponentPropsWithoutRef<"button">>(
-                        controller.getThumbProps(thumb),
-                      )}
-                      className="wui-media-viewer__thumb"
-                    >
-                      {thumb.item?.thumbnail != null ? (
-                        <img src={thumb.item?.thumbnail} alt="" decoding="async" />
-                      ) : (
-                        thumb.index + 1
-                      )}
-                    </button>
+                </Fragment>
+              ))
+            ) : (
+              <>
+                {controller.getCurrent().map((current, currentIndex) => (
+                  <Fragment key={currentIndex}>
+                    {caption != null || current.item?.caption != null ? (
+                      <div className="wui-media-viewer__caption">
+                        {caption != null
+                          ? typeof caption === "function"
+                            ? caption({ item: current.item, index: current.index })
+                            : caption
+                          : current.item?.caption}
+                      </div>
+                    ) : null}
                   </Fragment>
                 ))}
-              </div>
-            ) : null}
-            {scrubber ? (
-              <input
-                {...domProps<ComponentPropsWithoutRef<"input">>(controller.getScrubProps())}
-                className="wui-media-viewer__scrub"
-              />
-            ) : null}
+                {rail ? (
+                  <div className="wui-media-viewer__rail">
+                    {controller.getThumbs().map((small) => (
+                      <Fragment key={small.key}>
+                        <button
+                          {...domProps<ComponentPropsWithoutRef<"button">>(
+                            controller.getThumbProps(small),
+                          )}
+                          className="wui-media-viewer__thumb"
+                        >
+                          {thumb != null ? (
+                            typeof thumb === "function" ? (
+                              thumb({ item: small.item, index: small.index })
+                            ) : (
+                              thumb
+                            )
+                          ) : small.item?.thumbnail != null ? (
+                            <img src={small.item?.thumbnail} alt="" decoding="async" />
+                          ) : (
+                            small.index + 1
+                          )}
+                        </button>
+                      </Fragment>
+                    ))}
+                  </div>
+                ) : null}
+                {scrubber ? (
+                  <input
+                    {...domProps<ComponentPropsWithoutRef<"input">>(controller.getScrubProps())}
+                    className="wui-media-viewer__scrub"
+                  />
+                ) : null}
+              </>
+            )}
           </div>
           {controller.isOverview() ? (
             <div
