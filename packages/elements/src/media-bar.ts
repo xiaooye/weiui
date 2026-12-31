@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-bar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d4f851db862fb351
+// @generated 7f41ffa5a855788d
 import { mediaBarStrings, readDirection } from "@weiui/core";
 import { createMediaBarController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
@@ -47,16 +47,23 @@ const family: Family = {
         "1",
         { m: ["div", "root", 1] },
         (node: Element) => {
-          w(x, node, x.c.getRootProps?.(), ["wui-media-bar"], {
-            d: { "aria-label": attr(x, "aria-label") },
-          });
+          w(
+            x,
+            node,
+            x.c.getRootProps?.(),
+            ["wui-media-bar", slotted(x, "middle") ? "wui-media-bar--middle" : undefined],
+            {
+              d: { "aria-label": attr(x, "aria-label") },
+              s: { "--wui-media-bar-cover": x.p("coverSize") },
+            },
+          );
         },
         (pl: Place) => {
           el(
             x,
             pl,
             "2",
-            { m: ["div"], sl: ["cover", "title", "description"], r: "words" },
+            { m: ["div"], sl: ["cover", "title", "description", "aside"], r: "words" },
             (node: Element) => {
               w(x, node, undefined, ["wui-media-bar__words"]);
             },
@@ -181,51 +188,97 @@ const family: Family = {
                   },
                 );
               }
-            },
-          );
-          if (x.p("showTime")) {
-            el(
-              x,
-              pl,
-              "27",
-              { m: ["div"] },
-              (node: Element) => {
-                w(x, node, undefined, ["wui-media-bar__time"]);
-              },
-              (pl: Place) => {
-                el(x, pl, "28", { m: ["span"], r: "time" });
+              if (slotted(x, "aside")) {
                 el(
                   x,
                   pl,
-                  "29",
-                  { m: ["span"] },
+                  "27",
+                  { m: ["div", "actions"], sl: ["aside"] },
                   (node: Element) => {
-                    w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
+                    w(x, node, undefined, ["wui-media-bar__aside"], {
+                      a: { "data-part": "actions" },
+                    });
                   },
                   (pl: Place) => {
-                    lit(x, pl, "30", "/");
+                    slot(x, pl, "aside");
                   },
                 );
-                el(x, pl, "31", { m: ["span"] }, undefined, (pl: Place) => {
-                  text(x, pl, "32", x.c.getDurationText?.());
-                });
+              } else {
+              }
+            },
+          );
+          if (slotted(x, "middle")) {
+            el(
+              x,
+              pl,
+              "30",
+              { m: ["div", "actions"], sl: ["middle"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-media-bar__middle"], { a: { "data-part": "actions" } });
+              },
+              (pl: Place) => {
+                slot(x, pl, "middle");
               },
             );
           } else {
           }
-          if (slotted(x, "default")) {
+          if (x.p("showTime") || slotted(x, "default")) {
             el(
               x,
               pl,
-              "34",
-              { m: ["div", "actions"], sl: ["default"] },
+              "33",
+              { m: ["div"], sl: ["default"] },
               (node: Element) => {
-                w(x, node, undefined, ["wui-media-bar__actions"], {
-                  a: { "data-part": "actions" },
-                });
+                w(x, node, undefined, ["wui-media-bar__end"]);
               },
               (pl: Place) => {
-                slot(x, pl, "default");
+                if (x.p("showTime")) {
+                  el(
+                    x,
+                    pl,
+                    "35",
+                    { m: ["div"] },
+                    (node: Element) => {
+                      w(x, node, undefined, ["wui-media-bar__time"]);
+                    },
+                    (pl: Place) => {
+                      el(x, pl, "36", { m: ["span"], r: "time" });
+                      el(
+                        x,
+                        pl,
+                        "37",
+                        { m: ["span"] },
+                        (node: Element) => {
+                          w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
+                        },
+                        (pl: Place) => {
+                          lit(x, pl, "38", "/");
+                        },
+                      );
+                      el(x, pl, "39", { m: ["span"] }, undefined, (pl: Place) => {
+                        text(x, pl, "40", x.c.getDurationText?.());
+                      });
+                    },
+                  );
+                } else {
+                }
+                if (slotted(x, "default")) {
+                  el(
+                    x,
+                    pl,
+                    "42",
+                    { m: ["div", "actions"], sl: ["default"] },
+                    (node: Element) => {
+                      w(x, node, undefined, ["wui-media-bar__actions"], {
+                        a: { "data-part": "actions" },
+                      });
+                    },
+                    (pl: Place) => {
+                      slot(x, pl, "default");
+                    },
+                  );
+                } else {
+                }
               },
             );
           } else {
@@ -234,7 +287,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "37",
+              "45",
               { m: ["div"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-media-bar__line"]);
@@ -243,7 +296,7 @@ const family: Family = {
                 nest(
                   x,
                   pl,
-                  "38",
+                  "46",
                   "wui-slider",
                   {
                     variant: "line",
@@ -252,6 +305,8 @@ const family: Family = {
                     max: x.p("duration"),
                     rate: x.p("rate") ?? 0,
                     readOnly: !ls(x, "seek"),
+                    formatValueText: (...a: unknown[]) => x.c.formatTime?.(...a),
+                    showTooltip: ls(x, "seek"),
                   },
                   {
                     valueCommit: (v: unknown) =>
@@ -276,6 +331,7 @@ const family: Family = {
       title: [2],
       description: [2],
       openLabel: [2],
+      coverSize: [4, 40],
       showTime: [1, false],
     },
     rf: [
@@ -298,6 +354,8 @@ const family: Family = {
       cover: [["div", "root", 1]],
       title: [["div", "root", 1]],
       description: [["div", "root", 1]],
+      aside: [["div", "root", 1]],
+      middle: [["div", "root", 1]],
       default: [["div", "root", 1]],
     },
   },
@@ -348,6 +406,9 @@ export class WuiMediaBarElement extends WuiElement<WuiMediaBarEventMap> {
 
   /** What a press on it does, read after its name ("open the player"). */
   declare openLabel: string | undefined;
+
+  /** How wide its cover is, in pixels. */
+  declare coverSize: number;
 
   /** How much has gone by and how long it is, where there is room. */
   declare showTime: boolean;

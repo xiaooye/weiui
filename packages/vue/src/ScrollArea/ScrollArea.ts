@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/scroll-area.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9e0e1afd1285e700
+// @generated 82790219c45c79da
 import {
   createScrollAreaController,
   cssLength,
@@ -83,9 +83,14 @@ export const ScrollArea = /* @__PURE__ */ defineComponent({
      */
     insetBlock: { type: [Array, Number] as PropType<SpacingInset> },
     /**
-     * About how tall the items of a lane are, pixels or a CSS length: those out of sight are then
-     * left undrawn and keep that room, so that a long lane costs what a short one does and its
-     * height is steady.
+     * How the items of a lane stand beside each other, each as tall as it is. Default: all as
+     * tall as the tallest.
+     */
+    align: { type: String as PropType<"start" | "center" | "end"> },
+    /**
+     * With itemWidth, about how tall the items of a lane are, pixels or a CSS length: those out
+     * of sight are then left undrawn and keep that room, so that a long lane costs what a short
+     * one does and its height is steady.
      */
     itemHeight: { type: [Number, String] as PropType<string | number> },
     /**
@@ -178,7 +183,13 @@ export const ScrollArea = /* @__PURE__ */ defineComponent({
                 "wui-scroll-area--lane",
               props.axis === "x" &&
                 (props.gap !== undefined || props.itemWidth !== undefined) &&
+                props.align !== undefined &&
+                props.align !== undefined &&
+                `wui-scroll-area--align-${props.align}`,
+              props.axis === "x" &&
+                (props.gap !== undefined || props.itemWidth !== undefined) &&
                 props.itemHeight !== undefined &&
+                props.itemWidth !== undefined &&
                 "wui-scroll-area--sparing",
               props.fade && "wui-scroll-area--fade",
               props.gutter && "wui-scroll-area--gutter",

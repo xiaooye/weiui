@@ -11,6 +11,8 @@ export const readerProgress = blueprint({
     value: asProp({ required: true }),
     formatValue: asProp(),
     onSeek: asProp({ event: "seek-share" }),
+    onPull: asProp({ event: "pull-share" }),
+    step: asProp(),
   },
   parts: {
     ReaderProgress: {

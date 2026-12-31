@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/reader-progress.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 45491ad34175701e
+// @generated 8d42cfef289f5964
 "use client";
 import type { ReaderProgressController } from "@weiui/core";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -19,7 +19,15 @@ const ReaderProgressContext = /* @__PURE__ */ createContext<{
 export interface ReaderProgressProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
-    "chapter" | "children" | "formatValue" | "onSeek" | "quiet" | "remaining" | "value"
+    | "chapter"
+    | "children"
+    | "formatValue"
+    | "onPull"
+    | "onSeek"
+    | "quiet"
+    | "remaining"
+    | "step"
+    | "value"
   > {
   /** How far of all the reader is, 0 to 1. */
   value: number;
@@ -27,6 +35,10 @@ export interface ReaderProgressProps
   formatValue?: (value: number) => string;
   /** The line was let go at a share of all. Without it, it cannot be pulled. */
   onSeek?: (value: number) => void;
+  /** Called with where it is pulled to, and with nothing once it is let go. */
+  onPull?: (value: number | undefined) => void;
+  /** The least it is moved by, as a share of all: a chapter of two thousand is 0.0005. */
+  step?: number;
   /** Which chapter it is. */
   chapter?: string;
   /** What is left, in words ("12 minutes left in this chapter"). */
@@ -43,10 +55,22 @@ export interface ReaderProgressProps
  */
 export const ReaderProgress = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, ReaderProgressProps>(function ReaderProgress(
-    { value, formatValue, onSeek, chapter, remaining, quiet = false, children, className, ...rest },
+    {
+      value,
+      formatValue,
+      onSeek,
+      onPull,
+      step = 0.001,
+      chapter,
+      remaining,
+      quiet = false,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
-    const controller = useReaderProgress({ value, formatValue, onSeek });
+    const controller = useReaderProgress({ value, formatValue, onSeek, onPull, step });
     return (
       <ReaderProgressContext.Provider value={{ controller }}>
         <div

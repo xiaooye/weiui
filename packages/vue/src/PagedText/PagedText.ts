@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a6f99dc573d5cd06
+// @generated 15f14021f40841fa
 import {
   createPagedTextController,
   type PagedTextController,
@@ -8,6 +8,7 @@ import {
   type TextChapter,
   type TextMark,
   type TextPlace,
+  type TextPlaceReason,
   type TextProgress,
   type TextSelection,
   type TextSpan,
@@ -33,7 +34,9 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
     /** Where the reader begins. */
     defaultPlace: { type: Object as PropType<TextPlace> },
     /** Called with the place as the reader comes to rest at another. */
-    onPlaceChange: { type: Function as PropType<(place: TextPlace) => void> },
+    onPlaceChange: {
+      type: Function as PropType<(place: TextPlace, reason: TextPlaceReason) => void>,
+    },
     /** Called along with it: how far that is. */
     onProgress: { type: Function as PropType<(progress: TextProgress) => void> },
     /** Called for a chapter that is near and has no `blocks` yet, once until it has. */
@@ -53,6 +56,12 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
     indent: { type: String as PropType<"auto" | "in" | "none">, default: "auto" },
     /** What a press at a side does: turn that way, or forward at both. */
     tapZones: { type: String as PropType<"sides" | "forward" | "off">, default: "sides" },
+    /** In a scroll: how far down the view the line is that is read, 0 to 1. */
+    line: { type: Number, default: 0 },
+    /**
+     * A press on the words, with their place. Answering `true` takes it over: nothing is turned.
+     */
+    onPress: { type: Function as PropType<(place: Required<TextPlace>) => boolean> },
     marks: { type: Array as PropType<readonly TextMark[]> },
     /** A press on what is marked, with the mark's ID. */
     onMarkPress: { type: Function as PropType<(id: string) => void> },
@@ -138,6 +147,10 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
         margin: () => props.margin,
         indent: () => props.indent,
         tapZones: () => props.tapZones,
+        line: () => props.line,
+        get onPress() {
+          return props.onPress;
+        },
         onMiddle: () => emit("middle"),
         marks: () => props.marks,
         get onMarkPress() {
@@ -223,7 +236,7 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
                           class: "wui-paged-text__content",
                         },
                         [
-                          chapter?.title !== undefined
+                          controller.isTitled(chapter)
                             ? h("h2", { class: "wui-paged-text__title" }, chapter?.title)
                             : null,
                           chapter?.blocks !== undefined
@@ -246,12 +259,15 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
                                         ],
                                       )
                                     : [
-                                        block?.kind === "quote"
+                                        block?.kind === "title"
                                           ? h(
-                                              "blockquote",
+                                              "h2",
                                               {
                                                 ...partProps(controller.getBlockProps(block)),
-                                                class: "wui-paged-text__block",
+                                                class: [
+                                                  "wui-paged-text__block",
+                                                  "wui-paged-text__title",
+                                                ],
                                               },
                                               [
                                                 slots.default !== undefined
@@ -263,61 +279,84 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
                                               ],
                                             )
                                           : [
-                                              block?.kind === "line"
-                                                ? h("hr", {
-                                                    ...partProps(controller.getBlockProps(block)),
-                                                    class: "wui-paged-text__block",
-                                                  })
+                                              block?.kind === "quote"
+                                                ? h(
+                                                    "blockquote",
+                                                    {
+                                                      ...partProps(controller.getBlockProps(block)),
+                                                      class: "wui-paged-text__block",
+                                                    },
+                                                    [
+                                                      slots.default !== undefined
+                                                        ? h(SlotContent, {
+                                                            render: slots.default,
+                                                            block: block,
+                                                          })
+                                                        : block?.text,
+                                                    ],
+                                                  )
                                                 : [
-                                                    block?.kind === "picture"
-                                                      ? h(
-                                                          "figure",
-                                                          {
-                                                            ...partProps(
-                                                              controller.getBlockProps(block),
-                                                            ),
-                                                            class: "wui-paged-text__block",
-                                                          },
-                                                          [
-                                                            slots.picture !== undefined
-                                                              ? slots.picture?.({ block: block })
-                                                              : h("img", {
+                                                    block?.kind === "line"
+                                                      ? h("hr", {
+                                                          ...partProps(
+                                                            controller.getBlockProps(block),
+                                                          ),
+                                                          class: "wui-paged-text__block",
+                                                        })
+                                                      : [
+                                                          block?.kind === "picture"
+                                                            ? h(
+                                                                "figure",
+                                                                {
                                                                   ...partProps(
-                                                                    controller.getPictureProps(
-                                                                      block,
-                                                                    ),
+                                                                    controller.getBlockProps(block),
                                                                   ),
-                                                                  class: "wui-paged-text__picture",
-                                                                }),
-                                                            block?.text !== undefined
-                                                              ? h(
-                                                                  "figcaption",
-                                                                  {
-                                                                    class:
-                                                                      "wui-paged-text__caption",
-                                                                  },
-                                                                  block?.text,
-                                                                )
-                                                              : null,
-                                                          ],
-                                                        )
-                                                      : h(
-                                                          "p",
-                                                          {
-                                                            ...partProps(
-                                                              controller.getBlockProps(block),
-                                                            ),
-                                                            class: "wui-paged-text__block",
-                                                          },
-                                                          [
-                                                            slots.default !== undefined
-                                                              ? h(SlotContent, {
-                                                                  render: slots.default,
-                                                                  block: block,
-                                                                })
-                                                              : block?.text,
-                                                          ],
-                                                        ),
+                                                                  class: "wui-paged-text__block",
+                                                                },
+                                                                [
+                                                                  slots.picture !== undefined
+                                                                    ? slots.picture?.({
+                                                                        block: block,
+                                                                      })
+                                                                    : h("img", {
+                                                                        ...partProps(
+                                                                          controller.getPictureProps(
+                                                                            block,
+                                                                          ),
+                                                                        ),
+                                                                        class:
+                                                                          "wui-paged-text__picture",
+                                                                      }),
+                                                                  block?.text !== undefined
+                                                                    ? h(
+                                                                        "figcaption",
+                                                                        {
+                                                                          class:
+                                                                            "wui-paged-text__caption",
+                                                                        },
+                                                                        block?.text,
+                                                                      )
+                                                                    : null,
+                                                                ],
+                                                              )
+                                                            : h(
+                                                                "p",
+                                                                {
+                                                                  ...partProps(
+                                                                    controller.getBlockProps(block),
+                                                                  ),
+                                                                  class: "wui-paged-text__block",
+                                                                },
+                                                                [
+                                                                  slots.default !== undefined
+                                                                    ? h(SlotContent, {
+                                                                        render: slots.default,
+                                                                        block: block,
+                                                                      })
+                                                                    : block?.text,
+                                                                ],
+                                                              ),
+                                                        ],
                                                   ],
                                             ],
                                       ],

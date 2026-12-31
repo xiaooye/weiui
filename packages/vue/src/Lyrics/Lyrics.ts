@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/lyrics.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated cd708c8cb5d9bd00
+// @generated 6dd6a191b80590b2
 import {
   createLyricsController,
   type LyricsController,
@@ -20,7 +20,7 @@ export const LyricsContext = /* @__PURE__ */ createContext<BindingOf<LyricsContr
 /**
  * The words of a song in the height it is given: the line that is sung stays where the eye is
  * until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new
- * position only as the song starts, stops or jumps.
+ * position only as the song starts, stops or jumps, and another key for another song.
  */
 export const Lyrics = /* @__PURE__ */ defineComponent({
   name: "WuiLyrics",
@@ -38,10 +38,19 @@ export const Lyrics = /* @__PURE__ */ defineComponent({
     eye: { type: Number, default: 0.4 },
     /** What it is, for a screen reader. */
     label: String,
+    /**
+     * The place of the line a reader looked for, from 0: brought to where the eye is, and marked.
+     * The line that is sung is let go of.
+     */
+    foundLine: Number,
     /** Larger letters, for a page of their own. */
     large: Boolean,
   },
-  emits: { seek: (_position: number) => true, followChange: (_following: boolean) => true },
+  emits: {
+    seek: (_position: number) => true,
+    followChange: (_following: boolean) => true,
+    eyeLineChange: (_line: number | undefined) => true,
+  },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const listens = useListens();
@@ -57,6 +66,10 @@ export const Lyrics = /* @__PURE__ */ defineComponent({
         label: () => props.label,
         onSeek: listens("seek") ? (position: number) => emit("seek", position) : undefined,
         onFollowChange: (following: boolean) => emit("followChange", following),
+        foundLine: () => props.foundLine,
+        onEyeLineChange: listens("eyeLineChange")
+          ? (line: number | undefined) => emit("eyeLineChange", line)
+          : undefined,
         locale: () => env().locale,
         strings: () => env().strings?.lyrics,
       }),
@@ -69,6 +82,10 @@ export const Lyrics = /* @__PURE__ */ defineComponent({
     useSync(
       () => binding.read().getRules(),
       () => binding.read().sync(),
+    );
+    useSync(
+      () => props.foundLine,
+      () => binding.read().showFound(),
     );
     return () => {
       const controller = binding.read();

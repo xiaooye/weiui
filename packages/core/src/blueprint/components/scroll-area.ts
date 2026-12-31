@@ -86,7 +86,7 @@ export const scrollArea = blueprint({
         { class: "wui-scroll-area--lane", when: lane },
         {
           class: "wui-scroll-area--align-{align}",
-          when: and(lane, not(eq(prop("align"), "stretch"))),
+          when: and(lane, defined(prop("align"))),
         },
         {
           class: "wui-scroll-area--sparing",
@@ -118,10 +118,9 @@ export const scrollArea = blueprint({
             "The room over and under the items of a lane, a step of the spacing scale or two: for their shadows and focus rings, which are cut at its edge.",
         },
         align: {
-          type: { oneOf: ["start", "center", "end", "stretch"] },
-          default: "stretch",
+          type: { oneOf: ["start", "center", "end"] },
           description:
-            "How the items of a lane stand beside each other: as tall as the tallest, or not.",
+            "How the items of a lane stand beside each other, each as tall as it is. Default: all as tall as the tallest.",
         },
         itemHeight: {
           type: "string | number",

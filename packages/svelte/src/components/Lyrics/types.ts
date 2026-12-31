@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/lyrics.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated a9f335950fd94b03
+// @generated f3491e0846722be9
 import type { LyricsLine } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -7,7 +7,7 @@ import type { SvelteHTMLElements } from "svelte/elements";
 /**
  * The words of a song in the height it is given: the line that is sung stays where the eye is
  * until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new
- * position only as the song starts, stops or jumps.
+ * position only as the song starts, stops or jumps, and another key for another song.
  */
 export interface LyricsProps
   extends Omit<
@@ -19,9 +19,11 @@ export interface LyricsProps
     | "offset"
     | "eye"
     | "label"
+    | "foundLine"
     | "large"
     | "onSeek"
     | "onFollowChange"
+    | "onEyeLineChange"
   > {
   /** The lines, in the order they are sung. */
   lines: readonly LyricsLine[];
@@ -35,10 +37,16 @@ export interface LyricsProps
   eye?: number;
   /** What it is, for a screen reader. */
   label?: string;
+  /**
+   * The place of the line a reader looked for, from 0: brought to where the eye is, and marked.
+   * The line that is sung is let go of.
+   */
+  foundLine?: number;
   /** Larger letters, for a page of their own. */
   large?: boolean;
   onSeek?: (position: number) => void;
   onFollowChange?: (following: boolean) => void;
+  onEyeLineChange?: (line: number | undefined) => void;
   /** The content. */
   children?: Snippet;
 }

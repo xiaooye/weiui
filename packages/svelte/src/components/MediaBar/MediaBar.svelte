@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/media-bar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated bba974fe7313a8a9 -->
+<!-- @generated ab51c8bc1eeae3ea -->
 <!--
 @component
 What plays, at the foot of an application, in an AppShellDock or anywhere. `onOpen` answers a press on it, `onPrevious` and `onNext` a swipe sideways; give buttons for them too, since not everyone can swipe.
@@ -20,12 +20,15 @@ let {
   title,
   description,
   openLabel,
+  coverSize = 40,
   showTime = false,
   onOpen,
   onPrevious,
   onNext,
   onSeek,
   cover,
+  aside,
+  middle,
   children,
   "aria-label": ariaLabelAttribute,
   class: className,
@@ -60,7 +63,12 @@ useSync(
 
 <div
   {...partProps(binding.controller.getRootProps(), { "aria-label": (ariaLabelAttribute ?? undefined), ...rest })}
-  class={["wui-media-bar", className]}
+  class={[
+    "wui-media-bar",
+    middle !== undefined && "wui-media-bar--middle",
+    className,
+  ]}
+  style:--wui-media-bar-cover={coverSize}
 >
   <div bind:this={wordsElement} class="wui-media-bar__words">
     {#if cover !== undefined}
@@ -114,22 +122,34 @@ useSync(
           </span>
         {/if}
       </div>
+    {/if}{#if aside !== undefined}
+      <div data-part="actions" class="wui-media-bar__aside">
+        {@render aside?.()}
+      </div>
     {/if}
-  </div>{#if showTime}
-    <div class="wui-media-bar__time">
-      <span bind:this={timeElement}></span><span aria-hidden="true">
-        /
-      </span><span>
-        {binding.controller.getDurationText()}
-      </span>
+  </div>{#if middle !== undefined}
+    <div data-part="actions" class="wui-media-bar__middle">
+      {@render middle?.()}
     </div>
-  {/if}{#if children !== undefined}
-    <div data-part="actions" class="wui-media-bar__actions">
-      {@render children?.()}
+  {/if}{#if showTime || children !== undefined}
+    <div class="wui-media-bar__end">
+      {#if showTime}
+        <div class="wui-media-bar__time">
+          <span bind:this={timeElement}></span><span aria-hidden="true">
+            /
+          </span><span>
+            {binding.controller.getDurationText()}
+          </span>
+        </div>
+      {/if}{#if children !== undefined}
+        <div data-part="actions" class="wui-media-bar__actions">
+          {@render children?.()}
+        </div>
+      {/if}
     </div>
   {/if}{#if duration !== undefined}
     <div class="wui-media-bar__line">
-      <Slider variant="line" label={binding.controller.getProgressLabel()} value={position ?? 0} max={duration} rate={rate ?? 0} readOnly={!onSeek !== undefined} onValueCommit={binding.controller.seek} />
+      <Slider variant="line" label={binding.controller.getProgressLabel()} value={position ?? 0} max={duration} rate={rate ?? 0} readOnly={!onSeek !== undefined} formatValueText={binding.controller.formatTime} showTooltip={onSeek !== undefined} onValueCommit={binding.controller.seek} />
     </div>
   {/if}
 </div>

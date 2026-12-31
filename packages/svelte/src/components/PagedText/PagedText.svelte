@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/paged-text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ebd858341999da40 -->
+<!-- @generated c4cf81bd78ff80a5 -->
 <!--
 @component
 A long text to read, a chapter at a time, as pages, as two side by side or as one scroll. The place of the reader is kept through every change of its letters or its size.
@@ -27,6 +27,8 @@ let {
   margin,
   indent = "auto",
   tapZones = "sides",
+  line = 0,
+  onPress,
   marks,
   onMarkPress,
   hits,
@@ -69,6 +71,10 @@ const binding = bindController(() =>
     margin: () => margin,
     indent: () => indent,
     tapZones: () => tapZones,
+    line: () => line,
+    get onPress() {
+      return onPress;
+    },
     onMiddle: () => onMiddle?.(),
     marks: () => marks,
     get onMarkPress() {
@@ -133,7 +139,7 @@ export const clearSelection = binding.controller.clearSelection;
             {...partProps(binding.controller.getContentProps(chapter))}
             class="wui-paged-text__content"
           >
-            {#if chapter?.title !== undefined}
+            {#if binding.controller.isTitled(chapter)}
               <h2 class="wui-paged-text__title">
                 {chapter?.title}
               </h2>
@@ -151,53 +157,66 @@ export const clearSelection = binding.controller.clearSelection;
                     {/if}
                   </h3>
                 {:else}
-                  {#if block?.kind === "quote"}
-                    <blockquote
+                  {#if block?.kind === "title"}
+                    <h2
                       {...partProps(binding.controller.getBlockProps(block))}
-                      class="wui-paged-text__block"
+                      class={["wui-paged-text__block", "wui-paged-text__title"]}
                     >
                       {#if children !== undefined}
                         {@render children?.({ block: block })}
                       {:else}
                         {block?.text}
                       {/if}
-                    </blockquote>
+                    </h2>
                   {:else}
-                    {#if block?.kind === "line"}
-                      <hr
+                    {#if block?.kind === "quote"}
+                      <blockquote
                         {...partProps(binding.controller.getBlockProps(block))}
                         class="wui-paged-text__block"
-                      />
+                      >
+                        {#if children !== undefined}
+                          {@render children?.({ block: block })}
+                        {:else}
+                          {block?.text}
+                        {/if}
+                      </blockquote>
                     {:else}
-                      {#if block?.kind === "picture"}
-                        <figure
+                      {#if block?.kind === "line"}
+                        <hr
                           {...partProps(binding.controller.getBlockProps(block))}
                           class="wui-paged-text__block"
-                        >
-                          {#if picture !== undefined}
-                            {@render picture?.({ block: block })}
-                          {:else}
-                            <img
-                              {...partProps(binding.controller.getPictureProps(block))}
-                              class="wui-paged-text__picture"
-                            />
-                          {/if}{#if block?.text !== undefined}
-                            <figcaption class="wui-paged-text__caption">
-                              {block?.text}
-                            </figcaption>
-                          {/if}
-                        </figure>
+                        />
                       {:else}
-                        <p
-                          {...partProps(binding.controller.getBlockProps(block))}
-                          class="wui-paged-text__block"
-                        >
-                          {#if children !== undefined}
-                            {@render children?.({ block: block })}
-                          {:else}
-                            {block?.text}
-                          {/if}
-                        </p>
+                        {#if block?.kind === "picture"}
+                          <figure
+                            {...partProps(binding.controller.getBlockProps(block))}
+                            class="wui-paged-text__block"
+                          >
+                            {#if picture !== undefined}
+                              {@render picture?.({ block: block })}
+                            {:else}
+                              <img
+                                {...partProps(binding.controller.getPictureProps(block))}
+                                class="wui-paged-text__picture"
+                              />
+                            {/if}{#if block?.text !== undefined}
+                              <figcaption class="wui-paged-text__caption">
+                                {block?.text}
+                              </figcaption>
+                            {/if}
+                          </figure>
+                        {:else}
+                          <p
+                            {...partProps(binding.controller.getBlockProps(block))}
+                            class="wui-paged-text__block"
+                          >
+                            {#if children !== undefined}
+                              {@render children?.({ block: block })}
+                            {:else}
+                              {block?.text}
+                            {/if}
+                          </p>
+                        {/if}
                       {/if}
                     {/if}
                   {/if}

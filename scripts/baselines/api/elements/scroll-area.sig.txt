@@ -1,4 +1,5 @@
 WuiScrollAreaElement	class WuiScrollAreaElement extends WuiElement<WuiScrollAreaEventMap>
+WuiScrollAreaElement.align	align: "start" | "center" | "end" | undefined
 WuiScrollAreaElement.anchor	anchor: ScrollPlace | null | undefined
 WuiScrollAreaElement.axis	axis: ScrollAxis
 WuiScrollAreaElement.controls	controls: boolean

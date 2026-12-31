@@ -1053,7 +1053,7 @@ The browser sets each chapter in columns as tall as the view, so the pages are r
 
 ### The place of the reader
 
-A place is a chapter, a block and how many signs into it, so it holds whatever the letters are. `onPlaceChange` gives it as the reader comes to rest; keep it, and give it back as `defaultPlace`. `onProgress` says the page, the share of the chapter and the signs that are left. On the reference are `goTo(place)`, `goToShare(chapter, share)` and `turn(1)`.
+A place is a chapter, a block and how many signs into it, so it holds whatever the letters are. `onPlaceChange` gives it as the reader comes to rest; keep it, and give it back as `defaultPlace`. `onProgress` says the page, the share of the chapter and the signs that are left. On the reference are `goTo(place)`, `goToShare(chapter, share)` and `turn(1)`. The second argument of `onPlaceChange` says why: `hand`, `auto` (by itself), `voice`, `goTo`, or `layout`, when only the letters or the size changed. As a rule only the first two are worth keeping. In a scroll the place is the line at the top of the view, or farther down with `line`, such as `0.33`.
 
 ### Going on by itself
 
@@ -1061,11 +1061,11 @@ A place is a chapter, a block and how many signs into it, so it holds whatever t
 
 ### Marks, search and voice
 
-`marks`, `hits` and `spoken` are pieces of blocks (`chapter`, `block`, `from`, `to`). They are drawn over the words without touching them, by the browser's own highlights where it has them. The pages follow `spoken`, but for four seconds after the reader turned by hand. The `selection` slot shows what can be done with selected words; it has their `text` and `spans`, ready to be marks.
+`marks`, `hits` and `spoken` are pieces of blocks (`chapter`, `block`, `from`, `to`). They are drawn over the words without touching them, by the browser's own highlights where it has them. The pages follow `spoken`, but for four seconds after the reader turned by hand. The `selection` slot shows what can be done with selected words; it has their `text` and `spans`, ready to be marks. `onPress` gives the place of the letter that was pressed; answer `true` and nothing is turned, to read aloud from there. The `title` of a mark shows as the mouse rests on it.
 
 ### Setting
 
-`fontSize`, `lineHeight`, `fontFamily`, `measure` (letters to a line) and `margin` set the page; its colors are the theme's. A Chinese chapter begins its paragraphs two letters in, unless `indent` says otherwise. Set `lang` for the right line breaks. `tapZones="forward"` turns forward at both sides, for one hand. The children draw a block's words themselves, for a link or a note: keep its letters those of `text`, or places and marks no longer fit.
+`fontSize`, `lineHeight`, `fontFamily`, `measure` (letters to a line) and `margin` set the page; its colors are the theme's. A Chinese chapter begins its paragraphs two letters in, unless `indent` says otherwise. Set `lang` for the right line breaks. `tapZones="forward"` turns forward at both sides, for one hand. The children draw a block's words themselves, for a link or a note: keep its letters those of `text`, or places and marks no longer fit. `fontFamily` can be `sans` or `serif`, the theme's. Where the name of a chapter is to be spoken, marked or set in two sizes, give it as a first block of `kind: "title"`. A picture without a `ratio` tells its shape once it is there, and the line that is read stays where it is.
 
 ### PagedText props
 
@@ -1083,7 +1083,7 @@ A place is a chapter, a block and how many signs into it, so it holds whatever t
 
 <RuntimeTabs component="ReaderProgress" />
 
-The lowest line of a reader: the chapter, what is left, how far it is, and all of the text as a thread. With `onSeek` the thread can be pulled: it says where that would be (`formatValue`) and goes there once it is let go. `quiet` leaves only the thread.
+The lowest line of a reader: the chapter, what is left, how far it is, and all of the text as a thread. With `onSeek` the thread can be pulled: it says where that would be (`formatValue`) and goes there once it is let go. `quiet` leaves only the thread. `onPull` is called as it is pulled, and with nothing once it is let go. `step` is the least it moves by, for a book of many chapters.
 
 ```tsx
 import { ReaderProgress } from "@weiui/react";

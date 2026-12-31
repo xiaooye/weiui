@@ -532,9 +532,11 @@ UseListItemOptions.swipeEnd	swipeEnd?: Action
 UseListItemOptions.swipeStart	swipeStart?: Action
 UseLyricsOptions	interface UseLyricsOptions
 UseLyricsOptions.eye	eye?: number
+UseLyricsOptions.foundLine	foundLine?: number
 UseLyricsOptions.label	label?: string
 UseLyricsOptions.lines	lines: readonly LyricsLine[]
 UseLyricsOptions.offset	offset?: number
+UseLyricsOptions.onEyeLineChange	onEyeLineChange?: (line: number | undefined) => void
 UseLyricsOptions.onFollowChange	onFollowChange?: (following: boolean) => void
 UseLyricsOptions.onSeek	onSeek?: (position: number) => void
 UseLyricsOptions.position	position?: number
@@ -617,6 +619,7 @@ UsePagedTextOptions.hits	hits?: readonly TextSpan[]
 UsePagedTextOptions.indent	indent?: "auto" | "in" | "none"
 UsePagedTextOptions.label	label?: string
 UsePagedTextOptions.layout	layout?: PagedTextLayout
+UsePagedTextOptions.line	line?: number
 UsePagedTextOptions.lineHeight	lineHeight?: number
 UsePagedTextOptions.margin	margin?: number
 UsePagedTextOptions.marks	marks?: readonly TextMark[]
@@ -625,7 +628,8 @@ UsePagedTextOptions.onMarkPress	onMarkPress?: (id: string) => void
 UsePagedTextOptions.onMiddle	onMiddle?: () => void
 UsePagedTextOptions.onNeed	onNeed?: (chapter: string) => void
 UsePagedTextOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
-UsePagedTextOptions.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
+UsePagedTextOptions.onPlaceChange	onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void
+UsePagedTextOptions.onPress	onPress?: (place: Required<TextPlace>) => boolean | undefined
 UsePagedTextOptions.onProgress	onProgress?: (progress: TextProgress) => void
 UsePagedTextOptions.pace	pace?: number
 UsePagedTextOptions.paused	paused?: boolean
@@ -679,7 +683,9 @@ UseRatingOptions.readOnly	readOnly?: boolean
 UseRatingOptions.value	value?: number
 UseReaderProgressOptions	interface UseReaderProgressOptions
 UseReaderProgressOptions.formatValue	formatValue?: (value: number) => string
+UseReaderProgressOptions.onPull	onPull?: (value: number | undefined) => void
 UseReaderProgressOptions.onSeek	onSeek?: (value: number) => void
+UseReaderProgressOptions.step	step?: number
 UseReaderProgressOptions.value	value: number
 UseScrollAreaOptions	interface UseScrollAreaOptions
 UseScrollAreaOptions.anchor	anchor?: ScrollPlace | null
@@ -748,6 +754,8 @@ UseSliderOptions.step	step?: number
 UseSliderOptions.value	value?: SliderValue
 UseSliderOptions.variant	variant?: SliderVariant
 UseSparklineOptions	interface UseSparklineOptions
+UseSparklineOptions.bare	bare?: boolean
+UseSparklineOptions.floor	floor?: number
 UseSparklineOptions.formatValue	formatValue?: (value: number) => string
 UseSparklineOptions.interactive	interactive?: boolean
 UseSparklineOptions.label	label?: string
@@ -755,6 +763,8 @@ UseSparklineOptions.labels	labels?: readonly string[]
 UseSparklineOptions.onTargetChange	onTargetChange?: (target: number) => void
 UseSparklineOptions.shape	shape?: "line" | "step"
 UseSparklineOptions.target	target?: number
+UseSparklineOptions.targetLabel	targetLabel?: string
+UseSparklineOptions.targetSnap	targetSnap?: readonly number[]
 UseSparklineOptions.targetStep	targetStep?: number
 UseSparklineOptions.values	values: readonly number[]
 UseSpeedDialOptions	interface UseSpeedDialOptions
@@ -1097,6 +1107,7 @@ internal:TextChapter	as in core/index.sig.txt
 internal:TextDirection	as in core/index.sig.txt
 internal:TextMark	as in core/index.sig.txt
 internal:TextPlace	as in core/index.sig.txt
+internal:TextPlaceReason	as in core/index.sig.txt
 internal:TextProgress	as in core/index.sig.txt
 internal:TextSpan	as in core/index.sig.txt
 internal:TextareaController	as in core/index.sig.txt

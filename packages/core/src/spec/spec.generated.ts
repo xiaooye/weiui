@@ -6755,6 +6755,20 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       { name: "onFollowChange", type: "(following: boolean) => void", optional: true },
       {
+        name: "foundLine",
+        type: "Live<number | undefined>",
+        optional: true,
+        description:
+          "The place of the line a reader looked for, from 0: brought to where the eye is, and marked. The line that is sung is let go of.",
+      },
+      {
+        name: "onEyeLineChange",
+        type: "(line: number | undefined) => void",
+        optional: true,
+        description:
+          "Called with the place of the line a reader has scrolled to where the eye is, which is marked, to play from there; with none once the line that is sung is followed again.",
+      },
+      {
         name: "locale",
         type: "Live<string | undefined>",
         optional: true,
@@ -6783,6 +6797,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "sync",
         description: "For a runtime to call as `getRules` changes: goes on from there.",
+      },
+      {
+        name: "showFound",
+        description: "For a runtime to call as `foundLine` changes: brings it to where the eye is.",
       },
       { name: "resume", description: "Back to the line that is sung, and with it from there on." },
     ],
@@ -6919,6 +6937,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       { name: "getDurationText", description: "How long it is, as text." },
       { name: "getProgressLabel" },
+      { name: "formatTime", description: "A time on its line, as words." },
       {
         name: "holdSwipe",
         description:
@@ -8749,7 +8768,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "onPlaceChange",
-        type: "(place: TextPlace) => void",
+        type: "(place: TextPlace, reason: TextPlaceReason) => void",
         optional: true,
         description: "Called with the place as the reader comes to rest at another.",
       },
@@ -8814,6 +8833,20 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         default: '"sides"',
         description: "What a press at a side does: turn that way, or forward at both.",
+      },
+      {
+        name: "line",
+        type: "Live<number | undefined>",
+        optional: true,
+        default: "0",
+        description: "In a scroll: how far down the view the line is that is read, 0 to 1.",
+      },
+      {
+        name: "onPress",
+        type: "(place: Required<TextPlace>) => boolean | undefined",
+        optional: true,
+        description:
+          "A press on the words, with their place. Answering `true` takes it over: nothing is turned.",
       },
       {
         name: "onMiddle",
@@ -8887,6 +8920,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "Another value each time the text on the page, or how it is set, is another.",
       },
       { name: "rendered", description: "For a runtime to call then, before the paint." },
+      { name: "isTitled" },
       {
         name: "getPacing",
         description: "Another value each time it is to go on by itself otherwise.",
@@ -10632,6 +10666,20 @@ export const componentSpecs: readonly ComponentSpec[] = [
         type: "(value: number) => void",
         optional: true,
         description: "The line was let go at a share of all. Without it, it cannot be pulled.",
+      },
+      {
+        name: "onPull",
+        type: "(value: number | undefined) => void",
+        optional: true,
+        description: "Called with where it is pulled to, and with nothing once it is let go.",
+      },
+      {
+        name: "step",
+        type: "Live<number | undefined>",
+        optional: true,
+        default: "0.001",
+        description:
+          "The least it is moved by, as a share of all: a chapter of two thousand is 0.0005.",
       },
       {
         name: "locale",
@@ -12397,6 +12445,33 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "What a moved target is a whole number of.",
       },
       {
+        name: "targetSnap",
+        type: "Live<readonly number[] | undefined>",
+        optional: true,
+        description: "Values a dragged target catches on: the lowest price there was.",
+      },
+      {
+        name: "targetLabel",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: "the value alone, and a name for a screen reader",
+        description: "What the target is, before its value.",
+      },
+      {
+        name: "floor",
+        type: "Live<number | undefined>",
+        optional: true,
+        description:
+          "The lowest value there is room for: under a line that never comes near it there is a gap.",
+      },
+      {
+        name: "bare",
+        type: "Live<boolean>",
+        optional: true,
+        description:
+          "A drawing alone, from edge to edge: no mark, no points to read, nothing for a screen reader.",
+      },
+      {
         name: "label",
         type: "Live<string | undefined>",
         optional: true,
@@ -12466,6 +12541,15 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "mark",
         parent: "plot",
         methods: ["getMarkProps"],
+        roles: [],
+        attributes: [{ name: "aria-hidden", values: ["true"] }],
+        listeners: [],
+        style: ["left", "top"],
+      },
+      {
+        name: "lowest",
+        parent: "root",
+        methods: ["getLowestProps"],
         roles: [],
         attributes: [{ name: "aria-hidden", values: ["true"] }],
         listeners: [],

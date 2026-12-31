@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/lyrics.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 67d3401b2b744f4e
+// @generated 84484e0bde9b7201
 "use client";
 import {
   type LyricsController,
@@ -29,17 +29,19 @@ const LyricsContext = /* @__PURE__ */ createContext<{
 /**
  * The words of a song in the height it is given: the line that is sung stays where the eye is
  * until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new
- * position only as the song starts, stops or jumps.
+ * position only as the song starts, stops or jumps, and another key for another song.
  */
 export interface LyricsProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
     | "children"
     | "eye"
+    | "foundLine"
     | "label"
     | "large"
     | "lines"
     | "offset"
+    | "onEyeLineChange"
     | "onFollowChange"
     | "onSeek"
     | "position"
@@ -57,12 +59,22 @@ export interface LyricsProps
   eye?: number;
   /** What it is, for a screen reader. */
   label?: string;
+  /**
+   * The place of the line a reader looked for, from 0: brought to where the eye is, and marked. The
+   * line that is sung is let go of.
+   */
+  foundLine?: number;
   /** Larger letters, for a page of their own. */
   large?: boolean;
   /** Called with where a line is sung, in seconds, as it is pressed: a line is a button then. */
   onSeek?: (position: number) => void;
   /** Handles the followChange event. */
   onFollowChange?: (following: boolean) => void;
+  /**
+   * Called with the place of the line a reader has scrolled to where the eye is, which is marked,
+   * to play from there; with none once the line that is sung is followed again.
+   */
+  onEyeLineChange?: (line: number | undefined) => void;
   /** What stands over the lines: a note, who wrote them. */
   children?: ReactNode;
 }
@@ -70,7 +82,7 @@ export interface LyricsProps
 /**
  * The words of a song in the height it is given: the line that is sung stays where the eye is
  * until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new
- * position only as the song starts, stops or jumps.
+ * position only as the song starts, stops or jumps, and another key for another song.
  */
 export const Lyrics = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, LyricsProps>(function Lyrics(
@@ -81,9 +93,11 @@ export const Lyrics = /* @__PURE__ */ Object.assign(
       offset = 0,
       eye = 0.4,
       label,
+      foundLine,
       large = false,
       onSeek,
       onFollowChange,
+      onEyeLineChange,
       children,
       className,
       ...rest
@@ -101,6 +115,11 @@ export const Lyrics = /* @__PURE__ */ Object.assign(
       label,
       onSeek: onSeek !== undefined ? (position: number) => onSeek?.(position) : undefined,
       onFollowChange: (following: boolean) => onFollowChange?.(following),
+      foundLine,
+      onEyeLineChange:
+        onEyeLineChange !== undefined
+          ? (line: number | undefined) => onEyeLineChange?.(line)
+          : undefined,
     });
     useEffect(() => {
       const release: unknown = controller.watch(viewportRef.current);
@@ -108,6 +127,8 @@ export const Lyrics = /* @__PURE__ */ Object.assign(
     }, [controller]);
     const effect1 = controller.getRules();
     useFollowing(effect1, () => controller.sync());
+    const effect2 = foundLine;
+    useFollowing(effect2, () => controller.showFound());
     return (
       <LyricsContext.Provider value={{ controller }}>
         <div

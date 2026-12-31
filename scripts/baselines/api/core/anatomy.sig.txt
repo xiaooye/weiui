@@ -68,7 +68,7 @@ anatomy.select	select: ComponentAnatomy<"select", "root" | "item" | "trigger" | 
 anatomy.shelf	shelf: ComponentAnatomy<"shelf", "root" | "item" | "trigger" | "row">
 anatomy.sidebar	sidebar: ComponentAnatomy<"sidebar", "root" | "item" | "trigger" | "content" | "header" | "group" | "groupLabel" | "footer" | "submenu" | "submenuTrigger" | "submenuIndicator" | "submenuContent">
 anatomy.slider	slider: ComponentAnatomy<"slider", "root" | "hiddenInput" | "line" | "handle" | "track" | "thumb" | "hint" | "buffered" | "range" | "tooltip" | "mark">
-anatomy.sparkline	sparkline: ComponentAnatomy<"sparkline", "root" | "mark" | "plot" | "readout" | "target">
+anatomy.sparkline	sparkline: ComponentAnatomy<"sparkline", "root" | "mark" | "plot" | "lowest" | "readout" | "target">
 anatomy.splitter	splitter: ComponentAnatomy<"splitter", "root" | "handle" | "panel">
 anatomy.stepper	stepper: ComponentAnatomy<"stepper", "root" | "separator" | "step">
 anatomy.switch	switch: ComponentAnatomy<"switch", "root" | "hiddenInput" | "control" | "label" | "description" | "error">

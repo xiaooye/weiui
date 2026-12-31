@@ -1064,24 +1064,29 @@ LyricsLine.id	id?: string
 LyricsLine.text	text: string
 LyricsLine.translation	translation?: string
 LyricsLine.words	words?: readonly LyricsWord[]
-LyricsProps	interface LyricsProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "eye" | "label" | "large" | "lines" | "offset" | "onFollowChange" | "onSeek" | "position" | "rate">
+LyricsProps	interface LyricsProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "eye" | "foundLine" | "label" | "large" | "lines" | "offset" | "onEyeLineChange" | "onFollowChange" | "onSeek" | "position" | "rate">
 LyricsProps.children	children?: ReactNode
 LyricsProps.eye	eye?: number
+LyricsProps.foundLine	foundLine?: number
 LyricsProps.label	label?: string
 LyricsProps.large	large?: boolean
 LyricsProps.lines	lines: readonly LyricsLine[]
 LyricsProps.offset	offset?: number
+LyricsProps.onEyeLineChange	onEyeLineChange?: (line: number | undefined) => void
 LyricsProps.onFollowChange	onFollowChange?: (following: boolean) => void
 LyricsProps.onSeek	onSeek?: (position: number) => void
 LyricsProps.position	position?: number
 LyricsProps.rate	rate?: number
 MediaBar	const MediaBar: import("react").ForwardRefExoticComponent<MediaBarProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 MediaBar.displayName	displayName: string
-MediaBarProps	interface MediaBarProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "cover" | "description" | "duration" | "onNext" | "onOpen" | "onPrevious" | "onSeek" | "openLabel" | "position" | "rate" | "showTime" | "title">
+MediaBarProps	interface MediaBarProps extends Omit<ComponentPropsWithoutRef<"div">, "aside" | "children" | "cover" | "coverSize" | "description" | "duration" | "middle" | "onNext" | "onOpen" | "onPrevious" | "onSeek" | "openLabel" | "position" | "rate" | "showTime" | "title">
+MediaBarProps.aside	aside?: ReactNode
 MediaBarProps.children	children?: ReactNode
 MediaBarProps.cover	cover?: ReactNode
+MediaBarProps.coverSize	coverSize?: number
 MediaBarProps.description	description?: string | ReactNode
 MediaBarProps.duration	duration?: number
+MediaBarProps.middle	middle?: ReactNode
 MediaBarProps.onNext	onNext?: () => void
 MediaBarProps.onOpen	onOpen?: () => void
 MediaBarProps.onPrevious	onPrevious?: () => void
@@ -1270,7 +1275,7 @@ MultiSelectProps.value	value?: readonly string[]
 PagedText	const PagedText: import("react").ForwardRefExoticComponent<PagedTextProps & import("react").RefAttributes<PagedTextHandle>> & {…}
 PagedText.displayName	displayName: string
 PagedTextHandle	type PagedTextHandle = HTMLDivElement & Pick<PagedTextController, "turn" | "goTo" | "goToShare" | "getPlace" | "getProgress" | "clearSelection">
-PagedTextProps	interface PagedTextProps extends Omit<ComponentPropsWithoutRef<"div">, "chapters" | "children" | "defaultPlace" | "fontFamily" | "fontSize" | "hit" | "hits" | "indent" | "label" | "layout" | "lineHeight" | "margin" | "marks" | "measure" | "onMarkPress" | "onMiddle" | "onNeed" | "onPastEnd" | "onPlaceChange" | "onProgress" | "pace" | "paused" | "picture" | "selection" | "speed" | "spoken" | "tapZones">
+PagedTextProps	interface PagedTextProps extends Omit<ComponentPropsWithoutRef<"div">, "chapters" | "children" | "defaultPlace" | "fontFamily" | "fontSize" | "hit" | "hits" | "indent" | "label" | "layout" | "line" | "lineHeight" | "margin" | "marks" | "measure" | "onMarkPress" | "onMiddle" | "onNeed" | "onPastEnd" | "onPlaceChange" | "onPress" | "onProgress" | "pace" | "paused" | "picture" | "selection" | "speed" | "spoken" | "tapZones">
 PagedTextProps.chapters	chapters: readonly TextChapter[]
 PagedTextProps.children	children?: ReactNode | ((scope: { block: NonNullable<NonNullable<NonNullable<ReturnType<PagedTextController["getChapters"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; }) => ReactNode)
 PagedTextProps.defaultPlace	defaultPlace?: TextPlace
@@ -1281,6 +1286,7 @@ PagedTextProps.hits	hits?: readonly TextSpan[]
 PagedTextProps.indent	indent?: "auto" | "in" | "none"
 PagedTextProps.label	label?: string
 PagedTextProps.layout	layout?: PagedTextLayout
+PagedTextProps.line	line?: number
 PagedTextProps.lineHeight	lineHeight?: number
 PagedTextProps.margin	margin?: number
 PagedTextProps.marks	marks?: readonly TextMark[]
@@ -1289,7 +1295,8 @@ PagedTextProps.onMarkPress	onMarkPress?: (id: string) => void
 PagedTextProps.onMiddle	onMiddle?: () => void
 PagedTextProps.onNeed	onNeed?: (chapter: string) => void
 PagedTextProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
-PagedTextProps.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
+PagedTextProps.onPlaceChange	onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void
+PagedTextProps.onPress	onPress?: (place: Required<TextPlace>) => boolean
 PagedTextProps.onProgress	onProgress?: (progress: TextProgress) => void
 PagedTextProps.pace	pace?: number
 PagedTextProps.paused	paused?: boolean
@@ -1464,13 +1471,15 @@ RatingProps.required	required?: boolean
 RatingProps.value	value?: number
 ReaderProgress	const ReaderProgress: import("react").ForwardRefExoticComponent<ReaderProgressProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 ReaderProgress.displayName	displayName: string
-ReaderProgressProps	interface ReaderProgressProps extends Omit<ComponentPropsWithoutRef<"div">, "chapter" | "children" | "formatValue" | "onSeek" | "quiet" | "remaining" | "value">
+ReaderProgressProps	interface ReaderProgressProps extends Omit<ComponentPropsWithoutRef<"div">, "chapter" | "children" | "formatValue" | "onPull" | "onSeek" | "quiet" | "remaining" | "step" | "value">
 ReaderProgressProps.chapter	chapter?: string
 ReaderProgressProps.children	children?: ReactNode
 ReaderProgressProps.formatValue	formatValue?: (value: number) => string
+ReaderProgressProps.onPull	onPull?: (value: number | undefined) => void
 ReaderProgressProps.onSeek	onSeek?: (value: number) => void
 ReaderProgressProps.quiet	quiet?: boolean
 ReaderProgressProps.remaining	remaining?: string
+ReaderProgressProps.step	step?: number
 ReaderProgressProps.value	value: number
 ReorderMove	interface ReorderMove
 ReorderMove.from	from: number
@@ -1478,7 +1487,8 @@ ReorderMove.to	to: number
 RoomSize	type RoomSize = keyof typeof ROOM_SIZES
 ScrollArea	const ScrollArea: import("react").ForwardRefExoticComponent<ScrollAreaProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 ScrollArea.displayName	displayName: string
-ScrollAreaProps	interface ScrollAreaProps extends Omit<ComponentPropsWithoutRef<"div">, "anchor" | "axis" | "children" | "controls" | "fade" | "fadeSize" | "follow" | "gap" | "gutter" | "inset" | "insetBlock" | "itemHeight" | "itemWidth" | "label" | "maxHeight" | "onAnchor" | "onFollowChange" | "onPull" | "onReachEnd" | "pull" | "reachMargin" | "restoreKey" | "snap">
+ScrollAreaProps	interface ScrollAreaProps extends Omit<ComponentPropsWithoutRef<"div">, "align" | "anchor" | "axis" | "children" | "controls" | "fade" | "fadeSize" | "follow" | "gap" | "gutter" | "inset" | "insetBlock" | "itemHeight" | "itemWidth" | "label" | "maxHeight" | "onAnchor" | "onFollowChange" | "onPull" | "onReachEnd" | "pull" | "reachMargin" | "restoreKey" | "snap">
+ScrollAreaProps.align	align?: "start" | "center" | "end"
 ScrollAreaProps.anchor	anchor?: ScrollPlace | null
 ScrollAreaProps.axis	axis?: ScrollAxis
 ScrollAreaProps.children	children?: ReactNode
@@ -1645,18 +1655,23 @@ Spacer.displayName	displayName: string
 SpacingInset	type SpacingInset = SpacingStep | readonly [ start: SpacingStep, end: SpacingStep ]
 Sparkline	const Sparkline: import("react").ForwardRefExoticComponent<SparklineProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 Sparkline.displayName	displayName: string
-SparklineProps	interface SparklineProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "color" | "filled" | "formatValue" | "height" | "interactive" | "label" | "labels" | "onTargetChange" | "shape" | "target" | "targetStep" | "values">
+SparklineProps	interface SparklineProps extends Omit<ComponentPropsWithoutRef<"div">, "bare" | "children" | "color" | "filled" | "floor" | "formatValue" | "height" | "interactive" | "label" | "labels" | "markLowest" | "onTargetChange" | "shape" | "target" | "targetLabel" | "targetSnap" | "targetStep" | "values">
+SparklineProps.bare	bare?: boolean
 SparklineProps.children	children?: ReactNode
 SparklineProps.color	color?: "default" | "primary" | "success" | "warning" | "destructive"
 SparklineProps.filled	filled?: boolean
+SparklineProps.floor	floor?: number
 SparklineProps.formatValue	formatValue?: (value: number) => string
 SparklineProps.height	height?: number
 SparklineProps.interactive	interactive?: boolean
 SparklineProps.label	label?: string
 SparklineProps.labels	labels?: readonly string[]
+SparklineProps.markLowest	markLowest?: boolean
 SparklineProps.onTargetChange	onTargetChange?: (target: number) => void
 SparklineProps.shape	shape?: "line" | "step"
 SparklineProps.target	target?: number
+SparklineProps.targetLabel	targetLabel?: string
+SparklineProps.targetSnap	targetSnap?: readonly number[]
 SparklineProps.targetStep	targetStep?: number
 SparklineProps.values	values: readonly number[]
 SpeedDial	const SpeedDial: import("react").ForwardRefExoticComponent<SpeedDialProps & import("react").RefAttributes<HTMLDivElement>> & {…}
@@ -2209,6 +2224,7 @@ internal:TextChapter	as in core/index.sig.txt
 internal:TextDirection	as in core/index.sig.txt
 internal:TextMark	as in core/index.sig.txt
 internal:TextPlace	as in core/index.sig.txt
+internal:TextPlaceReason	as in core/index.sig.txt
 internal:TextProgress	as in core/index.sig.txt
 internal:TextSpan	as in core/index.sig.txt
 internal:ThreadComment	as in core/index.sig.txt

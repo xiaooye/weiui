@@ -1,4 +1,5 @@
 WuiMediaBarElement	class WuiMediaBarElement extends WuiElement<WuiMediaBarEventMap>
+WuiMediaBarElement.coverSize	coverSize: number
 WuiMediaBarElement.description	description: string | undefined
 WuiMediaBarElement.duration	duration: number | undefined
 WuiMediaBarElement.family	static readonly family: Family

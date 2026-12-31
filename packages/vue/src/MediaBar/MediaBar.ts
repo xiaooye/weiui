@@ -1,11 +1,11 @@
 // Generated from packages/core/src/blueprint/components/media-bar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b4d2f7a907d64cb6
+// @generated a4c513191cf5e5f5
 import { createMediaBarController, type MediaBarController, readDirection } from "@weiui/core";
 import { defineComponent, h, ref, type SlotsType, type VNode } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync } from "../binding/page";
-import { partProps, useListens, withListener, without } from "../binding/part-props";
+import { addStyle, partProps, useListens, withListener, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { whileOn } from "../binding/when";
 import { Slider } from "../Slider/Slider";
@@ -34,6 +34,8 @@ export const MediaBar = /* @__PURE__ */ defineComponent({
     description: String,
     /** What a press on it does, read after its name ("open the player"). */
     openLabel: String,
+    /** How wide its cover is, in pixels. */
+    coverSize: { type: Number, default: 40 },
     /** How much has gone by and how long it is, where there is room. */
     showTime: Boolean,
   },
@@ -47,6 +49,8 @@ export const MediaBar = /* @__PURE__ */ defineComponent({
     cover?: () => VNode[];
     title?: () => VNode[];
     description?: () => VNode[];
+    aside?: () => VNode[];
+    middle?: () => VNode[];
     default?: () => VNode[];
   }>,
   setup(props, { attrs, emit, slots }) {
@@ -80,13 +84,20 @@ export const MediaBar = /* @__PURE__ */ defineComponent({
       const controller = binding.read();
       return h(
         "div",
-        {
-          ...partProps(controller.getRootProps(), {
-            "aria-label": attrs["aria-label"] as string | undefined,
-            ...without(attrs, ["aria-label"]),
-          }),
-          class: ["wui-media-bar", attrs.class],
-        },
+        addStyle(
+          {
+            ...partProps(controller.getRootProps(), {
+              "aria-label": attrs["aria-label"] as string | undefined,
+              ...without(attrs, ["aria-label"]),
+            }),
+            class: [
+              "wui-media-bar",
+              slots.middle !== undefined && "wui-media-bar--middle",
+              attrs.class,
+            ],
+          },
+          { "--wui-media-bar-cover": props.coverSize },
+        ),
         [
           h("div", { ref: words, class: "wui-media-bar__words" }, [
             slots.cover !== undefined
@@ -126,20 +137,30 @@ export const MediaBar = /* @__PURE__ */ defineComponent({
                       )
                     : null,
                 ]),
+            slots.aside !== undefined
+              ? h("div", { "data-part": "actions", class: "wui-media-bar__aside" }, slots.aside?.())
+              : null,
           ]),
-          props.showTime
-            ? h("div", { class: "wui-media-bar__time" }, [
-                h("span", { ref: time }),
-                h("span", { "aria-hidden": "true" }, "/"),
-                h("span", null, controller.getDurationText()),
-              ])
+          slots.middle !== undefined
+            ? h("div", { "data-part": "actions", class: "wui-media-bar__middle" }, slots.middle?.())
             : null,
-          slots.default !== undefined
-            ? h(
-                "div",
-                { "data-part": "actions", class: "wui-media-bar__actions" },
-                slots.default?.(),
-              )
+          props.showTime || slots.default !== undefined
+            ? h("div", { class: "wui-media-bar__end" }, [
+                props.showTime
+                  ? h("div", { class: "wui-media-bar__time" }, [
+                      h("span", { ref: time }),
+                      h("span", { "aria-hidden": "true" }, "/"),
+                      h("span", null, controller.getDurationText()),
+                    ])
+                  : null,
+                slots.default !== undefined
+                  ? h(
+                      "div",
+                      { "data-part": "actions", class: "wui-media-bar__actions" },
+                      slots.default?.(),
+                    )
+                  : null,
+              ])
             : null,
           props.duration !== undefined
             ? h(
@@ -152,6 +173,8 @@ export const MediaBar = /* @__PURE__ */ defineComponent({
                   max: props.duration,
                   rate: props.rate ?? 0,
                   readOnly: !listens("seek"),
+                  formatValueText: controller.formatTime,
+                  showTooltip: listens("seek"),
                   onValueCommit: controller.seek,
                 }),
               )

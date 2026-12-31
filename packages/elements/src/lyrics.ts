@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/lyrics.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9ca5302cf682054a
+// @generated 8d1391ffeb770632
 import { type LyricsLine, lyricsStrings } from "@weiui/core";
 import { createLyricsController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
@@ -31,6 +31,11 @@ export interface WuiLyricsEventMap extends HTMLElementEventMap {
    * reports with it.
    */
   followChange: CustomEvent<unknown>;
+  /**
+   * Lyrics's `eyeLineChange`, dispatched on its element; it bubbles. The detail is what Core
+   * reports with it.
+   */
+  eyeLineChange: CustomEvent<unknown>;
 }
 
 /** Lyrics's plan, compiled: its parts, its models and its controller. */
@@ -322,6 +327,7 @@ const family: Family = {
       offset: [4, 0],
       eye: [4, 0.4],
       label: [2],
+      foundLine: [4],
       large: [1, false],
     },
     rf: [["viewport", ["div", "viewport"]]],
@@ -331,6 +337,7 @@ const family: Family = {
         [
           { w: () => true, run: (x: X) => x.c.watch?.(x.ref("viewport")) },
           { f: (x: X) => x.c.getRules?.(), run: (x: X) => x.c.sync?.() },
+          { f: (x: X) => x.p("foundLine"), run: (x: X) => x.c.showFound?.() },
         ],
       ],
     ],
@@ -364,6 +371,10 @@ const family: Family = {
         return ls(x, "seek") ? (d?: unknown) => x.emit("seek", d) : undefined;
       },
       onFollowChange: (d?: unknown) => x.emit("followChange", d),
+      foundLine: () => x.p("foundLine"),
+      get onEyeLineChange() {
+        return ls(x, "eyeLineChange") ? (d?: unknown) => x.emit("eyeLineChange", d) : undefined;
+      },
       locale: () => locale(x.s.h),
       strings: () => lyricsStrings,
     } as never),
@@ -395,6 +406,12 @@ export class WuiLyricsElement extends WuiElement<WuiLyricsEventMap> {
 
   /** What it is, for a screen reader. */
   declare label: string | undefined;
+
+  /**
+   * The place of the line a reader looked for, from 0: brought to where the eye is, and marked.
+   * The line that is sung is let go of.
+   */
+  declare foundLine: number | undefined;
 
   /** Larger letters, for a page of their own. */
   declare large: boolean;

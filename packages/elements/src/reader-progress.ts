@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/reader-progress.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 813d250d506e7a74
+// @generated 15a189086542cc08
 import { readerProgressStrings } from "@weiui/core";
 import { createReaderProgressController } from "@weiui/core/controllers";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
@@ -15,6 +15,12 @@ export interface WuiReaderProgressEventMap extends HTMLElementEventMap {
    * as the detail; it bubbles.
    */
   "seek-share": CustomEvent<{ value: number }>;
+  /**
+   * `onPull` as an event, for a page that sets no property: dispatched on its element each time
+   * ReaderProgress hands a value over, before the `onPull` set (if any) is called, with the value
+   * as the detail; it bubbles.
+   */
+  "pull-share": CustomEvent<{ value: number | undefined }>;
 }
 
 /** ReaderProgress's plan, compiled: its parts, its models and its controller. */
@@ -110,6 +116,8 @@ const family: Family = {
       value: [4],
       formatValue: [16],
       onSeek: [16],
+      onPull: [16],
+      step: [4, 0.001],
       chapter: [2],
       remaining: [2],
       quiet: [1, false],
@@ -129,6 +137,14 @@ const family: Family = {
           return given?.(value);
         };
       },
+      get onPull() {
+        const given = x.p("onPull") as ((...args: unknown[]) => unknown) | undefined;
+        return (value: unknown) => {
+          x.emit("pull-share", { value });
+          return given?.(value);
+        };
+      },
+      step: () => x.p("step"),
       locale: () => locale(x.s.h),
       strings: () => readerProgressStrings,
     } as never),
@@ -150,6 +166,12 @@ export class WuiReaderProgressElement extends WuiElement<WuiReaderProgressEventM
 
   /** The line was let go at a share of all. Without it, it cannot be pulled. */
   declare onSeek: ((value: number) => void) | undefined;
+
+  /** Called with where it is pulled to, and with nothing once it is let go. */
+  declare onPull: ((value: number | undefined) => void) | undefined;
+
+  /** The least it is moved by, as a share of all: a chapter of two thousand is 0.0005. */
+  declare step: number;
 
   /** Which chapter it is. */
   declare chapter: string | undefined;

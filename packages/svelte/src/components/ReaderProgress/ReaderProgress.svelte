@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/reader-progress.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a12f17be34dfd323 -->
+<!-- @generated c1ea7a00ef17a071 -->
 <!--
 @component
 The line at the foot of a reader: the chapter, how far it is, what is left, and all of the book as a thread to pull.
@@ -15,6 +15,8 @@ let {
   value,
   formatValue,
   onSeek,
+  onPull,
+  step = 0.001,
   chapter,
   remaining,
   quiet = false,
@@ -31,6 +33,10 @@ const binding = bindController(() =>
     get onSeek() {
       return onSeek;
     },
+    get onPull() {
+      return onPull;
+    },
+    step: () => step,
     locale: () => env().locale,
     strings: () => env().strings?.readerProgress,
   }),

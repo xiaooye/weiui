@@ -5,6 +5,7 @@ import {
   type TextChapter,
   type TextMark,
   type TextPlace,
+  type TextPlaceReason,
   type TextProgress,
   type TextSpan,
 } from "@weiui/core";
@@ -16,7 +17,7 @@ export interface UsePagedTextOptions {
   chapters: readonly TextChapter[];
   /** Where the reader begins. */
   defaultPlace?: TextPlace;
-  onPlaceChange?: (place: TextPlace) => void;
+  onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void;
   onProgress?: (progress: TextProgress) => void;
   /** Called for a chapter that is near and has no `blocks` yet. */
   onNeed?: (chapter: string) => void;
@@ -37,6 +38,10 @@ export interface UsePagedTextOptions {
   indent?: "auto" | "in" | "none";
   /** What a press at a side does. @default "sides" */
   tapZones?: "sides" | "forward" | "off";
+  /** In a scroll: how far down the view the line is that is read, 0 to 1. @default 0 */
+  line?: number;
+  /** A press on the words, with their place. Answering `true` takes it over. */
+  onPress?: (place: Required<TextPlace>) => boolean | undefined;
   onMiddle?: () => void;
   marks?: readonly TextMark[];
   onMarkPress?: (id: string) => void;
@@ -67,7 +72,7 @@ export function usePagedText(options: UsePagedTextOptions): PagedTextController 
       ...text,
       chapters: () => latest.current.chapters,
       defaultPlace: options.defaultPlace,
-      onPlaceChange: (place) => latest.current.onPlaceChange?.(place),
+      onPlaceChange: (place, reason) => latest.current.onPlaceChange?.(place, reason),
       onProgress: (progress) => latest.current.onProgress?.(progress),
       onNeed: (chapter) => latest.current.onNeed?.(chapter),
       onPastEnd: (way) => latest.current.onPastEnd?.(way),
@@ -79,6 +84,10 @@ export function usePagedText(options: UsePagedTextOptions): PagedTextController 
       margin: () => latest.current.margin,
       indent: () => latest.current.indent,
       tapZones: () => latest.current.tapZones,
+      line: () => latest.current.line,
+      get onPress() {
+        return latest.current.onPress;
+      },
       onMiddle: () => latest.current.onMiddle?.(),
       marks: () => latest.current.marks,
       // Read as it is now: whether there is one decides whose a press on a mark is.

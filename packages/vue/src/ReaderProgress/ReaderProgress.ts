@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/reader-progress.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 49dfe6020983d3bf
+// @generated e63f6c489afc176f
 import { createReaderProgressController, type ReaderProgressController } from "@weiui/core";
 import { defineComponent, h, type PropType } from "vue";
 import { useConfig } from "../binding/config";
@@ -24,6 +24,10 @@ export const ReaderProgress = /* @__PURE__ */ defineComponent({
     formatValue: { type: Function as PropType<(value: number) => string> },
     /** The line was let go at a share of all. Without it, it cannot be pulled. */
     onSeek: { type: Function as PropType<(value: number) => void> },
+    /** Called with where it is pulled to, and with nothing once it is let go. */
+    onPull: { type: Function as PropType<(value: number | undefined) => void> },
+    /** The least it is moved by, as a share of all: a chapter of two thousand is 0.0005. */
+    step: { type: Number, default: 0.001 },
     /** Which chapter it is. */
     chapter: String,
     /** What is left, in words ("12 minutes left in this chapter"). */
@@ -42,6 +46,10 @@ export const ReaderProgress = /* @__PURE__ */ defineComponent({
         get onSeek() {
           return props.onSeek;
         },
+        get onPull() {
+          return props.onPull;
+        },
+        step: () => props.step,
         locale: () => env().locale,
         strings: () => env().strings?.readerProgress,
       }),

@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 410822d3ac0a8ff2
+// @generated e894a4de4c62ad8b
 import type {
   PagedTextLayout,
   TextChapter,
   TextMark,
   TextPlace,
+  TextPlaceReason,
   TextProgress,
   TextSelection,
   TextSpan,
@@ -34,6 +35,8 @@ export interface PagedTextProps
     | "margin"
     | "indent"
     | "tapZones"
+    | "line"
+    | "onPress"
     | "marks"
     | "onMarkPress"
     | "hits"
@@ -52,7 +55,7 @@ export interface PagedTextProps
   /** Where the reader begins. */
   defaultPlace?: TextPlace;
   /** Called with the place as the reader comes to rest at another. */
-  onPlaceChange?: (place: TextPlace) => void;
+  onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void;
   /** Called along with it: how far that is. */
   onProgress?: (progress: TextProgress) => void;
   /** Called for a chapter that is near and has no `blocks` yet, once until it has. */
@@ -72,6 +75,10 @@ export interface PagedTextProps
   indent?: "auto" | "in" | "none";
   /** What a press at a side does: turn that way, or forward at both. */
   tapZones?: "sides" | "forward" | "off";
+  /** In a scroll: how far down the view the line is that is read, 0 to 1. */
+  line?: number;
+  /** A press on the words, with their place. Answering `true` takes it over: nothing is turned. */
+  onPress?: (place: Required<TextPlace>) => boolean;
   marks?: readonly TextMark[];
   /** A press on what is marked, with the mark's ID. */
   onMarkPress?: (id: string) => void;

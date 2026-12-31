@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/scroll-area.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated d5c33240e5710e3b
+// @generated 66080df2c9520e97
 import type { ScrollAxis, ScrollFollow, ScrollPlace, ScrollPull, SpacingInset } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -23,6 +23,7 @@ export interface ScrollAreaProps
     | "inset"
     | "gap"
     | "insetBlock"
+    | "align"
     | "itemHeight"
     | "itemWidth"
     | "maxHeight"
@@ -81,9 +82,14 @@ export interface ScrollAreaProps
    */
   insetBlock?: SpacingInset;
   /**
-   * About how tall the items of a lane are, pixels or a CSS length: those out of sight are then
-   * left undrawn and keep that room, so that a long lane costs what a short one does and its
-   * height is steady.
+   * How the items of a lane stand beside each other, each as tall as it is. Default: all as tall
+   * as the tallest.
+   */
+  align?: "start" | "center" | "end";
+  /**
+   * With itemWidth, about how tall the items of a lane are, pixels or a CSS length: those out of
+   * sight are then left undrawn and keep that room, so that a long lane costs what a short one
+   * does and its height is steady.
    */
   itemHeight?: string | number;
   /**

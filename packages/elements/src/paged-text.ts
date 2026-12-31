@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated aa29eb6163e7d3c3
+// @generated 22485981fc2d0a08
 import {
   type PagedTextController,
   type PagedTextLayout,
@@ -7,6 +7,7 @@ import {
   type TextChapter,
   type TextMark,
   type TextPlace,
+  type TextPlaceReason,
   type TextProgress,
   type TextSpan,
 } from "@weiui/core";
@@ -33,9 +34,9 @@ export interface WuiPagedTextEventMap extends HTMLElementEventMap {
   /**
    * `onPlaceChange` as an event, for a page that sets no property: dispatched on its element each
    * time PagedText hands a place over, before the `onPlaceChange` set (if any) is called, with
-   * the place as the detail; it bubbles.
+   * the place and the fields of its reason as the detail; it bubbles.
    */
-  "place-change": CustomEvent<{ place: TextPlace }>;
+  "place-change": CustomEvent<{ place: TextPlace } & TextPlaceReason>;
   /**
    * `onProgress` as an event, for a page that sets no property: dispatched on its element each
    * time PagedText hands a progress over, before the `onProgress` set (if any) is called, with
@@ -147,7 +148,7 @@ const family: Family = {
                               ]);
                             },
                             (pl: Place) => {
-                              if ((it(x1, "chapter") as unknown as Dyn)?.title !== undefined) {
+                              if (x1.c.isTitled?.(it(x1, "chapter"))) {
                                 el(
                                   x1,
                                   pl,
@@ -211,6 +212,7 @@ const family: Family = {
                                               },
                                             );
                                             hide(x2, [
+                                              ["h2", "block"],
                                               ["blockquote", "block"],
                                               ["hr", "block"],
                                               ["figure", "block"],
@@ -220,19 +222,22 @@ const family: Family = {
                                           } else {
                                             if (
                                               ((it(x2, "block") as unknown as Dyn)
-                                                ?.kind as unknown) === "quote"
+                                                ?.kind as unknown) === "title"
                                             ) {
                                               el(
                                                 x2,
                                                 pl,
                                                 `${k}.${k2}.21`,
-                                                { m: ["blockquote", "block"], g: 1 },
+                                                { m: ["h2", "block"], g: 1 },
                                                 (node: Element) => {
                                                   w(
                                                     x2,
                                                     node,
                                                     x2.c.getBlockProps?.(it(x2, "block")),
-                                                    ["wui-paged-text__block"],
+                                                    [
+                                                      "wui-paged-text__block",
+                                                      "wui-paged-text__title",
+                                                    ],
                                                   );
                                                 },
                                                 (pl: Place) => {
@@ -249,6 +254,7 @@ const family: Family = {
                                                 },
                                               );
                                               hide(x2, [
+                                                ["blockquote", "block"],
                                                 ["hr", "block"],
                                                 ["figure", "block"],
                                                 ["img", "picture"],
@@ -257,13 +263,13 @@ const family: Family = {
                                             } else {
                                               if (
                                                 ((it(x2, "block") as unknown as Dyn)
-                                                  ?.kind as unknown) === "line"
+                                                  ?.kind as unknown) === "quote"
                                               ) {
                                                 el(
                                                   x2,
                                                   pl,
                                                   `${k}.${k2}.26`,
-                                                  { m: ["hr", "block"] },
+                                                  { m: ["blockquote", "block"], g: 1 },
                                                   (node: Element) => {
                                                     w(
                                                       x2,
@@ -272,8 +278,21 @@ const family: Family = {
                                                       ["wui-paged-text__block"],
                                                     );
                                                   },
+                                                  (pl: Place) => {
+                                                    if (slotted(x2, "default")) {
+                                                      fill(x2, pl, { block: it(x2, "block") });
+                                                    } else {
+                                                      text(
+                                                        x2,
+                                                        pl,
+                                                        `${k}.${k2}.29`,
+                                                        (it(x2, "block") as unknown as Dyn)?.text,
+                                                      );
+                                                    }
+                                                  },
                                                 );
                                                 hide(x2, [
+                                                  ["hr", "block"],
                                                   ["figure", "block"],
                                                   ["img", "picture"],
                                                   ["p", "block"],
@@ -281,17 +300,13 @@ const family: Family = {
                                               } else {
                                                 if (
                                                   ((it(x2, "block") as unknown as Dyn)
-                                                    ?.kind as unknown) === "picture"
+                                                    ?.kind as unknown) === "line"
                                                 ) {
                                                   el(
                                                     x2,
                                                     pl,
-                                                    `${k}.${k2}.28`,
-                                                    {
-                                                      m: ["figure", "block"],
-                                                      q: [["img", "picture"]],
-                                                      sl: ["picture"],
-                                                    },
+                                                    `${k}.${k2}.31`,
+                                                    { m: ["hr", "block"] },
                                                     (node: Element) => {
                                                       w(
                                                         x2,
@@ -299,92 +314,123 @@ const family: Family = {
                                                         x2.c.getBlockProps?.(it(x2, "block")),
                                                         ["wui-paged-text__block"],
                                                       );
-                                                    },
-                                                    (pl: Place) => {
-                                                      if (slotted(x2, "picture")) {
-                                                        hide(x2, [["img", "picture"]]);
-                                                      } else {
-                                                        el(
-                                                          x2,
-                                                          pl,
-                                                          `${k}.${k2}.31`,
-                                                          { m: ["img", "picture"] },
-                                                          (node: Element) => {
-                                                            w(
-                                                              x2,
-                                                              node,
-                                                              x2.c.getPictureProps?.(
-                                                                it(x2, "block"),
-                                                              ),
-                                                              ["wui-paged-text__picture"],
-                                                            );
-                                                          },
-                                                        );
-                                                      }
-                                                      if (
-                                                        (it(x2, "block") as unknown as Dyn)
-                                                          ?.text !== undefined
-                                                      ) {
-                                                        el(
-                                                          x2,
-                                                          pl,
-                                                          `${k}.${k2}.33`,
-                                                          { m: ["figcaption"] },
-                                                          (node: Element) => {
-                                                            w(x2, node, undefined, [
-                                                              "wui-paged-text__caption",
-                                                            ]);
-                                                          },
-                                                          (pl: Place) => {
-                                                            text(
-                                                              x2,
-                                                              pl,
-                                                              `${k}.${k2}.34`,
-                                                              (it(x2, "block") as unknown as Dyn)
-                                                                ?.text,
-                                                            );
-                                                          },
-                                                        );
-                                                      } else {
-                                                      }
-                                                    },
-                                                  );
-                                                  hide(x2, [["p", "block"]]);
-                                                } else {
-                                                  el(
-                                                    x2,
-                                                    pl,
-                                                    `${k}.${k2}.35`,
-                                                    { m: ["p", "block"], g: 1 },
-                                                    (node: Element) => {
-                                                      w(
-                                                        x2,
-                                                        node,
-                                                        x2.c.getBlockProps?.(it(x2, "block")),
-                                                        ["wui-paged-text__block"],
-                                                      );
-                                                    },
-                                                    (pl: Place) => {
-                                                      if (slotted(x2, "default")) {
-                                                        fill(x2, pl, { block: it(x2, "block") });
-                                                      } else {
-                                                        text(
-                                                          x2,
-                                                          pl,
-                                                          `${k}.${k2}.38`,
-                                                          (it(x2, "block") as unknown as Dyn)?.text,
-                                                        );
-                                                      }
                                                     },
                                                   );
                                                   hide(x2, [
                                                     ["figure", "block"],
                                                     ["img", "picture"],
+                                                    ["p", "block"],
                                                   ]);
+                                                } else {
+                                                  if (
+                                                    ((it(x2, "block") as unknown as Dyn)
+                                                      ?.kind as unknown) === "picture"
+                                                  ) {
+                                                    el(
+                                                      x2,
+                                                      pl,
+                                                      `${k}.${k2}.33`,
+                                                      {
+                                                        m: ["figure", "block"],
+                                                        q: [["img", "picture"]],
+                                                        sl: ["picture"],
+                                                      },
+                                                      (node: Element) => {
+                                                        w(
+                                                          x2,
+                                                          node,
+                                                          x2.c.getBlockProps?.(it(x2, "block")),
+                                                          ["wui-paged-text__block"],
+                                                        );
+                                                      },
+                                                      (pl: Place) => {
+                                                        if (slotted(x2, "picture")) {
+                                                          hide(x2, [["img", "picture"]]);
+                                                        } else {
+                                                          el(
+                                                            x2,
+                                                            pl,
+                                                            `${k}.${k2}.36`,
+                                                            { m: ["img", "picture"] },
+                                                            (node: Element) => {
+                                                              w(
+                                                                x2,
+                                                                node,
+                                                                x2.c.getPictureProps?.(
+                                                                  it(x2, "block"),
+                                                                ),
+                                                                ["wui-paged-text__picture"],
+                                                              );
+                                                            },
+                                                          );
+                                                        }
+                                                        if (
+                                                          (it(x2, "block") as unknown as Dyn)
+                                                            ?.text !== undefined
+                                                        ) {
+                                                          el(
+                                                            x2,
+                                                            pl,
+                                                            `${k}.${k2}.38`,
+                                                            { m: ["figcaption"] },
+                                                            (node: Element) => {
+                                                              w(x2, node, undefined, [
+                                                                "wui-paged-text__caption",
+                                                              ]);
+                                                            },
+                                                            (pl: Place) => {
+                                                              text(
+                                                                x2,
+                                                                pl,
+                                                                `${k}.${k2}.39`,
+                                                                (it(x2, "block") as unknown as Dyn)
+                                                                  ?.text,
+                                                              );
+                                                            },
+                                                          );
+                                                        } else {
+                                                        }
+                                                      },
+                                                    );
+                                                    hide(x2, [["p", "block"]]);
+                                                  } else {
+                                                    el(
+                                                      x2,
+                                                      pl,
+                                                      `${k}.${k2}.40`,
+                                                      { m: ["p", "block"], g: 1 },
+                                                      (node: Element) => {
+                                                        w(
+                                                          x2,
+                                                          node,
+                                                          x2.c.getBlockProps?.(it(x2, "block")),
+                                                          ["wui-paged-text__block"],
+                                                        );
+                                                      },
+                                                      (pl: Place) => {
+                                                        if (slotted(x2, "default")) {
+                                                          fill(x2, pl, { block: it(x2, "block") });
+                                                        } else {
+                                                          text(
+                                                            x2,
+                                                            pl,
+                                                            `${k}.${k2}.43`,
+                                                            (it(x2, "block") as unknown as Dyn)
+                                                              ?.text,
+                                                          );
+                                                        }
+                                                      },
+                                                    );
+                                                    hide(x2, [
+                                                      ["figure", "block"],
+                                                      ["img", "picture"],
+                                                    ]);
+                                                  }
+                                                  hide(x2, [["hr", "block"]]);
                                                 }
-                                                hide(x2, [["hr", "block"]]);
+                                                hide(x2, [["blockquote", "block"]]);
                                               }
-                                              hide(x2, [["blockquote", "block"]]);
+                                              hide(x2, [["h2", "block"]]);
                                             }
                                             hide(x2, [["h3", "block"]]);
                                           }
@@ -404,7 +450,7 @@ const family: Family = {
                                   el(
                                     x1,
                                     pl,
-                                    `${k}.${k1}.40`,
+                                    `${k}.${k1}.45`,
                                     { m: ["button", "retry"] },
                                     (node: Element) => {
                                       w(x1, node, x1.c.getRetryProps?.(it(x1, "chapter")), [
@@ -412,14 +458,14 @@ const family: Family = {
                                       ]);
                                     },
                                     (pl: Place) => {
-                                      text(x1, pl, `${k}.${k1}.41`, pagedTextStrings.retry);
+                                      text(x1, pl, `${k}.${k1}.46`, pagedTextStrings.retry);
                                     },
                                   );
                                 } else {
                                   el(
                                     x1,
                                     pl,
-                                    `${k}.${k1}.42`,
+                                    `${k}.${k1}.47`,
                                     { m: ["p"] },
                                     (node: Element) => {
                                       w(x1, node, undefined, ["wui-paged-text__loading"], {
@@ -427,13 +473,14 @@ const family: Family = {
                                       });
                                     },
                                     (pl: Place) => {
-                                      text(x1, pl, `${k}.${k1}.43`, x1.c.getLoadingText?.());
+                                      text(x1, pl, `${k}.${k1}.48`, x1.c.getLoadingText?.());
                                     },
                                   );
                                   hide(x1, [["button", "retry"]]);
                                 }
                                 hide(x1, [
                                   ["h3", "block"],
+                                  ["h2", "block"],
                                   ["blockquote", "block"],
                                   ["hr", "block"],
                                   ["figure", "block"],
@@ -459,7 +506,7 @@ const family: Family = {
                 el(
                   x3,
                   pl,
-                  `${k}.${i3}.46`,
+                  `${k}.${i3}.51`,
                   { m: ["div", "selection"], sl: ["selection"] },
                   (node: Element) => {
                     w(x3, node, x3.c.getSelectionProps?.(it(x3, "selected")), [
@@ -469,7 +516,7 @@ const family: Family = {
                 );
               }
             };
-            each3(x, pl, "45", x.c.getSelection?.());
+            each3(x, pl, "50", x.c.getSelection?.());
           } else {
             hide(x, [["div", "selection"]]);
           }
@@ -491,6 +538,8 @@ const family: Family = {
       margin: [4],
       indent: [2, "auto"],
       tapZones: [2, "sides"],
+      line: [4, 0],
+      onPress: [16],
       marks: [24],
       onMarkPress: [16],
       hits: [24],
@@ -543,6 +592,7 @@ const family: Family = {
       ["div", "layer"],
       ["div", "content"],
       ["h3", "block"],
+      ["h2", "block"],
       ["blockquote", "block"],
       ["hr", "block"],
       ["figure", "block"],
@@ -571,9 +621,9 @@ const family: Family = {
       defaultPlace: x.p("defaultPlace"),
       get onPlaceChange() {
         const given = x.p("onPlaceChange") as ((...args: unknown[]) => unknown) | undefined;
-        return (place: unknown) => {
-          x.emit("place-change", { place });
-          return given?.(place);
+        return (place: unknown, reason: unknown) => {
+          x.emit("place-change", { place, ...(reason as object) });
+          return given?.(place, reason);
         };
       },
       get onProgress() {
@@ -605,6 +655,10 @@ const family: Family = {
       margin: () => x.p("margin"),
       indent: () => x.p("indent"),
       tapZones: () => x.p("tapZones"),
+      line: () => x.p("line"),
+      get onPress() {
+        return x.p("onPress");
+      },
       onMiddle: (d?: unknown) => x.emit("middle", d),
       marks: () => x.p("marks"),
       get onMarkPress() {
@@ -638,7 +692,7 @@ export class WuiPagedTextElement extends WuiElement<WuiPagedTextEventMap> {
   declare chapters: readonly TextChapter[];
 
   /** Called with the place as the reader comes to rest at another. */
-  declare onPlaceChange: ((place: TextPlace) => void) | undefined;
+  declare onPlaceChange: ((place: TextPlace, reason: TextPlaceReason) => void) | undefined;
 
   /** Called along with it: how far that is. */
   declare onProgress: ((progress: TextProgress) => void) | undefined;
@@ -669,6 +723,12 @@ export class WuiPagedTextElement extends WuiElement<WuiPagedTextEventMap> {
 
   /** What a press at a side does: turn that way, or forward at both. */
   declare tapZones: "sides" | "forward" | "off";
+
+  /** In a scroll: how far down the view the line is that is read, 0 to 1. */
+  declare line: number;
+
+  /** A press on the words, with their place. Answering `true` takes it over: nothing is turned. */
+  declare onPress: ((place: Required<TextPlace>) => boolean) | undefined;
 
   declare marks: readonly TextMark[] | undefined;
 

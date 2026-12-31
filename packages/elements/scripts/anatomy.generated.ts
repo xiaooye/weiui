@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 20d46acdcb8e0a65
+// @generated 7153cda6b4ccbca5
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -1608,6 +1608,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       offset: "offset",
       eye: "eye",
       label: "label",
+      foundLine: "found-line",
       large: "large",
     },
     properties: ["lines"],
@@ -1625,6 +1626,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       title: "media-title",
       description: "description",
       openLabel: "open-label",
+      coverSize: "cover-size",
       showTime: "show-time",
     },
     properties: [],
@@ -1637,6 +1639,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
       { slot: "title" },
       { slot: "description" },
+      { slot: "aside", attrs: { "data-part": "actions" } },
+      { slot: "middle", attrs: { "data-part": "actions" } },
       { slot: "default" },
     ],
     parts: {},
@@ -1839,6 +1843,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       margin: "margin",
       indent: "indent",
       tapZones: "tap-zones",
+      line: "line",
       hit: "hit",
       pace: "pace",
       speed: "speed",
@@ -1851,6 +1856,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       "onProgress",
       "onNeed",
       "onPastEnd",
+      "onPress",
       "marks",
       "onMarkPress",
       "hits",
@@ -2066,8 +2072,14 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     name: "ReaderProgress",
     tag: "wui-reader-progress",
     file: "reader-progress",
-    attributes: { value: "value", chapter: "chapter", remaining: "remaining", quiet: "quiet" },
-    properties: ["formatValue", "onSeek"],
+    attributes: {
+      value: "value",
+      step: "step",
+      chapter: "chapter",
+      remaining: "remaining",
+      quiet: "quiet",
+    },
+    properties: ["formatValue", "onSeek", "onPull"],
     parts: {},
   },
   ScrollArea: {
@@ -2083,6 +2095,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       inset: "inset",
       gap: "gap",
       insetBlock: "inset-block",
+      align: "align",
       itemHeight: "item-height",
       itemWidth: "item-width",
       maxHeight: "max-height",
@@ -2305,9 +2318,14 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       interactive: "interactive",
       target: "target",
       targetStep: "target-step",
+      targetSnap: "target-snap",
+      targetLabel: "target-label",
+      floor: "floor",
+      bare: "bare",
       label: "label",
       height: "height",
       color: "color",
+      markLowest: "mark-lowest",
       filled: "filled",
     },
     properties: ["formatValue"],

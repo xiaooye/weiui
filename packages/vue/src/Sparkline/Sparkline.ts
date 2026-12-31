@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sparkline.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 46ad062df36dfbe1
+// @generated 8ae0926b62e37f4c
 import { createSparklineController, type SparklineController } from "@weiui/core";
 import { defineComponent, h, type PropType } from "vue";
 import { useConfig } from "../binding/config";
@@ -29,6 +29,17 @@ export const Sparkline = /* @__PURE__ */ defineComponent({
     target: Number,
     /** What a moved target is a whole number of. */
     targetStep: { type: Number, default: 1 },
+    /** Values a dragged target catches on: the lowest price there was. */
+    targetSnap: { type: Array as PropType<readonly number[]> },
+    /** What the target is, before its value. */
+    targetLabel: String,
+    /** The lowest value there is room for: under a line that never comes near it there is a gap. */
+    floor: Number,
+    /**
+     * A drawing alone, from edge to edge: no mark, no points to read, nothing for a screen
+     * reader.
+     */
+    bare: Boolean,
     /** What it shows, for a screen reader. */
     label: String,
     /** A value as text. */
@@ -40,6 +51,8 @@ export const Sparkline = /* @__PURE__ */ defineComponent({
       type: String as PropType<"default" | "primary" | "success" | "warning" | "destructive">,
       default: "default",
     },
+    /** A ring at its lowest value. */
+    markLowest: Boolean,
     /** A faint ground under its line. */
     filled: Boolean,
   },
@@ -58,6 +71,10 @@ export const Sparkline = /* @__PURE__ */ defineComponent({
           ? (target: number) => emit("targetChange", target)
           : undefined,
         targetStep: () => props.targetStep,
+        targetSnap: () => props.targetSnap,
+        targetLabel: () => props.targetLabel,
+        floor: () => props.floor,
+        bare: () => props.bare,
         label: () => props.label,
         get formatValue() {
           return props.formatValue;
@@ -80,17 +97,29 @@ export const Sparkline = /* @__PURE__ */ defineComponent({
                 props.color !== undefined &&
                 `wui-sparkline--${props.color}`,
               props.filled && "wui-sparkline--filled",
+              props.bare && "wui-sparkline--bare",
               attrs.class,
             ],
           },
           { "--wui-sparkline-height": props.height },
         ),
         [
-          h(
-            "div",
-            { ...partProps(controller.getPlotProps()), class: "wui-sparkline__plot" },
-            h("div", { ...partProps(controller.getMarkProps()), class: "wui-sparkline__mark" }),
-          ),
+          h("div", { ...partProps(controller.getPlotProps()), class: "wui-sparkline__plot" }, [
+            !props.bare
+              ? [
+                  props.markLowest
+                    ? h("div", {
+                        ...partProps(controller.getLowestProps()),
+                        class: "wui-sparkline__lowest",
+                      })
+                    : null,
+                  h("div", {
+                    ...partProps(controller.getMarkProps()),
+                    class: "wui-sparkline__mark",
+                  }),
+                ]
+              : null,
+          ]),
           binding.state.value.point !== undefined
             ? h(
                 "div",

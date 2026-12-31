@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sparkline.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6ff26ea52fbefcc2
+// @generated b18ed2af6b6c6fcf
 "use client";
 import type { SparklineController } from "@weiui/core";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -19,17 +19,22 @@ const SparklineContext = /* @__PURE__ */ createContext<{
 export interface SparklineProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
+    | "bare"
     | "children"
     | "color"
     | "filled"
+    | "floor"
     | "formatValue"
     | "height"
     | "interactive"
     | "label"
     | "labels"
+    | "markLowest"
     | "onTargetChange"
     | "shape"
     | "target"
+    | "targetLabel"
+    | "targetSnap"
     | "targetStep"
     | "values"
   > {
@@ -44,6 +49,14 @@ export interface SparklineProps
   target?: number;
   /** What a moved target is a whole number of. */
   targetStep?: number;
+  /** Values a dragged target catches on: the lowest price there was. */
+  targetSnap?: readonly number[];
+  /** What the target is, before its value. */
+  targetLabel?: string;
+  /** The lowest value there is room for: under a line that never comes near it there is a gap. */
+  floor?: number;
+  /** A drawing alone, from edge to edge: no mark, no points to read, nothing for a screen reader. */
+  bare?: boolean;
   /** What it shows, for a screen reader. */
   label?: string;
   /** A value as text. */
@@ -52,6 +65,8 @@ export interface SparklineProps
   height?: number;
   /** Its colour: how what it shows is. */
   color?: "default" | "primary" | "success" | "warning" | "destructive";
+  /** A ring at its lowest value. */
+  markLowest?: boolean;
   /** A faint ground under its line. */
   filled?: boolean;
   /** Called with the target once it is moved, by a finger, a mouse or the keys: it can be then. */
@@ -73,10 +88,15 @@ export const Sparkline = /* @__PURE__ */ Object.assign(
       interactive = false,
       target,
       targetStep = 1,
+      targetSnap,
+      targetLabel,
+      floor,
+      bare = false,
       label,
       formatValue,
       height = 48,
       color = "default",
+      markLowest = false,
       filled = false,
       onTargetChange,
       children,
@@ -95,6 +115,10 @@ export const Sparkline = /* @__PURE__ */ Object.assign(
       onTargetChange:
         onTargetChange !== undefined ? (target: number) => onTargetChange?.(target) : undefined,
       targetStep,
+      targetSnap,
+      targetLabel,
+      floor,
+      bare,
       label,
       formatValue,
     });
@@ -113,6 +137,7 @@ export const Sparkline = /* @__PURE__ */ Object.assign(
             "wui-sparkline",
             !(color === "default") && color !== undefined && `wui-sparkline--${color}`,
             filled && "wui-sparkline--filled",
+            bare && "wui-sparkline--bare",
             className,
           )}
         >
@@ -120,10 +145,20 @@ export const Sparkline = /* @__PURE__ */ Object.assign(
             {...domProps<ComponentPropsWithoutRef<"div">>(controller.getPlotProps())}
             className="wui-sparkline__plot"
           >
-            <div
-              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getMarkProps())}
-              className="wui-sparkline__mark"
-            />
+            {!bare ? (
+              <>
+                {markLowest ? (
+                  <div
+                    {...domProps<ComponentPropsWithoutRef<"div">>(controller.getLowestProps())}
+                    className="wui-sparkline__lowest"
+                  />
+                ) : null}
+                <div
+                  {...domProps<ComponentPropsWithoutRef<"div">>(controller.getMarkProps())}
+                  className="wui-sparkline__mark"
+                />
+              </>
+            ) : null}
           </div>
           {controller.getState().point != null ? (
             <div

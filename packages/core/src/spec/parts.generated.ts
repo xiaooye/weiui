@@ -327,7 +327,7 @@ export const componentParts = {
     "hiddenInput",
   ],
   "source-card": ["root", "icon", "title", "host", "kind", "newTab"],
-  sparkline: ["root", "plot", "mark", "readout", "target"],
+  sparkline: ["root", "plot", "mark", "lowest", "readout", "target"],
   "speed-dial": ["root", "trigger", "menu", "action"],
   splitter: ["root", "panel", "handle"],
   stepper: ["root", "step", "separator"],

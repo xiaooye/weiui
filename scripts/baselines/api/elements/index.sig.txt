@@ -619,6 +619,7 @@ WuiListItemEventMap.select	select: CustomEvent<unknown>
 WuiLyricsElement	class WuiLyricsElement extends WuiElement<WuiLyricsEventMap>
 WuiLyricsElement.eye	eye: number
 WuiLyricsElement.family	static readonly family: Family
+WuiLyricsElement.foundLine	foundLine: number | undefined
 WuiLyricsElement.label	label: string | undefined
 WuiLyricsElement.large	large: boolean
 WuiLyricsElement.lines	lines: readonly LyricsLine[]
@@ -626,9 +627,11 @@ WuiLyricsElement.offset	offset: number
 WuiLyricsElement.position	position: number | undefined
 WuiLyricsElement.rate	rate: number
 WuiLyricsEventMap	interface WuiLyricsEventMap extends HTMLElementEventMap
+WuiLyricsEventMap.eyeLineChange	eyeLineChange: CustomEvent<unknown>
 WuiLyricsEventMap.followChange	followChange: CustomEvent<unknown>
 WuiLyricsEventMap.seek	seek: CustomEvent<unknown>
 WuiMediaBarElement	class WuiMediaBarElement extends WuiElement<WuiMediaBarEventMap>
+WuiMediaBarElement.coverSize	coverSize: number
 WuiMediaBarElement.description	description: string | undefined
 WuiMediaBarElement.duration	duration: number | undefined
 WuiMediaBarElement.family	static readonly family: Family
@@ -743,6 +746,7 @@ WuiPagedTextElement.hits	hits: readonly TextSpan[] | undefined
 WuiPagedTextElement.indent	indent: "auto" | "in" | "none"
 WuiPagedTextElement.label	label: string | undefined
 WuiPagedTextElement.layout	layout: PagedTextLayout
+WuiPagedTextElement.line	line: number
 WuiPagedTextElement.lineHeight	lineHeight: number
 WuiPagedTextElement.margin	margin: number | undefined
 WuiPagedTextElement.marks	marks: readonly TextMark[] | undefined
@@ -750,7 +754,8 @@ WuiPagedTextElement.measure	measure: number
 WuiPagedTextElement.onMarkPress	onMarkPress: ((id: string) => void) | undefined
 WuiPagedTextElement.onNeed	onNeed: ((chapter: string) => void) | undefined
 WuiPagedTextElement.onPastEnd	onPastEnd: ((way: 1 | -1) => void) | undefined
-WuiPagedTextElement.onPlaceChange	onPlaceChange: ((place: TextPlace) => void) | undefined
+WuiPagedTextElement.onPlaceChange	onPlaceChange: ((place: TextPlace, reason: TextPlaceReason) => void) | undefined
+WuiPagedTextElement.onPress	onPress: ((place: Required<TextPlace>) => boolean) | undefined
 WuiPagedTextElement.onProgress	onProgress: ((progress: TextProgress) => void) | undefined
 WuiPagedTextElement.pace	pace: number | undefined
 WuiPagedTextElement.paused	paused: boolean
@@ -762,7 +767,7 @@ WuiPagedTextEventMap	interface WuiPagedTextEventMap extends HTMLElementEventMap
 WuiPagedTextEventMap."mark-press"	"mark-press": CustomEvent<{ id: string; }>
 WuiPagedTextEventMap."need-chapter"	"need-chapter": CustomEvent<{ chapter: string; }>
 WuiPagedTextEventMap."past-end"	"past-end": CustomEvent<{ way: 1 | -1; }>
-WuiPagedTextEventMap."place-change"	"place-change": CustomEvent<{ place: TextPlace; }>
+WuiPagedTextEventMap."place-change"	"place-change": CustomEvent<{ place: TextPlace; } & TextPlaceReason>
 WuiPagedTextEventMap."reading-progress"	"reading-progress": CustomEvent<{ progress: TextProgress; }>
 WuiPagedTextEventMap.middle	middle: CustomEvent<unknown>
 WuiPaginationElement	class WuiPaginationElement extends WuiElement<WuiPaginationEventMap>
@@ -880,13 +885,17 @@ WuiReaderProgressElement	class WuiReaderProgressElement extends WuiElement<WuiRe
 WuiReaderProgressElement.chapter	chapter: string | undefined
 WuiReaderProgressElement.family	static readonly family: Family
 WuiReaderProgressElement.formatValue	formatValue: ((value: number) => string) | undefined
+WuiReaderProgressElement.onPull	onPull: ((value: number | undefined) => void) | undefined
 WuiReaderProgressElement.onSeek	onSeek: ((value: number) => void) | undefined
 WuiReaderProgressElement.quiet	quiet: boolean
 WuiReaderProgressElement.remaining	remaining: string | undefined
+WuiReaderProgressElement.step	step: number
 WuiReaderProgressElement.value	value: number
 WuiReaderProgressEventMap	interface WuiReaderProgressEventMap extends HTMLElementEventMap
+WuiReaderProgressEventMap."pull-share"	"pull-share": CustomEvent<{ value: number | undefined; }>
 WuiReaderProgressEventMap."seek-share"	"seek-share": CustomEvent<{ value: number; }>
 WuiScrollAreaElement	class WuiScrollAreaElement extends WuiElement<WuiScrollAreaEventMap>
+WuiScrollAreaElement.align	align: "start" | "center" | "end" | undefined
 WuiScrollAreaElement.anchor	anchor: ScrollPlace | null | undefined
 WuiScrollAreaElement.axis	axis: ScrollAxis
 WuiScrollAreaElement.controls	controls: boolean
@@ -1007,16 +1016,21 @@ WuiSliderEventMap.valueCommit	valueCommit: CustomEvent<unknown>
 WuiSpacerElement	class WuiSpacerElement extends WuiVisualElement
 WuiSpacerElement.family	static readonly family: VisualFamily
 WuiSparklineElement	class WuiSparklineElement extends WuiElement<WuiSparklineEventMap>
+WuiSparklineElement.bare	bare: boolean
 WuiSparklineElement.color	color: "default" | "primary" | "success" | "warning" | "destructive"
 WuiSparklineElement.family	static readonly family: Family
 WuiSparklineElement.filled	filled: boolean
+WuiSparklineElement.floor	floor: number | undefined
 WuiSparklineElement.formatValue	formatValue: ((value: number) => string) | undefined
 WuiSparklineElement.height	height: number
 WuiSparklineElement.interactive	interactive: boolean
 WuiSparklineElement.label	label: string | undefined
 WuiSparklineElement.labels	labels: readonly string[] | undefined
+WuiSparklineElement.markLowest	markLowest: boolean
 WuiSparklineElement.shape	shape: "line" | "step"
 WuiSparklineElement.target	target: number | undefined
+WuiSparklineElement.targetLabel	targetLabel: string | undefined
+WuiSparklineElement.targetSnap	targetSnap: readonly number[] | undefined
 WuiSparklineElement.targetStep	targetStep: number
 WuiSparklineElement.values	values: readonly number[]
 WuiSparklineEventMap	interface WuiSparklineEventMap extends HTMLElementEventMap
@@ -1532,6 +1546,7 @@ internal:TabsOrientation	as in core/index.sig.txt
 internal:TextChapter	as in core/index.sig.txt
 internal:TextMark	as in core/index.sig.txt
 internal:TextPlace	as in core/index.sig.txt
+internal:TextPlaceReason	as in core/index.sig.txt
 internal:TextProgress	as in core/index.sig.txt
 internal:TextSpan	as in core/index.sig.txt
 internal:ThreadComment	as in core/index.sig.txt

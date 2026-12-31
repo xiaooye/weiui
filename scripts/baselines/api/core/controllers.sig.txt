@@ -1042,6 +1042,7 @@ LyricsController.getViewportProps	getViewportProps(): WeiDOMProps
 LyricsController.getWordProps	getWordProps(): WeiDOMProps
 LyricsController.isTimed	isTimed(): boolean
 LyricsController.resume	resume(): void
+LyricsController.showFound	showFound(): void
 LyricsController.sync	sync(): void
 LyricsController.watch	watch(viewport: unknown): () => void
 LyricsLine	interface LyricsLine
@@ -1052,9 +1053,11 @@ LyricsLine.translation	translation?: string
 LyricsLine.words	words?: readonly LyricsWord[]
 LyricsOptions	interface LyricsOptions extends LocalizedOptions<LyricsStrings>
 LyricsOptions.eye	eye?: Live<number | undefined>
+LyricsOptions.foundLine	foundLine?: Live<number | undefined>
 LyricsOptions.label	label?: Live<string | undefined>
 LyricsOptions.lines	lines: Live<readonly LyricsLine[] | undefined>
 LyricsOptions.offset	offset?: Live<number | undefined>
+LyricsOptions.onEyeLineChange	onEyeLineChange?: (line: number | undefined) => void
 LyricsOptions.onFollowChange	onFollowChange?: (following: boolean) => void
 LyricsOptions.onSeek	onSeek?: (position: number) => void
 LyricsOptions.position	position?: Live<number | undefined>
@@ -1066,6 +1069,7 @@ LyricsWord.at	at: number
 LyricsWord.text	text: string
 LyricsWord.until	until?: number
 MediaBarController	interface MediaBarController
+MediaBarController.formatTime	formatTime(seconds: number): string
 MediaBarController.getDurationText	getDurationText(): string
 MediaBarController.getProgressLabel	getProgressLabel(): string
 MediaBarController.getRootProps	getRootProps(): WeiDOMProps
@@ -1371,6 +1375,7 @@ PagedTextController.getTrackProps	getTrackProps(): WeiDOMProps
 PagedTextController.goTo	goTo(place: TextPlace): void
 PagedTextController.goToShare	goToShare(chapter: string, share: number): void
 PagedTextController.isScroll	isScroll(): boolean
+PagedTextController.isTitled	isTitled(chapter: TextChapter): boolean
 PagedTextController.observe	observe(root: unknown): () => void
 PagedTextController.paint	paint(): void
 PagedTextController.rendered	rendered(): void
@@ -1387,6 +1392,7 @@ PagedTextOptions.hits	hits?: Live<readonly TextSpan[] | undefined>
 PagedTextOptions.indent	indent?: Live<"auto" | "in" | "none" | undefined>
 PagedTextOptions.label	label?: Live<string | undefined>
 PagedTextOptions.layout	layout?: Live<PagedTextLayout | undefined>
+PagedTextOptions.line	line?: Live<number | undefined>
 PagedTextOptions.lineHeight	lineHeight?: Live<number | undefined>
 PagedTextOptions.margin	margin?: Live<number | undefined>
 PagedTextOptions.marks	marks?: Live<readonly TextMark[] | undefined>
@@ -1395,7 +1401,8 @@ PagedTextOptions.onMarkPress	onMarkPress?: (id: string) => void
 PagedTextOptions.onMiddle	onMiddle?: () => void
 PagedTextOptions.onNeed	onNeed?: (chapter: string) => void
 PagedTextOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
-PagedTextOptions.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
+PagedTextOptions.onPlaceChange	onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void
+PagedTextOptions.onPress	onPress?: (place: Required<TextPlace>) => boolean | undefined
 PagedTextOptions.onProgress	onProgress?: (progress: TextProgress) => void
 PagedTextOptions.pace	pace?: Live<number | undefined>
 PagedTextOptions.paused	paused?: Live<boolean | undefined>
@@ -1404,6 +1411,7 @@ PagedTextOptions.spoken	spoken?: Live<TextSpan | undefined>
 PagedTextOptions.tapZones	tapZones?: Live<"sides" | "forward" | "off" | undefined>
 PagedTextState	interface PagedTextState
 PagedTextState.chapter	chapter: number
+PagedTextState.from	from: number
 PagedTextState.selection	selection: TextSelection | undefined
 PaginationController	interface PaginationController extends Controller<PaginationState>
 PaginationController.getEllipsisProps	getEllipsisProps(): WeiDOMProps
@@ -1545,7 +1553,9 @@ ReaderProgressController.getRootProps	getRootProps(): WeiDOMProps
 ReaderProgressController.getText	getText(): string
 ReaderProgressOptions	interface ReaderProgressOptions extends LocalizedOptions<ReaderProgressStrings>
 ReaderProgressOptions.formatValue	formatValue?: (value: number) => string
+ReaderProgressOptions.onPull	onPull?: (value: number | undefined) => void
 ReaderProgressOptions.onSeek	onSeek?: (value: number) => void
+ReaderProgressOptions.step	step?: Live<number | undefined>
 ReaderProgressOptions.value	value: Live<number>
 ReaderProgressState	interface ReaderProgressState
 ReaderProgressState.pulled	pulled: number | undefined
@@ -1813,6 +1823,7 @@ SliderState.values	values: readonly number[]
 SliderValue	type SliderValue = number | readonly number[]
 SliderVariant	type SliderVariant = "track" | "line"
 SparklineController	interface SparklineController extends Controller<SparklineState>
+SparklineController.getLowestProps	getLowestProps(): WeiDOMProps
 SparklineController.getMarkProps	getMarkProps(): WeiDOMProps
 SparklineController.getPlotProps	getPlotProps(): WeiDOMProps
 SparklineController.getReadout	getReadout(): string
@@ -1822,6 +1833,8 @@ SparklineController.getTargetProps	getTargetProps(): WeiDOMProps
 SparklineController.getTargetText	getTargetText(): string
 SparklineController.hasTarget	hasTarget(): boolean
 SparklineOptions	interface SparklineOptions extends LocalizedOptions<SparklineStrings>
+SparklineOptions.bare	bare?: Live<boolean>
+SparklineOptions.floor	floor?: Live<number | undefined>
 SparklineOptions.formatValue	formatValue?: (value: number) => string
 SparklineOptions.interactive	interactive?: Live<boolean>
 SparklineOptions.label	label?: Live<string | undefined>
@@ -1829,6 +1842,8 @@ SparklineOptions.labels	labels?: Live<readonly string[] | undefined>
 SparklineOptions.onTargetChange	onTargetChange?: (target: number) => void
 SparklineOptions.shape	shape?: Live<"line" | "step" | undefined>
 SparklineOptions.target	target?: Live<number | undefined>
+SparklineOptions.targetLabel	targetLabel?: Live<string | undefined>
+SparklineOptions.targetSnap	targetSnap?: Live<readonly number[] | undefined>
 SparklineOptions.targetStep	targetStep?: Live<number | undefined>
 SparklineOptions.values	values: Live<readonly number[] | undefined>
 SparklineState	interface SparklineState
@@ -1956,7 +1971,7 @@ TabsState.value	value: string
 TextBlock	interface TextBlock
 TextBlock.alt	alt?: string
 TextBlock.id	id: string
-TextBlock.kind	kind?: "text" | "heading" | "quote" | "picture" | "line"
+TextBlock.kind	kind?: "text" | "title" | "heading" | "quote" | "picture" | "line"
 TextBlock.ratio	ratio?: number
 TextBlock.src	src?: string
 TextBlock.text	text?: string
@@ -1968,11 +1983,13 @@ TextChapter.title	title?: string
 TextMark	interface TextMark extends TextSpan
 TextMark.color	color?: TextMarkColor
 TextMark.id	id: string
+TextMark.title	title?: string
 TextMarkColor	type TextMarkColor = "yellow" | "green" | "blue" | "pink" | "line"
 TextPlace	interface TextPlace
 TextPlace.block	block?: string
 TextPlace.chapter	chapter: string
 TextPlace.offset	offset?: number
+TextPlaceReason	type TextPlaceReason = "hand" | "auto" | "voice" | "goTo" | "layout"
 TextProgress	interface TextProgress
 TextProgress.chapter	chapter: string
 TextProgress.index	index: number

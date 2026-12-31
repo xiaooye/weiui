@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sparkline.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 24bb24d78e7cad28
+// @generated a8d20de78a9ae2a1
 import { sparklineStrings } from "@weiui/core";
 import { createSparklineController } from "@weiui/core/controllers";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
@@ -41,6 +41,7 @@ const family: Family = {
                   : `wui-sparkline--${x.p("color")}`
                 : undefined,
               x.p("filled") ? "wui-sparkline--filled" : undefined,
+              x.p("bare") ? "wui-sparkline--bare" : undefined,
             ],
             { s: { "--wui-sparkline-height": x.p("height") } },
           );
@@ -50,28 +51,48 @@ const family: Family = {
             x,
             pl,
             "2",
-            { m: ["div", "plot"], q: [["div", "mark"]] },
+            {
+              m: ["div", "plot"],
+              q: [
+                ["div", "lowest"],
+                ["div", "mark"],
+              ],
+            },
             (node: Element) => {
               w(x, node, x.c.getPlotProps?.(), ["wui-sparkline__plot"]);
             },
             (pl: Place) => {
-              el(x, pl, "3", { m: ["div", "mark"] }, (node: Element) => {
-                w(x, node, x.c.getMarkProps?.(), ["wui-sparkline__mark"]);
-              });
+              if (!x.p("bare")) {
+                if (x.p("markLowest")) {
+                  el(x, pl, "5", { m: ["div", "lowest"] }, (node: Element) => {
+                    w(x, node, x.c.getLowestProps?.(), ["wui-sparkline__lowest"]);
+                  });
+                } else {
+                  hide(x, [["div", "lowest"]]);
+                }
+                el(x, pl, "6", { m: ["div", "mark"] }, (node: Element) => {
+                  w(x, node, x.c.getMarkProps?.(), ["wui-sparkline__mark"]);
+                });
+              } else {
+                hide(x, [
+                  ["div", "lowest"],
+                  ["div", "mark"],
+                ]);
+              }
             },
           );
           if (x.c.getState?.().point !== undefined) {
             el(
               x,
               pl,
-              "5",
+              "8",
               { m: ["div", "readout"] },
               (node: Element) => {
                 w(x, node, x.c.getReadoutProps?.(), ["wui-sparkline__readout"]);
               },
               (pl: Place) => {
-                el(x, pl, "6", { m: ["span"] }, undefined, (pl: Place) => {
-                  text(x, pl, "7", x.c.getReadout?.());
+                el(x, pl, "9", { m: ["span"] }, undefined, (pl: Place) => {
+                  text(x, pl, "10", x.c.getReadout?.());
                 });
               },
             );
@@ -82,7 +103,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "9",
+              "12",
               { m: ["div", "target"] },
               (node: Element) => {
                 w(x, node, x.c.getTargetProps?.(), ["wui-sparkline__target"]);
@@ -91,13 +112,13 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "10",
+                  "13",
                   { m: ["span"] },
                   (node: Element) => {
                     w(x, node, undefined, ["wui-sparkline__target-label"]);
                   },
                   (pl: Place) => {
-                    text(x, pl, "11", x.c.getTargetText?.());
+                    text(x, pl, "14", x.c.getTargetText?.());
                   },
                 );
               },
@@ -115,14 +136,19 @@ const family: Family = {
       interactive: [1, false],
       target: [4],
       targetStep: [4, 1],
+      targetSnap: [12],
+      targetLabel: [2],
+      floor: [4],
+      bare: [1, false],
       label: [2],
       formatValue: [16],
       height: [4, 48],
       color: [2, "default"],
+      markLowest: [1, false],
       filled: [1, false],
     },
   },
-  k: ["mark", "plot", "readout", "root", "target"],
+  k: ["lowest", "mark", "plot", "readout", "root", "target"],
   ctl: (x: X) =>
     createSparklineController({
       values: () => x.p("values"),
@@ -134,6 +160,10 @@ const family: Family = {
         return ls(x, "targetChange") ? (d?: unknown) => x.emit("targetChange", d) : undefined;
       },
       targetStep: () => x.p("targetStep"),
+      targetSnap: () => x.p("targetSnap"),
+      targetLabel: () => x.p("targetLabel"),
+      floor: () => x.p("floor"),
+      bare: () => x.p("bare"),
       label: () => x.p("label"),
       get formatValue() {
         return x.p("formatValue");
@@ -169,6 +199,20 @@ export class WuiSparklineElement extends WuiElement<WuiSparklineEventMap> {
   /** What a moved target is a whole number of. */
   declare targetStep: number;
 
+  /** Values a dragged target catches on: the lowest price there was. */
+  declare targetSnap: readonly number[] | undefined;
+
+  /** What the target is, before its value. */
+  declare targetLabel: string | undefined;
+
+  /** The lowest value there is room for: under a line that never comes near it there is a gap. */
+  declare floor: number | undefined;
+
+  /**
+   * A drawing alone, from edge to edge: no mark, no points to read, nothing for a screen reader.
+   */
+  declare bare: boolean;
+
   /** What it shows, for a screen reader. */
   declare label: string | undefined;
 
@@ -180,6 +224,9 @@ export class WuiSparklineElement extends WuiElement<WuiSparklineEventMap> {
 
   /** Its colour: how what it shows is. */
   declare color: "default" | "primary" | "success" | "warning" | "destructive";
+
+  /** A ring at its lowest value. */
+  declare markLowest: boolean;
 
   /** A faint ground under its line. */
   declare filled: boolean;

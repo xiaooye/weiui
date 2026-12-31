@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/scroll-area.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated cf0deb03c082fdb2 -->
+<!-- @generated e486400b63464da7 -->
 <!--
 @component
 A part of the page that scrolls by itself. It fills the height it is given, and remembers which item its reader was at.
@@ -32,6 +32,7 @@ let {
   inset,
   gap,
   insetBlock,
+  align,
   itemHeight,
   itemWidth,
   maxHeight,
@@ -91,7 +92,8 @@ useSync(
     (maxHeight !== undefined) && "wui-scroll-area--bounded",
     (controls && (axis === "x")) && "wui-scroll-area--controls",
     ((axis === "x") && ((gap !== undefined) || (itemWidth !== undefined))) && "wui-scroll-area--lane",
-    (((axis === "x") && ((gap !== undefined) || (itemWidth !== undefined))) && (itemHeight !== undefined)) && "wui-scroll-area--sparing",
+    (((axis === "x") && ((gap !== undefined) || (itemWidth !== undefined))) && (align !== undefined)) && align !== undefined && `wui-scroll-area--align-${align}`,
+    (((axis === "x") && ((gap !== undefined) || (itemWidth !== undefined))) && (itemHeight !== undefined) && (itemWidth !== undefined)) && "wui-scroll-area--sparing",
     fade && "wui-scroll-area--fade",
     gutter && "wui-scroll-area--gutter",
     snap !== undefined && `wui-scroll-area--snap-${snap}`,

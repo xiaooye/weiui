@@ -28,8 +28,13 @@ const block = item("block");
 const selection = item("selected");
 const kind = get(block, "kind");
 const words = when(slotted(), [slot({ scope: { block } })], [text(get(block, "text"))]);
-const paragraph = (tag: string) =>
-  el(tag, { part: "block", args: [block], class: ["wui-paged-text__block"], children: [words] });
+const paragraph = (tag: string, more: readonly string[] = []) =>
+  el(tag, {
+    part: "block",
+    args: [block],
+    class: ["wui-paged-text__block", ...more],
+    children: [words],
+  });
 
 export const pagedText = blueprint({
   name: "PagedText",
@@ -50,6 +55,8 @@ export const pagedText = blueprint({
     margin: asProp(),
     indent: asProp(),
     tapZones: asProp(),
+    line: asProp(),
+    onPress: asProp(),
     onMiddle: from(emit("middle")),
     marks: asProp(),
     onMarkPress: asProp({ event: "mark-press" }),
@@ -115,7 +122,7 @@ export const pagedText = blueprint({
                           class: ["wui-paged-text__content"],
                           kept: list(get(chapter, "id"), chapter, call("getDrawn", chapter)),
                           children: [
-                            when(defined(get(chapter, "title")), [
+                            when(call("isTitled", chapter), [
                               el("h2", {
                                 class: ["wui-paged-text__title"],
                                 children: [text(get(chapter, "title"))],
@@ -133,53 +140,63 @@ export const pagedText = blueprint({
                                       [paragraph("h3")],
                                       [
                                         when(
-                                          eq(kind, "quote"),
-                                          [paragraph("blockquote")],
+                                          eq(kind, "title"),
+                                          [paragraph("h2", ["wui-paged-text__title"])],
                                           [
                                             when(
-                                              eq(kind, "line"),
-                                              [
-                                                el("hr", {
-                                                  part: "block",
-                                                  args: [block],
-                                                  class: ["wui-paged-text__block"],
-                                                }),
-                                              ],
+                                              eq(kind, "quote"),
+                                              [paragraph("blockquote")],
                                               [
                                                 when(
-                                                  eq(kind, "picture"),
+                                                  eq(kind, "line"),
                                                   [
-                                                    el("figure", {
+                                                    el("hr", {
                                                       part: "block",
                                                       args: [block],
                                                       class: ["wui-paged-text__block"],
-                                                      children: [
-                                                        when(
-                                                          slotted("picture"),
-                                                          [
-                                                            slot({
-                                                              name: "picture",
-                                                              scope: { block },
-                                                            }),
-                                                          ],
-                                                          [
-                                                            el("img", {
-                                                              part: "picture",
-                                                              args: [block],
-                                                              class: ["wui-paged-text__picture"],
-                                                            }),
-                                                          ],
-                                                        ),
-                                                        when(defined(get(block, "text")), [
-                                                          el("figcaption", {
-                                                            class: ["wui-paged-text__caption"],
-                                                            children: [text(get(block, "text"))],
-                                                          }),
-                                                        ]),
-                                                      ],
                                                     }),
                                                   ],
-                                                  [paragraph("p")],
+                                                  [
+                                                    when(
+                                                      eq(kind, "picture"),
+                                                      [
+                                                        el("figure", {
+                                                          part: "block",
+                                                          args: [block],
+                                                          class: ["wui-paged-text__block"],
+                                                          children: [
+                                                            when(
+                                                              slotted("picture"),
+                                                              [
+                                                                slot({
+                                                                  name: "picture",
+                                                                  scope: { block },
+                                                                }),
+                                                              ],
+                                                              [
+                                                                el("img", {
+                                                                  part: "picture",
+                                                                  args: [block],
+                                                                  class: [
+                                                                    "wui-paged-text__picture",
+                                                                  ],
+                                                                }),
+                                                              ],
+                                                            ),
+                                                            when(defined(get(block, "text")), [
+                                                              el("figcaption", {
+                                                                class: ["wui-paged-text__caption"],
+                                                                children: [
+                                                                  text(get(block, "text")),
+                                                                ],
+                                                              }),
+                                                            ]),
+                                                          ],
+                                                        }),
+                                                      ],
+                                                      [paragraph("p")],
+                                                    ),
+                                                  ],
                                                 ),
                                               ],
                                             ),

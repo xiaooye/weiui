@@ -820,10 +820,12 @@ ListItem.$slots.title	title?: () => VNode[]
 ListItem.$slots.trailing	trailing?: () => VNode[]
 Lyrics	const Lyrics: Vue component
 Lyrics.$props.eye	eye?: number
+Lyrics.$props.foundLine	foundLine?: number
 Lyrics.$props.label	label?: string
 Lyrics.$props.large	large?: boolean
 Lyrics.$props.lines	lines: ReadonlyArray<LyricsLine>
 Lyrics.$props.offset	offset?: number
+Lyrics.$props.onEyeLineChange	onEyeLineChange?: (_line: number | undefined) => any
 Lyrics.$props.onFollowChange	onFollowChange?: (_following: boolean) => any
 Lyrics.$props.onSeek	onSeek?: (_position: number) => any
 Lyrics.$props.position	position?: number
@@ -836,6 +838,7 @@ LyricsLine.text	text: string
 LyricsLine.translation	translation?: string
 LyricsLine.words	words?: readonly LyricsWord[]
 MediaBar	const MediaBar: Vue component
+MediaBar.$props.coverSize	coverSize?: number
 MediaBar.$props.description	description?: string
 MediaBar.$props.duration	duration?: number
 MediaBar.$props.onNext	onNext?: () => any
@@ -847,9 +850,11 @@ MediaBar.$props.position	position?: number
 MediaBar.$props.rate	rate?: number
 MediaBar.$props.showTime	showTime?: boolean
 MediaBar.$props.title	title?: string
+MediaBar.$slots.aside	aside?: () => VNode[]
 MediaBar.$slots.cover	cover?: () => VNode[]
 MediaBar.$slots.default	default?: () => VNode[]
 MediaBar.$slots.description	description?: () => VNode[]
+MediaBar.$slots.middle	middle?: () => VNode[]
 MediaBar.$slots.title	title?: () => VNode[]
 MediaViewer	const MediaViewer: WithMethods<typeof MediaViewerComponent, Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close" | "getPlace" | "getScroller" | "setChrome">>
 Menu	const Menu: Vue component
@@ -1080,15 +1085,18 @@ Rating.$slots.icon	icon?: (scope: { star: NonNullable<readonly number[]> extends
 ReaderProgress	const ReaderProgress: Vue component
 ReaderProgress.$props.chapter	chapter?: string
 ReaderProgress.$props.formatValue	formatValue?: (value: number) => string
+ReaderProgress.$props.onPull	onPull?: (value: number | undefined) => void
 ReaderProgress.$props.onSeek	onSeek?: (value: number) => void
 ReaderProgress.$props.quiet	quiet?: boolean
 ReaderProgress.$props.remaining	remaining?: string
+ReaderProgress.$props.step	step?: number
 ReaderProgress.$props.value	value: number
 ReorderMove	interface ReorderMove
 ReorderMove.from	from: number
 ReorderMove.to	to: number
 RoomSize	type RoomSize = keyof typeof ROOM_SIZES
 ScrollArea	const ScrollArea: Vue component
+ScrollArea.$props.align	align?: "center" | "end" | "start"
 ScrollArea.$props.anchor	anchor?: ScrollPlace
 ScrollArea.$props.axis	axis?: "x" | "y"
 ScrollArea.$props.controls	controls?: boolean
@@ -1224,16 +1232,21 @@ SliderMark.$slots.default	default?: () => VNode[]
 Spacer	const Spacer: Vue component
 SpacingInset	type SpacingInset = SpacingStep | readonly [ start: SpacingStep, end: SpacingStep ]
 Sparkline	const Sparkline: Vue component
+Sparkline.$props.bare	bare?: boolean
 Sparkline.$props.color	color?: "default" | "destructive" | "primary" | "success" | "warning"
 Sparkline.$props.filled	filled?: boolean
+Sparkline.$props.floor	floor?: number
 Sparkline.$props.formatValue	formatValue?: (value: number) => string
 Sparkline.$props.height	height?: number
 Sparkline.$props.interactive	interactive?: boolean
 Sparkline.$props.label	label?: string
 Sparkline.$props.labels	labels?: ReadonlyArray<string>
+Sparkline.$props.markLowest	markLowest?: boolean
 Sparkline.$props.onTargetChange	onTargetChange?: (_target: number) => any
 Sparkline.$props.shape	shape?: "line" | "step"
 Sparkline.$props.target	target?: number
+Sparkline.$props.targetLabel	targetLabel?: string
+Sparkline.$props.targetSnap	targetSnap?: ReadonlyArray<number>
 Sparkline.$props.targetStep	targetStep?: number
 Sparkline.$props.values	values: ReadonlyArray<number>
 SpeedDial	const SpeedDial: Vue component
@@ -1647,6 +1660,7 @@ internal:PagedTextComponent.$props.hits	hits?: ReadonlyArray<TextSpan>
 internal:PagedTextComponent.$props.indent	indent?: "auto" | "in" | "none"
 internal:PagedTextComponent.$props.label	label?: string
 internal:PagedTextComponent.$props.layout	layout?: "page" | "scroll" | "spread"
+internal:PagedTextComponent.$props.line	line?: number
 internal:PagedTextComponent.$props.lineHeight	lineHeight?: number
 internal:PagedTextComponent.$props.margin	margin?: number
 internal:PagedTextComponent.$props.marks	marks?: ReadonlyArray<TextMark>
@@ -1655,7 +1669,8 @@ internal:PagedTextComponent.$props.onMarkPress	onMarkPress?: (id: string) => voi
 internal:PagedTextComponent.$props.onMiddle	onMiddle?: () => any
 internal:PagedTextComponent.$props.onNeed	onNeed?: (chapter: string) => void
 internal:PagedTextComponent.$props.onPastEnd	onPastEnd?: (way: 1 | -1) => void
-internal:PagedTextComponent.$props.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
+internal:PagedTextComponent.$props.onPlaceChange	onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void
+internal:PagedTextComponent.$props.onPress	onPress?: (place: Required<TextPlace>) => boolean
 internal:PagedTextComponent.$props.onProgress	onProgress?: (progress: TextProgress) => void
 internal:PagedTextComponent.$props.pace	pace?: number
 internal:PagedTextComponent.$props.paused	paused?: boolean

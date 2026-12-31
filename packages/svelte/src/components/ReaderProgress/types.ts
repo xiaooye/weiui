@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/reader-progress.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated a057580735c162b4
+// @generated b7da5d054eab11c9
 import type { SvelteHTMLElements } from "svelte/elements";
 
 /**
@@ -9,7 +9,15 @@ import type { SvelteHTMLElements } from "svelte/elements";
 export interface ReaderProgressProps
   extends Omit<
     SvelteHTMLElements["div"],
-    "children" | "value" | "formatValue" | "onSeek" | "chapter" | "remaining" | "quiet"
+    | "children"
+    | "value"
+    | "formatValue"
+    | "onSeek"
+    | "onPull"
+    | "step"
+    | "chapter"
+    | "remaining"
+    | "quiet"
   > {
   /** How far of all the reader is, 0 to 1. */
   value: number;
@@ -17,6 +25,10 @@ export interface ReaderProgressProps
   formatValue?: (value: number) => string;
   /** The line was let go at a share of all. Without it, it cannot be pulled. */
   onSeek?: (value: number) => void;
+  /** Called with where it is pulled to, and with nothing once it is let go. */
+  onPull?: (value: number | undefined) => void;
+  /** The least it is moved by, as a share of all: a chapter of two thousand is 0.0005. */
+  step?: number;
   /** Which chapter it is. */
   chapter?: string;
   /** What is left, in words ("12 minutes left in this chapter"). */

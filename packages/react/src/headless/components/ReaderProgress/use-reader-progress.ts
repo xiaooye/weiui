@@ -9,6 +9,10 @@ export interface UseReaderProgressOptions {
   formatValue?: (value: number) => string;
   /** The line was let go at a share of all. Without it, it cannot be pulled. */
   onSeek?: (value: number) => void;
+  /** Called with where it is pulled to, and with nothing once it is let go. */
+  onPull?: (value: number | undefined) => void;
+  /** The least it is moved by, as a share of all. @default 0.001 */
+  step?: number;
 }
 
 /** Core's reader progress, bound to the calling component. */
@@ -23,6 +27,8 @@ export function useReaderProgress(options: UseReaderProgressOptions): ReaderProg
       get formatValue() {
         return latest.current.formatValue;
       },
+      onPull: (value) => latest.current.onPull?.(value),
+      step: () => latest.current.step,
       get onSeek() {
         return latest.current.onSeek;
       },

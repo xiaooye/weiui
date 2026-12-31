@@ -1362,8 +1362,8 @@ walks.
 
 - The element is Lyrics's root (`div` in other runtimes).
 - Written by the element as needed: `<button data-part="resume" class="wui-lyrics__resume">`, `<span>`.
-- Attributes: `position`, `rate`, `offset`, `eye`, `label`, `large`.
-- Events: `seek`, `followChange`.
+- Attributes: `position`, `rate`, `offset`, `eye`, `label`, `found-line`, `large`.
+- Events: `seek`, `followChange`, `eyeLineChange`.
 
 ```html
 <wui-lyrics id="lyrics" position="0"></wui-lyrics>
@@ -1378,7 +1378,7 @@ walks.
 
 - The element is MediaBar's root (`div` in other runtimes).
 - Written by the element as needed: `<span class="wui-sr-only">`, `<div class="wui-media-bar__time">`, `<span>`, `<div class="wui-media-bar__line">`.
-- Attributes: `position`, `duration`, `rate`, `media-title`, `description`, `open-label`, `show-time`.
+- Attributes: `position`, `duration`, `rate`, `media-title`, `description`, `open-label`, `cover-size`, `show-time`.
 - Events: `open`, `previous`, `next`, `seek`.
 
 ```html
@@ -1459,7 +1459,7 @@ walks.
 
 - The element is PagedText's root (`div` in other runtimes).
 - Written by the element as needed: `<span class="wui-paged-text__probe">`.
-- Attributes: `layout`, `font-size`, `line-height`, `font-family`, `measure`, `margin`, `indent`, `tap-zones`, `hit`, `pace`, `speed`, `paused`, `label`.
+- Attributes: `layout`, `font-size`, `line-height`, `font-family`, `measure`, `margin`, `indent`, `tap-zones`, `line`, `hit`, `pace`, `speed`, `paused`, `label`.
 - What an entry holds is its `content` property: a function of what the entry is.
 - Methods: `turn`, `goTo`, `goToShare`, `getPlace`, `getProgress`, `clearSelection`.
 - Events: `place-change`, `reading-progress`, `need-chapter`, `past-end`, `mark-press`, `middle`.
@@ -1617,8 +1617,8 @@ walks.
 
 - The element is ReaderProgress's root (`div` in other runtimes).
 - Written by the element as needed: `<div class="wui-reader-progress__words">`, `<span class="wui-reader-progress__chapter">`, `<span class="wui-reader-progress__remaining">`, `<span class="wui-reader-progress__share">`, `<input data-part="line" class="wui-reader-progress__line">`, `<div data-part="line" class="wui-reader-progress__line">`.
-- Attributes: `value`, `chapter`, `remaining`, `quiet`.
-- Events: `seek-share`.
+- Attributes: `value`, `step`, `chapter`, `remaining`, `quiet`.
+- Events: `seek-share`, `pull-share`.
 
 ```html
 <wui-reader-progress value="0.42" chapter="Chapter 12" remaining="8 minutes left"></wui-reader-progress>
@@ -1630,7 +1630,7 @@ walks.
 
 - The element is ScrollArea's root (`div` in other runtimes).
 - Written by the element as needed: `<button data-part="previous" class="wui-scroll-area__control wui-scroll-area__control--previous">`, `<button data-part="next" class="wui-scroll-area__control wui-scroll-area__control--next">`, `<div data-part="refresh" class="wui-scroll-area__refresh">`.
-- Attributes: `axis`, `restore-key`, `pull`, `reach-margin`, `label`, `inset`, `gap`, `inset-block`, `item-height`, `item-width`, `max-height`, `fade`, `fade-size`, `gutter`, `snap`, `controls`.
+- Attributes: `axis`, `restore-key`, `pull`, `reach-margin`, `label`, `inset`, `gap`, `inset-block`, `align`, `item-height`, `item-width`, `max-height`, `fade`, `fade-size`, `gutter`, `snap`, `controls`.
 - Events: `pull-down`, `anchor`, `reachEnd`, `followChange`.
 
 ```html
@@ -1787,8 +1787,8 @@ walks.
 `import { defineSparkline } from "@weiui/elements/sparkline";` Class `WuiSparklineElement`.
 
 - The element is Sparkline's root (`div` in other runtimes).
-- Written by the element as needed: `<div data-part="plot" class="wui-sparkline__plot">`, `<div data-part="mark" class="wui-sparkline__mark">`, `<div data-part="readout" class="wui-sparkline__readout">`, `<span>`, `<div data-part="target" class="wui-sparkline__target">`, `<span class="wui-sparkline__target-label">`.
-- Attributes: `values`, `labels`, `shape`, `interactive`, `target`, `target-step`, `label`, `height`, `color`, `filled`.
+- Written by the element as needed: `<div data-part="plot" class="wui-sparkline__plot">`, `<div data-part="lowest" class="wui-sparkline__lowest">`, `<div data-part="mark" class="wui-sparkline__mark">`, `<div data-part="readout" class="wui-sparkline__readout">`, `<span>`, `<div data-part="target" class="wui-sparkline__target">`, `<span class="wui-sparkline__target-label">`.
+- Attributes: `values`, `labels`, `shape`, `interactive`, `target`, `target-step`, `target-snap`, `target-label`, `floor`, `bare`, `label`, `height`, `color`, `mark-lowest`, `filled`.
 - Events: `targetChange`.
 
 ```html

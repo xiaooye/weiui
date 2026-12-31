@@ -271,6 +271,7 @@ TextChapter	type
 TextMark	type
 TextMarkColor	type
 TextPlace	type
+TextPlaceReason	type
 TextProgress	type
 TextSelection	type
 TextSpan	type

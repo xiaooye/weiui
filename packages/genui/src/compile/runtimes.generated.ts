@@ -3,7 +3,7 @@ type Other = "vue" | "svelte" | "elements";
 
 /** Components of a view a runtime does not have, by catalog name. */
 export const MISSING: Readonly<Record<Other, readonly string[]>> = {
-  vue: [
+  "vue": [
     "Editor",
     "DataTable",
     "Chart",
@@ -11,9 +11,9 @@ export const MISSING: Readonly<Record<Other, readonly string[]>> = {
     "LoadState",
     "FilterBar",
     "CollapsingHeader",
-    "LocalTheme",
+    "LocalTheme"
   ],
-  svelte: [
+  "svelte": [
     "Editor",
     "DataTable",
     "Chart",
@@ -21,9 +21,9 @@ export const MISSING: Readonly<Record<Other, readonly string[]>> = {
     "LoadState",
     "FilterBar",
     "CollapsingHeader",
-    "LocalTheme",
+    "LocalTheme"
   ],
-  elements: [
+  "elements": [
     "Editor",
     "DataTable",
     "Chart",
@@ -35,44 +35,144 @@ export const MISSING: Readonly<Record<Other, readonly string[]>> = {
     "AppShellPane",
     "AppShellIndex",
     "AppShellIndex.group",
-    "AppShellIndex.item",
-  ],
+    "AppShellIndex.item"
+  ]
 };
 
 /** Props of Vue and Svelte components that take elements only, by export. */
 export const SLOTS: Readonly<Record<string, readonly string[]>> = {
-  Alert: ["icon", "action"],
-  AppShellNav: ["pinned"],
-  AppShellNavItem: ["picture", "icon"],
-  AppShellIndex: ["end"],
-  AppShellIndexItem: ["icon"],
-  AppShellPane: ["bar"],
-  AutoComplete: ["emptyState"],
-  BottomNavItem: ["icon", "badge"],
-  BreadcrumbEllipsis: ["startIcon", "endIcon"],
-  Card: ["picture"],
-  Chip: ["icon"],
-  CommandPalette: ["emptyState"],
-  Confirmation: ["details"],
-  DatePicker: ["topSlot"],
-  EmptyState: ["illustration", "icon", "action"],
-  FeedCard: ["avatar", "byline", "media", "actions", "cover"],
-  HeroCard: ["picture", "corner", "leading", "end", "logo", "actions"],
-  Image: ["fallback"],
-  Input: ["startAddon", "prefix", "suffix", "endAddon"],
-  InputNumber: ["prefix", "suffix"],
-  ListItem: ["leading", "meta", "trailing"],
-  MediaBar: ["cover"],
-  MenuItem: ["icon"],
-  MessageFeedback: ["upIcon", "downIcon"],
-  MessageFeedbackReasons: ["jumpToLatest"],
-  PosterCard: ["picture", "stills", "action", "controls", "aside", "trailing"],
-  SidebarItem: ["icon"],
-  SidebarSubMenu: ["icon"],
-  SourceCard: ["icon"],
-  SpeedDial: ["icon"],
-  Step: ["errorIcon", "completedIcon", "icon"],
-  Switch: ["onLabel", "offLabel"],
-  TimelineItem: ["dot"],
-  ToolCall: ["approval"],
+  "Alert": [
+    "icon",
+    "action"
+  ],
+  "AppShellNav": [
+    "pinned"
+  ],
+  "AppShellNavItem": [
+    "picture",
+    "icon"
+  ],
+  "AppShellIndex": [
+    "end"
+  ],
+  "AppShellIndexItem": [
+    "icon"
+  ],
+  "AppShellPane": [
+    "bar"
+  ],
+  "AutoComplete": [
+    "emptyState"
+  ],
+  "BottomNavItem": [
+    "icon",
+    "badge"
+  ],
+  "BreadcrumbEllipsis": [
+    "startIcon",
+    "endIcon"
+  ],
+  "Card": [
+    "picture"
+  ],
+  "Chip": [
+    "icon"
+  ],
+  "CommandPalette": [
+    "emptyState"
+  ],
+  "Confirmation": [
+    "details"
+  ],
+  "DatePicker": [
+    "topSlot"
+  ],
+  "EmptyState": [
+    "illustration",
+    "icon",
+    "action"
+  ],
+  "FeedCard": [
+    "avatar",
+    "byline",
+    "media",
+    "actions",
+    "cover"
+  ],
+  "HeroCard": [
+    "picture",
+    "corner",
+    "leading",
+    "end",
+    "logo",
+    "actions"
+  ],
+  "Image": [
+    "fallback"
+  ],
+  "Input": [
+    "startAddon",
+    "prefix",
+    "suffix",
+    "endAddon"
+  ],
+  "InputNumber": [
+    "prefix",
+    "suffix"
+  ],
+  "ListItem": [
+    "leading",
+    "meta",
+    "trailing"
+  ],
+  "MediaBar": [
+    "cover",
+    "aside",
+    "middle"
+  ],
+  "MenuItem": [
+    "icon"
+  ],
+  "MessageFeedback": [
+    "upIcon",
+    "downIcon"
+  ],
+  "MessageFeedbackReasons": [
+    "jumpToLatest"
+  ],
+  "PosterCard": [
+    "picture",
+    "stills",
+    "action",
+    "controls",
+    "aside",
+    "trailing"
+  ],
+  "SidebarItem": [
+    "icon"
+  ],
+  "SidebarSubMenu": [
+    "icon"
+  ],
+  "SourceCard": [
+    "icon"
+  ],
+  "SpeedDial": [
+    "icon"
+  ],
+  "Step": [
+    "errorIcon",
+    "completedIcon",
+    "icon"
+  ],
+  "Switch": [
+    "onLabel",
+    "offLabel"
+  ],
+  "TimelineItem": [
+    "dot"
+  ],
+  "ToolCall": [
+    "approval"
+  ]
 };

@@ -1042,24 +1042,29 @@ LyricsLine.id	id?: string
 LyricsLine.text	text: string
 LyricsLine.translation	translation?: string
 LyricsLine.words	words?: readonly LyricsWord[]
-LyricsProps	interface LyricsProps extends Omit<SvelteHTMLElements["div"], "children" | "lines" | "position" | "rate" | "offset" | "eye" | "label" | "large" | "onSeek" | "onFollowChange">
+LyricsProps	interface LyricsProps extends Omit<SvelteHTMLElements["div"], "children" | "lines" | "position" | "rate" | "offset" | "eye" | "label" | "foundLine" | "large" | "onSeek" | "onFollowChange" | "onEyeLineChange">
 LyricsProps.children	children?: Snippet
 LyricsProps.eye	eye?: number
+LyricsProps.foundLine	foundLine?: number
 LyricsProps.label	label?: string
 LyricsProps.large	large?: boolean
 LyricsProps.lines	lines: readonly LyricsLine[]
 LyricsProps.offset	offset?: number
+LyricsProps.onEyeLineChange	onEyeLineChange?: (line: number | undefined) => void
 LyricsProps.onFollowChange	onFollowChange?: (following: boolean) => void
 LyricsProps.onSeek	onSeek?: (position: number) => void
 LyricsProps.position	position?: number
 LyricsProps.rate	rate?: number
 MediaBar	from svelte
 MediaBar#2	from svelte
-MediaBarProps	interface MediaBarProps extends Omit<SvelteHTMLElements["div"], "children" | "position" | "duration" | "rate" | "title" | "description" | "openLabel" | "showTime" | "onOpen" | "onPrevious" | "onNext" | "onSeek" | "cover">
+MediaBarProps	interface MediaBarProps extends Omit<SvelteHTMLElements["div"], "children" | "position" | "duration" | "rate" | "title" | "description" | "openLabel" | "coverSize" | "showTime" | "onOpen" | "onPrevious" | "onNext" | "onSeek" | "cover" | "aside" | "middle">
+MediaBarProps.aside	aside?: Snippet
 MediaBarProps.children	children?: Snippet
 MediaBarProps.cover	cover?: Snippet
+MediaBarProps.coverSize	coverSize?: number
 MediaBarProps.description	description?: string | Snippet
 MediaBarProps.duration	duration?: number
+MediaBarProps.middle	middle?: Snippet
 MediaBarProps.onNext	onNext?: () => void
 MediaBarProps.onOpen	onOpen?: () => void
 MediaBarProps.onPrevious	onPrevious?: () => void
@@ -1234,7 +1239,7 @@ MultiSelectProps.selectAll	selectAll?: boolean
 MultiSelectProps.value	value?: readonly string[]
 PagedText	from svelte
 PagedText#2	from svelte
-PagedTextProps	interface PagedTextProps extends Omit<SvelteHTMLElements["div"], "children" | "chapters" | "defaultPlace" | "onPlaceChange" | "onProgress" | "onNeed" | "onPastEnd" | "layout" | "fontSize" | "lineHeight" | "fontFamily" | "measure" | "margin" | "indent" | "tapZones" | "marks" | "onMarkPress" | "hits" | "hit" | "pace" | "speed" | "paused" | "spoken" | "label" | "onMiddle" | "picture" | "selection">
+PagedTextProps	interface PagedTextProps extends Omit<SvelteHTMLElements["div"], "children" | "chapters" | "defaultPlace" | "onPlaceChange" | "onProgress" | "onNeed" | "onPastEnd" | "layout" | "fontSize" | "lineHeight" | "fontFamily" | "measure" | "margin" | "indent" | "tapZones" | "line" | "onPress" | "marks" | "onMarkPress" | "hits" | "hit" | "pace" | "speed" | "paused" | "spoken" | "label" | "onMiddle" | "picture" | "selection">
 PagedTextProps.chapters	chapters: readonly TextChapter[]
 PagedTextProps.children	children?: Snippet<[ { block: NonNullable<NonNullable<NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; } ]>
 PagedTextProps.defaultPlace	defaultPlace?: TextPlace
@@ -1245,6 +1250,7 @@ PagedTextProps.hits	hits?: readonly TextSpan[]
 PagedTextProps.indent	indent?: "auto" | "in" | "none"
 PagedTextProps.label	label?: string
 PagedTextProps.layout	layout?: PagedTextLayout
+PagedTextProps.line	line?: number
 PagedTextProps.lineHeight	lineHeight?: number
 PagedTextProps.margin	margin?: number
 PagedTextProps.marks	marks?: readonly TextMark[]
@@ -1253,7 +1259,8 @@ PagedTextProps.onMarkPress	onMarkPress?: (id: string) => void
 PagedTextProps.onMiddle	onMiddle?: () => void
 PagedTextProps.onNeed	onNeed?: (chapter: string) => void
 PagedTextProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
-PagedTextProps.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
+PagedTextProps.onPlaceChange	onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void
+PagedTextProps.onPress	onPress?: (place: Required<TextPlace>) => boolean
 PagedTextProps.onProgress	onProgress?: (progress: TextProgress) => void
 PagedTextProps.pace	pace?: number
 PagedTextProps.paused	paused?: boolean
@@ -1432,12 +1439,14 @@ RatingProps.required	required?: boolean
 RatingProps.value	value?: number
 ReaderProgress	from svelte
 ReaderProgress#2	from svelte
-ReaderProgressProps	interface ReaderProgressProps extends Omit<SvelteHTMLElements["div"], "children" | "value" | "formatValue" | "onSeek" | "chapter" | "remaining" | "quiet">
+ReaderProgressProps	interface ReaderProgressProps extends Omit<SvelteHTMLElements["div"], "children" | "value" | "formatValue" | "onSeek" | "onPull" | "step" | "chapter" | "remaining" | "quiet">
 ReaderProgressProps.chapter	chapter?: string
 ReaderProgressProps.formatValue	formatValue?: (value: number) => string
+ReaderProgressProps.onPull	onPull?: (value: number | undefined) => void
 ReaderProgressProps.onSeek	onSeek?: (value: number) => void
 ReaderProgressProps.quiet	quiet?: boolean
 ReaderProgressProps.remaining	remaining?: string
+ReaderProgressProps.step	step?: number
 ReaderProgressProps.value	value: number
 ReorderMove	interface ReorderMove
 ReorderMove.from	from: number
@@ -1445,7 +1454,8 @@ ReorderMove.to	to: number
 RoomSize	type RoomSize = keyof typeof ROOM_SIZES
 ScrollArea	from svelte
 ScrollArea#2	from svelte
-ScrollAreaProps	interface ScrollAreaProps extends Omit<SvelteHTMLElements["div"], "children" | "axis" | "restoreKey" | "anchor" | "pull" | "onPull" | "reachMargin" | "follow" | "label" | "inset" | "gap" | "insetBlock" | "itemHeight" | "itemWidth" | "maxHeight" | "fade" | "fadeSize" | "gutter" | "snap" | "controls" | "onAnchor" | "onReachEnd" | "onFollowChange">
+ScrollAreaProps	interface ScrollAreaProps extends Omit<SvelteHTMLElements["div"], "children" | "axis" | "restoreKey" | "anchor" | "pull" | "onPull" | "reachMargin" | "follow" | "label" | "inset" | "gap" | "insetBlock" | "align" | "itemHeight" | "itemWidth" | "maxHeight" | "fade" | "fadeSize" | "gutter" | "snap" | "controls" | "onAnchor" | "onReachEnd" | "onFollowChange">
+ScrollAreaProps.align	align?: "start" | "center" | "end"
 ScrollAreaProps.anchor	anchor?: ScrollPlace | null
 ScrollAreaProps.axis	axis?: ScrollAxis
 ScrollAreaProps.children	children?: Snippet
@@ -1637,17 +1647,22 @@ SpacerProps	interface SpacerProps extends Omit<SvelteHTMLElements["div"], "child
 SpacingInset	type SpacingInset = SpacingStep | readonly [ start: SpacingStep, end: SpacingStep ]
 Sparkline	from svelte
 Sparkline#2	from svelte
-SparklineProps	interface SparklineProps extends Omit<SvelteHTMLElements["div"], "children" | "values" | "labels" | "shape" | "interactive" | "target" | "targetStep" | "label" | "formatValue" | "height" | "color" | "filled" | "onTargetChange">
+SparklineProps	interface SparklineProps extends Omit<SvelteHTMLElements["div"], "children" | "values" | "labels" | "shape" | "interactive" | "target" | "targetStep" | "targetSnap" | "targetLabel" | "floor" | "bare" | "label" | "formatValue" | "height" | "color" | "markLowest" | "filled" | "onTargetChange">
+SparklineProps.bare	bare?: boolean
 SparklineProps.color	color?: "default" | "primary" | "success" | "warning" | "destructive"
 SparklineProps.filled	filled?: boolean
+SparklineProps.floor	floor?: number
 SparklineProps.formatValue	formatValue?: (value: number) => string
 SparklineProps.height	height?: number
 SparklineProps.interactive	interactive?: boolean
 SparklineProps.label	label?: string
 SparklineProps.labels	labels?: readonly string[]
+SparklineProps.markLowest	markLowest?: boolean
 SparklineProps.onTargetChange	onTargetChange?: (target: number) => void
 SparklineProps.shape	shape?: "line" | "step"
 SparklineProps.target	target?: number
+SparklineProps.targetLabel	targetLabel?: string
+SparklineProps.targetSnap	targetSnap?: readonly number[]
 SparklineProps.targetStep	targetStep?: number
 SparklineProps.values	values: readonly number[]
 SpeedDial	from svelte
@@ -2112,6 +2127,7 @@ internal:TextChapter	as in core/index.sig.txt
 internal:TextDirection	as in core/index.sig.txt
 internal:TextMark	as in core/index.sig.txt
 internal:TextPlace	as in core/index.sig.txt
+internal:TextPlaceReason	as in core/index.sig.txt
 internal:TextProgress	as in core/index.sig.txt
 internal:TextSelection	as in core/index.sig.txt
 internal:TextSpan	as in core/index.sig.txt

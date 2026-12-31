@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/scroll-area.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 94acc3cff2e2a507
+// @generated f42bc75bd0abaed5
 import {
   cssLength,
   type ScrollAxis,
@@ -144,7 +144,15 @@ const family: Family = {
                 : undefined,
               (x.p("axis") as unknown) === "x" &&
               (x.p("gap") !== undefined || x.p("itemWidth") !== undefined) &&
-              x.p("itemHeight") !== undefined
+              x.p("align") !== undefined
+                ? x.p("align") === undefined || x.p("align") === null
+                  ? undefined
+                  : `wui-scroll-area--align-${x.p("align")}`
+                : undefined,
+              (x.p("axis") as unknown) === "x" &&
+              (x.p("gap") !== undefined || x.p("itemWidth") !== undefined) &&
+              x.p("itemHeight") !== undefined &&
+              x.p("itemWidth") !== undefined
                 ? "wui-scroll-area--sparing"
                 : undefined,
               x.p("fade") ? "wui-scroll-area--fade" : undefined,
@@ -271,6 +279,7 @@ const family: Family = {
       inset: [12],
       gap: [4],
       insetBlock: [12],
+      align: [2],
       itemHeight: [6],
       itemWidth: [6],
       maxHeight: [6],
@@ -420,9 +429,15 @@ export class WuiScrollAreaElement extends WuiElement<WuiScrollAreaEventMap> {
   declare insetBlock: SpacingInset | undefined;
 
   /**
-   * About how tall the items of a lane are, pixels or a CSS length: those out of sight are then
-   * left undrawn and keep that room, so that a long lane costs what a short one does and its
-   * height is steady.
+   * How the items of a lane stand beside each other, each as tall as it is. Default: all as tall
+   * as the tallest.
+   */
+  declare align: "start" | "center" | "end" | undefined;
+
+  /**
+   * With itemWidth, about how tall the items of a lane are, pixels or a CSS length: those out of
+   * sight are then left undrawn and keep that room, so that a long lane costs what a short one
+   * does and its height is steady.
    */
   declare itemHeight: string | number | undefined;
 

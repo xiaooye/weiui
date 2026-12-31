@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/scroll-area.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a544a5307a985949
+// @generated 5a2eddfeb9c05f98
 "use client";
 import {
   cssLength,
@@ -42,6 +42,7 @@ export const ScrollAreaContext = /* @__PURE__ */ createContext<{
 export interface ScrollAreaProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
+    | "align"
     | "anchor"
     | "axis"
     | "children"
@@ -112,9 +113,14 @@ export interface ScrollAreaProps
    */
   insetBlock?: SpacingInset;
   /**
-   * About how tall the items of a lane are, pixels or a CSS length: those out of sight are then
-   * left undrawn and keep that room, so that a long lane costs what a short one does and its height
-   * is steady.
+   * How the items of a lane stand beside each other, each as tall as it is. Default: all as tall as
+   * the tallest.
+   */
+  align?: "start" | "center" | "end";
+  /**
+   * With itemWidth, about how tall the items of a lane are, pixels or a CSS length: those out of
+   * sight are then left undrawn and keep that room, so that a long lane costs what a short one does
+   * and its height is steady.
    */
   itemHeight?: string | number;
   /**
@@ -180,6 +186,7 @@ export const ScrollArea = /* @__PURE__ */ Object.assign(
       inset,
       gap,
       insetBlock,
+      align,
       itemHeight,
       itemWidth,
       maxHeight,
@@ -269,7 +276,13 @@ export const ScrollArea = /* @__PURE__ */ Object.assign(
             axis === "x" && (gap != null || itemWidth != null) && "wui-scroll-area--lane",
             axis === "x" &&
               (gap != null || itemWidth != null) &&
+              align != null &&
+              align !== undefined &&
+              `wui-scroll-area--align-${align}`,
+            axis === "x" &&
+              (gap != null || itemWidth != null) &&
               itemHeight != null &&
+              itemWidth != null &&
               "wui-scroll-area--sparing",
             fade && "wui-scroll-area--fade",
             gutter && "wui-scroll-area--gutter",

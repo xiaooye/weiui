@@ -1,6 +1,7 @@
 WuiLyricsElement	class WuiLyricsElement extends WuiElement<WuiLyricsEventMap>
 WuiLyricsElement.eye	eye: number
 WuiLyricsElement.family	static readonly family: Family
+WuiLyricsElement.foundLine	foundLine: number | undefined
 WuiLyricsElement.label	label: string | undefined
 WuiLyricsElement.large	large: boolean
 WuiLyricsElement.lines	lines: readonly LyricsLine[]
@@ -8,6 +9,7 @@ WuiLyricsElement.offset	offset: number
 WuiLyricsElement.position	position: number | undefined
 WuiLyricsElement.rate	rate: number
 WuiLyricsEventMap	interface WuiLyricsEventMap extends HTMLElementEventMap
+WuiLyricsEventMap.eyeLineChange	eyeLineChange: CustomEvent<unknown>
 WuiLyricsEventMap.followChange	followChange: CustomEvent<unknown>
 WuiLyricsEventMap.seek	seek: CustomEvent<unknown>
 defineLyrics	function defineLyrics(): void

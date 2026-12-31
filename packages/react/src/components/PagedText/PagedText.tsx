@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 268256089812c08b
+// @generated 8144e172229bdde3
 "use client";
 import {
   type PagedTextController,
@@ -8,6 +8,7 @@ import {
   type TextChapter,
   type TextMark,
   type TextPlace,
+  type TextPlaceReason,
   type TextProgress,
   type TextSpan,
 } from "@weiui/core";
@@ -51,6 +52,7 @@ export interface PagedTextProps
     | "indent"
     | "label"
     | "layout"
+    | "line"
     | "lineHeight"
     | "margin"
     | "marks"
@@ -60,6 +62,7 @@ export interface PagedTextProps
     | "onNeed"
     | "onPastEnd"
     | "onPlaceChange"
+    | "onPress"
     | "onProgress"
     | "pace"
     | "paused"
@@ -74,7 +77,7 @@ export interface PagedTextProps
   /** Where the reader begins. */
   defaultPlace?: TextPlace;
   /** Called with the place as the reader comes to rest at another. */
-  onPlaceChange?: (place: TextPlace) => void;
+  onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void;
   /** Called along with it: how far that is. */
   onProgress?: (progress: TextProgress) => void;
   /** Called for a chapter that is near and has no `blocks` yet, once until it has. */
@@ -94,6 +97,10 @@ export interface PagedTextProps
   indent?: "auto" | "in" | "none";
   /** What a press at a side does: turn that way, or forward at both. */
   tapZones?: "sides" | "forward" | "off";
+  /** In a scroll: how far down the view the line is that is read, 0 to 1. */
+  line?: number;
+  /** A press on the words, with their place. Answering `true` takes it over: nothing is turned. */
+  onPress?: (place: Required<TextPlace>) => boolean;
   marks?: readonly TextMark[];
   /** A press on what is marked, with the mark's ID. */
   onMarkPress?: (id: string) => void;
@@ -201,6 +208,8 @@ export const PagedText = /* @__PURE__ */ Object.assign(
       margin,
       indent = "auto",
       tapZones = "sides",
+      line = 0,
+      onPress,
       marks,
       onMarkPress,
       hits,
@@ -236,6 +245,8 @@ export const PagedText = /* @__PURE__ */ Object.assign(
       margin,
       indent,
       tapZones,
+      line,
+      onPress,
       onMiddle: () => onMiddle?.(),
       marks,
       onMarkPress,
@@ -317,7 +328,7 @@ export const PagedText = /* @__PURE__ */ Object.assign(
                       )}
                       className="wui-paged-text__content"
                     >
-                      {chapter.title != null ? (
+                      {controller.isTitled(chapter) ? (
                         <h2 className="wui-paged-text__title">{chapter.title}</h2>
                       ) : null}
                       {chapter.blocks != null ? (
@@ -336,6 +347,19 @@ export const PagedText = /* @__PURE__ */ Object.assign(
                                   block.text
                                 )}
                               </h3>
+                            ) : block.kind === "title" ? (
+                              <h2
+                                {...domProps<ComponentPropsWithoutRef<"h2">>(
+                                  controller.getBlockProps(block),
+                                )}
+                                className={cn("wui-paged-text__block", "wui-paged-text__title")}
+                              >
+                                {children != null ? (
+                                  <SlotContent render={children} scope={{ block: block }} />
+                                ) : (
+                                  block.text
+                                )}
+                              </h2>
                             ) : block.kind === "quote" ? (
                               <blockquote
                                 {...domProps<ComponentPropsWithoutRef<"blockquote">>(

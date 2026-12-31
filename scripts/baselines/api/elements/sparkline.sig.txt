@@ -1,14 +1,19 @@
 WuiSparklineElement	class WuiSparklineElement extends WuiElement<WuiSparklineEventMap>
+WuiSparklineElement.bare	bare: boolean
 WuiSparklineElement.color	color: "default" | "primary" | "success" | "warning" | "destructive"
 WuiSparklineElement.family	static readonly family: Family
 WuiSparklineElement.filled	filled: boolean
+WuiSparklineElement.floor	floor: number | undefined
 WuiSparklineElement.formatValue	formatValue: ((value: number) => string) | undefined
 WuiSparklineElement.height	height: number
 WuiSparklineElement.interactive	interactive: boolean
 WuiSparklineElement.label	label: string | undefined
 WuiSparklineElement.labels	labels: readonly string[] | undefined
+WuiSparklineElement.markLowest	markLowest: boolean
 WuiSparklineElement.shape	shape: "line" | "step"
 WuiSparklineElement.target	target: number | undefined
+WuiSparklineElement.targetLabel	targetLabel: string | undefined
+WuiSparklineElement.targetSnap	targetSnap: readonly number[] | undefined
 WuiSparklineElement.targetStep	targetStep: number
 WuiSparklineElement.values	values: readonly number[]
 WuiSparklineEventMap	interface WuiSparklineEventMap extends HTMLElementEventMap
