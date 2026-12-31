@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/feed-card.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 279145ca07dc79b5
+// @generated 5943f858cbaeedeb
 import {
   createFeedCardController,
+  cssLength,
   type FeedCardController,
   feedCardStrings,
   type ListItemAction,
@@ -69,6 +70,15 @@ export const FeedCard = /* @__PURE__ */ defineComponent({
     title: String,
     /** The most lines the title takes. */
     titleLines: Number,
+    /** The lines kept for the title, whether it takes them: cards beside each other end level. */
+    titleRoom: Number,
+    /** Has the title be a heading of this level: an entry that is open. */
+    headingLevel: { type: Number as PropType<1 | 2 | 3 | 4 | 5 | 6> },
+    /**
+     * Without a surface and its padding, for a `tile` or a `full` one on a paper that is there
+     * already.
+     */
+    plain: Boolean,
     /** Who wrote it. */
     author: String,
     /** Where it is from, after the author. */
@@ -87,6 +97,13 @@ export const FeedCard = /* @__PURE__ */ defineComponent({
      * picture is. Default: 3 / 2.
      */
     mediaRatio: { type: [Number, String] as PropType<string | number> },
+    /**
+     * How wide the media of a `row` is; a number is pixels. Default: 72 to 96 pixels, by the
+     * room.
+     */
+    mediaWidth: { type: [Number, String] as PropType<string | number> },
+    /** The media of a `tile` reaches the card's edges. */
+    flushMedia: Boolean,
     /** Small text on the media: how long a clip is, "+6" for more pictures. */
     mediaLabel: String,
     /** How far the reader came with it, 0 to 1: a line under the media. */
@@ -98,9 +115,9 @@ export const FeedCard = /* @__PURE__ */ defineComponent({
     /** A color that shines over it from its corner: its site's. */
     tint: String,
     /**
-     * @remarks `row`: a line of a list, its picture small at the end. `tile`: a card of a wall,
-     * its picture over the words. `full`: one below the other at reading width, large, its
-     * picture whole.
+     * @remarks `row`: a dense line of a list, its picture small at the end and its buttons on the
+     * last line beside it. `tile`: a card of a wall, its picture over the words. `full`: one
+     * below the other at reading width, large, its picture whole.
      */
     density: { type: String as PropType<"row" | "tile" | "full">, default: undefined },
   },
@@ -179,11 +196,18 @@ export const FeedCard = /* @__PURE__ */ defineComponent({
               slots.media !== undefined && "wui-feed-card--pictured",
               props.tint !== undefined && "wui-feed-card--tinted",
               slots.cover !== undefined && "wui-feed-card--covered",
+              slots.media !== undefined && props.flushMedia && "wui-feed-card--flush",
+              props.plain && "wui-feed-card--plain",
               feedCardVariants.density[props.density],
               attrs.class,
             ],
           },
-          { "--wui-feed-card-ratio": props.mediaRatio, "--wui-feed-card-tint": props.tint },
+          {
+            "--wui-feed-card-ratio": props.mediaRatio,
+            "--wui-feed-card-media": cssLength(props.mediaWidth),
+            "--wui-feed-card-title-room": props.titleRoom,
+            "--wui-feed-card-tint": props.tint,
+          },
         ),
         [
           controller.getAction("start") !== undefined
@@ -225,6 +249,7 @@ export const FeedCard = /* @__PURE__ */ defineComponent({
                     "span",
                     addStyle(
                       {
+                        ...partProps(controller.getTitleProps(props.headingLevel)),
                         class: [
                           "wui-feed-card__words",
                           props.titleLines !== undefined && "wui-lines",
@@ -259,6 +284,7 @@ export const FeedCard = /* @__PURE__ */ defineComponent({
                           "span",
                           addStyle(
                             {
+                              ...partProps(controller.getTitleProps(props.headingLevel)),
                               class: [
                                 "wui-feed-card__words",
                                 props.titleLines !== undefined && "wui-lines",
@@ -285,6 +311,7 @@ export const FeedCard = /* @__PURE__ */ defineComponent({
                         "span",
                         addStyle(
                           {
+                            ...partProps(controller.getTitleProps(props.headingLevel)),
                             class: [
                               "wui-feed-card__words",
                               props.titleLines !== undefined && "wui-lines",

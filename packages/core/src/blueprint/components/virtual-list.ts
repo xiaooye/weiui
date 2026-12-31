@@ -36,6 +36,7 @@ export const virtualList = blueprint({
     gap: asProp(),
     rowGap: asProp(),
     isHeading: asProp(),
+    isWide: asProp(),
     overscan: asProp(),
     // The `label` prop, or an `aria-label` written on it.
     label: from(fallback(prop("label"), attr("aria-label"))),

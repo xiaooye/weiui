@@ -17,6 +17,13 @@
     gap: var(--wui-spacing-1) var(--wui-spacing-4);
     min-block-size: 44px;
   }
+  /* The way back stays in reach, however far down the branch is read. */
+  .wui-comment-thread__header--branch {
+    position: sticky;
+    inset-block-start: var(--wui-scroll-area-top, 0px);
+    z-index: 2;
+    background-color: var(--wui-virtual-list-surface, var(--wui-color-background));
+  }
   .wui-comment-thread__count {
     font-weight: var(--wui-font-weight-semibold);
     font-variant-numeric: tabular-nums;
@@ -66,15 +73,21 @@
       border-inline-start: 2px solid var(--wui-color-foreground);
     }
   }
-  .wui-comment__avatar {
-    flex: none;
-    padding-block-start: var(--wui-spacing-3);
-    margin-inline-end: var(--wui-spacing-3);
-  }
   .wui-comment__main {
     flex: 1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
     min-inline-size: 0;
     padding-block-start: var(--wui-spacing-3);
+  }
+  .wui-comment__avatar {
+    grid-area: 1 / 1 / 4 / 2;
+    align-self: start;
+    margin-inline-end: var(--wui-spacing-3);
+  }
+  .wui-comment__main > :is(.wui-comment__byline, .wui-comment__body, .wui-comment__foot) {
+    grid-column: 2;
   }
   .wui-comment__byline {
     display: flex;
@@ -93,10 +106,19 @@
     text-decoration: none;
     overflow-wrap: anywhere;
   }
-  a.wui-comment__author:hover {
+  :is(a, button).wui-comment__author:hover {
     text-decoration: underline;
   }
-  a.wui-comment__author::after {
+  button.wui-comment__author {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    line-height: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  :is(a, button).wui-comment__author::after {
     content: "";
     position: absolute;
     inset: -12px -4px;
@@ -203,7 +225,15 @@
       display: none;
     }
     .wui-comment__avatar {
+      grid-row-end: 2;
+      align-self: center;
       margin-inline-end: var(--wui-spacing-2);
+    }
+    .wui-comment__byline {
+      align-content: center;
+    }
+    .wui-comment__main > :is(.wui-comment__body, .wui-comment__foot) {
+      grid-column: 1 / -1;
     }
     .wui-comment__to.wui-comment__to--narrow {
       position: static;

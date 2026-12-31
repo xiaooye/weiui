@@ -1,0 +1,19 @@
+WuiPosterCardElement	class WuiPosterCardElement extends WuiElement<WuiPosterCardEventMap>
+WuiPosterCardElement.badge	badge: string | undefined
+WuiPosterCardElement.current	current: boolean
+WuiPosterCardElement.description	description: string | undefined
+WuiPosterCardElement.disabled	disabled: boolean
+WuiPosterCardElement.external	external: boolean | undefined
+WuiPosterCardElement.family	static readonly family: Family
+WuiPosterCardElement.href	href: string | undefined
+WuiPosterCardElement.posterCardTitle	posterCardTitle: string | undefined
+WuiPosterCardElement.progress	progress: number | undefined
+WuiPosterCardElement.ratio	ratio: string | number | undefined
+WuiPosterCardElement.selected	selected: boolean
+WuiPosterCardElement.titleAt	titleAt: "below" | "on"
+WuiPosterCardElement.titleLines	titleLines: number
+WuiPosterCardEventMap	interface WuiPosterCardEventMap extends Omit<HTMLElementEventMap, "select">
+WuiPosterCardEventMap.select	select: CustomEvent<unknown>
+definePosterCard	function definePosterCard(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -288,6 +288,8 @@ import { Button, Menu, MenuContent, MenuTrigger } from "@weiui/react";
 </Menu>
 ```
 
+A long list can be folded: with `moreAfter={7}` the seventh row is a step that holds the rest, and those that delete something stand last.
+
 ### Context menu
 
 `MenuContextTrigger` wraps what a menu belongs to, such as a card or a row. A right click opens the menu at the pointer, a long press (520 ms) at the finger, and the context menu key or Shift+F10 at what has focus. Text fields inside keep the browser's own menu. Keep a visible `MenuTrigger` for the same menu: not everyone can hold a finger down, or knows to.

@@ -93,7 +93,7 @@
   .wui-hero-card > :where(.wui-hero-card__leading, [slot="leading"]) {
     grid-area: 1 / 1 / 2 / 2;
     align-self: end;
-    inline-size: clamp(5.5rem, 24cqi, 9rem);
+    inline-size: var(--wui-hero-card-leading, clamp(5.5rem, 24cqi, 9rem));
     margin-block-end: var(--wui-spacing-4);
   }
   .wui-hero-card
@@ -130,6 +130,23 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     overflow: hidden;
+  }
+  /* The name as its own picture, as wide as its words would be: its shape is kept. */
+  .wui-hero-card > :where(.wui-hero-card__logo, [slot="logo"]) {
+    grid-area: 3 / 1 / 4 / -1;
+    block-size: clamp(3.5rem, 11cqi, 11rem);
+    max-inline-size: clamp(14rem, 44cqi, 44rem);
+  }
+  .wui-hero-card > .wui-hero-card__logo > *,
+  .wui-hero-card > img[slot="logo"] {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    object-position: 0 100%;
+  }
+  .wui-hero-card--led > :where(.wui-hero-card__logo, [slot="logo"]) {
+    grid-column: 2 / -1;
   }
   .wui-hero-card--md > .wui-hero-card__title {
     font-size: clamp(1.375rem, 1.05rem + 1.5cqi, 3rem);
@@ -195,12 +212,60 @@
       flex: 1 1 auto;
     }
   }
+  /* A small card is a cover and the words beside it, however narrow; what can be done is below. */
+  .wui-hero-card--md > :where(.wui-hero-card__leading, [slot="leading"]) {
+    grid-area: 1 / 1 / 6 / 2;
+    align-self: center;
+    inline-size: var(--wui-hero-card-leading, clamp(4rem, 24cqi, 9rem));
+    margin-block-end: 0;
+    margin-inline-end: clamp(0.875rem, 4cqi, 4rem);
+  }
+  .wui-hero-card--md.wui-hero-card--led
+    > :is(
+      .wui-hero-card__eyebrow,
+      .wui-hero-card__title,
+      .wui-hero-card__logo,
+      .wui-hero-card__description,
+      .wui-hero-card__progress,
+      [slot="eyebrow"],
+      [slot="description"],
+      [slot="logo"]
+    ) {
+    grid-column: 2 / -1;
+  }
+  .wui-hero-card > :where(.wui-hero-card__end, [slot="end"]) {
+    grid-area: 1 / 3 / 7 / 4;
+    align-self: center;
+    margin-inline-start: clamp(1.5rem, 4cqi, 4rem);
+  }
+  @container wui-hero-card (width < 60rem) {
+    .wui-hero-card > :is(.wui-hero-card__end, [slot="end"]) {
+      display: none;
+    }
+  }
+  @container wui-hero-card (width >= 60rem) {
+    .wui-hero-card--ended
+      > :is(
+        .wui-hero-card__eyebrow,
+        .wui-hero-card__title,
+        .wui-hero-card__logo,
+        .wui-hero-card__description,
+        .wui-hero-card__progress,
+        .wui-hero-card__actions,
+        [slot="eyebrow"],
+        [slot="description"],
+        [slot="logo"],
+        [slot="actions"]
+      ) {
+      grid-column-end: 3;
+    }
+  }
   /* With the room for it, the cover stands beside all of the words. */
   @container wui-hero-card (width >= 40rem) {
     .wui-hero-card > :where(.wui-hero-card__leading, [slot="leading"]) {
       grid-area: 1 / 1 / 7 / 2;
       align-self: center;
-      inline-size: clamp(9rem, 20cqi, 26rem);
+      inline-size: var(--wui-hero-card-leading, clamp(9rem, 20cqi, 26rem));
       margin-block-end: 0;
       margin-inline-end: clamp(1.5rem, 4cqi, 4rem);
     }

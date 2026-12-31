@@ -1,6 +1,8 @@
 // Generated from packages/core/src/blueprint/components/list-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d6995e01dc987b10
+// @generated 664e00e7fb7f903d
+import { arriveAt } from "@weiui/core";
 import { createListGroupController } from "@weiui/core/controllers";
+import { effects } from "./runtime/effects.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { binding } from "./runtime/models.js";
 import { el, hide, slot, slotted, text } from "./runtime/render.js";
@@ -77,8 +79,21 @@ const family: Family = {
     p: {
       id: [2],
       label: [2, undefined, ["div", "label"]],
+      arrived: [1, false],
       description: [2, undefined, ["div", "description"]],
     },
+    rf: [["element", 0]],
+    b: [
+      [
+        effects,
+        [
+          {
+            w: (x: X) => x.p("arrived"),
+            run: (x: X) => arriveAt(x.n.o as never, "start" as never),
+          },
+        ],
+      ],
+    ],
     sl: {
       label: [
         ["div", "label"],
@@ -121,6 +136,12 @@ export class WuiListGroupElement extends WuiElement<WuiListGroupEventMap> {
    * (a Heading).
    */
   declare label: string | undefined;
+
+  /**
+   * The reader came for this group, from a link or a list of them: it is scrolled to the top of
+   * the view and its label marked for a moment, each time this turns true.
+   */
+  declare arrived: boolean;
 
   /**
    * What is said of them, under the items: what the settings do. The `description` slot can stand

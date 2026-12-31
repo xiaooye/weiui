@@ -1,0 +1,299 @@
+/*
+ * Pictures as large as the window. It stands in a Dialog of `size="screen"`, which gives it the
+ * window and the focus, or in any box with a height. What a gesture moves is moved by Core; what is
+ * here is rendered as another picture is turned to.
+ */
+import {
+  asModel,
+  asProp,
+  blueprint,
+  call,
+  defined,
+  type Expr,
+  each,
+  el,
+  element,
+  emit,
+  from,
+  get,
+  icon,
+  ifElse,
+  item,
+  listens,
+  type Node,
+  none,
+  not,
+  or,
+  prop,
+  slot,
+  slotted,
+  text,
+  when,
+} from "../format";
+
+const page = item("page");
+const sheet = item("sheet");
+const scopeOf = (of: Expr) => ({ item: get(of, "item"), index: get(of, "index") });
+
+/** The place of one picture, the picture, and what lies exactly over it. */
+const frame: Node = el("div", {
+  part: "frame",
+  args: [page],
+  class: ["wui-media-viewer__frame"],
+  children: [
+    when(get(page, "near"), [
+      when(
+        slotted(),
+        [slot({ scope: scopeOf(page) })],
+        [
+          when(
+            call("isFailed", page),
+            [
+              el("button", {
+                part: "retry",
+                args: [page],
+                class: ["wui-media-viewer__retry"],
+                children: ["↻"],
+              }),
+            ],
+            [
+              el("img", {
+                part: "picture",
+                args: [page],
+                class: ["wui-media-viewer__picture"],
+              }),
+            ],
+          ),
+        ],
+      ),
+      when(slotted("overlay"), [
+        el("div", {
+          class: ["wui-media-viewer__overlay"],
+          children: [slot({ name: "overlay", scope: scopeOf(page) })],
+        }),
+      ]),
+    ]),
+  ],
+});
+
+const current = item("current");
+const scope = scopeOf(current);
+
+export const mediaViewer = blueprint({
+  name: "MediaViewer",
+  controller: "MediaViewer",
+  exposes: ["goTo", "turn", "zoomTo", "close"],
+  options: {
+    items: asProp({ required: true }),
+    at: asModel({ current: call("getAt") }),
+    layout: asProp({ default: "single" }),
+    rtl: asProp(),
+    coverAlone: asProp(),
+    preload: asProp(),
+    playing: asModel({ current: call("isPlaying") }),
+    interval: asProp(),
+    tapSides: asProp(),
+    onTap: asProp(),
+    // Only a viewer whose owner listens can be pulled away.
+    onClose: from(ifElse(listens("close"), emit("close"), none)),
+    onPastEnd: asProp({ event: "past-end" }),
+    origin: asProp(),
+    label: asProp(),
+  },
+  parts: {
+    MediaViewer: {
+      childrenDescription:
+        "What stands in the place of one picture, for its `item` and `index`: a picture of your own, a film. Without it, the item's `src`.",
+      description:
+        'Pictures as large as the window: fingers, wheel and keys make one larger, move it, turn to the next and pull it away. It stands in a Dialog of `size="screen"`.',
+      tag: "div",
+      part: "root",
+      class: ["wui-media-viewer", "dark"],
+      events: ["close"],
+      props: {
+        rail: {
+          type: "boolean",
+          description: "Shows a rail of small pictures, those near the one that is looked at.",
+        },
+        scrubber: {
+          type: "boolean",
+          description: "Shows a line to go along all pictures on, for more than a few.",
+        },
+        slideshow: {
+          type: "boolean",
+          description: "Shows the button that has it go on by itself.",
+        },
+      },
+      effects: [
+        { while: true, beforePaint: true, run: call("observe", element("self")) },
+        { follows: call("getRevision"), beforePaint: true, run: call("rendered") },
+      ],
+      children: [
+        el("div", { part: "backdrop", class: ["wui-media-viewer__backdrop"], children: [] }),
+        el("div", {
+          part: "stage",
+          class: ["wui-media-viewer__stage"],
+          children: [
+            when(
+              call("isStrip"),
+              [
+                el("div", {
+                  part: "space",
+                  args: ["before"],
+                  class: ["wui-media-viewer__space"],
+                  children: [],
+                }),
+                each(call("getPages"), "page", [frame], get(page, "key")),
+                el("div", {
+                  part: "space",
+                  args: ["after"],
+                  class: ["wui-media-viewer__space"],
+                  children: [],
+                }),
+              ],
+              [
+                el("div", {
+                  part: "track",
+                  class: ["wui-media-viewer__track"],
+                  children: [
+                    each(
+                      call("getSheets"),
+                      "sheet",
+                      [
+                        el("div", {
+                          part: "slide",
+                          args: [sheet],
+                          class: ["wui-media-viewer__slide"],
+                          children: [
+                            el("div", {
+                              part: "zoom",
+                              args: [sheet],
+                              class: ["wui-media-viewer__zoom"],
+                              children: [
+                                each(get(sheet, "pages"), "page", [frame], get(page, "key")),
+                              ],
+                            }),
+                          ],
+                        }),
+                      ],
+                      get(sheet, "key"),
+                    ),
+                  ],
+                }),
+              ],
+            ),
+          ],
+        }),
+        el("div", {
+          class: ["wui-media-viewer__bar", "wui-media-viewer__bar--top"],
+          children: [
+            el("span", {
+              class: ["wui-media-viewer__count"],
+              attrs: { "aria-live": "polite" },
+              children: [text(call("getCountText"))],
+            }),
+            when(slotted("actions"), [
+              each(call("getCurrent"), "current", [
+                el("div", {
+                  class: ["wui-media-viewer__actions"],
+                  children: [slot({ name: "actions", scope })],
+                }),
+              ]),
+            ]),
+            when(prop("slideshow"), [
+              el("button", {
+                part: "play",
+                class: ["wui-media-viewer__button"],
+                children: [when(call("isPlaying"), ["❚❚"], ["▶"])],
+              }),
+            ]),
+            when(listens("close"), [
+              el("button", {
+                part: "close",
+                class: ["wui-media-viewer__button"],
+                children: [icon("close")],
+              }),
+            ]),
+          ],
+        }),
+        when(not(call("isStrip")), [
+          el("button", {
+            part: "previous",
+            class: ["wui-media-viewer__button", "wui-media-viewer__turn"],
+            children: [icon("chevron-left")],
+          }),
+          el("button", {
+            part: "next",
+            class: [
+              "wui-media-viewer__button",
+              "wui-media-viewer__turn",
+              "wui-media-viewer__turn--next",
+            ],
+            children: [icon("chevron-left")],
+          }),
+        ]),
+        el("div", {
+          class: ["wui-media-viewer__bar", "wui-media-viewer__bar--bottom"],
+          children: [
+            each(call("getCurrent"), "current", [
+              when(or(slotted("caption"), defined(get(get(current, "item"), "caption"))), [
+                el("div", {
+                  class: ["wui-media-viewer__caption"],
+                  children: [
+                    when(
+                      slotted("caption"),
+                      [slot({ name: "caption", scope })],
+                      [text(get(get(current, "item"), "caption"))],
+                    ),
+                  ],
+                }),
+              ]),
+            ]),
+            when(prop("rail"), [
+              el("div", {
+                class: ["wui-media-viewer__rail"],
+                children: [
+                  each(
+                    call("getThumbs"),
+                    "thumb",
+                    [
+                      el("button", {
+                        part: "thumb",
+                        args: [item("thumb")],
+                        class: ["wui-media-viewer__thumb"],
+                        children: [
+                          when(
+                            defined(get(get(item("thumb"), "item"), "thumbnail")),
+                            [
+                              el("img", {
+                                attrs: {
+                                  src: get(get(item("thumb"), "item"), "thumbnail"),
+                                  alt: "",
+                                  decoding: "async",
+                                },
+                                children: [],
+                              }),
+                            ],
+                            [text(mathNext(get(item("thumb"), "index")))],
+                          ),
+                        ],
+                      }),
+                    ],
+                    get(item("thumb"), "key"),
+                  ),
+                ],
+              }),
+            ]),
+            when(prop("scrubber"), [
+              el("input", { part: "scrub", class: ["wui-media-viewer__scrub"] }),
+            ]),
+          ],
+        }),
+      ],
+    },
+  },
+});
+
+function mathNext(index: Expr): Expr {
+  return { $: "math", op: "+", args: [index, 1] };
+}

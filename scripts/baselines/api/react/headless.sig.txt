@@ -314,12 +314,17 @@ UseCommandPaletteOptions.query	query?: string
 UseCommandPaletteOptions.recent	recent?: CommandPaletteRecent
 UseCommentThreadOptions	interface UseCommentThreadOptions
 UseCommentThreadOptions.area	area?: ScrollAreaController
+UseCommentThreadOptions.branch	branch?: string
 UseCommentThreadOptions.comments	comments: readonly ThreadComment[]
+UseCommentThreadOptions.defaultBranch	defaultBranch?: string
 UseCommentThreadOptions.defaultFolds	defaultFolds?: Readonly<Record<string, boolean>>
 UseCommentThreadOptions.defaultSort	defaultSort?: string
 UseCommentThreadOptions.estimateSize	estimateSize?: (comment: ThreadComment, width: number) => number
+UseCommentThreadOptions.firstReply	firstReply?: boolean
 UseCommentThreadOptions.folds	folds?: Readonly<Record<string, boolean>>
 UseCommentThreadOptions.label	label?: string
+UseCommentThreadOptions.onAuthor	onAuthor?: (comment: ThreadComment) => void
+UseCommentThreadOptions.onBranchChange	onBranchChange?: (branch: string) => void
 UseCommentThreadOptions.onFoldsChange	onFoldsChange?: (folds: Readonly<Record<string, boolean>>) => void
 UseCommentThreadOptions.onLoadMore	onLoadMore?: (id: string) => void
 UseCommentThreadOptions.onReachEnd	onReachEnd?: () => void
@@ -367,10 +372,13 @@ UseDisclosureReturn.onClose	onClose: () => void
 UseDisclosureReturn.onOpen	onOpen: () => void
 UseDisclosureReturn.onToggle	onToggle: () => void
 UseDrawerOptions	interface UseDrawerOptions
+UseDrawerOptions.backOnDismiss	backOnDismiss?: boolean
 UseDrawerOptions.defaultOpen	defaultOpen?: boolean
+UseDrawerOptions.dirty	dirty?: boolean | (() => boolean)
 UseDrawerOptions.dragFrom	dragFrom?: DrawerDragFrom
 UseDrawerOptions.id	id?: string
 UseDrawerOptions.modal	modal?: boolean
+UseDrawerOptions.onDismissBlocked	onDismissBlocked?: () => void
 UseDrawerOptions.onOpenChange	onOpenChange?: (open: boolean) => void
 UseDrawerOptions.onSnapChange	onSnapChange?: (snap: DrawerSnap) => void
 UseDrawerOptions.open	open?: boolean
@@ -379,7 +387,7 @@ UseDrawerOptions.snap	snap?: DrawerSnap
 UseDrawerOptions.snapPoints	snapPoints?: readonly DrawerSnap[]
 UseDrawerOptions.wide	wide?: DrawerPlace
 UseDrawerOptions.wideFrom	wideFrom?: RoomSize
-UseFeedCardOptions	interface UseFeedCardOptions<Action extends ListItemAction = ListItemAction> extends Omit<UseListItemOptions<Action>, "checked" | "onCheckedChange">
+UseFeedCardOptions	interface UseFeedCardOptions<Action extends ListItemAction = ListItemAction> extends Pick<UseListItemOptions<Action>, "href" | "external" | "onSelect" | "disabled" | "selected" | "current" | "expanded" | "swipeStart" | "swipeEnd">
 UseFeedCardOptions.defaultTextOpen	defaultTextOpen?: boolean
 UseFeedCardOptions.onTextOpenChange	onTextOpenChange?: (textOpen: boolean) => void
 UseFeedCardOptions.textOpen	textOpen?: boolean
@@ -506,20 +514,43 @@ UseListGroupOptions.id	id?: string
 UseListGroupOptions.labelled	labelled?: boolean
 UseListItemOptions	interface UseListItemOptions<Action extends ListItemAction = ListItemAction>
 UseListItemOptions.checked	checked?: boolean
+UseListItemOptions.choice	choice?: string
 UseListItemOptions.current	current?: boolean
 UseListItemOptions.disabled	disabled?: boolean
 UseListItemOptions.expanded	expanded?: boolean
 UseListItemOptions.external	external?: boolean
 UseListItemOptions.href	href?: string
 UseListItemOptions.onCheckedChange	onCheckedChange?: (checked: boolean) => void
+UseListItemOptions.onChoiceChange	onChoiceChange?: (value: string) => void
 UseListItemOptions.onSelect	onSelect?: () => void
+UseListItemOptions.options	options?: readonly ListItemChoice[]
 UseListItemOptions.selected	selected?: boolean
 UseListItemOptions.swipeEnd	swipeEnd?: Action
 UseListItemOptions.swipeStart	swipeStart?: Action
+UseMediaViewerOptions	interface UseMediaViewerOptions
+UseMediaViewerOptions.at	at?: number
+UseMediaViewerOptions.coverAlone	coverAlone?: boolean
+UseMediaViewerOptions.defaultAt	defaultAt?: number
+UseMediaViewerOptions.defaultPlaying	defaultPlaying?: boolean
+UseMediaViewerOptions.interval	interval?: number
+UseMediaViewerOptions.items	items: readonly MediaViewerItem[]
+UseMediaViewerOptions.label	label?: string
+UseMediaViewerOptions.layout	layout?: MediaViewerLayout
+UseMediaViewerOptions.onAtChange	onAtChange?: (at: number) => void
+UseMediaViewerOptions.onClose	onClose?: () => void
+UseMediaViewerOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
+UseMediaViewerOptions.onPlayingChange	onPlayingChange?: (playing: boolean) => void
+UseMediaViewerOptions.onTap	onTap?: (x: number, y: number) => boolean | undefined
+UseMediaViewerOptions.origin	origin?: (item: MediaViewerItem, index: number) => unknown
+UseMediaViewerOptions.playing	playing?: boolean
+UseMediaViewerOptions.preload	preload?: number
+UseMediaViewerOptions.rtl	rtl?: boolean
+UseMediaViewerOptions.tapSides	tapSides?: boolean
 UseMenuOptions	interface UseMenuOptions<Action extends MenuAction = MenuAction>
 UseMenuOptions.actions	actions?: readonly Action[]
 UseMenuOptions.defaultOpen	defaultOpen?: boolean
 UseMenuOptions.id	id?: string
+UseMenuOptions.moreAfter	moreAfter?: number
 UseMenuOptions.onAction	onAction?: (action: Action) => void
 UseMenuOptions.onOpenChange	onOpenChange?: (open: boolean) => void
 UseMenuOptions.open	open?: boolean
@@ -605,6 +636,20 @@ UseSelectOptions.onOpenChange	onOpenChange?: (open: boolean) => void
 UseSelectOptions.onValueChange	onValueChange?: (value: string) => void
 UseSelectOptions.open	open?: boolean
 UseSelectOptions.value	value?: string
+UseShelfOptions	interface UseShelfOptions
+UseShelfOptions.area	area?: ScrollAreaController
+UseShelfOptions.defaultFolds	defaultFolds?: Readonly<Record<string, boolean>>
+UseShelfOptions.estimateSize	estimateSize?: (width: number) => number
+UseShelfOptions.folds	folds?: Readonly<Record<string, boolean>>
+UseShelfOptions.gap	gap?: number
+UseShelfOptions.label	label?: string
+UseShelfOptions.lanes	lanes?: number
+UseShelfOptions.maxLanes	maxLanes?: number
+UseShelfOptions.minItemWidth	minItemWidth?: number
+UseShelfOptions.onFoldsChange	onFoldsChange?: (folds: Readonly<Record<string, boolean>>) => void
+UseShelfOptions.onReachEnd	onReachEnd?: () => void
+UseShelfOptions.overscan	overscan?: number
+UseShelfOptions.sections	sections: readonly ShelfSection[]
 UseSidebarOptions	interface UseSidebarOptions
 UseSidebarOptions.collapsed	collapsed?: boolean
 UseSidebarOptions.defaultCollapsed	defaultCollapsed?: boolean
@@ -764,6 +809,7 @@ UseVirtualListOptions.estimateSize	estimateSize?: number | ((index: number, lane
 UseVirtualListOptions.gap	gap?: number
 UseVirtualListOptions.getKey	getKey?: (index: number) => RowKey
 UseVirtualListOptions.isHeading	isHeading?: (index: number) => boolean
+UseVirtualListOptions.isWide	isWide?: (index: number) => boolean
 UseVirtualListOptions.label	label?: string
 UseVirtualListOptions.lanes	lanes?: number
 UseVirtualListOptions.maxLanes	maxLanes?: number
@@ -829,6 +875,7 @@ useKeyboardNav	function useKeyboardNav(props: UseKeyboardNavProps): UseKeyboardN
 useListGroup	function useListGroup(options: UseListGroupOptions): ListGroupController
 useListItem	function useListItem<Action extends ListItemAction>(options: UseListItemOptions<Action>): ListItemController<Action>
 useLocalizedOptions	function useLocalizedOptions<Group extends keyof WeiStrings>(group: Group, locale?: string): { strings: () => Partial<WeiStrings[Group]> | undefined; locale: () => string; }
+useMediaViewer	function useMediaViewer(options: UseMediaViewerOptions): MediaViewerController
 useMenu	function useMenu<Action extends MenuAction = MenuAction>(options?: UseMenuOptions<Action>): MenuController<Action>
 useMultiSelect	function useMultiSelect<Item extends CollectionItem>(options: UseMultiSelectOptions<Item>): MultiSelectController<Item>
 useOutsideClick	function useOutsideClick(ref: RefObject<HTMLElement | null>, handler: () => void, active: boolean, ignoreRef?: RefObject<HTMLElement | null>, activation?: "press" | "release"): void
@@ -839,6 +886,7 @@ useRadioGroup	function useRadioGroup(options: UseRadioGroupOptions): RadioGroupC
 useRating	function useRating(options: UseRatingOptions): RatingController
 useScrollArea	function useScrollArea(options?: UseScrollAreaOptions): ScrollAreaController
 useSelect	function useSelect(options: UseSelectOptions): SelectController
+useShelf	function useShelf(options: UseShelfOptions): ShelfController
 useShortcut	function useShortcut(shortcut: string): ShortcutDisplay
 useShortcut#2	function useShortcut(shortcut: string | undefined): ShortcutDisplay | undefined
 useSidebar	function useSidebar(options: UseSidebarOptions): SidebarController
@@ -910,8 +958,12 @@ internal:InputOTPController	as in core/index.sig.txt
 internal:InputPurpose	as in core/index.sig.txt
 internal:ListGroupController	as in core/index.sig.txt
 internal:ListItemAction	as in core/index.sig.txt
+internal:ListItemChoice	as in core/index.sig.txt
 internal:ListItemController	as in core/index.sig.txt
 internal:ListboxFilter	as in core/index.sig.txt
+internal:MediaViewerController	as in core/index.sig.txt
+internal:MediaViewerItem	as in core/index.sig.txt
+internal:MediaViewerLayout	as in core/index.sig.txt
 internal:MenuAction	as in core/index.sig.txt
 internal:MenuController	as in core/index.sig.txt
 internal:MultiSelectController	as in core/index.sig.txt
@@ -930,6 +982,8 @@ internal:ScrollFollow	as in core/index.sig.txt
 internal:ScrollPlace	as in core/index.sig.txt
 internal:ScrollPull	as in core/index.sig.txt
 internal:SelectController	as in core/index.sig.txt
+internal:ShelfController	as in core/index.sig.txt
+internal:ShelfSection	as in core/index.sig.txt
 internal:ShortcutDisplay	as in core/index.sig.txt
 internal:SidebarController	as in core/index.sig.txt
 internal:SliderController	as in core/index.sig.txt

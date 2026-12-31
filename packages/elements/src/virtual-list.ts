@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/virtual-list.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ec1aaddc468d4697
+// @generated 2065644eccf9007f
 import {
   type RowKey,
   readDirection,
@@ -101,6 +101,7 @@ const family: Family = {
       gap: [4, 0],
       rowGap: [4],
       isHeading: [16],
+      isWide: [16],
       overscan: [4, 1],
       label: [2],
       content: [16],
@@ -144,6 +145,9 @@ const family: Family = {
       rowGap: () => x.p("rowGap"),
       get isHeading() {
         return x.p("isHeading");
+      },
+      get isWide() {
+        return x.p("isWide");
       },
       overscan: () => x.p("overscan"),
       label: () => x.p("label") ?? attr(x, "aria-label"),
@@ -197,6 +201,12 @@ export class WuiVirtualListElement extends WuiElement<WuiVirtualListEventMap> {
    * and it stays at the top of the view for as long as they show.
    */
   declare isHeading: ((index: number) => boolean) | undefined;
+
+  /**
+   * Whether the row at an index takes all lanes, a large first card in a wall: the rows after it
+   * start level. Unlike a heading it goes with the others.
+   */
+  declare isWide: ((index: number) => boolean) | undefined;
 
   /** How many screens of rows are on the page above the view, and below it. */
   declare overscan: number;

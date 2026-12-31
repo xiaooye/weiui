@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated d70712925df13404
+// @generated 34372d5e46e4efe6
 import type { MenuAction } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -7,6 +7,11 @@ import type { SvelteHTMLElements } from "svelte/elements";
 export interface MenuProps {
   /** The ID its parts' IDs are derived from. Generated when absent. */
   id?: string;
+  /**
+   * How many rows a list of `actions` shows at most: of a longer one the last row is a step that
+   * holds the rest. Those that delete something stand last then.
+   */
+  moreAfter?: number;
   /** What it offers, as data, in place of items written in it. */
   actions?: readonly MenuAction<string>[];
   /**

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b90a676b2434376c
+// @generated 2dd755ae29b3ebcc
 "use client";
 import {
   type DrawerController,
@@ -15,6 +15,7 @@ import {
   createContext,
   forwardRef,
   type ReactNode,
+  type RefObject,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -26,7 +27,7 @@ import { useDrawer } from "../../headless/components/Drawer/use-drawer";
 import { useAccessibleNameRef, useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
 import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
 import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
-import { useUnanchoredLayer } from "../../headless/hooks/use-overlay-layer";
+import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
 import { useFocusMoves, useFollowingBeforePaint } from "../../headless/hooks/use-page";
 import { allowsEscape, askOnEscape } from "../../headless/utils/ask-on-escape";
 import { requireRoot } from "../../headless/utils/diagnostics";
@@ -40,6 +41,7 @@ import { cn } from "../../utils/cn";
 /** What Drawer gives its parts: a new object each render, so that each reads the controller afresh. */
 const DrawerContext = /* @__PURE__ */ createContext<{
   readonly controller: DrawerController;
+  readonly trigger: RefObject<HTMLButtonElement | null>;
   readonly wide: DrawerPlace | undefined;
 } | null>(null);
 
@@ -58,6 +60,17 @@ export interface DrawerProps {
    * to stay as the window is made wider or narrower.
    */
   wide?: DrawerPlace;
+  /**
+   * Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`) one
+   * step back rather than close it.
+   */
+  backOnDismiss?: boolean;
+  /**
+   * Whether something in it would be lost, what was typed: a press outside, a swipe, its handle,
+   * Escape and the phone's way back then leave it open and tell `onDismissBlocked`. Its close
+   * button and its owner close it as ever.
+   */
+  dirty?: boolean | (() => boolean);
   /** From which width of the window on it is wide. */
   wideFrom?: RoomSize;
   /**
@@ -94,6 +107,8 @@ export interface DrawerProps {
   onSnapChange?: (snap: DrawerSnap) => void;
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
+  /** It was asked to close and stayed open, being `dirty`: the moment to ask the reader. */
+  onDismissBlocked?: () => void;
   /** Its content, or a function of what it gives its content. */
   children?:
     | ReactNode
@@ -107,6 +122,8 @@ export const Drawer = /* @__PURE__ */ Object.assign(
   function Drawer({
     side = "right",
     wide,
+    backOnDismiss = true,
+    dirty = false,
     wideFrom,
     snapPoints,
     snap,
@@ -116,12 +133,17 @@ export const Drawer = /* @__PURE__ */ Object.assign(
     modal = true,
     onSnapChange,
     onOpenChange,
+    onDismissBlocked,
     children,
     ...rest
   }: DrawerProps) {
+    const triggerRef = useRef<HTMLButtonElement>(null);
     const controller = useDrawer({
       side,
       wide,
+      backOnDismiss,
+      dirty,
+      onDismissBlocked: () => onDismissBlocked?.(),
       wideFrom,
       snapPoints,
       snap,
@@ -138,7 +160,9 @@ export const Drawer = /* @__PURE__ */ Object.assign(
         ? children({ open: controller.isOpen(), close: controller.close })
         : children;
     return (
-      <DrawerContext.Provider value={{ controller, wide: wide }}>{content}</DrawerContext.Provider>
+      <DrawerContext.Provider value={{ controller, trigger: triggerRef, wide: wide }}>
+        {content}
+      </DrawerContext.Provider>
     );
   },
   { displayName: "Drawer" },
@@ -162,7 +186,9 @@ export const DrawerTrigger = /* @__PURE__ */ Object.assign(
   ) {
     const root = requireRoot(useContext(DrawerContext), "Drawer", "DrawerTrigger");
     const controller = root.controller;
-    const nameRef = useAccessibleNameRef<HTMLButtonElement>("DrawerTrigger", asChild, ref);
+    const triggerRef = root.trigger;
+    const setRef = useMemo(() => mergeRefs<HTMLButtonElement>(ref, triggerRef), [ref, triggerRef]);
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("DrawerTrigger", asChild, setRef);
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"button">>(controller.getTriggerProps(), {
         type: asChild ? undefined : "button",
@@ -277,16 +303,28 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
     const drawerStrings = useGroupStrings("drawer", drawerDefaults);
     const [localOpened, setLocalOpened] = useState(controller.isOpen());
     const contentRef = useRef<HTMLDialogElement>(null);
+    const triggerRef = root.trigger;
     const portalTarget = usePortalTarget(to, inline);
     const shown = controller.isOpen() && portalTarget !== undefined;
-    const overlay = useOutsidePress([contentRef], controller, shown, onInteractOutside, "release");
+    const overlay = useOutsidePress(
+      [contentRef, triggerRef],
+      controller,
+      shown,
+      onInteractOutside,
+      "release",
+    );
     useFocusMoves(shown, contentRef);
     const overlayRef = useRef<HTMLDivElement>(null);
-    const { native } = useUnanchoredLayer(contentRef, shown, {
+    const { native } = useOverlayLayer(contentRef, shown, {
+      anchor: controller.isAnchored() ? triggerRef : undefined,
+      measure: true,
+      side: "bottom",
+      align: "end",
+      offset: 8,
       modal: controller.isModal(),
       lockScroll: controller.isModal(),
       onDismiss: () => {
-        if (allowsEscape(onEscapeKeyDown)) controller.close();
+        if (allowsEscape(onEscapeKeyDown)) controller.dismiss();
       },
       backdrop: overlayRef,
     });
@@ -331,6 +369,7 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
       ...domProps<ComponentPropsWithoutRef<"dialog">>(
         controller.getContentProps({
           titled: title != null,
+          onBack: onBack !== undefined ? () => onBack?.() : undefined,
           onEscapeKeyDown: askOnEscape(onEscapeKeyDown),
         }),
         {
@@ -355,6 +394,7 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
         controller.getSide() === "start" && "wui-drawer--start",
         controller.getSide() === "end" && "wui-drawer--end",
         controller.getSide() === "center" && "wui-drawer--center",
+        controller.getSide() === "anchor" && "wui-drawer--anchor",
         drawerContentVariants.size[size],
         className,
       ),

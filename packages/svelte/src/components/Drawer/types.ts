@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated f9e1050c5454cce1
+// @generated 52cd3dfa122d8948
 import type { DrawerDragFrom, DrawerPlace, DrawerSide, DrawerSnap, RoomSize } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -12,6 +12,17 @@ export interface DrawerProps {
    * scrolled to stay as the window is made wider or narrower.
    */
   wide?: DrawerPlace;
+  /**
+   * Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`)
+   * one step back rather than close it.
+   */
+  backOnDismiss?: boolean;
+  /**
+   * Whether something in it would be lost, what was typed: a press outside, a swipe, its handle,
+   * Escape and the phone's way back then leave it open and tell `onDismissBlocked`. Its close
+   * button and its owner close it as ever.
+   */
+  dirty?: boolean | (() => boolean);
   /** From which width of the window on it is wide. */
   wideFrom?: RoomSize;
   /**
@@ -47,6 +58,7 @@ export interface DrawerProps {
   onSnapChange?: (snap: DrawerSnap) => void;
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
+  onDismissBlocked?: () => void;
   /** The content. */
   children?: Snippet<[{ open: boolean; close: () => void }]>;
 }

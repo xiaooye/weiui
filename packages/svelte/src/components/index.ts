@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 64f1405a4d778cac
+// @generated 4bd536c13135aff7
 export { default as Accordion } from "./Accordion/Accordion.svelte";
 export { default as AccordionContent } from "./Accordion/AccordionContent.svelte";
 export { default as AccordionItem } from "./Accordion/AccordionItem.svelte";
@@ -210,6 +210,8 @@ export { default as ListGroup } from "./ListGroup/ListGroup.svelte";
 export type { ListGroupProps } from "./ListGroup/types.ts";
 export { default as ListItem } from "./ListItem/ListItem.svelte";
 export type { ListItemProps } from "./ListItem/types.ts";
+export { default as MediaViewer } from "./MediaViewer/MediaViewer.svelte";
+export type { MediaViewerProps } from "./MediaViewer/types.ts";
 export { default as Menu } from "./Menu/Menu.svelte";
 export { default as MenuCheckboxItem } from "./Menu/MenuCheckboxItem.svelte";
 export { default as MenuContent } from "./Menu/MenuContent.svelte";
@@ -249,6 +251,8 @@ export type {
   PopoverProps,
   PopoverTriggerProps,
 } from "./Popover/types.ts";
+export { default as PosterCard } from "./PosterCard/PosterCard.svelte";
+export type { PosterCardProps } from "./PosterCard/types.ts";
 export { default as ProgressBar } from "./ProgressBar/ProgressBar.svelte";
 export type { ProgressBarProps } from "./ProgressBar/types.ts";
 export { default as Prose } from "./Prose/Prose.svelte";
@@ -274,6 +278,8 @@ export type {
   SelectTriggerProps,
   SelectValueProps,
 } from "./Select/types.ts";
+export { default as Shelf } from "./Shelf/Shelf.svelte";
+export type { ShelfProps } from "./Shelf/types.ts";
 export { default as Sidebar } from "./Sidebar/Sidebar.svelte";
 export { default as SidebarContent } from "./Sidebar/SidebarContent.svelte";
 export { default as SidebarFooter } from "./Sidebar/SidebarFooter.svelte";

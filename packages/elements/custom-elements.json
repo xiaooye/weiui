@@ -5475,6 +5475,15 @@
               },
               "description": "Whether what it holds shows.",
               "fieldName": "open"
+            },
+            {
+              "name": "max-animated",
+              "type": {
+                "text": "number"
+              },
+              "description": "The tallest content it moves for, in pixels: taller, it opens and closes at once, since more of the page would move than an eye can follow.",
+              "default": "240",
+              "fieldName": "maxAnimated"
             }
           ],
           "members": [
@@ -5486,6 +5495,16 @@
               },
               "description": "Whether what it holds shows.",
               "attribute": "open"
+            },
+            {
+              "kind": "field",
+              "name": "maxAnimated",
+              "type": {
+                "text": "number"
+              },
+              "description": "The tallest content it moves for, in pixels: taller, it opens and closes at once, since more of the page would move than an eye can follow.",
+              "default": "240",
+              "attribute": "max-animated"
             }
           ],
           "events": []
@@ -6403,6 +6422,14 @@
               "fieldName": "openLevels"
             },
             {
+              "name": "first-reply",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether only the first answer to a comment shows until the reader opens the rest.",
+              "fieldName": "firstReply"
+            },
+            {
               "name": "overscan",
               "type": {
                 "text": "number"
@@ -6410,6 +6437,14 @@
               "description": "How many screens of rows are on the page above the view, and below it.",
               "default": "1",
               "fieldName": "overscan"
+            },
+            {
+              "name": "branches",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Offers to show the branch of a comment alone, with a way back to all of them.",
+              "fieldName": "branches"
             },
             {
               "name": "hide-header",
@@ -6434,6 +6469,14 @@
               },
               "description": "The sort now: setting it changes it without an event. Its attribute `sort` is where it starts (the sort at first, while it holds its own state).",
               "fieldName": "sort"
+            },
+            {
+              "name": "branch",
+              "type": {
+                "text": "string"
+              },
+              "description": "The branch now: setting it changes it without an event. Its attribute `branch` is where it starts (the comment whose branch shows alone at first; an empty text for all of them).",
+              "fieldName": "branch"
             }
           ],
           "members": [
@@ -6462,6 +6505,23 @@
               },
               "description": "How many levels are open until the reader folds or opens one.",
               "attribute": "open-levels"
+            },
+            {
+              "kind": "field",
+              "name": "firstReply",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether only the first answer to a comment shows until the reader opens the rest.",
+              "attribute": "first-reply"
+            },
+            {
+              "kind": "field",
+              "name": "onAuthor",
+              "type": {
+                "text": "((comment: ThreadComment) => void) | undefined"
+              },
+              "description": "A press on an author's name, in place of following their link here."
             },
             {
               "kind": "field",
@@ -6499,6 +6559,15 @@
             },
             {
               "kind": "field",
+              "name": "branches",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Offers to show the branch of a comment alone, with a way back to all of them.",
+              "attribute": "branches"
+            },
+            {
+              "kind": "field",
               "name": "hideHeader",
               "type": {
                 "text": "boolean"
@@ -6533,6 +6602,15 @@
               "attribute": "sort"
             },
             {
+              "kind": "field",
+              "name": "branch",
+              "type": {
+                "text": "string"
+              },
+              "description": "The branch now: setting it changes it without an event. Its attribute `branch` is where it starts (the comment whose branch shows alone at first; an empty text for all of them).",
+              "attribute": "branch"
+            },
+            {
               "kind": "method",
               "name": "scrollToComment",
               "description": "Core's method of this name; it does nothing until the element is on the page."
@@ -6557,6 +6635,20 @@
                 "text": "CustomEvent<string>"
               },
               "description": "The sort a user asked for. Cancelable: preventing it keeps the sort as it was."
+            },
+            {
+              "name": "branch-change",
+              "type": {
+                "text": "CustomEvent<string>"
+              },
+              "description": "The branch a user asked for. Cancelable: preventing it keeps the branch as it was."
+            },
+            {
+              "name": "author-press",
+              "type": {
+                "text": "CustomEvent<{ comment: ThreadComment }>"
+              },
+              "description": "`onAuthor` as an event, for a page that sets no property: dispatched on its element each time CommentThread hands a comment over, before the `onAuthor` set (if any) is called, with the comment as the detail; it bubbles."
             },
             {
               "name": "load-more",
@@ -7232,6 +7324,24 @@
               "fieldName": "wide"
             },
             {
+              "name": "back-on-dismiss",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`) one step back rather than close it.",
+              "default": "true",
+              "fieldName": "backOnDismiss"
+            },
+            {
+              "name": "dirty",
+              "type": {
+                "text": "boolean | (() => boolean)"
+              },
+              "description": "Whether something in it would be lost, what was typed: a press outside, a swipe, its handle, Escape and the phone's way back then leave it open and tell `onDismissBlocked`. Its close button and its owner close it as ever.",
+              "default": "false",
+              "fieldName": "dirty"
+            },
+            {
               "name": "wide-from",
               "type": {
                 "text": "RoomSize | undefined"
@@ -7292,6 +7402,26 @@
               },
               "description": "Where it stands instead while the window is wide: `\"end\"`, a sheet along the side, or `\"center\"`, a dialog. It is the same drawer: what it holds, its focus and where it is scrolled to stay as the window is made wider or narrower.",
               "attribute": "wide"
+            },
+            {
+              "kind": "field",
+              "name": "backOnDismiss",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`) one step back rather than close it.",
+              "default": "true",
+              "attribute": "back-on-dismiss"
+            },
+            {
+              "kind": "field",
+              "name": "dirty",
+              "type": {
+                "text": "boolean | (() => boolean)"
+              },
+              "description": "Whether something in it would be lost, what was typed: a press outside, a swipe, its handle, Escape and the phone's way back then leave it open and tell `onDismissBlocked`. Its close button and its owner close it as ever.",
+              "default": "false",
+              "attribute": "dirty"
             },
             {
               "kind": "field",
@@ -7363,6 +7493,13 @@
                 "text": "CustomEvent<boolean>"
               },
               "description": "The open a user asked for. Cancelable: preventing it keeps the open as it was."
+            },
+            {
+              "name": "dismissBlocked",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Drawer's `dismissBlocked`, dispatched on its element; it bubbles. The detail is what Core reports with it."
             },
             {
               "name": "interact-outside",
@@ -7599,6 +7736,30 @@
               "fieldName": "titleLines"
             },
             {
+              "name": "title-room",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The lines kept for the title, whether it takes them: cards beside each other end level.",
+              "fieldName": "titleRoom"
+            },
+            {
+              "name": "heading-level",
+              "type": {
+                "text": "1 | 2 | 3 | 4 | 5 | 6 | undefined"
+              },
+              "description": "Has the title be a heading of this level: an entry that is open.",
+              "fieldName": "headingLevel"
+            },
+            {
+              "name": "plain",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Without a surface and its padding, for a `tile` or a `full` one on a paper that is there already.",
+              "fieldName": "plain"
+            },
+            {
               "name": "author",
               "type": {
                 "text": "string | undefined"
@@ -7647,6 +7808,22 @@
               "fieldName": "mediaRatio"
             },
             {
+              "name": "media-width",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "How wide the media of a `row` is; a number is pixels. Default: 72 to 96 pixels, by the room.",
+              "fieldName": "mediaWidth"
+            },
+            {
+              "name": "flush-media",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The media of a `tile` reaches the card's edges.",
+              "fieldName": "flushMedia"
+            },
+            {
               "name": "media-label",
               "type": {
                 "text": "string | undefined"
@@ -7691,7 +7868,7 @@
               "type": {
                 "text": "\"row\" | \"tile\" | \"full\""
               },
-              "description": "@remarks `row`: a line of a list, its picture small at the end. `tile`: a card of a wall, its picture over the words. `full`: one below the other at reading width, large, its picture whole.",
+              "description": "@remarks `row`: a dense line of a list, its picture small at the end and its buttons on the last line beside it. `tile`: a card of a wall, its picture over the words. `full`: one below the other at reading width, large, its picture whole.",
               "default": "\"tile\"",
               "fieldName": "density"
             },
@@ -7795,6 +7972,33 @@
             },
             {
               "kind": "field",
+              "name": "titleRoom",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The lines kept for the title, whether it takes them: cards beside each other end level.",
+              "attribute": "title-room"
+            },
+            {
+              "kind": "field",
+              "name": "headingLevel",
+              "type": {
+                "text": "1 | 2 | 3 | 4 | 5 | 6 | undefined"
+              },
+              "description": "Has the title be a heading of this level: an entry that is open.",
+              "attribute": "heading-level"
+            },
+            {
+              "kind": "field",
+              "name": "plain",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Without a surface and its padding, for a `tile` or a `full` one on a paper that is there already.",
+              "attribute": "plain"
+            },
+            {
+              "kind": "field",
               "name": "author",
               "type": {
                 "text": "string | undefined"
@@ -7849,6 +8053,24 @@
             },
             {
               "kind": "field",
+              "name": "mediaWidth",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "How wide the media of a `row` is; a number is pixels. Default: 72 to 96 pixels, by the room.",
+              "attribute": "media-width"
+            },
+            {
+              "kind": "field",
+              "name": "flushMedia",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The media of a `tile` reaches the card's edges.",
+              "attribute": "flush-media"
+            },
+            {
+              "kind": "field",
               "name": "mediaLabel",
               "type": {
                 "text": "string | undefined"
@@ -7898,7 +8120,7 @@
               "type": {
                 "text": "\"row\" | \"tile\" | \"full\""
               },
-              "description": "@remarks `row`: a line of a list, its picture small at the end. `tile`: a card of a wall, its picture over the words. `full`: one below the other at reading width, large, its picture whole.",
+              "description": "@remarks `row`: a dense line of a list, its picture small at the end and its buttons on the last line beside it. `tile`: a card of a wall, its picture over the words. `full`: one below the other at reading width, large, its picture whole.",
               "default": "\"tile\"",
               "attribute": "density"
             },
@@ -9224,9 +9446,17 @@
               "type": {
                 "text": "\"md\" | \"lg\""
               },
-              "description": "`lg` keeps a height of its own for its picture, by the window's. `md` is as tall as its words.",
+              "description": "`lg` keeps a height of its own for its picture, by the window's. `md` is as tall as its words, with `leading` beside them in a narrow card too.",
               "default": "\"lg\"",
               "fieldName": "size"
+            },
+            {
+              "name": "leading-width",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "How wide `leading` is; a number is pixels. Default: by the card's width.",
+              "fieldName": "leadingWidth"
             },
             {
               "name": "soft",
@@ -9307,9 +9537,18 @@
               "type": {
                 "text": "\"md\" | \"lg\""
               },
-              "description": "`lg` keeps a height of its own for its picture, by the window's. `md` is as tall as its words.",
+              "description": "`lg` keeps a height of its own for its picture, by the window's. `md` is as tall as its words, with `leading` beside them in a narrow card too.",
               "default": "\"lg\"",
               "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "leadingWidth",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "How wide `leading` is; a number is pixels. Default: by the card's width.",
+              "attribute": "leading-width"
             },
             {
               "kind": "field",
@@ -10946,6 +11185,14 @@
               "fieldName": "label"
             },
             {
+              "name": "arrived",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The reader came for this group, from a link or a list of them: it is scrolled to the top of the view and its label marked for a moment, each time this turns true.",
+              "fieldName": "arrived"
+            },
+            {
               "name": "description",
               "type": {
                 "text": "string | undefined"
@@ -10963,6 +11210,15 @@
               },
               "description": "The name over the items, theirs for a screen reader too; the `label` slot can stand in for it (a Heading).",
               "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "arrived",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The reader came for this group, from a link or a list of them: it is scrolled to the top of the view and its label marked for a moment, each time this turns true.",
+              "attribute": "arrived"
             },
             {
               "kind": "field",
@@ -11011,6 +11267,14 @@
             "package": "global:"
           },
           "attributes": [
+            {
+              "name": "choice",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Which of `options` it has now.",
+              "fieldName": "choice"
+            },
             {
               "name": "href",
               "type": {
@@ -11090,6 +11354,14 @@
               },
               "description": "What the setting it stands for is now, in faint text at its end. The `trailing` slot stands in for it, for `checked` and for `chevron`.",
               "fieldName": "value"
+            },
+            {
+              "name": "arrived",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The reader came for it, from a link or a search: it is scrolled into view and marked for a moment, each time this turns true.",
+              "fieldName": "arrived"
             },
             {
               "name": "chevron",
@@ -11191,6 +11463,23 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "options",
+              "type": {
+                "text": "readonly ListItemChoice[] | undefined"
+              },
+              "description": "The values the setting it stands for may have, one of which is its `choice`: side by side at its end where they are few and short and there is room, else in a menu the whole item opens."
+            },
+            {
+              "kind": "field",
+              "name": "choice",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Which of `options` it has now.",
+              "attribute": "choice"
+            },
             {
               "kind": "field",
               "name": "href",
@@ -11296,6 +11585,15 @@
               },
               "description": "What the setting it stands for is now, in faint text at its end. The `trailing` slot stands in for it, for `checked` and for `chevron`.",
               "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "arrived",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The reader came for it, from a link or a search: it is scrolled into view and marked for a moment, each time this turns true.",
+              "attribute": "arrived"
             },
             {
               "kind": "field",
@@ -11422,6 +11720,13 @@
                 "text": "CustomEvent<unknown>"
               },
               "description": "ListItem's `checkedChange`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "choiceChange",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "ListItem's `choiceChange`, dispatched on its element; it bubbles. The detail is what Core reports with it."
             }
           ]
         }
@@ -11447,6 +11752,346 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/media-viewer.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiMediaViewerElement",
+          "description": "MediaViewer, upgraded in place.",
+          "tagName": "wui-media-viewer",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "layout",
+              "type": {
+                "text": "MediaViewerLayout"
+              },
+              "default": "\"single\"",
+              "fieldName": "layout"
+            },
+            {
+              "name": "rtl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it is read from right to left: the next picture is at the left.",
+              "default": "false",
+              "fieldName": "rtl"
+            },
+            {
+              "name": "cover-alone",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "In a spread, whether the first picture stands alone, as a cover does.",
+              "default": "false",
+              "fieldName": "coverAlone"
+            },
+            {
+              "name": "preload",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many pictures or spreads on either side are loaded ahead; 0 for none.",
+              "default": "1",
+              "fieldName": "preload"
+            },
+            {
+              "name": "interval",
+              "type": {
+                "text": "number"
+              },
+              "description": "How long a picture shows then, in milliseconds.",
+              "default": "5000",
+              "fieldName": "interval"
+            },
+            {
+              "name": "tap-sides",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether a press near a side turns, and only one in the middle shows or hides the bars.",
+              "fieldName": "tapSides"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What it is, for a screen reader.",
+              "fieldName": "label"
+            },
+            {
+              "name": "rail",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a rail of small pictures, those near the one that is looked at.",
+              "fieldName": "rail"
+            },
+            {
+              "name": "scrubber",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a line to go along all pictures on, for more than a few.",
+              "fieldName": "scrubber"
+            },
+            {
+              "name": "slideshow",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the button that has it go on by itself.",
+              "fieldName": "slideshow"
+            },
+            {
+              "name": "at",
+              "type": {
+                "text": "number"
+              },
+              "description": "The at now: setting it changes it without an event. Its attribute `at` is where it starts (the picture shown at first, by its place).",
+              "fieldName": "at"
+            },
+            {
+              "name": "playing",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The playing now: setting it changes it without an event. Its attribute `playing` is where it starts (whether it goes on by itself).",
+              "fieldName": "playing"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "items",
+              "type": {
+                "text": "readonly MediaViewerItem[]"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "layout",
+              "type": {
+                "text": "MediaViewerLayout"
+              },
+              "default": "\"single\"",
+              "attribute": "layout"
+            },
+            {
+              "kind": "field",
+              "name": "rtl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it is read from right to left: the next picture is at the left.",
+              "default": "false",
+              "attribute": "rtl"
+            },
+            {
+              "kind": "field",
+              "name": "coverAlone",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "In a spread, whether the first picture stands alone, as a cover does.",
+              "default": "false",
+              "attribute": "cover-alone"
+            },
+            {
+              "kind": "field",
+              "name": "preload",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many pictures or spreads on either side are loaded ahead; 0 for none.",
+              "default": "1",
+              "attribute": "preload"
+            },
+            {
+              "kind": "field",
+              "name": "interval",
+              "type": {
+                "text": "number"
+              },
+              "description": "How long a picture shows then, in milliseconds.",
+              "default": "5000",
+              "attribute": "interval"
+            },
+            {
+              "kind": "field",
+              "name": "tapSides",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether a press near a side turns, and only one in the middle shows or hides the bars.",
+              "attribute": "tap-sides"
+            },
+            {
+              "kind": "field",
+              "name": "onTap",
+              "type": {
+                "text": "((x: number, y: number) => boolean) | undefined"
+              },
+              "description": "A single press on the pictures, at a share of the width and the height. Answering `true` takes it over."
+            },
+            {
+              "kind": "field",
+              "name": "onPastEnd",
+              "type": {
+                "text": "((way: 1 | -1) => void) | undefined"
+              },
+              "description": "A turn past the last picture (1), or before the first (-1): another chapter."
+            },
+            {
+              "kind": "field",
+              "name": "origin",
+              "type": {
+                "text": "((item: MediaViewerItem, index: number) => unknown) | undefined"
+              },
+              "description": "The element a picture was opened from, which it comes out of and goes back into."
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What it is, for a screen reader.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "rail",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a rail of small pictures, those near the one that is looked at.",
+              "attribute": "rail"
+            },
+            {
+              "kind": "field",
+              "name": "scrubber",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a line to go along all pictures on, for more than a few.",
+              "attribute": "scrubber"
+            },
+            {
+              "kind": "field",
+              "name": "slideshow",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the button that has it go on by itself.",
+              "attribute": "slideshow"
+            },
+            {
+              "kind": "field",
+              "name": "content",
+              "type": {
+                "text": "((scope: { item: (NonNullable<(NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown)> extends infer Each ? Each extends unknown ? \"item\" extends keyof Each ? Each[\"item\"] : undefined : never : never); index: (NonNullable<(NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown)> extends infer Each ? Each extends unknown ? \"index\" extends keyof Each ? Each[\"index\"] : undefined : never : never) }) => Node | string | null | undefined) | undefined"
+              },
+              "description": "What an entry holds: a function of what the entry is, asked once for each and again only when another function is set. It gives a node, several in a fragment, or text."
+            },
+            {
+              "kind": "field",
+              "name": "at",
+              "type": {
+                "text": "number"
+              },
+              "description": "The at now: setting it changes it without an event. Its attribute `at` is where it starts (the picture shown at first, by its place).",
+              "attribute": "at"
+            },
+            {
+              "kind": "field",
+              "name": "playing",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The playing now: setting it changes it without an event. Its attribute `playing` is where it starts (whether it goes on by itself).",
+              "attribute": "playing"
+            },
+            {
+              "kind": "method",
+              "name": "goTo",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            },
+            {
+              "kind": "method",
+              "name": "turn",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            },
+            {
+              "kind": "method",
+              "name": "zoomTo",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            }
+          ],
+          "events": [
+            {
+              "name": "at-change",
+              "type": {
+                "text": "CustomEvent<number>"
+              },
+              "description": "The at a user asked for. Cancelable: preventing it keeps the at as it was."
+            },
+            {
+              "name": "playing-change",
+              "type": {
+                "text": "CustomEvent<boolean>"
+              },
+              "description": "The playing a user asked for. Cancelable: preventing it keeps the playing as it was."
+            },
+            {
+              "name": "past-end",
+              "type": {
+                "text": "CustomEvent<{ way: 1 | -1 }>"
+              },
+              "description": "`onPastEnd` as an event, for a page that sets no property: dispatched on its element each time MediaViewer hands a way over, before the `onPastEnd` set (if any) is called, with the way as the detail; it bubbles."
+            },
+            {
+              "name": "close",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "MediaViewer's `close`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiMediaViewerElement",
+          "declaration": {
+            "name": "WuiMediaViewerElement",
+            "module": "dist/media-viewer.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-media-viewer",
+          "declaration": {
+            "name": "WuiMediaViewerElement",
+            "module": "dist/media-viewer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/menu.js",
       "declarations": [
         {
@@ -11460,6 +12105,14 @@
             "package": "global:"
           },
           "attributes": [
+            {
+              "name": "more-after",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How many rows a list of `actions` shows at most: of a longer one the last row is a step that holds the rest. Those that delete something stand last then.",
+              "fieldName": "moreAfter"
+            },
             {
               "name": "side",
               "type": {
@@ -11497,6 +12150,15 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "moreAfter",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How many rows a list of `actions` shows at most: of a longer one the last row is a step that holds the rest. Those that delete something stand last then.",
+              "attribute": "more-after"
+            },
             {
               "kind": "field",
               "name": "actions",
@@ -12414,6 +13076,262 @@
           "declaration": {
             "name": "WuiPortalElement",
             "module": "dist/portal.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/poster-card.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiPosterCardElement",
+          "description": "PosterCard, upgraded in place.",
+          "tagName": "wui-poster-card",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Out of reach: it cannot be chosen, nor swiped.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where it leads: its title is a link, and a press anywhere on the item follows it.",
+              "fieldName": "href"
+            },
+            {
+              "name": "external",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "Whether that leads off the site: it opens in a new tab.",
+              "fieldName": "external"
+            },
+            {
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
+              "fieldName": "selected"
+            },
+            {
+              "name": "current",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
+              "fieldName": "current"
+            },
+            {
+              "name": "poster-card-title",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What it is; the `title` slot can stand in for it. The drawn cover shows it.",
+              "fieldName": "posterCardTitle"
+            },
+            {
+              "name": "title-lines",
+              "type": {
+                "text": "number"
+              },
+              "description": "The most lines the title takes.",
+              "default": "2",
+              "fieldName": "titleLines"
+            },
+            {
+              "name": "title-at",
+              "type": {
+                "text": "\"below\" | \"on\""
+              },
+              "description": "Where the title stands: below the cover, or on its lower end.",
+              "default": "\"below\"",
+              "fieldName": "titleAt"
+            },
+            {
+              "name": "description",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "One line of small text under the title.",
+              "fieldName": "description"
+            },
+            {
+              "name": "ratio",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The shape of the cover, width by height. Default: \"2 / 3\".",
+              "fieldName": "ratio"
+            },
+            {
+              "name": "badge",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "A mark at the cover's corner.",
+              "fieldName": "badge"
+            },
+            {
+              "name": "progress",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How far along it is, 0 to 1.",
+              "fieldName": "progress"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Out of reach: it cannot be chosen, nor swiped.",
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where it leads: its title is a link, and a press anywhere on the item follows it.",
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "external",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "Whether that leads off the site: it opens in a new tab.",
+              "attribute": "external"
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
+              "attribute": "selected"
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
+              "attribute": "current"
+            },
+            {
+              "kind": "field",
+              "name": "posterCardTitle",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What it is; the `title` slot can stand in for it. The drawn cover shows it.",
+              "attribute": "poster-card-title"
+            },
+            {
+              "kind": "field",
+              "name": "titleLines",
+              "type": {
+                "text": "number"
+              },
+              "description": "The most lines the title takes.",
+              "default": "2",
+              "attribute": "title-lines"
+            },
+            {
+              "kind": "field",
+              "name": "titleAt",
+              "type": {
+                "text": "\"below\" | \"on\""
+              },
+              "description": "Where the title stands: below the cover, or on its lower end.",
+              "default": "\"below\"",
+              "attribute": "title-at"
+            },
+            {
+              "kind": "field",
+              "name": "description",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "One line of small text under the title.",
+              "attribute": "description"
+            },
+            {
+              "kind": "field",
+              "name": "ratio",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The shape of the cover, width by height. Default: \"2 / 3\".",
+              "attribute": "ratio"
+            },
+            {
+              "kind": "field",
+              "name": "badge",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "A mark at the cover's corner.",
+              "attribute": "badge"
+            },
+            {
+              "kind": "field",
+              "name": "progress",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How far along it is, 0 to 1.",
+              "attribute": "progress"
+            }
+          ],
+          "events": [
+            {
+              "name": "select",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "PosterCard's `select`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiPosterCardElement",
+          "declaration": {
+            "name": "WuiPosterCardElement",
+            "module": "dist/poster-card.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-poster-card",
+          "declaration": {
+            "name": "WuiPosterCardElement",
+            "module": "dist/poster-card.js"
           }
         }
       ]
@@ -13921,6 +14839,227 @@
           "declaration": {
             "name": "WuiSelectElement",
             "module": "dist/select.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/shelf.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiShelfElement",
+          "description": "Shelf, upgraded in place.",
+          "tagName": "wui-shelf",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "min-item-width",
+              "type": {
+                "text": "number"
+              },
+              "description": "The least an entry is wide, in pixels: there are as many side by side as fit.",
+              "default": "150",
+              "fieldName": "minItemWidth"
+            },
+            {
+              "name": "max-lanes",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The most side by side.",
+              "fieldName": "maxLanes"
+            },
+            {
+              "name": "lanes",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How many side by side, whatever the width.",
+              "fieldName": "lanes"
+            },
+            {
+              "name": "gap",
+              "type": {
+                "text": "number"
+              },
+              "description": "The room between two entries, in pixels.",
+              "default": "16",
+              "fieldName": "gap"
+            },
+            {
+              "name": "overscan",
+              "type": {
+                "text": "number | undefined"
+              },
+              "fieldName": "overscan"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "label"
+            },
+            {
+              "name": "heading-level",
+              "type": {
+                "text": "2 | 3 | 4 | 5 | 6"
+              },
+              "description": "The level of the sections' headings in the page's outline.",
+              "default": "2",
+              "fieldName": "headingLevel"
+            },
+            {
+              "name": "folds",
+              "type": {
+                "text": "Readonly<Record<string, boolean>>"
+              },
+              "description": "The folds now: setting it changes it without an event. Its attribute `folds` is where it starts (what is folded (`true`) or opened at first, by the section's ID).",
+              "fieldName": "folds"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "sections",
+              "type": {
+                "text": "readonly ShelfSection[]"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "minItemWidth",
+              "type": {
+                "text": "number"
+              },
+              "description": "The least an entry is wide, in pixels: there are as many side by side as fit.",
+              "default": "150",
+              "attribute": "min-item-width"
+            },
+            {
+              "kind": "field",
+              "name": "maxLanes",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The most side by side.",
+              "attribute": "max-lanes"
+            },
+            {
+              "kind": "field",
+              "name": "lanes",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How many side by side, whatever the width.",
+              "attribute": "lanes"
+            },
+            {
+              "kind": "field",
+              "name": "gap",
+              "type": {
+                "text": "number"
+              },
+              "description": "The room between two entries, in pixels.",
+              "default": "16",
+              "attribute": "gap"
+            },
+            {
+              "kind": "field",
+              "name": "estimateSize",
+              "type": {
+                "text": "((width: number) => number) | undefined"
+              },
+              "description": "How tall an entry is at a width, until one has been on the page."
+            },
+            {
+              "kind": "field",
+              "name": "overscan",
+              "type": {
+                "text": "number | undefined"
+              },
+              "attribute": "overscan"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "headingLevel",
+              "type": {
+                "text": "2 | 3 | 4 | 5 | 6"
+              },
+              "description": "The level of the sections' headings in the page's outline.",
+              "default": "2",
+              "attribute": "heading-level"
+            },
+            {
+              "kind": "field",
+              "name": "content",
+              "type": {
+                "text": "((scope: { id: string }) => Node | string | null | undefined) | undefined"
+              },
+              "description": "What an entry holds: a function of what the entry is, asked once for each and again only when another function is set. It gives a node, several in a fragment, or text."
+            },
+            {
+              "kind": "field",
+              "name": "folds",
+              "type": {
+                "text": "Readonly<Record<string, boolean>>"
+              },
+              "description": "The folds now: setting it changes it without an event. Its attribute `folds` is where it starts (what is folded (`true`) or opened at first, by the section's ID).",
+              "attribute": "folds"
+            },
+            {
+              "kind": "method",
+              "name": "scrollToKey",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            }
+          ],
+          "events": [
+            {
+              "name": "folds-change",
+              "type": {
+                "text": "CustomEvent<Readonly<Record<string, boolean>>>"
+              },
+              "description": "The folds a user asked for. Cancelable: preventing it keeps the folds as it was."
+            },
+            {
+              "name": "reachEnd",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Shelf's `reachEnd`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiShelfElement",
+          "declaration": {
+            "name": "WuiShelfElement",
+            "module": "dist/shelf.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-shelf",
+          "declaration": {
+            "name": "WuiShelfElement",
+            "module": "dist/shelf.js"
           }
         }
       ]
@@ -17838,6 +18977,14 @@
                 "text": "((index: number) => boolean) | undefined"
               },
               "description": "Whether the row at an index is a heading: it takes all lanes, the rows after it start level, and it stays at the top of the view for as long as they show."
+            },
+            {
+              "kind": "field",
+              "name": "isWide",
+              "type": {
+                "text": "((index: number) => boolean) | undefined"
+              },
+              "description": "Whether the row at an index takes all lanes, a large first card in a wall: the rows after it start level. Unlike a heading it goes with the others."
             },
             {
               "kind": "field",

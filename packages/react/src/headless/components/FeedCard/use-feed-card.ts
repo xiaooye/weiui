@@ -10,7 +10,18 @@ import { readDirection } from "../../utils/page";
 import type { UseListItemOptions } from "../ListItem/use-list-item";
 
 export interface UseFeedCardOptions<Action extends ListItemAction = ListItemAction>
-  extends Omit<UseListItemOptions<Action>, "checked" | "onCheckedChange"> {
+  extends Pick<
+    UseListItemOptions<Action>,
+    | "href"
+    | "external"
+    | "onSelect"
+    | "disabled"
+    | "selected"
+    | "current"
+    | "expanded"
+    | "swipeStart"
+    | "swipeEnd"
+  > {
   /** Whether all of the text shows at first, when the card holds that itself. */
   defaultTextOpen?: boolean;
   /** Whether all of the text shows, when the owner holds it. */

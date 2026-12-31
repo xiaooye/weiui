@@ -1,11 +1,11 @@
 <!-- Generated from packages/core/src/blueprint/components/hero-card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 47aa67bb9e856fdb -->
+<!-- @generated ad4e9996a28444b6 -->
 <!--
 @component
 The card a page opens with: a picture as its ground, a large title, a few words, how far along it is, and up to three things to do.
 -->
 <script lang="ts">
-import { feedCardStrings as feedCardDefaults, semanticPart } from "@weiui/core";
+import { cssLength, feedCardStrings as feedCardDefaults, semanticPart } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { type HeroCardProps } from "./types.ts";
 
@@ -17,11 +17,14 @@ let {
   progress,
   progressLabel,
   size = "lg",
+  leadingWidth,
   soft = false,
   tint,
   picture,
   corner,
   leading,
+  end,
+  logo,
   actions,
   children,
   class: className,
@@ -39,11 +42,13 @@ const env = useConfig();
     picture !== undefined && "wui-hero-card--pictured",
     (picture !== undefined && soft) && "wui-hero-card--soft",
     leading !== undefined && "wui-hero-card--led",
+    end !== undefined && "wui-hero-card--ended",
     !(picture !== undefined || (tint !== undefined)) && "wui-hero-card--plain",
     size !== undefined && `wui-hero-card--${size}`,
     className,
   ]}
   style:--wui-hero-card-tint={tint}
+  style:--wui-hero-card-leading={cssLength(leadingWidth)}
 >
   {#if picture !== undefined}
     <div class="wui-hero-card__picture">
@@ -57,6 +62,10 @@ const env = useConfig();
     <div class="wui-hero-card__leading">
       {@render leading?.()}
     </div>
+  {/if}{#if end !== undefined}
+    <div class="wui-hero-card__end">
+      {@render end?.()}
+    </div>
   {/if}{#if typeof eyebrow === "function" || ((typeof eyebrow === "function" ? undefined : eyebrow) !== undefined)}
     <div class="wui-hero-card__eyebrow">
       {#if typeof eyebrow === "function"}
@@ -65,13 +74,20 @@ const env = useConfig();
         {(typeof eyebrow === "function" ? undefined : eyebrow)}
       {/if}
     </div>
-  {/if}<svelte:element this={`h${headingLevel}`} class="wui-hero-card__title">
+  {/if}<svelte:element
+    this={`h${headingLevel}`}
+    class={["wui-hero-card__title", logo !== undefined && "wui-sr-only"]}
+  >
     {#if typeof title === "function"}
       {@render title()}
     {:else}
       {(typeof title === "function" ? undefined : title)}
     {/if}
-  </svelte:element>{#if typeof description === "function" || ((typeof description === "function" ? undefined : description) !== undefined)}
+  </svelte:element>{#if logo !== undefined}
+    <div class="wui-hero-card__logo">
+      {@render logo?.()}
+    </div>
+  {/if}{#if typeof description === "function" || ((typeof description === "function" ? undefined : description) !== undefined)}
     <div class="wui-hero-card__description">
       {#if typeof description === "function"}
         {@render description()}

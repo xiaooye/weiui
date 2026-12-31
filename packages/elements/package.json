@@ -295,6 +295,10 @@
       "types": "./dist/list-item.d.ts",
       "import": "./dist/list-item.js"
     },
+    "./media-viewer": {
+      "types": "./dist/media-viewer.d.ts",
+      "import": "./dist/media-viewer.js"
+    },
     "./menu": {
       "types": "./dist/menu.d.ts",
       "import": "./dist/menu.js"
@@ -314,6 +318,10 @@
     "./portal": {
       "types": "./dist/portal.d.ts",
       "import": "./dist/portal.js"
+    },
+    "./poster-card": {
+      "types": "./dist/poster-card.d.ts",
+      "import": "./dist/poster-card.js"
     },
     "./progress-bar": {
       "types": "./dist/progress-bar.d.ts",
@@ -342,6 +350,10 @@
     "./select": {
       "types": "./dist/select.d.ts",
       "import": "./dist/select.js"
+    },
+    "./shelf": {
+      "types": "./dist/shelf.d.ts",
+      "import": "./dist/shelf.js"
     },
     "./sidebar": {
       "types": "./dist/sidebar.d.ts",

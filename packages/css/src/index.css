@@ -48,6 +48,8 @@
 @import "./elements/feed-card.css";
 @import "./elements/comment-thread.css";
 @import "./elements/hero-card.css";
+@import "./elements/poster-card.css";
+@import "./elements/media-viewer.css";
 @import "./elements/popover.css";
 @import "./elements/accordion.css";
 @import "./elements/transfer.css";

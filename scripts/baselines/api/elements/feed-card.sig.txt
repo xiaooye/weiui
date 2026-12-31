@@ -8,9 +8,13 @@ WuiFeedCardElement.external	external: boolean | undefined
 WuiFeedCardElement.facts	facts: string | undefined
 WuiFeedCardElement.family	static readonly family: Family
 WuiFeedCardElement.feedCardTitle	feedCardTitle: string | undefined
+WuiFeedCardElement.flushMedia	flushMedia: boolean
+WuiFeedCardElement.headingLevel	headingLevel: 1 | 2 | 3 | 4 | 5 | 6 | undefined
 WuiFeedCardElement.href	href: string | undefined
 WuiFeedCardElement.mediaLabel	mediaLabel: string | undefined
 WuiFeedCardElement.mediaRatio	mediaRatio: string | number | undefined
+WuiFeedCardElement.mediaWidth	mediaWidth: string | number | undefined
+WuiFeedCardElement.plain	plain: boolean
 WuiFeedCardElement.progress	progress: number | undefined
 WuiFeedCardElement.read	read: boolean
 WuiFeedCardElement.selected	selected: boolean
@@ -23,6 +27,7 @@ WuiFeedCardElement.textOpen	textOpen: boolean
 WuiFeedCardElement.time	time: string | undefined
 WuiFeedCardElement.tint	tint: string | undefined
 WuiFeedCardElement.titleLines	titleLines: number | undefined
+WuiFeedCardElement.titleRoom	titleRoom: number | undefined
 WuiFeedCardEventMap	interface WuiFeedCardEventMap extends Omit<HTMLElementEventMap, "select">
 WuiFeedCardEventMap."text-open-change"	"text-open-change": CustomEvent<boolean>
 WuiFeedCardEventMap.select	select: CustomEvent<unknown>

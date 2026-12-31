@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/comment-thread.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 093de553d290f41b -->
+<!-- @generated 44aac1cdf60e5429 -->
 <!--
 @component
 Comments and the answers to them, however deep and however many: only those near the view are on the page. It stands in a ScrollArea.
@@ -21,19 +21,26 @@ let {
   comments,
   label,
   openLevels,
+  firstReply = false,
+  onAuthor,
   folds = $bindable(),
   defaultFolds,
   sorts,
   sort = $bindable(),
   defaultSort,
+  branch = $bindable(),
+  defaultBranch,
   onLoadMore,
   estimateSize,
   overscan = 1,
+  branches = false,
   hideHeader = false,
   onFoldsChange,
   onSortChange,
+  onBranchChange,
   onReachEnd,
   avatar,
+  byline,
   children,
   actions,
   class: className,
@@ -50,11 +57,19 @@ const sortModel = ownerModel(
   () => sort,
   (next) => (sort = next),
 );
+const branchModel = ownerModel(
+  () => branch,
+  (next) => (branch = next),
+);
 const binding = bindController(() =>
   createCommentThreadController({
     comments: () => comments,
     label: () => label,
     openLevels: () => openLevels,
+    firstReply: () => firstReply,
+    get onAuthor() {
+      return onAuthor;
+    },
     folds: () => foldsModel.current,
     defaultFolds: defaultFolds,
     onFoldsChange: (next) => {
@@ -69,6 +84,13 @@ const binding = bindController(() =>
       const value = next;
       sortModel.set(value);
       onSortChange?.(value);
+    },
+    branch: () => branchModel.current,
+    defaultBranch: defaultBranch,
+    onBranchChange: (next) => {
+      const value = next;
+      branchModel.set(value);
+      onBranchChange?.(value);
     },
     get onLoadMore() {
       return onLoadMore;
@@ -101,7 +123,13 @@ export const jump = binding.controller.jump;
   {...partProps(binding.controller.getRootProps(), rest)}
   class={["wui-comment-thread", className]}
 >
-  {#if !hideHeader}
+  {#if binding.controller.getBranch() !== undefined}
+    <div class={["wui-comment-thread__header", "wui-comment-thread__header--branch"]}>
+      <button {...partProps(binding.controller.getAllProps())} class="wui-comment__button">
+        {stringsOf(env, "commentThread", commentThreadDefaults).all}
+      </button>
+    </div>
+  {/if}{#if (!hideHeader) && (!(binding.controller.getBranch() !== undefined))}
     <div class="wui-comment-thread__header">
       <span class="wui-comment-thread__count">
         {binding.controller.getCountText()}
@@ -145,21 +173,35 @@ export const jump = binding.controller.jump;
               {binding.controller.getMoreLabel(row)}
             </button>
           {:else}
-            {#if avatar !== undefined}
-              <div class="wui-comment__avatar">
-                {@render avatar?.({ comment: row?.comment })}
-              </div>
-            {/if}<div class="wui-comment__main">
-              <div class="wui-comment__byline">
-                {#if row?.comment?.authorHref !== undefined}
-                  <a href={row?.comment?.authorHref} class="wui-comment__author">
-                    {row?.comment?.author}
-                  </a>
-                {:else}
-                  {#if row?.comment?.author !== undefined}
-                    <span class="wui-comment__author">
+            <div class="wui-comment__main">
+              {#if avatar !== undefined}
+                <div class="wui-comment__avatar">
+                  {@render avatar?.({ comment: row?.comment })}
+                </div>
+              {/if}<div class="wui-comment__byline">
+                {#if row?.comment?.author !== undefined}
+                  {#if row?.comment?.authorHref !== undefined}
+                    <a
+                      {...partProps(binding.controller.getAuthorProps(row))}
+                      class="wui-comment__author"
+                    >
                       {row?.comment?.author}
-                    </span>
+                    </a>
+                  {:else}
+                    {#if binding.controller.hasAuthorPress()}
+                      <button
+                        {...partProps(binding.controller.getAuthorProps(row))}
+                        class="wui-comment__author"
+                      >
+                        {row?.comment?.author}
+                      </button>
+                    {:else}
+                      {#if row?.comment?.author !== undefined}
+                        <span class="wui-comment__author">
+                          {row?.comment?.author}
+                        </span>
+                      {/if}
+                    {/if}
                   {/if}
                 {/if}{#if row?.comment?.writer}
                   <span class="wui-comment__writer">
@@ -179,6 +221,8 @@ export const jump = binding.controller.jump;
                   <span class="wui-comment__time">
                     {row?.comment?.time}
                   </span>
+                {/if}{#if byline !== undefined}
+                  {@render byline?.({ comment: row?.comment })}
                 {/if}
               </div><div class="wui-comment__body">
                 {#if children !== undefined}
@@ -197,6 +241,13 @@ export const jump = binding.controller.jump;
                     class="wui-comment__button"
                   >
                     {binding.controller.getFoldLabel(row)}
+                  </button>
+                {/if}{#if branches && binding.controller.hasReplies(row)}
+                  <button
+                    {...partProps(binding.controller.getBranchProps(row))}
+                    class="wui-comment__button"
+                  >
+                    {stringsOf(env, "commentThread", commentThreadDefaults).branch}
                   </button>
                 {/if}{#if actions !== undefined}
                   {@render actions?.({ comment: row?.comment })}

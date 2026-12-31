@@ -1,8 +1,10 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 6713109e13a775d9
+// @generated ac39f153cb0e35dd
 import {
+  arriveAt,
   cssLength,
   type ListItemAction,
+  type ListItemChoice,
   listItemStrings,
   readDirection,
   spacingInset,
@@ -20,10 +22,11 @@ import {
   w,
   type X,
 } from "./runtime/element.js";
-import { chevronLeftIcon } from "./runtime/glyphs.js";
+import { chevronDownIcon, chevronLeftIcon } from "./runtime/glyphs.js";
+import { it } from "./runtime/item.js";
 import { hear, ls } from "./runtime/listens.js";
 import { binding } from "./runtime/models.js";
-import { advance, el, hide, lit, make, slot, slotted, text } from "./runtime/render.js";
+import { advance, el, hide, list, lit, make, slot, slotted, text } from "./runtime/render.js";
 
 /** The events `<wui-list-item>` and its parts dispatch. */
 export interface WuiListItemEventMap extends Omit<HTMLElementEventMap, "select"> {
@@ -37,6 +40,11 @@ export interface WuiListItemEventMap extends Omit<HTMLElementEventMap, "select">
    * reports with it.
    */
   checkedChange: CustomEvent<unknown>;
+  /**
+   * ListItem's `choiceChange`, dispatched on its element; it bubbles. The detail is what Core
+   * reports with it.
+   */
+  choiceChange: CustomEvent<unknown>;
 }
 
 /** ListItem's plan, compiled: its parts, its models and its controller. */
@@ -469,11 +477,190 @@ const family: Family = {
             );
           } else {
           }
-          if (slotted(x, "default")) {
+          if (x.p("options") !== undefined && !slotted(x, "trailing")) {
             el(
               x,
               pl,
               "64",
+              {
+                m: ["div"],
+                q: [["fieldset", "choices"], ["button", "choice"], ["label"], ["select", "select"]],
+              },
+              (node: Element) => {
+                w(x, node, undefined, [
+                  "wui-list-item__trailing",
+                  "wui-list-item__choice",
+                  x.c.isChoiceShort?.() ? "wui-list-item__choice--short" : undefined,
+                ]);
+              },
+              (pl: Place) => {
+                if (x.c.isChoiceShort?.()) {
+                  el(
+                    x,
+                    pl,
+                    "66",
+                    { m: ["fieldset", "choices"], q: [["button", "choice"]] },
+                    (node: Element) => {
+                      w(x, node, x.c.getChoicesProps?.(), ["wui-list-item__choices"]);
+                    },
+                    (pl: Place) => {
+                      el(
+                        x,
+                        pl,
+                        "67",
+                        { m: ["legend"] },
+                        (node: Element) => {
+                          w(x, node, undefined, ["wui-sr-only"]);
+                        },
+                        (pl: Place) => {
+                          text(x, pl, "68", x.p("title"));
+                        },
+                      );
+                      const each1 = (x: X, pl: Place, k: string, of: unknown): void => {
+                        for (const v of list(of)) {
+                          const x1 = x.at(
+                            new Map<string, unknown>([...(x.i ?? []), ["option", v]]),
+                          );
+                          const k1 = JSON.stringify((it(x1, "option") as unknown as Dyn)?.value);
+                          el(
+                            x1,
+                            pl,
+                            `${k}.${k1}.70`,
+                            { m: ["button", "choice"] },
+                            (node: Element) => {
+                              w(x1, node, x1.c.getChoiceProps?.(it(x1, "option")), []);
+                            },
+                            (pl: Place) => {
+                              text(
+                                x1,
+                                pl,
+                                `${k}.${k1}.71`,
+                                (it(x1, "option") as unknown as Dyn)?.label,
+                              );
+                            },
+                          );
+                        }
+                      };
+                      each1(x, pl, "69", x.p("options"));
+                    },
+                  );
+                } else {
+                  hide(x, [
+                    ["fieldset", "choices"],
+                    ["button", "choice"],
+                  ]);
+                }
+                el(
+                  x,
+                  pl,
+                  "72",
+                  { m: ["label"], q: [["select", "select"]] },
+                  (node: Element) => {
+                    w(x, node, undefined, ["wui-list-item__select"]);
+                  },
+                  (pl: Place) => {
+                    el(
+                      x,
+                      pl,
+                      "73",
+                      { m: ["span"] },
+                      (node: Element) => {
+                        w(x, node, undefined, ["wui-sr-only"]);
+                      },
+                      (pl: Place) => {
+                        text(x, pl, "74", x.p("title"));
+                      },
+                    );
+                    el(
+                      x,
+                      pl,
+                      "75",
+                      { m: ["span"] },
+                      (node: Element) => {
+                        w(x, node, undefined, ["wui-list-item__value"], {
+                          a: { "aria-hidden": "true" },
+                        });
+                      },
+                      (pl: Place) => {
+                        text(x, pl, "76", x.c.getChoiceLabel?.());
+                      },
+                    );
+                    el(
+                      x,
+                      pl,
+                      "77",
+                      { m: ["span"] },
+                      (node: Element) => {
+                        w(x, node, undefined, ["wui-list-item__chevron"], {
+                          a: { "aria-hidden": "true" },
+                        });
+                      },
+                      (pl: Place) => {
+                        advance(
+                          pl,
+                          make(x, pl, "78", () => chevronDownIcon(x.s.h.ownerDocument)),
+                        );
+                      },
+                    );
+                    el(
+                      x,
+                      pl,
+                      "79",
+                      { m: ["select", "select"] },
+                      (node: Element) => {
+                        w(x, node, x.c.getSelectProps?.(), []);
+                      },
+                      (pl: Place) => {
+                        const each2 = (x: X, pl: Place, k: string, of: unknown): void => {
+                          for (const v of list(of)) {
+                            const x2 = x.at(
+                              new Map<string, unknown>([...(x.i ?? []), ["option", v]]),
+                            );
+                            const k2 = JSON.stringify((it(x2, "option") as unknown as Dyn)?.value);
+                            el(
+                              x2,
+                              pl,
+                              `${k}.${k2}.81`,
+                              { m: ["option"] },
+                              (node: Element) => {
+                                w(x2, node, undefined, [], {
+                                  a: {
+                                    value: (it(x2, "option") as unknown as Dyn)?.value,
+                                    disabled: (it(x2, "option") as unknown as Dyn)?.disabled,
+                                  },
+                                });
+                              },
+                              (pl: Place) => {
+                                text(
+                                  x2,
+                                  pl,
+                                  `${k}.${k2}.82`,
+                                  (it(x2, "option") as unknown as Dyn)?.label,
+                                );
+                              },
+                            );
+                          }
+                        };
+                        each2(x, pl, "80", x.p("options"));
+                      },
+                    );
+                  },
+                );
+              },
+            );
+          } else {
+            hide(x, [
+              ["fieldset", "choices"],
+              ["button", "choice"],
+              ["label"],
+              ["select", "select"],
+            ]);
+          }
+          if (slotted(x, "default")) {
+            el(
+              x,
+              pl,
+              "84",
               { m: ["div", "content"], sl: ["default"] },
               (node: Element) => {
                 w(x, node, x.c.getContentProps?.(), ["wui-list-item__content"]);
@@ -489,6 +676,8 @@ const family: Family = {
       );
     },
     p: {
+      options: [24],
+      choice: [2],
       href: [2],
       external: [1],
       checked: [1],
@@ -501,6 +690,7 @@ const family: Family = {
       title: [2],
       description: [2],
       value: [2],
+      arrived: [1, false],
       chevron: [1, false],
       titleLines: [4],
       descriptionLines: [4],
@@ -515,7 +705,18 @@ const family: Family = {
       color: [2, "default"],
     },
     rf: [["element", 0]],
-    b: [[effects, [{ w: (x: X) => x.p("selected"), run: (x: X) => x.c.markSelected?.(x.n.o) }]]],
+    b: [
+      [
+        effects,
+        [
+          {
+            w: (x: X) => x.p("arrived"),
+            run: (x: X) => arriveAt(x.n.o as never, "center" as never),
+          },
+          { w: (x: X) => x.p("selected"), run: (x: X) => x.c.markSelected?.(x.n.o) },
+        ],
+      ],
+    ],
     sl: {
       title: [
         ["a", "link"],
@@ -535,13 +736,20 @@ const family: Family = {
       ["div", "action"],
       ["a", "link"],
       ["button", "link"],
+      ["fieldset", "choices"],
+      ["button", "choice"],
+      ["label"],
+      ["select", "select"],
       ["div", "content"],
     ],
   },
-  k: ["action", "content", "link", "root"],
+  k: ["action", "choice", "choices", "content", "link", "root", "select"],
   al: { title: "listItemTitle" },
   ctl: (x: X) =>
     createListItemController({
+      options: () => x.p("options"),
+      choice: () => x.p("choice"),
+      onChoiceChange: (d?: unknown) => x.emit("choiceChange", d),
       href: () => x.p("href"),
       external: () => x.p("external"),
       get onSelect() {
@@ -567,6 +775,15 @@ const family: Family = {
  */
 export class WuiListItemElement extends WuiElement<WuiListItemEventMap> {
   static override readonly family: Family = family;
+
+  /**
+   * The values the setting it stands for may have, one of which is its `choice`: side by side at
+   * its end where they are few and short and there is room, else in a menu the whole item opens.
+   */
+  declare options: readonly ListItemChoice[] | undefined;
+
+  /** Which of `options` it has now. */
+  declare choice: string | undefined;
 
   /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
   declare href: string | undefined;
@@ -612,6 +829,12 @@ export class WuiListItemElement extends WuiElement<WuiListItemEventMap> {
    * in for it, for `checked` and for `chevron`.
    */
   declare value: string | undefined;
+
+  /**
+   * The reader came for it, from a link or a search: it is scrolled into view and marked for a
+   * moment, each time this turns true.
+   */
+  declare arrived: boolean;
 
   /** The sign at its end that a press goes on from here: to a page, a choice. */
   declare chevron: boolean;

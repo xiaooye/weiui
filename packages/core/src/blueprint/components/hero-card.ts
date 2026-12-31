@@ -6,6 +6,7 @@ import {
   and,
   blueprint,
   concat,
+  core,
   defined,
   el,
   math,
@@ -47,10 +48,14 @@ export const heroCard = blueprint({
         { class: "wui-hero-card--pictured", when: slotted("picture") },
         { class: "wui-hero-card--soft", when: and(slotted("picture"), prop("soft")) },
         { class: "wui-hero-card--led", when: slotted("leading") },
+        { class: "wui-hero-card--ended", when: slotted("end") },
         { class: "wui-hero-card--plain", when: not(or(slotted("picture"), defined(prop("tint")))) },
         "wui-hero-card--{size}",
       ],
-      style: { "--wui-hero-card-tint": prop("tint") },
+      style: {
+        "--wui-hero-card-tint": prop("tint"),
+        "--wui-hero-card-leading": core("cssLength", prop("leadingWidth")),
+      },
       props: {
         title: {
           type: "string",
@@ -76,7 +81,11 @@ export const heroCard = blueprint({
           type: { oneOf: ["md", "lg"] },
           default: "lg",
           description:
-            "`lg` keeps a height of its own for its picture, by the window's. `md` is as tall as its words.",
+            "`lg` keeps a height of its own for its picture, by the window's. `md` is as tall as its words, with `leading` beside them in a narrow card too.",
+        },
+        leadingWidth: {
+          type: "string | number",
+          description: "How wide `leading` is; a number is pixels. Default: by the card's width.",
         },
         soft: {
           type: "boolean",
@@ -89,11 +98,15 @@ export const heroCard = blueprint({
         holder("picture"),
         holder("corner"),
         holder("leading"),
+        // At the end of a card wide enough for it: a row of covers, figures.
+        holder("end"),
         piece("eyebrow"),
         el("h{headingLevel}", {
-          class: ["wui-hero-card__title"],
+          // Its logo stands in for the words; they are still what is read.
+          class: ["wui-hero-card__title", { class: "wui-sr-only", when: slotted("logo") }],
           children: [slot({ name: "title", fallback: [text(prop("title"))] })],
         }),
+        holder("logo"),
         piece("description"),
         when(defined(prop("progress")), [
           el("div", {

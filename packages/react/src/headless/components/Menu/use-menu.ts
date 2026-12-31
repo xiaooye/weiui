@@ -13,6 +13,7 @@ import {
   type RefObject,
   useEffect,
 } from "react";
+import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -23,6 +24,8 @@ import type { MenuContextValue } from "./MenuContext";
 export interface UseMenuOptions<Action extends MenuAction = MenuAction> {
   /** What it offers, as data, in place of items written in it. */
   actions?: readonly Action[];
+  /** How many rows a list of `actions` shows at most: the rest is behind one more step. */
+  moreAfter?: number;
   /** Called with one of `actions` as it is chosen, after its own `onSelect`. */
   onAction?: (action: Action) => void;
   /** The menu's ID; its parts' IDs are derived from it. Generated when absent. */
@@ -45,10 +48,13 @@ export function useMenu<Action extends MenuAction = MenuAction>(
   const generatedId = useId("menu");
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("Menu", options, [["open", "onOpenChange"]]);
+  const text = useLocalizedOptions("menu");
   const [controller] = useCoreController(() =>
     createMenuController<Action>({
       id: options.id ?? generatedId,
+      ...text,
       actions: () => latest.current.actions,
+      moreAfter: () => latest.current.moreAfter,
       onAction: (action) => latest.current.onAction?.(action),
       open: () => latest.current.open,
       defaultOpen: options.defaultOpen,

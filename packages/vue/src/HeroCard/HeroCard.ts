@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/hero-card.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 389f919ae7cfbdc7
-import { feedCardStrings, semanticPart } from "@weiui/core";
+// @generated 96b65a545d2d7d8f
+import { cssLength, feedCardStrings, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { stringsOf, useConfig } from "../binding/config";
 import { addStyle } from "../binding/part-props";
@@ -27,9 +27,11 @@ export const HeroCard = /* @__PURE__ */ defineComponent({
     progressLabel: String,
     /**
      * `lg` keeps a height of its own for its picture, by the window's. `md` is as tall as its
-     * words.
+     * words, with `leading` beside them in a narrow card too.
      */
     size: { type: String as PropType<"md" | "lg">, default: "lg" },
+    /** How wide `leading` is; a number is pixels. Default: by the card's width. */
+    leadingWidth: { type: [Number, String] as PropType<string | number> },
     /**
      * Its picture is a ground of colour and no more: blurred, for a cover shown whole in
      * `leading`.
@@ -42,8 +44,10 @@ export const HeroCard = /* @__PURE__ */ defineComponent({
     picture?: () => VNode[];
     corner?: () => VNode[];
     leading?: () => VNode[];
+    end?: () => VNode[];
     eyebrow?: () => VNode[];
     title?: () => VNode[];
+    logo?: () => VNode[];
     description?: () => VNode[];
     actions?: () => VNode[];
     default?: () => VNode[];
@@ -63,12 +67,16 @@ export const HeroCard = /* @__PURE__ */ defineComponent({
               slots.picture !== undefined && "wui-hero-card--pictured",
               slots.picture !== undefined && props.soft && "wui-hero-card--soft",
               slots.leading !== undefined && "wui-hero-card--led",
+              slots.end !== undefined && "wui-hero-card--ended",
               !(slots.picture !== undefined || props.tint !== undefined) && "wui-hero-card--plain",
               props.size !== undefined && `wui-hero-card--${props.size}`,
               attrs.class,
             ],
           },
-          { "--wui-hero-card-tint": props.tint },
+          {
+            "--wui-hero-card-tint": props.tint,
+            "--wui-hero-card-leading": cssLength(props.leadingWidth),
+          },
         ),
         [
           slots.picture !== undefined
@@ -80,14 +88,18 @@ export const HeroCard = /* @__PURE__ */ defineComponent({
           slots.leading !== undefined
             ? h("div", { class: "wui-hero-card__leading" }, slots.leading?.())
             : null,
+          slots.end !== undefined ? h("div", { class: "wui-hero-card__end" }, slots.end?.()) : null,
           slots.eyebrow !== undefined || props.eyebrow !== undefined
             ? h("div", { class: "wui-hero-card__eyebrow" }, slots.eyebrow?.() ?? props.eyebrow)
             : null,
           h(
             `h${props.headingLevel}`,
-            { class: "wui-hero-card__title" },
+            { class: ["wui-hero-card__title", slots.logo !== undefined && "wui-sr-only"] },
             slots.title?.() ?? props.title,
           ),
+          slots.logo !== undefined
+            ? h("div", { class: "wui-hero-card__logo" }, slots.logo?.())
+            : null,
           slots.description !== undefined || props.description !== undefined
             ? h(
                 "div",

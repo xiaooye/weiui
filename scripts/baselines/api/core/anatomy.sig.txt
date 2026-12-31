@@ -7,14 +7,15 @@ anatomy."app-shell-notice"	"app-shell-notice": ComponentAnatomy<"app-shell-notic
 anatomy."code-block"	"code-block": ComponentAnatomy<"code-block", "root" | "header" | "language" | "copy" | "wrap" | "code" | "line">
 anatomy."color-picker"	"color-picker": ComponentAnatomy<"color-picker", "root" | "input" | "preview" | "area" | "areaThumb" | "slider" | "formatGroup" | "format" | "liveRegion" | "swatchGroup" | "swatch">
 anatomy."command-palette"	"command-palette": ComponentAnatomy<"command-palette", "root" | "item" | "close" | "input" | "empty" | "loading" | "reason" | "overlay" | "status" | "list" | "group" | "groupLabel">
-anatomy."comment-thread"	"comment-thread": ComponentAnatomy<"comment-thread", "root" | "item" | "line" | "list" | "sorts" | "sort" | "row" | "fold" | "more" | "next">
+anatomy."comment-thread"	"comment-thread": ComponentAnatomy<"comment-thread", "root" | "item" | "line" | "list" | "author" | "branch" | "all" | "sorts" | "sort" | "row" | "fold" | "more" | "next">
 anatomy."date-picker"	"date-picker": ComponentAnatomy<"date-picker", "root" | "trigger" | "content" | "input" | "hiddenInput" | "clear" | "openEnd" | "presets" | "preset">
-anatomy."feed-card"	"feed-card": ComponentAnatomy<"feed-card", "root" | "action" | "more" | "link">
+anatomy."feed-card"	"feed-card": ComponentAnatomy<"feed-card", "root" | "action" | "title" | "more" | "link">
 anatomy."file-upload"	"file-upload": ComponentAnatomy<"file-upload", "root" | "item" | "input" | "list" | "dropzone" | "remove" | "progress" | "progress-bar" | "errors">
 anatomy."input-number"	"input-number": ComponentAnatomy<"input-number", "root" | "input" | "incrementTrigger" | "decrementTrigger">
 anatomy."input-otp"	"input-otp": ComponentAnatomy<"input-otp", "root" | "separator" | "slot">
 anatomy."list-group"	"list-group": ComponentAnatomy<"list-group", "root" | "label" | "description" | "items">
-anatomy."list-item"	"list-item": ComponentAnatomy<"list-item", "root" | "content" | "action" | "link">
+anatomy."list-item"	"list-item": ComponentAnatomy<"list-item", "root" | "content" | "action" | "link" | "select" | "choices" | "choice">
+anatomy."media-viewer"	"media-viewer": ComponentAnatomy<"media-viewer", "root" | "close" | "next" | "picture" | "retry" | "backdrop" | "stage" | "track" | "slide" | "zoom" | "frame" | "space" | "previous" | "play" | "thumb" | "scrub">
 anatomy."message-feedback"	"message-feedback": ComponentAnatomy<"message-feedback", "root" | "reason" | "up" | "down" | "form" | "reasonLabel" | "reasons" | "comment" | "submit" | "thanks">
 anatomy."message-list"	"message-list": ComponentAnatomy<"message-list", "root" | "content" | "scroller" | "historyStatus" | "jumpToLatest">
 anatomy."multi-select"	"multi-select": ComponentAnatomy<"multi-select", "root" | "item" | "trigger" | "content" | "input" | "loading" | "groupLabel" | "selectAll" | "create" | "value" | "valueRemove">
@@ -32,8 +33,8 @@ anatomy."task-list"	"task-list": ComponentAnatomy<"task-list", "root" | "item" |
 anatomy."time-picker"	"time-picker": ComponentAnatomy<"time-picker", "root" | "trigger" | "content" | "input" | "hiddenInput" | "list" | "clear" | "option">
 anatomy."toggle-group"	"toggle-group": ComponentAnatomy<"toggle-group", "root" | "item">
 anatomy."tool-call"	"tool-call": ComponentAnatomy<"tool-call", "root" | "trigger" | "content" | "input" | "status" | "summary" | "name" | "statusIcon" | "inputLabel" | "inputValue" | "output" | "outputLabel" | "outputValue" | "truncated" | "showAll" | "approval">
-anatomy."tree-view"	"tree-view": ComponentAnatomy<"tree-view", "root" | "item" | "trigger" | "indicator" | "checkbox" | "branch">
-anatomy."usage-meter"	"usage-meter": ComponentAnatomy<"usage-meter", "root" | "bar" | "label" | "value" | "track" | "level">
+anatomy."tree-view"	"tree-view": ComponentAnatomy<"tree-view", "root" | "item" | "trigger" | "branch" | "indicator" | "checkbox">
+anatomy."usage-meter"	"usage-meter": ComponentAnatomy<"usage-meter", "root" | "bar" | "label" | "track" | "value" | "level">
 anatomy."virtual-list"	"virtual-list": ComponentAnatomy<"virtual-list", "root" | "item" | "row">
 anatomy."working-status"	"working-status": ComponentAnatomy<"working-status", "root" | "status" | "elapsed" | "indicator">
 anatomy.accordion	accordion: ComponentAnatomy<"accordion", "root" | "item" | "trigger" | "content">
@@ -54,14 +55,15 @@ anatomy.image	image: ComponentAnatomy<"image", "root" | "picture" | "fallback" |
 anatomy.input	input: ComponentAnatomy<"input", "input" | "group" | "clear" | "reveal" | "count">
 anatomy.menu	menu: ComponentAnatomy<"menu", "root" | "item" | "trigger" | "content" | "title" | "label" | "group" | "separator" | "contextTrigger" | "sheet" | "itemIndicator" | "itemIcon">
 anatomy.message	message: ComponentAnatomy<"message", "root" | "body" | "actions" | "status" | "author" | "avatar" | "time">
-anatomy.pagination	pagination: ComponentAnatomy<"pagination", "root" | "item" | "next" | "first" | "previous" | "last" | "ellipsis" | "pageSizeSelect" | "jumpInput">
+anatomy.pagination	pagination: ComponentAnatomy<"pagination", "root" | "item" | "next" | "previous" | "first" | "last" | "ellipsis" | "pageSizeSelect" | "jumpInput">
 anatomy.popover	popover: ComponentAnatomy<"popover", "root" | "trigger" | "content" | "close" | "arrow">
 anatomy.prose	prose: ComponentAnatomy<"prose", "root" | "selection">
 anatomy.rating	rating: ComponentAnatomy<"rating", "root" | "item">
 anatomy.reasoning	reasoning: ComponentAnatomy<"reasoning", "root" | "trigger" | "content" | "elapsed" | "redacted">
 anatomy.select	select: ComponentAnatomy<"select", "root" | "item" | "trigger" | "content" | "hiddenInput">
+anatomy.shelf	shelf: ComponentAnatomy<"shelf", "root" | "item" | "trigger" | "row">
 anatomy.sidebar	sidebar: ComponentAnatomy<"sidebar", "root" | "item" | "trigger" | "content" | "header" | "group" | "groupLabel" | "footer" | "submenu" | "submenuTrigger" | "submenuIndicator" | "submenuContent">
-anatomy.slider	slider: ComponentAnatomy<"slider", "root" | "hiddenInput" | "line" | "handle" | "hint" | "track" | "buffered" | "range" | "thumb" | "tooltip" | "mark">
+anatomy.slider	slider: ComponentAnatomy<"slider", "root" | "hiddenInput" | "line" | "handle" | "track" | "thumb" | "hint" | "buffered" | "range" | "tooltip" | "mark">
 anatomy.splitter	splitter: ComponentAnatomy<"splitter", "root" | "handle" | "panel">
 anatomy.stepper	stepper: ComponentAnatomy<"stepper", "root" | "separator" | "step">
 anatomy.switch	switch: ComponentAnatomy<"switch", "root" | "hiddenInput" | "control" | "label" | "description" | "error">

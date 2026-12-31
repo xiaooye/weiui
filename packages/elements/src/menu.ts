@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2ed0797c46d094c2
+// @generated 5ab94323a1fcb01a
 import {
   afterExit,
   drawerStrings,
@@ -8,6 +8,7 @@ import {
   isShortcutDefinition,
   kbdStrings,
   type MenuAction,
+  menuStrings,
 } from "@weiui/core";
 import { createMenuController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
@@ -71,6 +72,7 @@ const family: Family = {
     },
     p: {
       id: [2],
+      moreAfter: [4],
       actions: [24],
       defaultOpen: [1, false, undefined, "open"],
       side: [2, "bottom"],
@@ -1568,6 +1570,7 @@ const family: Family = {
   ctl: (x: X) =>
     createMenuController({
       id: x.s.id(),
+      moreAfter: () => x.p("moreAfter"),
       actions: () => x.p("actions"),
       onAction: (d?: unknown) => x.emit("action", d),
       open: () => ov(x.s, "open"),
@@ -1576,6 +1579,8 @@ const family: Family = {
       highlightOnOpen: "first",
       triggerAction: "open",
       closedContent: "unmounted",
+      locale: () => locale(x.s.h),
+      strings: () => menuStrings,
     } as never),
   pre: (s: State) => {
     collect(s, "MenuContent", {
@@ -1594,6 +1599,12 @@ const family: Family = {
  */
 export class WuiMenuElement extends WuiElement<WuiMenuEventMap> {
   static override readonly family: Family = family;
+
+  /**
+   * How many rows a list of `actions` shows at most: of a longer one the last row is a step that
+   * holds the rest. Those that delete something stand last then.
+   */
+  declare moreAfter: number | undefined;
 
   /** What it offers, as data, in place of items written in it. */
   declare actions: readonly MenuAction<string>[] | undefined;

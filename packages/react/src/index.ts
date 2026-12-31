@@ -175,6 +175,11 @@ export { List, type ListProps } from "./components/List";
 export { ListGroup, type ListGroupProps } from "./components/ListGroup";
 export { ListItem, type ListItemProps } from "./components/ListItem";
 export {
+  MediaViewer,
+  type MediaViewerHandle,
+  type MediaViewerProps,
+} from "./components/MediaViewer";
+export {
   Menu,
   MenuCheckboxItem,
   type MenuCheckboxItemProps,
@@ -210,6 +215,7 @@ export {
   type PopoverTriggerProps,
 } from "./components/Popover";
 export { LocalTheme, type LocalThemeProps, Portal, type PortalProps } from "./components/Portal";
+export { PosterCard, type PosterCardProps } from "./components/PosterCard";
 export { ProgressBar, type ProgressBarProps } from "./components/ProgressBar";
 export { Prose, type ProseProps } from "./components/Prose";
 export {
@@ -221,6 +227,7 @@ export {
 export { Rating, type RatingProps } from "./components/Rating";
 export { ScrollArea, type ScrollAreaProps } from "./components/ScrollArea";
 export { SearchInput, type SearchInputProps } from "./components/SearchInput";
+export { Shelf, type ShelfHandle, type ShelfProps } from "./components/Shelf";
 // Layout components - Sidebar + Drawer
 export {
   Sidebar,

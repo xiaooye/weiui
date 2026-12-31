@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/feed-card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated db9953327e150bfb -->
+<!-- @generated 22c93515c7e2e893 -->
 <!--
 @component
 One entry of a feed: who wrote it, its title, a text that folds, its pictures or its clip, small facts and what can be done with it. A press anywhere on it is that of its title; the controls in its slots keep theirs.
@@ -7,6 +7,7 @@ One entry of a feed: who wrote it, its title, a text that folds, its pictures or
 <script lang="ts">
 import {
   createFeedCardController,
+  cssLength,
   feedCardStrings as feedCardDefaults,
   type ListItemAction,
   readDirection,
@@ -30,12 +31,17 @@ let {
   swipeEnd,
   title,
   titleLines,
+  titleRoom,
+  headingLevel,
+  plain = false,
   author,
   source,
   time,
   text,
   textLines,
   mediaRatio,
+  mediaWidth,
+  flushMedia = false,
   mediaLabel,
   progress,
   facts,
@@ -117,10 +123,14 @@ const variants = {
     media !== undefined && "wui-feed-card--pictured",
     (tint !== undefined) && "wui-feed-card--tinted",
     cover !== undefined && "wui-feed-card--covered",
+    (media !== undefined && flushMedia) && "wui-feed-card--flush",
+    plain && "wui-feed-card--plain",
     variants.density[density],
     className,
   ]}
   style:--wui-feed-card-ratio={mediaRatio}
+  style:--wui-feed-card-media={cssLength(mediaWidth)}
+  style:--wui-feed-card-title-room={titleRoom}
   style:--wui-feed-card-tint={tint}
 >
   {#if binding.controller.getAction("start") !== undefined}
@@ -148,6 +158,7 @@ const variants = {
       class={["wui-list-item__link", "wui-feed-card__title"]}
     >
       <span
+        {...partProps(binding.controller.getTitleProps(headingLevel))}
         class={["wui-feed-card__words", (titleLines !== undefined) && "wui-lines"]}
         style:--wui-lines={titleLines}
       >
@@ -169,6 +180,7 @@ const variants = {
         class={["wui-list-item__link", "wui-feed-card__title"]}
       >
         <span
+          {...partProps(binding.controller.getTitleProps(headingLevel))}
           class={["wui-feed-card__words", (titleLines !== undefined) && "wui-lines"]}
           style:--wui-lines={titleLines}
         >
@@ -186,6 +198,7 @@ const variants = {
     {:else}
       <div class={["wui-list-item__name", "wui-feed-card__title"]}>
         <span
+          {...partProps(binding.controller.getTitleProps(headingLevel))}
           class={["wui-feed-card__words", (titleLines !== undefined) && "wui-lines"]}
           style:--wui-lines={titleLines}
         >

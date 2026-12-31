@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1cd0e14eb5e236a6
-import type { ListItemAction } from "@weiui/core";
+// @generated 8da76112bb568dc1
+import type { ListItemAction, ListItemChoice } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -12,6 +12,8 @@ export interface ListItemProps
   extends Omit<
     SvelteHTMLElements["div"],
     | "children"
+    | "options"
+    | "choice"
     | "href"
     | "external"
     | "checked"
@@ -24,6 +26,7 @@ export interface ListItemProps
     | "title"
     | "description"
     | "value"
+    | "arrived"
     | "chevron"
     | "titleLines"
     | "descriptionLines"
@@ -38,10 +41,18 @@ export interface ListItemProps
     | "color"
     | "onSelect"
     | "onCheckedChange"
+    | "onChoiceChange"
     | "leading"
     | "meta"
     | "trailing"
   > {
+  /**
+   * The values the setting it stands for may have, one of which is its `choice`: side by side at
+   * its end where they are few and short and there is room, else in a menu the whole item opens.
+   */
+  options?: readonly ListItemChoice[];
+  /** Which of `options` it has now. */
+  choice?: string;
   /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
   href?: string;
   /** Whether that leads off the site: it opens in a new tab. */
@@ -80,6 +91,11 @@ export interface ListItemProps
    * in for it, for `checked` and for `chevron`.
    */
   value?: string;
+  /**
+   * The reader came for it, from a link or a search: it is scrolled into view and marked for a
+   * moment, each time this turns true.
+   */
+  arrived?: boolean;
   /** The sign at its end that a press goes on from here: to a page, a choice. */
   chevron?: boolean;
   /** The most lines the title takes, the rest cut with an ellipsis. */
@@ -123,6 +139,7 @@ export interface ListItemProps
   color?: "default" | "warning";
   onSelect?: () => void;
   onCheckedChange?: (checked: boolean) => void;
+  onChoiceChange?: (value: string) => void;
   /** The content of its leading slot. */
   leading?: Snippet;
   /** The content of its meta slot. */

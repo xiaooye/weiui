@@ -204,6 +204,8 @@ ListGroupProps	type
 ListItem	value
 ListItemProps	type
 ListProps	type
+MediaViewer	value
+MediaViewerProps	type
 Menu	value
 MenuCheckboxItem	value
 MenuCheckboxItemProps	type
@@ -241,6 +243,8 @@ PopoverProps	type
 PopoverTrigger	value
 PopoverTriggerProps	type
 Portal	value
+PosterCard	value
+PosterCardProps	type
 ProgressBar	value
 ProgressBarProps	type
 Prose	value
@@ -269,6 +273,8 @@ SelectTrigger	value
 SelectTriggerProps	type
 SelectValue	value
 SelectValueProps	type
+Shelf	value
+ShelfProps	type
 Sidebar	value
 SidebarContent	value
 SidebarContentProps	type

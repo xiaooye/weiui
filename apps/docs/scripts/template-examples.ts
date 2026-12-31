@@ -294,6 +294,13 @@ ${indent(prompt("<PromptTriggerPopup />"))}
   CommentThread: `<ScrollArea label="Comments" maxHeight="20rem">
   <CommentThread :comments="[{ id: '1', author: 'Mara', text: 'It froze in one night.', replies: [{ id: '2', author: 'Jon', text: 'As it did in 1963.' }] }]" />
 </ScrollArea>`,
+  PosterCard: `<PosterCard title="Harbour lights" description="Played yesterday" :progress="0.4" href="#harbour" />`,
+  Shelf: `<ScrollArea label="Games" maxHeight="24rem">
+  <Shelf label="Games" :sections="[{ id: 'web', items: ['Harbour lights', 'Low water'] }, { id: 'desk', title: 'On the desk', collapsible: true, items: ['Ice'] }]">
+    <template #default="{ id }"><PosterCard :title="id" /></template>
+  </Shelf>
+</ScrollArea>`,
+  MediaViewer: `<div style="height: 24rem"><MediaViewer :items="[{ id: '1', src: '/harbour.webp', alt: 'The harbour at dawn', ratio: 1.5 }]" /></div>`,
   HeroCard: `<HeroCard title="Harbour lights" description="The harbour master finds a map." :progress="0.4" progressLabel="12 minutes left" tint="teal" />`,
   VirtualList: `<ScrollArea label="Episodes" restoreKey="episodes" maxHeight="20rem">
   <VirtualList :count="1200" :estimateSize="44">

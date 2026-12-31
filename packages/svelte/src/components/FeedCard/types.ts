@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/feed-card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated aaa6ccf990b3ee42
+// @generated 12b25cdecd40eba2
 import type { ListItemAction } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -25,12 +25,17 @@ export interface FeedCardProps
     | "swipeEnd"
     | "title"
     | "titleLines"
+    | "titleRoom"
+    | "headingLevel"
+    | "plain"
     | "author"
     | "source"
     | "time"
     | "text"
     | "textLines"
     | "mediaRatio"
+    | "mediaWidth"
+    | "flushMedia"
     | "mediaLabel"
     | "progress"
     | "facts"
@@ -77,6 +82,15 @@ export interface FeedCardProps
   title?: string | Snippet;
   /** The most lines the title takes. */
   titleLines?: number;
+  /** The lines kept for the title, whether it takes them: cards beside each other end level. */
+  titleRoom?: number;
+  /** Has the title be a heading of this level: an entry that is open. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  /**
+   * Without a surface and its padding, for a `tile` or a `full` one on a paper that is there
+   * already.
+   */
+  plain?: boolean;
   /** Who wrote it. */
   author?: string;
   /** Where it is from, after the author. */
@@ -95,6 +109,12 @@ export interface FeedCardProps
    * picture is. Default: 3 / 2.
    */
   mediaRatio?: string | number;
+  /**
+   * How wide the media of a `row` is; a number is pixels. Default: 72 to 96 pixels, by the room.
+   */
+  mediaWidth?: string | number;
+  /** The media of a `tile` reaches the card's edges. */
+  flushMedia?: boolean;
   /** Small text on the media: how long a clip is, "+6" for more pictures. */
   mediaLabel?: string;
   /** How far the reader came with it, 0 to 1: a line under the media. */
@@ -109,9 +129,9 @@ export interface FeedCardProps
   /** A color that shines over it from its corner: its site's. */
   tint?: string;
   /**
-   * @remarks `row`: a line of a list, its picture small at the end. `tile`: a card of a wall, its
-   * picture over the words. `full`: one below the other at reading width, large, its picture
-   * whole.
+   * @remarks `row`: a dense line of a list, its picture small at the end and its buttons on the
+   * last line beside it. `tile`: a card of a wall, its picture over the words. `full`: one below
+   * the other at reading width, large, its picture whole.
    */
   density?: "row" | "tile" | "full";
   /** Called with the textOpen an interaction asks for. */

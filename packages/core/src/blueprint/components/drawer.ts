@@ -39,7 +39,7 @@ import {
 } from "../format";
 import { closeButton, openScope } from "./shared";
 
-const SIDES = ["left", "right", "top", "bottom", "start", "end", "center"] as const;
+const SIDES = ["left", "right", "top", "bottom", "start", "end", "center", "anchor"] as const;
 
 export const drawer = blueprint({
   name: "Drawer",
@@ -49,6 +49,9 @@ export const drawer = blueprint({
     side: asProp(),
     wide: asProp(),
     wideFrom: asProp(),
+    backOnDismiss: asProp({ default: true }),
+    dirty: asProp(),
+    onDismissBlocked: from(emit("dismissBlocked")),
     snapPoints: asProp(),
     snap: asModel({ current: call("getSnap") }),
     dragFrom: asProp(),
@@ -74,11 +77,12 @@ export const drawer = blueprint({
     ),
   },
   parts: {
-    Drawer: { render: [slot({ scope: openScope })] },
+    Drawer: { events: ["dismissBlocked"], render: [slot({ scope: openScope })] },
     DrawerTrigger: {
       childrenDescription: "Visible label or control that opens the drawer.",
       tag: "button",
       part: "trigger",
+      ref: "trigger",
       defaults: { type: "button" },
     },
     DrawerContent: {
@@ -109,7 +113,9 @@ export const drawer = blueprint({
         size: "How wide it is at a side or in the middle: 20, 24 and 32rem at a side, 24, 32 and 48rem in the middle.",
       },
       events: ["back"],
-      args: [{ titled: defined(prop("title")) }],
+      args: [
+        { titled: defined(prop("title")), onBack: ifElse(listens("back"), emit("back"), none) },
+      ],
       class: [
         "wui-drawer",
         ...SIDES.map((side) => ({ class: `wui-drawer--${side}`, when: eq(call("getSide"), side) })),
@@ -140,13 +146,18 @@ export const drawer = blueprint({
           run: call("holdSheet", element("self")),
         },
       ],
-      outsidePress: [],
+      // A press on the trigger of one that stands by it is the trigger's own.
+      outsidePress: [element("trigger")],
       // A modal `<dialog>` in the top layer where the browser has it; otherwise over an overlay,
       // moved to the end of the page. The page does not scroll.
       layer: {
         modal: call("isModal"),
         lockScroll: call("isModal"),
-        dismiss: method("close"),
+        dismiss: method("dismiss"),
+        anchor: ifElse(call("isAnchored"), element("trigger"), none),
+        side: "bottom",
+        align: "end",
+        offset: 8,
         backdrop: "overlay",
         backdropClass: "wui-drawer-overlay",
         portal: true,

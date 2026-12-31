@@ -115,6 +115,19 @@
     overflow: hidden auto;
     touch-action: auto;
   }
+  /* By its trigger, where `openLayer` places it, it is a popover. */
+  .wui-drawer--anchor {
+    --wui-drawer-out: scale(0.98);
+    inline-size: 24rem;
+    max-inline-size: calc(100vw - 2 * var(--wui-spacing-2));
+    block-size: fit-content;
+    max-block-size: min(70dvh, 44rem);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-lg);
+    box-shadow: var(--wui-elevation-3);
+    overflow: hidden auto;
+    touch-action: auto;
+  }
   .wui-drawer--sm {
     --wui-drawer-inline-size: 20rem;
   }
@@ -501,14 +514,14 @@
       transform: var(--wui-drawer-out);
     }
     .wui-drawer[data-state="closed"]::backdrop,
-    .wui-drawer--center[data-state="closed"] {
+    .wui-drawer:is(.wui-drawer--center, .wui-drawer--anchor)[data-state="closed"] {
       opacity: 0;
     }
     @starting-style {
       .wui-drawer[data-state="open"] {
         transform: var(--wui-drawer-out);
       }
-      .wui-drawer--center[data-state="open"] {
+      .wui-drawer:is(.wui-drawer--center, .wui-drawer--anchor)[data-state="open"] {
         opacity: 0;
       }
       .wui-drawer[data-state="open"]::backdrop {

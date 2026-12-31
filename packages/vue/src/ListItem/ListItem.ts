@@ -1,9 +1,11 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e272b22209adff80
+// @generated 629cb2f1483f26ef
 import {
+  arriveAt,
   createListItemController,
   cssLength,
   type ListItemAction,
+  type ListItemChoice,
   type ListItemController,
   listItemStrings,
   readDirection,
@@ -11,6 +13,7 @@ import {
 } from "@weiui/core";
 import {
   defineComponent,
+  Fragment,
   h,
   type PropType,
   ref,
@@ -48,6 +51,14 @@ export const ListItem = /* @__PURE__ */ defineComponent({
   name: "WuiListItem",
   inheritAttrs: false,
   props: {
+    /**
+     * The values the setting it stands for may have, one of which is its `choice`: side by side
+     * at its end where they are few and short and there is room, else in a menu the whole item
+     * opens.
+     */
+    options: { type: Array as PropType<readonly ListItemChoice[]> },
+    /** Which of `options` it has now. */
+    choice: String,
     /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
     href: String,
     /** Whether that leads off the site: it opens in a new tab. */
@@ -81,6 +92,11 @@ export const ListItem = /* @__PURE__ */ defineComponent({
      * in for it, for `checked` and for `chevron`.
      */
     value: String,
+    /**
+     * The reader came for it, from a link or a search: it is scrolled into view and marked for a
+     * moment, each time this turns true.
+     */
+    arrived: Boolean,
     /** The sign at its end that a press goes on from here: to a page, a choice. */
     chevron: Boolean,
     /** The most lines the title takes, the rest cut with an ellipsis. */
@@ -127,7 +143,11 @@ export const ListItem = /* @__PURE__ */ defineComponent({
     /** @remarks `warning` gives its title the colour of something that needs a look. */
     color: { type: String as PropType<"default" | "warning">, default: undefined },
   },
-  emits: { select: () => true, checkedChange: (_checked: boolean) => true },
+  emits: {
+    select: () => true,
+    checkedChange: (_checked: boolean) => true,
+    choiceChange: (_value: string) => true,
+  },
   slots: Object as SlotsType<{
     title?: () => VNode[];
     description?: () => VNode[];
@@ -155,6 +175,9 @@ export const ListItem = /* @__PURE__ */ defineComponent({
     const element = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
       createListItemController({
+        options: () => props.options,
+        choice: () => props.choice,
+        onChoiceChange: (value: string) => emit("choiceChange", value),
         href: () => props.href,
         external: () => props.external,
         onSelect: listens("select") ? () => emit("select") : undefined,
@@ -170,6 +193,10 @@ export const ListItem = /* @__PURE__ */ defineComponent({
       }),
     );
     ListItemContext.provide(binding);
+    whileOn(
+      () => props.arrived,
+      () => arriveAt(element.value, "center"),
+    );
     whileOn(
       () => props.selected,
       () => binding.read().markSelected(element.value),
@@ -372,6 +399,67 @@ export const ListItem = /* @__PURE__ */ defineComponent({
                     )
                   : null,
               ])
+            : null,
+          props.options !== undefined && !slots.trailing !== undefined
+            ? h(
+                "div",
+                {
+                  class: [
+                    "wui-list-item__trailing",
+                    "wui-list-item__choice",
+                    controller.isChoiceShort() && "wui-list-item__choice--short",
+                  ],
+                },
+                [
+                  controller.isChoiceShort()
+                    ? h(
+                        "fieldset",
+                        {
+                          ...partProps(controller.getChoicesProps()),
+                          class: "wui-list-item__choices",
+                        },
+                        [
+                          h("legend", { class: "wui-sr-only" }, props.title),
+                          props.options.map((option) =>
+                            h(Fragment, { key: option?.value }, [
+                              h(
+                                "button",
+                                { ...partProps(controller.getChoiceProps(option)) },
+                                option?.label,
+                              ),
+                            ]),
+                          ),
+                        ],
+                      )
+                    : null,
+                  h("label", { class: "wui-list-item__select" }, [
+                    h("span", { class: "wui-sr-only" }, props.title),
+                    h(
+                      "span",
+                      { "aria-hidden": "true", class: "wui-list-item__value" },
+                      controller.getChoiceLabel(),
+                    ),
+                    h(
+                      "span",
+                      { "aria-hidden": "true", class: "wui-list-item__chevron" },
+                      glyph("chevron-down"),
+                    ),
+                    h(
+                      "select",
+                      { ...partProps(controller.getSelectProps()) },
+                      props.options.map((option) =>
+                        h(Fragment, { key: option?.value }, [
+                          h(
+                            "option",
+                            { value: option?.value, disabled: option?.disabled },
+                            option?.label,
+                          ),
+                        ]),
+                      ),
+                    ),
+                  ]),
+                ],
+              )
             : null,
           slots.default !== undefined
             ? h(

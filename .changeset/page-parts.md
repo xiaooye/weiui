@@ -9,3 +9,5 @@ Drawer: `wide` has it stand at a side or in the middle, as a dialog, on a wide w
 New: `Collapse` opens a part of the page in its place.
 
 ListItem has `checked` and `onCheckedChange` (the item is a switch), `value` and `chevron`; ListGroup a `description`. ScrollArea with `axis="x"` sets its items side by side itself with `gap` and `itemWidth`: those out of sight cost nothing, and the arrow keys go from one to the next.
+
+Menu `moreAfter` folds a long list of `actions`. Drawer: `wide="anchor"` stands by its trigger; Escape and the phone's way back go one step back first (`backOnDismiss`); `dirty` and `onDismissBlocked` keep what was typed. Collapse `maxAnimated`. ListItem `options`, `choice` and `onChoiceChange` for one of several; `arrived` on ListItem and ListGroup scrolls to what a reader came for and marks it.

@@ -107,6 +107,7 @@ UseKeyboardNavProps	type
 UseKeyboardNavReturn	type
 UseListGroupOptions	type
 UseListItemOptions	type
+UseMediaViewerOptions	type
 UseMenuOptions	type
 UseMultiSelectOptions	type
 UsePaginationOptions	type
@@ -116,6 +117,7 @@ UseRadioGroupOptions	type
 UseRatingOptions	type
 UseScrollAreaOptions	type
 UseSelectOptions	type
+UseShelfOptions	type
 UseSidebarOptions	type
 UseSliderOptions	type
 UseSpeedDialOptions	type
@@ -175,6 +177,7 @@ useKeyboardNav	value
 useListGroup	value
 useListItem	value
 useLocalizedOptions	value
+useMediaViewer	value
 useMenu	value
 useMultiSelect	value
 useOutsideClick	value
@@ -185,6 +188,7 @@ useRadioGroup	value
 useRating	value
 useScrollArea	value
 useSelect	value
+useShelf	value
 useShortcut	value
 useSidebar	value
 useSlider	value

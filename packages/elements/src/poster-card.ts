@@ -1,0 +1,414 @@
+// Generated from packages/core/src/blueprint/components/poster-card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
+// @generated 65a85f5bbd5aecef
+import { feedCardStrings, listItemStrings, nameHueOf, readDirection } from "@weiui/core";
+import { createFeedCardController } from "@weiui/core/controllers";
+import { effects } from "./runtime/effects.js";
+import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
+import { concat, math } from "./runtime/expr.js";
+import { hear, ls } from "./runtime/listens.js";
+import { binding } from "./runtime/models.js";
+import { locale } from "./runtime/provided.js";
+import { el, hide, lit, slot, slotted, text } from "./runtime/render.js";
+
+/** The events `<wui-poster-card>` and its parts dispatch. */
+export interface WuiPosterCardEventMap extends Omit<HTMLElementEventMap, "select"> {
+  /**
+   * PosterCard's `select`, dispatched on its element; it bubbles. The detail is what Core reports
+   * with it.
+   */
+  select: CustomEvent<unknown>;
+}
+
+/** PosterCard's plan, compiled: its parts, its models and its controller. */
+const family: Family = {
+  t: "feed-card",
+  root: {
+    n: "PosterCard",
+    r: (x: X, pl: Place) => {
+      el(
+        x,
+        pl,
+        "1",
+        { m: ["div", "root", 1] },
+        (node: Element) => {
+          w(
+            x,
+            node,
+            x.c.getRootProps?.(),
+            [
+              "wui-list-item",
+              "wui-poster-card",
+              x.p("href") !== undefined || ls(x, "select") ? "wui-list-item--pressable" : undefined,
+              x.p("current") ? "wui-list-item--current" : undefined,
+              (x.p("titleAt") as unknown) === "on" ? "wui-poster-card--on" : undefined,
+              slotted(x, "picture") ? "wui-poster-card--pictured" : undefined,
+              slotted(x, "action") ? "wui-poster-card--acting" : undefined,
+            ],
+            {
+              s: {
+                "--wui-poster-card-ratio": x.p("ratio"),
+                "--wui-poster-card-hue": nameHueOf((x.p("title") ?? "") as never),
+              },
+            },
+          );
+        },
+        (pl: Place) => {
+          if ((x.c.getElement?.() as unknown) === "a") {
+            el(
+              x,
+              pl,
+              "3",
+              { m: ["a", "link"], sl: ["title"] },
+              (node: Element) => {
+                w(x, node, x.c.getLinkProps?.(), ["wui-list-item__link", "wui-poster-card__title"]);
+              },
+              (pl: Place) => {
+                el(
+                  x,
+                  pl,
+                  "4",
+                  { m: ["span"], sl: ["title"] },
+                  (node: Element) => {
+                    w(x, node, undefined, ["wui-poster-card__words", "wui-lines"], {
+                      s: { "--wui-lines": x.p("titleLines") },
+                    });
+                  },
+                  (pl: Place) => {
+                    slot(x, pl, "title", (pl: Place) => {
+                      text(x, pl, "6", x.p("title"));
+                    });
+                  },
+                );
+                if (x.p("selected")) {
+                  lit(x, pl, "8", " ");
+                  el(
+                    x,
+                    pl,
+                    "9",
+                    { m: ["span"] },
+                    (node: Element) => {
+                      w(x, node, undefined, ["wui-sr-only"]);
+                    },
+                    (pl: Place) => {
+                      text(x, pl, "10", listItemStrings.selected);
+                    },
+                  );
+                } else {
+                }
+              },
+            );
+            hide(x, [["button", "link"]]);
+          } else {
+            if ((x.c.getElement?.() as unknown) === "button") {
+              el(
+                x,
+                pl,
+                "12",
+                { m: ["button", "link"], sl: ["title"] },
+                (node: Element) => {
+                  w(x, node, x.c.getLinkProps?.(), [
+                    "wui-list-item__link",
+                    "wui-poster-card__title",
+                  ]);
+                },
+                (pl: Place) => {
+                  el(
+                    x,
+                    pl,
+                    "13",
+                    { m: ["span"], sl: ["title"] },
+                    (node: Element) => {
+                      w(x, node, undefined, ["wui-poster-card__words", "wui-lines"], {
+                        s: { "--wui-lines": x.p("titleLines") },
+                      });
+                    },
+                    (pl: Place) => {
+                      slot(x, pl, "title", (pl: Place) => {
+                        text(x, pl, "15", x.p("title"));
+                      });
+                    },
+                  );
+                  if (x.p("selected")) {
+                    lit(x, pl, "17", " ");
+                    el(
+                      x,
+                      pl,
+                      "18",
+                      { m: ["span"] },
+                      (node: Element) => {
+                        w(x, node, undefined, ["wui-sr-only"]);
+                      },
+                      (pl: Place) => {
+                        text(x, pl, "19", listItemStrings.selected);
+                      },
+                    );
+                  } else {
+                  }
+                },
+              );
+            } else {
+              el(
+                x,
+                pl,
+                "20",
+                { m: ["div"], sl: ["title"] },
+                (node: Element) => {
+                  w(x, node, undefined, ["wui-list-item__name", "wui-poster-card__title"]);
+                },
+                (pl: Place) => {
+                  el(
+                    x,
+                    pl,
+                    "21",
+                    { m: ["span"], sl: ["title"] },
+                    (node: Element) => {
+                      w(x, node, undefined, ["wui-poster-card__words", "wui-lines"], {
+                        s: { "--wui-lines": x.p("titleLines") },
+                      });
+                    },
+                    (pl: Place) => {
+                      slot(x, pl, "title", (pl: Place) => {
+                        text(x, pl, "23", x.p("title"));
+                      });
+                    },
+                  );
+                  if (x.p("selected")) {
+                    lit(x, pl, "25", " ");
+                    el(
+                      x,
+                      pl,
+                      "26",
+                      { m: ["span"] },
+                      (node: Element) => {
+                        w(x, node, undefined, ["wui-sr-only"]);
+                      },
+                      (pl: Place) => {
+                        text(x, pl, "27", listItemStrings.selected);
+                      },
+                    );
+                  } else {
+                  }
+                },
+              );
+              hide(x, [["button", "link"]]);
+            }
+            hide(x, [["a", "link"]]);
+          }
+          el(
+            x,
+            pl,
+            "28",
+            { m: ["div"] },
+            (node: Element) => {
+              w(x, node, undefined, ["wui-poster-card__drawn"], { a: { "aria-hidden": "true" } });
+            },
+            (pl: Place) => {
+              text(x, pl, "29", x.p("title"));
+            },
+          );
+          if (slotted(x, "picture")) {
+            el(
+              x,
+              pl,
+              "31",
+              { m: ["div"], sl: ["picture"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-poster-card__picture"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "picture");
+              },
+            );
+          } else {
+          }
+          if (slotted(x, "badge") || x.p("badge") !== undefined) {
+            el(
+              x,
+              pl,
+              "34",
+              { m: ["div"], sl: ["badge"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-poster-card__badge"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "badge", (pl: Place) => {
+                  text(x, pl, "36", x.p("badge"));
+                });
+              },
+            );
+          } else {
+          }
+          if (x.p("progress") !== undefined) {
+            el(x, pl, "38", { m: ["div"] }, (node: Element) => {
+              w(x, node, undefined, ["wui-poster-card__progress"], {
+                a: {
+                  role: "progressbar",
+                  "aria-label": feedCardStrings.progress,
+                  "aria-valuenow": math(
+                    "round",
+                    math("*", math("min", 1, math("max", 0, x.p("progress"))), 100),
+                  ),
+                },
+                s: {
+                  "--wui-poster-card-progress": concat(
+                    math("*", math("min", 1, math("max", 0, x.p("progress"))), 100),
+                    "%",
+                  ),
+                },
+              });
+            });
+          } else {
+          }
+          if (slotted(x, "action")) {
+            el(
+              x,
+              pl,
+              "40",
+              { m: ["div"], sl: ["action"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-poster-card__action"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "action");
+              },
+            );
+          } else {
+          }
+          if (x.p("description") !== undefined) {
+            el(
+              x,
+              pl,
+              "43",
+              { m: ["div"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-poster-card__description"]);
+              },
+              (pl: Place) => {
+                text(x, pl, "44", x.p("description"));
+              },
+            );
+          } else {
+          }
+          if (slotted(x, "trailing")) {
+            el(
+              x,
+              pl,
+              "46",
+              { m: ["div"], sl: ["trailing"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-poster-card__trailing"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "trailing");
+              },
+            );
+          } else {
+          }
+        },
+      );
+    },
+    p: {
+      disabled: [1, false],
+      href: [2],
+      external: [1],
+      selected: [1, false],
+      current: [1, false],
+      title: [2],
+      titleLines: [4, 2],
+      titleAt: [2, "below"],
+      description: [2],
+      ratio: [6],
+      badge: [2],
+      progress: [4],
+    },
+    rf: [["element", 0]],
+    b: [[effects, [{ w: (x: X) => x.p("selected"), run: (x: X) => x.c.markSelected?.(x.n.o) }]]],
+    sl: {
+      title: [
+        ["a", "link"],
+        ["div", "root", 1],
+      ],
+      picture: [["div", "root", 1]],
+      badge: [["div", "root", 1]],
+      action: [["div", "root", 1]],
+      trailing: [["div", "root", 1]],
+    },
+    pe: [
+      ["a", "link"],
+      ["button", "link"],
+    ],
+  },
+  k: ["link", "root"],
+  al: { title: "posterCardTitle" },
+  ctl: (x: X) =>
+    createFeedCardController({
+      disabled: () => x.p("disabled"),
+      href: () => x.p("href"),
+      external: () => x.p("external"),
+      get onSelect() {
+        return ls(x, "select") ? (d?: unknown) => x.emit("select", d) : undefined;
+      },
+      selected: () => x.p("selected"),
+      current: () => x.p("current"),
+      direction: readDirection,
+      locale: () => locale(x.s.h),
+      strings: () => feedCardStrings,
+    } as never),
+  cb: binding,
+  h: hear,
+};
+
+/**
+ * `<wui-poster-card>`: PosterCard, upgraded in place from the HTML a consumer writes (see the
+ * README's reference).
+ */
+export class WuiPosterCardElement extends WuiElement<WuiPosterCardEventMap> {
+  static override readonly family: Family = family;
+
+  /** Out of reach: it cannot be chosen, nor swiped. */
+  declare disabled: boolean;
+
+  /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
+  declare href: string | undefined;
+
+  /** Whether that leads off the site: it opens in a new tab. */
+  declare external: boolean | undefined;
+
+  /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
+  declare selected: boolean;
+
+  /** Whether it is the current one, what plays or runs now: its title takes the accent colour. */
+  declare current: boolean;
+
+  /** What it is; the `title` slot can stand in for it. The drawn cover shows it. */
+  declare posterCardTitle: string | undefined;
+
+  /** The most lines the title takes. */
+  declare titleLines: number;
+
+  /** Where the title stands: below the cover, or on its lower end. */
+  declare titleAt: "below" | "on";
+
+  /** One line of small text under the title. */
+  declare description: string | undefined;
+
+  /** The shape of the cover, width by height. Default: "2 / 3". */
+  declare ratio: string | number | undefined;
+
+  /** A mark at the cover's corner. */
+  declare badge: string | undefined;
+
+  /** How far along it is, 0 to 1. */
+  declare progress: number | undefined;
+}
+
+/** Registers `<wui-poster-card>`; safe to call more than once. */
+export function definePosterCard(): void {
+  define("wui-poster-card", WuiPosterCardElement);
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "wui-poster-card": WuiPosterCardElement;
+  }
+}

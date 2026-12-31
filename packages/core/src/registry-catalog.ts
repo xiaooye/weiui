@@ -125,6 +125,9 @@ export const componentCatalog: readonly CatalogEntry[] = [
   entry("VirtualList", "composite", "C"),
   entry("FeedCard", "composite", "C"),
   entry("CommentThread", "composite", "C"),
+  entry("PosterCard", "composite", "C", { component: "feed-card" }),
+  entry("Shelf", "composite", "C"),
+  entry("MediaViewer", "composite", "C"),
   entry("HeroCard", "composite", "C", {
     parts: ["root", "picture", "title", "description", "progress", "actions"],
   }),

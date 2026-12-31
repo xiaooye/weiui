@@ -4,6 +4,7 @@
  * the consumer's, for the `comment` of the row, or its `text`.
  */
 import {
+  and,
   asModel,
   asProp,
   blueprint,
@@ -18,6 +19,7 @@ import {
   from,
   get,
   item,
+  list,
   not,
   prop,
   service,
@@ -44,9 +46,12 @@ export const commentThread = blueprint({
     comments: asProp({ required: true }),
     label: asProp(),
     openLevels: asProp(),
+    firstReply: asProp(),
+    onAuthor: asProp({ event: "author-press" }),
     folds: asModel(),
     sorts: asProp(),
     sort: asModel({ current: call("getSort") }),
+    branch: asModel(),
     onLoadMore: asProp({ event: "load-more" }),
     onReachEnd: from(emit("reachEnd")),
     estimateSize: asProp(),
@@ -65,6 +70,11 @@ export const commentThread = blueprint({
       class: ["wui-comment-thread"],
       events: ["reachEnd"],
       props: {
+        branches: {
+          type: "boolean",
+          description:
+            "Offers to show the branch of a comment alone, with a way back to all of them.",
+        },
         hideHeader: {
           type: "boolean",
           description: "Leaves out the line with the number of comments and their order.",
@@ -75,7 +85,19 @@ export const commentThread = blueprint({
         { follows: call("getRevision"), beforePaint: true, run: call("rendered") },
       ],
       children: [
-        when(not(prop("hideHeader")), [
+        when(defined(call("getBranch")), [
+          el("div", {
+            class: ["wui-comment-thread__header", "wui-comment-thread__header--branch"],
+            children: [
+              el("button", {
+                part: "all",
+                class: ["wui-comment__button"],
+                children: [text(string("commentThread", "all"))],
+              }),
+            ],
+          }),
+        ]),
+        when(and(not(prop("hideHeader")), not(defined(call("getBranch")))), [
           el("div", {
             class: ["wui-comment-thread__header"],
             children: [
@@ -124,6 +146,7 @@ export const commentThread = blueprint({
                     el("div", {
                       part: "row",
                       args: [row],
+                      kept: list(get(row, "key"), comment, call("getDrawn", row), prop("branches")),
                       class: ["wui-virtual-list__row", "wui-comment"],
                       children: [
                         each(
@@ -150,29 +173,45 @@ export const commentThread = blueprint({
                             }),
                           ],
                           [
-                            when(slotted("avatar"), [
-                              el("div", {
-                                class: ["wui-comment__avatar"],
-                                children: [slot({ name: "avatar", scope })],
-                              }),
-                            ]),
                             el("div", {
                               class: ["wui-comment__main"],
                               children: [
+                                when(slotted("avatar"), [
+                                  el("div", {
+                                    class: ["wui-comment__avatar"],
+                                    children: [slot({ name: "avatar", scope })],
+                                  }),
+                                ]),
                                 el("div", {
                                   class: ["wui-comment__byline"],
                                   children: [
-                                    when(
-                                      defined(get(comment, "authorHref")),
-                                      [
-                                        el("a", {
-                                          class: ["wui-comment__author"],
-                                          attrs: { href: get(comment, "authorHref") },
-                                          children: [text(get(comment, "author"))],
-                                        }),
-                                      ],
-                                      [words("author", "author")],
-                                    ),
+                                    when(defined(get(comment, "author")), [
+                                      when(
+                                        defined(get(comment, "authorHref")),
+                                        [
+                                          el("a", {
+                                            part: "author",
+                                            args: [row],
+                                            class: ["wui-comment__author"],
+                                            children: [text(get(comment, "author"))],
+                                          }),
+                                        ],
+                                        [
+                                          when(
+                                            call("hasAuthorPress"),
+                                            [
+                                              el("button", {
+                                                part: "author",
+                                                args: [row],
+                                                class: ["wui-comment__author"],
+                                                children: [text(get(comment, "author"))],
+                                              }),
+                                            ],
+                                            [words("author", "author")],
+                                          ),
+                                        ],
+                                      ),
+                                    ]),
                                     when(get(comment, "writer"), [
                                       el("span", {
                                         class: ["wui-comment__writer"],
@@ -196,6 +235,7 @@ export const commentThread = blueprint({
                                       }),
                                     ]),
                                     words("time", "time"),
+                                    when(slotted("byline"), [slot({ name: "byline", scope })]),
                                   ],
                                 }),
                                 el("div", {
@@ -218,6 +258,14 @@ export const commentThread = blueprint({
                                         args: [row],
                                         class: ["wui-comment__button"],
                                         children: [text(call("getFoldLabel", row))],
+                                      }),
+                                    ]),
+                                    when(and(prop("branches"), call("hasReplies", row)), [
+                                      el("button", {
+                                        part: "branch",
+                                        args: [row],
+                                        class: ["wui-comment__button"],
+                                        children: [text(string("commentThread", "branch"))],
                                       }),
                                     ]),
                                     when(slotted("actions"), [slot({ name: "actions", scope })]),

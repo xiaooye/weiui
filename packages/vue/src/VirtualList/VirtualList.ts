@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/virtual-list.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3070428890631784
+// @generated 2d347771fdc40951
 import {
   createVirtualListController,
   type RowKey,
@@ -53,6 +53,11 @@ const VirtualListComponent = /* @__PURE__ */ defineComponent({
      * level, and it stays at the top of the view for as long as they show.
      */
     isHeading: { type: Function as PropType<(index: number) => boolean> },
+    /**
+     * Whether the row at an index takes all lanes, a large first card in a wall: the rows after
+     * it start level. Unlike a heading it goes with the others.
+     */
+    isWide: { type: Function as PropType<(index: number) => boolean> },
     /** How many screens of rows are on the page above the view, and below it. */
     overscan: { type: Number, default: 1 },
     /** What the rows are, for a screen reader. */
@@ -91,6 +96,9 @@ const VirtualListComponent = /* @__PURE__ */ defineComponent({
         rowGap: () => props.rowGap,
         get isHeading() {
           return props.isHeading;
+        },
+        get isWide() {
+          return props.isWide;
         },
         overscan: () => props.overscan,
         label: () => props.label ?? (attrs["aria-label"] as string | undefined),

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7be73eef1921c6d1
+// @generated f36310d971474b60
 import {
   createDrawerController,
   type DrawerController,
@@ -12,13 +12,14 @@ import {
   layerSupport,
   type RoomSize,
   readDirection,
-  showUnanchoredOverlay,
+  showOverlay,
 } from "@weiui/core";
 import {
   defineComponent,
   h,
   onMounted,
   type PropType,
+  type Ref,
   ref,
   type SlotsType,
   Teleport,
@@ -43,7 +44,10 @@ import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { onRise, whileOn } from "../binding/when";
 
 export const DrawerContext = /* @__PURE__ */ createContext<
-  BindingOf<DrawerController> & { readonly wide: () => DrawerPlace | undefined }
+  BindingOf<DrawerController> & {
+    readonly trigger: Ref<HTMLElement | null>;
+    readonly wide: () => DrawerPlace | undefined;
+  }
 >("Drawer");
 
 /** The classes of DrawerContent's variants, by prop and value. */
@@ -62,6 +66,17 @@ export const Drawer = /* @__PURE__ */ defineComponent({
      * scrolled to stay as the window is made wider or narrower.
      */
     wide: { type: String as PropType<DrawerPlace> },
+    /**
+     * Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`)
+     * one step back rather than close it.
+     */
+    backOnDismiss: { type: Boolean, default: true },
+    /**
+     * Whether something in it would be lost, what was typed: a press outside, a swipe, its
+     * handle, Escape and the phone's way back then leave it open and tell `onDismissBlocked`. Its
+     * close button and its owner close it as ever.
+     */
+    dirty: { type: [Boolean, Function] as PropType<boolean | (() => boolean)>, default: false },
     /** From which width of the window on it is wide. */
     wideFrom: { type: String as PropType<RoomSize> },
     /**
@@ -94,18 +109,26 @@ export const Drawer = /* @__PURE__ */ defineComponent({
      */
     modal: { type: Boolean, default: true },
   },
-  emits: { "update:snap": (_value: DrawerSnap) => true, "update:open": (_value: boolean) => true },
+  emits: {
+    "update:snap": (_value: DrawerSnap) => true,
+    "update:open": (_value: boolean) => true,
+    dismissBlocked: () => true,
+  },
   slots: Object as SlotsType<{
     default?: (scope: { open: boolean; close: () => void }) => VNode[];
   }>,
   setup(props, { emit, slots }) {
     const env = useConfig();
     const generatedId = useId();
+    const trigger = ref<HTMLElement | null>(null);
     ownerHeld("Drawer", props, ["open"]);
     const binding = bindController(() =>
       createDrawerController({
         side: () => props.side,
         wide: () => props.wide,
+        backOnDismiss: () => props.backOnDismiss,
+        dirty: () => props.dirty,
+        onDismissBlocked: () => emit("dismissBlocked"),
         wideFrom: () => props.wideFrom,
         snapPoints: () => props.snapPoints,
         snap: () => props.snap,
@@ -124,7 +147,7 @@ export const Drawer = /* @__PURE__ */ defineComponent({
         locale: () => env().locale,
       }),
     );
-    DrawerContext.provide({ ...binding, wide: () => props.wide });
+    DrawerContext.provide({ ...binding, trigger, wide: () => props.wide });
     return () => {
       const controller = binding.read();
       return slots.default?.({ open: controller.isOpen(), close: controller.close });
@@ -152,6 +175,7 @@ export const DrawerTrigger = /* @__PURE__ */ defineComponent({
           ? asChild(slots.default?.(), ownProps)
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
+        ref: root.trigger,
         ...diagnosed({ name: "DrawerTrigger", visible: "DrawerTrigger" }, props.asChild),
         class: [attrs.class],
       });
@@ -231,7 +255,7 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
       known.value = true;
     });
     useOutsidePress(
-      () => [content.value],
+      () => [content.value, root.trigger.value],
       root.controller,
       () => root.read().isOpen(),
       () => props.onInteractOutside,
@@ -240,11 +264,15 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
       open: () => known.value && root.read().isOpen(),
       content: () => content.value,
       layer: (element: HTMLElement) =>
-        showUnanchoredOverlay(element, {
+        showOverlay(element, {
+          anchor: root.read().isAnchored() ? root.trigger.value : undefined,
+          side: "bottom",
+          align: "end",
+          offset: 8,
           modal: root.read().isModal(),
           lockScroll: root.read().isModal(),
           onDismiss: () => {
-            if (allowsEscape(props.onEscapeKeyDown)) root.read().close();
+            if (allowsEscape(props.onEscapeKeyDown)) root.read().dismiss();
           },
         }),
     });
@@ -329,6 +357,7 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
                     ...partProps(
                       controller.getContentProps({
                         titled: props.title !== undefined,
+                        onBack: listens("back") ? () => emit("back") : undefined,
                         onEscapeKeyDown: askOnEscape(props.onEscapeKeyDown),
                       }),
                       withListener({ tabindex: "-1", ...attrs }, "onKeydown", (event: Event) => {
@@ -346,6 +375,7 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
                       controller.getSide() === "start" && "wui-drawer--start",
                       controller.getSide() === "end" && "wui-drawer--end",
                       controller.getSide() === "center" && "wui-drawer--center",
+                      controller.getSide() === "anchor" && "wui-drawer--anchor",
                       drawerContentVariants.size[props.size],
                       attrs.class,
                     ],

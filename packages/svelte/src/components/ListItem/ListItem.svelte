@@ -1,11 +1,12 @@
 <!-- Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 31f18de355096a85 -->
+<!-- @generated 8b203b4490214804 -->
 <!--
 @component
 One item: a title that is a link (`href`) or a button (`onSelect`) and takes a press anywhere on the item, and slots around it whose own controls keep theirs.
 -->
 <script lang="ts">
 import {
+  arriveAt,
   createListItemController,
   cssLength,
   type ListItemAction,
@@ -23,6 +24,8 @@ import { ListItemContext } from "./context.ts";
 import { type ListItemProps } from "./types.ts";
 
 let {
+  options,
+  choice,
   href,
   external,
   checked,
@@ -35,6 +38,7 @@ let {
   title,
   description,
   value,
+  arrived = false,
   chevron = false,
   titleLines,
   descriptionLines,
@@ -49,6 +53,7 @@ let {
   color: explicitColor,
   onSelect,
   onCheckedChange,
+  onChoiceChange,
   leading,
   meta,
   trailing,
@@ -68,6 +73,9 @@ const listGroupContext = ListGroupContext.optional();
 let elementElement: HTMLElement | null = $state(null);
 const binding = bindController(() =>
   createListItemController<ListItemAction<string>>({
+    options: () => options,
+    choice: () => choice,
+    onChoiceChange: (value: string) => onChoiceChange?.(value),
     href: () => href,
     external: () => external,
     onSelect: onSelect !== undefined ? () => onSelect?.() : undefined,
@@ -83,6 +91,10 @@ const binding = bindController(() =>
   }),
 );
 ListItemContext.set(binding);
+whileOn(
+  () => arrived,
+  () => arriveAt(elementElement, "center"),
+);
 whileOn(
   () => selected,
   () => binding.controller.markSelected(elementElement),
@@ -238,6 +250,43 @@ const variants = {
           <Glyph name="chevron-left" />
         </span>
       {/if}
+    </div>
+  {/if}{#if (options !== undefined) && (!trailing !== undefined)}
+    <div
+      class={[
+        "wui-list-item__trailing",
+        "wui-list-item__choice",
+        binding.controller.isChoiceShort() && "wui-list-item__choice--short",
+      ]}
+    >
+      {#if binding.controller.isChoiceShort()}
+        <fieldset
+          {...partProps(binding.controller.getChoicesProps())}
+          class="wui-list-item__choices"
+        >
+          <legend class="wui-sr-only">
+            {(typeof title === "function" ? undefined : title)}
+          </legend>{#each options as option (option?.value)}
+            <button {...partProps(binding.controller.getChoiceProps(option))}>
+              {option?.label}
+            </button>
+          {/each}
+        </fieldset>
+      {/if}<label class="wui-list-item__select">
+        <span class="wui-sr-only">
+          {(typeof title === "function" ? undefined : title)}
+        </span><span aria-hidden="true" class="wui-list-item__value">
+          {binding.controller.getChoiceLabel()}
+        </span><span aria-hidden="true" class="wui-list-item__chevron">
+          <Glyph name="chevron-down" />
+        </span><select {...partProps(binding.controller.getSelectProps())}>
+          {#each options as option (option?.value)}
+            <option value={option?.value} disabled={option?.disabled}>
+              {option?.label}
+            </option>
+          {/each}
+        </select>
+      </label>
     </div>
   {/if}{#if children !== undefined}
     <div {...partProps(binding.controller.getContentProps())} class="wui-list-item__content">

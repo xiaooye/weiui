@@ -1,13 +1,15 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated eda9b37b122a0d55 -->
+<!-- @generated c468a3a626c983ad -->
 <script lang="ts">
 import { createMenuController, type MenuAction } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, share } from "../../binding/core.svelte.ts";
 import { MenuContext } from "./context.ts";
 import { type MenuProps } from "./types.ts";
 
 let {
   id,
+  moreAfter,
   actions,
   open = $bindable(),
   defaultOpen = false,
@@ -18,6 +20,7 @@ let {
   onAction,
   children,
 }: MenuProps = $props();
+const env = useConfig();
 const generatedId = $props.id();
 let contextTriggerElement: HTMLElement | null = $state(null);
 let triggerElement: HTMLElement | null = $state(null);
@@ -29,6 +32,7 @@ const binding = bindController(
   () =>
     createMenuController<MenuAction<string>>({
       id: id ?? generatedId,
+      moreAfter: () => moreAfter,
       actions: () => actions,
       onAction: (action: MenuAction) => onAction?.(action),
       open: () => openModel.current,
@@ -41,6 +45,8 @@ const binding = bindController(
       highlightOnOpen: "first",
       triggerAction: "open",
       closedContent: "unmounted",
+      locale: () => env().locale,
+      strings: () => env().strings?.menu,
     }),
   (controller) => controller.cancelPending(),
 );

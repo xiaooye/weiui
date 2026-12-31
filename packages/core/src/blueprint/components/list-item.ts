@@ -16,6 +16,7 @@ import {
   context,
   core,
   defined,
+  each,
   el,
   element,
   emit,
@@ -25,6 +26,7 @@ import {
   get,
   icon,
   ifElse,
+  item,
   listens,
   type Node,
   none,
@@ -131,6 +133,79 @@ const setting: Node = when(
   ],
 );
 
+/**
+ * One of several, at the end of its row: side by side where there is room, by the stylesheet, and
+ * in the browser's own list where not, which on a phone is the system's. That one reaches over the
+ * whole row, as a link does. Each is named by the title, whatever it is made of.
+ */
+const named = el("span", { class: ["wui-sr-only"], children: [text(prop("title"))] });
+const choice: Node = when(and(defined(prop("options")), not(slotted("trailing"))), [
+  el("div", {
+    class: [
+      "wui-list-item__trailing",
+      "wui-list-item__choice",
+      { class: "wui-list-item__choice--short", when: call("isChoiceShort") },
+    ],
+    children: [
+      when(call("isChoiceShort"), [
+        el("fieldset", {
+          part: "choices",
+          class: ["wui-list-item__choices"],
+          children: [
+            el("legend", { class: ["wui-sr-only"], children: [text(prop("title"))] }),
+            each(
+              prop("options"),
+              "option",
+              [
+                el("button", {
+                  part: "choice",
+                  args: [item("option")],
+                  children: [text(get(item("option"), "label"))],
+                }),
+              ],
+              get(item("option"), "value"),
+            ),
+          ],
+        }),
+      ]),
+      el("label", {
+        class: ["wui-list-item__select"],
+        children: [
+          named,
+          el("span", {
+            class: ["wui-list-item__value"],
+            attrs: { "aria-hidden": "true" },
+            children: [text(call("getChoiceLabel"))],
+          }),
+          el("span", {
+            class: ["wui-list-item__chevron"],
+            attrs: { "aria-hidden": "true" },
+            children: [icon("chevron-down")],
+          }),
+          el("select", {
+            part: "select",
+            children: [
+              each(
+                prop("options"),
+                "option",
+                [
+                  el("option", {
+                    attrs: {
+                      value: get(item("option"), "value"),
+                      disabled: get(item("option"), "disabled"),
+                    },
+                    children: [text(get(item("option"), "label"))],
+                  }),
+                ],
+                get(item("option"), "value"),
+              ),
+            ],
+          }),
+        ],
+      }),
+    ],
+  }),
+]);
 export const listItem = blueprint({
   name: "ListItem",
   controller: "ListItem",
@@ -143,6 +218,9 @@ export const listItem = blueprint({
     onSelect: from(ifElse(listens("select"), emit("select"), none)),
     checked: asProp({ optional: true }),
     onCheckedChange: from(emit("checkedChange")),
+    options: asProp(),
+    choice: asProp(),
+    onChoiceChange: from(emit("choiceChange")),
     disabled: asProp(),
     selected: asProp(),
     current: asProp(),
@@ -212,6 +290,11 @@ export const listItem = blueprint({
           description:
             "What the setting it stands for is now, in faint text at its end. The `trailing` slot stands in for it, for `checked` and for `chevron`.",
         },
+        arrived: {
+          type: "boolean",
+          description:
+            "The reader came for it, from a link or a search: it is scrolled into view and marked for a moment, each time this turns true.",
+        },
         chevron: {
           type: "boolean",
           description: "The sign at its end that a press goes on from here: to a page, a choice.",
@@ -256,9 +339,10 @@ export const listItem = blueprint({
             "The width kept for `trailing`, whether it has any: for rows that share no List, a virtual list's. A number is pixels.",
         },
       },
-      events: ["select", "checkedChange"],
+      events: ["select", "checkedChange", "choiceChange"],
       // The next row of its list draws no line against a tinted one.
       effects: [
+        { while: prop("arrived"), run: core("arriveAt", element("self"), "center") },
         { while: prop("selected"), beforePaint: true, run: call("markSelected", element("self")) },
       ],
       // In a virtual list the element around it is the list item.
@@ -292,6 +376,7 @@ export const listItem = blueprint({
         column("meta", "metaWidth"),
         column("trailing", "trailingWidth"),
         setting,
+        choice,
         when(slotted(), [
           el("div", { part: "content", class: ["wui-list-item__content"], children: [slot()] }),
         ]),

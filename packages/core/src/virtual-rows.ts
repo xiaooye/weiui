@@ -39,6 +39,8 @@ export function laneWidthOf(width: number, lanes: number, gap: number): number {
 interface RowSection {
   /** The heading's index, or -1. */
   readonly heading: number;
+  /** Whether that is a row like the others that takes every lane, and does not stay in view. */
+  readonly wide?: boolean;
   readonly first: number;
   /** The indices of the other rows, lane by lane, from the top. */
   readonly lanes: readonly (readonly number[])[];
@@ -97,6 +99,8 @@ export interface PlaceRowsOptions {
   laneOf: (index: number) => number | undefined;
   /** Whether a row is a heading: it takes every lane, and the rows after it start level. */
   isHeading: (index: number) => boolean;
+  /** Whether a row takes every lane, as a heading does, and goes with the others. */
+  isWide?: (index: number) => boolean;
 }
 
 /** Lanes this close in length are level: the first of them takes the next row. */
@@ -130,22 +134,35 @@ export function evenSize(
 
 /** Stands every row in its lane, one under the other. */
 export function placeRows(options: PlaceRowsOptions): RowsLayout {
-  const { keys, laneCount, rowGap, sizeOf, laneOf, isHeading } = options;
+  const { keys, laneCount, rowGap, sizeOf, laneOf, isHeading, isWide } = options;
   if (keys.length === 0 || laneCount === 0) return { ...NO_ROWS, laneCount };
   const tops: number[] = [];
   const sizes: number[] = [];
   const lanes: number[] = [];
-  const sections: { heading: number; first: number; lanes: number[][]; top: number }[] = [];
+  const sections: {
+    heading: number;
+    wide?: boolean;
+    first: number;
+    lanes: number[][];
+    top: number;
+  }[] = [];
   /** Where the next row of each lane goes. */
   let ends = new Array<number>(laneCount).fill(0);
-  const open = (heading: number, first: number, top: number) =>
-    sections.push({ heading, first, top, lanes: Array.from({ length: laneCount }, () => []) });
+  const open = (heading: number, first: number, top: number, wide = false) =>
+    sections.push({
+      heading,
+      wide,
+      first,
+      top,
+      lanes: Array.from({ length: laneCount }, () => []),
+    });
   for (let index = 0; index < keys.length; index += 1) {
     const size = Math.max(0, sizeOf(index));
     let lane = 0;
-    if (isHeading(index)) {
+    const wide = isWide?.(index) === true;
+    if (wide || isHeading(index)) {
       const top = Math.max(...ends);
-      open(index, index, top);
+      open(index, index, top, wide && !isHeading(index));
       tops.push(top);
       ends = ends.fill(top + size + rowGap);
     } else {
@@ -212,8 +229,8 @@ function sectionOf(layout: RowsLayout, index: number): number {
 
 /** The heading the row `index` stands under, if there is one. */
 export function headingOver(layout: RowsLayout, index: number): number | undefined {
-  const heading = layout.sections[sectionOf(layout, index)]?.heading ?? -1;
-  return heading < 0 || heading === index ? undefined : heading;
+  const { heading = -1, wide } = layout.sections[sectionOf(layout, index)] ?? {};
+  return heading < 0 || wide || heading === index ? undefined : heading;
 }
 
 /** The place in `lane` of its first row that reaches below `top`. */
@@ -231,7 +248,8 @@ export function rowsIn(layout: RowsLayout, from: number, to: number): number[] {
     const section = sections[at];
     if (section === undefined || section.top >= to) break;
     if (section.bottom <= from) continue;
-    if (section.heading >= 0) found.push(section.heading);
+    if (section.heading >= 0 && (!section.wide || endOf(layout, section.heading) > from))
+      found.push(section.heading);
     for (const lane of section.lanes)
       for (let row = firstBelow(layout, lane, from); row < lane.length; row += 1) {
         const index = lane[row] ?? 0;
@@ -397,20 +415,25 @@ export function rowBeside(
   const at = sectionOf(layout, index);
   const lane = layout.lanes[index] ?? 0;
   const own = sections[at]?.lanes[lane] ?? [];
+  /** The row across all lanes this one stands under. */
+  const over =
+    sections[at]?.wide && sections[at].heading !== index ? sections[at].heading : undefined;
   const middle = topOf(layout, index) + sizeOf(layout, index) / 2;
   /** The next section that way with a row in it: its row in this lane, else its nearest. */
   const beyond = (way: 1 | -1) => {
     for (let next = at + way; next >= 0 && next < sections.length; next += way) {
       const section = sections[next];
+      if (way === 1 && section?.wide) return section.heading;
       const rows = section?.lanes[lane]?.length ? section.lanes[lane] : section?.lanes.flat();
       const found = nearestIn(layout, rows, middle);
       if (found !== undefined) return found;
+      if (section?.wide) return section.heading;
     }
     return undefined;
   };
   switch (move) {
     case "up":
-      return own[own.indexOf(index) - 1] ?? beyond(-1);
+      return own[own.indexOf(index) - 1] ?? over ?? beyond(-1);
     case "down":
       return own[own.indexOf(index) + 1] ?? beyond(1);
     case "before":
@@ -420,7 +443,7 @@ export function rowBeside(
     case "first":
     case "last": {
       const rows = (move === "first" ? sections : [...sections].reverse())
-        .map((section) => section.lanes.flat())
+        .map((section) => [...(section.wide ? [section.heading] : []), ...section.lanes.flat()])
         .find((each) => each.length > 0);
       return rows && (move === "first" ? Math.min(...rows) : Math.max(...rows));
     }
@@ -430,7 +453,9 @@ export function rowBeside(
       if (next === undefined) return undefined;
       const to = middle + way * page;
       const rows = rowsIn(layout, Math.min(middle, to), Math.max(middle, to)).filter(
-        (each) => layout.lanes[each] === lane && !sections.some(({ heading }) => heading === each),
+        (each) =>
+          layout.lanes[each] === lane &&
+          !sections.some(({ heading, wide }) => heading === each && !wide),
       );
       const far = nearestIn(layout, rows, to);
       // A row as tall as the screen is still left for the one after it.

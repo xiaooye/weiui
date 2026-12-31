@@ -103,6 +103,7 @@ Link	value
 List	value
 ListGroup	value
 ListItem	value
+MediaViewer	value
 Menu	value
 MenuCheckboxItem	value
 MenuContent	value
@@ -123,6 +124,7 @@ PopoverContent	value
 PopoverTrigger	value
 Portal	value
 PortalProps	type
+PosterCard	value
 ProgressBar	value
 Prose	value
 ROOM_SIZES	value
@@ -138,6 +140,7 @@ SelectContent	value
 SelectItem	value
 SelectTrigger	value
 SelectValue	value
+Shelf	value
 Sidebar	value
 SidebarContent	value
 SidebarFooter	value

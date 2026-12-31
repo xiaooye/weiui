@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/comment-thread.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 74a3aee0fa6ce31a
+// @generated a7cfa82846482173
 import {
   type CommentThreadController,
   commentThreadStrings,
@@ -32,6 +32,10 @@ const CommentThreadComponent = /* @__PURE__ */ defineComponent({
     label: String,
     /** How many levels are open until the reader folds or opens one. */
     openLevels: Number,
+    /** Whether only the first answer to a comment shows until the reader opens the rest. */
+    firstReply: Boolean,
+    /** A press on an author's name, in place of following their link here. */
+    onAuthor: { type: Function as PropType<(comment: ThreadComment) => void> },
     /**
      * The owner's folds, while it holds one: shown as given, and changes are only reported.
      * `v-model:folds`.
@@ -48,22 +52,43 @@ const CommentThreadComponent = /* @__PURE__ */ defineComponent({
     sort: String,
     /** The sort at first, while it holds its own state. */
     defaultSort: String,
+    /**
+     * The owner's branch, while it holds one: shown as given, and changes are only reported.
+     * `v-model:branch`.
+     */
+    branch: String,
+    /** The comment whose branch shows alone at first; an empty text for all of them. */
+    defaultBranch: String,
     /** Brings the answers a comment does not hold yet (`more`), by its ID. */
     onLoadMore: { type: Function as PropType<(id: string) => void> },
     /** How tall a comment is until it has been on the page. */
     estimateSize: { type: Function as PropType<(comment: ThreadComment, width: number) => number> },
     /** How many screens of rows are on the page above the view, and below it. */
     overscan: { type: Number, default: 1 },
+    /** Offers to show the branch of a comment alone, with a way back to all of them. */
+    branches: Boolean,
     /** Leaves out the line with the number of comments and their order. */
     hideHeader: Boolean,
   },
   emits: {
     "update:folds": (_value: Readonly<Record<string, boolean>>) => true,
     "update:sort": (_value: string) => true,
+    "update:branch": (_value: string) => true,
     reachEnd: () => true,
   },
   slots: Object as SlotsType<{
     avatar?: (scope: {
+      comment: NonNullable<
+        NonNullable<readonly ThreadRow[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "comment" extends keyof Each
+            ? Each["comment"]
+            : undefined
+          : never
+        : never;
+    }) => VNode[];
+    byline?: (scope: {
       comment: NonNullable<
         NonNullable<readonly ThreadRow[]> extends readonly (infer Each)[] ? Each : unknown
       > extends infer Each
@@ -106,6 +131,10 @@ const CommentThreadComponent = /* @__PURE__ */ defineComponent({
         comments: () => props.comments,
         label: () => props.label,
         openLevels: () => props.openLevels,
+        firstReply: () => props.firstReply,
+        get onAuthor() {
+          return props.onAuthor;
+        },
         folds: () => props.folds,
         defaultFolds: props.defaultFolds,
         onFoldsChange: (value) => emit("update:folds", value),
@@ -113,6 +142,9 @@ const CommentThreadComponent = /* @__PURE__ */ defineComponent({
         sort: () => props.sort,
         defaultSort: props.defaultSort,
         onSortChange: (value) => emit("update:sort", value),
+        branch: () => props.branch,
+        defaultBranch: props.defaultBranch,
+        onBranchChange: (value) => emit("update:branch", value),
         get onLoadMore() {
           return props.onLoadMore;
         },
@@ -146,7 +178,18 @@ const CommentThreadComponent = /* @__PURE__ */ defineComponent({
           class: ["wui-comment-thread", attrs.class],
         },
         [
-          !props.hideHeader
+          controller.getBranch() !== undefined
+            ? h(
+                "div",
+                { class: ["wui-comment-thread__header", "wui-comment-thread__header--branch"] },
+                h(
+                  "button",
+                  { ...partProps(controller.getAllProps()), class: "wui-comment__button" },
+                  stringsOf(env, "commentThread", commentThreadStrings).all,
+                ),
+              )
+            : null,
+          !props.hideHeader && !(controller.getBranch() !== undefined)
             ? h("div", { class: "wui-comment-thread__header" }, [
                 h("span", { class: "wui-comment-thread__count" }, controller.getCountText()),
                 controller.getSorts()?.[0] !== undefined
@@ -204,7 +247,7 @@ const CommentThreadComponent = /* @__PURE__ */ defineComponent({
                             },
                             controller.getMoreLabel(row),
                           )
-                        : [
+                        : h("div", { class: "wui-comment__main" }, [
                             slots.avatar !== undefined
                               ? h(
                                   "div",
@@ -212,80 +255,103 @@ const CommentThreadComponent = /* @__PURE__ */ defineComponent({
                                   slots.avatar?.({ comment: row?.comment }),
                                 )
                               : null,
-                            h("div", { class: "wui-comment__main" }, [
-                              h("div", { class: "wui-comment__byline" }, [
-                                row?.comment?.authorHref !== undefined
-                                  ? h(
-                                      "a",
-                                      {
-                                        href: row?.comment?.authorHref,
-                                        class: "wui-comment__author",
-                                      },
-                                      row?.comment?.author,
-                                    )
-                                  : [
-                                      row?.comment?.author !== undefined
-                                        ? h(
-                                            "span",
-                                            { class: "wui-comment__author" },
-                                            row?.comment?.author,
-                                          )
-                                        : null,
-                                    ],
-                                row?.comment?.writer
-                                  ? h(
-                                      "span",
-                                      { class: "wui-comment__writer" },
-                                      stringsOf(env, "commentThread", commentThreadStrings).writer,
-                                    )
-                                  : null,
-                                controller.getReplyText(row) !== undefined
-                                  ? h(
-                                      "span",
-                                      {
-                                        class: [
-                                          "wui-comment__to",
-                                          controller.getDepth(row) === "narrow" &&
-                                            "wui-comment__to--narrow",
-                                          controller.getDepth(row) === "wide" &&
-                                            "wui-comment__to--wide",
+                            h("div", { class: "wui-comment__byline" }, [
+                              row?.comment?.author !== undefined
+                                ? [
+                                    row?.comment?.authorHref !== undefined
+                                      ? h(
+                                          "a",
+                                          {
+                                            ...partProps(controller.getAuthorProps(row)),
+                                            class: "wui-comment__author",
+                                          },
+                                          row?.comment?.author,
+                                        )
+                                      : [
+                                          controller.hasAuthorPress()
+                                            ? h(
+                                                "button",
+                                                {
+                                                  ...partProps(controller.getAuthorProps(row)),
+                                                  class: "wui-comment__author",
+                                                },
+                                                row?.comment?.author,
+                                              )
+                                            : [
+                                                row?.comment?.author !== undefined
+                                                  ? h(
+                                                      "span",
+                                                      { class: "wui-comment__author" },
+                                                      row?.comment?.author,
+                                                    )
+                                                  : null,
+                                              ],
                                         ],
-                                      },
-                                      controller.getReplyText(row),
-                                    )
-                                  : null,
-                                row?.comment?.time !== undefined
-                                  ? h("span", { class: "wui-comment__time" }, row?.comment?.time)
-                                  : null,
-                              ]),
-                              h("div", { class: "wui-comment__body" }, [
-                                slots.default !== undefined
-                                  ? h(SlotContent, {
-                                      render: slots.default,
-                                      comment: row?.comment,
-                                    })
-                                  : row?.comment?.text,
-                              ]),
-                              h("div", { class: "wui-comment__foot" }, [
-                                row?.comment?.facts !== undefined
-                                  ? h("span", { class: "wui-comment__facts" }, row?.comment?.facts)
-                                  : null,
-                                controller.hasReplies(row)
-                                  ? h(
-                                      "button",
-                                      {
-                                        ...partProps(controller.getFoldProps(row)),
-                                        class: "wui-comment__button",
-                                      },
-                                      controller.getFoldLabel(row),
-                                    )
-                                  : null,
-                                slots.actions !== undefined
-                                  ? slots.actions?.({ comment: row?.comment })
-                                  : null,
-                              ]),
+                                  ]
+                                : null,
+                              row?.comment?.writer
+                                ? h(
+                                    "span",
+                                    { class: "wui-comment__writer" },
+                                    stringsOf(env, "commentThread", commentThreadStrings).writer,
+                                  )
+                                : null,
+                              controller.getReplyText(row) !== undefined
+                                ? h(
+                                    "span",
+                                    {
+                                      class: [
+                                        "wui-comment__to",
+                                        controller.getDepth(row) === "narrow" &&
+                                          "wui-comment__to--narrow",
+                                        controller.getDepth(row) === "wide" &&
+                                          "wui-comment__to--wide",
+                                      ],
+                                    },
+                                    controller.getReplyText(row),
+                                  )
+                                : null,
+                              row?.comment?.time !== undefined
+                                ? h("span", { class: "wui-comment__time" }, row?.comment?.time)
+                                : null,
+                              slots.byline !== undefined
+                                ? slots.byline?.({ comment: row?.comment })
+                                : null,
                             ]),
-                          ],
+                            h("div", { class: "wui-comment__body" }, [
+                              slots.default !== undefined
+                                ? h(SlotContent, { render: slots.default, comment: row?.comment })
+                                : row?.comment?.text,
+                            ]),
+                            h("div", { class: "wui-comment__foot" }, [
+                              row?.comment?.facts !== undefined
+                                ? h("span", { class: "wui-comment__facts" }, row?.comment?.facts)
+                                : null,
+                              controller.hasReplies(row)
+                                ? h(
+                                    "button",
+                                    {
+                                      ...partProps(controller.getFoldProps(row)),
+                                      class: "wui-comment__button",
+                                    },
+                                    controller.getFoldLabel(row),
+                                  )
+                                : null,
+                              props.branches && controller.hasReplies(row)
+                                ? h(
+                                    "button",
+                                    {
+                                      ...partProps(controller.getBranchProps(row)),
+                                      class: "wui-comment__button",
+                                    },
+                                    stringsOf(env, "commentThread", commentThreadStrings).branch,
+                                  )
+                                : null,
+                              slots.actions !== undefined
+                                ? slots.actions?.({ comment: row?.comment })
+                                : null,
+                            ]),
+                          ]),
                     ],
                   ),
                 ),

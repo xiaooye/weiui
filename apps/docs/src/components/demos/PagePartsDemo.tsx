@@ -114,10 +114,20 @@ export function DrawerWideDemo() {
 /** Settings: a switch, a value, a link and an action. */
 export function SettingsDemo() {
   const [mail, setMail] = useState(true);
+  const [how, setHow] = useState("day");
   return (
     <ListGroup label="Notifications" description="Sent once a day at most.">
       <ListItem title="By mail" checked={mail} onCheckedChange={setMail} />
       <ListItem title="Time" value="08:00" chevron onSelect={() => {}} />
+      <ListItem
+        title="How often"
+        options={[
+          { value: "day", label: "Daily" },
+          { value: "week", label: "Weekly" },
+        ]}
+        choice={how}
+        onChoiceChange={setHow}
+      />
       <ListItem title="Help" href="#listgroup" chevron />
       <ListItem
         title="Test message"

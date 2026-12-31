@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ab848fb97af9bbec
+// @generated bd5c95f074a1f2c2
 /*
  * `@weiui/elements`: WeiUI's Core behavior on plain HTML. Importing registers nothing: call the
  * `define…()` of each element a page uses, or `defineAll()`.
@@ -54,11 +54,13 @@ import { defineLink } from "./link.js";
 import { defineList } from "./list.js";
 import { defineListGroup } from "./list-group.js";
 import { defineListItem } from "./list-item.js";
+import { defineMediaViewer } from "./media-viewer.js";
 import { defineMenu } from "./menu.js";
 import { defineMultiSelect } from "./multi-select.js";
 import { definePagination } from "./pagination.js";
 import { definePopover } from "./popover.js";
 import { definePortal } from "./portal.js";
+import { definePosterCard } from "./poster-card.js";
 import { defineProgressBar } from "./progress-bar.js";
 import { defineProse } from "./prose.js";
 import { defineRadioGroup } from "./radio-group.js";
@@ -67,6 +69,7 @@ import { bindScopes } from "./runtime/defaults.js";
 import { defineScrollArea } from "./scroll-area.js";
 import { defineSearchInput } from "./search-input.js";
 import { defineSelect } from "./select.js";
+import { defineShelf } from "./shelf.js";
 import { defineSidebar } from "./sidebar.js";
 import { defineSidebarSubMenu } from "./sidebar-submenu.js";
 import { defineSkeleton } from "./skeleton.js";
@@ -158,12 +161,14 @@ export * from "./link.js";
 export * from "./list.js";
 export * from "./list-group.js";
 export * from "./list-item.js";
+export * from "./media-viewer.js";
 export * from "./menu.js";
 export { defineMotionPresence, defineMotionShift, type MotionPresenceElement } from "./motion.js";
 export * from "./multi-select.js";
 export * from "./pagination.js";
 export * from "./popover.js";
 export * from "./portal.js";
+export * from "./poster-card.js";
 export * from "./progress-bar.js";
 export * from "./prose.js";
 export * from "./radio-group.js";
@@ -171,6 +176,7 @@ export * from "./rating.js";
 export * from "./scroll-area.js";
 export * from "./search-input.js";
 export * from "./select.js";
+export * from "./shelf.js";
 export * from "./sidebar.js";
 export * from "./sidebar-submenu.js";
 export * from "./skeleton.js";
@@ -276,11 +282,13 @@ export const elementTags = {
   List: "wui-list",
   ListGroup: "wui-list-group",
   ListItem: "wui-list-item",
+  MediaViewer: "wui-media-viewer",
   Menu: "wui-menu",
   MultiSelect: "wui-multi-select",
   Pagination: "wui-pagination",
   Popover: "wui-popover",
   Portal: "wui-portal",
+  PosterCard: "wui-poster-card",
   ProgressBar: "wui-progress-bar",
   Prose: "wui-prose",
   RadioGroup: "wui-radio-group",
@@ -288,6 +296,7 @@ export const elementTags = {
   ScrollArea: "wui-scroll-area",
   SearchInput: "wui-search-input",
   Select: "wui-select",
+  Shelf: "wui-shelf",
   Sidebar: "wui-sidebar",
   SidebarSubMenu: "wui-sidebar-sub-menu",
   Skeleton: "wui-skeleton",
@@ -367,11 +376,13 @@ export function defineAll(): void {
   defineList();
   defineListGroup();
   defineListItem();
+  defineMediaViewer();
   defineMenu();
   defineMultiSelect();
   definePagination();
   definePopover();
   definePortal();
+  definePosterCard();
   defineProgressBar();
   defineProse();
   defineRadioGroup();
@@ -379,6 +390,7 @@ export function defineAll(): void {
   defineScrollArea();
   defineSearchInput();
   defineSelect();
+  defineShelf();
   defineSidebar();
   defineSidebarSubMenu();
   defineSkeleton();

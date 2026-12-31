@@ -4,6 +4,7 @@ WuiHeroCardElement.eyebrow	eyebrow: string | undefined
 WuiHeroCardElement.family	static readonly family: Family
 WuiHeroCardElement.headingLevel	headingLevel: 1 | 2 | 3 | 4 | 5 | 6
 WuiHeroCardElement.heroCardTitle	heroCardTitle: string | undefined
+WuiHeroCardElement.leadingWidth	leadingWidth: string | number | undefined
 WuiHeroCardElement.progress	progress: number | undefined
 WuiHeroCardElement.progressLabel	progressLabel: string | undefined
 WuiHeroCardElement.size	size: "md" | "lg"

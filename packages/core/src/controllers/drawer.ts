@@ -5,6 +5,7 @@ import {
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
+import { afterExit } from "../layer";
 import { easeHeight } from "../panel-height";
 import { pulledAway, pullSheet, scrollsOn } from "../press";
 import { ROOM_SIZES, type RoomSize } from "../rooms";
@@ -23,7 +24,9 @@ import {
   type Live,
   live,
   lostPointer,
+  ownerPrevented,
   pointerTaken,
+  prevent,
   releasePointer,
   takePointer,
 } from "./shared";
@@ -33,8 +36,11 @@ import {
  * the left and the right in left to right text, the right and the left in right to left.
  */
 export type DrawerSide = "left" | "right" | "top" | "bottom" | "start" | "end";
-/** Where a drawer stands on a wide window: at an edge, or in the middle, as a dialog. */
-export type DrawerPlace = DrawerSide | "center";
+/**
+ * Where a drawer stands on a wide window: at an edge; in the middle, as a dialog; or by the trigger
+ * that opened it, as a popover, the page behind usable (in the middle when something else opened it).
+ */
+export type DrawerPlace = DrawerSide | "center" | "anchor";
 
 /** What a swipe reads from a pointer event. Structural, as Core reads every event. */
 export interface SwipePointerEvent extends WeiUIEvent {
@@ -253,6 +259,19 @@ export interface DrawerOptions extends Omit<DialogOptions, "component"> {
    * stay as the window is made wider or narrower. @default its `side`
    */
   wide?: Live<DrawerPlace | undefined>;
+  /**
+   * Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`) one
+   * step back rather than close it. @default true
+   */
+  backOnDismiss?: Live<boolean>;
+  /**
+   * Whether something in it would be lost, what was typed: a press outside, a swipe, its handle,
+   * Escape and the phone's way back then leave it open and tell `onDismissBlocked`. Its close button
+   * and its owner close it as ever. @default false
+   */
+  dirty?: Live<boolean | (() => boolean) | undefined>;
+  /** It was asked to close and stayed open, being `dirty`: the moment to ask the reader. */
+  onDismissBlocked?: () => void;
   /** From which width of the window on it is wide. @default "sm", 40rem */
   wideFrom?: Live<RoomSize | undefined>;
   /**
@@ -280,6 +299,8 @@ export interface DrawerOptions extends Omit<DialogOptions, "component"> {
 export interface DrawerContentOptions extends DialogContentOptions {
   /** Whether it shows a title of its own, which names it. */
   titled?: boolean;
+  /** Goes one step back, where there is one. */
+  onBack?: () => void;
 }
 /**
  * A drawer is a modal dialog that slides in from an edge of the page, and can be dragged back out
@@ -294,6 +315,10 @@ export interface DrawerController
   getSide(): DrawerPlace;
   /** Whether it stands where `wide` says. */
   isWide(): boolean;
+  /** Whether it stands by its trigger. */
+  isAnchored(): boolean;
+  /** Escape, or the browser's ask to close it: one step back, or closed, or kept if `dirty`. */
+  dismiss(): void;
   /** For a runtime to call while it has `wide`: follows the window's width. Returns what stops it. */
   watchWide(): () => void;
   /**
@@ -362,10 +387,35 @@ const SHEET_PARTS = `${GRIPS}, ${partSelector(COMPONENT, "body")}`;
 export function createDrawerController(options: DrawerOptions): DrawerController {
   const own = createStore<Pick<DrawerState, "snap" | "wide">>({ snap: undefined, wide: false });
   const isWide = () => own.getState().wide && live(options.wide) !== undefined;
-  const getSide = (): DrawerPlace =>
-    (isWide() ? live(options.wide) : undefined) ?? live(options.side ?? "right");
+  /** Whether its trigger opened it last. */
+  let byTrigger = false;
+  const getSide = (): DrawerPlace => {
+    const wide = isWide() ? live(options.wide) : undefined;
+    if (wide === "anchor" && !byTrigger) return "center";
+    return wide ?? live(options.side ?? "right");
+  };
   // Modal unless its owner says otherwise (`modal`, as a dialog's).
   const dialog = createDialogController({ ...options, component: COMPONENT });
+  const isModal = () => dialog.isModal() && getSide() !== "anchor";
+  /** The way back of the step it shows, as the runtime last rendered it. */
+  let back: (() => void) | undefined;
+  /** Whether it is to stay open for what would be lost: its owner is told then. */
+  const keeps = () => {
+    const given = live(options.dirty);
+    if (!(typeof given === "function" ? given() : given)) return false;
+    options.onDismissBlocked?.();
+    return true;
+  };
+  /** Pulled away, or its handle pressed. */
+  const leave = () => {
+    if (!keeps()) dialog.close();
+  };
+  /** What Escape does before it closes: whether that was all. */
+  const stepsBack = () => {
+    if (!back || !live(options.backOnDismiss ?? true)) return keeps();
+    back();
+    return true;
+  };
 
   /* Where it stops. */
   /** Where it was as it closed: there it stays on its way out. */
@@ -400,11 +450,12 @@ export function createDrawerController(options: DrawerOptions): DrawerController
   const swipe = createSwipeDismissController({
     side: () => {
       const side = getSide();
-      return side === "center" ? "bottom" : side;
+      return side === "center" || side === "anchor" ? "bottom" : side;
     },
-    // In the middle there is no edge to leave by.
-    enabled: () => swipeable() && !byHandle() && !isSheet() && getSide() !== "center",
-    onDismiss: () => dialog.close(),
+    // In the middle, and by its trigger, there is no edge to leave by.
+    enabled: () =>
+      swipeable() && !byHandle() && !isSheet() && getSide() !== "center" && getSide() !== "anchor",
+    onDismiss: leave,
     direction: options.direction,
   });
   const hold = (sheet: HTMLElement) => {
@@ -429,7 +480,7 @@ export function createDrawerController(options: DrawerOptions): DrawerController
       },
       released: (release, at) => {
         // Down by a third of what it showed, or flicked that way, it goes.
-        if (pulledAway(release, (sheet.offsetHeight - from) / 3)) return dialog.close();
+        if (pulledAway(release, (sheet.offsetHeight - from) / 3)) return leave();
         const up = { distance: -release.distance, speed: -release.speed };
         const stop = stopsUp(points())[
           stopFrom(at, pulledAway(up, Number.POSITIVE_INFINITY), downs)
@@ -482,6 +533,28 @@ export function createDrawerController(options: DrawerOptions): DrawerController
   };
   return {
     ...dialog,
+    isModal,
+    isAnchored: () => getSide() === "anchor",
+    dismiss: () => {
+      if (dialog.isOpen() && !stepsBack()) dialog.close();
+    },
+    interactOutside: (event = {}, onInteractOutside) => {
+      if (dialog.isOpen() && !ownerPrevented(event, onInteractOutside)) leave();
+    },
+    getTriggerProps: () => {
+      const props = dialog.getTriggerProps();
+      const press = props.listeners?.click;
+      return {
+        ...props,
+        listeners: {
+          ...props.listeners,
+          click: (event) => {
+            if (!dialog.isOpen()) byTrigger = true;
+            press?.(event);
+          },
+        },
+      };
+    },
     isWide,
     watchWide: () => {
       if (typeof matchMedia !== "function") return () => {};
@@ -506,11 +579,18 @@ export function createDrawerController(options: DrawerOptions): DrawerController
       element.addEventListener("scroll", note, { capture: true, passive: true });
       // At the side it is as tall as the page; with stops it is as they say.
       const free = () =>
-        (getSide() === "bottom" && points().length === 0) || getSide() === "center";
+        (getSide() === "bottom" && points().length === 0) ||
+        getSide() === "center" ||
+        getSide() === "anchor";
       const still = free() ? easeHeight(element, () => getSide() === "bottom") : () => {};
       return () => {
         element.removeEventListener("scroll", note, { capture: true });
         still();
+        // Where it stood it stays on its way out; whoever opens it next says anew.
+        if (!dialog.isOpen())
+          afterExit(element, () => {
+            if (!dialog.isOpen()) byTrigger = false;
+          });
       };
     },
     showStep: (content, step = "") => {
@@ -555,7 +635,16 @@ export function createDrawerController(options: DrawerOptions): DrawerController
       };
     },
     getContentProps: (content = {}) => {
-      const props = mergeDOMProps(dialog.getContentProps(content), swipe.getSwipeProps());
+      back = content.onBack;
+      const asked = content.onEscapeKeyDown;
+      const given = dialog.getContentProps({
+        ...content,
+        modal: content.modal ?? isModal(),
+        onEscapeKeyDown: (event) => {
+          if (!ownerPrevented(event, asked) && stepsBack()) prevent(event);
+        },
+      });
+      const props = mergeDOMProps(given, swipe.getSwipeProps());
       // Untitled, it is its owner's to name; described it never is.
       const unsaid = new Set(["aria-describedby", ...(content.titled ? [] : ["aria-labelledby"])]);
       const attributes = Object.entries(props.attributes ?? {}).filter(
@@ -581,7 +670,7 @@ export function createDrawerController(options: DrawerOptions): DrawerController
       listeners: {
         click: () => {
           const [lowest, second] = stopsUp(points());
-          if (lowest === undefined || second === undefined) dialog.close();
+          if (lowest === undefined || second === undefined) leave();
           else setSnap(higher() ?? lowest);
         },
       },

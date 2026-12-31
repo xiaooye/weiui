@@ -254,6 +254,8 @@ const [step, setStep] = useState("list");
 </Drawer>
 ```
 
+`wide="anchor"` 让它像浮层一样靠着触发按钮；由别处打开时居中。有 `onBack` 时，Escape 和手机的返回手势先退一步，到第一步才关闭；`backOnDismiss={false}` 可关掉这个行为。有未保存的输入时设 `dirty`（布尔值，或当时询问的函数）：点外面、下滑和 Escape 都不会关闭，而是调用 `onDismissBlocked`，由你询问读者。
+
 ### 嵌套抽屉
 
 嵌套的抽屉会叠起来——里层打开时，外层仍然可见，并稍微后退（CSS 的露边效果）。关闭会向外冒泡：

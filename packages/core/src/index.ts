@@ -1,5 +1,6 @@
 export * from "./anatomy";
 export * from "./app-shell-dock";
+export * from "./arrive";
 export * from "./avatar";
 export * from "./collection";
 export * from "./component-defaults";

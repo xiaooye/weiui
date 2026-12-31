@@ -2,6 +2,7 @@ WuiMenuElement	class WuiMenuElement extends WuiElement<WuiMenuEventMap>
 WuiMenuElement.actions	actions: readonly MenuAction<string>[] | undefined
 WuiMenuElement.align	align: "start" | "center" | "end"
 WuiMenuElement.family	static readonly family: Family
+WuiMenuElement.moreAfter	moreAfter: number | undefined
 WuiMenuElement.offset	offset: number
 WuiMenuElement.open	open: boolean
 WuiMenuElement.side	side: "top" | "bottom" | "start" | "end" | "left" | "right"

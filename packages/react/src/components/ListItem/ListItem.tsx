@@ -1,9 +1,11 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated bf27e5356e82880a
+// @generated 5365a9c72696fab0
 "use client";
 import {
+  arriveAt,
   cssLength,
   type ListItemAction,
+  type ListItemChoice,
   type ListItemController,
   listItemStrings as listItemDefaults,
   spacingInset,
@@ -12,9 +14,11 @@ import {
   type ComponentPropsWithoutRef,
   type CSSProperties,
   createContext,
+  Fragment,
   forwardRef,
   type ReactNode,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -49,9 +53,11 @@ const listItemVariants = {
 export interface ListItemProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
+    | "arrived"
     | "checked"
     | "chevron"
     | "children"
+    | "choice"
     | "color"
     | "current"
     | "density"
@@ -65,7 +71,9 @@ export interface ListItemProps
     | "meta"
     | "metaWidth"
     | "onCheckedChange"
+    | "onChoiceChange"
     | "onSelect"
+    | "options"
     | "padding"
     | "read"
     | "selected"
@@ -80,6 +88,13 @@ export interface ListItemProps
     | "value"
     | "variant"
   > {
+  /**
+   * The values the setting it stands for may have, one of which is its `choice`: side by side at
+   * its end where they are few and short and there is room, else in a menu the whole item opens.
+   */
+  options?: readonly ListItemChoice[];
+  /** Which of `options` it has now. */
+  choice?: string;
   /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
   href?: string;
   /** Whether that leads off the site: it opens in a new tab. */
@@ -113,6 +128,11 @@ export interface ListItemProps
    * for it, for `checked` and for `chevron`.
    */
   value?: string;
+  /**
+   * The reader came for it, from a link or a search: it is scrolled into view and marked for a
+   * moment, each time this turns true.
+   */
+  arrived?: boolean;
   /** The sign at its end that a press goes on from here: to a page, a choice. */
   chevron?: boolean;
   /** The most lines the title takes, the rest cut with an ellipsis. */
@@ -160,6 +180,8 @@ export interface ListItemProps
   onSelect?: () => void;
   /** Called with the state a press asks for, of an item with `checked`. */
   onCheckedChange?: (checked: boolean) => void;
+  /** Called with the one of `options` a press asks for. */
+  onChoiceChange?: (value: string) => void;
   /** The content of its `leading` slot. */
   leading?: ReactNode;
   /** The content of its `meta` slot. */
@@ -177,6 +199,8 @@ export interface ListItemProps
 export const ListItem = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, ListItemProps>(function ListItem(
     {
+      options,
+      choice,
       href,
       external,
       checked,
@@ -189,6 +213,7 @@ export const ListItem = /* @__PURE__ */ Object.assign(
       title,
       description,
       value,
+      arrived = false,
       chevron = false,
       titleLines,
       descriptionLines,
@@ -203,6 +228,7 @@ export const ListItem = /* @__PURE__ */ Object.assign(
       color: suppliedColor,
       onSelect,
       onCheckedChange,
+      onChoiceChange,
       leading,
       meta,
       trailing,
@@ -222,6 +248,9 @@ export const ListItem = /* @__PURE__ */ Object.assign(
     const listItemStrings = useGroupStrings("listItem", listItemDefaults);
     const elementRef = useRef<HTMLDivElement>(null);
     const controller = useListItem({
+      options,
+      choice,
+      onChoiceChange: (value: string) => onChoiceChange?.(value),
       href,
       external,
       onSelect: onSelect !== undefined ? () => onSelect?.() : undefined,
@@ -234,12 +263,18 @@ export const ListItem = /* @__PURE__ */ Object.assign(
       swipeStart,
       swipeEnd,
     });
-    const effect0 = selected;
-    useLayoutEffect(() => {
+    const effect0 = arrived;
+    useEffect(() => {
       if (!effect0) return undefined;
+      const release: unknown = arriveAt(elementRef.current, "center");
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect0]);
+    const effect1 = selected;
+    useLayoutEffect(() => {
+      if (!effect1) return undefined;
       const release: unknown = controller.markSelected(elementRef.current);
       return typeof release === "function" ? (release as () => void) : undefined;
-    }, [controller, effect0]);
+    }, [controller, effect1]);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
     const wuiListItemMetaWidthStyle = cssLength(metaWidth);
     const wuiListItemTrailingWidthStyle = cssLength(trailingWidth);
@@ -420,6 +455,55 @@ export const ListItem = /* @__PURE__ */ Object.assign(
                   }
                 </span>
               ) : null}
+            </div>
+          ) : null}
+          {options != null && !(trailing != null) ? (
+            <div
+              className={cn(
+                "wui-list-item__trailing",
+                "wui-list-item__choice",
+                controller.isChoiceShort() && "wui-list-item__choice--short",
+              )}
+            >
+              {controller.isChoiceShort() ? (
+                <fieldset
+                  {...domProps<ComponentPropsWithoutRef<"fieldset">>(controller.getChoicesProps())}
+                  className="wui-list-item__choices"
+                >
+                  <legend className="wui-sr-only">{title}</legend>
+                  {options.map((option) => (
+                    <Fragment key={option.value}>
+                      <button
+                        {...domProps<ComponentPropsWithoutRef<"button">>(
+                          controller.getChoiceProps(option),
+                        )}
+                      >
+                        {option.label}
+                      </button>
+                    </Fragment>
+                  ))}
+                </fieldset>
+              ) : null}
+              <label className="wui-list-item__select">
+                <span className="wui-sr-only">{title}</span>
+                <span aria-hidden="true" className="wui-list-item__value">
+                  {controller.getChoiceLabel()}
+                </span>
+                <span aria-hidden="true" className="wui-list-item__chevron">
+                  {"▾"}
+                </span>
+                <select
+                  {...domProps<ComponentPropsWithoutRef<"select">>(controller.getSelectProps())}
+                >
+                  {options.map((option) => (
+                    <Fragment key={option.value}>
+                      <option value={option.value} disabled={option.disabled}>
+                        {option.label}
+                      </option>
+                    </Fragment>
+                  ))}
+                </select>
+              </label>
             </div>
           ) : null}
           {children != null ? (

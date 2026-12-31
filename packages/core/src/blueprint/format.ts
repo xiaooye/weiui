@@ -280,6 +280,11 @@ export interface ElementSpec {
   /** Shares the element with the other parts under this name (`element("trigger")`). */
   readonly ref?: string;
   /**
+   * In an `each`: a `list` of all that decides what it shows, the entry's key first. While each
+   * of them is the same, a runtime that renders whole components again (React) leaves it alone.
+   */
+  readonly kept?: Expr;
+  /**
    * DOM properties the element keeps in step with the controller — after each render, and after
    * each `change` the browser makes on its own (a native checkbox toggles itself):
    * `indeterminate`, `checked`; `defaultValue`/`defaultChecked`, what a form reset returns to.

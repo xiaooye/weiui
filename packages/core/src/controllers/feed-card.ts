@@ -28,7 +28,19 @@ export interface FeedCardState extends ListItemState {
 }
 
 export interface FeedCardOptions<Action extends ListItemAction = ListItemAction>
-  extends Omit<ListItemOptions<Action>, "checked" | "onCheckedChange">,
+  extends Pick<
+      ListItemOptions<Action>,
+      | "href"
+      | "external"
+      | "onSelect"
+      | "disabled"
+      | "selected"
+      | "current"
+      | "expanded"
+      | "swipeStart"
+      | "swipeEnd"
+      | "direction"
+    >,
     LocalizedOptions<FeedCardStrings> {
   /** Whether all of the text shows at first. @default false */
   defaultTextOpen?: boolean;
@@ -50,6 +62,8 @@ export interface FeedCardController<Action extends ListItemAction = ListItemActi
   observeText(text: unknown): () => void;
   getRootProps(): WeiDOMProps;
   getActionProps(side: "start" | "end"): WeiDOMProps;
+  /** Its title: a heading where it is told a level in the page's outline. */
+  getTitleProps(level?: number): WeiDOMProps;
   /** The button that shows all of the text, or folds it again. */
   getMoreProps(): WeiDOMProps;
   /** What that button says. */
@@ -102,6 +116,12 @@ export function createFeedCardController<Action extends ListItemAction = ListIte
       sizes.observe(box);
       return () => sizes.disconnect();
     },
+    getTitleProps: (level) => ({
+      attributes: {
+        ...semanticPart(COMPONENT, "title"),
+        ...(level === undefined ? {} : { role: "heading", "aria-level": level }),
+      },
+    }),
     getMoreLabel: () => (isTextOpen() ? text.strings().less : text.strings().more),
     getMoreProps: () => ({
       attributes: {

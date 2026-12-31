@@ -15,6 +15,7 @@ import { targetIn } from "../press";
 import { createStore } from "../store";
 import type { ScrollAreaController } from "./scroll-area";
 import {
+  asksForNewTab,
   baseController,
   type Controller,
   isComposingKey,
@@ -76,6 +77,8 @@ export interface CommentThreadState {
   folds: Readonly<Record<string, boolean>>;
   /** The order chosen, while the thread holds it. */
   sort: string | undefined;
+  /** The comment whose branch shows alone, by its ID, while the thread holds it. */
+  branch: string | undefined;
 }
 
 export interface CommentThreadOptions extends LocalizedOptions<CommentThreadStrings> {
@@ -85,6 +88,10 @@ export interface CommentThreadOptions extends LocalizedOptions<CommentThreadStri
   label?: Live<string | undefined>;
   /** How many levels are open until the reader folds or opens one. @default all */
   openLevels?: Live<number | undefined>;
+  /** Whether only the first answer to a comment shows until the reader opens the rest. */
+  firstReply?: Live<boolean | undefined>;
+  /** A press on an author's name, in place of following their link here. */
+  onAuthor?: (comment: ThreadComment) => void;
   /** What the reader folded (`true`) or opened (`false`) at first, by the comment's ID. */
   defaultFolds?: Readonly<Record<string, boolean>>;
   folds?: () => Readonly<Record<string, boolean>> | undefined;
@@ -94,6 +101,11 @@ export interface CommentThreadOptions extends LocalizedOptions<CommentThreadStri
   defaultSort?: string;
   sort?: () => string | undefined;
   onSortChange?: (sort: string) => void;
+  /** The comment whose branch shows alone at first; an empty text for all of them. */
+  defaultBranch?: string;
+  /** The comment whose branch shows alone, for an owner that holds that itself. */
+  branch?: () => string | undefined;
+  onBranchChange?: (branch: string) => void;
   /** Brings the answers a comment does not hold yet (`more`), by its ID. */
   onLoadMore?: (id: string) => void;
   /** Called as the end comes near: time to load more comments. Once for each number of rows. */
@@ -101,7 +113,7 @@ export interface CommentThreadOptions extends LocalizedOptions<CommentThreadStri
   /** How tall a comment is until it has been on the page. @default told from its text */
   estimateSize?: (comment: ThreadComment, width: number) => number;
   /** How many screens of rows are on the page above the view, and below it. @default 1 */
-  overscan?: Live<number>;
+  overscan?: Live<number | undefined>;
   /** The ScrollArea it is in. */
   area?: Live<ScrollAreaController | undefined>;
   direction?: (element: unknown) => "ltr" | "rtl";
@@ -120,7 +132,13 @@ export interface CommentThreadController extends Controller<CommentThreadState> 
   /** The name of who a row answers. */
   getParent(row: ThreadRow): string | undefined;
   getReplyText(row: ThreadRow): string | undefined;
-  /** Whether answers of its own show below it. */
+  /** What decides how a row is drawn, beside its comment, as one text. */
+  getDrawn(row: ThreadRow): string;
+  /** Whether a press on an author is the owner's to answer. */
+  hasAuthorPress(): boolean;
+  /** An author's name that is pressed: a link where it leads somewhere. */
+  getAuthorProps(row: ThreadRow): WeiDOMProps;
+  /** Whether all answers of its own show below it. */
   isOpen(row: ThreadRow): boolean;
   /** Whether it has answers to fold or to open. */
   hasReplies(row: ThreadRow): boolean;
@@ -136,6 +154,14 @@ export interface CommentThreadController extends Controller<CommentThreadState> 
   canJump(): boolean;
   /** Goes to the top comment after the one at the top of the view, or before it. */
   jump(way: 1 | -1): void;
+  /** The comment whose branch shows alone. */
+  getBranch(): ThreadComment | undefined;
+  /** Shows the branch of a comment alone, or with an empty text all of them again. */
+  setBranch(id: string): void;
+  /** The button of a comment that shows its branch alone. */
+  getBranchProps(row: ThreadRow): WeiDOMProps;
+  /** The button that shows all comments again. */
+  getAllProps(): WeiDOMProps;
   /** Opens what a comment is folded into, and brings it into view. */
   scrollToComment(id: string): void;
   getRootProps(): WeiDOMProps;
@@ -180,7 +206,24 @@ export function createCommentThreadController(
     revision: 0,
     folds: options.defaultFolds ?? {},
     sort: options.defaultSort,
+    branch: options.defaultBranch,
   });
+  const getBranchId = () => options.branch?.() ?? store.getState().branch ?? "";
+  let sought: { in: unknown; id: string; found: ThreadComment | undefined } | undefined;
+  const getBranch = () => {
+    const id = getBranchId();
+    if (id === "") return undefined;
+    const comments = live(options.comments) ?? [];
+    if (sought?.in === comments && sought.id === id) return sought.found;
+    const left = [...comments];
+    let found: ThreadComment | undefined;
+    for (let each = left.pop(); each && !found; each = left.pop()) {
+      if (each.id === id) found = each;
+      for (const reply of each.replies ?? []) left.push(reply);
+    }
+    sought = { in: comments, id, found };
+    return found;
+  };
   const getFolds = () => options.folds?.() ?? store.getState().folds;
   const getSorts = () => {
     const sorts = live(options.sorts) ?? [];
@@ -192,6 +235,14 @@ export function createCommentThreadController(
     comment.folded ??
     level >= (live(options.openLevels) ?? Number.POSITIVE_INFINITY);
 
+  /** Whether only its first answer shows. */
+  const isFirstOnly = (comment: ThreadComment, level: number) =>
+    live(options.firstReply) === true &&
+    comment !== getBranch() &&
+    getFolds()[comment.id] === undefined &&
+    !isFolded(comment, level) &&
+    (comment.replies?.length ?? 0) > 1;
+
   /** What the rows were made of, and the rows. */
   let made: { of: readonly unknown[]; rows: readonly Row[]; places: Map<string, number> } = {
     of: [],
@@ -201,7 +252,15 @@ export function createCommentThreadController(
   const work = () => {
     const comments = live(options.comments) ?? [];
     const compare = getSorts().find(({ value }) => value === getSort())?.compare;
-    const of = [comments, getFolds(), compare, live(options.openLevels)];
+    const branch = getBranch();
+    const of = [
+      comments,
+      getFolds(),
+      compare,
+      live(options.openLevels),
+      branch,
+      live(options.firstReply),
+    ];
     if (of.every((each, at) => each === made.of[at]) && made.of.length > 0) return made;
     const rows: Row[] = [];
     // Not by recursion: a thread can be thousands deep.
@@ -213,12 +272,18 @@ export function createCommentThreadController(
         if (comment) left.push({ kind: "comment", comment, level, above });
       }
     };
-    put(comments, 0, []);
+    put(branch ? [branch] : comments, 0, []);
     for (let row = left.pop(); row; row = left.pop()) {
       rows.push(row);
       const { comment, level } = row;
-      if (row.kind === "more" || isFolded(comment, level)) continue;
+      // A branch shown alone is open at its own comment: that is what was asked for.
+      if (row.kind === "more" || (comment !== branch && isFolded(comment, level))) continue;
       const above = [...row.above.slice(1 - LINES), comment];
+      if (isFirstOnly(comment, level)) {
+        const replies = comment.replies ?? [];
+        put((compare ? [...replies].sort(compare) : replies).slice(0, 1), level + 1, above);
+        continue;
+      }
       if (comment.more) left.push({ kind: "more", comment, level: level + 1, above });
       if (comment.replies?.length) put(comment.replies, level + 1, above);
     }
@@ -283,7 +348,32 @@ export function createCommentThreadController(
     if (options.sort?.() === undefined) updateStore(store, { sort });
     options.onSortChange?.(sort);
   };
-  const isOpen = ({ kind, comment, level }: Row) => kind === "comment" && !isFolded(comment, level);
+  const setBranch = (id: string) => {
+    const before = getBranchId();
+    if (id === before) return;
+    if (options.branch?.() === undefined) updateStore(store, { branch: id });
+    options.onBranchChange?.(id);
+    // There, to the first of the branch; back again, to the comment it was opened at.
+    list.scrollToKey(id || before, { align: "start", focus: true });
+  };
+  const isOpen = ({ kind, comment, level }: Row) =>
+    kind === "comment" &&
+    (comment === getBranch() || !(isFolded(comment, level) || isFirstOnly(comment, level)));
+  /** How many answers do not show. */
+  const hiddenOf = ({ comment, level }: Row) => {
+    const [first] = isFirstOnly(comment, level) ? (comment.replies ?? []) : [];
+    return sumOf(comment) - (first ? 1 + sumOf(first) : 0);
+  };
+  const getFoldLabel = (row: Row) =>
+    isOpen(row) ? text.strings().fold : text.strings().unfold(hiddenOf(row), text.format());
+  const getMoreLabel = ({ comment }: Row) =>
+    comment.loading
+      ? text.strings().loading
+      : text.strings().more(comment.more ?? 0, text.format());
+  const getReplyText = ({ above }: Row) => {
+    const to = above.at(-1);
+    return to && text.strings().replyTo(to.author ?? "");
+  };
   const hasReplies = ({ kind, comment }: Row) =>
     kind === "comment" && (!!comment.replies?.length || !!comment.more);
 
@@ -326,18 +416,38 @@ export function createCommentThreadController(
       return level > NARROW_LINES ? "narrow" : undefined;
     },
     getParent: ({ above }) => above.at(-1)?.author,
-    getReplyText: ({ above }) => {
-      const to = above.at(-1);
-      return to && text.strings().replyTo(to.author ?? "");
+    getReplyText,
+    getDrawn: (row) =>
+      [
+        row.kind,
+        row.level,
+        row.above.map(({ id }) => id).join(" "),
+        getReplyText(row),
+        getFoldLabel(row),
+        getMoreLabel(row),
+        options.onAuthor !== undefined,
+      ].join("\n"),
+    hasAuthorPress: () => options.onAuthor !== undefined,
+    getAuthorProps: ({ comment }) => {
+      const link = comment.authorHref !== undefined;
+      return {
+        attributes: {
+          ...semanticPart(COMPONENT, "author"),
+          ...(link ? { href: comment.authorHref } : { type: "button" }),
+        },
+        listeners: {
+          click: (event: WeiUIEvent) => {
+            if (!options.onAuthor || (link && asksForNewTab(event))) return;
+            prevent(event);
+            options.onAuthor(comment);
+          },
+        },
+      };
     },
     isOpen,
     hasReplies,
-    getFoldLabel: (row) =>
-      isOpen(row) ? text.strings().fold : text.strings().unfold(sumOf(row.comment), text.format()),
-    getMoreLabel: ({ comment }) =>
-      comment.loading
-        ? text.strings().loading
-        : text.strings().more(comment.more ?? 0, text.format()),
+    getFoldLabel,
+    getMoreLabel,
     setFolded,
     getCountText: () => {
       const comments = live(options.comments) ?? [];
@@ -347,9 +457,17 @@ export function createCommentThreadController(
     getSorts,
     getSort,
     setSort,
-    canJump: () => (live(options.comments)?.length ?? 0) > 1,
+    canJump: () => getBranch() === undefined && (live(options.comments)?.length ?? 0) > 1,
     jump,
+    getBranch,
+    setBranch,
+    getBranchProps: ({ comment }) =>
+      button("branch", () => setBranch(comment.id), {
+        "aria-label": text.strings().branchOf(comment.author ?? ""),
+      }),
+    getAllProps: () => button("all", () => setBranch("")),
     scrollToComment: (id) => {
+      if (getBranch()) setBranch("");
       const over = new Map<string, string | undefined>();
       const left = [...(live(options.comments) ?? [])];
       for (const { id: top } of left) over.set(top, undefined);

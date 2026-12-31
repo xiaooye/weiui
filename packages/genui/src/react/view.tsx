@@ -31,8 +31,11 @@ import {
   LoadState,
   LocalTheme,
   MediaItem,
+  MediaViewer,
+  PosterCard,
   Prose,
   ScrollArea,
+  Shelf,
   Skeleton,
   StackItem,
   VirtualList,
@@ -76,6 +79,9 @@ export const viewComponents: ReactComponents = {
   FeedCard,
   CommentThread,
   HeroCard,
+  MediaViewer,
+  PosterCard,
+  Shelf,
 };
 
 const parts = { PresenceGroup, Shift, StackItem, GridItem, Skeleton, Alert } as ViewHost["parts"];

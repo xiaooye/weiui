@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/collapse.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated caeba4193afff574
-import { semanticPart } from "@weiui/core";
+// @generated cd74d4a19295822e
+import { semanticPart, settleCollapse } from "@weiui/core";
 import { effects } from "./runtime/effects.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { el, slot, unslot } from "./runtime/render.js";
@@ -52,8 +52,20 @@ const family: Family = {
         },
       );
     },
-    p: { open: [1, false] },
-    b: [[effects, [{ r: (x: X) => x.p("open"), run: (x: X) => x.so("opened", true) }]]],
+    p: { open: [1, false], maxAnimated: [4, 240] },
+    rf: [["element", 0]],
+    b: [
+      [
+        effects,
+        [
+          {
+            f: (x: X) => x.p("open"),
+            run: (x: X) => settleCollapse(x.n.o as never, x.p("maxAnimated") as never),
+          },
+          { r: (x: X) => x.p("open"), run: (x: X) => x.so("opened", true) },
+        ],
+      ],
+    ],
     sl: { default: [["div", undefined, 1]] },
   },
   k: [],
@@ -68,6 +80,12 @@ export class WuiCollapseElement extends WuiElement<WuiCollapseEventMap> {
 
   /** Whether what it holds shows. */
   declare open: boolean;
+
+  /**
+   * The tallest content it moves for, in pixels: taller, it opens and closes at once, since more
+   * of the page would move than an eye can follow.
+   */
+  declare maxAnimated: number;
 }
 
 /** Registers `<wui-collapse>`; safe to call more than once. */

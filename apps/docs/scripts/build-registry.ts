@@ -122,6 +122,9 @@ const CATEGORY_MAP: Record<string, string> = {
   FeedCard: "display",
   CommentThread: "display",
   HeroCard: "display",
+  MediaViewer: "display",
+  PosterCard: "display",
+  Shelf: "display",
   // layout
   AppShell: "layout",
   AppShellNotice: "layout",

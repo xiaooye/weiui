@@ -3,13067 +3,12204 @@
 import type { CatalogData } from "./types";
 
 export const hostCatalogData: CatalogData = {
- "version": 1,
- "components": [
-  {
-   "name": "Stack",
-   "component": "Stack",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Lays its children out in a column (default) or a row, spaced by tokens.",
-   "props": {
-    "as": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "span"
-      ]
-     },
-     "description": "`span`: drawn on a <span>, where only words may stand (a title's slot).",
-     "source": "adapter"
-    },
-    "direction": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "row",
-       "row-reverse",
-       "column",
-       "column-reverse"
-      ]
-     },
-     "description": "The main axis, CSS `flex-direction`: `row` follows the text's inline direction (right to left in a right-to-left page).",
-     "source": "runtime"
-    },
-    "wrap": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "wrap",
-       "nowrap",
-       "wrap-reverse"
-      ]
-     },
-     "description": "Whether its items wrap onto more lines, CSS `flex-wrap`: `wrap-reverse` stacks the lines in the opposite order.",
-     "source": "runtime"
-    },
-    "gap": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       0.5,
-       1,
-       1.5,
-       2,
-       2.5,
-       3,
-       3.5,
-       4,
-       5,
-       6,
-       8,
-       10,
-       12,
-       16,
-       20,
-       24
-      ]
-     },
-     "description": "The `gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
-     "source": "runtime"
-    },
-    "rowGap": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       0.5,
-       1,
-       1.5,
-       2,
-       2.5,
-       3,
-       3.5,
-       4,
-       5,
-       6,
-       8,
-       10,
-       12,
-       16,
-       20,
-       24
-      ]
-     },
-     "description": "The `row-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
-     "source": "runtime"
-    },
-    "columnGap": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       0.5,
-       1,
-       1.5,
-       2,
-       2.5,
-       3,
-       3.5,
-       4,
-       5,
-       6,
-       8,
-       10,
-       12,
-       16,
-       20,
-       24
-      ]
-     },
-     "description": "The `column-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
-     "source": "runtime"
-    },
-    "paddingInline": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
-     "source": "runtime"
-    },
-    "paddingBlock": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The room between its edges and its items, CSS `padding-block`: a step of the spacing scale for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
-     "source": "runtime"
-    },
-    "justifyContent": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "normal",
-       "start",
-       "end",
-       "flex-start",
-       "flex-end",
-       "space-between",
-       "space-around",
-       "space-evenly"
-      ]
-     },
-     "description": "How the free space on the main axis is shared out, CSS `justify-content`.",
-     "source": "runtime"
-    },
-    "alignItems": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "normal",
-       "start",
-       "end",
-       "flex-start",
-       "flex-end",
-       "stretch",
-       "self-start",
-       "self-end",
-       "baseline",
-       "first baseline",
-       "last baseline"
-      ]
-     },
-     "description": "Where its items sit on the cross axis, CSS `align-items`; a `StackItem`'s `alignSelf` overrides it.",
-     "source": "runtime"
-    },
-    "alignContent": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "normal",
-       "start",
-       "end",
-       "flex-start",
-       "flex-end",
-       "space-between",
-       "space-around",
-       "space-evenly",
-       "stretch"
-      ]
-     },
-     "description": "How its lines share the free space on the cross axis, CSS `align-content`: only once the items wrap (`wrap`).",
-     "source": "runtime"
-    },
-    "inline": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than as a block (`display: flex`).",
-     "source": "runtime"
-    },
-    "tone": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "dark"
-      ]
-     },
-     "description": "`dark` has what it holds in the dark theme, whatever the page's: controls over a picture.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": [
-    "submit"
-   ],
-   "flow": "stack"
-  },
-  {
-   "name": "Grid",
-   "component": "Grid",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Equal columns.",
-   "props": {
-    "as": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "span"
-      ]
-     },
-     "description": "`span`: drawn on a <span>, where only words may stand (a title's slot).",
-     "source": "adapter"
-    },
-    "columns": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The number of equal columns, CSS `grid-template-columns` as `repeat(n, minmax(0, 1fr))`: each takes an equal share, and long content wraps or overflows its own column rather than widening it.",
-     "source": "runtime"
-    },
-    "rows": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The number of equal rows, CSS `grid-template-rows` as `repeat(n, minmax(0, 1fr))`: each takes an equal share, and long content wraps or overflows its own row rather than widening it.",
-     "source": "runtime"
-    },
-    "templateColumns": {
-     "type": {
-      "type": "string"
-     },
-     "description": "CSS `grid-template-columns` as written: any track list CSS takes, `minmax()`, `repeat(auto-fill, …)` / `repeat(auto-fit, …)`, named lines, or `subgrid`.",
-     "source": "runtime"
-    },
-    "templateRows": {
-     "type": {
-      "type": "string"
-     },
-     "description": "CSS `grid-template-rows` as written: any track list CSS takes, `minmax()`, `repeat(auto-fill, …)` / `repeat(auto-fit, …)`, named lines, or `subgrid`.",
-     "source": "runtime"
-    },
-    "templateAreas": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The named areas, CSS `grid-template-areas` as written: one quoted string a row (`'\"head head\" \"nav main\"'`), `.` for a cell of none; a `GridItem`'s `area` places it in one.",
-     "source": "runtime"
-    },
-    "autoFlow": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "row",
-       "column",
-       "dense",
-       "row dense",
-       "column dense"
-      ]
-     },
-     "description": "How the items not placed are placed, CSS `grid-auto-flow`: filling each `row` or each `column` in turn, and with `dense` filling earlier holes with later items.",
-     "source": "runtime"
-    },
-    "autoColumns": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The size of each column the template does not make, CSS `grid-auto-columns` as written: `auto`, `min-content`, `max-content`, or any track size (`minmax(0, 1fr)`, `10rem`).",
-     "source": "runtime"
-    },
-    "autoRows": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The size of each row the template does not make, CSS `grid-auto-rows` as written: `auto`, `min-content`, `max-content`, or any track size (`minmax(0, 1fr)`, `10rem`).",
-     "source": "runtime"
-    },
-    "gap": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       0.5,
-       1,
-       1.5,
-       2,
-       2.5,
-       3,
-       3.5,
-       4,
-       5,
-       6,
-       8,
-       10,
-       12,
-       16,
-       20,
-       24
-      ]
-     },
-     "description": "The `gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
-     "source": "runtime"
-    },
-    "rowGap": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       0.5,
-       1,
-       1.5,
-       2,
-       2.5,
-       3,
-       3.5,
-       4,
-       5,
-       6,
-       8,
-       10,
-       12,
-       16,
-       20,
-       24
-      ]
-     },
-     "description": "The `row-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
-     "source": "runtime"
-    },
-    "columnGap": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       0.5,
-       1,
-       1.5,
-       2,
-       2.5,
-       3,
-       3.5,
-       4,
-       5,
-       6,
-       8,
-       10,
-       12,
-       16,
-       20,
-       24
-      ]
-     },
-     "description": "The `column-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
-     "source": "runtime"
-    },
-    "paddingInline": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
-     "source": "runtime"
-    },
-    "paddingBlock": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The room between its edges and its items, CSS `padding-block`: a step of the spacing scale for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
-     "source": "runtime"
-    },
-    "justifyItems": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "normal",
-       "start",
-       "end",
-       "stretch",
-       "self-start",
-       "self-end",
-       "baseline",
-       "first baseline",
-       "last baseline"
-      ]
-     },
-     "description": "Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a `GridItem`'s `justifySelf` overrides it.",
-     "source": "runtime"
-    },
-    "alignItems": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "normal",
-       "start",
-       "end",
-       "stretch",
-       "self-start",
-       "self-end",
-       "baseline",
-       "first baseline",
-       "last baseline"
-      ]
-     },
-     "description": "Where each item sits in its area along the block axis (a column), CSS `align-items`; a `GridItem`'s `alignSelf` overrides it.",
-     "source": "runtime"
-    },
-    "justifyContent": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "normal",
-       "start",
-       "end",
-       "space-between",
-       "space-around",
-       "space-evenly",
-       "stretch"
-      ]
-     },
-     "description": "Where the columns sit, and how they share the free space, when they are narrower than the grid, CSS `justify-content`: `stretch` grows the `auto` columns.",
-     "source": "runtime"
-    },
-    "alignContent": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "normal",
-       "start",
-       "end",
-       "space-between",
-       "space-around",
-       "space-evenly",
-       "stretch"
-      ]
-     },
-     "description": "Where the rows sit, and how they share the free space, when they are shorter than the grid, CSS `align-content`: `stretch` grows the `auto` rows.",
-     "source": "runtime"
-    },
-    "inline": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it lays out inline with the text around it, CSS `display: inline-grid`, rather than as a block (`display: grid`).",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": [
-    "submit"
-   ],
-   "flow": "grid"
-  },
-  {
-   "name": "Container",
-   "component": "Container",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Centres its content with a maximum inline size.",
-   "props": {
-    "padding": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "none"
-      ]
-     },
-     "description": "`none`: it has no padding of its own, for content that brings its own.",
-     "source": "runtime"
-    },
-    "maxWidth": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its greatest inline size: any CSS length (\"80ch\", \"1200px\").",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": [
-    "submit"
-   ]
-  },
-  {
-   "name": "Card",
-   "component": "Card",
-   "status": "stable",
-   "kind": "layout",
-   "description": "A surface grouping related content: header, content, footer.",
-   "props": {
-    "tint": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A color that shines over it from the corner that faces the light: a service's, a cover's.",
-     "source": "runtime"
-    },
-    "scheme": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "dark"
-      ]
-     },
-     "description": "`dark`: a card that is dark on a light page as well, for what is shown by its own light.",
-     "source": "runtime"
-    },
-    "padding": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string",
-        "enum": [
-         "none"
-        ]
-       },
-       {
-        "type": "number",
-        "enum": [
-         1,
-         2,
-         3,
-         4,
-         5,
-         6,
-         8
-        ]
-       }
-      ]
-     },
-     "description": "The room between its edges and what it holds: a step of the spacing scale, or `none` for content that brings its own.",
-     "source": "runtime"
-    },
-    "flush": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "What it holds reaches its edges and is cut by its corners, such as a map or a frame.",
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "elevated",
-       "outlined",
-       "filled",
-       "flat"
-      ]
-     },
-     "source": "runtime"
-    },
-    "picture": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `picture` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Card.footer",
-    "Card.content",
-    "Card.header",
-    "@flow"
-   ],
-   "slots": {
-    "picture": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "submit"
-   ]
-  },
-  {
-   "name": "Card.header",
-   "component": "Card",
-   "part": "header",
-   "status": "stable",
-   "kind": "part",
-   "description": "The card's top: its title.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Card",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Card.content",
-   "component": "Card",
-   "part": "content",
-   "status": "stable",
-   "kind": "part",
-   "description": "The card's body.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Card",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Card.footer",
-   "component": "Card",
-   "part": "footer",
-   "status": "stable",
-   "kind": "part",
-   "description": "The card's actions.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Card",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Divider",
-   "component": "Divider",
-   "status": "stable",
-   "kind": "content",
-   "description": "A separating rule.",
-   "props": {
-    "orientation": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical"
-      ]
-     },
-     "description": "The axis it is drawn along.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Heading",
-   "component": "Heading",
-   "status": "stable",
-   "kind": "content",
-   "description": "A section heading. Keep levels in order.",
-   "props": {
-    "level": {
-     "type": {
-      "type": "number",
-      "enum": [
-       1,
-       2,
-       3,
-       4,
-       5,
-       6
-      ]
-     },
-     "description": "Its level in the page's outline.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string",
-        "enum": [
-         "display"
-        ]
-       },
-       {
-        "type": "number",
-        "enum": [
-         2,
-         3,
-         4,
-         5
-        ]
-       }
-      ]
-     },
-     "description": "The level it looks like, where its place in the outline asks for another size.",
-     "source": "runtime"
-    },
-    "lines": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The most lines it shows.",
-     "source": "runtime"
-    },
-    "wrap": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "anywhere",
-       "pre-wrap"
-      ]
-     },
-     "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
-     "source": "runtime"
-    },
-    "align": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "start",
-       "end"
-      ]
-     },
-     "description": "The side its lines are set on, in the direction of the text.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Text",
-   "component": "Text",
-   "status": "stable",
-   "kind": "inline",
-   "description": "A paragraph, or a run of inline text inside one.",
-   "props": {
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "base",
-       "xs",
-       "sm",
-       "lg",
-       "xl",
-       "2xl",
-       "4xl"
-      ]
-     },
-     "description": "Its size on the type scale.",
-     "source": "runtime"
-    },
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "foreground",
-       "muted",
-       "primary",
-       "destructive",
-       "success",
-       "warning"
-      ]
-     },
-     "description": "Its colour token.",
-     "source": "runtime"
-    },
-    "weight": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "regular",
-       "medium",
-       "semibold",
-       "bold"
-      ]
-     },
-     "description": "Its weight.",
-     "source": "runtime"
-    },
-    "leading": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "normal",
-       "tight",
-       "relaxed",
-       "loose"
-      ]
-     },
-     "description": "The height of its lines.",
-     "source": "runtime"
-    },
-    "numeric": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Figures of one width, so that a time or a count that changes does not move what is beside it.",
-     "source": "runtime"
-    },
-    "strike": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A line through it, for what no longer holds (an old price, a thing done).",
-     "source": "runtime"
-    },
-    "padding": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       0.5,
-       1,
-       1.5,
-       2,
-       2.5,
-       3,
-       3.5,
-       4,
-       5,
-       6,
-       8,
-       10,
-       12,
-       16,
-       20,
-       24
-      ]
-     },
-     "description": "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`).",
-     "source": "runtime"
-    },
-    "lines": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The most lines it shows.",
-     "source": "runtime"
-    },
-    "wrap": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "anywhere",
-       "pre-wrap"
-      ]
-     },
-     "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
-     "source": "runtime"
-    },
-    "align": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "start",
-       "end"
-      ]
-     },
-     "description": "The side its lines are set on, in the direction of the text.",
-     "source": "runtime"
-    },
-    "focus": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "For a line among others that take turns (a song's lyrics): `false` draws it faint and at three quarters of its size, `true` brings it back, and it takes the room of its full size either way.",
-     "source": "runtime"
-    },
-    "as": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "div",
-       "p",
-       "span"
-      ]
-     },
-     "description": "The element it is.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@inline"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Code",
-   "component": "Code",
-   "status": "stable",
-   "kind": "inline",
-   "description": "Code: inline, or a block.",
-   "props": {
-    "inline": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Inline in the text; off, a block (`pre`) of its own.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Kbd",
-   "component": "Kbd",
-   "status": "stable",
-   "kind": "inline",
-   "description": "A key or shortcut.",
-   "props": {
-    "shortcut": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A shortcut to show, as `\"mod+k\"` or `\"shift+?\"`: `mod` is ⌘ on Apple platforms and Ctrl elsewhere, decided on the client once hydrated.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Link",
-   "component": "Link",
-   "status": "stable",
-   "kind": "inline",
-   "description": "A link to another page. Only http, https and mailto URLs.",
-   "props": {
-    "href": {
-     "type": {
-      "type": "string",
-      "format": "url"
-     },
-     "description": "Where it leads.",
-     "source": "runtime"
-    },
-    "external": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it leads off the site.",
-     "source": "runtime"
-    },
-    "underline": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "none",
-       "always",
-       "hover"
-      ]
-     },
-     "description": "When its text is underlined.",
-     "source": "runtime"
-    },
-    "showExternalIcon": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether an external link draws its icon.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Badge",
-   "component": "Badge",
-   "status": "stable",
-   "kind": "inline",
-   "description": "A short status label.",
-   "props": {
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "solid",
-       "soft",
-       "outline"
-      ]
-     },
-     "source": "runtime"
-    },
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "primary",
-       "destructive",
-       "success",
-       "warning"
-      ]
-     },
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Chip",
-   "component": "Chip",
-   "status": "stable",
-   "kind": "inline",
-   "description": "A compact tag.",
-   "props": {
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Out of reach: no press and no remove button.",
-     "source": "runtime"
-    },
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "primary",
-       "destructive",
-       "success",
-       "warning",
-       "default"
-      ]
-     },
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "outlined",
-       "filled"
-      ]
-     },
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `icon` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": []
-  },
-  {
-   "name": "Alert",
-   "component": "Alert",
-   "status": "stable",
-   "kind": "layout",
-   "description": "A message that needs attention, by severity.",
-   "props": {
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "destructive",
-       "success",
-       "warning",
-       "info"
-      ]
-     },
-     "description": "How severe the message is: its intent, as `color` names it on every component.",
-     "source": "runtime"
-    },
-    "dismissible": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it has a dismiss button.",
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `icon` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@inline",
-    "Heading"
-   ],
-   "slots": {
-    "action": [
-     "@flow"
-    ],
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "dismiss"
-   ]
-  },
-  {
-   "name": "ProgressBar",
-   "component": "ProgressBar",
-   "status": "stable",
-   "kind": "content",
-   "description": "How far a task has got.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How far along it is.",
-     "source": "runtime"
-    },
-    "max": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The value when it is done.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "description": "Its height.",
-     "source": "runtime"
-    },
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "primary",
-       "destructive",
-       "success",
-       "warning"
-      ]
-     },
-     "description": "Its colour.",
-     "source": "runtime"
-    },
-    "indeterminate": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Under way, how far unknown.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What a reader hears it named.",
-     "source": "runtime"
-    },
-    "showLabel": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows the percent (\"42%\") over the bar.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Spinner",
-   "component": "Spinner",
-   "status": "stable",
-   "kind": "content",
-   "description": "Something is loading.",
-   "props": {
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "description": "Its size.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What a reader hears.",
-     "source": "runtime"
-    },
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "primary",
-       "destructive",
-       "success",
-       "warning",
-       "default"
-      ]
-     },
-     "description": "Its colour; `default` is the text's.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Skeleton",
-   "component": "Skeleton",
-   "status": "stable",
-   "kind": "content",
-   "description": "A placeholder for content still loading.",
-   "props": {
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "circle",
-       "rect",
-       "text"
-      ]
-     },
-     "description": "Its shape.",
-     "source": "runtime"
-    },
-    "visible": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shown while on; the content stands in its place once it is off.",
-     "source": "runtime"
-    },
-    "width": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "Its inline size: any CSS length, or a number of pixels.",
-     "source": "runtime"
-    },
-    "height": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "Its block size: any CSS length, or a number of pixels.",
-     "source": "runtime"
-    },
-    "count": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many blocks, one above another.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "EmptyState",
-   "component": "EmptyState",
-   "status": "stable",
-   "kind": "content",
-   "description": "There is nothing here yet, and what to do about it.",
-   "props": {
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its heading.",
-     "required": true,
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Text under the title.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "description": "Its scale.",
-     "source": "runtime"
-    },
-    "orientation": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical"
-      ]
-     },
-     "description": "Whether the pieces stack or sit side by side.",
-     "source": "runtime"
-    },
-    "illustration": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `illustration` slot.",
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `icon` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "action": [
-     "@flow"
-    ],
-    "illustration": [
-     "@flow"
-    ],
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": []
-  },
-  {
-   "name": "Avatar",
-   "component": "Avatar",
-   "status": "stable",
-   "kind": "content",
-   "description": "A person, by picture or initials.",
-   "props": {
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Whose it is: their initials stand in for a picture.",
-     "source": "runtime"
-    },
-    "colorFromName": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether its background is the color of its name.",
-     "source": "runtime"
-    },
-    "src": {
-     "type": {
-      "type": "string",
-      "format": "image"
-     },
-     "description": "The picture.",
-     "source": "runtime"
-    },
-    "alt": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the picture shows.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg",
-       "xl"
-      ]
-     },
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Button",
-   "component": "Button",
-   "status": "stable",
-   "kind": "action",
-   "description": "Does something when pressed: give it an `on.press` action.",
-   "props": {
-    "lines": {
-     "type": {
-      "type": "number",
-      "enum": [
-       1
-      ]
-     },
-     "description": "`1`: its label stays on one line, and ends in an ellipsis where there is no room for it.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "xs",
-       "sm",
-       "md",
-       "lg",
-       "xl",
-       "2xl",
-       "icon"
-      ]
-     },
-     "description": "Its size.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Out of reach: no press, and not in the tab order.",
-     "source": "runtime"
-    },
-    "dim": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Not possible for now, yet pressed and focused as ever: it is drawn faintly and says `aria-disabled`, and its press can tell why.",
-     "source": "runtime"
-    },
-    "loading": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows a spinner while an action runs: the button keeps its name and its place in the tab order, takes no press, and says through the page's live region that it is loading.",
-     "source": "runtime"
-    },
-    "iconOnly": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Square padding, for a button that holds only an icon (give it `aria-label`).",
-     "source": "runtime"
-    },
-    "dot": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether its icon has a dot: something is new.",
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "link",
-       "solid",
-       "soft",
-       "outline",
-       "ghost",
-       "overlay"
-      ]
-     },
-     "source": "runtime"
-    },
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "primary",
-       "destructive",
-       "success",
-       "warning",
-       "neutral"
-      ]
-     },
-     "source": "runtime"
-    },
-    "shape": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "box",
-       "round"
-      ]
-     },
-     "source": "runtime"
-    },
-    "fullWidth": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "startIcon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `startIcon` slot.",
-     "source": "runtime"
-    },
-    "endIcon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `endIcon` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "type": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "button",
-       "submit",
-       "reset"
-      ]
-     },
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {
-    "startIcon": [
-     "@flow"
-    ],
-    "endIcon": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "ButtonGroup",
-   "component": "ButtonGroup",
-   "status": "stable",
-   "kind": "action",
-   "description": "Related buttons together.",
-   "props": {
-    "orientation": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical"
-      ]
-     },
-     "description": "Whether its buttons sit in a row or a column.",
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "attached",
-       "spaced"
-      ]
-     },
-     "description": "`attached` joins the buttons; `spaced` keeps each one's corners, with a gap.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "xs",
-       "sm",
-       "md",
-       "lg",
-       "xl",
-       "2xl",
-       "icon"
-      ]
-     },
-     "description": "The size of each button that gives none of its own.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Button"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Field",
-   "component": "Field",
-   "status": "stable",
-   "kind": "layout",
-   "description": "One form control with its label, description and error.",
-   "props": {
-    "error": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The error message.",
-     "source": "runtime"
-    },
-    "success": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "boolean"
-       }
-      ]
-     },
-     "description": "`true`, or a message: the field reports success.",
-     "source": "runtime"
-    },
-    "validating": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A check is pending.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Disables the field's control.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The `name` of the field's control: what its form's values and errors are keyed by.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Field.description",
-    "Field.label",
-    "@control"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Field.label",
-   "component": "Field",
-   "part": "label",
-   "status": "stable",
-   "kind": "part",
-   "description": "Names the control.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Field",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Field.description",
-   "component": "Field",
-   "part": "description",
-   "status": "stable",
-   "kind": "part",
-   "description": "Helps fill the control in.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Field",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Input",
-   "component": "Input",
-   "status": "stable",
-   "kind": "control",
-   "description": "One line of text.",
-   "props": {
-    "type": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The input's type.",
-     "source": "runtime"
-    },
-    "purpose": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "search",
-       "text",
-       "tel",
-       "url",
-       "email",
-       "numeric",
-       "decimal",
-       "one-time-code",
-       "current-password",
-       "new-password",
-       "suggestions"
-      ]
-     },
-     "description": "What the input is for, which sets its keyboard, Enter key and autofill defaults (`INPUT_PURPOSES`): `\"new-password\"` for a password being chosen, `\"one-time-code\"`, `\"numeric\"`…",
-     "source": "runtime"
-    },
-    "maxLength": {
-     "type": {
-      "type": "number"
-     },
-     "source": "runtime"
-    },
-    "clearable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows a clear button while the input has content.",
-     "source": "runtime"
-    },
-    "showCount": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows a character count.",
-     "source": "runtime"
-    },
-    "revealable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A password input may show its text.",
-     "source": "runtime"
-    },
-    "invalid": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The owner's verdict on whether the input is invalid; without one, the field's.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The owner's say on whether the input is disabled; without one, the field's.",
-     "source": "runtime"
-    },
-    "readOnly": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "field",
-       "bare"
-      ]
-     },
-     "source": "runtime"
-    },
-    "startAddon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `startAddon` slot.",
-     "source": "runtime"
-    },
-    "prefix": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `prefix` slot.",
-     "source": "runtime"
-    },
-    "suffix": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `suffix` slot.",
-     "source": "runtime"
-    },
-    "endAddon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `endAddon` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "startAddon": [
-     "@flow"
-    ],
-    "prefix": [
-     "@flow"
-    ],
-    "suffix": [
-     "@flow"
-    ],
-    "endAddon": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change",
-    "submit",
-    "escape"
-   ]
-  },
-  {
-   "name": "Textarea",
-   "component": "Textarea",
-   "status": "stable",
-   "kind": "control",
-   "description": "Several lines of text.",
-   "props": {
-    "maxLength": {
-     "type": {
-      "type": "number"
-     },
-     "source": "runtime"
-    },
-    "autosize": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The textarea grows with its content, between `minRows` and `maxRows`.",
-     "source": "runtime"
-    },
-    "minRows": {
-     "type": {
-      "type": "number"
-     },
-     "source": "runtime"
-    },
-    "maxRows": {
-     "type": {
-      "type": "number"
-     },
-     "source": "runtime"
-    },
-    "invalid": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The owner's verdict on whether the textarea is invalid; without one, the field's.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The owner's say on whether the textarea is disabled; without one, the field's.",
-     "source": "runtime"
-    },
-    "showCount": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows a character count: the length against `maxLength`, when given.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "field",
-       "bare"
-      ]
-     },
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "readOnly": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change",
-    "submit",
-    "escape"
-   ]
-  },
-  {
-   "name": "Checkbox",
-   "component": "Checkbox",
-   "status": "stable",
-   "kind": "control",
-   "description": "On or off, with its own label.",
-   "props": {
-    "defaultIndeterminate": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A checkbox's mixed state at first, while the controller holds it.",
-     "source": "runtime"
-    },
-    "indeterminate": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The owner's mixed state, for an owner that holds it.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Give an accessor when the owner can change it.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The visible label; the default slot can stand in for it.",
-     "source": "runtime"
-    },
-    "wrap": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "anywhere",
-       "pre-wrap"
-      ]
-     },
-     "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
-     "source": "runtime"
-    },
-    "invalid": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Marks the control invalid (`aria-invalid`, `data-invalid`).",
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Text under the label that describes the checkbox; the `description` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "error": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "boolean"
-       }
-      ]
-     },
-     "description": "Marks the checkbox invalid; a message is shown under the label and describes the checkbox.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "source": "runtime"
-    },
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "primary",
-       "destructive",
-       "success",
-       "warning"
-      ]
-     },
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "checked": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "checked",
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "description": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Switch",
-   "component": "Switch",
-   "status": "stable",
-   "kind": "control",
-   "description": "A setting that takes effect at once, on or off.",
-   "props": {
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Give an accessor when the owner can change it.",
-     "source": "runtime"
-    },
-    "invalid": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Marks the control invalid (`aria-invalid`, `data-invalid`).",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The visible label; the default slot can stand in for it.",
-     "source": "runtime"
-    },
-    "wrap": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "anywhere",
-       "pre-wrap"
-      ]
-     },
-     "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "source": "runtime"
-    },
-    "onLabel": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `onLabel` slot.",
-     "source": "runtime"
-    },
-    "offLabel": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `offLabel` slot.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "checked": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "checked",
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "onLabel": [
-     "@flow"
-    ],
-    "offLabel": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "RadioGroup",
-   "component": "RadioGroup",
-   "status": "stable",
-   "kind": "control",
-   "description": "One choice of a few, all visible.",
-   "props": {
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The `name` every radio shares, for forms.",
-     "source": "runtime"
-    },
-    "orientation": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical"
-      ]
-     },
-     "description": "How the items are laid out.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Disables every item that does not set its own `disabled`.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Marks the group required (`aria-required` on the radiogroup).",
-     "source": "runtime"
-    },
-    "invalid": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Marks the group invalid (`aria-invalid` on the radiogroup, `data-invalid` on the items).",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "nodes",
-   "accepts": [
-    "RadioGroup.item"
-   ],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "RadioGroup.item",
-   "component": "RadioGroup",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One choice.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The value the group takes when it is chosen.",
-     "required": true,
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The visible label; the default slot can stand in for it.",
-     "source": "runtime"
-    },
-    "wrap": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "anywhere",
-       "pre-wrap"
-      ]
-     },
-     "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Text under the label that describes the radio; the `description` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Disables every item that does not set its own `disabled`.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "RadioGroup",
-   "slots": {
-    "description": [
-     "@flow"
-    ]
-   },
-   "events": []
-  },
-  {
-   "name": "Select",
-   "component": "Select",
-   "status": "stable",
-   "kind": "control",
-   "description": "One choice of many, in a list that opens.",
-   "props": {
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name the value is submitted under with a native form.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The form is invalid while no value is chosen.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "nodes",
-   "accepts": [
-    "Select.item"
-   ],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Select.item",
-   "component": "Select",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One option; its text is what shows.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "An option that cannot be chosen: the arrows pass over it and a click does nothing.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Select",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Slider",
-   "component": "Slider",
-   "status": "stable",
-   "kind": "control",
-   "description": "A number in a range: one value, or two for a range.",
-   "props": {
-    "min": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The lowest value.",
-     "source": "runtime"
-    },
-    "max": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The highest value.",
-     "source": "runtime"
-    },
-    "step": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`.",
-     "source": "runtime"
-    },
-    "origin": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Where the fill of a slider with one thumb begins, for a value that goes both ways: more, or less, than usual.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "readOnly": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The value is only shown: no pointer moves it, and Tab passes it by.",
-     "source": "runtime"
-    },
-    "orientation": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical"
-      ]
-     },
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "track",
-       "line"
-      ]
-     },
-     "description": "`track`: a track with a thumb for each value.",
-     "source": "runtime"
-    },
-    "buffered": {
-     "type": {
-      "type": "number"
-     },
-     "description": "On a line, how far what it plays has arrived: drawn between the line and its value.",
-     "source": "runtime"
-    },
-    "marks": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Where the segments of a line begin, in any order: it is cut there.",
-     "source": "runtime"
-    },
-    "rate": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How much the value of a line grows each second by itself, so that a player says where it is only as it starts, stops or jumps.",
-     "source": "runtime"
-    },
-    "lineWidth": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "How thick a line is: pixels, or a CSS length.",
-     "source": "runtime"
-    },
-    "handleSize": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "How large the dot at a line's value is: pixels, or a CSS length.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Names the slider; a slider of two thumbs names them its minimum and maximum.",
-     "source": "runtime"
-    },
-    "showTooltip": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows the value above a thumb while it is focused or dragged; on a line, the value under the pointer, above it.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name the values are submitted under with a form, joined with commas: a hidden input carries them.",
-     "source": "runtime"
-    },
-    "handle": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "none",
-       "always",
-       "hover"
-      ]
-     },
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "array",
-        "items": {
-         "type": "number"
+  version: 1,
+  components: [
+    {
+      name: "Stack",
+      component: "Stack",
+      status: "stable",
+      kind: "layout",
+      description: "Lays its children out in a column (default) or a row, spaced by tokens.",
+      props: {
+        as: {
+          type: {
+            type: "string",
+            enum: ["span"],
+          },
+          description: "`span`: drawn on a <span>, where only words may stand (a title's slot).",
+          source: "adapter",
         },
-        "maxItems": 2
-       }
-      ]
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "InputNumber",
-   "component": "InputNumber",
-   "status": "stable",
-   "kind": "control",
-   "description": "A number, with step buttons.",
-   "props": {
-    "min": {
-     "type": {
-      "type": "number"
-     },
-     "description": "No bound below while it gives none.",
-     "source": "runtime"
-    },
-    "max": {
-     "type": {
-      "type": "number"
-     },
-     "description": "No bound above while it gives none.",
-     "source": "runtime"
-    },
-    "step": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How far the arrow keys and the triggers move the number.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "formatOptions": {
-     "type": {
-      "type": "json"
-     },
-     "description": "How the number is formatted: `Intl.NumberFormat`'s options.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name the value is submitted under with a form: a hidden input carries it.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The form is invalid while no value is chosen.",
-     "source": "runtime"
-    },
-    "prefix": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `prefix` slot.",
-     "source": "runtime"
-    },
-    "suffix": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `suffix` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "prefix": [
-     "@flow"
-    ],
-    "suffix": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "ToggleGroup",
-   "component": "ToggleGroup",
-   "status": "stable",
-   "kind": "control",
-   "description": "Pressed buttons: one (`single`) or several (`multiple`).",
-   "props": {
-    "type": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "multiple",
-       "single"
-      ]
-     },
-     "description": "How many items may be pressed at once.",
-     "source": "runtime"
-    },
-    "deselectable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the last pressed item can be let go of.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Disables every item, and every toggle.",
-     "source": "runtime"
-    },
-    "orientation": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical"
-      ]
-     },
-     "description": "Which arrow keys walk the items.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The group's accessible name.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name each value is submitted under with a form: a hidden input carries each.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The form is invalid while no value is chosen.",
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "segmented",
-       "plain"
-      ]
-     },
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "source": "runtime"
-    },
-    "fullWidth": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "array",
-        "items": {
-         "type": "string"
-        }
-       }
-      ]
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "nodes",
-   "accepts": [
-    "ToggleGroup.item"
-   ],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "ToggleGroup.item",
-   "component": "ToggleGroup",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One button.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The value it stands for in the group.",
-     "required": true,
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Disables every item, and every toggle.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "ToggleGroup",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Tabs",
-   "component": "Tabs",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Panels, one shown at a time, chosen by tabs.",
-   "props": {
-    "orientation": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical"
-      ]
-     },
-     "description": "Give an accessor when the owner can change it.",
-     "source": "runtime"
-    },
-    "loop": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the arrow keys wrap from the last tab to the first and back.",
-     "source": "runtime"
-    },
-    "activationMode": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "manual",
-       "automatic"
-      ]
-     },
-     "source": "runtime"
-    },
-    "detached": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "What the tabs show is elsewhere on the page: they name no panel of their own.",
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "segmented",
-       "plain"
-      ]
-     },
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "nodes",
-   "accepts": [
-    "Tabs.content",
-    "Tabs.list"
-   ],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Tabs.list",
-   "component": "Tabs",
-   "part": "list",
-   "status": "stable",
-   "kind": "part",
-   "description": "Holds the tabs.",
-   "props": {
-    "overflow": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "wrap",
-       "scroll"
-      ]
-     },
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Tabs.trigger"
-   ],
-   "parent": "Tabs",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Tabs.trigger",
-   "component": "Tabs",
-   "part": "trigger",
-   "status": "stable",
-   "kind": "part",
-   "description": "One tab; `value` names the panel it shows.",
-   "props": {
-    "padding": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "none"
-      ]
-     },
-     "description": "`none`: it has no padding of its own, for content that brings its own.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The value of the tab, unique in its tabs.",
-     "required": true,
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Tabs.list",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Tabs.content",
-   "component": "Tabs",
-   "part": "content",
-   "status": "stable",
-   "kind": "part",
-   "description": "One panel; `value` matches its tab.",
-   "props": {
-    "padding": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "none"
-      ]
-     },
-     "description": "`none`: it has no padding of its own, for content that brings its own.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The value of the tab whose panel it is.",
-     "required": true,
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Tabs",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Accordion",
-   "component": "Accordion",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Sections that open and close.",
-   "props": {
-    "type": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "multiple",
-       "single"
-      ]
-     },
-     "description": "How many items may be open at once.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "nodes",
-   "accepts": [
-    "Accordion.item"
-   ],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Accordion.item",
-   "component": "Accordion",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One section: a trigger and its content.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The item's value, unique in its accordion.",
-     "required": true,
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Out of reach: its header is disabled, and the arrow keys pass over it.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Opens or closes the item as it is given or changes, as a press on its header would: the accordion's value follows, and its owner hears of it.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Accordion.content",
-    "Accordion.trigger"
-   ],
-   "parent": "Accordion",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Accordion.trigger",
-   "component": "Accordion",
-   "part": "trigger",
-   "status": "stable",
-   "kind": "part",
-   "description": "The section's heading button.",
-   "props": {
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Overrides the item's own `disabled`.",
-     "source": "runtime"
-    },
-    "headingLevel": {
-     "type": {
-      "type": "number",
-      "enum": [
-       1,
-       2,
-       3,
-       4,
-       5,
-       6
-      ]
-     },
-     "description": "The level of the heading around the header's button.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Accordion.item",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Accordion.content",
-   "component": "Accordion",
-   "part": "content",
-   "status": "stable",
-   "kind": "part",
-   "description": "The section's body.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Accordion.item",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "UsageMeter",
-   "component": "UsageMeter",
-   "status": "preview",
-   "kind": "content",
-   "description": "How much of an allowance is used.",
-   "props": {
-    "used": {
-     "type": {
-      "type": "number"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "max": {
-     "type": {
-      "type": "number"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "thresholds": {
-     "type": {
-      "type": "json"
-     },
-     "source": "runtime"
-    },
-    "valueText": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What assistive technology reads for the value.",
-     "source": "runtime"
-    },
-    "compact": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the visible value is short (\"12K / 200K\").",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Combobox",
-   "component": "Combobox",
-   "status": "stable",
-   "kind": "control",
-   "description": "One choice of many, in a list that typing filters.",
-   "props": {
-    "inputValue": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The owner's inputValue, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "defaultInputValue": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The text at first.",
-     "source": "runtime"
-    },
-    "openOnFocus": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Open as the input takes focus.",
-     "source": "runtime"
-    },
-    "autoHighlight": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "As the text changes, highlight the first item it leaves, so that Enter takes the best match.",
-     "source": "runtime"
-    },
-    "allowCustomValue": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Enter, with no item highlighted, takes the text itself as the value.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Disables the whole control: the input, and every key and press.",
-     "source": "runtime"
-    },
-    "loading": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "While true, the list shows its loading status (`getLoadingProps`) in place of its items, and the keys find no item to highlight.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The owner's open, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "loop": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the arrow keys wrap from the last item to the first and back.",
-     "source": "runtime"
-    },
-    "options": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The options the list offers, as far as the text leaves them.",
-     "source": "runtime"
-    },
-    "emptyText": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the list says when the text leaves no option.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name the value is submitted under with a form: a hidden input carries it.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The form is invalid while no value is chosen.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Names the field (its `aria-label`).",
-     "source": "runtime"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the empty field reads.",
-     "source": "runtime"
-    },
-    "clearable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Offers a button that empties the field while it holds text.",
-     "source": "runtime"
-    },
-    "emptyState": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `emptyState` slot.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "nodes",
-   "accepts": [
-    "Combobox.item"
-   ],
-   "slots": {
-    "emptyState": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Combobox.item",
-   "component": "Combobox",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One choice: `label` shows, `value` is chosen.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Disables the whole control: the input, and every key and press.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "Combobox",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "AutoComplete",
-   "component": "AutoComplete",
-   "status": "stable",
-   "kind": "control",
-   "description": "Free text, with suggestions that fill it.",
-   "props": {
-    "openOnFocus": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Open as the input takes focus.",
-     "source": "runtime"
-    },
-    "autoHighlight": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "As the text changes, highlight the first item it leaves, so that Enter takes the best match.",
-     "source": "runtime"
-    },
-    "allowCustomValue": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Enter, with no item highlighted, takes the text itself as the value.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Disables the whole control: the input, and every key and press.",
-     "source": "runtime"
-    },
-    "loading": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "While true, the list shows its loading status (`getLoadingProps`) in place of its items, and the keys find no item to highlight.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The owner's value, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "defaultValue": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The value at first, while it holds its own state.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The owner's open, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "loop": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the arrow keys wrap from the last item to the first and back.",
-     "source": "runtime"
-    },
-    "options": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The options the list offers, as far as the text leaves them.",
-     "source": "runtime"
-    },
-    "emptyText": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the list says when the text leaves no option.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name the value is submitted under with a form: a hidden input carries it.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The form is invalid while no value is chosen.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Names the field (its `aria-label`).",
-     "source": "runtime"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the empty field reads.",
-     "source": "runtime"
-    },
-    "clearable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Offers a button that empties the field while it holds text.",
-     "source": "runtime"
-    },
-    "emptyState": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `emptyState` slot.",
-     "source": "runtime"
-    },
-    "inputValue": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "inputValue",
-   "children": "nodes",
-   "accepts": [
-    "AutoComplete.item"
-   ],
-   "slots": {
-    "emptyState": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "AutoComplete.item",
-   "component": "AutoComplete",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One suggestion: its `label` fills the text.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Disables the whole control: the input, and every key and press.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "AutoComplete",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "MultiSelect",
-   "component": "MultiSelect",
-   "status": "stable",
-   "kind": "control",
-   "description": "Several choices of many, in a list that opens.",
-   "props": {
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The control's label: the search field is named by it (\"Search Frameworks\").",
-     "source": "runtime"
-    },
-    "max": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many values may be chosen at most.",
-     "source": "runtime"
-    },
-    "creatable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Search text that matches no item can be offered for creating, through `onCreate`.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Disables the whole control: the trigger, the chosen values' remove buttons, every key.",
-     "source": "runtime"
-    },
-    "loading": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "While true, the list shows its loading status (`getLoadingProps`) in place of its items, and the keys find no item to highlight.",
-     "source": "runtime"
-    },
-    "loop": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the arrow keys wrap from the last item to the first and back.",
-     "source": "runtime"
-    },
-    "grouped": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Lists the items group by group (each item's `group`, see `MultiSelectOption`), the groups in the order they first appear, each under its heading (`getGroups`); the keys walk them in that order.",
-     "source": "runtime"
-    },
-    "options": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The options to choose from; with `grouped`, each listed under its `group`'s heading.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name each value is submitted under with a form: a hidden input carries each.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The form is invalid while no value is chosen.",
-     "source": "runtime"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the combobox reads while nothing is chosen.",
-     "source": "runtime"
-    },
-    "selectAll": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Offers a first option that chooses every enabled option, or none once all are chosen.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "nodes",
-   "accepts": [
-    "MultiSelect.item"
-   ],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "MultiSelect.item",
-   "component": "MultiSelect",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One choice; `group` gathers it under a heading when `grouped`.",
-   "props": {
-    "group": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The heading it is listed under while the options are `grouped`.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The control's label: the search field is named by it (\"Search Frameworks\").",
-     "required": true,
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Disables the whole control: the trigger, the chosen values' remove buttons, every key.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "MultiSelect",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Transfer",
-   "component": "Transfer",
-   "status": "stable",
-   "kind": "control",
-   "description": "Moves items from one list to another: the chosen ones are on the right.",
-   "props": {
-    "sourceItems": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Every item, on either side.",
-     "source": "runtime"
-    },
-    "targetItems": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Items that may be on the target side without being among `sourceItems`.",
-     "source": "runtime"
-    },
-    "sourceTitle": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The source list's heading, which also names its select-all box and search.",
-     "source": "runtime"
-    },
-    "targetTitle": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The target list's heading.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name each value is submitted under with a form: a hidden input carries each.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The form is invalid while no value is chosen.",
-     "source": "runtime"
-    },
-    "searchable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows a search field above each list that narrows it by its items' labels.",
-     "source": "runtime"
-    },
-    "searchPlaceholder": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What each empty search field reads.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "targetValues": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "targetValues",
-   "children": "nodes",
-   "accepts": [
-    "Transfer.item"
-   ],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Transfer.item",
-   "component": "Transfer",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One item.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "Transfer",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "TreeView",
-   "component": "TreeView",
-   "status": "stable",
-   "kind": "control",
-   "description": "A tree of items that open and close, chosen one (`single`) or several at a time.",
-   "props": {
-    "nodes": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The tree's top-level nodes.",
-     "source": "runtime"
-    },
-    "expanded": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "description": "The owner's expanded, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "defaultExpanded": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "description": "The branches open at first, when the tree holds that itself.",
-     "source": "runtime"
-    },
-    "selectionMode": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "multiple",
-       "single"
-      ]
-     },
-     "source": "runtime"
-    },
-    "selected": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The owner's selected, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "checkboxes": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Each node carries a checkbox; choosing a node checks it and everything below it.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The tree's accessible name.",
-     "source": "runtime"
-    },
-    "selectedIds": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "selectedIds",
-   "children": "nodes",
-   "accepts": [
-    "TreeView.item"
-   ],
-   "slots": {
-    "nodes": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "TreeView.item",
-   "component": "TreeView",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One item; its item children are its branch.",
-   "props": {
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The tree's accessible name.",
-     "required": true,
-     "source": "runtime"
-    },
-    "hasChildren": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A branch whose children may not be there yet: they are asked of `loadChildren`.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "TreeView.item"
-   ],
-   "parent": "TreeView",
-   "slots": {
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": []
-  },
-  {
-   "name": "ColorPicker",
-   "component": "ColorPicker",
-   "status": "stable",
-   "kind": "control",
-   "description": "A colour, picked on an area or typed.",
-   "props": {
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The picker's accessible name.",
-     "source": "runtime"
-    },
-    "showAlpha": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether there is an alpha slider: it fades the preview, and its changes report `rgba()`.",
-     "source": "runtime"
-    },
-    "defaultAlpha": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The opacity at first, 0–1.",
-     "source": "runtime"
-    },
-    "format": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "hex",
-       "rgb",
-       "hsl",
-       "oklch"
-      ]
-     },
-     "description": "The owner's output format; as `value`, the picker then only reports what it asks for.",
-     "source": "runtime"
-    },
-    "swatches": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "description": "The swatches' colors, in the order they are shown: the swatch list is then one tab stop (the chosen swatch, else the first) whose arrow keys, Home and End choose another.",
-     "source": "runtime"
-    },
-    "showFormatToggle": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Offers the output formats (hex, rgb, hsl, oklch) as a group of radios.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name the color is submitted under with a form, as it is output.",
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "popover",
-       "inline"
-      ]
-     },
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Rating",
-   "component": "Rating",
-   "status": "stable",
-   "kind": "control",
-   "description": "A score out of `max` stars.",
-   "props": {
-    "max": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many stars.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "readOnly": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shown, and not to be changed.",
-     "source": "runtime"
-    },
-    "allowHalf": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Half stars: a press on a star's first half, and each arrow key, count half a star.",
-     "source": "runtime"
-    },
-    "allowClear": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Picking the current rating again clears it to 0.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name the value is submitted under with a form: a hidden input carries it.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The form is invalid while no value is chosen.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Calendar",
-   "component": "Calendar",
-   "status": "stable",
-   "kind": "control",
-   "description": "A month of days to pick a date, or a range of dates, from.",
-   "props": {
-    "mode": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "range",
-       "single"
-      ]
-     },
-     "source": "runtime"
-    },
-    "granularity": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "month",
-       "day"
-      ]
-     },
-     "source": "runtime"
-    },
-    "openEnded": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A span may have one end only: the first choice is reported at once.",
-     "source": "runtime"
-    },
-    "min": {
-     "type": {
-      "type": "string",
-      "format": "date"
-     },
-     "description": "The earliest day that can be chosen.",
-     "source": "runtime"
-    },
-    "max": {
-     "type": {
-      "type": "string",
-      "format": "date"
-     },
-     "description": "The latest day that can be chosen.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Rules out every day.",
-     "source": "runtime"
-    },
-    "firstDayOfWeek": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5,
-       6
-      ]
-     },
-     "description": "The weekday the grid's rows start on.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Names the calendar.",
-     "source": "runtime"
-    },
-    "yearRange": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The first and the last year the year choice offers.",
-     "source": "runtime"
-    },
-    "monthChoice": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The header offers the month and the year as two choices (`getMonthSelectProps`, `getYearSelectProps`) instead of a title.",
-     "source": "runtime"
-    },
-    "autoFocus": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Focus goes to the focused day as soon as the runtime has first rendered it.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "dateOrRange"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "DatePicker",
-   "component": "DatePicker",
-   "status": "stable",
-   "kind": "control",
-   "description": "A date, or a range of dates, picked from a calendar that opens.",
-   "props": {
-    "mode": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "range",
-       "single"
-      ]
-     },
-     "source": "runtime"
-    },
-    "granularity": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "month",
-       "day"
-      ]
-     },
-     "source": "runtime"
-    },
-    "openEnded": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A span may have one end only: after the first day the popup offers it as the start or as the end of a span with no other.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "readOnly": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The date can be read and submitted, not changed.",
-     "source": "runtime"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the trigger, or the field, reads with no date.",
-     "source": "runtime"
-    },
-    "clearable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Offers a button that clears the date.",
-     "source": "runtime"
-    },
-    "min": {
-     "type": {
-      "type": "string",
-      "format": "date"
-     },
-     "description": "The earliest date that can be chosen, by the day: typed text before it is not taken either.",
-     "source": "runtime"
-    },
-    "max": {
-     "type": {
-      "type": "string",
-      "format": "date"
-     },
-     "description": "The latest date that can be chosen, by the day.",
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "input",
-       "trigger"
-      ]
-     },
-     "description": "`trigger`: a button reading the date.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Names the trigger, or the field.",
-     "source": "runtime"
-    },
-    "presets": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Dates (or spans) offered above the calendar, each a button that sets it.",
-     "source": "runtime"
-    },
-    "firstDayOfWeek": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5,
-       6
-      ]
-     },
-     "description": "The weekday the calendar's rows start on.",
-     "source": "runtime"
-    },
-    "monthChoice": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The calendar offers the month and the year as two choices.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name the date is submitted under with a form, as `YYYY-MM-DD`; a month as `YYYY-MM`.",
-     "source": "runtime"
-    },
-    "topSlot": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `topSlot` slot.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "dateOrRange"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "topSlot": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "TimePicker",
-   "component": "TimePicker",
-   "status": "stable",
-   "kind": "control",
-   "description": "A time of day, \"HH:mm\" in 24 hours, typed or picked from lists.",
-   "props": {
-    "min": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The earliest time that can be chosen, `HH:mm`.",
-     "source": "runtime"
-    },
-    "max": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The latest time that can be chosen, `HH:mm`.",
-     "source": "runtime"
-    },
-    "step": {
-     "type": {
-      "type": "number"
-     },
-     "source": "runtime"
-    },
-    "clearable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Offers a button that clears the time.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "readOnly": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The time can be read and submitted, not changed.",
-     "source": "runtime"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the field reads with no time.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Names the field.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The form is invalid while no time is chosen.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name the time is submitted under with a form, as `HH:mm`.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Pagination",
-   "component": "Pagination",
-   "status": "stable",
-   "kind": "control",
-   "description": "Which page of `totalPages` shows: bind `page` and fetch that page on `change`.",
-   "props": {
-    "totalPages": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Give an accessor when the owner can change it.",
-     "source": "runtime"
-    },
-    "siblingCount": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many pages to show on each side of the current one.",
-     "source": "runtime"
-    },
-    "pageSize": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The owner's pageSize, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "defaultPageSize": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The pageSize at first, while it holds its own state.",
-     "source": "runtime"
-    },
-    "total": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The number of records across all pages, for `getShownRange`.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "description": "The size variant, as `data-size` on the root.",
-     "source": "runtime"
-    },
-    "showFirstLast": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows the moves to the first and last page.",
-     "source": "runtime"
-    },
-    "showTotal": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows the records shown against `total` (\"1–10 of 95\").",
-     "source": "runtime"
-    },
-    "jumpInput": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows a field that goes to the page typed.",
-     "source": "runtime"
-    },
-    "pageSizeOptions": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "number"
-      }
-     },
-     "description": "The page sizes offered, by a native select; none without it.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "page": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "page",
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Stepper",
-   "component": "Stepper",
-   "status": "stable",
-   "kind": "content",
-   "description": "Where a process of steps has got to: steps before `activeStep` are done.",
-   "props": {
-    "activeStep": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The owner's activeStep, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "defaultActiveStep": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The activeStep at first, while it holds its own state.",
-     "source": "runtime"
-    },
-    "orientation": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical"
-      ]
-     },
-     "description": "Give an accessor when the owner can change it.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Stepper.step"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Stepper.step",
-   "component": "Stepper",
-   "part": "step",
-   "status": "stable",
-   "kind": "part",
-   "description": "One step.",
-   "props": {
-    "index": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Its place (0-based); without one, its place among the stepper's steps.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its label; the `label` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Secondary text below the label; the `description` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "error": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "In error: an error mark instead of its number.",
-     "source": "runtime"
-    },
-    "errorIcon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `errorIcon` slot.",
-     "source": "runtime"
-    },
-    "completedIcon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `completedIcon` slot.",
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `icon` slot.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "Stepper",
-   "slots": {
-    "label": [
-     "@flow"
-    ],
-    "description": [
-     "@flow"
-    ],
-    "errorIcon": [
-     "@flow"
-    ],
-    "completedIcon": [
-     "@flow"
-    ],
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": []
-  },
-  {
-   "name": "Timeline",
-   "component": "Timeline",
-   "status": "stable",
-   "kind": "content",
-   "description": "Events in order, each with its time.",
-   "props": {
-    "mode": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "default",
-       "alternate",
-       "left",
-       "right"
-      ]
-     },
-     "description": "Where the content sits: after the dots (`default`, `left`), before them (`right`), or alternating.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Timeline.item"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Timeline.item",
-   "component": "Timeline",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One event.",
-   "props": {
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its title; the `title` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Text under the title.",
-     "source": "runtime"
-    },
-    "time": {
-     "type": {
-      "type": "string"
-     },
-     "description": "When it happened.",
-     "source": "runtime"
-    },
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "primary",
-       "destructive",
-       "success",
-       "warning",
-       "default",
-       "info"
-      ]
-     },
-     "description": "The colour of its dot.",
-     "source": "runtime"
-    },
-    "dot": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `dot` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "Timeline",
-   "slots": {
-    "title": [
-     "@flow"
-    ],
-    "description": [
-     "@flow"
-    ],
-    "time": [
-     "@flow"
-    ],
-    "dot": [
-     "@flow"
-    ]
-   },
-   "events": []
-  },
-  {
-   "name": "Splitter",
-   "component": "Splitter",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Panels side by side (or stacked) that the person resizes.",
-   "props": {
-    "orientation": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical"
-      ]
-     },
-     "description": "`\"horizontal\"` sets the panels side by side; `\"vertical\"`, one above the other.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "sizes": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "number"
-      }
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "sizes",
-   "children": "nodes",
-   "accepts": [
-    "Splitter.panel"
-   ],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Splitter.panel",
-   "component": "Splitter",
-   "part": "panel",
-   "status": "stable",
-   "kind": "part",
-   "description": "One panel.",
-   "props": {
-    "minSize": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Its smallest size, in percent.",
-     "source": "runtime"
-    },
-    "maxSize": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Its largest size, in percent.",
-     "source": "runtime"
-    },
-    "defaultSize": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Its size at first, in percent; without one, it shares what the others leave.",
-     "source": "runtime"
-    },
-    "collapsible": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Enter or a double click on a separator beside it collapses it, and again restores it.",
-     "source": "runtime"
-    },
-    "collapsedSize": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Its size collapsed, in percent.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its name, which the separator after it takes; without one, the separator is named by the panel's content.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Splitter",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Dialog",
-   "component": "Dialog",
-   "status": "stable",
-   "kind": "action",
-   "description": "A window over the page that its trigger opens: a title, content, a close button.",
-   "props": {
-    "modal": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus in it.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "nodes",
-   "accepts": [
-    "Dialog.content",
-    "Dialog.trigger"
-   ],
-   "slots": {},
-   "events": [
-    "change",
-    "dismiss"
-   ]
-  },
-  {
-   "name": "Dialog.trigger",
-   "component": "Dialog",
-   "part": "trigger",
-   "status": "stable",
-   "kind": "part",
-   "description": "Holds the one Button that opens the dialog.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "node",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Dialog",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Dialog.content",
-   "component": "Dialog",
-   "part": "content",
-   "status": "stable",
-   "kind": "part",
-   "description": "The window: its Dialog.title, then anything.",
-   "props": {
-    "padding": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "none"
-      ]
-     },
-     "description": "`none`: it has no padding of its own, for content that brings its own.",
-     "source": "runtime"
-    },
-    "tone": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "dark"
-      ]
-     },
-     "description": "`dark` has what it holds in the dark theme, whatever the page's: a film.",
-     "source": "runtime"
-    },
-    "keepDock": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "With `size=\"screen\"`, leaves the AppShellDock of the page in reach, over it: a film, and the player under it.",
-     "source": "runtime"
-    },
-    "swipeable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "With `size=\"screen\"`, whether a finger that pulls it down closes it.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg",
-       "full",
-       "screen"
-      ]
-     },
-     "source": "runtime"
-    },
-    "placement": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "top"
-      ]
-     },
-     "source": "runtime"
-    },
-    "to": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Where the open content is rendered (a CSS selector) where the browser has no top layer for it.",
-     "source": "runtime"
-    },
-    "inline": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Render the open content where it is written instead of moving it to `to`.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Dialog.close",
-    "Dialog.description",
-    "Dialog.title",
-    "@flow"
-   ],
-   "parent": "Dialog",
-   "slots": {},
-   "events": [],
-   "requires": [
-    "Dialog.title"
-   ]
-  },
-  {
-   "name": "Dialog.title",
-   "component": "Dialog",
-   "part": "title",
-   "status": "stable",
-   "kind": "part",
-   "description": "Names the dialog.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Dialog.content",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Dialog.description",
-   "component": "Dialog",
-   "part": "description",
-   "status": "stable",
-   "kind": "part",
-   "description": "Says what the dialog is for.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Dialog.content",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Dialog.close",
-   "component": "Dialog",
-   "part": "close",
-   "status": "stable",
-   "kind": "part",
-   "description": "Closes the dialog: its text, or a close icon.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Dialog.content",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Drawer",
-   "component": "Drawer",
-   "status": "stable",
-   "kind": "action",
-   "description": "A panel that slides in from an edge of the page when its trigger is pressed.",
-   "props": {
-    "side": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "start",
-       "end",
-       "left",
-       "right",
-       "top",
-       "bottom"
-      ]
-     },
-     "description": "Give an accessor when the owner can change it.",
-     "source": "runtime"
-    },
-    "wide": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "start",
-       "end",
-       "left",
-       "right",
-       "top",
-       "bottom"
-      ]
-     },
-     "description": "Where it stands instead while the window is wide: `\"end\"`, a sheet along the side, or `\"center\"`, a dialog.",
-     "source": "runtime"
-    },
-    "wideFrom": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "xs",
-       "sm",
-       "md",
-       "lg",
-       "xl",
-       "2xl",
-       "3xl"
-      ]
-     },
-     "description": "From which width of the window on it is wide.",
-     "source": "runtime"
-    },
-    "snapPoints": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `\"full\"`: up to a strip at the top of the page.",
-     "source": "runtime"
-    },
-    "snap": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string",
-        "enum": [
-         "full"
-        ]
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "The owner's snap, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "dragFrom": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "anywhere",
-       "handle"
-      ]
-     },
-     "description": "What a finger pulls it by: `\"handle\"`, a bottom drawer's handle and the bar of its title alone; `\"anywhere\"`, whatever in it does not scroll that way as well.",
-     "source": "runtime"
-    },
-    "modal": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus in it.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "nodes",
-   "accepts": [
-    "Drawer.content",
-    "Drawer.trigger"
-   ],
-   "slots": {},
-   "events": [
-    "change",
-    "dismiss"
-   ]
-  },
-  {
-   "name": "Drawer.trigger",
-   "component": "Drawer",
-   "part": "trigger",
-   "status": "stable",
-   "kind": "part",
-   "description": "Holds the one Button that opens the drawer.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "node",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Drawer",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Drawer.content",
-   "component": "Drawer",
-   "part": "content",
-   "status": "stable",
-   "kind": "part",
-   "description": "The panel; `label` names it.",
-   "props": {
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What it is about: it names the drawer, and shows in a bar at its top.",
-     "source": "runtime"
-    },
-    "step": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Which step of several it shows, any text: as it changes, a step seen before is scrolled to where it was and a new one to its top, and the focus stays in the drawer.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "source": "runtime"
-    },
-    "to": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Where the open content is rendered (a CSS selector) where the browser has no top layer for it.",
-     "source": "runtime"
-    },
-    "inline": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Render the open content where it is written instead of moving it to `to`.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Drawer.close",
-    "@flow"
-   ],
-   "parent": "Drawer",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Drawer.close",
-   "component": "Drawer",
-   "part": "close",
-   "status": "stable",
-   "kind": "part",
-   "description": "Closes the drawer: its text, or a close icon.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Drawer.content",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Popover",
-   "component": "Popover",
-   "status": "stable",
-   "kind": "action",
-   "description": "Content beside its trigger that opens when it is pressed: details, a few controls.",
-   "props": {
-    "modal": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the popover is modal: the runtime traps focus in its content while it is open.",
-     "source": "runtime"
-    },
-    "stickyOnScroll": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the popover stays open while something it is not in scrolls.",
-     "source": "runtime"
-    },
-    "side": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "start",
-       "end",
-       "left",
-       "right",
-       "top",
-       "bottom"
-      ]
-     },
-     "description": "The side of its trigger it opens on; `start` and `end` follow the writing direction.",
-     "source": "runtime"
-    },
-    "align": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "start",
-       "end"
-      ]
-     },
-     "description": "Where it lines up along that side.",
-     "source": "runtime"
-    },
-    "offset": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The gap between the trigger and it, in pixels.",
-     "source": "runtime"
-    },
-    "collisionPadding": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How close to the viewport's edges it may come where it is placed by measuring, in pixels.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "nodes",
-   "accepts": [
-    "Popover.content",
-    "Popover.trigger"
-   ],
-   "slots": {},
-   "events": [
-    "change",
-    "dismiss"
-   ]
-  },
-  {
-   "name": "Popover.trigger",
-   "component": "Popover",
-   "part": "trigger",
-   "status": "stable",
-   "kind": "part",
-   "description": "Holds the one Button that opens the popover.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "node",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Popover",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Popover.content",
-   "component": "Popover",
-   "part": "content",
-   "status": "stable",
-   "kind": "part",
-   "description": "What opens; `label` names it.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Popover.arrow",
-    "Popover.close",
-    "@flow"
-   ],
-   "parent": "Popover",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Popover.close",
-   "component": "Popover",
-   "part": "close",
-   "status": "stable",
-   "kind": "part",
-   "description": "Closes the popover: its text, or a close icon.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Popover.content",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Popover.arrow",
-   "component": "Popover",
-   "part": "arrow",
-   "status": "stable",
-   "kind": "part",
-   "description": "Points at the trigger.",
-   "props": {
-    "size": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Its size, in pixels.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "Popover.content",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Tooltip",
-   "component": "Tooltip",
-   "status": "stable",
-   "kind": "action",
-   "description": "A short hint shown while its trigger is hovered or focused.",
-   "props": {
-    "openDelay": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Milliseconds between the ask to open (hover, focus) and the opening.",
-     "source": "runtime"
-    },
-    "closeDelay": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Milliseconds between the ask to close (leave, blur) and the closing: the time a pointer has to cross from the trigger onto the tooltip, which stays while it is hovered (WCAG 1.4.13).",
-     "source": "runtime"
-    },
-    "side": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "start",
-       "end",
-       "left",
-       "right",
-       "top",
-       "bottom"
-      ]
-     },
-     "description": "The side of its trigger it opens on; `start` and `end` follow the writing direction.",
-     "source": "runtime"
-    },
-    "align": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "start",
-       "end"
-      ]
-     },
-     "description": "Where it lines up along that side.",
-     "source": "runtime"
-    },
-    "offset": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The gap between the trigger and it, in pixels.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "nodes",
-   "accepts": [
-    "Tooltip.content",
-    "Tooltip.trigger"
-   ],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Tooltip.trigger",
-   "component": "Tooltip",
-   "part": "trigger",
-   "status": "stable",
-   "kind": "part",
-   "description": "Holds the one Button the hint is about.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "node",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Tooltip",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Tooltip.content",
-   "component": "Tooltip",
-   "part": "content",
-   "status": "stable",
-   "kind": "part",
-   "description": "The hint: a few words.",
-   "props": {
-    "to": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Where the open content is rendered (a CSS selector) where the browser has no top layer for it.",
-     "source": "runtime"
-    },
-    "inline": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Render the open content where it is written instead of moving it to `to`.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text",
-   "accepts": [],
-   "parent": "Tooltip",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Menu",
-   "component": "Menu",
-   "status": "stable",
-   "kind": "action",
-   "description": "Actions in a list that its trigger opens: each item runs one.",
-   "props": {
-    "actions": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What it offers, as data, in place of items written in it.",
-     "source": "runtime"
-    },
-    "side": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "start",
-       "end",
-       "left",
-       "right",
-       "top",
-       "bottom"
-      ]
-     },
-     "description": "The side of its trigger it opens on; `start` and `end` follow the writing direction.",
-     "source": "runtime"
-    },
-    "align": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "start",
-       "end"
-      ]
-     },
-     "description": "Where it lines up along that side.",
-     "source": "runtime"
-    },
-    "offset": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The gap between the trigger and it, in pixels.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "nodes",
-   "accepts": [
-    "Menu.content",
-    "Menu.trigger"
-   ],
-   "slots": {
-    "actions": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change",
-    "dismiss"
-   ]
-  },
-  {
-   "name": "Menu.trigger",
-   "component": "Menu",
-   "part": "trigger",
-   "status": "stable",
-   "kind": "part",
-   "description": "Holds the one Button that opens the menu.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "node",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Menu",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Menu.content",
-   "component": "Menu",
-   "part": "content",
-   "status": "stable",
-   "kind": "part",
-   "description": "The list of items.",
-   "props": {
-    "narrow": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "popover",
-       "sheet"
-      ]
-     },
-     "description": "What it is on a phone (up to 40rem wide, or a touch screen up to 37.5rem high): a popover beside its trigger, or a sheet on the bottom edge that a finger can pull down.",
-     "source": "runtime"
-    },
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What it is about, the entry it belongs to: it names the menu, and shows at the top of the sheet.",
-     "source": "runtime"
-    },
-    "to": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Where the open content is rendered (a CSS selector) where the browser has no top layer for it.",
-     "source": "runtime"
-    },
-    "inline": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Render the open content where it is written instead of moving it to `to`.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Menu.group",
-    "Menu.label",
-    "Menu.separator",
-    "Menu.item"
-   ],
-   "parent": "Menu",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Menu.item",
-   "component": "Menu",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One action: give it an `on.press` action, as a Button.",
-   "props": {
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Out of reach: the arrows pass over it, and it cannot be chosen.",
-     "source": "runtime"
-    },
-    "dim": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Not possible for now, yet reached and chosen as ever: it is drawn faintly and says `aria-disabled`, and choosing it can tell why.",
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A line of fainter text under its label.",
-     "source": "runtime"
-    },
-    "closeOnSelect": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether choosing it closes the menu.",
-     "source": "runtime"
-    },
-    "shortcut": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A keyboard shortcut hint at the end of the item: `\"mod+k\"` shows as ⌘K or Ctrl+K, other text as it is.",
-     "source": "runtime"
-    },
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "destructive",
-       "default"
-      ]
-     },
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `icon` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text",
-   "accepts": [],
-   "parent": "Menu.content",
-   "slots": {
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "Menu.separator",
-   "component": "Menu",
-   "part": "separator",
-   "status": "stable",
-   "kind": "part",
-   "description": "A rule between groups of items.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "Menu.content",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Menu.label",
-   "component": "Menu",
-   "part": "label",
-   "status": "stable",
-   "kind": "part",
-   "description": "A heading over the items after it.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Menu.content",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Menu.group",
-   "component": "Menu",
-   "part": "group",
-   "status": "stable",
-   "kind": "part",
-   "description": "Items that belong together: a Menu.label in it names the group.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Menu.label",
-    "Menu.item",
-    "Menu.separator"
-   ],
-   "parent": "Menu.content",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Spacer",
-   "component": "Spacer",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Takes up the free space in a row or column.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "AspectRatio",
-   "component": "AspectRatio",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Holds its one child to a ratio of width to height.",
-   "props": {
-    "ratio": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The ratio, width over height.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "node",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "AvatarGroup",
-   "component": "AvatarGroup",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Avatars in a row, with a count of those past `max`.",
-   "props": {
-    "max": {
-     "type": {
-      "type": "number"
-     },
-     "description": "At most how many it shows.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Avatar"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "VisuallyHidden",
-   "component": "VisuallyHidden",
-   "status": "stable",
-   "kind": "inline",
-   "description": "Text that only assistive technology reads: it is not shown.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Label",
-   "component": "Label",
-   "status": "stable",
-   "kind": "content",
-   "description": "A label for the control it holds: put the control inside it. On its own it names nothing; a Field's label names its control.",
-   "props": {
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows a required mark (\"*\") after the text.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "description": "Its size.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Dims it, for a disabled control.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@inline",
-    "@control"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "SearchInput",
-   "component": "SearchInput",
-   "status": "stable",
-   "kind": "control",
-   "description": "One line of text for searching, with a magnifier and a clear button.",
-   "props": {
-    "clearable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows a clear button while the input has content.",
-     "source": "runtime"
-    },
-    "prefix": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `prefix` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "field",
-       "bare"
-      ]
-     },
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The owner's say on whether the input is disabled; without one, the field's.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "maxLength": {
-     "type": {
-      "type": "number"
-     },
-     "source": "runtime"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "readOnly": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "endAddon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `endAddon` slot.",
-     "source": "runtime"
-    },
-    "invalid": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The owner's verdict on whether the input is invalid; without one, the field's.",
-     "source": "runtime"
-    },
-    "purpose": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "search",
-       "text",
-       "tel",
-       "url",
-       "email",
-       "numeric",
-       "decimal",
-       "one-time-code",
-       "current-password",
-       "new-password",
-       "suggestions"
-      ]
-     },
-     "description": "What the input is for, which sets its keyboard, Enter key and autofill defaults (`INPUT_PURPOSES`): `\"new-password\"` for a password being chosen, `\"one-time-code\"`, `\"numeric\"`…",
-     "source": "runtime"
-    },
-    "revealable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A password input may show its text.",
-     "source": "runtime"
-    },
-    "showCount": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows a character count.",
-     "source": "runtime"
-    },
-    "suffix": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `suffix` slot.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "prefix": [
-     "@flow"
-    ],
-    "endAddon": [
-     "@flow"
-    ],
-    "suffix": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change",
-    "submit",
-    "escape"
-   ]
-  },
-  {
-   "name": "TooltipProvider",
-   "component": "TooltipProvider",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Tooltips inside it share how soon they open.",
-   "props": {
-    "openDelay": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Milliseconds a tooltip of the group waits before it opens, where it gives no delay of its own.",
-     "source": "runtime"
-    },
-    "skipDelayDuration": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Milliseconds after the last tooltip closed in which the next opens at once.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Portal",
-   "component": "Portal",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Draws its content outside this region, at the end of the page.",
-   "props": {
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Renders the content where it is written, not in the target.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Breadcrumb",
-   "component": "Breadcrumb",
-   "status": "stable",
-   "kind": "content",
-   "description": "The trail of pages that led here: items, with a separator between them.",
-   "props": {
-    "maxItems": {
-     "type": {
-      "type": "number"
-     },
-     "description": "At most how many items it shows; the rest are put in one item.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Breadcrumb.separator",
-    "Breadcrumb.item"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Breadcrumb.item",
-   "component": "Breadcrumb",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One page: a Link to it, or for the current page its name.",
-   "props": {
-    "active": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it is the current page.",
-     "source": "runtime"
-    },
-    "lines": {
-     "type": {
-      "type": "number",
-      "enum": [
-       1
-      ]
-     },
-     "description": "`1`: its label stays on one line, and ends in an ellipsis where there is no room for it.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@inline"
-   ],
-   "parent": "Breadcrumb",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Breadcrumb.separator",
-   "component": "Breadcrumb",
-   "part": "separator",
-   "status": "stable",
-   "kind": "part",
-   "description": "Drawn between two items.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "Breadcrumb",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "AppBar",
-   "component": "AppBar",
-   "status": "stable",
-   "kind": "layout",
-   "description": "A bar across the top: its brand, navigation and actions.",
-   "props": {
-    "padding": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "none"
-      ]
-     },
-     "description": "`none`: it has no padding of its own, for content that brings its own.",
-     "source": "runtime"
-    },
-    "position": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "static",
-       "sticky",
-       "fixed"
-      ]
-     },
-     "description": "How it stays on the page as it scrolls.",
-     "source": "runtime"
-    },
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "primary",
-       "surface",
-       "transparent"
-      ]
-     },
-     "description": "Its background.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "AppBar.actions",
-    "AppBar.nav",
-    "AppBar.brand"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "AppBar.brand",
-   "component": "AppBar",
-   "part": "brand",
-   "status": "stable",
-   "kind": "part",
-   "description": "Its brand: a name.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@inline",
-    "Heading"
-   ],
-   "parent": "AppBar",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "AppBar.nav",
-   "component": "AppBar",
-   "part": "nav",
-   "status": "stable",
-   "kind": "part",
-   "description": "Its navigation: AppBar.link buttons; `label` names it.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "AppBar.link"
-   ],
-   "parent": "AppBar",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "AppBar.link",
-   "component": "AppBar",
-   "part": "link",
-   "status": "stable",
-   "kind": "part",
-   "description": "A page of the navigation: give it an `on.press` action.",
-   "props": {
-    "active": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it is the current page.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "AppBar.nav",
-   "slots": {},
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "AppBar.actions",
-   "component": "AppBar",
-   "part": "actions",
-   "status": "stable",
-   "kind": "part",
-   "description": "Its actions.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Button",
-    "ButtonGroup"
-   ],
-   "parent": "AppBar",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "BottomNav",
-   "component": "BottomNav",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Page buttons along the bottom edge of the screen; `defaultValue` is the current one.",
-   "props": {
-    "showLabels": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "always",
-       "active",
-       "never"
-      ]
-     },
-     "description": "When the items show their labels.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The value of the current page's item.",
-     "source": "runtime"
-    },
-    "defaultValue": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The value at first, while it holds its own state.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "BottomNav.item"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "BottomNav.item",
-   "component": "BottomNav",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One page: its `value` is what makes it current; give it an `on.press` action.",
-   "props": {
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its name.",
-     "required": true,
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Which page it is.",
-     "source": "runtime"
-    },
-    "active": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it is the current page.",
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `icon` slot.",
-     "source": "runtime"
-    },
-    "badge": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `badge` slot.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "BottomNav",
-   "slots": {
-    "icon": [
-     "@flow"
-    ],
-    "badge": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "Sidebar",
-   "component": "Sidebar",
-   "status": "stable",
-   "kind": "layout",
-   "description": "A panel at the side of the page that collapses: groups of items.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "collapsed": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "collapsed",
-   "children": "nodes",
-   "accepts": [
-    "Sidebar.footer",
-    "Sidebar.content",
-    "Sidebar.header",
-    "Sidebar.trigger"
-   ],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Sidebar.trigger",
-   "component": "Sidebar",
-   "part": "trigger",
-   "status": "stable",
-   "kind": "part",
-   "description": "The button that collapses or expands it.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "Sidebar",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Sidebar.header",
-   "component": "Sidebar",
-   "part": "header",
-   "status": "stable",
-   "kind": "part",
-   "description": "Its top: the name of what it navigates.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@inline",
-    "Heading"
-   ],
-   "parent": "Sidebar",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Sidebar.content",
-   "component": "Sidebar",
-   "part": "content",
-   "status": "stable",
-   "kind": "part",
-   "description": "Its body, between header and footer: its groups.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Sidebar.group"
-   ],
-   "parent": "Sidebar",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Sidebar.footer",
-   "component": "Sidebar",
-   "part": "footer",
-   "status": "stable",
-   "kind": "part",
-   "description": "Its bottom: a short note, or an action.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@inline",
-    "Button"
-   ],
-   "parent": "Sidebar",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Sidebar.group",
-   "component": "Sidebar",
-   "part": "group",
-   "status": "stable",
-   "kind": "part",
-   "description": "A group of items: a Sidebar.groupLabel in it names the group.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Sidebar.item",
-    "Sidebar.groupLabel",
-    "SidebarSubMenu"
-   ],
-   "parent": "Sidebar.content",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Sidebar.groupLabel",
-   "component": "Sidebar",
-   "part": "groupLabel",
-   "status": "stable",
-   "kind": "part",
-   "description": "The group's name, over its items.",
-   "props": {
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Sidebar.group",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Sidebar.item",
-   "component": "Sidebar",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One page: give it an `on.press` action.",
-   "props": {
-    "active": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The current page's item: `aria-current`.",
-     "source": "runtime"
-    },
-    "tooltip": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its name while the sidebar is collapsed.",
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `icon` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "Sidebar.group",
-   "slots": {
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "SidebarSubMenu",
-   "component": "SidebarSubMenu",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Items that open and close under a label, inside a Sidebar.group.",
-   "props": {
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its button's label; the `label` slot can stand in.",
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `icon` slot.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "nodes",
-   "accepts": [
-    "SidebarSubMenu.item"
-   ],
-   "parent": "Sidebar.group",
-   "slots": {
-    "label": [
-     "@flow"
-    ],
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "SidebarSubMenu.item",
-   "component": "SidebarSubMenu",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One page: give it an `on.press` action.",
-   "props": {
-    "active": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The current page's item: `aria-current`.",
-     "source": "runtime"
-    },
-    "tooltip": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its name while the sidebar is collapsed.",
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `icon` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "SidebarSubMenu",
-   "slots": {
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "CommandPalette",
-   "component": "CommandPalette",
-   "status": "stable",
-   "kind": "action",
-   "description": "A window with a search box over a list of commands that each run an action. It opens when `open` is true: the host binds `open` to data (its shortcut is the host's).",
-   "props": {
-    "items": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "query": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The owner's query, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "defaultQuery": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What is searched for as it opens.",
-     "source": "runtime"
-    },
-    "embedded": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "hotkey": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The key that opens and closes it anywhere on the page, as a command's `shortcut` is written; `\"none\"` for none.",
-     "source": "runtime"
-    },
-    "numbered": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key.",
-     "source": "runtime"
-    },
-    "loop": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The arrow keys go from the last command on to the first, and back.",
-     "source": "runtime"
-    },
-    "recent": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Where recent commands are kept.",
-     "source": "runtime"
-    },
-    "loading": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "While true, the list shows its loading status (`getLoadingProps`) and no command.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The dialog's accessible name.",
-     "source": "runtime"
-    },
-    "modal": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the palette is modal, as a dialog is: the content says so in `aria-modal`, and the runtime keeps the page behind from scrolling and focus inside.",
-     "source": "runtime"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the empty search field reads.",
-     "source": "runtime"
-    },
-    "emptyText": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the list reads when no command matches.",
-     "source": "runtime"
-    },
-    "autoFocus": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Focus goes to the search field as an `embedded` palette appears.",
-     "source": "runtime"
-    },
-    "closable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A button beside the search field closes it, for a thumb.",
-     "source": "runtime"
-    },
-    "showStatus": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A line under the list says what Enter would run, and the keys.",
-     "source": "runtime"
-    },
-    "loadingLabel": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What it says while `loading`.",
-     "source": "runtime"
-    },
-    "to": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Where the open content is rendered (a CSS selector) where the browser has no top layer for it.",
-     "source": "runtime"
-    },
-    "inline": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Render the open content where it is written instead of moving it to `to`.",
-     "source": "runtime"
-    },
-    "emptyState": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `emptyState` slot.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "nodes",
-   "accepts": [
-    "CommandPalette.item"
-   ],
-   "slots": {
-    "items": [
-     "@flow"
-    ],
-    "emptyState": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change",
-    "dismiss"
-   ]
-  },
-  {
-   "name": "CommandPalette.item",
-   "component": "CommandPalette",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One command: `label` shows; give it an `on.press` action.",
-   "props": {
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The dialog's accessible name.",
-     "required": true,
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Shown before its label, hidden from assistive technology.",
-     "source": "runtime"
-    },
-    "group": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The heading the command is listed under while nothing is searched for.",
-     "source": "runtime"
-    },
-    "shortcut": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A key combination that runs it while the palette is open, as `parseShortcut` reads it: `\"mod+s\"` (⌘ on Apple platforms, Ctrl elsewhere), `\"ctrl+shift+p\"`, `\"cmd+s\"`.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "disabledReason": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Why it is disabled: shown beside its label and said as its description.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "CommandPalette",
-   "slots": {
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "Toast",
-   "component": "Toast",
-   "status": "stable",
-   "kind": "content",
-   "description": "A brief message, with a button when `actionLabel` is set (give it an `on.press` action). Its close button removes it, and it goes by itself after `duration` milliseconds when that is above 0.",
-   "props": {
-    "duration": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How long it stays once shown, in milliseconds; 0 or less stays until dismissed.",
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "destructive",
-       "success",
-       "warning",
-       "default",
-       "loading"
-      ]
-     },
-     "description": "How it looks; a destructive or a warning toast is urgent, an alert.",
-     "source": "runtime"
-    },
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its title; the `title` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its description; the `description` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "actionLabel": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The label of its action button, shown while given: `action` runs it.",
-     "source": "runtime"
-    },
-    "index": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Its place in the stack, oldest first.",
-     "source": "runtime"
-    },
-    "total": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many toasts the stack holds.",
-     "source": "runtime"
-    },
-    "expanded": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the stack is spread out.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "title": [
-     "@flow"
-    ],
-    "description": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press",
-    "dismiss"
-   ]
-  },
-  {
-   "name": "Toaster",
-   "component": "Toaster",
-   "status": "stable",
-   "kind": "content",
-   "description": "The corner of the screen where the page's toast notifications appear. The toasts are raised by the host's actions, not by the document.",
-   "props": {
-    "position": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "top-left",
-       "top-center",
-       "top-right",
-       "bottom-left",
-       "bottom-center",
-       "bottom-right"
-      ]
-     },
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "FileUpload",
-   "component": "FileUpload",
-   "status": "stable",
-   "kind": "control",
-   "description": "A place to choose or drop files. A document cannot read them: `change` only says that the person chose some.",
-   "props": {
-    "accept": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Comma-separated MIME types (`image/*`, `image/png`) or extensions (`.pdf`).",
-     "source": "runtime"
-    },
-    "multiple": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Several files may be selected; otherwise a new file replaces the one held, and the others given with it are turned away (`count`).",
-     "source": "runtime"
-    },
-    "maxSize": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The largest a file may be, in bytes.",
-     "source": "runtime"
-    },
-    "maxFiles": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The most files that may be held.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "progress": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Upload progress per file name, from 0 to 100.",
-     "source": "runtime"
-    },
-    "thumbnails": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Shows a thumbnail of each image file held: `getPreviewUrl` gives an object URL for it, kept while the file is held.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The drop zone's accessible name.",
-     "source": "runtime"
-    },
-    "hint": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What stands under its label in the drop zone, said after that.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name the files are submitted under with a form, by the native input.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The form is invalid while no file is held.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "InputOTP",
-   "component": "InputOTP",
-   "status": "stable",
-   "kind": "control",
-   "description": "A one-time code, one box for each character.",
-   "props": {
-    "length": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many slots there are.",
-     "source": "runtime"
-    },
-    "pattern": {
-     "type": {
-      "type": "json"
-     },
-     "source": "runtime"
-    },
-    "groups": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "number"
-      }
-     },
-     "description": "Sizes of the visual groups the slots fall into, as `[3, 3]`.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name the value is submitted under with a form: a hidden input carries it.",
-     "source": "runtime"
-    },
-    "required": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The form is invalid while no value is chosen.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "SpeedDial",
-   "component": "SpeedDial",
-   "status": "stable",
-   "kind": "action",
-   "description": "A button that opens a few actions: each runs one.",
-   "props": {
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The accessible name of the dial and of its menu of actions.",
-     "source": "runtime"
-    },
-    "direction": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "left",
-       "right",
-       "up",
-       "down"
-      ]
-     },
-     "source": "runtime"
-    },
-    "trigger": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "hover",
-       "click"
-      ]
-     },
-     "source": "runtime"
-    },
-    "closeDelay": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Milliseconds the dial stays open after the pointer leaves it, when it opens on hover: a grace period for a pointer that strays and comes back.",
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `icon` slot.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "nodes",
-   "accepts": [
-    "SpeedDial.action"
-   ],
-   "slots": {
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "SpeedDial.action",
-   "component": "SpeedDial",
-   "part": "action",
-   "status": "stable",
-   "kind": "part",
-   "description": "One action: `label` names it; give it an `on.press` action.",
-   "props": {
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The accessible name of the dial and of its menu of actions.",
-     "required": true,
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "text",
-   "accepts": [],
-   "parent": "SpeedDial",
-   "slots": {},
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "Form",
-   "component": "Form",
-   "status": "preview",
-   "kind": "layout",
-   "description": "A form that checks its controls before it submits: give it an `on.submit` action; its handler gets the controls' values by `name`. A Field with a control's `name` shows that control's error.",
-   "props": {
-    "nativeConstraints": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Also check the platform's constraints (`required`, `pattern`, `type` …).",
-     "source": "runtime"
-    },
-    "firstCheck": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "submit",
-       "blur"
-      ]
-     },
-     "description": "When a field is first checked.",
-     "source": "runtime"
-    },
-    "values": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The values, when the owner holds them; read from the form's controls (`FormData`) otherwise.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": [
-    "submit"
-   ]
-  },
-  {
-   "name": "PromptInput",
-   "component": "PromptInput",
-   "status": "preview",
-   "kind": "control",
-   "description": "A box the person writes a prompt in and sends: give it an `on.submit` action; its handler gets `value`, the text sent.",
-   "props": {
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The textarea's accessible name.",
-     "source": "runtime"
-    },
-    "streaming": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A response is streaming: the button is Stop, and sending waits.",
-     "source": "runtime"
-    },
-    "submitWhileStreaming": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Enter sends even while a response streams.",
-     "source": "runtime"
-    },
-    "submitKey": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "enter",
-       "mod-enter"
-      ]
-     },
-     "source": "runtime"
-    },
-    "attached": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Files are attached: a prompt with no text may be sent.",
-     "source": "runtime"
-    },
-    "attachmentsPending": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Attachments are still uploading: sending waits.",
-     "source": "runtime"
-    },
-    "minRows": {
-     "type": {
-      "type": "number"
-     },
-     "source": "runtime"
-    },
-    "maxRows": {
-     "type": {
-      "type": "number"
-     },
-     "source": "runtime"
-    },
-    "maxLength": {
-     "type": {
-      "type": "number"
-     },
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Nothing can be typed or sent; the text stays readable and focusable.",
-     "source": "runtime"
-    },
-    "clearOnSubmit": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The text is emptied once it is sent.",
-     "source": "runtime"
-    },
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change",
-    "submit"
-   ]
-  },
-  {
-   "name": "PromptSuggestions",
-   "component": "PromptSuggestions",
-   "status": "preview",
-   "kind": "action",
-   "description": "Prompts the person can pick: give each item an `on.press` action.",
-   "props": {
-    "items": {
-     "type": {
-      "type": "json"
-     },
-     "source": "runtime"
-    },
-    "action": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "send",
-       "fill"
-      ]
-     },
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The group's accessible name.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "PromptSuggestions.item"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "PromptSuggestions.item",
-   "component": "PromptSuggestions",
-   "part": "item",
-   "status": "preview",
-   "kind": "part",
-   "description": "One suggestion: `label` shows; give it an `on.press` action.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The group's accessible name.",
-     "required": true,
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "PromptSuggestions",
-   "slots": {},
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "PromptAttachments",
-   "component": "PromptAttachments",
-   "status": "preview",
-   "kind": "control",
-   "description": "A button to attach files, and the list of those attached. A document cannot read them: `change` only says that the list changed.",
-   "props": {
-    "accept": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Comma-separated MIME types (`image/*`) or extensions (`.pdf`).",
-     "source": "runtime"
-    },
-    "maxSize": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The largest a file may be, in bytes.",
-     "source": "runtime"
-    },
-    "maxFiles": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The most files the prompt may hold.",
-     "source": "runtime"
-    },
-    "multiple": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Several files at once; without, the prompt holds one.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "attachments": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The owner's attachments, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "defaultAttachments": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The attachments at first, while it holds its own state.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "MessageList",
-   "component": "MessageList",
-   "status": "preview",
-   "kind": "layout",
-   "description": "A conversation: its Message children in order, newest last.",
-   "props": {
-    "total": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many messages the whole conversation has, when known.",
-     "source": "runtime"
-    },
-    "moreHistory": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether earlier messages can still be loaded.",
-     "source": "runtime"
-    },
-    "loadingHistory": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether earlier messages are being loaded now.",
-     "source": "runtime"
-    },
-    "historyThreshold": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How close to the start, in pixels, asks for history.",
-     "source": "runtime"
-    },
-    "stickThreshold": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How close to the end, in pixels, still counts as at the end.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The list's name.",
-     "source": "runtime"
-    },
-    "announce": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sentences",
-       "status",
-       "complete"
-      ]
-     },
-     "description": "How much of a response is spoken (§4.2).",
-     "source": "runtime"
-    },
-    "jumpToLatest": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `jumpToLatest` slot.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Message"
-   ],
-   "slots": {
-    "jumpToLatest": [
-     "@flow"
-    ]
-   },
-   "events": []
-  },
-  {
-   "name": "Message",
-   "component": "Message",
-   "status": "preview",
-   "kind": "layout",
-   "description": "One message of a conversation, by `role`: its content is its children.",
-   "props": {
-    "role": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "user",
-       "assistant",
-       "system",
-       "tool"
-      ]
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "status": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "error",
-       "streaming",
-       "complete",
-       "pending",
-       "stopped"
-      ]
-     },
-     "source": "runtime"
-    },
-    "authorName": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The author's name; `message.author.<role>` when absent.",
-     "source": "runtime"
-    },
-    "error": {
-     "type": {
-      "type": "json"
-     },
-     "description": "What went wrong, for the `error` status.",
-     "source": "runtime"
-    },
-    "index": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Its place among the list's loaded messages, from 0.",
-     "source": "runtime"
-    },
-    "announce": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sentences",
-       "status",
-       "complete"
-      ]
-     },
-     "description": "The list's announce mode (§4.2).",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "StreamingText",
-   "component": "StreamingText",
-   "status": "preview",
-   "kind": "content",
-   "description": "A response's text, as plain text or Markdown when `markdown` is true.",
-   "props": {
-    "streaming": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether more text is coming.",
-     "source": "runtime"
-    },
-    "markdown": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "`false` renders literal text in paragraphs (a user's message).",
-     "source": "runtime"
-    },
-    "sourceNumbers": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The number of each source (`numberSources(message)`).",
-     "source": "runtime"
-    },
-    "headingOffset": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Added to a Markdown heading's level: `#` renders `h3`, capped at `h6`.",
-     "source": "runtime"
-    },
-    "linkTarget": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "_self",
-       "_blank"
-      ]
-     },
-     "source": "runtime"
-    },
-    "allowedProtocols": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "description": "Protocols a link may use.",
-     "source": "runtime"
-    },
-    "linkHost": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "always",
-       "never",
-       "mismatch"
-      ]
-     },
-     "description": "When a link's host is shown after it.",
-     "source": "runtime"
-    },
-    "announceInterval": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The least time between two batches of sentences, in milliseconds.",
-     "source": "runtime"
-    },
-    "announcePause": {
-     "type": {
-      "type": "number"
-     },
-     "description": "A pause in the stream this long flushes the complete sentences, in milliseconds.",
-     "source": "runtime"
-    },
-    "text": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The text so far: a text that extends the last one is appended (only the open end is parsed again); any other starts over.",
-     "source": "runtime"
-    },
-    "announce": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "off",
-       "sentences",
-       "status",
-       "complete"
-      ]
-     },
-     "description": "How much is spoken; `\"off\"` for text never announced (reasoning).",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "CodeBlock",
-   "component": "CodeBlock",
-   "status": "preview",
-   "kind": "content",
-   "description": "A block of code with its language, a copy button and a wrap toggle.",
-   "props": {
-    "code": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "language": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Kept only when it matches `[A-Za-z0-9+#._-]{1,32}`.",
-     "source": "runtime"
-    },
-    "streaming": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether more code is coming.",
-     "source": "runtime"
-    },
-    "wrap": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The owner's wrap, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "defaultWrap": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The wrap at first, while it holds its own state.",
-     "source": "runtime"
-    },
-    "copiedDuration": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How long Copy says \"Copied\", in milliseconds.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Reasoning",
-   "component": "Reasoning",
-   "status": "preview",
-   "kind": "layout",
-   "description": "The model's reasoning, in a section that opens: its text is its children.",
-   "props": {
-    "streaming": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the model is still thinking.",
-     "source": "runtime"
-    },
-    "startedAt": {
-     "type": {
-      "type": "number"
-     },
-     "description": "When it started, in epoch milliseconds: the elapsed count starts there.",
-     "source": "runtime"
-    },
-    "duration": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How long it took, in milliseconds, once known (`ReasoningPart.durationMs`).",
-     "source": "runtime"
-    },
-    "redacted": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the provider withheld some of it.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "text-or-nodes",
-   "accepts": [
-    "@inline",
-    "StreamingText"
-   ],
-   "slots": {},
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "ToolCall",
-   "component": "ToolCall",
-   "status": "preview",
-   "kind": "content",
-   "description": "A call the model made to a tool, by `name` and `status`, in a section that opens; `approval` holds what approves it.",
-   "props": {
-    "name": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The tool's machine name.",
-     "required": true,
-     "source": "runtime"
-    },
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its human name, shown instead of `name`.",
-     "source": "runtime"
-    },
-    "status": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "pending",
-       "running",
-       "awaiting-approval",
-       "succeeded",
-       "failed",
-       "denied"
-      ]
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "input": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The arguments: untrusted, shown as text.",
-     "source": "runtime"
-    },
-    "inputSummary": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A one-line summary of `input`; derived from it when absent.",
-     "source": "runtime"
-    },
-    "output": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The result: untrusted, shown as text.",
-     "source": "runtime"
-    },
-    "error": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What went wrong, for a failed call.",
-     "source": "runtime"
-    },
-    "maxChars": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Characters of input or output shown before \"Show all\".",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "approval": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change"
-   ]
-  },
-  {
-   "name": "Confirmation",
-   "component": "Confirmation",
-   "status": "preview",
-   "kind": "content",
-   "description": "Asks the person to approve or deny something: give Confirmation.approve and Confirmation.deny each an `on.press` action; bind `status` to show the outcome.",
-   "props": {
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "destructive": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the action cannot be undone: a warning, a danger Approve, Deny always first.",
-     "source": "runtime"
-    },
-    "status": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "pending",
-       "denied",
-       "approved",
-       "edited"
-      ]
-     },
-     "description": "The owner's: the choice once it has acted on it.",
-     "required": true,
-     "source": "runtime"
-    },
-    "streaming": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the action's arguments are still arriving.",
-     "source": "runtime"
-    },
-    "approveLabel": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "denyLabel": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "editLabel": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "presentation": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "dialog",
-       "inline"
-      ]
-     },
-     "source": "runtime"
-    },
-    "focusOnAppear": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether focus moves to it when it appears; a dialog always takes it.",
-     "source": "runtime"
-    },
-    "initialFocus": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "deny",
-       "approve"
-      ]
-     },
-     "description": "The button focus goes to.",
-     "source": "runtime"
-    },
-    "announce": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it says \"Approval needed: …\" and the decision.",
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "bare",
-       "framed"
-      ]
-     },
-     "description": "`framed`: a card of its own, its edge in the color of a warning.",
-     "source": "runtime"
-    },
-    "details": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `details` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Confirmation.edit",
-    "Confirmation.deny",
-    "Confirmation.approve"
-   ],
-   "slots": {
-    "details": [
-     "@flow"
-    ]
-   },
-   "events": []
-  },
-  {
-   "name": "Confirmation.approve",
-   "component": "Confirmation",
-   "part": "approve",
-   "status": "preview",
-   "kind": "part",
-   "description": "Approving: give it an `on.press` action.",
-   "props": {},
-   "children": "none",
-   "accepts": [],
-   "parent": "Confirmation",
-   "slots": {},
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "Confirmation.deny",
-   "component": "Confirmation",
-   "part": "deny",
-   "status": "preview",
-   "kind": "part",
-   "description": "Denying: give it an `on.press` action.",
-   "props": {},
-   "children": "none",
-   "accepts": [],
-   "parent": "Confirmation",
-   "slots": {},
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "Confirmation.edit",
-   "component": "Confirmation",
-   "part": "edit",
-   "status": "preview",
-   "kind": "part",
-   "description": "Editing before approving, shown when present: give it an `on.press` action.",
-   "props": {},
-   "children": "none",
-   "accepts": [],
-   "parent": "Confirmation",
-   "slots": {},
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "ResponseError",
-   "component": "ResponseError",
-   "status": "preview",
-   "kind": "content",
-   "description": "A response that failed: what went wrong and, when `retryable`, a Retry button (give it an `on.press` action).",
-   "props": {
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "message": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "details": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Technical details, shown as text behind a disclosure.",
-     "source": "runtime"
-    },
-    "retryable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether Retry is offered.",
-     "source": "runtime"
-    },
-    "retrying": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether a retry is under way (the owner's).",
-     "source": "runtime"
-    },
-    "announce": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it announces itself, assertively, when it appears.",
-     "source": "runtime"
-    },
-    "headingLevel": {
-     "type": {
-      "type": "number",
-      "enum": [
-       2,
-       3,
-       4,
-       5,
-       6
-      ]
-     },
-     "description": "The heading's level.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change",
-    "press"
-   ]
-  },
-  {
-   "name": "WorkingStatus",
-   "component": "WorkingStatus",
-   "status": "preview",
-   "kind": "content",
-   "description": "Says the model is working while `active`.",
-   "props": {
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What it is doing.",
-     "source": "runtime"
-    },
-    "active": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "startedAt": {
-     "type": {
-      "type": "number"
-     },
-     "description": "When the work started, in epoch milliseconds: the elapsed count starts there.",
-     "source": "runtime"
-    },
-    "showElapsed": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the elapsed seconds show.",
-     "source": "runtime"
-    },
-    "remindEvery": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Milliseconds of silence after which \"Still working\" is said; `0`: never.",
-     "source": "runtime"
-    },
-    "minLabelInterval": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The least time, in milliseconds, between two labels shown.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "TaskList",
-   "component": "TaskList",
-   "status": "preview",
-   "kind": "content",
-   "description": "The model's plan: tasks with their status, each with its subtasks.",
-   "props": {
-    "tasks": {
-     "type": {
-      "type": "json"
-     },
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The heading.",
-     "source": "runtime"
-    },
-    "announce": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "none",
-       "all",
-       "failures"
-      ]
-     },
-     "description": "What is said: failures and the end, also each task done, or nothing.",
-     "source": "runtime"
-    },
-    "headingLevel": {
-     "type": {
-      "type": "number",
-      "enum": [
-       2,
-       3,
-       4,
-       5,
-       6
-      ]
-     },
-     "description": "The heading's level.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "TaskList.item"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "TaskList.item",
-   "component": "TaskList",
-   "part": "item",
-   "status": "preview",
-   "kind": "part",
-   "description": "One task; its item children are its subtasks.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "status": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "done",
-       "pending",
-       "failed",
-       "in-progress"
-      ]
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "detail": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "TaskList.item"
-   ],
-   "parent": "TaskList",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Citations",
-   "component": "Citations",
-   "status": "preview",
-   "kind": "content",
-   "description": "The numbered list of the sources a response cites.",
-   "props": {
-    "sources": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The message's sources.",
-     "source": "runtime"
-    },
-    "numbers": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Each source's number.",
-     "source": "runtime"
-    },
-    "linkTarget": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "_self",
-       "_blank"
-      ]
-     },
-     "source": "runtime"
-    },
-    "allowedProtocols": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "Citations.source"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Citations.source",
-   "component": "Citations",
-   "part": "source",
-   "status": "preview",
-   "kind": "part",
-   "description": "One source: a `url` or a `title`, at least.",
-   "props": {
-    "type": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "source"
-      ]
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "sourceId": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "kind": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "file",
-       "web",
-       "artifact"
-      ]
-     },
-     "source": "runtime"
-    },
-    "url": {
-     "type": {
-      "type": "string",
-      "format": "url"
-     },
-     "description": "One of `url` and `title` is required.",
-     "source": "runtime"
-    },
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "snippet": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "mediaType": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "Citations",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "SourceCard",
-   "component": "SourceCard",
-   "status": "preview",
-   "kind": "content",
-   "description": "One source as a card: a `url` or a `title`, at least; a link when it has a url.",
-   "props": {
-    "source": {
-     "type": {
-      "type": "json"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "linkTarget": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "_self",
-       "_blank"
-      ]
-     },
-     "source": "runtime"
-    },
-    "allowedProtocols": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `icon` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "type": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "source"
-      ]
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "sourceId": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "kind": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "file",
-       "web",
-       "artifact"
-      ]
-     },
-     "source": "runtime"
-    },
-    "url": {
-     "type": {
-      "type": "string",
-      "format": "url"
-     },
-     "description": "One of `url` and `title` is required.",
-     "source": "runtime"
-    },
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "snippet": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "mediaType": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": []
-  },
-  {
-   "name": "MessageFeedback",
-   "component": "MessageFeedback",
-   "status": "preview",
-   "kind": "control",
-   "description": "Thumbs up or down on a response, with reasons and a comment: give it an `on.submit` action; its handler gets `value`, `reasons` and `comment`.",
-   "props": {
-    "reasons": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Ready-made reasons to choose from.",
-     "source": "runtime"
-    },
-    "askReasonFor": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "none",
-       "both",
-       "down"
-      ]
-     },
-     "description": "Which value asks for a reason.",
-     "source": "runtime"
-    },
-    "comment": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the form has a comment field.",
-     "source": "runtime"
-    },
-    "upIcon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `upIcon` slot.",
-     "source": "runtime"
-    },
-    "downIcon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `downIcon` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "up",
-       "down"
-      ]
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "nodes",
-   "accepts": [
-    "MessageFeedback.reason"
-   ],
-   "slots": {
-    "upIcon": [
-     "@flow"
-    ],
-    "downIcon": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change",
-    "submit"
-   ]
-  },
-  {
-   "name": "MessageFeedback.reason",
-   "component": "MessageFeedback",
-   "part": "reason",
-   "status": "preview",
-   "kind": "part",
-   "description": "One reason the person may give.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "parent": "MessageFeedback",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Editor",
-   "component": "Editor",
-   "status": "ecosystem",
-   "kind": "control",
-   "description": "Rich text the person writes, with a toolbar. A document cannot read it: `change` only says that it changed.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Controlled HTML content.",
-     "source": "runtime"
-    },
-    "defaultValue": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Uncontrolled initial HTML content.",
-     "source": "runtime"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Text shown when the editor is empty.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Disables editing and dims the editor.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The editor's accessible name: of the group around it and of the editable area itself.",
-     "source": "runtime"
-    },
-    "extensions": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Additional Tiptap extensions to merge with the built-ins.",
-     "source": "runtime"
-    },
-    "toolbar": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string",
-        "enum": [
-         "default",
-         "minimal"
-        ]
-       },
-       {
-        "type": "array",
-        "items": {
-         "type": "string",
-         "enum": [
-          "blockquote",
-          "code",
-          "h1",
-          "h2",
-          "h3",
-          "link",
-          "image",
-          "separator",
-          "strike",
-          "bold",
-          "italic",
-          "bulletList",
-          "orderedList",
-          "codeBlock",
-          "undo",
-          "redo"
-         ]
-        }
-       }
-      ]
-     },
-     "description": "Toolbar configuration: item list, `\"default\"`, or `\"minimal\"`.",
-     "source": "runtime"
-    },
-    "bubbleMenu": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Show a floating toolbar above selected text.",
-     "source": "runtime"
-    },
-    "codeHighlighting": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Syntax-highlight code blocks with lowlight.",
-     "source": "runtime"
-    },
-    "showCount": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Show character / word count below the editor.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change"
-   ],
-   "reactOnly": true
-  },
-  {
-   "name": "DataTable",
-   "component": "DataTable",
-   "status": "ecosystem",
-   "kind": "content",
-   "description": "A table of `data`, rows that are flat records (text, numbers, true or false, or null), with its `columns`: each names its row key by `accessorKey` and its heading by `header`, and a cell shows its value as text. The person sorts, searches and pages it: `change` says that they did; a row's `press` gets the row as its values.",
-   "props": {
-    "data": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Array of row objects rendered into the table.",
-     "required": true,
-     "source": "runtime"
-    },
-    "columns": {
-     "type": {
-      "type": "json"
-     },
-     "description": "TanStack Table column definitions (with `accessorKey` / `header` / optional `cell`).",
-     "required": true,
-     "source": "runtime"
-    },
-    "searchable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Renders a global search input above the table.",
-     "source": "runtime"
-    },
-    "searchPlaceholder": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Placeholder for the global search input.",
-     "source": "runtime"
-    },
-    "selectable": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Renders a checkbox column and enables row selection.",
-     "source": "runtime"
-    },
-    "pageSize": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Rows per page for paginated mode.",
-     "source": "runtime"
-    },
-    "pageSizeOptions": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "number"
-      }
-     },
-     "description": "Page-size options shown in the footer picker.",
-     "source": "runtime"
-    },
-    "emptyText": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Content shown when there are no rows.",
-     "source": "runtime"
-    },
-    "manualPagination": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Server-side mode: when true, the component will NOT apply pagination/sort/filter to `data`.",
-     "source": "runtime"
-    },
-    "manualSorting": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "When true, disables client sorting so the consumer can drive it from the server.",
-     "source": "runtime"
-    },
-    "manualFiltering": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "When true, disables client filtering so the consumer can drive it from the server.",
-     "source": "runtime"
-    },
-    "rowCount": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Total row count for server-side pagination (required when manualPagination is true).",
-     "source": "runtime"
-    },
-    "loading": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Loading state — renders a spinner row in the table body.",
-     "source": "runtime"
-    },
-    "loadingText": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Label shown next to the spinner in the loading row.",
-     "source": "runtime"
-    },
-    "density": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "dense",
-       "comfortable"
-      ]
-     },
-     "description": "Row density.",
-     "source": "runtime"
-    },
-    "stickyHeader": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Sticky table header on scroll.",
-     "source": "runtime"
-    },
-    "enableColumnResizing": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Enable column resizing (drag handle on header).",
-     "source": "runtime"
-    },
-    "enableColumnPinning": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Enable column pinning (via column.meta.pinned or state).",
-     "source": "runtime"
-    },
-    "enableColumnVisibility": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Enable column visibility toggle menu.",
-     "source": "runtime"
-    },
-    "enableColumnFilters": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Enable per-column filter row.",
-     "source": "runtime"
-    },
-    "enableExpanding": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Enable row expansion.",
-     "source": "runtime"
-    },
-    "virtualize": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Enable row virtualization (non-paginated mode).",
-     "source": "runtime"
-    },
-    "estimatedRowHeight": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Estimated row height in px (used only when `virtualize`).",
-     "source": "runtime"
-    },
-    "virtualHeight": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Visible viewport height for virtualized mode.",
-     "source": "runtime"
-    },
-    "data-testid": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Test id forwarded to the table wrapper.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "emptyText": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change",
-    "press"
-   ],
-   "reactOnly": true,
-   "example": {
-    "data": [
-     {
-      "name": "Ada",
-      "role": "Engineer"
-     },
-     {
-      "name": "Grace",
-      "role": "Admiral"
-     }
-    ],
-    "columns": [
-     {
-      "accessorKey": "name",
-      "header": "Name"
-     },
-     {
-      "accessorKey": "role",
-      "header": "Role"
-     }
-    ]
-   }
-  },
-  {
-   "name": "Chart",
-   "component": "Chart",
-   "status": "ecosystem",
-   "kind": "content",
-   "description": "A chart of `data`, rows that are flat records (text, numbers, true or false, or null): `kind` picks it; each of `dataKeys` is a series, `xKey` the row key of its categories. A pie or donut draws the first of `dataKeys`, one slice per row named by `xKey`; a radar chart's axes are `xKey`.",
-   "props": {
-    "kind": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "bar",
-       "line",
-       "area",
-       "pie",
-       "donut",
-       "radar"
-      ]
-     },
-     "description": "Which chart draws the data.",
-     "required": true,
-     "source": "adapter"
-    },
-    "data": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Array of data rows; each row is a record keyed by `xKey` plus each `dataKeys` entry.",
-     "required": true,
-     "source": "runtime"
-    },
-    "dataKeys": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "description": "Keys within each row used as series (one line/bar/area per key).",
-     "required": true,
-     "source": "runtime"
-    },
-    "xKey": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Key within each row used for the x-axis category.",
-     "source": "runtime"
-    },
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Chart title rendered above the plot and used as `aria-label` fallback.",
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Secondary description rendered under the title.",
-     "source": "runtime"
-    },
-    "height": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Plot height in pixels.",
-     "source": "runtime"
-    },
-    "colors": {
-     "type": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "description": "Palette for series colors.",
-     "source": "runtime"
-    },
-    "stacked": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "boolean"
-       }
-      ]
-     },
-     "description": "When true, stacks all series under a shared `stackId`.",
-     "source": "runtime"
-    },
-    "showBrush": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Render a Recharts Brush under the plot for zoom / pan.",
-     "source": "runtime"
-    },
-    "emptyState": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Node rendered when `data` is empty.",
-     "source": "runtime"
-    },
-    "tooltip": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Replace the default tooltip.",
-     "source": "runtime"
-    },
-    "legend": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Replace the default legend.",
-     "source": "runtime"
-    }
-   },
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "title": [
-     "@flow"
-    ],
-    "description": [
-     "@flow"
-    ],
-    "emptyState": [
-     "@flow"
-    ],
-    "tooltip": [
-     "@flow"
-    ],
-    "legend": [
-     "@flow"
-    ]
-   },
-   "events": [],
-   "reactOnly": true,
-   "example": {
-    "kind": "bar",
-    "data": [
-     {
-      "month": "Jan",
-      "sales": 12
-     },
-     {
-      "month": "Feb",
-      "sales": 18
-     },
-     {
-      "month": "Mar",
-      "sales": 15
-     }
-    ],
-    "dataKeys": [
-     "sales"
-    ],
-    "xKey": "month"
-   }
-  },
-  {
-   "name": "StackItem",
-   "component": "StackItem",
-   "status": "stable",
-   "kind": "layout",
-   "description": "A child of a Stack with its own share of the line.",
-   "props": {
-    "as": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "span"
-      ]
-     },
-     "description": "`span`: drawn on a <span>, where only words may stand (a title's slot).",
-     "source": "adapter"
-    },
-    "asChild": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "It is its one child, not an element around it: a Card so fills the item's cell. The child is one node that is always there.",
-     "source": "adapter"
-    },
-    "grow": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The share of the stack's free space it takes, CSS `flex-grow`: 0 or more (`1` beside items at 0 takes all of it).",
-     "source": "runtime"
-    },
-    "shrink": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How much it gives up when the stack has too little room, CSS `flex-shrink`: 0 or more (`0` keeps its size).",
-     "source": "runtime"
-    },
-    "basis": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number",
-        "enum": [
-         0,
-         0.5,
-         1,
-         1.5,
-         2,
-         2.5,
-         3,
-         3.5,
-         4,
-         5,
-         6,
-         8,
-         10,
-         12,
-         16,
-         20,
-         24
-        ]
-       }
-      ]
-     },
-     "description": "Its size on the main axis before growing or shrinking, CSS `flex-basis`: `auto` (its own size), `content`, `max-content`, `min-content`, `fit-content`, a step of the spacing scale (`--wui-spacing-<step>`; `0` for none), or any CSS size (`20rem`).",
-     "source": "runtime"
-    },
-    "alignSelf": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "normal",
-       "start",
-       "end",
-       "flex-start",
-       "flex-end",
-       "stretch",
-       "self-start",
-       "self-end",
-       "baseline",
-       "first baseline",
-       "last baseline",
-       "auto"
-      ]
-     },
-     "description": "Where it sits on the cross axis, CSS `align-self`, over its stack's `alignItems`.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "GridItem",
-   "component": "GridItem",
-   "status": "stable",
-   "kind": "layout",
-   "description": "A child of a Grid with its own cells.",
-   "props": {
-    "as": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "span"
-      ]
-     },
-     "description": "`span`: drawn on a <span>, where only words may stand (a title's slot).",
-     "source": "adapter"
-    },
-    "asChild": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "It is its one child, not an element around it: a Card so fills the item's cell. The child is one node that is always there.",
-     "source": "adapter"
-    },
-    "column": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Where it is placed among the columns, CSS `grid-column` as written: a line, a span, or both (`\"2\"`, `\"span 2\"`, `\"1 / -1\"` for every column, `\"2 / span 3\"`).",
-     "source": "runtime"
-    },
-    "row": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Where it is placed among the rows, CSS `grid-row` as written: a line, a span, or both (`\"2\"`, `\"span 2\"`, `\"1 / -1\"` for every row, `\"2 / span 3\"`).",
-     "source": "runtime"
-    },
-    "columnSpan": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many columns it spans from where it is placed, CSS `grid-column` as `span n`: a whole number above 0.",
-     "source": "runtime"
-    },
-    "rowSpan": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many rows it spans from where it is placed, CSS `grid-row` as `span n`: a whole number above 0.",
-     "source": "runtime"
-    },
-    "area": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The named area it fills, CSS `grid-area` with one of its grid's `templateAreas` names (`\"main\"`).",
-     "source": "runtime"
-    },
-    "justifySelf": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "normal",
-       "start",
-       "end",
-       "stretch",
-       "self-start",
-       "self-end",
-       "baseline",
-       "first baseline",
-       "last baseline",
-       "auto"
-      ]
-     },
-     "description": "Where it sits in its area along the inline axis (a row), CSS `justify-self`, over its grid's `justifyItems`; `start` / `end` follow the writing direction.",
-     "source": "runtime"
-    },
-    "alignSelf": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "normal",
-       "start",
-       "end",
-       "stretch",
-       "self-start",
-       "self-end",
-       "baseline",
-       "first baseline",
-       "last baseline",
-       "auto"
-      ]
-     },
-     "description": "Where it sits in its area along the block axis (a column), CSS `align-self`, over its grid's `alignItems`.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "List",
-   "component": "List",
-   "status": "stable",
-   "kind": "layout",
-   "description": "A list of ListItems, one under another.",
-   "props": {
-    "density": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "dense",
-       "relaxed",
-       "comfortable"
-      ]
-     },
-     "description": "How much room its rows take.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the items are, for a screen reader.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "ListGroup",
-   "component": "ListGroup",
-   "status": "stable",
-   "kind": "layout",
-   "description": "ListItems under one label.",
-   "props": {
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name over the items, theirs for a screen reader too; the `label` slot can stand in for it (a Heading).",
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What is said of them, under the items: what the settings do.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {
-    "label": [
-     "@flow"
-    ],
-    "description": [
-     "@flow"
-    ]
-   },
-   "events": []
-  },
-  {
-   "name": "ListItem",
-   "component": "ListItem",
-   "status": "stable",
-   "kind": "content",
-   "description": "One row: leading, title, description, meta, trailing. `press` is a press on the row.",
-   "props": {
-    "href": {
-     "type": {
-      "type": "string",
-      "format": "url"
-     },
-     "description": "Where it leads: its title is a link, and a press anywhere on the item follows it.",
-     "source": "runtime"
-    },
-    "external": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether that leads off the site: it opens in a new tab.",
-     "source": "runtime"
-    },
-    "checked": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the setting it stands for is on: the item is a switch then, and a press anywhere on it asks for the other state.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Out of reach: it cannot be chosen, nor swiped.",
-     "source": "runtime"
-    },
-    "selected": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
-     "source": "runtime"
-    },
-    "current": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
-     "source": "runtime"
-    },
-    "expanded": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether what a press on it opens below it is open now: said to a screen reader on its title.",
-     "source": "runtime"
-    },
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the item is; the `title` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Smaller text under the title; the `description` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the setting it stands for is now, in faint text at its end.",
-     "source": "runtime"
-    },
-    "chevron": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The sign at its end that a press goes on from here: to a page, a choice.",
-     "source": "runtime"
-    },
-    "titleLines": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The most lines the title takes, the rest cut with an ellipsis.",
-     "source": "runtime"
-    },
-    "descriptionLines": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The most lines the description takes, the rest cut with an ellipsis.",
-     "source": "runtime"
-    },
-    "padding": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       0.5,
-       1,
-       1.5,
-       2,
-       2.5,
-       3,
-       3.5,
-       4,
-       5,
-       6,
-       8,
-       10,
-       12,
-       16,
-       20,
-       24
-      ]
-     },
-     "description": "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`).",
-     "source": "runtime"
-    },
-    "read": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it was opened before: its title is fainter.",
-     "source": "runtime"
-    },
-    "unlined": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A row without the thin line over it, where a picture at its start keeps the rows apart.",
-     "source": "runtime"
-    },
-    "density": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "dense",
-       "relaxed",
-       "comfortable"
-      ]
-     },
-     "description": "The room a row takes, over its List's.",
-     "source": "runtime"
-    },
-    "status": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "success",
-       "warning",
-       "neutral"
-      ]
-     },
-     "description": "A dot before its description, in the color of how the thing it stands for is.",
-     "source": "runtime"
-    },
-    "metaWidth": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "The width kept for `meta`, whether it has any: for rows that share no List, a virtual list's.",
-     "source": "runtime"
-    },
-    "trailingWidth": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "The width kept for `trailing`, whether it has any: for rows that share no List, a virtual list's.",
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "row",
-       "bare",
-       "cover"
-      ]
-     },
-     "source": "runtime"
-    },
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "warning",
-       "default"
-      ]
-     },
-     "source": "runtime"
-    },
-    "leading": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `leading` slot.",
-     "source": "runtime"
-    },
-    "meta": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `meta` slot.",
-     "source": "runtime"
-    },
-    "trailing": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `trailing` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {
-    "title": [
-     "@flow"
-    ],
-    "description": [
-     "@flow"
-    ],
-    "leading": [
-     "@flow"
-    ],
-    "meta": [
-     "@flow"
-    ],
-    "trailing": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "FeedCard",
-   "component": "FeedCard",
-   "status": "stable",
-   "kind": "content",
-   "description": "One entry of a feed: byline, title, a text that folds, media, facts, actions. `press` is a press on the entry.",
-   "props": {
-    "textOpen": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The owner's textOpen, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "defaultTextOpen": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether all of the text shows at first.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Out of reach: it cannot be chosen, nor swiped.",
-     "source": "runtime"
-    },
-    "href": {
-     "type": {
-      "type": "string",
-      "format": "url"
-     },
-     "description": "Where it leads: its title is a link, and a press anywhere on the item follows it.",
-     "source": "runtime"
-    },
-    "external": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether that leads off the site: it opens in a new tab.",
-     "source": "runtime"
-    },
-    "selected": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
-     "source": "runtime"
-    },
-    "current": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
-     "source": "runtime"
-    },
-    "expanded": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether what a press on it opens below it is open now: said to a screen reader on its title.",
-     "source": "runtime"
-    },
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the entry is; the `title` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "titleLines": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The most lines the title takes.",
-     "source": "runtime"
-    },
-    "author": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Who wrote it.",
-     "source": "runtime"
-    },
-    "source": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Where it is from, after the author.",
-     "source": "runtime"
-    },
-    "time": {
-     "type": {
-      "type": "string"
-     },
-     "description": "When it was written, in words.",
-     "source": "runtime"
-    },
-    "text": {
-     "type": {
-      "type": "string"
-     },
-     "description": "How it begins; the `text` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "textLines": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The lines the text is folded to.",
-     "source": "runtime"
-    },
-    "mediaRatio": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "The shape kept for the `media`, width by height (\"4 / 3\", 1.5): its place is there before a picture is.",
-     "source": "runtime"
-    },
-    "mediaLabel": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Small text on the media: how long a clip is, \"+6\" for more pictures.",
-     "source": "runtime"
-    },
-    "progress": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How far the reader came with it, 0 to 1: a line under the media.",
-     "source": "runtime"
-    },
-    "facts": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Small text at its foot; the `facts` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "read": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it was opened before: its title is fainter.",
-     "source": "runtime"
-    },
-    "tint": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A color that shines over it from its corner: its site's.",
-     "source": "runtime"
-    },
-    "density": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "row",
-       "full",
-       "tile"
-      ]
-     },
-     "source": "runtime"
-    },
-    "avatar": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `avatar` slot.",
-     "source": "runtime"
-    },
-    "byline": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `byline` slot.",
-     "source": "runtime"
-    },
-    "media": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `media` slot.",
-     "source": "runtime"
-    },
-    "actions": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `actions` slot.",
-     "source": "runtime"
-    },
-    "cover": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `cover` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {
-    "title": [
-     "@flow"
-    ],
-    "text": [
-     "@flow"
-    ],
-    "facts": [
-     "@flow"
-    ],
-    "avatar": [
-     "@flow"
-    ],
-    "byline": [
-     "@flow"
-    ],
-    "media": [
-     "@flow"
-    ],
-    "actions": [
-     "@flow"
-    ],
-    "cover": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "HeroCard",
-   "component": "HeroCard",
-   "status": "stable",
-   "kind": "layout",
-   "description": "The large card a page opens with: a picture as its ground, a title, words, progress, up to three actions.",
-   "props": {
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its heading; the `title` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "headingLevel": {
-     "type": {
-      "type": "number",
-      "enum": [
-       1,
-       2,
-       3,
-       4,
-       5,
-       6
-      ]
-     },
-     "description": "The heading's level in the page's outline.",
-     "source": "runtime"
-    },
-    "eyebrow": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A few words over the title: what kind it is.",
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The words under the title, three lines of them.",
-     "source": "runtime"
-    },
-    "progress": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How far along it is, 0 to 1.",
-     "source": "runtime"
-    },
-    "progressLabel": {
-     "type": {
-      "type": "string"
-     },
-     "description": "How far along it is in words (\"12 minutes left\"), read and shown.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "md",
-       "lg"
-      ]
-     },
-     "description": "`lg` keeps a height of its own for its picture, by the window's.",
-     "source": "runtime"
-    },
-    "soft": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its picture is a ground of colour and no more: blurred, for a cover shown whole in `leading`.",
-     "source": "runtime"
-    },
-    "tint": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Without a picture: the color of its ground.",
-     "source": "runtime"
-    },
-    "picture": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `picture` slot.",
-     "source": "runtime"
-    },
-    "corner": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `corner` slot.",
-     "source": "runtime"
-    },
-    "leading": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `leading` slot.",
-     "source": "runtime"
-    },
-    "actions": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `actions` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {
-    "title": [
-     "@flow"
-    ],
-    "eyebrow": [
-     "@flow"
-    ],
-    "description": [
-     "@flow"
-    ],
-    "picture": [
-     "@flow"
-    ],
-    "corner": [
-     "@flow"
-    ],
-    "leading": [
-     "@flow"
-    ],
-    "actions": [
-     "@flow"
-    ]
-   },
-   "events": []
-  },
-  {
-   "name": "CommentThread",
-   "component": "CommentThread",
-   "status": "stable",
-   "kind": "content",
-   "description": "Comments and the answers to them (`comments`, bound to the data), in a ScrollArea. `press`: the answers of a comment that are not loaded were asked for, `value` its ID. `more`: the end came near.",
-   "props": {
-    "comments": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The comments that answer none, each with its answers.",
-     "required": true,
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the rows are, for a screen reader.",
-     "source": "runtime"
-    },
-    "openLevels": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many levels are open until the reader folds or opens one.",
-     "source": "runtime"
-    },
-    "folds": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The owner's folds, while it holds one: shown as given, and changes are only reported.",
-     "source": "runtime"
-    },
-    "defaultFolds": {
-     "type": {
-      "type": "json"
-     },
-     "description": "What the reader folded (`true`) or opened (`false`) at first, by the comment's ID.",
-     "source": "runtime"
-    },
-    "sorts": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The orders to choose from; none is offered of fewer than two.",
-     "source": "runtime"
-    },
-    "overscan": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many screens of rows are on the page above the view, and below it.",
-     "source": "runtime"
-    },
-    "hideHeader": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Leaves out the line with the number of comments and their order.",
-     "source": "runtime"
-    },
-    "sort": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "sort",
-   "children": "none",
-   "accepts": [],
-   "slots": {},
-   "events": [
-    "change",
-    "press",
-    "more"
-   ]
-  },
-  {
-   "name": "MediaItem",
-   "component": "MediaItem",
-   "status": "stable",
-   "kind": "content",
-   "description": "A ListItem led by a picture (`src`), or by what fills its `image` slot.",
-   "props": {
-    "src": {
-     "type": {
-      "type": "string",
-      "format": "image"
-     },
-     "description": "The picture's address.",
-     "source": "adapter"
-    },
-    "alt": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the picture shows; empty when the title says it.",
-     "source": "adapter"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string",
-      "format": "image"
-     },
-     "description": "A small picture shown until it loads.",
-     "source": "adapter"
-    },
-    "fallbackText": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Shown in the picture's place without one.",
-     "source": "adapter"
-    },
-    "badge": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A mark over the picture.",
-     "source": "adapter"
-    },
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "ratio": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "Defaults to a square; the ratio is width divided by height.",
-     "source": "runtime"
-    },
-    "width": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "Rows reserve 64px; bare and cover variants fill their track.",
-     "source": "runtime"
-    },
-    "fit": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "auto",
-       "cover",
-       "contain"
-      ]
-     },
-     "source": "runtime"
-    },
-    "progress": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Completion as a fraction, not a percent.",
-     "source": "runtime"
-    },
-    "progressLabel": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "meta": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `meta` slot.",
-     "source": "runtime"
-    },
-    "color": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "warning",
-       "default"
-      ]
-     },
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    },
-    "status": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "success",
-       "warning",
-       "neutral"
-      ]
-     },
-     "description": "A dot before its description, in the color of how the thing it stands for is.",
-     "source": "runtime"
-    },
-    "padding": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       0.5,
-       1,
-       1.5,
-       2,
-       2.5,
-       3,
-       3.5,
-       4,
-       5,
-       6,
-       8,
-       10,
-       12,
-       16,
-       20,
-       24
-      ]
-     },
-     "description": "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`).",
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "row",
-       "bare",
-       "cover"
-      ]
-     },
-     "source": "runtime"
-    },
-    "href": {
-     "type": {
-      "type": "string",
-      "format": "url"
-     },
-     "description": "Where it leads: its title is a link, and a press anywhere on the item follows it.",
-     "source": "runtime"
-    },
-    "external": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether that leads off the site: it opens in a new tab.",
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Out of reach: it cannot be chosen, nor swiped.",
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the setting it stands for is now, in faint text at its end.",
-     "source": "runtime"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Smaller text under the title; the `description` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "checked": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether the setting it stands for is on: the item is a switch then, and a press anywhere on it asks for the other state.",
-     "source": "runtime"
-    },
-    "expanded": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether what a press on it opens below it is open now: said to a screen reader on its title.",
-     "source": "runtime"
-    },
-    "selected": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
-     "source": "runtime"
-    },
-    "density": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "dense",
-       "relaxed",
-       "comfortable"
-      ]
-     },
-     "description": "The room a row takes, over its List's.",
-     "source": "runtime"
-    },
-    "chevron": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The sign at its end that a press goes on from here: to a page, a choice.",
-     "source": "runtime"
-    },
-    "current": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
-     "source": "runtime"
-    },
-    "descriptionLines": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The most lines the description takes, the rest cut with an ellipsis.",
-     "source": "runtime"
-    },
-    "metaWidth": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "The width kept for `meta`, whether it has any: for rows that share no List, a virtual list's.",
-     "source": "runtime"
-    },
-    "read": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it was opened before: its title is fainter.",
-     "source": "runtime"
-    },
-    "titleLines": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The most lines the title takes, the rest cut with an ellipsis.",
-     "source": "runtime"
-    },
-    "trailing": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `trailing` slot.",
-     "source": "runtime"
-    },
-    "trailingWidth": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "The width kept for `trailing`, whether it has any: for rows that share no List, a virtual list's.",
-     "source": "runtime"
-    },
-    "unlined": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "A row without the thin line over it, where a picture at its start keeps the rows apart.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {
-    "image": [
-     "@flow"
-    ],
-    "title": [
-     "@flow"
-    ],
-    "meta": [
-     "@flow"
-    ],
-    "description": [
-     "@flow"
-    ],
-    "trailing": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "LoadState",
-   "component": "LoadState",
-   "status": "stable",
-   "kind": "content",
-   "description": "What stands in the place of content that is loading, empty, failed or offline: its children once `state` is ready. `press` is its retry.",
-   "props": {
-    "title": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What happened.",
-     "source": "adapter"
-    },
-    "description": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What to do about it.",
-     "source": "adapter"
-    },
-    "headingLevel": {
-     "type": {
-      "type": "number",
-      "enum": [
-       1,
-       2,
-       3,
-       4,
-       5,
-       6
-      ]
-     },
-     "description": "The title's heading level.",
-     "source": "adapter"
-    },
-    "retryLabel": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The retry button's text; `press` answers it.",
-     "source": "adapter"
-    },
-    "retrying": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "The retry is under way.",
-     "source": "adapter"
-    },
-    "compact": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "In one line.",
-     "source": "adapter"
-    },
-    "announce": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Speaks it when it appears.",
-     "source": "adapter"
-    },
-    "state": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "loading",
-       "error",
-       "ready",
-       "empty",
-       "offline"
-      ]
-     },
-     "required": true,
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {
-    "visual": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "FilterBar",
-   "component": "FilterBar",
-   "status": "stable",
-   "kind": "control",
-   "description": "Filters to press, one or (`multiple`) several at once. `press`: the one chosen was pressed again.",
-   "props": {
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Accessible group name, e.g.",
-     "required": true,
-     "source": "runtime"
-    },
-    "items": {
-     "type": {
-      "type": "json"
-     },
-     "required": true,
-     "source": "runtime"
-    },
-    "overflow": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "wrap",
-       "scroll"
-      ]
-     },
-     "description": "Wrap by default.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md"
-      ]
-     },
-     "source": "runtime"
-    },
-    "gap": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       0.5,
-       1,
-       1.5,
-       2,
-       2.5,
-       3,
-       3.5,
-       4,
-       5,
-       6,
-       8,
-       10,
-       12,
-       16,
-       20,
-       24
-      ]
-     },
-     "source": "runtime"
-    },
-    "disabled": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "busy": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "While applying changes, keep focus and refuse further choices.",
-     "source": "runtime"
-    },
-    "empty": {
-     "type": {
-      "type": "string"
-     },
-     "source": "runtime"
-    },
-    "trailing": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Optional adjacent control such as Reset or Show more.",
-     "source": "runtime"
-    },
-    "multiple": {
-     "type": {
-      "type": "boolean"
-     },
-     "source": "runtime"
-    },
-    "value": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       },
-       {
-        "type": "array",
-        "items": {
-         "type": "string"
-        }
-       },
-       {
-        "type": "array",
-        "items": {
-         "type": "number"
-        }
-       }
-      ]
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "value",
-   "children": "none",
-   "accepts": [],
-   "slots": {
-    "empty": [
-     "@flow"
-    ],
-    "trailing": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "change",
-    "press"
-   ]
-  },
-  {
-   "name": "Image",
-   "component": "Image",
-   "status": "stable",
-   "kind": "content",
-   "description": "A picture that holds its place while it loads. `press` is its retry.",
-   "props": {
-    "src": {
-     "type": {
-      "type": "string",
-      "format": "image"
-     },
-     "description": "The picture.",
-     "source": "runtime"
-    },
-    "srcSet": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The same picture in other sizes, for the browser to choose from.",
-     "source": "runtime"
-    },
-    "placeholder": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A colour or the `data:` URL of a tiny picture, blurred to fill the frame until the picture is decoded.",
-     "source": "runtime"
-    },
-    "sizes": {
-     "type": {
-      "type": "string"
-     },
-     "description": "How wide the picture is shown, for the browser to choose from `srcSet`.",
-     "source": "runtime"
-    },
-    "alt": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the picture shows.",
-     "source": "runtime"
-    },
-    "ratio": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "The frame's width over its height: `3 / 4`, or `\"16 / 9\"`.",
-     "source": "runtime"
-    },
-    "fit": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "auto",
-       "cover",
-       "contain"
-      ]
-     },
-     "description": "How a picture of another shape sits in the frame: whole (`contain`), or filling it and cut (`cover`).",
-     "source": "runtime"
-    },
-    "position": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The part of the picture a cut keeps, as CSS `object-position`: `\"50% 30%\"`.",
-     "source": "runtime"
-    },
-    "loading": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "lazy",
-       "eager"
-      ]
-     },
-     "description": "`lazy` waits until the picture is near the screen.",
-     "source": "runtime"
-    },
-    "priority": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "For a picture the page is about: it is loaded at once, before the others.",
-     "source": "runtime"
-    },
-    "width": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "Its width: pixels, or a CSS length.",
-     "source": "runtime"
-    },
-    "fallbackText": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A name written in the place of a picture there is none of, or that did not load; the `fallback` slot can stand in for it.",
-     "source": "runtime"
-    },
-    "fallbackDirection": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical"
-      ]
-     },
-     "description": "How `fallbackText` is written: across, or down as on a book, its first eight letters.",
-     "source": "runtime"
-    },
-    "fallbackTone": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "name",
-       "default"
-      ]
-     },
-     "description": "The colour behind `fallbackText`: the frame's own, or one of eight, always the same for the same name.",
-     "source": "runtime"
-    },
-    "badge": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A few words in its top corner: how many, how long.",
-     "source": "runtime"
-    },
-    "badgeTone": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "default",
-       "danger"
-      ]
-     },
-     "description": "`danger` for what is about to end.",
-     "source": "runtime"
-    },
-    "progress": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How far the reader has got, from 0 to 1: a line along its bottom edge, none at 0.",
-     "source": "runtime"
-    },
-    "soft": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Out of focus and dimmed: the ground of the words that lie on it, in its own colors.",
-     "source": "runtime"
-    },
-    "scrim": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How much it is darkened, from 0 to 1, for what lies on it to be read.",
-     "source": "runtime"
-    },
-    "radius": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "base",
-       "sm",
-       "md",
-       "lg",
-       "none",
-       "full"
-      ]
-     },
-     "source": "runtime"
-    },
-    "fade": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "none",
-       "bottom"
-      ]
-     },
-     "source": "runtime"
-    },
-    "ground": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sunken",
-       "white"
-      ]
-     },
-     "source": "runtime"
-    },
-    "fallback": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `fallback` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {
-    "badge": [
-     "@flow"
-    ],
-    "fallback": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "Collapse",
-   "component": "Collapse",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Opens and closes what it holds in its place, by `open`.",
-   "props": {
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether what it holds shows.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "Prose",
-   "component": "Prose",
-   "status": "stable",
-   "kind": "content",
-   "description": "Running text at a reading measure.",
-   "props": {
-    "mark": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The words to mark, as the sentence being read aloud: `from` one character up to another, counted through the article's text, where a paragraph follows another with nothing between.",
-     "source": "runtime"
-    },
-    "phrases": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Its phrases, counted as `mark` is, for one that comes with them: `onPhrase` then tells the place in this list.",
-     "source": "runtime"
-    },
-    "wrap": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "anywhere",
-       "pre-wrap"
-      ]
-     },
-     "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
-     "source": "runtime"
-    },
-    "fontFamily": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "display",
-       "sans",
-       "serif",
-       "mono"
-      ]
-     },
-     "description": "Font family for the article.",
-     "source": "runtime"
-    },
-    "leading": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "normal",
-       "tight",
-       "relaxed",
-       "loose",
-       "snug"
-      ]
-     },
-     "description": "Line height from the type scale.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string",
-        "enum": [
-         "base",
-         "lg",
-         "xl"
-        ]
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "How big its words are, and what goes with that: `base` for a post, `lg` for an article, `xl` for a book, or a number of pixels its reader picked, which grows with the browser's own text size.",
-     "source": "runtime"
-    },
-    "measure": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "The widest its lines may be, as a CSS length (`36em` is 36 Chinese characters) or a number of pixels; it then stands in the middle.",
-     "source": "runtime"
-    },
-    "indent": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Set as a book: each paragraph begins two characters in and follows the last with no room between, its lines even at both edges.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "IconTile",
-   "component": "IconTile",
-   "status": "stable",
-   "kind": "inline",
-   "description": "An icon on a tile of color.",
-   "props": {
-    "color": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The color of its ground, any CSS color.",
-     "source": "runtime"
-    },
-    "size": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "sm",
-       "md",
-       "lg"
-      ]
-     },
-     "source": "runtime"
-    },
-    "shape": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "box",
-       "round"
-      ]
-     },
-     "source": "runtime"
-    },
-    "variant": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "solid",
-       "soft"
-      ]
-     },
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "ScrollArea",
-   "component": "ScrollArea",
-   "status": "stable",
-   "kind": "layout",
-   "description": "Content that scrolls in its own place. `more`: its end came near.",
-   "props": {
-    "axis": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "x",
-       "y"
-      ]
-     },
-     "description": "Which way it scrolls.",
-     "source": "runtime"
-    },
-    "restoreKey": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Remembers where its reader was under this name, until the page is left: an area that comes back, or is given the name again, begins there.",
-     "source": "runtime"
-    },
-    "anchor": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Where it begins: with this item, this far from the top.",
-     "source": "runtime"
-    },
-    "pull": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "refresh",
-       "dismiss"
-      ]
-     },
-     "description": "What a finger does that pulls it down from its top; `onPull` is called for it.",
-     "source": "runtime"
-    },
-    "reachMargin": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How much is left to scroll, in pixels, as `onReachEnd` is called.",
-     "source": "runtime"
-    },
-    "follow": {
-     "type": {
-      "type": "json"
-     },
-     "description": "Keeps this item in view, by its key in a VirtualList or its `data-keep`.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What it holds: its name for a screen reader, which then finds it as a region of the page.",
-     "source": "runtime"
-    },
-    "inset": {
-     "type": {
-      "type": "json"
-     },
-     "description": "The room between its sides and what it holds: a step of the spacing scale for both, or two for its start and its end (`[5, 2.5]`; as an attribute, `\"5 2.5\"`).",
-     "source": "runtime"
-    },
-    "gap": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       0.5,
-       1,
-       1.5,
-       2,
-       2.5,
-       3,
-       3.5,
-       4,
-       5,
-       6,
-       8,
-       10,
-       12,
-       16,
-       20,
-       24
-      ]
-     },
-     "description": "With `axis=\"x\"`, a lane: its children stand side by side, this far apart (a step of the spacing scale), those out of sight cost nothing to draw, and the arrow keys go from one to the next.",
-     "source": "runtime"
-    },
-    "itemWidth": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "How wide each item of a lane is: pixels, or a CSS length (`80cqi` is 80% of the area, `min(80cqi, 18rem)` at most 18rem).",
-     "source": "runtime"
-    },
-    "maxHeight": {
-     "type": {
-      "type": "union",
-      "of": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "number"
-       }
-      ]
-     },
-     "description": "Its height is that of what it holds, up to this: pixels, or a CSS length.",
-     "source": "runtime"
-    },
-    "fade": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether what goes on past an edge fades out towards it.",
-     "source": "runtime"
-    },
-    "fadeSize": {
-     "type": {
-      "type": "number",
-      "enum": [
-       0,
-       0.5,
-       1,
-       1.5,
-       2,
-       2.5,
-       3,
-       3.5,
-       4,
-       5,
-       6,
-       8,
-       10,
-       12,
-       16,
-       20,
-       24
-      ]
-     },
-     "description": "How far from the edge it begins to fade: a step of the spacing scale.",
-     "source": "runtime"
-    },
-    "gutter": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it keeps the room of its scroll bar where nothing is left to scroll, so that what it holds stays where it is as it becomes longer or shorter.",
-     "source": "runtime"
-    },
-    "snap": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "center",
-       "start"
-      ]
-     },
-     "description": "Where it comes to rest: `start` with an item at its start; `center` with one of its children at a time, each as large as the view, and no scroll bar.",
-     "source": "runtime"
-    },
-    "controls": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether an area that scrolls along the line has a button at each end, for a mouse.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": [
-    "more"
-   ]
-  },
-  {
-   "name": "VirtualList",
-   "component": "VirtualList",
-   "status": "stable",
-   "kind": "layout",
-   "description": "A long list that draws only the items in sight: one child with `each`. `more`: its end came near.",
-   "props": {
-    "estimateSize": {
-     "type": {
-      "type": "number"
-     },
-     "description": "About how tall a row is, in pixels.",
-     "source": "adapter"
-    },
-    "lanes": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many lanes the rows stand in.",
-     "source": "runtime"
-    },
-    "minLaneWidth": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The least a lane is wide, in pixels: there are as many as fit.",
-     "source": "runtime"
-    },
-    "maxLanes": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The most lanes `minLaneWidth` makes.",
-     "source": "runtime"
-    },
-    "gap": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The room between two lanes, in pixels.",
-     "source": "runtime"
-    },
-    "rowGap": {
-     "type": {
-      "type": "number"
-     },
-     "description": "The room between two rows, in pixels.",
-     "source": "runtime"
-    },
-    "overscan": {
-     "type": {
-      "type": "number"
-     },
-     "description": "How many screens of rows are on the page above the view, and below it.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What the rows are, for a screen reader.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": [
-    "more"
-   ]
-  },
-  {
-   "name": "CollapsingHeader",
-   "component": "CollapsingHeader",
-   "status": "stable",
-   "kind": "layout",
-   "description": "A row (`header`) that goes as what is below it is read on, and comes back.",
-   "props": {
-    "header": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The row that steps aside while one reads on.",
-     "source": "runtime"
-    },
-    "resetKey": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Another key brings the row out: another list, another layout.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {
-    "header": [
-     "@flow"
-    ]
-   },
-   "events": []
-  },
-  {
-   "name": "LocalTheme",
-   "component": "LocalTheme",
-   "status": "stable",
-   "kind": "layout",
-   "description": "What it holds has a theme of its own.",
-   "props": {
-    "appearance": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "dark",
-       "light"
-      ]
-     },
-     "description": "Defaults to dark for grey and black, light otherwise.",
-     "source": "runtime"
-    },
-    "surface": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "paper",
-       "sepia",
-       "grey",
-       "black"
-      ]
-     },
-     "source": "runtime"
-    },
-    "brightness": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Surface brightness from 0 to 100, independent of the display.",
-     "source": "runtime"
-    },
-    "warmth": {
-     "type": {
-      "type": "number"
-     },
-     "description": "Additional warm tint from 0 to 100.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "AppShellNotice",
-   "component": "AppShellNotice",
-   "status": "stable",
-   "kind": "content",
-   "description": "What the application says at the edge of its shell. `press` is its action.",
-   "props": {
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What it says.",
-     "source": "runtime"
-    },
-    "action": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What can be done about it, as a button after the words: \"Undo\".",
-     "source": "runtime"
-    },
-    "urgent": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Has a screen reader say it at once, over what it is reading: something was not saved.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "text-or-nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {},
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "AppShellPane",
-   "component": "AppShellPane",
-   "status": "stable",
-   "kind": "layout",
-   "description": "A pane of the shell beside or over the main region. `dismiss`: it was closed.",
-   "props": {
-    "kind": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "page",
-       "full",
-       "side",
-       "read",
-       "look",
-       "stay"
-      ]
-     },
-     "description": "`read` stands beside a list, which is as narrow as it can be; `look` and `side` lie over the end of the content, wide and narrow, up to the gap between two of its lanes; `stay` is a column that is always there, in a window with room for it; `page` takes the place of the content and leaves the column of its places in reach; `full` lies over all but the navigation and the dock, and on a phone over the dock too: with AppShellActions of its own, a book, its bar and the dock come back over the text as the reader scrolls up.",
-     "source": "runtime"
-    },
-    "level": {
-     "type": {
-      "type": "number",
-      "enum": [
-       1,
-       2
-      ]
-     },
-     "description": "2 for one that opens over another; over a `full` one it leaves that one's bar in sight, and the tabs right under it.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What it is called: the title of what it shows.",
-     "required": true,
-     "source": "runtime"
-    },
-    "backLabel": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Where its back button leads, in a few characters.",
-     "source": "runtime"
-    },
-    "flush": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "What is in it reaches its top and its bottom, with no room kept there: a picture, a game.",
-     "source": "runtime"
-    },
-    "bar": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `bar` slot.",
-     "source": "runtime"
-    },
-    "open": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Its state; bind it to data to read and keep what the user sets.",
-     "source": "spec"
-    }
-   },
-   "state": "open",
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "slots": {
-    "bar": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "dismiss"
-   ]
-  },
-  {
-   "name": "AppShellIndex",
-   "component": "AppShellIndex",
-   "status": "stable",
-   "kind": "layout",
-   "description": "A shell's second navigation: the places of a section.",
-   "props": {
-    "presentation": {
-     "type": {
-      "type": "string",
-      "enum": [
-       "row",
-       "auto"
-      ]
-     },
-     "description": "`auto` is a column where the window has room for one, and a row elsewhere; `row` is a row in every window.",
-     "source": "runtime"
-    },
-    "expandLabel": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name of the button that shows them all.",
-     "source": "runtime"
-    },
-    "end": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `end` slot.",
-     "source": "runtime"
-    },
-    "aria-label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Defines a string value that labels the current element.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "AppShellIndex.item",
-    "AppShellIndex.group",
-    "@flow"
-   ],
-   "slots": {
-    "end": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  },
-  {
-   "name": "AppShellIndex.group",
-   "component": "AppShellIndex",
-   "part": "group",
-   "status": "stable",
-   "kind": "part",
-   "description": "Places under one label.",
-   "props": {
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The name of the group.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "@flow"
-   ],
-   "parent": "AppShellIndex",
-   "slots": {},
-   "events": []
-  },
-  {
-   "name": "AppShellIndex.item",
-   "component": "AppShellIndex",
-   "part": "item",
-   "status": "stable",
-   "kind": "part",
-   "description": "One place. `press`: it was chosen.",
-   "props": {
-    "value": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What `onSelect` calls it.",
-     "source": "runtime"
-    },
-    "label": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Its name.",
-     "required": true,
-     "source": "runtime"
-    },
-    "note": {
-     "type": {
-      "type": "string"
-     },
-     "description": "Smaller words under its name in a column, and after it in a row.",
-     "source": "runtime"
-    },
-    "tail": {
-     "type": {
-      "type": "string"
-     },
-     "description": "A word or a number after its name.",
-     "source": "runtime"
-    },
-    "action": {
-     "type": {
-      "type": "string"
-     },
-     "description": "What is to be done about it (“Sign in”), in place of `tail`: a button of its own in a column, plain words in a row.",
-     "source": "runtime"
-    },
-    "current": {
-     "type": {
-      "type": "boolean"
-     },
-     "description": "Whether it is the one that shows.",
-     "source": "runtime"
-    },
-    "icon": {
-     "type": {
-      "type": "string"
-     },
-     "description": "The content of its `icon` slot.",
-     "source": "runtime"
-    }
-   },
-   "children": "nodes",
-   "accepts": [
-    "AppShellIndex.item"
-   ],
-   "parent": "AppShellIndex",
-   "slots": {
-    "icon": [
-     "@flow"
-    ]
-   },
-   "events": [
-    "press"
-   ]
-  }
- ]
+        direction: {
+          type: {
+            type: "string",
+            enum: ["row", "row-reverse", "column", "column-reverse"],
+          },
+          description:
+            "The main axis, CSS `flex-direction`: `row` follows the text's inline direction (right to left in a right-to-left page).",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["wrap", "nowrap", "wrap-reverse"],
+          },
+          description:
+            "Whether its items wrap onto more lines, CSS `flex-wrap`: `wrap-reverse` stacks the lines in the opposite order.",
+          source: "runtime",
+        },
+        gap: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The `gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        rowGap: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The `row-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        columnGap: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The `column-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        paddingInline: {
+          type: {
+            type: "json",
+          },
+          description:
+            'The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).',
+          source: "runtime",
+        },
+        paddingBlock: {
+          type: {
+            type: "json",
+          },
+          description:
+            'The room between its edges and its items, CSS `padding-block`: a step of the spacing scale for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).',
+          source: "runtime",
+        },
+        justifyContent: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "flex-start",
+              "flex-end",
+              "space-between",
+              "space-around",
+              "space-evenly",
+            ],
+          },
+          description: "How the free space on the main axis is shared out, CSS `justify-content`.",
+          source: "runtime",
+        },
+        alignItems: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "flex-start",
+              "flex-end",
+              "stretch",
+              "self-start",
+              "self-end",
+              "baseline",
+              "first baseline",
+              "last baseline",
+            ],
+          },
+          description:
+            "Where its items sit on the cross axis, CSS `align-items`; a `StackItem`'s `alignSelf` overrides it.",
+          source: "runtime",
+        },
+        alignContent: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "flex-start",
+              "flex-end",
+              "space-between",
+              "space-around",
+              "space-evenly",
+              "stretch",
+            ],
+          },
+          description:
+            "How its lines share the free space on the cross axis, CSS `align-content`: only once the items wrap (`wrap`).",
+          source: "runtime",
+        },
+        inline: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than as a block (`display: flex`).",
+          source: "runtime",
+        },
+        tone: {
+          type: {
+            type: "string",
+            enum: ["dark"],
+          },
+          description:
+            "`dark` has what it holds in the dark theme, whatever the page's: controls over a picture.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: ["submit"],
+      flow: "stack",
+    },
+    {
+      name: "Grid",
+      component: "Grid",
+      status: "stable",
+      kind: "layout",
+      description: "Equal columns.",
+      props: {
+        as: {
+          type: {
+            type: "string",
+            enum: ["span"],
+          },
+          description: "`span`: drawn on a <span>, where only words may stand (a title's slot).",
+          source: "adapter",
+        },
+        columns: {
+          type: {
+            type: "number",
+          },
+          description:
+            "The number of equal columns, CSS `grid-template-columns` as `repeat(n, minmax(0, 1fr))`: each takes an equal share, and long content wraps or overflows its own column rather than widening it.",
+          source: "runtime",
+        },
+        rows: {
+          type: {
+            type: "number",
+          },
+          description:
+            "The number of equal rows, CSS `grid-template-rows` as `repeat(n, minmax(0, 1fr))`: each takes an equal share, and long content wraps or overflows its own row rather than widening it.",
+          source: "runtime",
+        },
+        templateColumns: {
+          type: {
+            type: "string",
+          },
+          description:
+            "CSS `grid-template-columns` as written: any track list CSS takes, `minmax()`, `repeat(auto-fill, …)` / `repeat(auto-fit, …)`, named lines, or `subgrid`.",
+          source: "runtime",
+        },
+        templateRows: {
+          type: {
+            type: "string",
+          },
+          description:
+            "CSS `grid-template-rows` as written: any track list CSS takes, `minmax()`, `repeat(auto-fill, …)` / `repeat(auto-fit, …)`, named lines, or `subgrid`.",
+          source: "runtime",
+        },
+        templateAreas: {
+          type: {
+            type: "string",
+          },
+          description:
+            'The named areas, CSS `grid-template-areas` as written: one quoted string a row (`\'"head head" "nav main"\'`), `.` for a cell of none; a `GridItem`\'s `area` places it in one.',
+          source: "runtime",
+        },
+        autoFlow: {
+          type: {
+            type: "string",
+            enum: ["row", "column", "dense", "row dense", "column dense"],
+          },
+          description:
+            "How the items not placed are placed, CSS `grid-auto-flow`: filling each `row` or each `column` in turn, and with `dense` filling earlier holes with later items.",
+          source: "runtime",
+        },
+        autoColumns: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The size of each column the template does not make, CSS `grid-auto-columns` as written: `auto`, `min-content`, `max-content`, or any track size (`minmax(0, 1fr)`, `10rem`).",
+          source: "runtime",
+        },
+        autoRows: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The size of each row the template does not make, CSS `grid-auto-rows` as written: `auto`, `min-content`, `max-content`, or any track size (`minmax(0, 1fr)`, `10rem`).",
+          source: "runtime",
+        },
+        gap: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The `gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        rowGap: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The `row-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        columnGap: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The `column-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        paddingInline: {
+          type: {
+            type: "json",
+          },
+          description:
+            'The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).',
+          source: "runtime",
+        },
+        paddingBlock: {
+          type: {
+            type: "json",
+          },
+          description:
+            'The room between its edges and its items, CSS `padding-block`: a step of the spacing scale for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).',
+          source: "runtime",
+        },
+        justifyItems: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "stretch",
+              "self-start",
+              "self-end",
+              "baseline",
+              "first baseline",
+              "last baseline",
+            ],
+          },
+          description:
+            "Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a `GridItem`'s `justifySelf` overrides it.",
+          source: "runtime",
+        },
+        alignItems: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "stretch",
+              "self-start",
+              "self-end",
+              "baseline",
+              "first baseline",
+              "last baseline",
+            ],
+          },
+          description:
+            "Where each item sits in its area along the block axis (a column), CSS `align-items`; a `GridItem`'s `alignSelf` overrides it.",
+          source: "runtime",
+        },
+        justifyContent: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "space-between",
+              "space-around",
+              "space-evenly",
+              "stretch",
+            ],
+          },
+          description:
+            "Where the columns sit, and how they share the free space, when they are narrower than the grid, CSS `justify-content`: `stretch` grows the `auto` columns.",
+          source: "runtime",
+        },
+        alignContent: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "space-between",
+              "space-around",
+              "space-evenly",
+              "stretch",
+            ],
+          },
+          description:
+            "Where the rows sit, and how they share the free space, when they are shorter than the grid, CSS `align-content`: `stretch` grows the `auto` rows.",
+          source: "runtime",
+        },
+        inline: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether it lays out inline with the text around it, CSS `display: inline-grid`, rather than as a block (`display: grid`).",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: ["submit"],
+      flow: "grid",
+    },
+    {
+      name: "Container",
+      component: "Container",
+      status: "stable",
+      kind: "layout",
+      description: "Centres its content with a maximum inline size.",
+      props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
+        maxWidth: {
+          type: {
+            type: "string",
+          },
+          description: 'Its greatest inline size: any CSS length ("80ch", "1200px").',
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: ["submit"],
+    },
+    {
+      name: "Card",
+      component: "Card",
+      status: "stable",
+      kind: "layout",
+      description: "A surface grouping related content: header, content, footer.",
+      props: {
+        tint: {
+          type: {
+            type: "string",
+          },
+          description:
+            "A color that shines over it from the corner that faces the light: a service's, a cover's.",
+          source: "runtime",
+        },
+        scheme: {
+          type: {
+            type: "string",
+            enum: ["dark"],
+          },
+          description:
+            "`dark`: a card that is dark on a light page as well, for what is shown by its own light.",
+          source: "runtime",
+        },
+        padding: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+                enum: ["none"],
+              },
+              {
+                type: "number",
+                enum: [1, 2, 3, 4, 5, 6, 8],
+              },
+            ],
+          },
+          description:
+            "The room between its edges and what it holds: a step of the spacing scale, or `none` for content that brings its own.",
+          source: "runtime",
+        },
+        flush: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "What it holds reaches its edges and is cut by its corners, such as a map or a frame.",
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["elevated", "outlined", "filled", "flat"],
+          },
+          source: "runtime",
+        },
+        picture: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `picture` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Card.footer", "Card.content", "Card.header", "@flow"],
+      slots: {
+        picture: ["@flow"],
+      },
+      events: ["submit"],
+    },
+    {
+      name: "Card.header",
+      component: "Card",
+      part: "header",
+      status: "stable",
+      kind: "part",
+      description: "The card's top: its title.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      parent: "Card",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Card.content",
+      component: "Card",
+      part: "content",
+      status: "stable",
+      kind: "part",
+      description: "The card's body.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      parent: "Card",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Card.footer",
+      component: "Card",
+      part: "footer",
+      status: "stable",
+      kind: "part",
+      description: "The card's actions.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      parent: "Card",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Divider",
+      component: "Divider",
+      status: "stable",
+      kind: "content",
+      description: "A separating rule.",
+      props: {
+        orientation: {
+          type: {
+            type: "string",
+            enum: ["horizontal", "vertical"],
+          },
+          description: "The axis it is drawn along.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Heading",
+      component: "Heading",
+      status: "stable",
+      kind: "content",
+      description: "A section heading. Keep levels in order.",
+      props: {
+        level: {
+          type: {
+            type: "number",
+            enum: [1, 2, 3, 4, 5, 6],
+          },
+          description: "Its level in the page's outline.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+                enum: ["display"],
+              },
+              {
+                type: "number",
+                enum: [2, 3, 4, 5],
+              },
+            ],
+          },
+          description:
+            "The level it looks like, where its place in the outline asks for another size.",
+          source: "runtime",
+        },
+        lines: {
+          type: {
+            type: "number",
+          },
+          description: "The most lines it shows.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
+        align: {
+          type: {
+            type: "string",
+            enum: ["center", "start", "end"],
+          },
+          description: "The side its lines are set on, in the direction of the text.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Text",
+      component: "Text",
+      status: "stable",
+      kind: "inline",
+      description: "A paragraph, or a run of inline text inside one.",
+      props: {
+        size: {
+          type: {
+            type: "string",
+            enum: ["base", "xs", "sm", "lg", "xl", "2xl", "4xl"],
+          },
+          description: "Its size on the type scale.",
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["foreground", "muted", "primary", "destructive", "success", "warning"],
+          },
+          description: "Its colour token.",
+          source: "runtime",
+        },
+        weight: {
+          type: {
+            type: "string",
+            enum: ["regular", "medium", "semibold", "bold"],
+          },
+          description: "Its weight.",
+          source: "runtime",
+        },
+        leading: {
+          type: {
+            type: "string",
+            enum: ["normal", "tight", "relaxed", "loose"],
+          },
+          description: "The height of its lines.",
+          source: "runtime",
+        },
+        numeric: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Figures of one width, so that a time or a count that changes does not move what is beside it.",
+          source: "runtime",
+        },
+        strike: {
+          type: {
+            type: "boolean",
+          },
+          description: "A line through it, for what no longer holds (an old price, a thing done).",
+          source: "runtime",
+        },
+        padding: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        lines: {
+          type: {
+            type: "number",
+          },
+          description: "The most lines it shows.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
+        align: {
+          type: {
+            type: "string",
+            enum: ["center", "start", "end"],
+          },
+          description: "The side its lines are set on, in the direction of the text.",
+          source: "runtime",
+        },
+        focus: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "For a line among others that take turns (a song's lyrics): `false` draws it faint and at three quarters of its size, `true` brings it back, and it takes the room of its full size either way.",
+          source: "runtime",
+        },
+        as: {
+          type: {
+            type: "string",
+            enum: ["div", "p", "span"],
+          },
+          description: "The element it is.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@inline"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Code",
+      component: "Code",
+      status: "stable",
+      kind: "inline",
+      description: "Code: inline, or a block.",
+      props: {
+        inline: {
+          type: {
+            type: "boolean",
+          },
+          description: "Inline in the text; off, a block (`pre`) of its own.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Kbd",
+      component: "Kbd",
+      status: "stable",
+      kind: "inline",
+      description: "A key or shortcut.",
+      props: {
+        shortcut: {
+          type: {
+            type: "string",
+          },
+          description:
+            'A shortcut to show, as `"mod+k"` or `"shift+?"`: `mod` is ⌘ on Apple platforms and Ctrl elsewhere, decided on the client once hydrated.',
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Link",
+      component: "Link",
+      status: "stable",
+      kind: "inline",
+      description: "A link to another page. Only http, https and mailto URLs.",
+      props: {
+        href: {
+          type: {
+            type: "string",
+            format: "url",
+          },
+          description: "Where it leads.",
+          source: "runtime",
+        },
+        external: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it leads off the site.",
+          source: "runtime",
+        },
+        underline: {
+          type: {
+            type: "string",
+            enum: ["none", "always", "hover"],
+          },
+          description: "When its text is underlined.",
+          source: "runtime",
+        },
+        showExternalIcon: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether an external link draws its icon.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Badge",
+      component: "Badge",
+      status: "stable",
+      kind: "inline",
+      description: "A short status label.",
+      props: {
+        variant: {
+          type: {
+            type: "string",
+            enum: ["solid", "soft", "outline"],
+          },
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["primary", "destructive", "success", "warning"],
+          },
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Chip",
+      component: "Chip",
+      status: "stable",
+      kind: "inline",
+      description: "A compact tag.",
+      props: {
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Out of reach: no press and no remove button.",
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["primary", "destructive", "success", "warning", "default"],
+          },
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["outlined", "filled"],
+          },
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `icon` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      slots: {
+        icon: ["@flow"],
+      },
+      events: [],
+    },
+    {
+      name: "Alert",
+      component: "Alert",
+      status: "stable",
+      kind: "layout",
+      description: "A message that needs attention, by severity.",
+      props: {
+        color: {
+          type: {
+            type: "string",
+            enum: ["destructive", "success", "warning", "info"],
+          },
+          description:
+            "How severe the message is: its intent, as `color` names it on every component.",
+          source: "runtime",
+        },
+        dismissible: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it has a dismiss button.",
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `icon` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@inline", "Heading"],
+      slots: {
+        action: ["@flow"],
+        icon: ["@flow"],
+      },
+      events: ["dismiss"],
+    },
+    {
+      name: "ProgressBar",
+      component: "ProgressBar",
+      status: "stable",
+      kind: "content",
+      description: "How far a task has got.",
+      props: {
+        value: {
+          type: {
+            type: "number",
+          },
+          description: "How far along it is.",
+          source: "runtime",
+        },
+        max: {
+          type: {
+            type: "number",
+          },
+          description: "The value when it is done.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          description: "Its height.",
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["primary", "destructive", "success", "warning"],
+          },
+          description: "Its colour.",
+          source: "runtime",
+        },
+        indeterminate: {
+          type: {
+            type: "boolean",
+          },
+          description: "Under way, how far unknown.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "What a reader hears it named.",
+          source: "runtime",
+        },
+        showLabel: {
+          type: {
+            type: "boolean",
+          },
+          description: 'Shows the percent ("42%") over the bar.',
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Spinner",
+      component: "Spinner",
+      status: "stable",
+      kind: "content",
+      description: "Something is loading.",
+      props: {
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          description: "Its size.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "What a reader hears.",
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["primary", "destructive", "success", "warning", "default"],
+          },
+          description: "Its colour; `default` is the text's.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Skeleton",
+      component: "Skeleton",
+      status: "stable",
+      kind: "content",
+      description: "A placeholder for content still loading.",
+      props: {
+        variant: {
+          type: {
+            type: "string",
+            enum: ["circle", "rect", "text"],
+          },
+          description: "Its shape.",
+          source: "runtime",
+        },
+        visible: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shown while on; the content stands in its place once it is off.",
+          source: "runtime",
+        },
+        width: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description: "Its inline size: any CSS length, or a number of pixels.",
+          source: "runtime",
+        },
+        height: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description: "Its block size: any CSS length, or a number of pixels.",
+          source: "runtime",
+        },
+        count: {
+          type: {
+            type: "number",
+          },
+          description: "How many blocks, one above another.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "EmptyState",
+      component: "EmptyState",
+      status: "stable",
+      kind: "content",
+      description: "There is nothing here yet, and what to do about it.",
+      props: {
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "Its heading.",
+          required: true,
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "Text under the title.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          description: "Its scale.",
+          source: "runtime",
+        },
+        orientation: {
+          type: {
+            type: "string",
+            enum: ["horizontal", "vertical"],
+          },
+          description: "Whether the pieces stack or sit side by side.",
+          source: "runtime",
+        },
+        illustration: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `illustration` slot.",
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `icon` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {
+        action: ["@flow"],
+        illustration: ["@flow"],
+        icon: ["@flow"],
+      },
+      events: [],
+    },
+    {
+      name: "Avatar",
+      component: "Avatar",
+      status: "stable",
+      kind: "content",
+      description: "A person, by picture or initials.",
+      props: {
+        name: {
+          type: {
+            type: "string",
+          },
+          description: "Whose it is: their initials stand in for a picture.",
+          source: "runtime",
+        },
+        colorFromName: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether its background is the color of its name.",
+          source: "runtime",
+        },
+        src: {
+          type: {
+            type: "string",
+            format: "image",
+          },
+          description: "The picture.",
+          source: "runtime",
+        },
+        alt: {
+          type: {
+            type: "string",
+          },
+          description: "What the picture shows.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg", "xl"],
+          },
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Button",
+      component: "Button",
+      status: "stable",
+      kind: "action",
+      description: "Does something when pressed: give it an `on.press` action.",
+      props: {
+        lines: {
+          type: {
+            type: "number",
+            enum: [1],
+          },
+          description:
+            "`1`: its label stays on one line, and ends in an ellipsis where there is no room for it.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["xs", "sm", "md", "lg", "xl", "2xl", "icon"],
+          },
+          description: "Its size.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Out of reach: no press, and not in the tab order.",
+          source: "runtime",
+        },
+        dim: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Not possible for now, yet pressed and focused as ever: it is drawn faintly and says `aria-disabled`, and its press can tell why.",
+          source: "runtime",
+        },
+        loading: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Shows a spinner while an action runs: the button keeps its name and its place in the tab order, takes no press, and says through the page's live region that it is loading.",
+          source: "runtime",
+        },
+        iconOnly: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Square padding, for a button that holds only an icon (give it `aria-label`).",
+          source: "runtime",
+        },
+        dot: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether its icon has a dot: something is new.",
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["link", "solid", "soft", "outline", "ghost", "overlay"],
+          },
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["primary", "destructive", "success", "warning", "neutral"],
+          },
+          source: "runtime",
+        },
+        shape: {
+          type: {
+            type: "string",
+            enum: ["box", "round"],
+          },
+          source: "runtime",
+        },
+        fullWidth: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        startIcon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `startIcon` slot.",
+          source: "runtime",
+        },
+        endIcon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `endIcon` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        type: {
+          type: {
+            type: "string",
+            enum: ["button", "submit", "reset"],
+          },
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      slots: {
+        startIcon: ["@flow"],
+        endIcon: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "ButtonGroup",
+      component: "ButtonGroup",
+      status: "stable",
+      kind: "action",
+      description: "Related buttons together.",
+      props: {
+        orientation: {
+          type: {
+            type: "string",
+            enum: ["horizontal", "vertical"],
+          },
+          description: "Whether its buttons sit in a row or a column.",
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["attached", "spaced"],
+          },
+          description:
+            "`attached` joins the buttons; `spaced` keeps each one's corners, with a gap.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["xs", "sm", "md", "lg", "xl", "2xl", "icon"],
+          },
+          description: "The size of each button that gives none of its own.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Button"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Field",
+      component: "Field",
+      status: "stable",
+      kind: "layout",
+      description: "One form control with its label, description and error.",
+      props: {
+        error: {
+          type: {
+            type: "string",
+          },
+          description: "The error message.",
+          source: "runtime",
+        },
+        success: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "boolean",
+              },
+            ],
+          },
+          description: "`true`, or a message: the field reports success.",
+          source: "runtime",
+        },
+        validating: {
+          type: {
+            type: "boolean",
+          },
+          description: "A check is pending.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Disables the field's control.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The `name` of the field's control: what its form's values and errors are keyed by.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Field.description", "Field.label", "@control"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Field.label",
+      component: "Field",
+      part: "label",
+      status: "stable",
+      kind: "part",
+      description: "Names the control.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Field",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Field.description",
+      component: "Field",
+      part: "description",
+      status: "stable",
+      kind: "part",
+      description: "Helps fill the control in.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Field",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Input",
+      component: "Input",
+      status: "stable",
+      kind: "control",
+      description: "One line of text.",
+      props: {
+        type: {
+          type: {
+            type: "string",
+          },
+          description: "The input's type.",
+          source: "runtime",
+        },
+        purpose: {
+          type: {
+            type: "string",
+            enum: [
+              "search",
+              "text",
+              "tel",
+              "url",
+              "email",
+              "numeric",
+              "decimal",
+              "one-time-code",
+              "current-password",
+              "new-password",
+              "suggestions",
+            ],
+          },
+          description:
+            'What the input is for, which sets its keyboard, Enter key and autofill defaults (`INPUT_PURPOSES`): `"new-password"` for a password being chosen, `"one-time-code"`, `"numeric"`…',
+          source: "runtime",
+        },
+        maxLength: {
+          type: {
+            type: "number",
+          },
+          source: "runtime",
+        },
+        clearable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows a clear button while the input has content.",
+          source: "runtime",
+        },
+        showCount: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows a character count.",
+          source: "runtime",
+        },
+        revealable: {
+          type: {
+            type: "boolean",
+          },
+          description: "A password input may show its text.",
+          source: "runtime",
+        },
+        invalid: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's verdict on whether the input is invalid; without one, the field's.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's say on whether the input is disabled; without one, the field's.",
+          source: "runtime",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["field", "bare"],
+          },
+          source: "runtime",
+        },
+        startAddon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `startAddon` slot.",
+          source: "runtime",
+        },
+        prefix: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `prefix` slot.",
+          source: "runtime",
+        },
+        suffix: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `suffix` slot.",
+          source: "runtime",
+        },
+        endAddon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `endAddon` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {
+        startAddon: ["@flow"],
+        prefix: ["@flow"],
+        suffix: ["@flow"],
+        endAddon: ["@flow"],
+      },
+      events: ["change", "submit", "escape"],
+    },
+    {
+      name: "Textarea",
+      component: "Textarea",
+      status: "stable",
+      kind: "control",
+      description: "Several lines of text.",
+      props: {
+        maxLength: {
+          type: {
+            type: "number",
+          },
+          source: "runtime",
+        },
+        autosize: {
+          type: {
+            type: "boolean",
+          },
+          description: "The textarea grows with its content, between `minRows` and `maxRows`.",
+          source: "runtime",
+        },
+        minRows: {
+          type: {
+            type: "number",
+          },
+          source: "runtime",
+        },
+        maxRows: {
+          type: {
+            type: "number",
+          },
+          source: "runtime",
+        },
+        invalid: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's verdict on whether the textarea is invalid; without one, the field's.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's say on whether the textarea is disabled; without one, the field's.",
+          source: "runtime",
+        },
+        showCount: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows a character count: the length against `maxLength`, when given.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["field", "bare"],
+          },
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change", "submit", "escape"],
+    },
+    {
+      name: "Checkbox",
+      component: "Checkbox",
+      status: "stable",
+      kind: "control",
+      description: "On or off, with its own label.",
+      props: {
+        defaultIndeterminate: {
+          type: {
+            type: "boolean",
+          },
+          description: "A checkbox's mixed state at first, while the controller holds it.",
+          source: "runtime",
+        },
+        indeterminate: {
+          type: {
+            type: "boolean",
+          },
+          description: "The owner's mixed state, for an owner that holds it.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Give an accessor when the owner can change it.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The visible label; the default slot can stand in for it.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
+        invalid: {
+          type: {
+            type: "boolean",
+          },
+          description: "Marks the control invalid (`aria-invalid`, `data-invalid`).",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Text under the label that describes the checkbox; the `description` slot can stand in for it.",
+          source: "runtime",
+        },
+        error: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "boolean",
+              },
+            ],
+          },
+          description:
+            "Marks the checkbox invalid; a message is shown under the label and describes the checkbox.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["primary", "destructive", "success", "warning"],
+          },
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        checked: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "checked",
+      children: "none",
+      accepts: [],
+      slots: {
+        description: ["@flow"],
+      },
+      events: ["change"],
+    },
+    {
+      name: "Switch",
+      component: "Switch",
+      status: "stable",
+      kind: "control",
+      description: "A setting that takes effect at once, on or off.",
+      props: {
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Give an accessor when the owner can change it.",
+          source: "runtime",
+        },
+        invalid: {
+          type: {
+            type: "boolean",
+          },
+          description: "Marks the control invalid (`aria-invalid`, `data-invalid`).",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The visible label; the default slot can stand in for it.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        onLabel: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `onLabel` slot.",
+          source: "runtime",
+        },
+        offLabel: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `offLabel` slot.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        checked: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "checked",
+      children: "none",
+      accepts: [],
+      slots: {
+        onLabel: ["@flow"],
+        offLabel: ["@flow"],
+      },
+      events: ["change"],
+    },
+    {
+      name: "RadioGroup",
+      component: "RadioGroup",
+      status: "stable",
+      kind: "control",
+      description: "One choice of a few, all visible.",
+      props: {
+        name: {
+          type: {
+            type: "string",
+          },
+          description: "The `name` every radio shares, for forms.",
+          source: "runtime",
+        },
+        orientation: {
+          type: {
+            type: "string",
+            enum: ["horizontal", "vertical"],
+          },
+          description: "How the items are laid out.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Disables every item that does not set its own `disabled`.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "Marks the group required (`aria-required` on the radiogroup).",
+          source: "runtime",
+        },
+        invalid: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Marks the group invalid (`aria-invalid` on the radiogroup, `data-invalid` on the items).",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "nodes",
+      accepts: ["RadioGroup.item"],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "RadioGroup.item",
+      component: "RadioGroup",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One choice.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "The value the group takes when it is chosen.",
+          required: true,
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The visible label; the default slot can stand in for it.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Text under the label that describes the radio; the `description` slot can stand in for it.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Disables every item that does not set its own `disabled`.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "RadioGroup",
+      slots: {
+        description: ["@flow"],
+      },
+      events: [],
+    },
+    {
+      name: "Select",
+      component: "Select",
+      status: "stable",
+      kind: "control",
+      description: "One choice of many, in a list that opens.",
+      props: {
+        name: {
+          type: {
+            type: "string",
+          },
+          description: "The name the value is submitted under with a native form.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no value is chosen.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "nodes",
+      accepts: ["Select.item"],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "Select.item",
+      component: "Select",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One option; its text is what shows.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "An option that cannot be chosen: the arrows pass over it and a click does nothing.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Select",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Slider",
+      component: "Slider",
+      status: "stable",
+      kind: "control",
+      description: "A number in a range: one value, or two for a range.",
+      props: {
+        min: {
+          type: {
+            type: "number",
+          },
+          description: "The lowest value.",
+          source: "runtime",
+        },
+        max: {
+          type: {
+            type: "number",
+          },
+          description: "The highest value.",
+          source: "runtime",
+        },
+        step: {
+          type: {
+            type: "number",
+          },
+          description:
+            "How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`.",
+          source: "runtime",
+        },
+        origin: {
+          type: {
+            type: "number",
+          },
+          description:
+            "Where the fill of a slider with one thumb begins, for a value that goes both ways: more, or less, than usual.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          description: "The value is only shown: no pointer moves it, and Tab passes it by.",
+          source: "runtime",
+        },
+        orientation: {
+          type: {
+            type: "string",
+            enum: ["horizontal", "vertical"],
+          },
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["track", "line"],
+          },
+          description: "`track`: a track with a thumb for each value.",
+          source: "runtime",
+        },
+        buffered: {
+          type: {
+            type: "number",
+          },
+          description:
+            "On a line, how far what it plays has arrived: drawn between the line and its value.",
+          source: "runtime",
+        },
+        marks: {
+          type: {
+            type: "json",
+          },
+          description: "Where the segments of a line begin, in any order: it is cut there.",
+          source: "runtime",
+        },
+        rate: {
+          type: {
+            type: "number",
+          },
+          description:
+            "How much the value of a line grows each second by itself, so that a player says where it is only as it starts, stops or jumps.",
+          source: "runtime",
+        },
+        lineWidth: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description: "How thick a line is: pixels, or a CSS length.",
+          source: "runtime",
+        },
+        handleSize: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description: "How large the dot at a line's value is: pixels, or a CSS length.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Names the slider; a slider of two thumbs names them its minimum and maximum.",
+          source: "runtime",
+        },
+        showTooltip: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Shows the value above a thumb while it is focused or dragged; on a line, the value under the pointer, above it.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The name the values are submitted under with a form, joined with commas: a hidden input carries them.",
+          source: "runtime",
+        },
+        handle: {
+          type: {
+            type: "string",
+            enum: ["none", "always", "hover"],
+          },
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "number",
+              },
+              {
+                type: "array",
+                items: {
+                  type: "number",
+                },
+                maxItems: 2,
+              },
+            ],
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "InputNumber",
+      component: "InputNumber",
+      status: "stable",
+      kind: "control",
+      description: "A number, with step buttons.",
+      props: {
+        min: {
+          type: {
+            type: "number",
+          },
+          description: "No bound below while it gives none.",
+          source: "runtime",
+        },
+        max: {
+          type: {
+            type: "number",
+          },
+          description: "No bound above while it gives none.",
+          source: "runtime",
+        },
+        step: {
+          type: {
+            type: "number",
+          },
+          description: "How far the arrow keys and the triggers move the number.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        formatOptions: {
+          type: {
+            type: "json",
+          },
+          description: "How the number is formatted: `Intl.NumberFormat`'s options.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The name the value is submitted under with a form: a hidden input carries it.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no value is chosen.",
+          source: "runtime",
+        },
+        prefix: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `prefix` slot.",
+          source: "runtime",
+        },
+        suffix: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `suffix` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "number",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {
+        prefix: ["@flow"],
+        suffix: ["@flow"],
+      },
+      events: ["change"],
+    },
+    {
+      name: "ToggleGroup",
+      component: "ToggleGroup",
+      status: "stable",
+      kind: "control",
+      description: "Pressed buttons: one (`single`) or several (`multiple`).",
+      props: {
+        type: {
+          type: {
+            type: "string",
+            enum: ["multiple", "single"],
+          },
+          description: "How many items may be pressed at once.",
+          source: "runtime",
+        },
+        deselectable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the last pressed item can be let go of.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Disables every item, and every toggle.",
+          source: "runtime",
+        },
+        orientation: {
+          type: {
+            type: "string",
+            enum: ["horizontal", "vertical"],
+          },
+          description: "Which arrow keys walk the items.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The group's accessible name.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The name each value is submitted under with a form: a hidden input carries each.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no value is chosen.",
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["segmented", "plain"],
+          },
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        fullWidth: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "array",
+                items: {
+                  type: "string",
+                },
+              },
+            ],
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "nodes",
+      accepts: ["ToggleGroup.item"],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "ToggleGroup.item",
+      component: "ToggleGroup",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One button.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "The value it stands for in the group.",
+          required: true,
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Disables every item, and every toggle.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "ToggleGroup",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Tabs",
+      component: "Tabs",
+      status: "stable",
+      kind: "layout",
+      description: "Panels, one shown at a time, chosen by tabs.",
+      props: {
+        orientation: {
+          type: {
+            type: "string",
+            enum: ["horizontal", "vertical"],
+          },
+          description: "Give an accessor when the owner can change it.",
+          source: "runtime",
+        },
+        loop: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the arrow keys wrap from the last tab to the first and back.",
+          source: "runtime",
+        },
+        activationMode: {
+          type: {
+            type: "string",
+            enum: ["manual", "automatic"],
+          },
+          source: "runtime",
+        },
+        detached: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "What the tabs show is elsewhere on the page: they name no panel of their own.",
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["segmented", "plain"],
+          },
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "nodes",
+      accepts: ["Tabs.content", "Tabs.list"],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "Tabs.list",
+      component: "Tabs",
+      part: "list",
+      status: "stable",
+      kind: "part",
+      description: "Holds the tabs.",
+      props: {
+        overflow: {
+          type: {
+            type: "string",
+            enum: ["wrap", "scroll"],
+          },
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Tabs.trigger"],
+      parent: "Tabs",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Tabs.trigger",
+      component: "Tabs",
+      part: "trigger",
+      status: "stable",
+      kind: "part",
+      description: "One tab; `value` names the panel it shows.",
+      props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "The value of the tab, unique in its tabs.",
+          required: true,
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Tabs.list",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Tabs.content",
+      component: "Tabs",
+      part: "content",
+      status: "stable",
+      kind: "part",
+      description: "One panel; `value` matches its tab.",
+      props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "The value of the tab whose panel it is.",
+          required: true,
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      parent: "Tabs",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Accordion",
+      component: "Accordion",
+      status: "stable",
+      kind: "layout",
+      description: "Sections that open and close.",
+      props: {
+        type: {
+          type: {
+            type: "string",
+            enum: ["multiple", "single"],
+          },
+          description: "How many items may be open at once.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "nodes",
+      accepts: ["Accordion.item"],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "Accordion.item",
+      component: "Accordion",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One section: a trigger and its content.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "The item's value, unique in its accordion.",
+          required: true,
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Out of reach: its header is disabled, and the arrow keys pass over it.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Opens or closes the item as it is given or changes, as a press on its header would: the accordion's value follows, and its owner hears of it.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Accordion.content", "Accordion.trigger"],
+      parent: "Accordion",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Accordion.trigger",
+      component: "Accordion",
+      part: "trigger",
+      status: "stable",
+      kind: "part",
+      description: "The section's heading button.",
+      props: {
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Overrides the item's own `disabled`.",
+          source: "runtime",
+        },
+        headingLevel: {
+          type: {
+            type: "number",
+            enum: [1, 2, 3, 4, 5, 6],
+          },
+          description: "The level of the heading around the header's button.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Accordion.item",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Accordion.content",
+      component: "Accordion",
+      part: "content",
+      status: "stable",
+      kind: "part",
+      description: "The section's body.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      parent: "Accordion.item",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "UsageMeter",
+      component: "UsageMeter",
+      status: "preview",
+      kind: "content",
+      description: "How much of an allowance is used.",
+      props: {
+        used: {
+          type: {
+            type: "number",
+          },
+          required: true,
+          source: "runtime",
+        },
+        max: {
+          type: {
+            type: "number",
+          },
+          required: true,
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        thresholds: {
+          type: {
+            type: "json",
+          },
+          source: "runtime",
+        },
+        valueText: {
+          type: {
+            type: "string",
+          },
+          description: "What assistive technology reads for the value.",
+          source: "runtime",
+        },
+        compact: {
+          type: {
+            type: "boolean",
+          },
+          description: 'Whether the visible value is short ("12K / 200K").',
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Combobox",
+      component: "Combobox",
+      status: "stable",
+      kind: "control",
+      description: "One choice of many, in a list that typing filters.",
+      props: {
+        inputValue: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The owner's inputValue, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultInputValue: {
+          type: {
+            type: "string",
+          },
+          description: "The text at first.",
+          source: "runtime",
+        },
+        openOnFocus: {
+          type: {
+            type: "boolean",
+          },
+          description: "Open as the input takes focus.",
+          source: "runtime",
+        },
+        autoHighlight: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "As the text changes, highlight the first item it leaves, so that Enter takes the best match.",
+          source: "runtime",
+        },
+        allowCustomValue: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enter, with no item highlighted, takes the text itself as the value.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Disables the whole control: the input, and every key and press.",
+          source: "runtime",
+        },
+        loading: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "While true, the list shows its loading status (`getLoadingProps`) in place of its items, and the keys find no item to highlight.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's open, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        loop: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the arrow keys wrap from the last item to the first and back.",
+          source: "runtime",
+        },
+        options: {
+          type: {
+            type: "json",
+          },
+          description: "The options the list offers, as far as the text leaves them.",
+          source: "runtime",
+        },
+        emptyText: {
+          type: {
+            type: "string",
+          },
+          description: "What the list says when the text leaves no option.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The name the value is submitted under with a form: a hidden input carries it.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no value is chosen.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Names the field (its `aria-label`).",
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description: "What the empty field reads.",
+          source: "runtime",
+        },
+        clearable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Offers a button that empties the field while it holds text.",
+          source: "runtime",
+        },
+        emptyState: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `emptyState` slot.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "nodes",
+      accepts: ["Combobox.item"],
+      slots: {
+        emptyState: ["@flow"],
+      },
+      events: ["change"],
+    },
+    {
+      name: "Combobox.item",
+      component: "Combobox",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One choice: `label` shows, `value` is chosen.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Disables the whole control: the input, and every key and press.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "Combobox",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "AutoComplete",
+      component: "AutoComplete",
+      status: "stable",
+      kind: "control",
+      description: "Free text, with suggestions that fill it.",
+      props: {
+        openOnFocus: {
+          type: {
+            type: "boolean",
+          },
+          description: "Open as the input takes focus.",
+          source: "runtime",
+        },
+        autoHighlight: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "As the text changes, highlight the first item it leaves, so that Enter takes the best match.",
+          source: "runtime",
+        },
+        allowCustomValue: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enter, with no item highlighted, takes the text itself as the value.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Disables the whole control: the input, and every key and press.",
+          source: "runtime",
+        },
+        loading: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "While true, the list shows its loading status (`getLoadingProps`) in place of its items, and the keys find no item to highlight.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The owner's value, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultValue: {
+          type: {
+            type: "string",
+          },
+          description: "The value at first, while it holds its own state.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's open, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        loop: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the arrow keys wrap from the last item to the first and back.",
+          source: "runtime",
+        },
+        options: {
+          type: {
+            type: "json",
+          },
+          description: "The options the list offers, as far as the text leaves them.",
+          source: "runtime",
+        },
+        emptyText: {
+          type: {
+            type: "string",
+          },
+          description: "What the list says when the text leaves no option.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The name the value is submitted under with a form: a hidden input carries it.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no value is chosen.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Names the field (its `aria-label`).",
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description: "What the empty field reads.",
+          source: "runtime",
+        },
+        clearable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Offers a button that empties the field while it holds text.",
+          source: "runtime",
+        },
+        emptyState: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `emptyState` slot.",
+          source: "runtime",
+        },
+        inputValue: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "inputValue",
+      children: "nodes",
+      accepts: ["AutoComplete.item"],
+      slots: {
+        emptyState: ["@flow"],
+      },
+      events: ["change"],
+    },
+    {
+      name: "AutoComplete.item",
+      component: "AutoComplete",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One suggestion: its `label` fills the text.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Disables the whole control: the input, and every key and press.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "AutoComplete",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "MultiSelect",
+      component: "MultiSelect",
+      status: "stable",
+      kind: "control",
+      description: "Several choices of many, in a list that opens.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description:
+            'The control\'s label: the search field is named by it ("Search Frameworks").',
+          source: "runtime",
+        },
+        max: {
+          type: {
+            type: "number",
+          },
+          description: "How many values may be chosen at most.",
+          source: "runtime",
+        },
+        creatable: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Search text that matches no item can be offered for creating, through `onCreate`.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Disables the whole control: the trigger, the chosen values' remove buttons, every key.",
+          source: "runtime",
+        },
+        loading: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "While true, the list shows its loading status (`getLoadingProps`) in place of its items, and the keys find no item to highlight.",
+          source: "runtime",
+        },
+        loop: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the arrow keys wrap from the last item to the first and back.",
+          source: "runtime",
+        },
+        grouped: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Lists the items group by group (each item's `group`, see `MultiSelectOption`), the groups in the order they first appear, each under its heading (`getGroups`); the keys walk them in that order.",
+          source: "runtime",
+        },
+        options: {
+          type: {
+            type: "json",
+          },
+          description:
+            "The options to choose from; with `grouped`, each listed under its `group`'s heading.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The name each value is submitted under with a form: a hidden input carries each.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no value is chosen.",
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description: "What the combobox reads while nothing is chosen.",
+          source: "runtime",
+        },
+        selectAll: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Offers a first option that chooses every enabled option, or none once all are chosen.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "nodes",
+      accepts: ["MultiSelect.item"],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "MultiSelect.item",
+      component: "MultiSelect",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One choice; `group` gathers it under a heading when `grouped`.",
+      props: {
+        group: {
+          type: {
+            type: "string",
+          },
+          description: "The heading it is listed under while the options are `grouped`.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description:
+            'The control\'s label: the search field is named by it ("Search Frameworks").',
+          required: true,
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Disables the whole control: the trigger, the chosen values' remove buttons, every key.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "MultiSelect",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Transfer",
+      component: "Transfer",
+      status: "stable",
+      kind: "control",
+      description: "Moves items from one list to another: the chosen ones are on the right.",
+      props: {
+        sourceItems: {
+          type: {
+            type: "json",
+          },
+          description: "Every item, on either side.",
+          source: "runtime",
+        },
+        targetItems: {
+          type: {
+            type: "json",
+          },
+          description: "Items that may be on the target side without being among `sourceItems`.",
+          source: "runtime",
+        },
+        sourceTitle: {
+          type: {
+            type: "string",
+          },
+          description: "The source list's heading, which also names its select-all box and search.",
+          source: "runtime",
+        },
+        targetTitle: {
+          type: {
+            type: "string",
+          },
+          description: "The target list's heading.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The name each value is submitted under with a form: a hidden input carries each.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no value is chosen.",
+          source: "runtime",
+        },
+        searchable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows a search field above each list that narrows it by its items' labels.",
+          source: "runtime",
+        },
+        searchPlaceholder: {
+          type: {
+            type: "string",
+          },
+          description: "What each empty search field reads.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        targetValues: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "targetValues",
+      children: "nodes",
+      accepts: ["Transfer.item"],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "Transfer.item",
+      component: "Transfer",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One item.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "Transfer",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "TreeView",
+      component: "TreeView",
+      status: "stable",
+      kind: "control",
+      description:
+        "A tree of items that open and close, chosen one (`single`) or several at a time.",
+      props: {
+        nodes: {
+          type: {
+            type: "string",
+          },
+          description: "The tree's top-level nodes.",
+          source: "runtime",
+        },
+        expanded: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          description:
+            "The owner's expanded, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultExpanded: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          description: "The branches open at first, when the tree holds that itself.",
+          source: "runtime",
+        },
+        selectionMode: {
+          type: {
+            type: "string",
+            enum: ["multiple", "single"],
+          },
+          source: "runtime",
+        },
+        selected: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The owner's selected, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        checkboxes: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Each node carries a checkbox; choosing a node checks it and everything below it.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The tree's accessible name.",
+          source: "runtime",
+        },
+        selectedIds: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "selectedIds",
+      children: "nodes",
+      accepts: ["TreeView.item"],
+      slots: {
+        nodes: ["@flow"],
+      },
+      events: ["change"],
+    },
+    {
+      name: "TreeView.item",
+      component: "TreeView",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One item; its item children are its branch.",
+      props: {
+        icon: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The tree's accessible name.",
+          required: true,
+          source: "runtime",
+        },
+        hasChildren: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "A branch whose children may not be there yet: they are asked of `loadChildren`.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["TreeView.item"],
+      parent: "TreeView",
+      slots: {
+        icon: ["@flow"],
+      },
+      events: [],
+    },
+    {
+      name: "ColorPicker",
+      component: "ColorPicker",
+      status: "stable",
+      kind: "control",
+      description: "A colour, picked on an area or typed.",
+      props: {
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The picker's accessible name.",
+          source: "runtime",
+        },
+        showAlpha: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether there is an alpha slider: it fades the preview, and its changes report `rgba()`.",
+          source: "runtime",
+        },
+        defaultAlpha: {
+          type: {
+            type: "number",
+          },
+          description: "The opacity at first, 0–1.",
+          source: "runtime",
+        },
+        format: {
+          type: {
+            type: "string",
+            enum: ["hex", "rgb", "hsl", "oklch"],
+          },
+          description:
+            "The owner's output format; as `value`, the picker then only reports what it asks for.",
+          source: "runtime",
+        },
+        swatches: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          description:
+            "The swatches' colors, in the order they are shown: the swatch list is then one tab stop (the chosen swatch, else the first) whose arrow keys, Home and End choose another.",
+          source: "runtime",
+        },
+        showFormatToggle: {
+          type: {
+            type: "boolean",
+          },
+          description: "Offers the output formats (hex, rgb, hsl, oklch) as a group of radios.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description: "The name the color is submitted under with a form, as it is output.",
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["popover", "inline"],
+          },
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "Rating",
+      component: "Rating",
+      status: "stable",
+      kind: "control",
+      description: "A score out of `max` stars.",
+      props: {
+        max: {
+          type: {
+            type: "number",
+          },
+          description: "How many stars.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shown, and not to be changed.",
+          source: "runtime",
+        },
+        allowHalf: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Half stars: a press on a star's first half, and each arrow key, count half a star.",
+          source: "runtime",
+        },
+        allowClear: {
+          type: {
+            type: "boolean",
+          },
+          description: "Picking the current rating again clears it to 0.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The name the value is submitted under with a form: a hidden input carries it.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no value is chosen.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "number",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "Calendar",
+      component: "Calendar",
+      status: "stable",
+      kind: "control",
+      description: "A month of days to pick a date, or a range of dates, from.",
+      props: {
+        mode: {
+          type: {
+            type: "string",
+            enum: ["range", "single"],
+          },
+          source: "runtime",
+        },
+        granularity: {
+          type: {
+            type: "string",
+            enum: ["month", "day"],
+          },
+          source: "runtime",
+        },
+        openEnded: {
+          type: {
+            type: "boolean",
+          },
+          description: "A span may have one end only: the first choice is reported at once.",
+          source: "runtime",
+        },
+        min: {
+          type: {
+            type: "string",
+            format: "date",
+          },
+          description: "The earliest day that can be chosen.",
+          source: "runtime",
+        },
+        max: {
+          type: {
+            type: "string",
+            format: "date",
+          },
+          description: "The latest day that can be chosen.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Rules out every day.",
+          source: "runtime",
+        },
+        firstDayOfWeek: {
+          type: {
+            type: "number",
+            enum: [0, 1, 2, 3, 4, 5, 6],
+          },
+          description: "The weekday the grid's rows start on.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Names the calendar.",
+          source: "runtime",
+        },
+        yearRange: {
+          type: {
+            type: "json",
+          },
+          description: "The first and the last year the year choice offers.",
+          source: "runtime",
+        },
+        monthChoice: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The header offers the month and the year as two choices (`getMonthSelectProps`, `getYearSelectProps`) instead of a title.",
+          source: "runtime",
+        },
+        autoFocus: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Focus goes to the focused day as soon as the runtime has first rendered it.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "dateOrRange",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "DatePicker",
+      component: "DatePicker",
+      status: "stable",
+      kind: "control",
+      description: "A date, or a range of dates, picked from a calendar that opens.",
+      props: {
+        mode: {
+          type: {
+            type: "string",
+            enum: ["range", "single"],
+          },
+          source: "runtime",
+        },
+        granularity: {
+          type: {
+            type: "string",
+            enum: ["month", "day"],
+          },
+          source: "runtime",
+        },
+        openEnded: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "A span may have one end only: after the first day the popup offers it as the start or as the end of a span with no other.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          description: "The date can be read and submitted, not changed.",
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description: "What the trigger, or the field, reads with no date.",
+          source: "runtime",
+        },
+        clearable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Offers a button that clears the date.",
+          source: "runtime",
+        },
+        min: {
+          type: {
+            type: "string",
+            format: "date",
+          },
+          description:
+            "The earliest date that can be chosen, by the day: typed text before it is not taken either.",
+          source: "runtime",
+        },
+        max: {
+          type: {
+            type: "string",
+            format: "date",
+          },
+          description: "The latest date that can be chosen, by the day.",
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["input", "trigger"],
+          },
+          description: "`trigger`: a button reading the date.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Names the trigger, or the field.",
+          source: "runtime",
+        },
+        presets: {
+          type: {
+            type: "json",
+          },
+          description: "Dates (or spans) offered above the calendar, each a button that sets it.",
+          source: "runtime",
+        },
+        firstDayOfWeek: {
+          type: {
+            type: "number",
+            enum: [0, 1, 2, 3, 4, 5, 6],
+          },
+          description: "The weekday the calendar's rows start on.",
+          source: "runtime",
+        },
+        monthChoice: {
+          type: {
+            type: "boolean",
+          },
+          description: "The calendar offers the month and the year as two choices.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The name the date is submitted under with a form, as `YYYY-MM-DD`; a month as `YYYY-MM`.",
+          source: "runtime",
+        },
+        topSlot: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `topSlot` slot.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "dateOrRange",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {
+        topSlot: ["@flow"],
+      },
+      events: ["change"],
+    },
+    {
+      name: "TimePicker",
+      component: "TimePicker",
+      status: "stable",
+      kind: "control",
+      description: 'A time of day, "HH:mm" in 24 hours, typed or picked from lists.',
+      props: {
+        min: {
+          type: {
+            type: "string",
+          },
+          description: "The earliest time that can be chosen, `HH:mm`.",
+          source: "runtime",
+        },
+        max: {
+          type: {
+            type: "string",
+          },
+          description: "The latest time that can be chosen, `HH:mm`.",
+          source: "runtime",
+        },
+        step: {
+          type: {
+            type: "number",
+          },
+          source: "runtime",
+        },
+        clearable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Offers a button that clears the time.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          description: "The time can be read and submitted, not changed.",
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description: "What the field reads with no time.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Names the field.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no time is chosen.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description: "The name the time is submitted under with a form, as `HH:mm`.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "Pagination",
+      component: "Pagination",
+      status: "stable",
+      kind: "control",
+      description: "Which page of `totalPages` shows: bind `page` and fetch that page on `change`.",
+      props: {
+        totalPages: {
+          type: {
+            type: "number",
+          },
+          description: "Give an accessor when the owner can change it.",
+          source: "runtime",
+        },
+        siblingCount: {
+          type: {
+            type: "number",
+          },
+          description: "How many pages to show on each side of the current one.",
+          source: "runtime",
+        },
+        pageSize: {
+          type: {
+            type: "number",
+          },
+          description:
+            "The owner's pageSize, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultPageSize: {
+          type: {
+            type: "number",
+          },
+          description: "The pageSize at first, while it holds its own state.",
+          source: "runtime",
+        },
+        total: {
+          type: {
+            type: "number",
+          },
+          description: "The number of records across all pages, for `getShownRange`.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          description: "The size variant, as `data-size` on the root.",
+          source: "runtime",
+        },
+        showFirstLast: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows the moves to the first and last page.",
+          source: "runtime",
+        },
+        showTotal: {
+          type: {
+            type: "boolean",
+          },
+          description: 'Shows the records shown against `total` ("1–10 of 95").',
+          source: "runtime",
+        },
+        jumpInput: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows a field that goes to the page typed.",
+          source: "runtime",
+        },
+        pageSizeOptions: {
+          type: {
+            type: "array",
+            items: {
+              type: "number",
+            },
+          },
+          description: "The page sizes offered, by a native select; none without it.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        page: {
+          type: {
+            type: "number",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "page",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "Stepper",
+      component: "Stepper",
+      status: "stable",
+      kind: "content",
+      description: "Where a process of steps has got to: steps before `activeStep` are done.",
+      props: {
+        activeStep: {
+          type: {
+            type: "number",
+          },
+          description:
+            "The owner's activeStep, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultActiveStep: {
+          type: {
+            type: "number",
+          },
+          description: "The activeStep at first, while it holds its own state.",
+          source: "runtime",
+        },
+        orientation: {
+          type: {
+            type: "string",
+            enum: ["horizontal", "vertical"],
+          },
+          description: "Give an accessor when the owner can change it.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Stepper.step"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Stepper.step",
+      component: "Stepper",
+      part: "step",
+      status: "stable",
+      kind: "part",
+      description: "One step.",
+      props: {
+        index: {
+          type: {
+            type: "number",
+          },
+          description: "Its place (0-based); without one, its place among the stepper's steps.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Its label; the `label` slot can stand in for it.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Secondary text below the label; the `description` slot can stand in for it.",
+          source: "runtime",
+        },
+        error: {
+          type: {
+            type: "boolean",
+          },
+          description: "In error: an error mark instead of its number.",
+          source: "runtime",
+        },
+        errorIcon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `errorIcon` slot.",
+          source: "runtime",
+        },
+        completedIcon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `completedIcon` slot.",
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `icon` slot.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "Stepper",
+      slots: {
+        label: ["@flow"],
+        description: ["@flow"],
+        errorIcon: ["@flow"],
+        completedIcon: ["@flow"],
+        icon: ["@flow"],
+      },
+      events: [],
+    },
+    {
+      name: "Timeline",
+      component: "Timeline",
+      status: "stable",
+      kind: "content",
+      description: "Events in order, each with its time.",
+      props: {
+        mode: {
+          type: {
+            type: "string",
+            enum: ["default", "alternate", "left", "right"],
+          },
+          description:
+            "Where the content sits: after the dots (`default`, `left`), before them (`right`), or alternating.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Timeline.item"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Timeline.item",
+      component: "Timeline",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One event.",
+      props: {
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "Its title; the `title` slot can stand in for it.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "Text under the title.",
+          source: "runtime",
+        },
+        time: {
+          type: {
+            type: "string",
+          },
+          description: "When it happened.",
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["primary", "destructive", "success", "warning", "default", "info"],
+          },
+          description: "The colour of its dot.",
+          source: "runtime",
+        },
+        dot: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `dot` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "Timeline",
+      slots: {
+        title: ["@flow"],
+        description: ["@flow"],
+        time: ["@flow"],
+        dot: ["@flow"],
+      },
+      events: [],
+    },
+    {
+      name: "Splitter",
+      component: "Splitter",
+      status: "stable",
+      kind: "layout",
+      description: "Panels side by side (or stacked) that the person resizes.",
+      props: {
+        orientation: {
+          type: {
+            type: "string",
+            enum: ["horizontal", "vertical"],
+          },
+          description:
+            '`"horizontal"` sets the panels side by side; `"vertical"`, one above the other.',
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        sizes: {
+          type: {
+            type: "array",
+            items: {
+              type: "number",
+            },
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "sizes",
+      children: "nodes",
+      accepts: ["Splitter.panel"],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "Splitter.panel",
+      component: "Splitter",
+      part: "panel",
+      status: "stable",
+      kind: "part",
+      description: "One panel.",
+      props: {
+        minSize: {
+          type: {
+            type: "number",
+          },
+          description: "Its smallest size, in percent.",
+          source: "runtime",
+        },
+        maxSize: {
+          type: {
+            type: "number",
+          },
+          description: "Its largest size, in percent.",
+          source: "runtime",
+        },
+        defaultSize: {
+          type: {
+            type: "number",
+          },
+          description:
+            "Its size at first, in percent; without one, it shares what the others leave.",
+          source: "runtime",
+        },
+        collapsible: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Enter or a double click on a separator beside it collapses it, and again restores it.",
+          source: "runtime",
+        },
+        collapsedSize: {
+          type: {
+            type: "number",
+          },
+          description: "Its size collapsed, in percent.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Its name, which the separator after it takes; without one, the separator is named by the panel's content.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      parent: "Splitter",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Dialog",
+      component: "Dialog",
+      status: "stable",
+      kind: "action",
+      description:
+        "A window over the page that its trigger opens: a title, content, a close button.",
+      props: {
+        modal: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus in it.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "nodes",
+      accepts: ["Dialog.content", "Dialog.trigger"],
+      slots: {},
+      events: ["change", "dismiss"],
+    },
+    {
+      name: "Dialog.trigger",
+      component: "Dialog",
+      part: "trigger",
+      status: "stable",
+      kind: "part",
+      description: "Holds the one Button that opens the dialog.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "node",
+      accepts: ["@flow"],
+      parent: "Dialog",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Dialog.content",
+      component: "Dialog",
+      part: "content",
+      status: "stable",
+      kind: "part",
+      description: "The window: its Dialog.title, then anything.",
+      props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
+        tone: {
+          type: {
+            type: "string",
+            enum: ["dark"],
+          },
+          description: "`dark` has what it holds in the dark theme, whatever the page's: a film.",
+          source: "runtime",
+        },
+        keepDock: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            'With `size="screen"`, leaves the AppShellDock of the page in reach, over it: a film, and the player under it.',
+          source: "runtime",
+        },
+        swipeable: {
+          type: {
+            type: "boolean",
+          },
+          description: 'With `size="screen"`, whether a finger that pulls it down closes it.',
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg", "full", "screen"],
+          },
+          source: "runtime",
+        },
+        placement: {
+          type: {
+            type: "string",
+            enum: ["center", "top"],
+          },
+          source: "runtime",
+        },
+        to: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Where the open content is rendered (a CSS selector) where the browser has no top layer for it.",
+          source: "runtime",
+        },
+        inline: {
+          type: {
+            type: "boolean",
+          },
+          description: "Render the open content where it is written instead of moving it to `to`.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Dialog.close", "Dialog.description", "Dialog.title", "@flow"],
+      parent: "Dialog",
+      slots: {},
+      events: [],
+      requires: ["Dialog.title"],
+    },
+    {
+      name: "Dialog.title",
+      component: "Dialog",
+      part: "title",
+      status: "stable",
+      kind: "part",
+      description: "Names the dialog.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Dialog.content",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Dialog.description",
+      component: "Dialog",
+      part: "description",
+      status: "stable",
+      kind: "part",
+      description: "Says what the dialog is for.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Dialog.content",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Dialog.close",
+      component: "Dialog",
+      part: "close",
+      status: "stable",
+      kind: "part",
+      description: "Closes the dialog: its text, or a close icon.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Dialog.content",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Drawer",
+      component: "Drawer",
+      status: "stable",
+      kind: "action",
+      description: "A panel that slides in from an edge of the page when its trigger is pressed.",
+      props: {
+        side: {
+          type: {
+            type: "string",
+            enum: ["start", "end", "left", "right", "top", "bottom"],
+          },
+          description: "Give an accessor when the owner can change it.",
+          source: "runtime",
+        },
+        wide: {
+          type: {
+            type: "string",
+            enum: ["center", "start", "end", "left", "right", "top", "bottom", "anchor"],
+          },
+          description:
+            'Where it stands instead while the window is wide: `"end"`, a sheet along the side, or `"center"`, a dialog.',
+          source: "runtime",
+        },
+        backOnDismiss: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`) one step back rather than close it.",
+          source: "runtime",
+        },
+        wideFrom: {
+          type: {
+            type: "string",
+            enum: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+          },
+          description: "From which width of the window on it is wide.",
+          source: "runtime",
+        },
+        snapPoints: {
+          type: {
+            type: "json",
+          },
+          description:
+            'The heights a bottom drawer stops at, each a share of the page\'s (`0.65`), or `"full"`: up to a strip at the top of the page.',
+          source: "runtime",
+        },
+        snap: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+                enum: ["full"],
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description:
+            "The owner's snap, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        dragFrom: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "handle"],
+          },
+          description:
+            'What a finger pulls it by: `"handle"`, a bottom drawer\'s handle and the bar of its title alone; `"anywhere"`, whatever in it does not scroll that way as well.',
+          source: "runtime",
+        },
+        modal: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus in it.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "nodes",
+      accepts: ["Drawer.content", "Drawer.trigger"],
+      slots: {},
+      events: ["change", "dismiss"],
+    },
+    {
+      name: "Drawer.trigger",
+      component: "Drawer",
+      part: "trigger",
+      status: "stable",
+      kind: "part",
+      description: "Holds the one Button that opens the drawer.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "node",
+      accepts: ["@flow"],
+      parent: "Drawer",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Drawer.content",
+      component: "Drawer",
+      part: "content",
+      status: "stable",
+      kind: "part",
+      description: "The panel; `label` names it.",
+      props: {
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "What it is about: it names the drawer, and shows in a bar at its top.",
+          source: "runtime",
+        },
+        step: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Which step of several it shows, any text: as it changes, a step seen before is scrolled to where it was and a new one to its top, and the focus stays in the drawer.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        to: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Where the open content is rendered (a CSS selector) where the browser has no top layer for it.",
+          source: "runtime",
+        },
+        inline: {
+          type: {
+            type: "boolean",
+          },
+          description: "Render the open content where it is written instead of moving it to `to`.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Drawer.close", "@flow"],
+      parent: "Drawer",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Drawer.close",
+      component: "Drawer",
+      part: "close",
+      status: "stable",
+      kind: "part",
+      description: "Closes the drawer: its text, or a close icon.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Drawer.content",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Popover",
+      component: "Popover",
+      status: "stable",
+      kind: "action",
+      description:
+        "Content beside its trigger that opens when it is pressed: details, a few controls.",
+      props: {
+        modal: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether the popover is modal: the runtime traps focus in its content while it is open.",
+          source: "runtime",
+        },
+        stickyOnScroll: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the popover stays open while something it is not in scrolls.",
+          source: "runtime",
+        },
+        side: {
+          type: {
+            type: "string",
+            enum: ["start", "end", "left", "right", "top", "bottom"],
+          },
+          description:
+            "The side of its trigger it opens on; `start` and `end` follow the writing direction.",
+          source: "runtime",
+        },
+        align: {
+          type: {
+            type: "string",
+            enum: ["center", "start", "end"],
+          },
+          description: "Where it lines up along that side.",
+          source: "runtime",
+        },
+        offset: {
+          type: {
+            type: "number",
+          },
+          description: "The gap between the trigger and it, in pixels.",
+          source: "runtime",
+        },
+        collisionPadding: {
+          type: {
+            type: "number",
+          },
+          description:
+            "How close to the viewport's edges it may come where it is placed by measuring, in pixels.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "nodes",
+      accepts: ["Popover.content", "Popover.trigger"],
+      slots: {},
+      events: ["change", "dismiss"],
+    },
+    {
+      name: "Popover.trigger",
+      component: "Popover",
+      part: "trigger",
+      status: "stable",
+      kind: "part",
+      description: "Holds the one Button that opens the popover.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "node",
+      accepts: ["@flow"],
+      parent: "Popover",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Popover.content",
+      component: "Popover",
+      part: "content",
+      status: "stable",
+      kind: "part",
+      description: "What opens; `label` names it.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Popover.arrow", "Popover.close", "@flow"],
+      parent: "Popover",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Popover.close",
+      component: "Popover",
+      part: "close",
+      status: "stable",
+      kind: "part",
+      description: "Closes the popover: its text, or a close icon.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Popover.content",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Popover.arrow",
+      component: "Popover",
+      part: "arrow",
+      status: "stable",
+      kind: "part",
+      description: "Points at the trigger.",
+      props: {
+        size: {
+          type: {
+            type: "number",
+          },
+          description: "Its size, in pixels.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "Popover.content",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Tooltip",
+      component: "Tooltip",
+      status: "stable",
+      kind: "action",
+      description: "A short hint shown while its trigger is hovered or focused.",
+      props: {
+        openDelay: {
+          type: {
+            type: "number",
+          },
+          description: "Milliseconds between the ask to open (hover, focus) and the opening.",
+          source: "runtime",
+        },
+        closeDelay: {
+          type: {
+            type: "number",
+          },
+          description:
+            "Milliseconds between the ask to close (leave, blur) and the closing: the time a pointer has to cross from the trigger onto the tooltip, which stays while it is hovered (WCAG 1.4.13).",
+          source: "runtime",
+        },
+        side: {
+          type: {
+            type: "string",
+            enum: ["start", "end", "left", "right", "top", "bottom"],
+          },
+          description:
+            "The side of its trigger it opens on; `start` and `end` follow the writing direction.",
+          source: "runtime",
+        },
+        align: {
+          type: {
+            type: "string",
+            enum: ["center", "start", "end"],
+          },
+          description: "Where it lines up along that side.",
+          source: "runtime",
+        },
+        offset: {
+          type: {
+            type: "number",
+          },
+          description: "The gap between the trigger and it, in pixels.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "nodes",
+      accepts: ["Tooltip.content", "Tooltip.trigger"],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "Tooltip.trigger",
+      component: "Tooltip",
+      part: "trigger",
+      status: "stable",
+      kind: "part",
+      description: "Holds the one Button the hint is about.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "node",
+      accepts: ["@flow"],
+      parent: "Tooltip",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Tooltip.content",
+      component: "Tooltip",
+      part: "content",
+      status: "stable",
+      kind: "part",
+      description: "The hint: a few words.",
+      props: {
+        to: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Where the open content is rendered (a CSS selector) where the browser has no top layer for it.",
+          source: "runtime",
+        },
+        inline: {
+          type: {
+            type: "boolean",
+          },
+          description: "Render the open content where it is written instead of moving it to `to`.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text",
+      accepts: [],
+      parent: "Tooltip",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Menu",
+      component: "Menu",
+      status: "stable",
+      kind: "action",
+      description: "Actions in a list that its trigger opens: each item runs one.",
+      props: {
+        moreAfter: {
+          type: {
+            type: "number",
+          },
+          description:
+            "How many rows a list of `actions` shows at most: of a longer one the last row is a step that holds the rest.",
+          source: "runtime",
+        },
+        actions: {
+          type: {
+            type: "string",
+          },
+          description: "What it offers, as data, in place of items written in it.",
+          source: "runtime",
+        },
+        side: {
+          type: {
+            type: "string",
+            enum: ["start", "end", "left", "right", "top", "bottom"],
+          },
+          description:
+            "The side of its trigger it opens on; `start` and `end` follow the writing direction.",
+          source: "runtime",
+        },
+        align: {
+          type: {
+            type: "string",
+            enum: ["center", "start", "end"],
+          },
+          description: "Where it lines up along that side.",
+          source: "runtime",
+        },
+        offset: {
+          type: {
+            type: "number",
+          },
+          description: "The gap between the trigger and it, in pixels.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "nodes",
+      accepts: ["Menu.content", "Menu.trigger"],
+      slots: {
+        actions: ["@flow"],
+      },
+      events: ["change", "dismiss"],
+    },
+    {
+      name: "Menu.trigger",
+      component: "Menu",
+      part: "trigger",
+      status: "stable",
+      kind: "part",
+      description: "Holds the one Button that opens the menu.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "node",
+      accepts: ["@flow"],
+      parent: "Menu",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Menu.content",
+      component: "Menu",
+      part: "content",
+      status: "stable",
+      kind: "part",
+      description: "The list of items.",
+      props: {
+        narrow: {
+          type: {
+            type: "string",
+            enum: ["popover", "sheet"],
+          },
+          description:
+            "What it is on a phone (up to 40rem wide, or a touch screen up to 37.5rem high): a popover beside its trigger, or a sheet on the bottom edge that a finger can pull down.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          description:
+            "What it is about, the entry it belongs to: it names the menu, and shows at the top of the sheet.",
+          source: "runtime",
+        },
+        to: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Where the open content is rendered (a CSS selector) where the browser has no top layer for it.",
+          source: "runtime",
+        },
+        inline: {
+          type: {
+            type: "boolean",
+          },
+          description: "Render the open content where it is written instead of moving it to `to`.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Menu.group", "Menu.label", "Menu.separator", "Menu.item"],
+      parent: "Menu",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Menu.item",
+      component: "Menu",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One action: give it an `on.press` action, as a Button.",
+      props: {
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Out of reach: the arrows pass over it, and it cannot be chosen.",
+          source: "runtime",
+        },
+        dim: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Not possible for now, yet reached and chosen as ever: it is drawn faintly and says `aria-disabled`, and choosing it can tell why.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "A line of fainter text under its label.",
+          source: "runtime",
+        },
+        closeOnSelect: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether choosing it closes the menu.",
+          source: "runtime",
+        },
+        shortcut: {
+          type: {
+            type: "string",
+          },
+          description:
+            'A keyboard shortcut hint at the end of the item: `"mod+k"` shows as ⌘K or Ctrl+K, other text as it is.',
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["destructive", "default"],
+          },
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `icon` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text",
+      accepts: [],
+      parent: "Menu.content",
+      slots: {
+        icon: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "Menu.separator",
+      component: "Menu",
+      part: "separator",
+      status: "stable",
+      kind: "part",
+      description: "A rule between groups of items.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "Menu.content",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Menu.label",
+      component: "Menu",
+      part: "label",
+      status: "stable",
+      kind: "part",
+      description: "A heading over the items after it.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Menu.content",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Menu.group",
+      component: "Menu",
+      part: "group",
+      status: "stable",
+      kind: "part",
+      description: "Items that belong together: a Menu.label in it names the group.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Menu.label", "Menu.item", "Menu.separator"],
+      parent: "Menu.content",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Spacer",
+      component: "Spacer",
+      status: "stable",
+      kind: "layout",
+      description: "Takes up the free space in a row or column.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "AspectRatio",
+      component: "AspectRatio",
+      status: "stable",
+      kind: "layout",
+      description: "Holds its one child to a ratio of width to height.",
+      props: {
+        ratio: {
+          type: {
+            type: "number",
+          },
+          description: "The ratio, width over height.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "node",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "AvatarGroup",
+      component: "AvatarGroup",
+      status: "stable",
+      kind: "layout",
+      description: "Avatars in a row, with a count of those past `max`.",
+      props: {
+        max: {
+          type: {
+            type: "number",
+          },
+          description: "At most how many it shows.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Avatar"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "VisuallyHidden",
+      component: "VisuallyHidden",
+      status: "stable",
+      kind: "inline",
+      description: "Text that only assistive technology reads: it is not shown.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Label",
+      component: "Label",
+      status: "stable",
+      kind: "content",
+      description:
+        "A label for the control it holds: put the control inside it. On its own it names nothing; a Field's label names its control.",
+      props: {
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: 'Shows a required mark ("*") after the text.',
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          description: "Its size.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Dims it, for a disabled control.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@inline", "@control"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "SearchInput",
+      component: "SearchInput",
+      status: "stable",
+      kind: "control",
+      description: "One line of text for searching, with a magnifier and a clear button.",
+      props: {
+        clearable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows a clear button while the input has content.",
+          source: "runtime",
+        },
+        prefix: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `prefix` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["field", "bare"],
+          },
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's say on whether the input is disabled; without one, the field's.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        maxLength: {
+          type: {
+            type: "number",
+          },
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        endAddon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `endAddon` slot.",
+          source: "runtime",
+        },
+        invalid: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's verdict on whether the input is invalid; without one, the field's.",
+          source: "runtime",
+        },
+        purpose: {
+          type: {
+            type: "string",
+            enum: [
+              "search",
+              "text",
+              "tel",
+              "url",
+              "email",
+              "numeric",
+              "decimal",
+              "one-time-code",
+              "current-password",
+              "new-password",
+              "suggestions",
+            ],
+          },
+          description:
+            'What the input is for, which sets its keyboard, Enter key and autofill defaults (`INPUT_PURPOSES`): `"new-password"` for a password being chosen, `"one-time-code"`, `"numeric"`…',
+          source: "runtime",
+        },
+        revealable: {
+          type: {
+            type: "boolean",
+          },
+          description: "A password input may show its text.",
+          source: "runtime",
+        },
+        showCount: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows a character count.",
+          source: "runtime",
+        },
+        suffix: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `suffix` slot.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {
+        prefix: ["@flow"],
+        endAddon: ["@flow"],
+        suffix: ["@flow"],
+      },
+      events: ["change", "submit", "escape"],
+    },
+    {
+      name: "TooltipProvider",
+      component: "TooltipProvider",
+      status: "stable",
+      kind: "layout",
+      description: "Tooltips inside it share how soon they open.",
+      props: {
+        openDelay: {
+          type: {
+            type: "number",
+          },
+          description:
+            "Milliseconds a tooltip of the group waits before it opens, where it gives no delay of its own.",
+          source: "runtime",
+        },
+        skipDelayDuration: {
+          type: {
+            type: "number",
+          },
+          description:
+            "Milliseconds after the last tooltip closed in which the next opens at once.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Portal",
+      component: "Portal",
+      status: "stable",
+      kind: "layout",
+      description: "Draws its content outside this region, at the end of the page.",
+      props: {
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Renders the content where it is written, not in the target.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Breadcrumb",
+      component: "Breadcrumb",
+      status: "stable",
+      kind: "content",
+      description: "The trail of pages that led here: items, with a separator between them.",
+      props: {
+        maxItems: {
+          type: {
+            type: "number",
+          },
+          description: "At most how many items it shows; the rest are put in one item.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Breadcrumb.separator", "Breadcrumb.item"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Breadcrumb.item",
+      component: "Breadcrumb",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One page: a Link to it, or for the current page its name.",
+      props: {
+        active: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it is the current page.",
+          source: "runtime",
+        },
+        lines: {
+          type: {
+            type: "number",
+            enum: [1],
+          },
+          description:
+            "`1`: its label stays on one line, and ends in an ellipsis where there is no room for it.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@inline"],
+      parent: "Breadcrumb",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Breadcrumb.separator",
+      component: "Breadcrumb",
+      part: "separator",
+      status: "stable",
+      kind: "part",
+      description: "Drawn between two items.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "Breadcrumb",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "AppBar",
+      component: "AppBar",
+      status: "stable",
+      kind: "layout",
+      description: "A bar across the top: its brand, navigation and actions.",
+      props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
+        position: {
+          type: {
+            type: "string",
+            enum: ["static", "sticky", "fixed"],
+          },
+          description: "How it stays on the page as it scrolls.",
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["primary", "surface", "transparent"],
+          },
+          description: "Its background.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["AppBar.actions", "AppBar.nav", "AppBar.brand"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "AppBar.brand",
+      component: "AppBar",
+      part: "brand",
+      status: "stable",
+      kind: "part",
+      description: "Its brand: a name.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@inline", "Heading"],
+      parent: "AppBar",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "AppBar.nav",
+      component: "AppBar",
+      part: "nav",
+      status: "stable",
+      kind: "part",
+      description: "Its navigation: AppBar.link buttons; `label` names it.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["AppBar.link"],
+      parent: "AppBar",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "AppBar.link",
+      component: "AppBar",
+      part: "link",
+      status: "stable",
+      kind: "part",
+      description: "A page of the navigation: give it an `on.press` action.",
+      props: {
+        active: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it is the current page.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "AppBar.nav",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "AppBar.actions",
+      component: "AppBar",
+      part: "actions",
+      status: "stable",
+      kind: "part",
+      description: "Its actions.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Button", "ButtonGroup"],
+      parent: "AppBar",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "BottomNav",
+      component: "BottomNav",
+      status: "stable",
+      kind: "layout",
+      description:
+        "Page buttons along the bottom edge of the screen; `defaultValue` is the current one.",
+      props: {
+        showLabels: {
+          type: {
+            type: "string",
+            enum: ["always", "active", "never"],
+          },
+          description: "When the items show their labels.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "The value of the current page's item.",
+          source: "runtime",
+        },
+        defaultValue: {
+          type: {
+            type: "string",
+          },
+          description: "The value at first, while it holds its own state.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["BottomNav.item"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "BottomNav.item",
+      component: "BottomNav",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One page: its `value` is what makes it current; give it an `on.press` action.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Its name.",
+          required: true,
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Which page it is.",
+          source: "runtime",
+        },
+        active: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it is the current page.",
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `icon` slot.",
+          source: "runtime",
+        },
+        badge: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `badge` slot.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "BottomNav",
+      slots: {
+        icon: ["@flow"],
+        badge: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "Sidebar",
+      component: "Sidebar",
+      status: "stable",
+      kind: "layout",
+      description: "A panel at the side of the page that collapses: groups of items.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        collapsed: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "collapsed",
+      children: "nodes",
+      accepts: ["Sidebar.footer", "Sidebar.content", "Sidebar.header", "Sidebar.trigger"],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "Sidebar.trigger",
+      component: "Sidebar",
+      part: "trigger",
+      status: "stable",
+      kind: "part",
+      description: "The button that collapses or expands it.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "Sidebar",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Sidebar.header",
+      component: "Sidebar",
+      part: "header",
+      status: "stable",
+      kind: "part",
+      description: "Its top: the name of what it navigates.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@inline", "Heading"],
+      parent: "Sidebar",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Sidebar.content",
+      component: "Sidebar",
+      part: "content",
+      status: "stable",
+      kind: "part",
+      description: "Its body, between header and footer: its groups.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Sidebar.group"],
+      parent: "Sidebar",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Sidebar.footer",
+      component: "Sidebar",
+      part: "footer",
+      status: "stable",
+      kind: "part",
+      description: "Its bottom: a short note, or an action.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@inline", "Button"],
+      parent: "Sidebar",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Sidebar.group",
+      component: "Sidebar",
+      part: "group",
+      status: "stable",
+      kind: "part",
+      description: "A group of items: a Sidebar.groupLabel in it names the group.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Sidebar.item", "Sidebar.groupLabel", "SidebarSubMenu"],
+      parent: "Sidebar.content",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Sidebar.groupLabel",
+      component: "Sidebar",
+      part: "groupLabel",
+      status: "stable",
+      kind: "part",
+      description: "The group's name, over its items.",
+      props: {
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Sidebar.group",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Sidebar.item",
+      component: "Sidebar",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One page: give it an `on.press` action.",
+      props: {
+        active: {
+          type: {
+            type: "boolean",
+          },
+          description: "The current page's item: `aria-current`.",
+          source: "runtime",
+        },
+        tooltip: {
+          type: {
+            type: "string",
+          },
+          description: "Its name while the sidebar is collapsed.",
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `icon` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "Sidebar.group",
+      slots: {
+        icon: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "SidebarSubMenu",
+      component: "SidebarSubMenu",
+      status: "stable",
+      kind: "layout",
+      description: "Items that open and close under a label, inside a Sidebar.group.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Its button's label; the `label` slot can stand in.",
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `icon` slot.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "nodes",
+      accepts: ["SidebarSubMenu.item"],
+      parent: "Sidebar.group",
+      slots: {
+        label: ["@flow"],
+        icon: ["@flow"],
+      },
+      events: ["change"],
+    },
+    {
+      name: "SidebarSubMenu.item",
+      component: "SidebarSubMenu",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One page: give it an `on.press` action.",
+      props: {
+        active: {
+          type: {
+            type: "boolean",
+          },
+          description: "The current page's item: `aria-current`.",
+          source: "runtime",
+        },
+        tooltip: {
+          type: {
+            type: "string",
+          },
+          description: "Its name while the sidebar is collapsed.",
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `icon` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      parent: "SidebarSubMenu",
+      slots: {
+        icon: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "CommandPalette",
+      component: "CommandPalette",
+      status: "stable",
+      kind: "action",
+      description:
+        "A window with a search box over a list of commands that each run an action. It opens when `open` is true: the host binds `open` to data (its shortcut is the host's).",
+      props: {
+        items: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        query: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The owner's query, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultQuery: {
+          type: {
+            type: "string",
+          },
+          description: "What is searched for as it opens.",
+          source: "runtime",
+        },
+        embedded: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        hotkey: {
+          type: {
+            type: "string",
+          },
+          description:
+            'The key that opens and closes it anywhere on the page, as a command\'s `shortcut` is written; `"none"` for none.',
+          source: "runtime",
+        },
+        numbered: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key.",
+          source: "runtime",
+        },
+        loop: {
+          type: {
+            type: "boolean",
+          },
+          description: "The arrow keys go from the last command on to the first, and back.",
+          source: "runtime",
+        },
+        recent: {
+          type: {
+            type: "json",
+          },
+          description: "Where recent commands are kept.",
+          source: "runtime",
+        },
+        loading: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "While true, the list shows its loading status (`getLoadingProps`) and no command.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The dialog's accessible name.",
+          source: "runtime",
+        },
+        modal: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether the palette is modal, as a dialog is: the content says so in `aria-modal`, and the runtime keeps the page behind from scrolling and focus inside.",
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description: "What the empty search field reads.",
+          source: "runtime",
+        },
+        emptyText: {
+          type: {
+            type: "string",
+          },
+          description: "What the list reads when no command matches.",
+          source: "runtime",
+        },
+        autoFocus: {
+          type: {
+            type: "boolean",
+          },
+          description: "Focus goes to the search field as an `embedded` palette appears.",
+          source: "runtime",
+        },
+        closable: {
+          type: {
+            type: "boolean",
+          },
+          description: "A button beside the search field closes it, for a thumb.",
+          source: "runtime",
+        },
+        showStatus: {
+          type: {
+            type: "boolean",
+          },
+          description: "A line under the list says what Enter would run, and the keys.",
+          source: "runtime",
+        },
+        loadingLabel: {
+          type: {
+            type: "string",
+          },
+          description: "What it says while `loading`.",
+          source: "runtime",
+        },
+        to: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Where the open content is rendered (a CSS selector) where the browser has no top layer for it.",
+          source: "runtime",
+        },
+        inline: {
+          type: {
+            type: "boolean",
+          },
+          description: "Render the open content where it is written instead of moving it to `to`.",
+          source: "runtime",
+        },
+        emptyState: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `emptyState` slot.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "nodes",
+      accepts: ["CommandPalette.item"],
+      slots: {
+        items: ["@flow"],
+        emptyState: ["@flow"],
+      },
+      events: ["change", "dismiss"],
+    },
+    {
+      name: "CommandPalette.item",
+      component: "CommandPalette",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One command: `label` shows; give it an `on.press` action.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The dialog's accessible name.",
+          required: true,
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "Shown before its label, hidden from assistive technology.",
+          source: "runtime",
+        },
+        group: {
+          type: {
+            type: "string",
+          },
+          description: "The heading the command is listed under while nothing is searched for.",
+          source: "runtime",
+        },
+        shortcut: {
+          type: {
+            type: "string",
+          },
+          description:
+            'A key combination that runs it while the palette is open, as `parseShortcut` reads it: `"mod+s"` (⌘ on Apple platforms, Ctrl elsewhere), `"ctrl+shift+p"`, `"cmd+s"`.',
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        disabledReason: {
+          type: {
+            type: "string",
+          },
+          description: "Why it is disabled: shown beside its label and said as its description.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "CommandPalette",
+      slots: {
+        icon: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "Toast",
+      component: "Toast",
+      status: "stable",
+      kind: "content",
+      description:
+        "A brief message, with a button when `actionLabel` is set (give it an `on.press` action). Its close button removes it, and it goes by itself after `duration` milliseconds when that is above 0.",
+      props: {
+        duration: {
+          type: {
+            type: "number",
+          },
+          description:
+            "How long it stays once shown, in milliseconds; 0 or less stays until dismissed.",
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["destructive", "success", "warning", "default", "loading"],
+          },
+          description: "How it looks; a destructive or a warning toast is urgent, an alert.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "Its title; the `title` slot can stand in for it.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "Its description; the `description` slot can stand in for it.",
+          source: "runtime",
+        },
+        actionLabel: {
+          type: {
+            type: "string",
+          },
+          description: "The label of its action button, shown while given: `action` runs it.",
+          source: "runtime",
+        },
+        index: {
+          type: {
+            type: "number",
+          },
+          description: "Its place in the stack, oldest first.",
+          source: "runtime",
+        },
+        total: {
+          type: {
+            type: "number",
+          },
+          description: "How many toasts the stack holds.",
+          source: "runtime",
+        },
+        expanded: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the stack is spread out.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {
+        title: ["@flow"],
+        description: ["@flow"],
+      },
+      events: ["press", "dismiss"],
+    },
+    {
+      name: "Toaster",
+      component: "Toaster",
+      status: "stable",
+      kind: "content",
+      description:
+        "The corner of the screen where the page's toast notifications appear. The toasts are raised by the host's actions, not by the document.",
+      props: {
+        position: {
+          type: {
+            type: "string",
+            enum: [
+              "top-left",
+              "top-center",
+              "top-right",
+              "bottom-left",
+              "bottom-center",
+              "bottom-right",
+            ],
+          },
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "FileUpload",
+      component: "FileUpload",
+      status: "stable",
+      kind: "control",
+      description:
+        "A place to choose or drop files. A document cannot read them: `change` only says that the person chose some.",
+      props: {
+        accept: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Comma-separated MIME types (`image/*`, `image/png`) or extensions (`.pdf`).",
+          source: "runtime",
+        },
+        multiple: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Several files may be selected; otherwise a new file replaces the one held, and the others given with it are turned away (`count`).",
+          source: "runtime",
+        },
+        maxSize: {
+          type: {
+            type: "number",
+          },
+          description: "The largest a file may be, in bytes.",
+          source: "runtime",
+        },
+        maxFiles: {
+          type: {
+            type: "number",
+          },
+          description: "The most files that may be held.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        progress: {
+          type: {
+            type: "json",
+          },
+          description: "Upload progress per file name, from 0 to 100.",
+          source: "runtime",
+        },
+        thumbnails: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Shows a thumbnail of each image file held: `getPreviewUrl` gives an object URL for it, kept while the file is held.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The drop zone's accessible name.",
+          source: "runtime",
+        },
+        hint: {
+          type: {
+            type: "string",
+          },
+          description: "What stands under its label in the drop zone, said after that.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description: "The name the files are submitted under with a form, by the native input.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no file is held.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "InputOTP",
+      component: "InputOTP",
+      status: "stable",
+      kind: "control",
+      description: "A one-time code, one box for each character.",
+      props: {
+        length: {
+          type: {
+            type: "number",
+          },
+          description: "How many slots there are.",
+          source: "runtime",
+        },
+        pattern: {
+          type: {
+            type: "json",
+          },
+          source: "runtime",
+        },
+        groups: {
+          type: {
+            type: "array",
+            items: {
+              type: "number",
+            },
+          },
+          description: "Sizes of the visual groups the slots fall into, as `[3, 3]`.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The name the value is submitted under with a form: a hidden input carries it.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no value is chosen.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "SpeedDial",
+      component: "SpeedDial",
+      status: "stable",
+      kind: "action",
+      description: "A button that opens a few actions: each runs one.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The accessible name of the dial and of its menu of actions.",
+          source: "runtime",
+        },
+        direction: {
+          type: {
+            type: "string",
+            enum: ["left", "right", "up", "down"],
+          },
+          source: "runtime",
+        },
+        trigger: {
+          type: {
+            type: "string",
+            enum: ["hover", "click"],
+          },
+          source: "runtime",
+        },
+        closeDelay: {
+          type: {
+            type: "number",
+          },
+          description:
+            "Milliseconds the dial stays open after the pointer leaves it, when it opens on hover: a grace period for a pointer that strays and comes back.",
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `icon` slot.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "nodes",
+      accepts: ["SpeedDial.action"],
+      slots: {
+        icon: ["@flow"],
+      },
+      events: ["change"],
+    },
+    {
+      name: "SpeedDial.action",
+      component: "SpeedDial",
+      part: "action",
+      status: "stable",
+      kind: "part",
+      description: "One action: `label` names it; give it an `on.press` action.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The accessible name of the dial and of its menu of actions.",
+          required: true,
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "text",
+      accepts: [],
+      parent: "SpeedDial",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "Form",
+      component: "Form",
+      status: "preview",
+      kind: "layout",
+      description:
+        "A form that checks its controls before it submits: give it an `on.submit` action; its handler gets the controls' values by `name`. A Field with a control's `name` shows that control's error.",
+      props: {
+        nativeConstraints: {
+          type: {
+            type: "boolean",
+          },
+          description: "Also check the platform's constraints (`required`, `pattern`, `type` …).",
+          source: "runtime",
+        },
+        firstCheck: {
+          type: {
+            type: "string",
+            enum: ["submit", "blur"],
+          },
+          description: "When a field is first checked.",
+          source: "runtime",
+        },
+        values: {
+          type: {
+            type: "json",
+          },
+          description:
+            "The values, when the owner holds them; read from the form's controls (`FormData`) otherwise.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: ["submit"],
+    },
+    {
+      name: "PromptInput",
+      component: "PromptInput",
+      status: "preview",
+      kind: "control",
+      description:
+        "A box the person writes a prompt in and sends: give it an `on.submit` action; its handler gets `value`, the text sent.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The textarea's accessible name.",
+          source: "runtime",
+        },
+        streaming: {
+          type: {
+            type: "boolean",
+          },
+          description: "A response is streaming: the button is Stop, and sending waits.",
+          source: "runtime",
+        },
+        submitWhileStreaming: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enter sends even while a response streams.",
+          source: "runtime",
+        },
+        submitKey: {
+          type: {
+            type: "string",
+            enum: ["enter", "mod-enter"],
+          },
+          source: "runtime",
+        },
+        attached: {
+          type: {
+            type: "boolean",
+          },
+          description: "Files are attached: a prompt with no text may be sent.",
+          source: "runtime",
+        },
+        attachmentsPending: {
+          type: {
+            type: "boolean",
+          },
+          description: "Attachments are still uploading: sending waits.",
+          source: "runtime",
+        },
+        minRows: {
+          type: {
+            type: "number",
+          },
+          source: "runtime",
+        },
+        maxRows: {
+          type: {
+            type: "number",
+          },
+          source: "runtime",
+        },
+        maxLength: {
+          type: {
+            type: "number",
+          },
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Nothing can be typed or sent; the text stays readable and focusable.",
+          source: "runtime",
+        },
+        clearOnSubmit: {
+          type: {
+            type: "boolean",
+          },
+          description: "The text is emptied once it is sent.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change", "submit"],
+    },
+    {
+      name: "PromptSuggestions",
+      component: "PromptSuggestions",
+      status: "preview",
+      kind: "action",
+      description: "Prompts the person can pick: give each item an `on.press` action.",
+      props: {
+        items: {
+          type: {
+            type: "json",
+          },
+          source: "runtime",
+        },
+        action: {
+          type: {
+            type: "string",
+            enum: ["send", "fill"],
+          },
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The group's accessible name.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["PromptSuggestions.item"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "PromptSuggestions.item",
+      component: "PromptSuggestions",
+      part: "item",
+      status: "preview",
+      kind: "part",
+      description: "One suggestion: `label` shows; give it an `on.press` action.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The group's accessible name.",
+          required: true,
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "PromptSuggestions",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "PromptAttachments",
+      component: "PromptAttachments",
+      status: "preview",
+      kind: "control",
+      description:
+        "A button to attach files, and the list of those attached. A document cannot read them: `change` only says that the list changed.",
+      props: {
+        accept: {
+          type: {
+            type: "string",
+          },
+          description: "Comma-separated MIME types (`image/*`) or extensions (`.pdf`).",
+          source: "runtime",
+        },
+        maxSize: {
+          type: {
+            type: "number",
+          },
+          description: "The largest a file may be, in bytes.",
+          source: "runtime",
+        },
+        maxFiles: {
+          type: {
+            type: "number",
+          },
+          description: "The most files the prompt may hold.",
+          source: "runtime",
+        },
+        multiple: {
+          type: {
+            type: "boolean",
+          },
+          description: "Several files at once; without, the prompt holds one.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        attachments: {
+          type: {
+            type: "json",
+          },
+          description:
+            "The owner's attachments, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultAttachments: {
+          type: {
+            type: "json",
+          },
+          description: "The attachments at first, while it holds its own state.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "MessageList",
+      component: "MessageList",
+      status: "preview",
+      kind: "layout",
+      description: "A conversation: its Message children in order, newest last.",
+      props: {
+        total: {
+          type: {
+            type: "number",
+          },
+          description: "How many messages the whole conversation has, when known.",
+          source: "runtime",
+        },
+        moreHistory: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether earlier messages can still be loaded.",
+          source: "runtime",
+        },
+        loadingHistory: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether earlier messages are being loaded now.",
+          source: "runtime",
+        },
+        historyThreshold: {
+          type: {
+            type: "number",
+          },
+          description: "How close to the start, in pixels, asks for history.",
+          source: "runtime",
+        },
+        stickThreshold: {
+          type: {
+            type: "number",
+          },
+          description: "How close to the end, in pixels, still counts as at the end.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The list's name.",
+          source: "runtime",
+        },
+        announce: {
+          type: {
+            type: "string",
+            enum: ["sentences", "status", "complete"],
+          },
+          description: "How much of a response is spoken (§4.2).",
+          source: "runtime",
+        },
+        jumpToLatest: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `jumpToLatest` slot.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Message"],
+      slots: {
+        jumpToLatest: ["@flow"],
+      },
+      events: [],
+    },
+    {
+      name: "Message",
+      component: "Message",
+      status: "preview",
+      kind: "layout",
+      description: "One message of a conversation, by `role`: its content is its children.",
+      props: {
+        role: {
+          type: {
+            type: "string",
+            enum: ["user", "assistant", "system", "tool"],
+          },
+          required: true,
+          source: "runtime",
+        },
+        status: {
+          type: {
+            type: "string",
+            enum: ["error", "streaming", "complete", "pending", "stopped"],
+          },
+          source: "runtime",
+        },
+        authorName: {
+          type: {
+            type: "string",
+          },
+          description: "The author's name; `message.author.<role>` when absent.",
+          source: "runtime",
+        },
+        error: {
+          type: {
+            type: "json",
+          },
+          description: "What went wrong, for the `error` status.",
+          source: "runtime",
+        },
+        index: {
+          type: {
+            type: "number",
+          },
+          description: "Its place among the list's loaded messages, from 0.",
+          source: "runtime",
+        },
+        announce: {
+          type: {
+            type: "string",
+            enum: ["sentences", "status", "complete"],
+          },
+          description: "The list's announce mode (§4.2).",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "StreamingText",
+      component: "StreamingText",
+      status: "preview",
+      kind: "content",
+      description: "A response's text, as plain text or Markdown when `markdown` is true.",
+      props: {
+        streaming: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether more text is coming.",
+          source: "runtime",
+        },
+        markdown: {
+          type: {
+            type: "boolean",
+          },
+          description: "`false` renders literal text in paragraphs (a user's message).",
+          source: "runtime",
+        },
+        sourceNumbers: {
+          type: {
+            type: "json",
+          },
+          description: "The number of each source (`numberSources(message)`).",
+          source: "runtime",
+        },
+        headingOffset: {
+          type: {
+            type: "number",
+          },
+          description: "Added to a Markdown heading's level: `#` renders `h3`, capped at `h6`.",
+          source: "runtime",
+        },
+        linkTarget: {
+          type: {
+            type: "string",
+            enum: ["_self", "_blank"],
+          },
+          source: "runtime",
+        },
+        allowedProtocols: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          description: "Protocols a link may use.",
+          source: "runtime",
+        },
+        linkHost: {
+          type: {
+            type: "string",
+            enum: ["always", "never", "mismatch"],
+          },
+          description: "When a link's host is shown after it.",
+          source: "runtime",
+        },
+        announceInterval: {
+          type: {
+            type: "number",
+          },
+          description: "The least time between two batches of sentences, in milliseconds.",
+          source: "runtime",
+        },
+        announcePause: {
+          type: {
+            type: "number",
+          },
+          description:
+            "A pause in the stream this long flushes the complete sentences, in milliseconds.",
+          source: "runtime",
+        },
+        text: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The text so far: a text that extends the last one is appended (only the open end is parsed again); any other starts over.",
+          source: "runtime",
+        },
+        announce: {
+          type: {
+            type: "string",
+            enum: ["off", "sentences", "status", "complete"],
+          },
+          description: 'How much is spoken; `"off"` for text never announced (reasoning).',
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "CodeBlock",
+      component: "CodeBlock",
+      status: "preview",
+      kind: "content",
+      description: "A block of code with its language, a copy button and a wrap toggle.",
+      props: {
+        code: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        language: {
+          type: {
+            type: "string",
+          },
+          description: "Kept only when it matches `[A-Za-z0-9+#._-]{1,32}`.",
+          source: "runtime",
+        },
+        streaming: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether more code is coming.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's wrap, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultWrap: {
+          type: {
+            type: "boolean",
+          },
+          description: "The wrap at first, while it holds its own state.",
+          source: "runtime",
+        },
+        copiedDuration: {
+          type: {
+            type: "number",
+          },
+          description: 'How long Copy says "Copied", in milliseconds.',
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Reasoning",
+      component: "Reasoning",
+      status: "preview",
+      kind: "layout",
+      description: "The model's reasoning, in a section that opens: its text is its children.",
+      props: {
+        streaming: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the model is still thinking.",
+          source: "runtime",
+        },
+        startedAt: {
+          type: {
+            type: "number",
+          },
+          description: "When it started, in epoch milliseconds: the elapsed count starts there.",
+          source: "runtime",
+        },
+        duration: {
+          type: {
+            type: "number",
+          },
+          description:
+            "How long it took, in milliseconds, once known (`ReasoningPart.durationMs`).",
+          source: "runtime",
+        },
+        redacted: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the provider withheld some of it.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "text-or-nodes",
+      accepts: ["@inline", "StreamingText"],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "ToolCall",
+      component: "ToolCall",
+      status: "preview",
+      kind: "content",
+      description:
+        "A call the model made to a tool, by `name` and `status`, in a section that opens; `approval` holds what approves it.",
+      props: {
+        name: {
+          type: {
+            type: "string",
+          },
+          description: "The tool's machine name.",
+          required: true,
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "Its human name, shown instead of `name`.",
+          source: "runtime",
+        },
+        status: {
+          type: {
+            type: "string",
+            enum: ["pending", "running", "awaiting-approval", "succeeded", "failed", "denied"],
+          },
+          required: true,
+          source: "runtime",
+        },
+        input: {
+          type: {
+            type: "json",
+          },
+          description: "The arguments: untrusted, shown as text.",
+          source: "runtime",
+        },
+        inputSummary: {
+          type: {
+            type: "string",
+          },
+          description: "A one-line summary of `input`; derived from it when absent.",
+          source: "runtime",
+        },
+        output: {
+          type: {
+            type: "json",
+          },
+          description: "The result: untrusted, shown as text.",
+          source: "runtime",
+        },
+        error: {
+          type: {
+            type: "string",
+          },
+          description: "What went wrong, for a failed call.",
+          source: "runtime",
+        },
+        maxChars: {
+          type: {
+            type: "number",
+          },
+          description: 'Characters of input or output shown before "Show all".',
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "none",
+      accepts: [],
+      slots: {
+        approval: ["@flow"],
+      },
+      events: ["change"],
+    },
+    {
+      name: "Confirmation",
+      component: "Confirmation",
+      status: "preview",
+      kind: "content",
+      description:
+        "Asks the person to approve or deny something: give Confirmation.approve and Confirmation.deny each an `on.press` action; bind `status` to show the outcome.",
+      props: {
+        title: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        destructive: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether the action cannot be undone: a warning, a danger Approve, Deny always first.",
+          source: "runtime",
+        },
+        status: {
+          type: {
+            type: "string",
+            enum: ["pending", "denied", "approved", "edited"],
+          },
+          description: "The owner's: the choice once it has acted on it.",
+          required: true,
+          source: "runtime",
+        },
+        streaming: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the action's arguments are still arriving.",
+          source: "runtime",
+        },
+        approveLabel: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        denyLabel: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        editLabel: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        presentation: {
+          type: {
+            type: "string",
+            enum: ["dialog", "inline"],
+          },
+          source: "runtime",
+        },
+        focusOnAppear: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether focus moves to it when it appears; a dialog always takes it.",
+          source: "runtime",
+        },
+        initialFocus: {
+          type: {
+            type: "string",
+            enum: ["deny", "approve"],
+          },
+          description: "The button focus goes to.",
+          source: "runtime",
+        },
+        announce: {
+          type: {
+            type: "boolean",
+          },
+          description: 'Whether it says "Approval needed: …" and the decision.',
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["bare", "framed"],
+          },
+          description: "`framed`: a card of its own, its edge in the color of a warning.",
+          source: "runtime",
+        },
+        details: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `details` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Confirmation.edit", "Confirmation.deny", "Confirmation.approve"],
+      slots: {
+        details: ["@flow"],
+      },
+      events: [],
+    },
+    {
+      name: "Confirmation.approve",
+      component: "Confirmation",
+      part: "approve",
+      status: "preview",
+      kind: "part",
+      description: "Approving: give it an `on.press` action.",
+      props: {},
+      children: "none",
+      accepts: [],
+      parent: "Confirmation",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "Confirmation.deny",
+      component: "Confirmation",
+      part: "deny",
+      status: "preview",
+      kind: "part",
+      description: "Denying: give it an `on.press` action.",
+      props: {},
+      children: "none",
+      accepts: [],
+      parent: "Confirmation",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "Confirmation.edit",
+      component: "Confirmation",
+      part: "edit",
+      status: "preview",
+      kind: "part",
+      description: "Editing before approving, shown when present: give it an `on.press` action.",
+      props: {},
+      children: "none",
+      accepts: [],
+      parent: "Confirmation",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "ResponseError",
+      component: "ResponseError",
+      status: "preview",
+      kind: "content",
+      description:
+        "A response that failed: what went wrong and, when `retryable`, a Retry button (give it an `on.press` action).",
+      props: {
+        title: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        message: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        details: {
+          type: {
+            type: "string",
+          },
+          description: "Technical details, shown as text behind a disclosure.",
+          source: "runtime",
+        },
+        retryable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether Retry is offered.",
+          source: "runtime",
+        },
+        retrying: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether a retry is under way (the owner's).",
+          source: "runtime",
+        },
+        announce: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it announces itself, assertively, when it appears.",
+          source: "runtime",
+        },
+        headingLevel: {
+          type: {
+            type: "number",
+            enum: [2, 3, 4, 5, 6],
+          },
+          description: "The heading's level.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change", "press"],
+    },
+    {
+      name: "WorkingStatus",
+      component: "WorkingStatus",
+      status: "preview",
+      kind: "content",
+      description: "Says the model is working while `active`.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "What it is doing.",
+          source: "runtime",
+        },
+        active: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        startedAt: {
+          type: {
+            type: "number",
+          },
+          description:
+            "When the work started, in epoch milliseconds: the elapsed count starts there.",
+          source: "runtime",
+        },
+        showElapsed: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the elapsed seconds show.",
+          source: "runtime",
+        },
+        remindEvery: {
+          type: {
+            type: "number",
+          },
+          description: 'Milliseconds of silence after which "Still working" is said; `0`: never.',
+          source: "runtime",
+        },
+        minLabelInterval: {
+          type: {
+            type: "number",
+          },
+          description: "The least time, in milliseconds, between two labels shown.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "TaskList",
+      component: "TaskList",
+      status: "preview",
+      kind: "content",
+      description: "The model's plan: tasks with their status, each with its subtasks.",
+      props: {
+        tasks: {
+          type: {
+            type: "json",
+          },
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The heading.",
+          source: "runtime",
+        },
+        announce: {
+          type: {
+            type: "string",
+            enum: ["none", "all", "failures"],
+          },
+          description: "What is said: failures and the end, also each task done, or nothing.",
+          source: "runtime",
+        },
+        headingLevel: {
+          type: {
+            type: "number",
+            enum: [2, 3, 4, 5, 6],
+          },
+          description: "The heading's level.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["TaskList.item"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "TaskList.item",
+      component: "TaskList",
+      part: "item",
+      status: "preview",
+      kind: "part",
+      description: "One task; its item children are its subtasks.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        status: {
+          type: {
+            type: "string",
+            enum: ["done", "pending", "failed", "in-progress"],
+          },
+          required: true,
+          source: "runtime",
+        },
+        detail: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["TaskList.item"],
+      parent: "TaskList",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Citations",
+      component: "Citations",
+      status: "preview",
+      kind: "content",
+      description: "The numbered list of the sources a response cites.",
+      props: {
+        sources: {
+          type: {
+            type: "json",
+          },
+          description: "The message's sources.",
+          source: "runtime",
+        },
+        numbers: {
+          type: {
+            type: "json",
+          },
+          description: "Each source's number.",
+          source: "runtime",
+        },
+        linkTarget: {
+          type: {
+            type: "string",
+            enum: ["_self", "_blank"],
+          },
+          source: "runtime",
+        },
+        allowedProtocols: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Citations.source"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Citations.source",
+      component: "Citations",
+      part: "source",
+      status: "preview",
+      kind: "part",
+      description: "One source: a `url` or a `title`, at least.",
+      props: {
+        type: {
+          type: {
+            type: "string",
+            enum: ["source"],
+          },
+          required: true,
+          source: "runtime",
+        },
+        sourceId: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        kind: {
+          type: {
+            type: "string",
+            enum: ["file", "web", "artifact"],
+          },
+          source: "runtime",
+        },
+        url: {
+          type: {
+            type: "string",
+            format: "url",
+          },
+          description: "One of `url` and `title` is required.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        snippet: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        mediaType: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "Citations",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "SourceCard",
+      component: "SourceCard",
+      status: "preview",
+      kind: "content",
+      description:
+        "One source as a card: a `url` or a `title`, at least; a link when it has a url.",
+      props: {
+        source: {
+          type: {
+            type: "json",
+          },
+          required: true,
+          source: "runtime",
+        },
+        linkTarget: {
+          type: {
+            type: "string",
+            enum: ["_self", "_blank"],
+          },
+          source: "runtime",
+        },
+        allowedProtocols: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `icon` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        type: {
+          type: {
+            type: "string",
+            enum: ["source"],
+          },
+          required: true,
+          source: "runtime",
+        },
+        sourceId: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        kind: {
+          type: {
+            type: "string",
+            enum: ["file", "web", "artifact"],
+          },
+          source: "runtime",
+        },
+        url: {
+          type: {
+            type: "string",
+            format: "url",
+          },
+          description: "One of `url` and `title` is required.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        snippet: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        mediaType: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {
+        icon: ["@flow"],
+      },
+      events: [],
+    },
+    {
+      name: "MessageFeedback",
+      component: "MessageFeedback",
+      status: "preview",
+      kind: "control",
+      description:
+        "Thumbs up or down on a response, with reasons and a comment: give it an `on.submit` action; its handler gets `value`, `reasons` and `comment`.",
+      props: {
+        reasons: {
+          type: {
+            type: "json",
+          },
+          description: "Ready-made reasons to choose from.",
+          source: "runtime",
+        },
+        askReasonFor: {
+          type: {
+            type: "string",
+            enum: ["none", "both", "down"],
+          },
+          description: "Which value asks for a reason.",
+          source: "runtime",
+        },
+        comment: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the form has a comment field.",
+          source: "runtime",
+        },
+        upIcon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `upIcon` slot.",
+          source: "runtime",
+        },
+        downIcon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `downIcon` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+            enum: ["up", "down"],
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "nodes",
+      accepts: ["MessageFeedback.reason"],
+      slots: {
+        upIcon: ["@flow"],
+        downIcon: ["@flow"],
+      },
+      events: ["change", "submit"],
+    },
+    {
+      name: "MessageFeedback.reason",
+      component: "MessageFeedback",
+      part: "reason",
+      status: "preview",
+      kind: "part",
+      description: "One reason the person may give.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "MessageFeedback",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Editor",
+      component: "Editor",
+      status: "ecosystem",
+      kind: "control",
+      description:
+        "Rich text the person writes, with a toolbar. A document cannot read it: `change` only says that it changed.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Controlled HTML content.",
+          source: "runtime",
+        },
+        defaultValue: {
+          type: {
+            type: "string",
+          },
+          description: "Uncontrolled initial HTML content.",
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description: "Text shown when the editor is empty.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Disables editing and dims the editor.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The editor's accessible name: of the group around it and of the editable area itself.",
+          source: "runtime",
+        },
+        extensions: {
+          type: {
+            type: "json",
+          },
+          description: "Additional Tiptap extensions to merge with the built-ins.",
+          source: "runtime",
+        },
+        toolbar: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+                enum: ["default", "minimal"],
+              },
+              {
+                type: "array",
+                items: {
+                  type: "string",
+                  enum: [
+                    "blockquote",
+                    "code",
+                    "h1",
+                    "h2",
+                    "h3",
+                    "link",
+                    "image",
+                    "separator",
+                    "strike",
+                    "bold",
+                    "italic",
+                    "bulletList",
+                    "orderedList",
+                    "codeBlock",
+                    "undo",
+                    "redo",
+                  ],
+                },
+              },
+            ],
+          },
+          description: 'Toolbar configuration: item list, `"default"`, or `"minimal"`.',
+          source: "runtime",
+        },
+        bubbleMenu: {
+          type: {
+            type: "boolean",
+          },
+          description: "Show a floating toolbar above selected text.",
+          source: "runtime",
+        },
+        codeHighlighting: {
+          type: {
+            type: "boolean",
+          },
+          description: "Syntax-highlight code blocks with lowlight.",
+          source: "runtime",
+        },
+        showCount: {
+          type: {
+            type: "boolean",
+          },
+          description: "Show character / word count below the editor.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+      reactOnly: true,
+    },
+    {
+      name: "DataTable",
+      component: "DataTable",
+      status: "ecosystem",
+      kind: "content",
+      description:
+        "A table of `data`, rows that are flat records (text, numbers, true or false, or null), with its `columns`: each names its row key by `accessorKey` and its heading by `header`, and a cell shows its value as text. The person sorts, searches and pages it: `change` says that they did; a row's `press` gets the row as its values.",
+      props: {
+        data: {
+          type: {
+            type: "json",
+          },
+          description: "Array of row objects rendered into the table.",
+          required: true,
+          source: "runtime",
+        },
+        columns: {
+          type: {
+            type: "json",
+          },
+          description:
+            "TanStack Table column definitions (with `accessorKey` / `header` / optional `cell`).",
+          required: true,
+          source: "runtime",
+        },
+        searchable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Renders a global search input above the table.",
+          source: "runtime",
+        },
+        searchPlaceholder: {
+          type: {
+            type: "string",
+          },
+          description: "Placeholder for the global search input.",
+          source: "runtime",
+        },
+        selectable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Renders a checkbox column and enables row selection.",
+          source: "runtime",
+        },
+        pageSize: {
+          type: {
+            type: "number",
+          },
+          description: "Rows per page for paginated mode.",
+          source: "runtime",
+        },
+        pageSizeOptions: {
+          type: {
+            type: "array",
+            items: {
+              type: "number",
+            },
+          },
+          description: "Page-size options shown in the footer picker.",
+          source: "runtime",
+        },
+        emptyText: {
+          type: {
+            type: "string",
+          },
+          description: "Content shown when there are no rows.",
+          source: "runtime",
+        },
+        manualPagination: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Server-side mode: when true, the component will NOT apply pagination/sort/filter to `data`.",
+          source: "runtime",
+        },
+        manualSorting: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "When true, disables client sorting so the consumer can drive it from the server.",
+          source: "runtime",
+        },
+        manualFiltering: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "When true, disables client filtering so the consumer can drive it from the server.",
+          source: "runtime",
+        },
+        rowCount: {
+          type: {
+            type: "number",
+          },
+          description:
+            "Total row count for server-side pagination (required when manualPagination is true).",
+          source: "runtime",
+        },
+        loading: {
+          type: {
+            type: "boolean",
+          },
+          description: "Loading state — renders a spinner row in the table body.",
+          source: "runtime",
+        },
+        loadingText: {
+          type: {
+            type: "string",
+          },
+          description: "Label shown next to the spinner in the loading row.",
+          source: "runtime",
+        },
+        density: {
+          type: {
+            type: "string",
+            enum: ["dense", "comfortable"],
+          },
+          description: "Row density.",
+          source: "runtime",
+        },
+        stickyHeader: {
+          type: {
+            type: "boolean",
+          },
+          description: "Sticky table header on scroll.",
+          source: "runtime",
+        },
+        enableColumnResizing: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enable column resizing (drag handle on header).",
+          source: "runtime",
+        },
+        enableColumnPinning: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enable column pinning (via column.meta.pinned or state).",
+          source: "runtime",
+        },
+        enableColumnVisibility: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enable column visibility toggle menu.",
+          source: "runtime",
+        },
+        enableColumnFilters: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enable per-column filter row.",
+          source: "runtime",
+        },
+        enableExpanding: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enable row expansion.",
+          source: "runtime",
+        },
+        virtualize: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enable row virtualization (non-paginated mode).",
+          source: "runtime",
+        },
+        estimatedRowHeight: {
+          type: {
+            type: "number",
+          },
+          description: "Estimated row height in px (used only when `virtualize`).",
+          source: "runtime",
+        },
+        virtualHeight: {
+          type: {
+            type: "number",
+          },
+          description: "Visible viewport height for virtualized mode.",
+          source: "runtime",
+        },
+        "data-testid": {
+          type: {
+            type: "string",
+          },
+          description: "Test id forwarded to the table wrapper.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {
+        emptyText: ["@flow"],
+      },
+      events: ["change", "press"],
+      reactOnly: true,
+      example: {
+        data: [
+          {
+            name: "Ada",
+            role: "Engineer",
+          },
+          {
+            name: "Grace",
+            role: "Admiral",
+          },
+        ],
+        columns: [
+          {
+            accessorKey: "name",
+            header: "Name",
+          },
+          {
+            accessorKey: "role",
+            header: "Role",
+          },
+        ],
+      },
+    },
+    {
+      name: "Chart",
+      component: "Chart",
+      status: "ecosystem",
+      kind: "content",
+      description:
+        "A chart of `data`, rows that are flat records (text, numbers, true or false, or null): `kind` picks it; each of `dataKeys` is a series, `xKey` the row key of its categories. A pie or donut draws the first of `dataKeys`, one slice per row named by `xKey`; a radar chart's axes are `xKey`.",
+      props: {
+        kind: {
+          type: {
+            type: "string",
+            enum: ["bar", "line", "area", "pie", "donut", "radar"],
+          },
+          description: "Which chart draws the data.",
+          required: true,
+          source: "adapter",
+        },
+        data: {
+          type: {
+            type: "json",
+          },
+          description:
+            "Array of data rows; each row is a record keyed by `xKey` plus each `dataKeys` entry.",
+          required: true,
+          source: "runtime",
+        },
+        dataKeys: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          description: "Keys within each row used as series (one line/bar/area per key).",
+          required: true,
+          source: "runtime",
+        },
+        xKey: {
+          type: {
+            type: "string",
+          },
+          description: "Key within each row used for the x-axis category.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "Chart title rendered above the plot and used as `aria-label` fallback.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "Secondary description rendered under the title.",
+          source: "runtime",
+        },
+        height: {
+          type: {
+            type: "number",
+          },
+          description: "Plot height in pixels.",
+          source: "runtime",
+        },
+        colors: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          description: "Palette for series colors.",
+          source: "runtime",
+        },
+        stacked: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "boolean",
+              },
+            ],
+          },
+          description: "When true, stacks all series under a shared `stackId`.",
+          source: "runtime",
+        },
+        showBrush: {
+          type: {
+            type: "boolean",
+          },
+          description: "Render a Recharts Brush under the plot for zoom / pan.",
+          source: "runtime",
+        },
+        emptyState: {
+          type: {
+            type: "string",
+          },
+          description: "Node rendered when `data` is empty.",
+          source: "runtime",
+        },
+        tooltip: {
+          type: {
+            type: "string",
+          },
+          description: "Replace the default tooltip.",
+          source: "runtime",
+        },
+        legend: {
+          type: {
+            type: "string",
+          },
+          description: "Replace the default legend.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {
+        title: ["@flow"],
+        description: ["@flow"],
+        emptyState: ["@flow"],
+        tooltip: ["@flow"],
+        legend: ["@flow"],
+      },
+      events: [],
+      reactOnly: true,
+      example: {
+        kind: "bar",
+        data: [
+          {
+            month: "Jan",
+            sales: 12,
+          },
+          {
+            month: "Feb",
+            sales: 18,
+          },
+          {
+            month: "Mar",
+            sales: 15,
+          },
+        ],
+        dataKeys: ["sales"],
+        xKey: "month",
+      },
+    },
+    {
+      name: "StackItem",
+      component: "StackItem",
+      status: "stable",
+      kind: "layout",
+      description: "A child of a Stack with its own share of the line.",
+      props: {
+        as: {
+          type: {
+            type: "string",
+            enum: ["span"],
+          },
+          description: "`span`: drawn on a <span>, where only words may stand (a title's slot).",
+          source: "adapter",
+        },
+        asChild: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "It is its one child, not an element around it: a Card so fills the item's cell. The child is one node that is always there.",
+          source: "adapter",
+        },
+        grow: {
+          type: {
+            type: "number",
+          },
+          description:
+            "The share of the stack's free space it takes, CSS `flex-grow`: 0 or more (`1` beside items at 0 takes all of it).",
+          source: "runtime",
+        },
+        shrink: {
+          type: {
+            type: "number",
+          },
+          description:
+            "How much it gives up when the stack has too little room, CSS `flex-shrink`: 0 or more (`0` keeps its size).",
+          source: "runtime",
+        },
+        basis: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+                enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+              },
+            ],
+          },
+          description:
+            "Its size on the main axis before growing or shrinking, CSS `flex-basis`: `auto` (its own size), `content`, `max-content`, `min-content`, `fit-content`, a step of the spacing scale (`--wui-spacing-<step>`; `0` for none), or any CSS size (`20rem`).",
+          source: "runtime",
+        },
+        alignSelf: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "flex-start",
+              "flex-end",
+              "stretch",
+              "self-start",
+              "self-end",
+              "baseline",
+              "first baseline",
+              "last baseline",
+              "auto",
+            ],
+          },
+          description:
+            "Where it sits on the cross axis, CSS `align-self`, over its stack's `alignItems`.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "GridItem",
+      component: "GridItem",
+      status: "stable",
+      kind: "layout",
+      description: "A child of a Grid with its own cells.",
+      props: {
+        as: {
+          type: {
+            type: "string",
+            enum: ["span"],
+          },
+          description: "`span`: drawn on a <span>, where only words may stand (a title's slot).",
+          source: "adapter",
+        },
+        asChild: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "It is its one child, not an element around it: a Card so fills the item's cell. The child is one node that is always there.",
+          source: "adapter",
+        },
+        column: {
+          type: {
+            type: "string",
+          },
+          description:
+            'Where it is placed among the columns, CSS `grid-column` as written: a line, a span, or both (`"2"`, `"span 2"`, `"1 / -1"` for every column, `"2 / span 3"`).',
+          source: "runtime",
+        },
+        row: {
+          type: {
+            type: "string",
+          },
+          description:
+            'Where it is placed among the rows, CSS `grid-row` as written: a line, a span, or both (`"2"`, `"span 2"`, `"1 / -1"` for every row, `"2 / span 3"`).',
+          source: "runtime",
+        },
+        columnSpan: {
+          type: {
+            type: "number",
+          },
+          description:
+            "How many columns it spans from where it is placed, CSS `grid-column` as `span n`: a whole number above 0.",
+          source: "runtime",
+        },
+        rowSpan: {
+          type: {
+            type: "number",
+          },
+          description:
+            "How many rows it spans from where it is placed, CSS `grid-row` as `span n`: a whole number above 0.",
+          source: "runtime",
+        },
+        area: {
+          type: {
+            type: "string",
+          },
+          description:
+            'The named area it fills, CSS `grid-area` with one of its grid\'s `templateAreas` names (`"main"`).',
+          source: "runtime",
+        },
+        justifySelf: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "stretch",
+              "self-start",
+              "self-end",
+              "baseline",
+              "first baseline",
+              "last baseline",
+              "auto",
+            ],
+          },
+          description:
+            "Where it sits in its area along the inline axis (a row), CSS `justify-self`, over its grid's `justifyItems`; `start` / `end` follow the writing direction.",
+          source: "runtime",
+        },
+        alignSelf: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "stretch",
+              "self-start",
+              "self-end",
+              "baseline",
+              "first baseline",
+              "last baseline",
+              "auto",
+            ],
+          },
+          description:
+            "Where it sits in its area along the block axis (a column), CSS `align-self`, over its grid's `alignItems`.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "List",
+      component: "List",
+      status: "stable",
+      kind: "layout",
+      description: "A list of ListItems, one under another.",
+      props: {
+        density: {
+          type: {
+            type: "string",
+            enum: ["dense", "relaxed", "comfortable"],
+          },
+          description: "How much room its rows take.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "What the items are, for a screen reader.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "ListGroup",
+      component: "ListGroup",
+      status: "stable",
+      kind: "layout",
+      description: "ListItems under one label.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The name over the items, theirs for a screen reader too; the `label` slot can stand in for it (a Heading).",
+          source: "runtime",
+        },
+        arrived: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The reader came for this group, from a link or a list of them: it is scrolled to the top of the view and its label marked for a moment, each time this turns true.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "What is said of them, under the items: what the settings do.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {
+        label: ["@flow"],
+        description: ["@flow"],
+      },
+      events: [],
+    },
+    {
+      name: "ListItem",
+      component: "ListItem",
+      status: "stable",
+      kind: "content",
+      description:
+        "One row: leading, title, description, meta, trailing. `press` is a press on the row.",
+      props: {
+        options: {
+          type: {
+            type: "json",
+          },
+          description:
+            "The values the setting it stands for may have, one of which is its `choice`: side by side at its end where they are few and short and there is room, else in a menu the whole item opens.",
+          source: "runtime",
+        },
+        choice: {
+          type: {
+            type: "string",
+          },
+          description: "Which of `options` it has now.",
+          source: "runtime",
+        },
+        href: {
+          type: {
+            type: "string",
+            format: "url",
+          },
+          description:
+            "Where it leads: its title is a link, and a press anywhere on the item follows it.",
+          source: "runtime",
+        },
+        external: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether that leads off the site: it opens in a new tab.",
+          source: "runtime",
+        },
+        checked: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether the setting it stands for is on: the item is a switch then, and a press anywhere on it asks for the other state.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Out of reach: it cannot be chosen, nor swiped.",
+          source: "runtime",
+        },
+        selected: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
+          source: "runtime",
+        },
+        current: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
+          source: "runtime",
+        },
+        expanded: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether what a press on it opens below it is open now: said to a screen reader on its title.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "What the item is; the `title` slot can stand in for it.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "Smaller text under the title; the `description` slot can stand in for it.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "What the setting it stands for is now, in faint text at its end.",
+          source: "runtime",
+        },
+        arrived: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The reader came for it, from a link or a search: it is scrolled into view and marked for a moment, each time this turns true.",
+          source: "runtime",
+        },
+        chevron: {
+          type: {
+            type: "boolean",
+          },
+          description: "The sign at its end that a press goes on from here: to a page, a choice.",
+          source: "runtime",
+        },
+        titleLines: {
+          type: {
+            type: "number",
+          },
+          description: "The most lines the title takes, the rest cut with an ellipsis.",
+          source: "runtime",
+        },
+        descriptionLines: {
+          type: {
+            type: "number",
+          },
+          description: "The most lines the description takes, the rest cut with an ellipsis.",
+          source: "runtime",
+        },
+        padding: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        read: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it was opened before: its title is fainter.",
+          source: "runtime",
+        },
+        unlined: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "A row without the thin line over it, where a picture at its start keeps the rows apart.",
+          source: "runtime",
+        },
+        density: {
+          type: {
+            type: "string",
+            enum: ["dense", "relaxed", "comfortable"],
+          },
+          description: "The room a row takes, over its List's.",
+          source: "runtime",
+        },
+        status: {
+          type: {
+            type: "string",
+            enum: ["success", "warning", "neutral"],
+          },
+          description:
+            "A dot before its description, in the color of how the thing it stands for is.",
+          source: "runtime",
+        },
+        metaWidth: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description:
+            "The width kept for `meta`, whether it has any: for rows that share no List, a virtual list's.",
+          source: "runtime",
+        },
+        trailingWidth: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description:
+            "The width kept for `trailing`, whether it has any: for rows that share no List, a virtual list's.",
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["row", "bare", "cover"],
+          },
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["warning", "default"],
+          },
+          source: "runtime",
+        },
+        leading: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `leading` slot.",
+          source: "runtime",
+        },
+        meta: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `meta` slot.",
+          source: "runtime",
+        },
+        trailing: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `trailing` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {
+        title: ["@flow"],
+        description: ["@flow"],
+        leading: ["@flow"],
+        meta: ["@flow"],
+        trailing: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "FeedCard",
+      component: "FeedCard",
+      status: "stable",
+      kind: "content",
+      description:
+        "One entry of a feed: byline, title, a text that folds, media, facts, actions. `press` is a press on the entry.",
+      props: {
+        textOpen: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's textOpen, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultTextOpen: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether all of the text shows at first.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Out of reach: it cannot be chosen, nor swiped.",
+          source: "runtime",
+        },
+        href: {
+          type: {
+            type: "string",
+            format: "url",
+          },
+          description:
+            "Where it leads: its title is a link, and a press anywhere on the item follows it.",
+          source: "runtime",
+        },
+        external: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether that leads off the site: it opens in a new tab.",
+          source: "runtime",
+        },
+        selected: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
+          source: "runtime",
+        },
+        current: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
+          source: "runtime",
+        },
+        expanded: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether what a press on it opens below it is open now: said to a screen reader on its title.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "What the entry is; the `title` slot can stand in for it.",
+          source: "runtime",
+        },
+        titleLines: {
+          type: {
+            type: "number",
+          },
+          description: "The most lines the title takes.",
+          source: "runtime",
+        },
+        titleRoom: {
+          type: {
+            type: "number",
+          },
+          description:
+            "The lines kept for the title, whether it takes them: cards beside each other end level.",
+          source: "runtime",
+        },
+        headingLevel: {
+          type: {
+            type: "number",
+            enum: [1, 2, 3, 4, 5, 6],
+          },
+          description: "Has the title be a heading of this level: an entry that is open.",
+          source: "runtime",
+        },
+        plain: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Without a surface and its padding, for a `tile` or a `full` one on a paper that is there already.",
+          source: "runtime",
+        },
+        author: {
+          type: {
+            type: "string",
+          },
+          description: "Who wrote it.",
+          source: "runtime",
+        },
+        source: {
+          type: {
+            type: "string",
+          },
+          description: "Where it is from, after the author.",
+          source: "runtime",
+        },
+        time: {
+          type: {
+            type: "string",
+          },
+          description: "When it was written, in words.",
+          source: "runtime",
+        },
+        text: {
+          type: {
+            type: "string",
+          },
+          description: "How it begins; the `text` slot can stand in for it.",
+          source: "runtime",
+        },
+        textLines: {
+          type: {
+            type: "number",
+          },
+          description: "The lines the text is folded to.",
+          source: "runtime",
+        },
+        mediaRatio: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description:
+            'The shape kept for the `media`, width by height ("4 / 3", 1.5): its place is there before a picture is.',
+          source: "runtime",
+        },
+        mediaWidth: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description: "How wide the media of a `row` is; a number is pixels.",
+          source: "runtime",
+        },
+        flushMedia: {
+          type: {
+            type: "boolean",
+          },
+          description: "The media of a `tile` reaches the card's edges.",
+          source: "runtime",
+        },
+        mediaLabel: {
+          type: {
+            type: "string",
+          },
+          description: 'Small text on the media: how long a clip is, "+6" for more pictures.',
+          source: "runtime",
+        },
+        progress: {
+          type: {
+            type: "number",
+          },
+          description: "How far the reader came with it, 0 to 1: a line under the media.",
+          source: "runtime",
+        },
+        facts: {
+          type: {
+            type: "string",
+          },
+          description: "Small text at its foot; the `facts` slot can stand in for it.",
+          source: "runtime",
+        },
+        read: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it was opened before: its title is fainter.",
+          source: "runtime",
+        },
+        tint: {
+          type: {
+            type: "string",
+          },
+          description: "A color that shines over it from its corner: its site's.",
+          source: "runtime",
+        },
+        density: {
+          type: {
+            type: "string",
+            enum: ["row", "full", "tile"],
+          },
+          source: "runtime",
+        },
+        avatar: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `avatar` slot.",
+          source: "runtime",
+        },
+        byline: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `byline` slot.",
+          source: "runtime",
+        },
+        media: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `media` slot.",
+          source: "runtime",
+        },
+        actions: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `actions` slot.",
+          source: "runtime",
+        },
+        cover: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `cover` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {
+        title: ["@flow"],
+        text: ["@flow"],
+        facts: ["@flow"],
+        avatar: ["@flow"],
+        byline: ["@flow"],
+        media: ["@flow"],
+        actions: ["@flow"],
+        cover: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "PosterCard",
+      component: "PosterCard",
+      status: "stable",
+      kind: "content",
+      description:
+        "An upright cover (`picture`), or one drawn from its title. `press` is a press on it; its `action` slot takes the press on the cover.",
+      props: {
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Out of reach: it cannot be chosen, nor swiped.",
+          source: "runtime",
+        },
+        href: {
+          type: {
+            type: "string",
+            format: "url",
+          },
+          description:
+            "Where it leads: its title is a link, and a press anywhere on the item follows it.",
+          source: "runtime",
+        },
+        external: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether that leads off the site: it opens in a new tab.",
+          source: "runtime",
+        },
+        selected: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
+          source: "runtime",
+        },
+        current: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "What it is; the `title` slot can stand in for it.",
+          source: "runtime",
+        },
+        titleLines: {
+          type: {
+            type: "number",
+          },
+          description: "The most lines the title takes.",
+          source: "runtime",
+        },
+        titleAt: {
+          type: {
+            type: "string",
+            enum: ["on", "below"],
+          },
+          description: "Where the title stands: below the cover, or on its lower end.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "One line of small text under the title.",
+          source: "runtime",
+        },
+        ratio: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description: "The shape of the cover, width by height.",
+          source: "runtime",
+        },
+        badge: {
+          type: {
+            type: "string",
+          },
+          description: "A mark at the cover's corner.",
+          source: "runtime",
+        },
+        progress: {
+          type: {
+            type: "number",
+          },
+          description: "How far along it is, 0 to 1.",
+          source: "runtime",
+        },
+        picture: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `picture` slot.",
+          source: "runtime",
+        },
+        action: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `action` slot.",
+          source: "runtime",
+        },
+        trailing: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `trailing` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {
+        title: ["@flow"],
+        badge: ["@flow"],
+        picture: ["@flow"],
+        action: ["@flow"],
+        trailing: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "Shelf",
+      component: "Shelf",
+      status: "stable",
+      kind: "layout",
+      description:
+        "Covers in columns and in sections that fold, in a ScrollArea. The host draws each: give it as a block.",
+      props: {
+        sections: {
+          type: {
+            type: "json",
+          },
+          required: true,
+          source: "runtime",
+        },
+        folds: {
+          type: {
+            type: "json",
+          },
+          description:
+            "The owner's folds, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultFolds: {
+          type: {
+            type: "json",
+          },
+          description: "What is folded (`true`) or opened at first, by the section's ID.",
+          source: "runtime",
+        },
+        minItemWidth: {
+          type: {
+            type: "number",
+          },
+          description:
+            "The least an entry is wide, in pixels: there are as many side by side as fit.",
+          source: "runtime",
+        },
+        maxLanes: {
+          type: {
+            type: "number",
+          },
+          description: "The most side by side.",
+          source: "runtime",
+        },
+        lanes: {
+          type: {
+            type: "number",
+          },
+          description: "How many side by side, whatever the width.",
+          source: "runtime",
+        },
+        gap: {
+          type: {
+            type: "number",
+          },
+          description: "The room between two entries, in pixels.",
+          source: "runtime",
+        },
+        overscan: {
+          type: {
+            type: "number",
+          },
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        headingLevel: {
+          type: {
+            type: "number",
+            enum: [2, 3, 4, 5, 6],
+          },
+          description: "The level of the sections' headings in the page's outline.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["more"],
+    },
+    {
+      name: "MediaViewer",
+      component: "MediaViewer",
+      status: "stable",
+      kind: "content",
+      description:
+        "Pictures as large as the window, in a Dialog of `size` `screen`: `items` bound to the data, `at` the one looked at. `dismiss`: it was pulled away or closed.",
+      props: {
+        items: {
+          type: {
+            type: "json",
+          },
+          required: true,
+          source: "runtime",
+        },
+        layout: {
+          type: {
+            type: "string",
+            enum: ["single", "spread", "strip"],
+          },
+          source: "runtime",
+        },
+        rtl: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it is read from right to left: the next picture is at the left.",
+          source: "runtime",
+        },
+        coverAlone: {
+          type: {
+            type: "boolean",
+          },
+          description: "In a spread, whether the first picture stands alone, as a cover does.",
+          source: "runtime",
+        },
+        preload: {
+          type: {
+            type: "number",
+          },
+          description: "How many pictures or spreads on either side are loaded ahead; 0 for none.",
+          source: "runtime",
+        },
+        playing: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's playing, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultPlaying: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it goes on by itself.",
+          source: "runtime",
+        },
+        interval: {
+          type: {
+            type: "number",
+          },
+          description: "How long a picture shows then, in milliseconds.",
+          source: "runtime",
+        },
+        tapSides: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether a press near a side turns, and only one in the middle shows or hides the bars.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "What it is, for a screen reader.",
+          source: "runtime",
+        },
+        rail: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows a rail of small pictures, those near the one that is looked at.",
+          source: "runtime",
+        },
+        scrubber: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows a line to go along all pictures on, for more than a few.",
+          source: "runtime",
+        },
+        slideshow: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows the button that has it go on by itself.",
+          source: "runtime",
+        },
+        at: {
+          type: {
+            type: "number",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "at",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change", "dismiss"],
+    },
+    {
+      name: "HeroCard",
+      component: "HeroCard",
+      status: "stable",
+      kind: "layout",
+      description:
+        "The large card a page opens with: a picture as its ground, a title, words, progress, up to three actions.",
+      props: {
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "Its heading; the `title` slot can stand in for it.",
+          source: "runtime",
+        },
+        headingLevel: {
+          type: {
+            type: "number",
+            enum: [1, 2, 3, 4, 5, 6],
+          },
+          description: "The heading's level in the page's outline.",
+          source: "runtime",
+        },
+        eyebrow: {
+          type: {
+            type: "string",
+          },
+          description: "A few words over the title: what kind it is.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "The words under the title, three lines of them.",
+          source: "runtime",
+        },
+        progress: {
+          type: {
+            type: "number",
+          },
+          description: "How far along it is, 0 to 1.",
+          source: "runtime",
+        },
+        progressLabel: {
+          type: {
+            type: "string",
+          },
+          description: 'How far along it is in words ("12 minutes left"), read and shown.',
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["md", "lg"],
+          },
+          description: "`lg` keeps a height of its own for its picture, by the window's.",
+          source: "runtime",
+        },
+        leadingWidth: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description: "How wide `leading` is; a number is pixels.",
+          source: "runtime",
+        },
+        soft: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Its picture is a ground of colour and no more: blurred, for a cover shown whole in `leading`.",
+          source: "runtime",
+        },
+        tint: {
+          type: {
+            type: "string",
+          },
+          description: "Without a picture: the color of its ground.",
+          source: "runtime",
+        },
+        picture: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `picture` slot.",
+          source: "runtime",
+        },
+        corner: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `corner` slot.",
+          source: "runtime",
+        },
+        leading: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `leading` slot.",
+          source: "runtime",
+        },
+        end: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `end` slot.",
+          source: "runtime",
+        },
+        logo: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `logo` slot.",
+          source: "runtime",
+        },
+        actions: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `actions` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {
+        title: ["@flow"],
+        eyebrow: ["@flow"],
+        description: ["@flow"],
+        picture: ["@flow"],
+        corner: ["@flow"],
+        leading: ["@flow"],
+        end: ["@flow"],
+        logo: ["@flow"],
+        actions: ["@flow"],
+      },
+      events: [],
+    },
+    {
+      name: "CommentThread",
+      component: "CommentThread",
+      status: "stable",
+      kind: "content",
+      description:
+        "Comments and the answers to them (`comments`, bound to the data), in a ScrollArea. `press`: the answers of a comment that are not loaded were asked for, `value` its ID. `more`: the end came near.",
+      props: {
+        comments: {
+          type: {
+            type: "json",
+          },
+          description: "The comments that answer none, each with its answers.",
+          required: true,
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "What the rows are, for a screen reader.",
+          source: "runtime",
+        },
+        openLevels: {
+          type: {
+            type: "number",
+          },
+          description: "How many levels are open until the reader folds or opens one.",
+          source: "runtime",
+        },
+        firstReply: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether only the first answer to a comment shows until the reader opens the rest.",
+          source: "runtime",
+        },
+        folds: {
+          type: {
+            type: "json",
+          },
+          description:
+            "The owner's folds, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultFolds: {
+          type: {
+            type: "json",
+          },
+          description:
+            "What the reader folded (`true`) or opened (`false`) at first, by the comment's ID.",
+          source: "runtime",
+        },
+        sorts: {
+          type: {
+            type: "json",
+          },
+          description: "The orders to choose from; none is offered of fewer than two.",
+          source: "runtime",
+        },
+        branch: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The owner's branch, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultBranch: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The comment whose branch shows alone at first; an empty text for all of them.",
+          source: "runtime",
+        },
+        overscan: {
+          type: {
+            type: "number",
+          },
+          description: "How many screens of rows are on the page above the view, and below it.",
+          source: "runtime",
+        },
+        branches: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Offers to show the branch of a comment alone, with a way back to all of them.",
+          source: "runtime",
+        },
+        hideHeader: {
+          type: {
+            type: "boolean",
+          },
+          description: "Leaves out the line with the number of comments and their order.",
+          source: "runtime",
+        },
+        sort: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "sort",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change", "press", "more"],
+    },
+    {
+      name: "MediaItem",
+      component: "MediaItem",
+      status: "stable",
+      kind: "content",
+      description: "A ListItem led by a picture (`src`), or by what fills its `image` slot.",
+      props: {
+        src: {
+          type: {
+            type: "string",
+            format: "image",
+          },
+          description: "The picture's address.",
+          source: "adapter",
+        },
+        alt: {
+          type: {
+            type: "string",
+          },
+          description: "What the picture shows; empty when the title says it.",
+          source: "adapter",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+            format: "image",
+          },
+          description: "A small picture shown until it loads.",
+          source: "adapter",
+        },
+        fallbackText: {
+          type: {
+            type: "string",
+          },
+          description: "Shown in the picture's place without one.",
+          source: "adapter",
+        },
+        badge: {
+          type: {
+            type: "string",
+          },
+          description: "A mark over the picture.",
+          source: "adapter",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        ratio: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description: "Defaults to a square; the ratio is width divided by height.",
+          source: "runtime",
+        },
+        width: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description: "Rows reserve 64px; bare and cover variants fill their track.",
+          source: "runtime",
+        },
+        fit: {
+          type: {
+            type: "string",
+            enum: ["auto", "cover", "contain"],
+          },
+          source: "runtime",
+        },
+        progress: {
+          type: {
+            type: "number",
+          },
+          description: "Completion as a fraction, not a percent.",
+          source: "runtime",
+        },
+        progressLabel: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        meta: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `meta` slot.",
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["warning", "default"],
+          },
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+        status: {
+          type: {
+            type: "string",
+            enum: ["success", "warning", "neutral"],
+          },
+          description:
+            "A dot before its description, in the color of how the thing it stands for is.",
+          source: "runtime",
+        },
+        padding: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["row", "bare", "cover"],
+          },
+          source: "runtime",
+        },
+        href: {
+          type: {
+            type: "string",
+            format: "url",
+          },
+          description:
+            "Where it leads: its title is a link, and a press anywhere on the item follows it.",
+          source: "runtime",
+        },
+        external: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether that leads off the site: it opens in a new tab.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Out of reach: it cannot be chosen, nor swiped.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "What the setting it stands for is now, in faint text at its end.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "Smaller text under the title; the `description` slot can stand in for it.",
+          source: "runtime",
+        },
+        checked: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether the setting it stands for is on: the item is a switch then, and a press anywhere on it asks for the other state.",
+          source: "runtime",
+        },
+        options: {
+          type: {
+            type: "json",
+          },
+          description:
+            "The values the setting it stands for may have, one of which is its `choice`: side by side at its end where they are few and short and there is room, else in a menu the whole item opens.",
+          source: "runtime",
+        },
+        expanded: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether what a press on it opens below it is open now: said to a screen reader on its title.",
+          source: "runtime",
+        },
+        selected: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
+          source: "runtime",
+        },
+        density: {
+          type: {
+            type: "string",
+            enum: ["dense", "relaxed", "comfortable"],
+          },
+          description: "The room a row takes, over its List's.",
+          source: "runtime",
+        },
+        arrived: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The reader came for it, from a link or a search: it is scrolled into view and marked for a moment, each time this turns true.",
+          source: "runtime",
+        },
+        chevron: {
+          type: {
+            type: "boolean",
+          },
+          description: "The sign at its end that a press goes on from here: to a page, a choice.",
+          source: "runtime",
+        },
+        choice: {
+          type: {
+            type: "string",
+          },
+          description: "Which of `options` it has now.",
+          source: "runtime",
+        },
+        current: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
+          source: "runtime",
+        },
+        descriptionLines: {
+          type: {
+            type: "number",
+          },
+          description: "The most lines the description takes, the rest cut with an ellipsis.",
+          source: "runtime",
+        },
+        metaWidth: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description:
+            "The width kept for `meta`, whether it has any: for rows that share no List, a virtual list's.",
+          source: "runtime",
+        },
+        read: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it was opened before: its title is fainter.",
+          source: "runtime",
+        },
+        titleLines: {
+          type: {
+            type: "number",
+          },
+          description: "The most lines the title takes, the rest cut with an ellipsis.",
+          source: "runtime",
+        },
+        trailing: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `trailing` slot.",
+          source: "runtime",
+        },
+        trailingWidth: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description:
+            "The width kept for `trailing`, whether it has any: for rows that share no List, a virtual list's.",
+          source: "runtime",
+        },
+        unlined: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "A row without the thin line over it, where a picture at its start keeps the rows apart.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {
+        image: ["@flow"],
+        title: ["@flow"],
+        meta: ["@flow"],
+        description: ["@flow"],
+        trailing: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "LoadState",
+      component: "LoadState",
+      status: "stable",
+      kind: "content",
+      description:
+        "What stands in the place of content that is loading, empty, failed or offline: its children once `state` is ready. `press` is its retry.",
+      props: {
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "What happened.",
+          source: "adapter",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "What to do about it.",
+          source: "adapter",
+        },
+        headingLevel: {
+          type: {
+            type: "number",
+            enum: [1, 2, 3, 4, 5, 6],
+          },
+          description: "The title's heading level.",
+          source: "adapter",
+        },
+        retryLabel: {
+          type: {
+            type: "string",
+          },
+          description: "The retry button's text; `press` answers it.",
+          source: "adapter",
+        },
+        retrying: {
+          type: {
+            type: "boolean",
+          },
+          description: "The retry is under way.",
+          source: "adapter",
+        },
+        compact: {
+          type: {
+            type: "boolean",
+          },
+          description: "In one line.",
+          source: "adapter",
+        },
+        announce: {
+          type: {
+            type: "boolean",
+          },
+          description: "Speaks it when it appears.",
+          source: "adapter",
+        },
+        state: {
+          type: {
+            type: "string",
+            enum: ["loading", "error", "ready", "empty", "offline"],
+          },
+          required: true,
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {
+        visual: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "FilterBar",
+      component: "FilterBar",
+      status: "stable",
+      kind: "control",
+      description:
+        "Filters to press, one or (`multiple`) several at once. `press`: the one chosen was pressed again.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Accessible group name, e.g.",
+          required: true,
+          source: "runtime",
+        },
+        items: {
+          type: {
+            type: "json",
+          },
+          required: true,
+          source: "runtime",
+        },
+        overflow: {
+          type: {
+            type: "string",
+            enum: ["wrap", "scroll"],
+          },
+          description: "Wrap by default.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md"],
+          },
+          source: "runtime",
+        },
+        gap: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        busy: {
+          type: {
+            type: "boolean",
+          },
+          description: "While applying changes, keep focus and refuse further choices.",
+          source: "runtime",
+        },
+        empty: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        trailing: {
+          type: {
+            type: "string",
+          },
+          description: "Optional adjacent control such as Reset or Show more.",
+          source: "runtime",
+        },
+        multiple: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+              {
+                type: "array",
+                items: {
+                  type: "string",
+                },
+              },
+              {
+                type: "array",
+                items: {
+                  type: "number",
+                },
+              },
+            ],
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {
+        empty: ["@flow"],
+        trailing: ["@flow"],
+      },
+      events: ["change", "press"],
+    },
+    {
+      name: "Image",
+      component: "Image",
+      status: "stable",
+      kind: "content",
+      description: "A picture that holds its place while it loads. `press` is its retry.",
+      props: {
+        src: {
+          type: {
+            type: "string",
+            format: "image",
+          },
+          description: "The picture.",
+          source: "runtime",
+        },
+        srcSet: {
+          type: {
+            type: "string",
+          },
+          description: "The same picture in other sizes, for the browser to choose from.",
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description:
+            "A colour or the `data:` URL of a tiny picture, blurred to fill the frame until the picture is decoded.",
+          source: "runtime",
+        },
+        sizes: {
+          type: {
+            type: "string",
+          },
+          description: "How wide the picture is shown, for the browser to choose from `srcSet`.",
+          source: "runtime",
+        },
+        alt: {
+          type: {
+            type: "string",
+          },
+          description: "What the picture shows.",
+          source: "runtime",
+        },
+        ratio: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description: 'The frame\'s width over its height: `3 / 4`, or `"16 / 9"`.',
+          source: "runtime",
+        },
+        fit: {
+          type: {
+            type: "string",
+            enum: ["auto", "cover", "contain"],
+          },
+          description:
+            "How a picture of another shape sits in the frame: whole (`contain`), or filling it and cut (`cover`).",
+          source: "runtime",
+        },
+        position: {
+          type: {
+            type: "string",
+          },
+          description:
+            'The part of the picture a cut keeps, as CSS `object-position`: `"50% 30%"`.',
+          source: "runtime",
+        },
+        loading: {
+          type: {
+            type: "string",
+            enum: ["lazy", "eager"],
+          },
+          description: "`lazy` waits until the picture is near the screen.",
+          source: "runtime",
+        },
+        priority: {
+          type: {
+            type: "boolean",
+          },
+          description: "For a picture the page is about: it is loaded at once, before the others.",
+          source: "runtime",
+        },
+        width: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description: "Its width: pixels, or a CSS length.",
+          source: "runtime",
+        },
+        fallbackText: {
+          type: {
+            type: "string",
+          },
+          description:
+            "A name written in the place of a picture there is none of, or that did not load; the `fallback` slot can stand in for it.",
+          source: "runtime",
+        },
+        fallbackDirection: {
+          type: {
+            type: "string",
+            enum: ["horizontal", "vertical"],
+          },
+          description:
+            "How `fallbackText` is written: across, or down as on a book, its first eight letters.",
+          source: "runtime",
+        },
+        fallbackTone: {
+          type: {
+            type: "string",
+            enum: ["name", "default"],
+          },
+          description:
+            "The colour behind `fallbackText`: the frame's own, or one of eight, always the same for the same name.",
+          source: "runtime",
+        },
+        badge: {
+          type: {
+            type: "string",
+          },
+          description: "A few words in its top corner: how many, how long.",
+          source: "runtime",
+        },
+        badgeTone: {
+          type: {
+            type: "string",
+            enum: ["default", "danger"],
+          },
+          description: "`danger` for what is about to end.",
+          source: "runtime",
+        },
+        progress: {
+          type: {
+            type: "number",
+          },
+          description:
+            "How far the reader has got, from 0 to 1: a line along its bottom edge, none at 0.",
+          source: "runtime",
+        },
+        soft: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Out of focus and dimmed: the ground of the words that lie on it, in its own colors.",
+          source: "runtime",
+        },
+        scrim: {
+          type: {
+            type: "number",
+          },
+          description: "How much it is darkened, from 0 to 1, for what lies on it to be read.",
+          source: "runtime",
+        },
+        radius: {
+          type: {
+            type: "string",
+            enum: ["base", "sm", "md", "lg", "none", "full"],
+          },
+          source: "runtime",
+        },
+        fade: {
+          type: {
+            type: "string",
+            enum: ["none", "bottom"],
+          },
+          source: "runtime",
+        },
+        ground: {
+          type: {
+            type: "string",
+            enum: ["sunken", "white"],
+          },
+          source: "runtime",
+        },
+        fallback: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `fallback` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {
+        badge: ["@flow"],
+        fallback: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "Collapse",
+      component: "Collapse",
+      status: "stable",
+      kind: "layout",
+      description: "Opens and closes what it holds in its place, by `open`.",
+      props: {
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether what it holds shows.",
+          source: "runtime",
+        },
+        maxAnimated: {
+          type: {
+            type: "number",
+          },
+          description:
+            "The tallest content it moves for, in pixels: taller, it opens and closes at once, since more of the page would move than an eye can follow.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Prose",
+      component: "Prose",
+      status: "stable",
+      kind: "content",
+      description: "Running text at a reading measure.",
+      props: {
+        mark: {
+          type: {
+            type: "json",
+          },
+          description:
+            "The words to mark, as the sentence being read aloud: `from` one character up to another, counted through the article's text, where a paragraph follows another with nothing between.",
+          source: "runtime",
+        },
+        phrases: {
+          type: {
+            type: "json",
+          },
+          description:
+            "Its phrases, counted as `mark` is, for one that comes with them: `onPhrase` then tells the place in this list.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
+        fontFamily: {
+          type: {
+            type: "string",
+            enum: ["display", "sans", "serif", "mono"],
+          },
+          description: "Font family for the article.",
+          source: "runtime",
+        },
+        leading: {
+          type: {
+            type: "string",
+            enum: ["normal", "tight", "relaxed", "loose", "snug"],
+          },
+          description: "Line height from the type scale.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+                enum: ["base", "lg", "xl"],
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description:
+            "How big its words are, and what goes with that: `base` for a post, `lg` for an article, `xl` for a book, or a number of pixels its reader picked, which grows with the browser's own text size.",
+          source: "runtime",
+        },
+        measure: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description:
+            "The widest its lines may be, as a CSS length (`36em` is 36 Chinese characters) or a number of pixels; it then stands in the middle.",
+          source: "runtime",
+        },
+        indent: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Set as a book: each paragraph begins two characters in and follows the last with no room between, its lines even at both edges.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "IconTile",
+      component: "IconTile",
+      status: "stable",
+      kind: "inline",
+      description: "An icon on a tile of color.",
+      props: {
+        color: {
+          type: {
+            type: "string",
+          },
+          description: "The color of its ground, any CSS color.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        shape: {
+          type: {
+            type: "string",
+            enum: ["box", "round"],
+          },
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["solid", "soft"],
+          },
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "ScrollArea",
+      component: "ScrollArea",
+      status: "stable",
+      kind: "layout",
+      description: "Content that scrolls in its own place. `more`: its end came near.",
+      props: {
+        axis: {
+          type: {
+            type: "string",
+            enum: ["x", "y"],
+          },
+          description: "Which way it scrolls.",
+          source: "runtime",
+        },
+        restoreKey: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Remembers where its reader was under this name, until the page is left: an area that comes back, or is given the name again, begins there.",
+          source: "runtime",
+        },
+        anchor: {
+          type: {
+            type: "json",
+          },
+          description: "Where it begins: with this item, this far from the top.",
+          source: "runtime",
+        },
+        pull: {
+          type: {
+            type: "string",
+            enum: ["refresh", "dismiss"],
+          },
+          description:
+            "What a finger does that pulls it down from its top; `onPull` is called for it.",
+          source: "runtime",
+        },
+        reachMargin: {
+          type: {
+            type: "number",
+          },
+          description: "How much is left to scroll, in pixels, as `onReachEnd` is called.",
+          source: "runtime",
+        },
+        follow: {
+          type: {
+            type: "json",
+          },
+          description: "Keeps this item in view, by its key in a VirtualList or its `data-keep`.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description:
+            "What it holds: its name for a screen reader, which then finds it as a region of the page.",
+          source: "runtime",
+        },
+        inset: {
+          type: {
+            type: "json",
+          },
+          description:
+            'The room between its sides and what it holds: a step of the spacing scale for both, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).',
+          source: "runtime",
+        },
+        gap: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            'With `axis="x"`, a lane: its children stand side by side, this far apart (a step of the spacing scale), those out of sight cost nothing to draw, and the arrow keys go from one to the next.',
+          source: "runtime",
+        },
+        itemWidth: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description:
+            "How wide each item of a lane is: pixels, or a CSS length (`80cqi` is 80% of the area, `min(80cqi, 18rem)` at most 18rem).",
+          source: "runtime",
+        },
+        maxHeight: {
+          type: {
+            type: "union",
+            of: [
+              {
+                type: "string",
+              },
+              {
+                type: "number",
+              },
+            ],
+          },
+          description: "Its height is that of what it holds, up to this: pixels, or a CSS length.",
+          source: "runtime",
+        },
+        fade: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether what goes on past an edge fades out towards it.",
+          source: "runtime",
+        },
+        fadeSize: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description: "How far from the edge it begins to fade: a step of the spacing scale.",
+          source: "runtime",
+        },
+        gutter: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether it keeps the room of its scroll bar where nothing is left to scroll, so that what it holds stays where it is as it becomes longer or shorter.",
+          source: "runtime",
+        },
+        snap: {
+          type: {
+            type: "string",
+            enum: ["center", "start"],
+          },
+          description:
+            "Where it comes to rest: `start` with an item at its start; `center` with one of its children at a time, each as large as the view, and no scroll bar.",
+          source: "runtime",
+        },
+        controls: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether an area that scrolls along the line has a button at each end, for a mouse.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: ["more"],
+    },
+    {
+      name: "VirtualList",
+      component: "VirtualList",
+      status: "stable",
+      kind: "layout",
+      description:
+        "A long list that draws only the items in sight: one child with `each`. `more`: its end came near.",
+      props: {
+        estimateSize: {
+          type: {
+            type: "number",
+          },
+          description: "About how tall a row is, in pixels.",
+          source: "adapter",
+        },
+        lanes: {
+          type: {
+            type: "number",
+          },
+          description: "How many lanes the rows stand in.",
+          source: "runtime",
+        },
+        minLaneWidth: {
+          type: {
+            type: "number",
+          },
+          description: "The least a lane is wide, in pixels: there are as many as fit.",
+          source: "runtime",
+        },
+        maxLanes: {
+          type: {
+            type: "number",
+          },
+          description: "The most lanes `minLaneWidth` makes.",
+          source: "runtime",
+        },
+        gap: {
+          type: {
+            type: "number",
+          },
+          description: "The room between two lanes, in pixels.",
+          source: "runtime",
+        },
+        rowGap: {
+          type: {
+            type: "number",
+          },
+          description: "The room between two rows, in pixels.",
+          source: "runtime",
+        },
+        overscan: {
+          type: {
+            type: "number",
+          },
+          description: "How many screens of rows are on the page above the view, and below it.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "What the rows are, for a screen reader.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: ["more"],
+    },
+    {
+      name: "CollapsingHeader",
+      component: "CollapsingHeader",
+      status: "stable",
+      kind: "layout",
+      description: "A row (`header`) that goes as what is below it is read on, and comes back.",
+      props: {
+        header: {
+          type: {
+            type: "string",
+          },
+          description: "The row that steps aside while one reads on.",
+          source: "runtime",
+        },
+        resetKey: {
+          type: {
+            type: "string",
+          },
+          description: "Another key brings the row out: another list, another layout.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {
+        header: ["@flow"],
+      },
+      events: [],
+    },
+    {
+      name: "LocalTheme",
+      component: "LocalTheme",
+      status: "stable",
+      kind: "layout",
+      description: "What it holds has a theme of its own.",
+      props: {
+        appearance: {
+          type: {
+            type: "string",
+            enum: ["dark", "light"],
+          },
+          description: "Defaults to dark for grey and black, light otherwise.",
+          source: "runtime",
+        },
+        surface: {
+          type: {
+            type: "string",
+            enum: ["paper", "sepia", "grey", "black"],
+          },
+          source: "runtime",
+        },
+        brightness: {
+          type: {
+            type: "number",
+          },
+          description: "Surface brightness from 0 to 100, independent of the display.",
+          source: "runtime",
+        },
+        warmth: {
+          type: {
+            type: "number",
+          },
+          description: "Additional warm tint from 0 to 100.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+    },
+    {
+      name: "AppShellNotice",
+      component: "AppShellNotice",
+      status: "stable",
+      kind: "content",
+      description: "What the application says at the edge of its shell. `press` is its action.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "What it says.",
+          source: "runtime",
+        },
+        action: {
+          type: {
+            type: "string",
+          },
+          description: 'What can be done about it, as a button after the words: "Undo".',
+          source: "runtime",
+        },
+        urgent: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Has a screen reader say it at once, over what it is reading: something was not saved.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "text-or-nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "AppShellPane",
+      component: "AppShellPane",
+      status: "stable",
+      kind: "layout",
+      description: "A pane of the shell beside or over the main region. `dismiss`: it was closed.",
+      props: {
+        kind: {
+          type: {
+            type: "string",
+            enum: ["page", "full", "side", "read", "look", "stay"],
+          },
+          description:
+            "`read` stands beside a list, which is as narrow as it can be; `look` and `side` lie over the end of the content, wide and narrow, up to the gap between two of its lanes; `stay` is a column that is always there, in a window with room for it; `page` takes the place of the content and leaves the column of its places in reach; `full` lies over all but the navigation and the dock, and on a phone over the dock too: with AppShellActions of its own, a book, its bar and the dock come back over the text as the reader scrolls up.",
+          source: "runtime",
+        },
+        level: {
+          type: {
+            type: "number",
+            enum: [1, 2],
+          },
+          description:
+            "2 for one that opens over another; over a `full` one it leaves that one's bar in sight, and the tabs right under it.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "What it is called: the title of what it shows.",
+          required: true,
+          source: "runtime",
+        },
+        backLabel: {
+          type: {
+            type: "string",
+          },
+          description: "Where its back button leads, in a few characters.",
+          source: "runtime",
+        },
+        flush: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "What is in it reaches its top and its bottom, with no room kept there: a picture, a game.",
+          source: "runtime",
+        },
+        bar: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `bar` slot.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {
+        bar: ["@flow"],
+      },
+      events: ["dismiss"],
+    },
+    {
+      name: "AppShellIndex",
+      component: "AppShellIndex",
+      status: "stable",
+      kind: "layout",
+      description: "A shell's second navigation: the places of a section.",
+      props: {
+        presentation: {
+          type: {
+            type: "string",
+            enum: ["row", "auto"],
+          },
+          description:
+            "`auto` is a column where the window has room for one, and a row elsewhere; `row` is a row in every window.",
+          source: "runtime",
+        },
+        expandLabel: {
+          type: {
+            type: "string",
+          },
+          description: "The name of the button that shows them all.",
+          source: "runtime",
+        },
+        end: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `end` slot.",
+          source: "runtime",
+        },
+        "aria-label": {
+          type: {
+            type: "string",
+          },
+          description: "Defines a string value that labels the current element.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["AppShellIndex.item", "AppShellIndex.group", "@flow"],
+      slots: {
+        end: ["@flow"],
+      },
+      events: ["press"],
+    },
+    {
+      name: "AppShellIndex.group",
+      component: "AppShellIndex",
+      part: "group",
+      status: "stable",
+      kind: "part",
+      description: "Places under one label.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The name of the group.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      parent: "AppShellIndex",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "AppShellIndex.item",
+      component: "AppShellIndex",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One place. `press`: it was chosen.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "What `onSelect` calls it.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Its name.",
+          required: true,
+          source: "runtime",
+        },
+        note: {
+          type: {
+            type: "string",
+          },
+          description: "Smaller words under its name in a column, and after it in a row.",
+          source: "runtime",
+        },
+        tail: {
+          type: {
+            type: "string",
+          },
+          description: "A word or a number after its name.",
+          source: "runtime",
+        },
+        action: {
+          type: {
+            type: "string",
+          },
+          description:
+            "What is to be done about it (“Sign in”), in place of `tail`: a button of its own in a column, plain words in a row.",
+          source: "runtime",
+        },
+        current: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it is the one that shows.",
+          source: "runtime",
+        },
+        icon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `icon` slot.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["AppShellIndex.item"],
+      parent: "AppShellIndex",
+      slots: {
+        icon: ["@flow"],
+      },
+      events: ["press"],
+    },
+  ],
 };

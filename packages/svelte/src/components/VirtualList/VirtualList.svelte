@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/virtual-list.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 55a76559f620e928 -->
+<!-- @generated 2437dc6ea9f041cf -->
 <!--
 @component
 A list of hundreds or thousands of rows, of which only those near the view are on the page. It stands in a ScrollArea.
@@ -22,6 +22,7 @@ let {
   gap = 0,
   rowGap,
   isHeading,
+  isWide,
   overscan = 1,
   label,
   onReachEnd,
@@ -48,6 +49,9 @@ const binding = bindController(() =>
     rowGap: () => rowGap,
     get isHeading() {
       return isHeading;
+    },
+    get isWide() {
+      return isWide;
     },
     overscan: () => overscan,
     label: () => label ?? ariaLabelAttribute,

@@ -458,6 +458,39 @@ export const examples: Readonly<Record<string, Child>> = {
       $host: { id: "comments" },
     }),
   ),
+  PosterCard: family("PosterCard", {
+    href: "#harbour",
+    title: "Harbour lights",
+    description: "Played yesterday",
+    progress: 0.4,
+  }),
+  Shelf: family(
+    "ScrollArea",
+    { label: "Games" },
+    family("Shelf", {
+      label: "Games",
+      lanes: 3,
+      sections: [
+        { id: "web", items: ["Harbour lights", "Low water"] },
+        { id: "desk", title: "On the desk", collapsible: true, items: ["Ice"] },
+      ],
+      // Printed verbatim into a standalone module, with no enclosing helpers.
+      content: ({ id }: { id: string }) => {
+        const cover = document.createElement("a");
+        cover.href = `#${id}`;
+        cover.textContent = id;
+        return cover;
+      },
+      $host: { id: "games" },
+    }),
+  ),
+  MediaViewer: family("MediaViewer", {
+    items: [
+      { id: "1", src: "/harbour.webp", alt: "The harbour at dawn", ratio: 1.5 },
+      { id: "2", src: "/ice.webp", alt: "Boats in the ice", ratio: 0.8 },
+    ],
+    $host: { id: "pictures" },
+  }),
   HeroCard: family("HeroCard", {
     title: "Harbour lights",
     description: "The harbour master finds a map.",

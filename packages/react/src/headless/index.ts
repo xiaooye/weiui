@@ -111,6 +111,10 @@ export {
 export { type UseInputOTPOptions, useInputOTP } from "./components/InputOTP/use-input-otp";
 export { type UseListGroupOptions, useListGroup } from "./components/ListGroup/use-list-group";
 export { type UseListItemOptions, useListItem } from "./components/ListItem/use-list-item";
+export {
+  type UseMediaViewerOptions,
+  useMediaViewer,
+} from "./components/MediaViewer/use-media-viewer";
 // Components - Menu
 export {
   Menu,
@@ -160,6 +164,7 @@ export {
   type SelectValueProps,
 } from "./components/Select";
 export { type UseSelectOptions, useSelect } from "./components/Select/use-select";
+export { type UseShelfOptions, useShelf } from "./components/Shelf/use-shelf";
 export { type UseSidebarOptions, useSidebar } from "./components/Sidebar/use-sidebar";
 export { type UseSliderOptions, useSlider } from "./components/Slider/use-slider";
 export { type UseSpeedDialOptions, useSpeedDial } from "./components/SpeedDial/use-speed-dial";

@@ -1,4 +1,5 @@
 WuiListGroupElement	class WuiListGroupElement extends WuiElement<WuiListGroupEventMap>
+WuiListGroupElement.arrived	arrived: boolean
 WuiListGroupElement.description	description: string | undefined
 WuiListGroupElement.family	static readonly family: Family
 WuiListGroupElement.label	label: string | undefined

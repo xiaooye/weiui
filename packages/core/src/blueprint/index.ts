@@ -53,10 +53,12 @@ import { link } from "./components/link";
 import { list } from "./components/list";
 import { listGroup } from "./components/list-group";
 import { listItem } from "./components/list-item";
+import { mediaViewer } from "./components/media-viewer";
 import { menu } from "./components/menu";
 import { multiSelect } from "./components/multi-select";
 import { pagination } from "./components/pagination";
 import { popover } from "./components/popover";
+import { posterCard } from "./components/poster-card";
 import { progressBar } from "./components/progress-bar";
 import { prose } from "./components/prose";
 import { radioGroup } from "./components/radio-group";
@@ -64,6 +66,7 @@ import { rating } from "./components/rating";
 import { scrollArea } from "./components/scroll-area";
 import { searchInput } from "./components/search-input";
 import { select } from "./components/select";
+import { shelf } from "./components/shelf";
 import { sidebar } from "./components/sidebar";
 import { sidebarSubMenu } from "./components/sidebar-submenu";
 import { skeleton } from "./components/skeleton";
@@ -177,6 +180,9 @@ export const blueprintFiles: Readonly<Record<string, Blueprint>> = {
   "comment-thread": commentThread,
   "feed-card": feedCard,
   "hero-card": heroCard,
+  "poster-card": posterCard,
+  shelf,
+  "media-viewer": mediaViewer,
   drawer,
   sidebar,
   "sidebar-submenu": sidebarSubMenu,

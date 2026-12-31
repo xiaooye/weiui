@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/list-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3f54120311c37ef4
-import { createListGroupController, type ListGroupController } from "@weiui/core";
-import { defineComponent, h, type SlotsType, useId, type VNode } from "vue";
+// @generated 1799076bd5bcf7ae
+import { arriveAt, createListGroupController, type ListGroupController } from "@weiui/core";
+import { defineComponent, h, ref, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { whileOn } from "../binding/when";
 
 export const ListGroupContext =
   /* @__PURE__ */ createContext<BindingOf<ListGroupController>>("ListGroup");
@@ -26,6 +27,11 @@ export const ListGroup = /* @__PURE__ */ defineComponent({
      */
     label: String,
     /**
+     * The reader came for this group, from a link or a list of them: it is scrolled to the top of
+     * the view and its label marked for a moment, each time this turns true.
+     */
+    arrived: Boolean,
+    /**
      * What is said of them, under the items: what the settings do. The `description` slot can
      * stand in for it.
      */
@@ -38,6 +44,7 @@ export const ListGroup = /* @__PURE__ */ defineComponent({
   }>,
   setup(props, { attrs, slots }) {
     const generatedId = useId();
+    const element = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
       createListGroupController({
         described: () => slots.description !== undefined || props.description !== undefined,
@@ -46,11 +53,19 @@ export const ListGroup = /* @__PURE__ */ defineComponent({
       }),
     );
     ListGroupContext.provide(binding);
+    whileOn(
+      () => props.arrived,
+      () => arriveAt(element.value, "start"),
+    );
     return () => {
       const controller = binding.read();
       return h(
         "div",
-        { ...partProps(controller.getRootProps(), attrs), class: ["wui-list-group", attrs.class] },
+        {
+          ...partProps(controller.getRootProps(), attrs),
+          ref: element,
+          class: ["wui-list-group", attrs.class],
+        },
         [
           slots.label !== undefined || props.label !== undefined
             ? h(

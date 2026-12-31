@@ -13,6 +13,8 @@ import {
   type Controller,
   capturePointer,
   clamp,
+  fieldValue,
+  keyIs,
   type Live,
   live,
   lostPointer,
@@ -47,7 +49,24 @@ export interface ListItemState {
   /** Whether letting it go here does what is swiped to. */
   ready: boolean;
 }
+/** One of the values a setting may have (`options`). */
+export interface ListItemChoice {
+  value: string;
+  label: string;
+  /** A line of fainter text under its label, where they stand in a menu. */
+  description?: string;
+  disabled?: boolean;
+}
 export interface ListItemOptions<Action extends ListItemAction = ListItemAction> {
+  /**
+   * The values the setting it stands for may have, one of which is its `choice`: side by side at its
+   * end where they are few and short and there is room, else in a menu the whole item opens.
+   */
+  options?: Live<readonly ListItemChoice[] | undefined>;
+  /** Which of `options` it has now. */
+  choice?: Live<string | undefined>;
+  /** Called with the one of `options` a press asks for. */
+  onChoiceChange?: (value: string) => void;
   /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
   href?: Live<string | undefined>;
   /**
@@ -92,6 +111,15 @@ export interface ListItemController<Action extends ListItemAction = ListItemActi
   extends Controller<ListItemState> {
   /** What its title is, by what it was given: `href`, `onSelect`, or neither. */
   getElement(): ListItemElement;
+  /** Whether its `options` may stand side by side: few, and short. */
+  isChoiceShort(): boolean;
+  /** The label of its `choice`; `""` for none. */
+  getChoiceLabel(): string;
+  /** The browser's own list of its `options`, over the whole item. */
+  getSelectProps(): WeiDOMProps;
+  /** Its `options` side by side. */
+  getChoicesProps(): WeiDOMProps;
+  getChoiceProps(choice: ListItemChoice): WeiDOMProps;
   /** Whether a swipe does anything on it. */
   isSwipeable(): boolean;
   /** What the swipe that uncovers `side` does. */
@@ -241,8 +269,74 @@ export function createListItemController<Action extends ListItemAction = ListIte
     },
   };
 
+  const choices = () => live(options.options) ?? [];
+  const chooseValue = (value: string) => {
+    if (!isDisabled() && value !== live(options.choice)) options.onChoiceChange?.(value);
+  };
+
   return {
     ...baseController(store),
+    isChoiceShort: () => {
+      const all = choices();
+      // A sign of Chinese or Japanese is as wide as two letters.
+      const width = (label: string) =>
+        Array.from(label).reduce((sum, sign) => sum + (sign > "\u2e80" ? 2 : 1), 0);
+      return all.length <= 4 && all.reduce((sum, { label }) => sum + width(label), 0) <= 28;
+    },
+    getChoiceLabel: () =>
+      choices().find(({ value }) => value === live(options.choice))?.label ?? "",
+    getSelectProps: () => ({
+      attributes: {
+        ...semanticPart("list-item", "select"),
+        value: live(options.choice) ?? "",
+        disabled: isDisabled() || undefined,
+      },
+      listeners: {
+        change: (event) => {
+          const value = fieldValue(event.currentTarget);
+          if (value !== undefined) chooseValue(value);
+        },
+      },
+    }),
+    getChoicesProps: () => ({
+      attributes: {
+        ...semanticPart("list-item", "choices"),
+        role: "radiogroup",
+      },
+    }),
+    getChoiceProps: ({ value, disabled }) => {
+      const choice = live(options.choice);
+      const all = choices().filter((each) => !each.disabled);
+      const off = disabled === true || isDisabled();
+      const stop = all.some((each) => each.value === choice) ? choice : all[0]?.value;
+      return {
+        attributes: {
+          ...semanticPart("list-item", "choice", { disabled: off }),
+          type: "button",
+          role: "radio",
+          "aria-checked": value === choice,
+          disabled: off,
+          tabindex: value === stop ? 0 : -1,
+        },
+        listeners: {
+          click: () => chooseValue(value),
+          keydown: (event) => {
+            const button = event.currentTarget as HTMLElement;
+            const rtl = options.direction?.(button) === "rtl";
+            const on = keyIs(event, "ArrowDown", rtl ? "ArrowLeft" : "ArrowRight");
+            if (!on && !keyIs(event, "ArrowUp", rtl ? "ArrowRight" : "ArrowLeft")) return;
+            prevent(event);
+            const at = all.findIndex((each) => each.value === value);
+            const next = all[(at + (on ? 1 : -1) + all.length) % all.length];
+            if (!next) return;
+            const buttons = button.parentElement?.querySelectorAll("button") ?? [];
+            const place = choices().indexOf(next);
+            buttons[place]?.focus();
+            chooseValue(next.value);
+          },
+        },
+      };
+    },
     getElement,
     isSwipeable,
     getAction,

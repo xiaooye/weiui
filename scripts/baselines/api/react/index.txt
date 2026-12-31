@@ -205,6 +205,9 @@ LocalThemeProps	type
 MediaFrame	type
 MediaItem	value
 MediaItemProps	type
+MediaViewer	value
+MediaViewerHandle	type
+MediaViewerProps	type
 Menu	value
 MenuCheckboxItem	value
 MenuCheckboxItemProps	type
@@ -241,6 +244,8 @@ PopoverTrigger	value
 PopoverTriggerProps	type
 Portal	value
 PortalProps	type
+PosterCard	value
+PosterCardProps	type
 ProgressBar	value
 ProgressBarProps	type
 Prose	value
@@ -268,6 +273,9 @@ SelectTrigger	value
 SelectTriggerProps	type
 SelectValue	value
 SelectValueProps	type
+Shelf	value
+ShelfHandle	type
+ShelfProps	type
 Sidebar	value
 SidebarContent	value
 SidebarFooter	value

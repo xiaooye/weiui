@@ -1,6 +1,8 @@
 WuiListItemElement	class WuiListItemElement extends WuiElement<WuiListItemEventMap>
+WuiListItemElement.arrived	arrived: boolean
 WuiListItemElement.checked	checked: boolean | undefined
 WuiListItemElement.chevron	chevron: boolean
+WuiListItemElement.choice	choice: string | undefined
 WuiListItemElement.color	color: "default" | "warning"
 WuiListItemElement.current	current: boolean
 WuiListItemElement.density	density: "dense" | "comfortable" | "relaxed" | undefined
@@ -13,6 +15,7 @@ WuiListItemElement.family	static readonly family: Family
 WuiListItemElement.href	href: string | undefined
 WuiListItemElement.listItemTitle	listItemTitle: string | undefined
 WuiListItemElement.metaWidth	metaWidth: string | number | undefined
+WuiListItemElement.options	options: readonly ListItemChoice[] | undefined
 WuiListItemElement.padding	padding: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
 WuiListItemElement.read	read: boolean
 WuiListItemElement.selected	selected: boolean
@@ -26,8 +29,10 @@ WuiListItemElement.value	value: string | undefined
 WuiListItemElement.variant	variant: "row" | "bare" | "cover"
 WuiListItemEventMap	interface WuiListItemEventMap extends Omit<HTMLElementEventMap, "select">
 WuiListItemEventMap.checkedChange	checkedChange: CustomEvent<unknown>
+WuiListItemEventMap.choiceChange	choiceChange: CustomEvent<unknown>
 WuiListItemEventMap.select	select: CustomEvent<unknown>
 defineListItem	function defineListItem(): void
 internal:Family	as in elements/index.sig.txt
 internal:ListItemAction	as in core/index.sig.txt
+internal:ListItemChoice	as in core/index.sig.txt
 internal:WuiElement	as in elements/index.sig.txt

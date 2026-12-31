@@ -128,6 +128,7 @@ InputState	type
 ListGroupController	type
 ListGroupOptions	type
 ListItemAction	type
+ListItemChoice	type
 ListItemController	type
 ListItemElement	type
 ListItemOptions	type
@@ -136,6 +137,11 @@ ListItemState	type
 ListboxClosedContent	type
 ListboxContentOptions	type
 ListboxFilter	type
+MediaViewerController	type
+MediaViewerItem	type
+MediaViewerLayout	type
+MediaViewerOptions	type
+MediaViewerState	type
 MenuAction	type
 MenuActionRow	type
 MenuContentOptions	type
@@ -188,6 +194,11 @@ ScrollView	type
 SelectController	type
 SelectOptions	type
 SelectState	type
+ShelfController	type
+ShelfOptions	type
+ShelfRow	type
+ShelfSection	type
+ShelfState	type
 ShortcutDisplay	type
 ShortcutPlatform	type
 ShowToast	type
@@ -294,6 +305,8 @@ TreeViewNode	type
 TreeViewOptions	type
 TreeViewSelectionMode	type
 TreeViewState	type
+ViewerPage	type
+ViewerSheet	type
 VirtualItem	type
 VirtualListController	type
 VirtualListOptions	type
@@ -330,6 +343,7 @@ createInputOTPController	value
 createItemMatcher	value
 createListGroupController	value
 createListItemController	value
+createMediaViewerController	value
 createMenuController	value
 createMultiSelectController	value
 createPaginationController	value
@@ -339,6 +353,7 @@ createRadioGroupController	value
 createRatingController	value
 createScrollAreaController	value
 createSelectController	value
+createShelfController	value
 createSidebarController	value
 createSidebarSubmenuController	value
 createSliderController	value

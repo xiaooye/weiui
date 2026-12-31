@@ -174,6 +174,9 @@ export const EMITTERS: Readonly<Record<string, Emit>> = {
 
   ListItem: pressed("onSelect"),
   FeedCard: pressed("onSelect"),
+  PosterCard: pressed("onSelect"),
+  Shelf: { on: { more: "onReachEnd" } },
+  MediaViewer: { ...value("at"), on: { dismiss: "onClose" } },
   CommentThread: {
     ...value("sort"),
     on: { press: "onLoadMore", more: "onReachEnd" },

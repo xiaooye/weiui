@@ -9,6 +9,7 @@ import {
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
+import { type LocalizedOptions, localizedStrings, type MenuStrings, menuStrings } from "../i18n";
 import { createIds } from "../ids";
 import { anchorAt } from "../layer";
 import { easeHeight } from "../panel-height";
@@ -86,8 +87,14 @@ export interface MenuActionRow<Action extends MenuAction = MenuAction> {
   parted: boolean;
   action: Action | undefined;
 }
-export interface MenuOptions<Action extends MenuAction = MenuAction> {
+export interface MenuOptions<Action extends MenuAction = MenuAction>
+  extends LocalizedOptions<MenuStrings> {
   id: string;
+  /**
+   * How many rows a list of `actions` shows at most: of a longer one the last row is a step that
+   * holds the rest. Those that delete something stand last then. @default all of them
+   */
+  moreAfter?: Live<number | undefined>;
   /** What it offers, as data, in place of items written in it. */
   actions?: Live<readonly Action[] | undefined>;
   /** Called with one of `actions` as it is chosen, after its own `onSelect`; not for a next step. */
@@ -218,6 +225,8 @@ export interface MenuController<Action extends MenuAction = MenuAction>
 /** How long a pause in typing ends a typeahead search, in milliseconds. */
 const TYPEAHEAD_PAUSE = 500;
 const NO_ROWS: readonly never[] = [];
+/** The step a long list folds its last rows into. */
+const MORE = "wui-more";
 
 const ITEM_ROLES: Readonly<Record<MenuItemType, string>> = {
   item: "menuitem",
@@ -278,16 +287,40 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
     step: [],
   });
 
+  const text = localizedStrings(menuStrings, options);
+  /** A long list, with what is over `most` rows behind one more step. */
+  const folded = (actions: readonly Action[], most: number | undefined): readonly Action[] => {
+    if (most === undefined || !(most >= 2) || actions.length <= most) return actions;
+    const last = actions.filter((action) => action.color === "destructive");
+    const all = [...actions.filter((action) => action.color !== "destructive"), ...last];
+    const kept = all.slice(0, Math.floor(most) - 1);
+    return [
+      ...kept,
+      {
+        id: MORE,
+        label: text.strings().more,
+        group: MORE,
+        actions: all.slice(kept.length),
+      } as unknown as Action,
+    ];
+  };
+
   /* A menu given as data: the rows of the step it is at. */
   let made:
-    | { from: readonly Action[]; step: readonly string[]; rows: readonly MenuActionRow<Action>[] }
+    | {
+        from: readonly Action[];
+        step: readonly string[];
+        most: number | undefined;
+        rows: readonly MenuActionRow<Action>[];
+      }
     | undefined;
   const getActionRows = (): readonly MenuActionRow<Action>[] => {
     const from = live(options.actions);
     if (from === undefined) return NO_ROWS;
     const { step } = store.getState();
-    if (made?.from === from && made.step === step) return made.rows;
-    let actions = from;
+    const most = live(options.moreAfter);
+    if (made?.from === from && made.step === step && made.most === most) return made.rows;
+    let actions = folded(from, most);
     let into: Action | undefined;
     for (const id of step) {
       const next = actions.find((action) => action.id === id);
@@ -295,6 +328,8 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
       if (!next?.actions) break;
       into = next;
       actions = next.actions as readonly Action[];
+      // What was over is not folded once more: it all shows, and scrolls.
+      if (id !== MORE) actions = folded(actions, most);
     }
     const rows: MenuActionRow<Action>[] = into
       ? [
@@ -319,7 +354,7 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
         parted: at === 0 ? into !== undefined : action.group !== actions[at - 1]?.group,
         action,
       });
-    made = { from, step, rows };
+    made = { from, step, most, rows };
     return rows;
   };
   const isData = () => live(options.actions) !== undefined;

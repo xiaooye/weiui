@@ -35,6 +35,8 @@ export interface UseVirtualListOptions {
    * it stays at the top of the view for as long as they show.
    */
   isHeading?: (index: number) => boolean;
+  /** Whether the row at an index takes all lanes and goes with the others: a large first card. */
+  isWide?: (index: number) => boolean;
   /** How many screens of rows are on the page above the view, and below it. @default 1 */
   overscan?: number;
   /** What the rows are, for a screen reader. */
@@ -74,6 +76,9 @@ export function useVirtualList(options: UseVirtualListOptions): VirtualListContr
       rowGap: () => latest.current.rowGap,
       get isHeading() {
         return latest.current.isHeading;
+      },
+      get isWide() {
+        return latest.current.isWide;
       },
       overscan: () => latest.current.overscan ?? 1,
       label: () => latest.current.label,

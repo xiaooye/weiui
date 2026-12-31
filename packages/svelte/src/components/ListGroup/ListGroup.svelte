@@ -1,17 +1,27 @@
 <!-- Generated from packages/core/src/blueprint/components/list-group.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 10f9bbbda51f5842 -->
+<!-- @generated fd5c2ff0013dcf46 -->
 <!--
 @component
 Items that belong together, under a name, on one raised surface: the settings of one thing, each a ListItem with its `value`, `checked`, `href` or an action in `trailing`. In an AppShellPane, a surface already, it draws none.
 -->
 <script lang="ts">
-import { createListGroupController } from "@weiui/core";
+import { arriveAt, createListGroupController } from "@weiui/core";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
+import { whileOn } from "../../binding/page.svelte.ts";
 import { ListGroupContext } from "./context.ts";
 import { type ListGroupProps } from "./types.ts";
 
-let { id, label, description, children, class: className, ...rest }: ListGroupProps = $props();
+let {
+  id,
+  label,
+  arrived = false,
+  description,
+  children,
+  class: className,
+  ...rest
+}: ListGroupProps = $props();
 const generatedId = $props.id();
+let elementElement: HTMLElement | null = $state(null);
 const binding = bindController(() =>
   createListGroupController({
     described: () =>
@@ -24,10 +34,15 @@ const binding = bindController(() =>
   }),
 );
 ListGroupContext.set(binding);
+whileOn(
+  () => arrived,
+  () => arriveAt(elementElement, "start"),
+);
 </script>
 
 <div
   {...partProps(binding.controller.getRootProps(), rest)}
+  bind:this={elementElement}
   class={["wui-list-group", className]}
 >
   {#if typeof label === "function" || ((typeof label === "function" ? undefined : label) !== undefined)}

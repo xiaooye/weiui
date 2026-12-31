@@ -254,6 +254,8 @@ const [step, setStep] = useState("list");
 </Drawer>
 ```
 
+With `wide="anchor"` it stands by its trigger as a popover, and in the middle when something else opened it. Escape and the phone's way back go one step back while there is an `onBack`, and close only from the first step; `backOnDismiss={false}` turns that off. Set `dirty` (a boolean, or a function asked at that moment) while something typed would be lost: a press outside, a swipe and Escape then leave the drawer open and call `onDismissBlocked`, the moment to ask.
+
 ### Nested drawers
 
 Nested drawers stack — the outer one stays visible and shifts back slightly (CSS peek effect) when the inner opens. Close bubbles outward:

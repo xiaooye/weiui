@@ -1437,6 +1437,12 @@ export const notExposed: Readonly<Record<string, string>> = {
     "a press anywhere on it, and its swipes, run the host's own handlers: use a Card that holds a Heading, a Text and Buttons, each of which says what its press does",
   CommentThread:
     "it draws the host's own comments, thousands of them, and asks it for more: a document is as long as what it says",
+  PosterCard:
+    "a press anywhere on it runs the host's own handler: use a Card that holds a Heading and a Button, which says what its press does",
+  Shelf:
+    "it draws each of its entries with a function of the host's, which a document does not give: use a Grid of Cards",
+  MediaViewer:
+    "it covers the window with the host's own pictures: a document shows its one picture in an Avatar",
   HeroCard:
     "it is what a host's own page opens with, over a picture the host brings: use a Card with a Heading, a Text and Buttons",
   VirtualList:

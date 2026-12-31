@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated fbf068e00a950ac9
+// @generated 8943bbe7e19ea0d5
 "use client";
 import {
   afterExit,
@@ -73,6 +73,11 @@ const menuItemVariants = {
 export interface MenuProps {
   /** The ID its parts' IDs are derived from. Generated when absent. */
   id?: string;
+  /**
+   * How many rows a list of `actions` shows at most: of a longer one the last row is a step that
+   * holds the rest. Those that delete something stand last then.
+   */
+  moreAfter?: number;
   /** What it offers, as data, in place of items written in it. */
   actions?: readonly MenuAction<ReactNode>[];
   /**
@@ -100,6 +105,7 @@ export interface MenuProps {
 
 export const Menu = /* @__PURE__ */ Object.assign(
   function Menu({
+    moreAfter,
     actions,
     open,
     defaultOpen = false,
@@ -115,6 +121,7 @@ export const Menu = /* @__PURE__ */ Object.assign(
     const triggerRef = useRef<HTMLButtonElement>(null);
     const controller = useMenu({
       id: rest.id,
+      moreAfter,
       actions,
       onAction: (action: MenuAction) => onAction?.(action),
       open,

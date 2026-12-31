@@ -15,6 +15,8 @@ import { VirtualListDemo } from "../../../../../components/demos/VirtualListDemo
 import { FeedCardDemo } from "../../../../../components/demos/FeedCardDemo";
 import { CommentThreadDemo } from "../../../../../components/demos/CommentThreadDemo";
 import { HeroCardDemo } from "../../../../../components/demos/HeroCardDemo";
+import { ShelfDemo } from "../../../../../components/demos/ShelfDemo";
+import { MediaViewerDemo } from "../../../../../components/demos/MediaViewerDemo";
 
 # 数据展示
 
@@ -566,6 +568,8 @@ import { Button, ListGroup, ListItem } from "@weiui/react";
 </ListGroup>
 ```
 
+几选一时，给 ListItem 传 `options`、`choice` 和 `onChoiceChange`：选项少而短、位置够时并排显示，否则按整行任意处打开浏览器自带的列表。读者从链接或搜索来到某一行、某一组时，给它设 `arrived`：它会滚到可见处并短暂标亮。
+
 ### ListGroup 属性
 
 <ApiReference component="ListGroup" />
@@ -658,7 +662,7 @@ const episodes = Array.from({ length: 1200 }, (_, at) => ({
 
 ### 多列
 
-`lanes={3}` 固定排成三列。设置 `minLaneWidth` 时，放得下几列就排几列，最多 `maxLanes` 列。`gap` 是两列之间的距离，`rowGap` 是两行之间的距离，单位均为像素。新的一行放进最短的一列，之后不再换列。窗口变化使列数改变时，读者看到的那一行仍在顶部。在 AppShell 里，列表会报出每一列的边缘，盖在上面的窗格因此不会把一列切成两半。高度不一的卡片这样排就是瀑布流，例子见[信息流卡片](#feedcard)。晚量到高度的行不会移动正在看的内容；回到顶部附近时，各列重新对齐。
+`lanes={3}` 固定排成三列。设置 `minLaneWidth` 时，放得下几列就排几列，最多 `maxLanes` 列。`gap` 是两列之间的距离，`rowGap` 是两行之间的距离，单位均为像素。新的一行放进最短的一列，之后不再换列。窗口变化使列数改变时，读者看到的那一行仍在顶部。在 AppShell 里，列表会报出每一列的边缘，盖在上面的窗格因此不会把一列切成两半。高度不一的卡片这样排就是瀑布流，例子见[信息流卡片](#feedcard)。晚量到高度的行不会移动正在看的内容；回到顶部附近时，各列重新对齐。`isWide` 指定的行占满所有列，并随其他行一起滚动，适合墙顶的大卡片。
 
 ### 标题行
 
@@ -729,11 +733,11 @@ import { Avatar, Button, FeedCard, Image } from "@weiui/react";
 
 ### 三种排法
 
-`row` 是列表里的一行，小图在行尾；`tile` 是瀑布流里的卡片，图在文字上方；`full` 按阅读宽度单条显示，图片放大。`tile` 和 `full` 自带卡片底色，不要再套 Card。三种排法都按自身宽度调整。
+`row` 是列表里的一行，小图在行尾；`tile` 是瀑布流里的卡片，图在文字上方；`full` 按阅读宽度单条显示，图片放大。`tile` 和 `full` 自带卡片底色，不要再套 Card。三种排法都按自身宽度调整。`row` 排得很密：图宽 72 到 96 像素，可用 `mediaWidth` 改，按钮与补充信息同一行。`plain` 去掉底色和内边距，`headingLevel` 让标题成为真正的标题，用于打开的文章。
 
 ### 正文与图片
 
-`textLines` 指定折叠后的行数。正文更长时，按钮出现在最后一行上，不会引起跳动。图片没到之前，`media` 已按 `mediaRatio` 留好位置。两张图平分，三张图第一张较大，四张及以上只显示四张；剩余数量或视频时长写在 `mediaLabel` 里。
+`textLines` 指定折叠后的行数。正文更长时，按钮出现在最后一行上，不会引起跳动。图片没到之前，`media` 已按 `mediaRatio` 留好位置。两张图平分，三张图第一张较大，四张及以上只显示四张；剩余数量或视频时长写在 `mediaLabel` 里。`flushMedia` 让 `tile` 的图片贴到卡片边缘，`titleRoom` 给标题预留固定行数，让并排的卡片等高。
 
 `cover` 插槽的内容盖住整张卡片，尺寸不变，适合显示“已隐藏”和撤销按钮。
 
@@ -774,7 +778,7 @@ import { CommentThread, ScrollArea } from "@weiui/react";
 
 评论有变化时请传入新数组，同一个对象不会重新读取。`more` 是尚未加载的回复数，由 `onLoadMore` 加载，加载期间把 `loading` 设为 true。`openLevels` 以下的层级先折叠。子内容是函数，按 `comment` 画出正文；`avatar` 和 `actions` 同样可以是函数。
 
-`sorts` 提供排序选项。带 `compare` 的由组件排好每一层，不带的请在 `onSortChange` 里自行排序。ref 上的 `scrollToComment(id)` 会展开折叠的上级并滚到那条评论。
+`sorts` 提供排序选项。带 `compare` 的由组件排好每一层，不带的请在 `onSortChange` 里自行排序。ref 上的 `scrollToComment(id)` 会展开折叠的上级并滚到那条评论。`firstReply` 只先显示第一条回复。`branches` 让读者单独看一支，并能返回全部评论。`onAuthor` 接管作者名的点击，`byline` 在名字后放楼层、标签或小按钮。React 中传入的函数保持不变时，只重画有变化的评论。
 
 ### CommentThread 属性
 
@@ -811,11 +815,128 @@ import { Button, HeroCard, Image } from "@weiui/react";
 />
 ```
 
-字号和留白随卡片自身宽度变化，从手机到大屏都适用。需要完整显示的封面放进 `leading`，再用 `soft` 把背景图虚化成底色。`size="md"` 时高度由文字决定。没有图片时可用 `tint` 设底色。默认内容显示在下方，占满卡片宽度。
+字号和留白随卡片自身宽度变化，从手机到大屏都适用。需要完整显示的封面放进 `leading`，再用 `soft` 把背景图虚化成底色。`size="md"` 时高度由文字决定。没有图片时可用 `tint` 设底色。默认内容显示在下方，占满卡片宽度。`md` 的封面在窄卡片里也与文字并排，宽度由 `leadingWidth` 设置。`logo` 用图片代替标题文字，读屏仍读标题。`end` 只在宽卡片的末端显示。
 
 ### HeroCard 属性
 
 <ApiReference component="HeroCard" />
+
+## 封面卡片（PosterCard）
+
+<Runtimes name="PosterCard" />
+
+<RuntimeTabs component="PosterCard" />
+
+竖版封面，用于游戏、电影或书。图片铺满画框；没有图片或仍在加载时，显示用标题画出的封面，同一个标题的颜色始终相同。
+
+```tsx
+import { Button, Image, PosterCard } from "@weiui/react";
+
+<PosterCard
+  title="Harbour lights"
+  description="Played yesterday"
+  href="/games/12"
+  progress={0.4}
+  badge="New"
+  picture={<Image src="/cover.webp" alt="" fit="cover" />}
+  action={<Button size="sm">Play</Button>}
+/>
+```
+
+按任意处等于按标题。给了 `action` 后，按封面触发这个操作；按钮在鼠标悬停或获得焦点时才显示。`trailing` 放菜单按钮，`titleAt="on"` 把标题放在封面上，`ratio` 改变形状。图片加载失败时不要传 `picture`。
+
+### PosterCard 属性
+
+<ApiReference component="PosterCard" />
+
+## 封面墙（Shelf）
+
+<Runtimes name="Shelf" />
+
+<RuntimeTabs component="Shelf" />
+
+按宽度自动分列的封面墙，分组可以折叠，页面上只保留可见区域附近的封面。它要放在 [ScrollArea](/docs/components/layout#scrollarea) 里。
+
+<Preview label="三百张封面，分两组">
+  <ShelfDemo />
+</Preview>
+
+```tsx
+import { PosterCard, ScrollArea, Shelf } from "@weiui/react";
+
+<ScrollArea label="Games" maxHeight={560}>
+  <Shelf
+    label="Games"
+    minItemWidth={150}
+    sections={[
+      { id: "browser", items: ["Harbour lights", "Low water"] },
+      { id: "desk", title: "On the desk", collapsible: true, items: ["Ice"] },
+    ]}
+  >
+    {({ id }) => <PosterCard title={id} />}
+  </Shelf>
+</ScrollArea>
+```
+
+分组只列出条目 ID，子内容负责画出其中一个。滚动时，当前分组的标题留在顶部。`folds` 保存折叠状态，可以存下来供下次使用；`scrollToKey(id)` 会先展开折叠的分组。条目有变化时请传入新数组。
+
+### Shelf 属性
+
+<ApiReference component="Shelf" />
+
+## 看图（MediaViewer）
+
+<Runtimes name="MediaViewer" />
+
+<RuntimeTabs component="MediaViewer" />
+
+占满窗口的看图界面。通常放在 `size="screen"` 的 [Dialog](/docs/components/overlays#dialog) 里，由它管理焦点；也可以放进任何有高度的容器。
+
+<Preview label="点一张图">
+  <MediaViewerDemo />
+</Preview>
+
+```tsx
+import { Dialog, DialogContent, MediaViewer } from "@weiui/react";
+
+<Dialog open>
+  <DialogContent size="screen" swipeable={false} aria-label="Pictures">
+    <MediaViewer
+      items={[
+        { id: "1", src: "/harbour.webp", alt: "The harbour at dawn", ratio: 1.5 },
+        { id: "2", src: "/ice.webp", alt: "Boats in the ice", ratio: 0.8 },
+      ]}
+      onClose={() => console.log("closed")}
+      rail
+    />
+  </DialogContent>
+</Dialog>
+```
+
+双指、双击或滚轮以所在位置为中心放大，放大后用单指移动。未放大时，左右滑动翻页，向下拉关闭。手指移动期间不触发渲染，只改图片的 `transform`。
+
+### 排法
+
+`single` 逐张翻看；`spread` 两页并排，横图单独占一屏，加 `coverAlone` 后封面也单独显示；`strip` 上下相连，直接滚动。`rtl` 从右往左翻。长条的宽度用 `--wui-media-viewer-column` 设置，图间距用 `--wui-media-viewer-row-gap`。
+
+### 由应用决定的部分
+
+- `preload`：前后各预读几张，0 为不预读。更远的图片会从页面移除。
+- `origin`：打开图片的那个元素，图片从它展开，关闭时缩回去。
+- 子内容：按 `item` 和 `index` 自己画图。`overlay` 正好盖在图片上（例如译文），`caption` 和 `actions` 显示在所有图片之上。
+- `onTap`：单击回调，参数是横向和纵向的比例，返回 `true` 表示自行处理。`tapSides` 让左右两侧单击翻页。
+- `onPastEnd`：翻过首尾时调用，可用来换章节。
+
+### MediaViewer 属性
+
+<ApiReference component="MediaViewer" />
+
+### 无障碍
+
+- 左右方向键翻页，Home 和 End 到首尾，加减键缩放，0 复原，Esc 先取消放大再关闭。放大后方向键移动图片。
+- 进度条只占一个 Tab 停留点，可到达任意一张；缩略图条供鼠标和触屏使用。
+- 页码变化时会读出。请给每张图写 `alt`。
+- 系统设为减少动态效果时没有滑动动画。
 
 ## 使用场景
 

@@ -32,6 +32,11 @@ export interface UseDrawerOptions {
    */
   /** Where it stands instead while the window is wide: at a side, or in the middle as a dialog. */
   wide?: DrawerPlace;
+  /** Whether Escape and the phone's way back go one step back first. @default true */
+  backOnDismiss?: boolean;
+  /** Whether something in it would be lost: it then stays open, and tells `onDismissBlocked`. */
+  dirty?: boolean | (() => boolean);
+  onDismissBlocked?: () => void;
   /** From which width of the window on it is wide. @default "sm" */
   wideFrom?: RoomSize;
   snapPoints?: readonly DrawerSnap[];
@@ -72,6 +77,9 @@ export function useDrawer(options: UseDrawerOptions): DrawerController {
       onOpenChange: (next) => latest.current.onOpenChange?.(next),
       side: () => latest.current.side ?? "right",
       wide: () => latest.current.wide,
+      backOnDismiss: () => latest.current.backOnDismiss ?? true,
+      dirty: () => latest.current.dirty,
+      onDismissBlocked: () => latest.current.onDismissBlocked?.(),
       wideFrom: () => latest.current.wideFrom,
       snapPoints: () => latest.current.snapPoints,
       snap: () => latest.current.snap,

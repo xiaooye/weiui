@@ -188,6 +188,7 @@ LayerSupport	type
 ListGroupController	type
 ListGroupOptions	type
 ListItemAction	type
+ListItemChoice	type
 ListItemController	type
 ListItemElement	type
 ListItemOptions	type
@@ -203,6 +204,12 @@ LiveText	type
 LiveTextOptions	type
 Localized	type
 LocalizedOptions	type
+MediaViewerController	type
+MediaViewerItem	type
+MediaViewerLayout	type
+MediaViewerOptions	type
+MediaViewerState	type
+MediaViewerStrings	type
 MenuAction	type
 MenuActionRow	type
 MenuContentOptions	type
@@ -211,6 +218,7 @@ MenuItemOptions	type
 MenuItemType	type
 MenuOptions	type
 MenuState	type
+MenuStrings	type
 MoveFocusOptions	type
 MultiSelectController	type
 MultiSelectGroup	type
@@ -282,6 +290,11 @@ SelectOptions	type
 SelectState	type
 SelectStrings	type
 SemanticPartOptions	type
+ShelfController	type
+ShelfOptions	type
+ShelfRow	type
+ShelfSection	type
+ShelfState	type
 ShortcutDisplay	type
 ShortcutPlatform	type
 ShowToast	type
@@ -410,6 +423,8 @@ TreeViewState	type
 TreeViewStrings	type
 UnanchoredLayerOptions	type
 UnanchoredOverlayOptions	type
+ViewerPage	type
+ViewerSheet	type
 VirtualItem	type
 VirtualListController	type
 VirtualListOptions	type
@@ -441,6 +456,7 @@ appShellPart	value
 appShellParts	value
 appShellStrings	value
 ariaKeyShortcuts	value
+arriveAt	value
 atBasis	value
 atGap	value
 atInset	value
@@ -506,6 +522,7 @@ createItemMatcher	value
 createListGroupController	value
 createListItemController	value
 createLiveText	value
+createMediaViewerController	value
 createMenuController	value
 createMultiSelectController	value
 createPaginationController	value
@@ -515,6 +532,7 @@ createRadioGroupController	value
 createRatingController	value
 createScrollAreaController	value
 createSelectController	value
+createShelfController	value
 createSidebarController	value
 createSidebarSubmenuController	value
 createSliderController	value
@@ -623,6 +641,8 @@ lockPageScroll	value
 matchesAccept	value
 matchesShortcut	value
 measureElement	value
+mediaViewerStrings	value
+menuStrings	value
 mergeComponentDefaults	value
 mergeDOMProps	value
 mergeStrings	value
@@ -631,6 +651,7 @@ moveFocusByKey	value
 movedBy	value
 multiSelectStrings	value
 nameColorOf	value
+nameHueOf	value
 nextFocusIndex	value
 notePresses	value
 numberInputMode	value
@@ -673,6 +694,7 @@ scrollAreaStrings	value
 scrollViewportOf	value
 selectStrings	value
 semanticPart	value
+settleCollapse	value
 sheetDrag	value
 showOverlay	value
 showUnanchoredOverlay	value

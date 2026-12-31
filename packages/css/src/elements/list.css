@@ -267,6 +267,103 @@
       background-color: Highlight;
     }
   }
+  .wui-list-group {
+    container: wui-list-group / inline-size;
+  }
+  /* One of several: side by side, or by the menu whose trigger is the whole row. */
+  .wui-list-item__choice {
+    min-inline-size: 0;
+  }
+  .wui-list-item__choices {
+    display: none;
+    min-inline-size: 0;
+    margin: 0;
+    border: 0;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--wui-shape-radius-md);
+    background-color: var(--wui-color-muted);
+  }
+  .wui-list-item__choices > button {
+    min-block-size: max(40px, var(--wui-size-target-compact));
+    padding-inline: var(--wui-spacing-3);
+    border: 0;
+    border-radius: calc(var(--wui-shape-radius-md) - 2px);
+    background: none;
+    color: var(--wui-color-muted-foreground);
+    font: inherit;
+    font-size: var(--wui-font-size-sm);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .wui-list-item__choices > [aria-checked="true"] {
+    color: var(--wui-color-foreground);
+    background-color: var(--wui-color-background);
+    box-shadow: var(--wui-elevation-1);
+    font-weight: var(--wui-font-weight-medium);
+  }
+  .wui-list-item__choices > :focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 1px;
+  }
+  .wui-list-item__select {
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+    min-block-size: 44px;
+  }
+  .wui-list-item__select > .wui-list-item__chevron > svg {
+    scale: none;
+  }
+  .wui-list-item__select > select {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    border: 0;
+    border-radius: inherit;
+    font-size: 1rem;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .wui-list-item__select:has(> :focus-visible) > .wui-list-item__value {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 3px;
+    border-radius: var(--wui-shape-radius-sm);
+  }
+  @media (width >= 40rem) {
+    .wui-list-item__choice--short .wui-list-item__choices {
+      display: flex;
+    }
+    .wui-list-item__choice--short .wui-list-item__select {
+      display: none;
+    }
+  }
+  @container wui-list-group (inline-size < 28rem) {
+    .wui-list-item__choice--short .wui-list-item__choices {
+      display: none;
+    }
+    .wui-list-item__choice--short .wui-list-item__select {
+      display: flex;
+    }
+  }
+  @container wui-list-group (inline-size >= 28rem) {
+    .wui-list-item__choice--short .wui-list-item__choices {
+      display: flex;
+    }
+    .wui-list-item__choice--short .wui-list-item__select {
+      display: none;
+    }
+  }
+  /* What a reader came for: marked for as long as Core leaves the mark, and then no more. */
+  .wui-list-item,
+  .wui-list-group__label {
+    transition: background-color var(--wui-motion-duration-slow);
+  }
+  .wui-list-item[data-arrived],
+  .wui-list-item:target,
+  .wui-list-group[data-arrived] > .wui-list-group__label {
+    background-color: color-mix(in oklch, var(--wui-color-primary) 14%, transparent);
+  }
   .wui-list-group__description {
     padding-block-start: var(--wui-spacing-2);
     font-size: var(--wui-font-size-sm);

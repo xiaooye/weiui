@@ -6,6 +6,7 @@ WuiVirtualListElement.family	static readonly family: Family
 WuiVirtualListElement.gap	gap: number
 WuiVirtualListElement.getKey	getKey: ((index: number) => RowKey) | undefined
 WuiVirtualListElement.isHeading	isHeading: ((index: number) => boolean) | undefined
+WuiVirtualListElement.isWide	isWide: ((index: number) => boolean) | undefined
 WuiVirtualListElement.label	label: string | undefined
 WuiVirtualListElement.lanes	lanes: number | undefined
 WuiVirtualListElement.maxLanes	maxLanes: number | undefined

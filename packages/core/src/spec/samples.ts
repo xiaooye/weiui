@@ -30,6 +30,7 @@ import {
   createInputOTPController,
   createListGroupController,
   createListItemController,
+  createMediaViewerController,
   createMenuController,
   createMultiSelectController,
   createPaginationController,
@@ -39,6 +40,7 @@ import {
   createRatingController,
   createScrollAreaController,
   createSelectController,
+  createShelfController,
   createSidebarController,
   createSidebarSubmenuController,
   createSliderController,
@@ -573,7 +575,10 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
       disabledLink: () => createListItemController({ href: "/a", disabled: true }),
       disabledButton: () => createListItemController({ onSelect: () => {}, disabled: true }),
     },
-    args: { getActionProps: [["start"], ["end"]] },
+    args: {
+      getActionProps: [["start"], ["end"]],
+      getChoiceProps: [[{ value: "a", label: "A" }]],
+    },
   }),
   Menu: sample({
     create: () => createMenuController({ id: "m", scheduler: still }),
@@ -932,6 +937,49 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
       getFoldProps: (c) => c.getRows().map((row) => [row]),
       getMoreProps: (c) => c.getRows().map((row) => [row]),
       getSortProps: (c) => c.getSorts().map((sort) => [sort]),
+      getBranchProps: (c) => c.getRows().map((row) => [row]),
+      getAuthorProps: (c) => c.getRows().map((row) => [row]),
+    },
+  }),
+  Shelf: sample({
+    create: () =>
+      createShelfController({
+        label: "Games",
+        lanes: 3,
+        sections: [
+          { id: "here", items: ["a", "b"] },
+          { id: "there", title: "On the desk", collapsible: true, items: ["c"] },
+        ],
+      }),
+    args: {
+      getItemProps: (c) => c.getRows().map((row) => [row]),
+      getTriggerProps: (c) => c.getRows().map((row) => [row.section]),
+    },
+  }),
+  MediaViewer: sample({
+    create: () =>
+      createMediaViewerController({
+        items: [
+          { id: "a", src: "a.webp", ratio: 1.5 },
+          { id: "b", src: "b.webp", ratio: 0.7 },
+          { id: "c", src: "c.webp", ratio: 0.7 },
+        ],
+        rtl: true,
+        onClose: () => {},
+      }),
+    states: { playing: (c) => c.setPlaying(true), last: (c) => c.goTo(2) },
+    variants: {
+      strip: () =>
+        createMediaViewerController({ items: [{ id: "a", src: "a.webp" }], layout: "strip" }),
+    },
+    args: {
+      getSlideProps: (c) => c.getSheets().map((sheet) => [sheet]),
+      getZoomProps: (c) => c.getSheets().map((sheet) => [sheet]),
+      getFrameProps: (c) => c.getThumbs().map((page) => [page]),
+      getPictureProps: (c) => c.getThumbs().map((page) => [page]),
+      getRetryProps: (c) => c.getThumbs().map((page) => [page]),
+      getThumbProps: (c) => c.getThumbs().map((page) => [page]),
+      getSpaceProps: [["before"], ["after"]],
     },
   }),
   FeedCard: sample({
@@ -954,7 +1002,7 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
       button: () => createFeedCardController({ onSelect: () => {}, selected: true, current: true }),
       disabled: () => createFeedCardController({ href: "/a", disabled: true }),
     },
-    args: { getActionProps: [["start"], ["end"]] },
+    args: { getActionProps: [["start"], ["end"]], getTitleProps: [[], [2]] },
   }),
   ...conversationSamples,
   ...promptSamples,

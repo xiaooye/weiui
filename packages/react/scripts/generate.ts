@@ -131,6 +131,9 @@ const PILOT = [
   "CommentThread",
   "FeedCard",
   "HeroCard",
+  "PosterCard",
+  "Shelf",
+  "MediaViewer",
   "Toaster",
   "Sidebar",
   "SidebarSubMenu",
@@ -1457,8 +1460,18 @@ class ComponentPrinter {
   value(node: PlanNode, part: PartPlan, scope: Scope, context: RenderContext): string {
     if (typeof node === "string") return JSON.stringify(node);
     switch (node.$) {
-      case "el":
-        return this.element(node, part, scope, context);
+      case "el": {
+        if (node.kept === undefined) return this.element(node, part, scope, context);
+        // What the consumer draws in it decides as well.
+        this.from("../../headless/hooks/use-kept", "useKept");
+        if (!this.prelude.includes("const kept = useKept();"))
+          this.prelude.push("const kept = useKept();");
+        const slots = part.uses.slots.map(({ name }) =>
+          name === "default" ? context.content : camel(name),
+        );
+        const by = [`...${this.expr(node.kept, scope)}`, ...slots].join(", ");
+        return `kept([${by}], () => ${this.element(node, part, scope, context)})`;
+      }
       case "slot": {
         const name = node.name ?? "default";
         let rendered = name === "default" ? context.content : camel(name);

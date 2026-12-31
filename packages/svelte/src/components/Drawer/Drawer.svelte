@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e469460f20da111e -->
+<!-- @generated e4c3e71030817ca8 -->
 <script lang="ts">
 import {
   createDrawerController,
@@ -15,6 +15,8 @@ import { type DrawerProps } from "./types.ts";
 let {
   side = "right",
   wide,
+  backOnDismiss = true,
+  dirty = false,
   wideFrom,
   snapPoints,
   snap = $bindable(),
@@ -25,10 +27,12 @@ let {
   modal = true,
   onSnapChange,
   onOpenChange,
+  onDismissBlocked,
   children,
 }: DrawerProps = $props();
 const env = useConfig();
 const generatedId = $props.id();
+let triggerElement: HTMLElement | null = $state(null);
 const snapModel = ownerModel(
   () => snap,
   (next) => (snap = next),
@@ -42,6 +46,9 @@ const binding = bindController(() =>
   createDrawerController({
     side: () => side,
     wide: () => wide,
+    backOnDismiss: () => backOnDismiss,
+    dirty: () => dirty,
+    onDismissBlocked: () => onDismissBlocked?.(),
     wideFrom: () => wideFrom,
     snapPoints: () => snapPoints,
     snap: () => snapModel.current,
@@ -70,6 +77,12 @@ const binding = bindController(() =>
 );
 DrawerContext.set(
   share(binding, {
+    get triggerElement() {
+      return triggerElement;
+    },
+    set triggerElement(element: HTMLElement | null) {
+      triggerElement = element;
+    },
     get wide() {
       return wide;
     },

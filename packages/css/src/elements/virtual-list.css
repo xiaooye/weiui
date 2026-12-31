@@ -26,6 +26,11 @@
     display: flow-root;
   }
 
+  .wui-virtual-list__item[data-wide] {
+    inset-inline: 0;
+    inline-size: auto;
+  }
+
   /*
    * A heading goes along with the rows under it: its item is as tall as they are together, over
    * them and out of the way of a press, and its row stays at the top of the view inside that.

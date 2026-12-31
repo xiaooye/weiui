@@ -4,7 +4,20 @@
  * reader who asks for less motion. What it holds is there from its first opening on: closed again it
  * keeps its state, out of reach of the keyboard and a screen reader.
  */
-import { blueprint, el, ifElse, not, or, own, prop, setOwn, slot, when } from "../format";
+import {
+  blueprint,
+  core,
+  el,
+  element,
+  ifElse,
+  not,
+  or,
+  own,
+  prop,
+  setOwn,
+  slot,
+  when,
+} from "../format";
 
 export const collapse = blueprint({
   name: "Collapse",
@@ -17,11 +30,24 @@ export const collapse = blueprint({
       class: ["wui-collapse"],
       props: {
         open: { type: "boolean", description: "Whether what it holds shows." },
+        maxAnimated: {
+          type: "number",
+          default: 240,
+          description:
+            "The tallest content it moves for, in pixels: taller, it opens and closes at once, since more of the page would move than an eye can follow.",
+        },
       },
       data: { state: ifElse(prop("open"), "open", "closed") },
       attrs: { inert: not(prop("open")) },
       own: { opened: prop("open") },
-      effects: [{ rises: prop("open"), run: setOwn("opened", true) }],
+      effects: [
+        {
+          follows: prop("open"),
+          beforePaint: true,
+          run: core("settleCollapse", element("self"), prop("maxAnimated")),
+        },
+        { rises: prop("open"), run: setOwn("opened", true) },
+      ],
       children: [
         el("div", {
           class: ["wui-collapse__content"],

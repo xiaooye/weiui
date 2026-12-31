@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 65fb1865b2fee339
+// @generated 988d913393bc466b
 import {
   type DrawerDragFrom,
   type DrawerPlace,
@@ -25,7 +25,7 @@ import {
 } from "./runtime/element.js";
 import { focus } from "./runtime/focus.js";
 import { chevronLeftIcon, closeIcon } from "./runtime/glyphs.js";
-import { unanchoredLayer } from "./runtime/layer.js";
+import { layer } from "./runtime/layer.js";
 import { hear, ls } from "./runtime/listens.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { outsidePress } from "./runtime/outside.js";
@@ -39,6 +39,11 @@ export interface WuiDrawerEventMap extends HTMLElementEventMap {
   "snap-change": CustomEvent<DrawerSnap>;
   /** The open a user asked for. Cancelable: preventing it keeps the open as it was. */
   "open-change": CustomEvent<boolean>;
+  /**
+   * Drawer's `dismissBlocked`, dispatched on its element; it bubbles. The detail is what Core
+   * reports with it.
+   */
+  dismissBlocked: CustomEvent<unknown>;
   /**
    * DrawerContent asks before a press outside closes it, dispatched on its element with the DOM
    * event as its detail; it bubbles. Cancelable: preventing it refuses the step.
@@ -67,6 +72,8 @@ const family: Family = {
     p: {
       side: [2, "right"],
       wide: [2],
+      backOnDismiss: [1, true],
+      dirty: [17, false],
       wideFrom: [2],
       snapPoints: [24],
       dragFrom: [2, "anywhere"],
@@ -93,6 +100,7 @@ const family: Family = {
           },
         );
       },
+      rf: [["trigger", 0]],
       b: [[checks, { c: { name: "DrawerTrigger", visible: "DrawerTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
@@ -110,6 +118,7 @@ const family: Family = {
               node,
               x.c.getContentProps?.({
                 titled: x.p("title") !== undefined,
+                onBack: ls(x, "back") ? (d?: unknown) => x.emit("back", d) : undefined,
                 onEscapeKeyDown: ask(x, "escape-key-down"),
               }),
               [
@@ -121,6 +130,7 @@ const family: Family = {
                 (x.c.getSide?.() as unknown) === "start" ? "wui-drawer--start" : undefined,
                 (x.c.getSide?.() as unknown) === "end" ? "wui-drawer--end" : undefined,
                 (x.c.getSide?.() as unknown) === "center" ? "wui-drawer--center" : undefined,
+                (x.c.getSide?.() as unknown) === "anchor" ? "wui-drawer--anchor" : undefined,
                 ({ sm: "wui-drawer--sm", lg: "wui-drawer--lg" } as Record<string, string>)[
                   String(x.p("size") ?? "md")
                 ],
@@ -216,14 +226,18 @@ const family: Family = {
       rf: [["content", 0]],
       b: [
         [
-          unanchoredLayer,
+          layer,
           {
+            an: (x: X) => (x.c.isAnchored?.() ? x.ref("trigger") : undefined),
+            si: "bottom",
+            al: "end",
+            of: 8,
             mo: (x: X) => x.c.isModal?.(),
             ls: (x: X) => x.c.isModal?.(),
             di:
               (x: X) =>
               (...a: unknown[]) =>
-                x.c.close?.(...a),
+                x.c.dismiss?.(...a),
             ak: "escape-key-down",
             bd: "overlay",
             bp: (x: X) => x.c.getOverlayProps?.(),
@@ -232,7 +246,7 @@ const family: Family = {
           },
         ],
         [focus, { t: (x: X) => x.c.isModal?.() }],
-        [outsidePress, { i: () => [], k: "interact-outside" }],
+        [outsidePress, { i: (x: X) => [x.ref("trigger")], k: "interact-outside" }],
         [
           effects,
           [
@@ -358,6 +372,9 @@ const family: Family = {
     createDrawerController({
       side: () => x.p("side"),
       wide: () => x.p("wide"),
+      backOnDismiss: () => x.p("backOnDismiss"),
+      dirty: () => x.p("dirty"),
+      onDismissBlocked: (d?: unknown) => x.emit("dismissBlocked", d),
       wideFrom: () => x.p("wideFrom"),
       snapPoints: () => x.p("snapPoints"),
       snap: () => ov(x.s, "snap"),
@@ -395,6 +412,19 @@ export class WuiDrawerElement extends WuiElement<WuiDrawerEventMap> {
    * scrolled to stay as the window is made wider or narrower.
    */
   declare wide: DrawerPlace | undefined;
+
+  /**
+   * Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`)
+   * one step back rather than close it.
+   */
+  declare backOnDismiss: boolean;
+
+  /**
+   * Whether something in it would be lost, what was typed: a press outside, a swipe, its handle,
+   * Escape and the phone's way back then leave it open and tell `onDismissBlocked`. Its close
+   * button and its owner close it as ever.
+   */
+  declare dirty: boolean | (() => boolean);
 
   /** From which width of the window on it is wide. */
   declare wideFrom: RoomSize | undefined;

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/comment-thread.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 87fd5fb7496db50a
+// @generated 42e99efcf1fdf60b
 import {
   type CommentThreadController,
   commentThreadStrings,
@@ -33,6 +33,14 @@ export interface WuiCommentThreadEventMap extends HTMLElementEventMap {
   "folds-change": CustomEvent<Readonly<Record<string, boolean>>>;
   /** The sort a user asked for. Cancelable: preventing it keeps the sort as it was. */
   "sort-change": CustomEvent<string>;
+  /** The branch a user asked for. Cancelable: preventing it keeps the branch as it was. */
+  "branch-change": CustomEvent<string>;
+  /**
+   * `onAuthor` as an event, for a page that sets no property: dispatched on its element each time
+   * CommentThread hands a comment over, before the `onAuthor` set (if any) is called, with the
+   * comment as the detail; it bubbles.
+   */
+  "author-press": CustomEvent<{ comment: ThreadComment }>;
   /**
    * `onLoadMore` as an event, for a page that sets no property: dispatched on its element each
    * time CommentThread hands a id over, before the `onLoadMore` set (if any) is called, with the
@@ -61,11 +69,41 @@ const family: Family = {
           w(x, node, x.c.getRootProps?.(), ["wui-comment-thread"]);
         },
         (pl: Place) => {
-          if (!x.p("hideHeader")) {
+          if (x.c.getBranch?.() !== undefined) {
             el(
               x,
               pl,
               "3",
+              { m: ["div"], q: [["button", "all"]] },
+              (node: Element) => {
+                w(x, node, undefined, [
+                  "wui-comment-thread__header",
+                  "wui-comment-thread__header--branch",
+                ]);
+              },
+              (pl: Place) => {
+                el(
+                  x,
+                  pl,
+                  "4",
+                  { m: ["button", "all"] },
+                  (node: Element) => {
+                    w(x, node, x.c.getAllProps?.(), ["wui-comment__button"]);
+                  },
+                  (pl: Place) => {
+                    text(x, pl, "5", commentThreadStrings.all);
+                  },
+                );
+              },
+            );
+          } else {
+            hide(x, [["button", "all"]]);
+          }
+          if (!x.p("hideHeader") && !(x.c.getBranch?.() !== undefined)) {
+            el(
+              x,
+              pl,
+              "7",
               {
                 m: ["div"],
                 q: [
@@ -80,20 +118,20 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "4",
+                  "8",
                   { m: ["span"] },
                   (node: Element) => {
                     w(x, node, undefined, ["wui-comment-thread__count"]);
                   },
                   (pl: Place) => {
-                    text(x, pl, "5", x.c.getCountText?.());
+                    text(x, pl, "9", x.c.getCountText?.());
                   },
                 );
                 if ((x.c.getSorts?.() as unknown as Dyn)?.["0"] !== undefined) {
                   el(
                     x,
                     pl,
-                    "7",
+                    "11",
                     { m: ["div", "sorts"], q: [["button", "sort"]] },
                     (node: Element) => {
                       w(x, node, x.c.getSortsProps?.(), ["wui-comment-thread__sorts"]);
@@ -108,7 +146,7 @@ const family: Family = {
                           el(
                             x1,
                             pl,
-                            `${k}.${k1}.9`,
+                            `${k}.${k1}.13`,
                             { m: ["button", "sort"] },
                             (node: Element) => {
                               w(x1, node, x1.c.getSortProps?.(it(x1, "choice")), [
@@ -119,14 +157,14 @@ const family: Family = {
                               text(
                                 x1,
                                 pl,
-                                `${k}.${k1}.10`,
+                                `${k}.${k1}.14`,
                                 (it(x1, "choice") as unknown as Dyn)?.label,
                               );
                             },
                           );
                         }
                       };
-                      each1(x, pl, "8", x.c.getSorts?.());
+                      each1(x, pl, "12", x.c.getSorts?.());
                     },
                   );
                 } else {
@@ -146,7 +184,7 @@ const family: Family = {
           el(
             x,
             pl,
-            "11",
+            "15",
             { m: ["div", "list"], g: 1, r: "list" },
             (node: Element) => {
               w(x, node, x.c.getListProps?.(), ["wui-virtual-list"]);
@@ -166,7 +204,7 @@ const family: Family = {
                         el(
                           x2,
                           pl,
-                          `${k}.${k2}.13`,
+                          `${k}.${k2}.17`,
                           { m: ["div", "item"], g: 1 },
                           (node: Element) => {
                             w(x2, node, x2.c.getItemProps?.(it(x2, "row")), [
@@ -177,7 +215,7 @@ const family: Family = {
                             el(
                               x2,
                               pl,
-                              `${k}.${k2}.14`,
+                              `${k}.${k2}.18`,
                               { m: ["div", "row"], g: 1 },
                               (node: Element) => {
                                 w(x2, node, x2.c.getRowProps?.(it(x2, "row")), [
@@ -197,7 +235,7 @@ const family: Family = {
                                     el(
                                       x3,
                                       pl,
-                                      `${k}.${k3}.16`,
+                                      `${k}.${k3}.20`,
                                       { m: ["button", "line"] },
                                       (node: Element) => {
                                         w(x3, node, x3.c.getLineProps?.(it(x3, "line")), [
@@ -207,14 +245,14 @@ const family: Family = {
                                     );
                                   }
                                 };
-                                each3(x2, pl, `${k}.${k2}.15`, x2.c.getLines?.(it(x2, "row")));
+                                each3(x2, pl, `${k}.${k2}.19`, x2.c.getLines?.(it(x2, "row")));
                                 if (
                                   ((it(x2, "row") as unknown as Dyn)?.kind as unknown) === "more"
                                 ) {
                                   el(
                                     x2,
                                     pl,
-                                    `${k}.${k2}.18`,
+                                    `${k}.${k2}.22`,
                                     { m: ["button", "more"] },
                                     (node: Element) => {
                                       w(x2, node, x2.c.getMoreProps?.(it(x2, "row")), [
@@ -225,39 +263,51 @@ const family: Family = {
                                       text(
                                         x2,
                                         pl,
-                                        `${k}.${k2}.19`,
+                                        `${k}.${k2}.23`,
                                         x2.c.getMoreLabel?.(it(x2, "row")),
                                       );
                                     },
                                   );
-                                  hide(x2, [["button", "fold"]]);
+                                  hide(x2, [
+                                    ["a", "author"],
+                                    ["button", "author"],
+                                    ["button", "fold"],
+                                    ["button", "branch"],
+                                  ]);
                                 } else {
-                                  if (slotted(x2, "avatar")) {
-                                    el(
-                                      x2,
-                                      pl,
-                                      `${k}.${k2}.21`,
-                                      { m: ["div"], sl: ["avatar"] },
-                                      (node: Element) => {
-                                        w(x2, node, undefined, ["wui-comment__avatar"]);
-                                      },
-                                    );
-                                  } else {
-                                  }
                                   el(
                                     x2,
                                     pl,
-                                    `${k}.${k2}.23`,
+                                    `${k}.${k2}.24`,
                                     { m: ["div"], g: 1 },
                                     (node: Element) => {
                                       w(x2, node, undefined, ["wui-comment__main"]);
                                     },
                                     (pl: Place) => {
+                                      if (slotted(x2, "avatar")) {
+                                        el(
+                                          x2,
+                                          pl,
+                                          `${k}.${k2}.26`,
+                                          { m: ["div"], sl: ["avatar"] },
+                                          (node: Element) => {
+                                            w(x2, node, undefined, ["wui-comment__avatar"]);
+                                          },
+                                        );
+                                      } else {
+                                      }
                                       el(
                                         x2,
                                         pl,
-                                        `${k}.${k2}.24`,
-                                        { m: ["div"] },
+                                        `${k}.${k2}.28`,
+                                        {
+                                          m: ["div"],
+                                          q: [
+                                            ["a", "author"],
+                                            ["button", "author"],
+                                          ],
+                                          sl: ["byline"],
+                                        },
                                         (node: Element) => {
                                           w(x2, node, undefined, ["wui-comment__byline"]);
                                         },
@@ -266,55 +316,32 @@ const family: Family = {
                                             (
                                               (it(x2, "row") as unknown as Dyn)
                                                 ?.comment as unknown as Dyn
-                                            )?.authorHref !== undefined
+                                            )?.author !== undefined
                                           ) {
-                                            el(
-                                              x2,
-                                              pl,
-                                              `${k}.${k2}.26`,
-                                              { m: ["a"] },
-                                              (node: Element) => {
-                                                w(x2, node, undefined, ["wui-comment__author"], {
-                                                  a: {
-                                                    href: (
-                                                      (it(x2, "row") as unknown as Dyn)
-                                                        ?.comment as unknown as Dyn
-                                                    )?.authorHref,
-                                                  },
-                                                });
-                                              },
-                                              (pl: Place) => {
-                                                text(
-                                                  x2,
-                                                  pl,
-                                                  `${k}.${k2}.27`,
-                                                  (
-                                                    (it(x2, "row") as unknown as Dyn)
-                                                      ?.comment as unknown as Dyn
-                                                  )?.author,
-                                                );
-                                              },
-                                            );
-                                          } else {
                                             if (
                                               (
                                                 (it(x2, "row") as unknown as Dyn)
                                                   ?.comment as unknown as Dyn
-                                              )?.author !== undefined
+                                              )?.authorHref !== undefined
                                             ) {
                                               el(
                                                 x2,
                                                 pl,
-                                                `${k}.${k2}.29`,
-                                                { m: ["span"] },
+                                                `${k}.${k2}.31`,
+                                                { m: ["a", "author"] },
                                                 (node: Element) => {
-                                                  w(x2, node, undefined, ["wui-comment__author"]);
+                                                  w(
+                                                    x2,
+                                                    node,
+                                                    x2.c.getAuthorProps?.(it(x2, "row")),
+                                                    ["wui-comment__author"],
+                                                  );
                                                 },
                                                 (pl: Place) => {
                                                   text(
                                                     x2,
                                                     pl,
-                                                    `${k}.${k2}.30`,
+                                                    `${k}.${k2}.32`,
                                                     (
                                                       (it(x2, "row") as unknown as Dyn)
                                                         ?.comment as unknown as Dyn
@@ -322,8 +349,74 @@ const family: Family = {
                                                   );
                                                 },
                                               );
+                                              hide(x2, [["button", "author"]]);
                                             } else {
+                                              if (x2.c.hasAuthorPress?.()) {
+                                                el(
+                                                  x2,
+                                                  pl,
+                                                  `${k}.${k2}.34`,
+                                                  { m: ["button", "author"] },
+                                                  (node: Element) => {
+                                                    w(
+                                                      x2,
+                                                      node,
+                                                      x2.c.getAuthorProps?.(it(x2, "row")),
+                                                      ["wui-comment__author"],
+                                                    );
+                                                  },
+                                                  (pl: Place) => {
+                                                    text(
+                                                      x2,
+                                                      pl,
+                                                      `${k}.${k2}.35`,
+                                                      (
+                                                        (it(x2, "row") as unknown as Dyn)
+                                                          ?.comment as unknown as Dyn
+                                                      )?.author,
+                                                    );
+                                                  },
+                                                );
+                                              } else {
+                                                if (
+                                                  (
+                                                    (it(x2, "row") as unknown as Dyn)
+                                                      ?.comment as unknown as Dyn
+                                                  )?.author !== undefined
+                                                ) {
+                                                  el(
+                                                    x2,
+                                                    pl,
+                                                    `${k}.${k2}.37`,
+                                                    { m: ["span"] },
+                                                    (node: Element) => {
+                                                      w(x2, node, undefined, [
+                                                        "wui-comment__author",
+                                                      ]);
+                                                    },
+                                                    (pl: Place) => {
+                                                      text(
+                                                        x2,
+                                                        pl,
+                                                        `${k}.${k2}.38`,
+                                                        (
+                                                          (it(x2, "row") as unknown as Dyn)
+                                                            ?.comment as unknown as Dyn
+                                                        )?.author,
+                                                      );
+                                                    },
+                                                  );
+                                                } else {
+                                                }
+                                                hide(x2, [["button", "author"]]);
+                                              }
+                                              hide(x2, [["a", "author"]]);
                                             }
+                                          } else {
+                                            hide(x2, [
+                                              ["a", "author"],
+                                              ["button", "author"],
+                                            ]);
                                           }
                                           if (
                                             (
@@ -334,7 +427,7 @@ const family: Family = {
                                             el(
                                               x2,
                                               pl,
-                                              `${k}.${k2}.32`,
+                                              `${k}.${k2}.40`,
                                               { m: ["span"] },
                                               (node: Element) => {
                                                 w(x2, node, undefined, ["wui-comment__writer"]);
@@ -343,7 +436,7 @@ const family: Family = {
                                                 text(
                                                   x2,
                                                   pl,
-                                                  `${k}.${k2}.33`,
+                                                  `${k}.${k2}.41`,
                                                   commentThreadStrings.writer,
                                                 );
                                               },
@@ -354,7 +447,7 @@ const family: Family = {
                                             el(
                                               x2,
                                               pl,
-                                              `${k}.${k2}.35`,
+                                              `${k}.${k2}.43`,
                                               { m: ["span"] },
                                               (node: Element) => {
                                                 w(x2, node, undefined, [
@@ -373,7 +466,7 @@ const family: Family = {
                                                 text(
                                                   x2,
                                                   pl,
-                                                  `${k}.${k2}.36`,
+                                                  `${k}.${k2}.44`,
                                                   x2.c.getReplyText?.(it(x2, "row")),
                                                 );
                                               },
@@ -389,7 +482,7 @@ const family: Family = {
                                             el(
                                               x2,
                                               pl,
-                                              `${k}.${k2}.38`,
+                                              `${k}.${k2}.46`,
                                               { m: ["span"] },
                                               (node: Element) => {
                                                 w(x2, node, undefined, ["wui-comment__time"]);
@@ -398,7 +491,7 @@ const family: Family = {
                                                 text(
                                                   x2,
                                                   pl,
-                                                  `${k}.${k2}.39`,
+                                                  `${k}.${k2}.47`,
                                                   (
                                                     (it(x2, "row") as unknown as Dyn)
                                                       ?.comment as unknown as Dyn
@@ -408,12 +501,15 @@ const family: Family = {
                                             );
                                           } else {
                                           }
+                                          if (slotted(x2, "byline")) {
+                                          } else {
+                                          }
                                         },
                                       );
                                       el(
                                         x2,
                                         pl,
-                                        `${k}.${k2}.40`,
+                                        `${k}.${k2}.50`,
                                         { m: ["div"], g: 1 },
                                         (node: Element) => {
                                           w(x2, node, undefined, ["wui-comment__body"]);
@@ -427,7 +523,7 @@ const family: Family = {
                                             text(
                                               x2,
                                               pl,
-                                              `${k}.${k2}.43`,
+                                              `${k}.${k2}.53`,
                                               (
                                                 (it(x2, "row") as unknown as Dyn)
                                                   ?.comment as unknown as Dyn
@@ -439,8 +535,15 @@ const family: Family = {
                                       el(
                                         x2,
                                         pl,
-                                        `${k}.${k2}.44`,
-                                        { m: ["div"], q: [["button", "fold"]], sl: ["actions"] },
+                                        `${k}.${k2}.54`,
+                                        {
+                                          m: ["div"],
+                                          q: [
+                                            ["button", "fold"],
+                                            ["button", "branch"],
+                                          ],
+                                          sl: ["actions"],
+                                        },
                                         (node: Element) => {
                                           w(x2, node, undefined, ["wui-comment__foot"]);
                                         },
@@ -454,7 +557,7 @@ const family: Family = {
                                             el(
                                               x2,
                                               pl,
-                                              `${k}.${k2}.46`,
+                                              `${k}.${k2}.56`,
                                               { m: ["span"] },
                                               (node: Element) => {
                                                 w(x2, node, undefined, ["wui-comment__facts"]);
@@ -463,7 +566,7 @@ const family: Family = {
                                                 text(
                                                   x2,
                                                   pl,
-                                                  `${k}.${k2}.47`,
+                                                  `${k}.${k2}.57`,
                                                   (
                                                     (it(x2, "row") as unknown as Dyn)
                                                       ?.comment as unknown as Dyn
@@ -477,7 +580,7 @@ const family: Family = {
                                             el(
                                               x2,
                                               pl,
-                                              `${k}.${k2}.49`,
+                                              `${k}.${k2}.59`,
                                               { m: ["button", "fold"] },
                                               (node: Element) => {
                                                 w(x2, node, x2.c.getFoldProps?.(it(x2, "row")), [
@@ -488,13 +591,39 @@ const family: Family = {
                                                 text(
                                                   x2,
                                                   pl,
-                                                  `${k}.${k2}.50`,
+                                                  `${k}.${k2}.60`,
                                                   x2.c.getFoldLabel?.(it(x2, "row")),
                                                 );
                                               },
                                             );
                                           } else {
                                             hide(x2, [["button", "fold"]]);
+                                          }
+                                          if (
+                                            x2.p("branches") &&
+                                            x2.c.hasReplies?.(it(x2, "row"))
+                                          ) {
+                                            el(
+                                              x2,
+                                              pl,
+                                              `${k}.${k2}.62`,
+                                              { m: ["button", "branch"] },
+                                              (node: Element) => {
+                                                w(x2, node, x2.c.getBranchProps?.(it(x2, "row")), [
+                                                  "wui-comment__button",
+                                                ]);
+                                              },
+                                              (pl: Place) => {
+                                                text(
+                                                  x2,
+                                                  pl,
+                                                  `${k}.${k2}.63`,
+                                                  commentThreadStrings.branch,
+                                                );
+                                              },
+                                            );
+                                          } else {
+                                            hide(x2, [["button", "branch"]]);
                                           }
                                           if (slotted(x2, "actions")) {
                                           } else {
@@ -513,20 +642,20 @@ const family: Family = {
                     ];
                   }),
                 );
-              each2(x, pl, "12", x.c.getRows?.());
+              each2(x, pl, "16", x.c.getRows?.());
             },
           );
           if (x.c.canJump?.()) {
             el(
               x,
               pl,
-              "54",
+              "67",
               { m: ["button", "next"] },
               (node: Element) => {
                 w(x, node, x.c.getNextProps?.(), ["wui-comment-thread__next"]);
               },
               (pl: Place) => {
-                text(x, pl, "55", commentThreadStrings.next);
+                text(x, pl, "68", commentThreadStrings.next);
               },
             );
           } else {
@@ -539,12 +668,16 @@ const family: Family = {
       comments: [88],
       label: [2],
       openLevels: [4],
+      firstReply: [1, false],
+      onAuthor: [16],
       defaultFolds: [16, undefined, undefined, "folds"],
       sorts: [24],
       defaultSort: [2, undefined, undefined, "sort"],
+      defaultBranch: [2, undefined, undefined, "branch"],
       onLoadMore: [16],
       estimateSize: [16],
       overscan: [4, 1],
+      branches: [1, false],
       hideHeader: [1, false],
       content: [16],
     },
@@ -565,6 +698,12 @@ const family: Family = {
         ["div", "list"],
         ["section", "root", 1],
       ],
+      byline: [
+        ["div", "row"],
+        ["div", "item"],
+        ["div", "list"],
+        ["section", "root", 1],
+      ],
       default: [
         ["div", "row"],
         ["div", "item"],
@@ -579,6 +718,7 @@ const family: Family = {
       ],
     },
     pe: [
+      ["button", "all"],
       ["div", "sorts"],
       ["button", "sort"],
       ["div", "list"],
@@ -586,20 +726,46 @@ const family: Family = {
       ["div", "row"],
       ["button", "line"],
       ["button", "more"],
+      ["a", "author"],
+      ["button", "author"],
       ["button", "fold"],
+      ["button", "branch"],
       ["button", "next"],
     ],
   },
-  k: ["fold", "item", "line", "list", "more", "next", "root", "row", "sort", "sorts"],
+  k: [
+    "all",
+    "author",
+    "branch",
+    "fold",
+    "item",
+    "line",
+    "list",
+    "more",
+    "next",
+    "root",
+    "row",
+    "sort",
+    "sorts",
+  ],
   models: {
     folds: [16, "folds-change", (x: X) => x.c.getState?.().folds, "defaultFolds"],
     sort: [2, "sort-change", (x: X) => x.c.getSort?.(), "defaultSort"],
+    branch: [2, "branch-change", (x: X) => x.c.getState?.().branch, "defaultBranch"],
   },
   ctl: (x: X) =>
     createCommentThreadController({
       comments: () => x.p("comments"),
       label: () => x.p("label"),
       openLevels: () => x.p("openLevels"),
+      firstReply: () => x.p("firstReply"),
+      get onAuthor() {
+        const given = x.p("onAuthor") as ((...args: unknown[]) => unknown) | undefined;
+        return (comment: unknown) => {
+          x.emit("author-press", { comment });
+          return given?.(comment);
+        };
+      },
       folds: () => ov(x.s, "folds"),
       defaultFolds: x.p("defaultFolds"),
       onFoldsChange: (v: unknown) => ch(x.s, undefined, "folds", v),
@@ -607,6 +773,9 @@ const family: Family = {
       sort: () => ov(x.s, "sort"),
       defaultSort: x.p("defaultSort"),
       onSortChange: (v: unknown) => ch(x.s, undefined, "sort", v),
+      branch: () => ov(x.s, "branch"),
+      defaultBranch: x.p("defaultBranch"),
+      onBranchChange: (v: unknown) => ch(x.s, undefined, "branch", v),
       get onLoadMore() {
         const given = x.p("onLoadMore") as ((...args: unknown[]) => unknown) | undefined;
         return (id: unknown) => {
@@ -643,6 +812,12 @@ export class WuiCommentThreadElement extends WuiElement<WuiCommentThreadEventMap
   /** How many levels are open until the reader folds or opens one. */
   declare openLevels: number | undefined;
 
+  /** Whether only the first answer to a comment shows until the reader opens the rest. */
+  declare firstReply: boolean;
+
+  /** A press on an author's name, in place of following their link here. */
+  declare onAuthor: ((comment: ThreadComment) => void) | undefined;
+
   /** The orders to choose from; none is offered of fewer than two. */
   declare sorts: readonly ThreadSort[] | undefined;
 
@@ -654,6 +829,9 @@ export class WuiCommentThreadElement extends WuiElement<WuiCommentThreadEventMap
 
   /** How many screens of rows are on the page above the view, and below it. */
   declare overscan: number;
+
+  /** Offers to show the branch of a comment alone, with a way back to all of them. */
+  declare branches: boolean;
 
   /** Leaves out the line with the number of comments and their order. */
   declare hideHeader: boolean;
@@ -687,6 +865,12 @@ export class WuiCommentThreadElement extends WuiElement<WuiCommentThreadEventMap
    * (the sort at first, while it holds its own state).
    */
   declare sort: string;
+
+  /**
+   * The branch now: setting it changes it without an event. Its attribute `branch` is where it
+   * starts (the comment whose branch shows alone at first; an empty text for all of them).
+   */
+  declare branch: string;
 
   /** Core's method of this name; it does nothing until the element is on the page. */
   scrollToComment(...given: Parameters<CommentThreadController["scrollToComment"]>): void {

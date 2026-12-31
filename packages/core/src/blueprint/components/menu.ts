@@ -152,6 +152,7 @@ export const menu = blueprint({
   typeArguments: { Action: "MenuAction<Content>" },
   options: {
     actions: asProp(),
+    moreAfter: asProp(),
     onAction: from(emit("action")),
     loop: omit("The arrows wrap, the default."),
     // Open or closed: its own, or held by its owner (`v-model:open`, `open` / `onOpenChange`).

@@ -10,6 +10,7 @@ import {
   blueprint,
   call,
   concat,
+  core,
   defined,
   el,
   element,
@@ -33,12 +34,15 @@ import {
   when,
 } from "../format";
 
+const words = el("span", {
+  class: ["wui-feed-card__words", { class: "wui-lines", when: defined(prop("titleLines")) }],
+  style: { "--wui-lines": prop("titleLines") },
+  part: "title",
+  args: [prop("headingLevel")],
+  children: [slot({ name: "title", fallback: [text(prop("title"))] })],
+});
 const title: readonly Node[] = [
-  el("span", {
-    class: ["wui-feed-card__words", { class: "wui-lines", when: defined(prop("titleLines")) }],
-    style: { "--wui-lines": prop("titleLines") },
-    children: [slot({ name: "title", fallback: [text(prop("title"))] })],
-  }),
+  words,
   when(prop("read"), [
     " ",
     el("span", { class: ["wui-sr-only"], children: [text(string("feedCard", "read"))] }),
@@ -118,9 +122,13 @@ export const feedCard = blueprint({
         { class: "wui-feed-card--pictured", when: slotted("media") },
         { class: "wui-feed-card--tinted", when: defined(prop("tint")) },
         { class: "wui-feed-card--covered", when: slotted("cover") },
+        { class: "wui-feed-card--flush", when: and(slotted("media"), prop("flushMedia")) },
+        { class: "wui-feed-card--plain", when: prop("plain") },
       ],
       style: {
         "--wui-feed-card-ratio": prop("mediaRatio"),
+        "--wui-feed-card-media": core("cssLength", prop("mediaWidth")),
+        "--wui-feed-card-title-room": prop("titleRoom"),
         "--wui-feed-card-tint": prop("tint"),
       },
       variants: {
@@ -133,7 +141,7 @@ export const feedCard = blueprint({
       defaultVariants: { density: "tile" },
       variantDescriptions: {
         density:
-          "`row`: a line of a list, its picture small at the end. `tile`: a card of a wall, its picture over the words. `full`: one below the other at reading width, large, its picture whole.",
+          "`row`: a dense line of a list, its picture small at the end and its buttons on the last line beside it. `tile`: a card of a wall, its picture over the words. `full`: one below the other at reading width, large, its picture whole.",
       },
       props: {
         title: {
@@ -142,6 +150,20 @@ export const feedCard = blueprint({
           hostName: "feed-card-title",
         },
         titleLines: { type: "number", description: "The most lines the title takes." },
+        titleRoom: {
+          type: "number",
+          description:
+            "The lines kept for the title, whether it takes them: cards beside each other end level.",
+        },
+        headingLevel: {
+          type: { oneOf: [1, 2, 3, 4, 5, 6] },
+          description: "Has the title be a heading of this level: an entry that is open.",
+        },
+        plain: {
+          type: "boolean",
+          description:
+            "Without a surface and its padding, for a `tile` or a `full` one on a paper that is there already.",
+        },
         author: { type: "string", description: "Who wrote it." },
         source: { type: "string", description: "Where it is from, after the author." },
         time: { type: "string", description: "When it was written, in words." },
@@ -158,6 +180,15 @@ export const feedCard = blueprint({
           type: "string | number",
           description:
             'The shape kept for the `media`, width by height ("4 / 3", 1.5): its place is there before a picture is. Default: 3 / 2.',
+        },
+        mediaWidth: {
+          type: "string | number",
+          description:
+            "How wide the media of a `row` is; a number is pixels. Default: 72 to 96 pixels, by the room.",
+        },
+        flushMedia: {
+          type: "boolean",
+          description: "The media of a `tile` reaches the card's edges.",
         },
         mediaLabel: {
           type: "string",

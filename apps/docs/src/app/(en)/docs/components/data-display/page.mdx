@@ -15,6 +15,8 @@ import { VirtualListDemo } from "../../../../../components/demos/VirtualListDemo
 import { FeedCardDemo } from "../../../../../components/demos/FeedCardDemo";
 import { CommentThreadDemo } from "../../../../../components/demos/CommentThreadDemo";
 import { HeroCardDemo } from "../../../../../components/demos/HeroCardDemo";
+import { ShelfDemo } from "../../../../../components/demos/ShelfDemo";
+import { MediaViewerDemo } from "../../../../../components/demos/MediaViewerDemo";
 
 # Data Display
 
@@ -566,6 +568,8 @@ import { Button, ListGroup, ListItem } from "@weiui/react";
 </ListGroup>
 ```
 
+For one of several give a ListItem its `options`, the `choice` and `onChoiceChange`: few short ones stand side by side where there is room, others open in the browser's own list, a press anywhere on the row. Set `arrived` on the ListItem or the ListGroup a reader came for, from a link or a search: it scrolls into view and is marked for a moment.
+
 ### ListGroup props
 
 <ApiReference component="ListGroup" />
@@ -658,7 +662,7 @@ const episodes = Array.from({ length: 1200 }, (_, at) => ({
 
 ### Columns
 
-`lanes={3}` makes three columns. With `minLaneWidth` there are as many as fit, `maxLanes` at most. `gap` is the room between two columns, in pixels, and `rowGap` that between two rows. Each new row goes to the shortest column, and stays in it: with cards of unequal height this is a masonry wall, and [FeedCard](#feedcard) shows one. Rows that are measured late never move what is being read; the columns start level again as the reader comes back to the top. When the window changes how many columns there are, the row the reader was at is still at the top. In an AppShell the list tells where its columns end, so that a pane that opens over them leaves whole ones.
+`lanes={3}` makes three columns. With `minLaneWidth` there are as many as fit, `maxLanes` at most. `gap` is the room between two columns, in pixels, and `rowGap` that between two rows. Each new row goes to the shortest column, and stays in it: with cards of unequal height this is a masonry wall, and [FeedCard](#feedcard) shows one. Rows that are measured late never move what is being read; the columns start level again as the reader comes back to the top. When the window changes how many columns there are, the row the reader was at is still at the top. In an AppShell the list tells where its columns end, so that a pane that opens over them leaves whole ones. A row that `isWide` names takes all columns and goes with the others: a large first card.
 
 ### Headings
 
@@ -729,11 +733,11 @@ import { Avatar, Button, FeedCard, Image } from "@weiui/react";
 
 ### Densities
 
-`row` is a line of a list with a small picture at its end, `tile` a card of a wall with its picture over the words, and `full` one entry at reading width with its picture large. `tile` and `full` are surfaces of their own: do not put them in a Card. Each is laid out by the width it has itself.
+`row` is a line of a list with a small picture at its end, `tile` a card of a wall with its picture over the words, and `full` one entry at reading width with its picture large. `tile` and `full` are surfaces of their own: do not put them in a Card. Each is laid out by the width it has itself. A `row` is dense: its picture is 72 to 96 pixels wide (`mediaWidth`), and its buttons stand on the line of its facts. `plain` leaves out the surface and its padding, and `headingLevel` makes the title a heading, both for an article that is open.
 
 ### Text and media
 
-With `textLines` the text is folded to that many lines. A longer one gets its button on the last of them, so nothing moves when it appears. The place of the `media` has the shape `mediaRatio` gives it before a picture is there. Two pictures share it, of three the first is the large one, and from four on four show: say how many are left in `mediaLabel`, which also takes the length of a clip.
+With `textLines` the text is folded to that many lines. A longer one gets its button on the last of them, so nothing moves when it appears. The place of the `media` has the shape `mediaRatio` gives it before a picture is there. Two pictures share it, of three the first is the large one, and from four on four show: say how many are left in `mediaLabel`, which also takes the length of a clip. `flushMedia` has the media of a `tile` reach the card's edges, and `titleRoom` keeps a number of lines for the title, so that cards beside each other end level.
 
 What fills the `cover` slot lies over the card and hides the rest at the same size: an entry that was put away, with a way back.
 
@@ -774,7 +778,7 @@ import { CommentThread, ScrollArea } from "@weiui/react";
 
 Give a new array when comments come in: the same objects are not read again. `more` says how many answers are not there yet, `onLoadMore` brings them, and `loading` says that they are on their way. `openLevels` folds what is deeper until the reader opens it. The children are the words of one comment, a function of its `comment`; `avatar` and `actions` are functions as well.
 
-`sorts` offers orders. One with `compare` is put in order here, at every level; without it, order the comments yourself in `onSortChange`. `scrollToComment(id)`, on its reference, opens what a comment is folded into and goes to it.
+`sorts` offers orders. One with `compare` is put in order here, at every level; without it, order the comments yourself in `onSortChange`. `scrollToComment(id)`, on its reference, opens what a comment is folded into and goes to it. `firstReply` shows only the first answer at first. `branches` lets a reader see one branch alone, with a way back. `onAuthor` takes over a press on a name, and `byline` holds what stands after it: a floor, a tag, a small button. In React only the comments that changed are drawn again, as long as the functions you give stay the same.
 
 ### CommentThread props
 
@@ -811,11 +815,128 @@ import { Button, HeroCard, Image } from "@weiui/react";
 />
 ```
 
-Its letters and its room grow with its own width, from a phone's to that of a wall screen. A cover that is to be seen whole goes in `leading`, and `soft` makes the picture behind it a ground of colour. `size="md"` is as tall as its words. Without a picture, `tint` gives the ground a color. Its default content stands below, across the card.
+Its letters and its room grow with its own width, from a phone's to that of a wall screen. A cover that is to be seen whole goes in `leading`, and `soft` makes the picture behind it a ground of colour. `size="md"` is as tall as its words. Without a picture, `tint` gives the ground a color. Its default content stands below, across the card. In an `md` card the cover stands beside the words however narrow it is, as wide as `leadingWidth`. `logo` shows the name as a picture; the title is still what is read. `end` shows at the end of a wide card only.
 
 ### HeroCard props
 
 <ApiReference component="HeroCard" />
+
+## PosterCard
+
+<Runtimes name="PosterCard" />
+
+<RuntimeTabs component="PosterCard" />
+
+An upright cover: a game, a film, a book. The picture fills its frame. Without one, and while it loads, a cover drawn from the title stands there, in a color the title always has.
+
+```tsx
+import { Button, Image, PosterCard } from "@weiui/react";
+
+<PosterCard
+  title="Harbour lights"
+  description="Played yesterday"
+  href="/games/12"
+  progress={0.4}
+  badge="New"
+  picture={<Image src="/cover.webp" alt="" fit="cover" />}
+  action={<Button size="sm">Play</Button>}
+/>
+```
+
+A press anywhere is that of the title. With an `action`, a press on the cover is the action's: it shows itself under a pointer or with the focus. `trailing` holds the button of a menu, `titleAt="on"` puts the title on the cover, and `ratio` gives it another shape. If a picture fails, leave `picture` out.
+
+### PosterCard props
+
+<ApiReference component="PosterCard" />
+
+## Shelf
+
+<Runtimes name="Shelf" />
+
+<RuntimeTabs component="Shelf" />
+
+Covers in as many columns as fit, in sections that fold. Only those near the view are on the page. It stands in a [ScrollArea](/docs/components/layout#scrollarea).
+
+<Preview label="Three hundred covers in two sections">
+  <ShelfDemo />
+</Preview>
+
+```tsx
+import { PosterCard, ScrollArea, Shelf } from "@weiui/react";
+
+<ScrollArea label="Games" maxHeight={560}>
+  <Shelf
+    label="Games"
+    minItemWidth={150}
+    sections={[
+      { id: "browser", items: ["Harbour lights", "Low water"] },
+      { id: "desk", title: "On the desk", collapsible: true, items: ["Ice"] },
+    ]}
+  >
+    {({ id }) => <PosterCard title={id} />}
+  </Shelf>
+</ScrollArea>
+```
+
+A section names its entries by their IDs, and the children draw one of them. The heading of a section stays at the top while its covers show. `folds` holds what is folded, to be kept for the next visit; `scrollToKey(id)` opens a folded section first. Give new arrays when entries change.
+
+### Shelf props
+
+<ApiReference component="Shelf" />
+
+## MediaViewer
+
+<Runtimes name="MediaViewer" />
+
+<RuntimeTabs component="MediaViewer" />
+
+Pictures as large as the window. It stands in a [Dialog](/docs/components/overlays#dialog) of `size="screen"`, which holds the focus, or in any box with a height.
+
+<Preview label="Press a picture">
+  <MediaViewerDemo />
+</Preview>
+
+```tsx
+import { Dialog, DialogContent, MediaViewer } from "@weiui/react";
+
+<Dialog open>
+  <DialogContent size="screen" swipeable={false} aria-label="Pictures">
+    <MediaViewer
+      items={[
+        { id: "1", src: "/harbour.webp", alt: "The harbour at dawn", ratio: 1.5 },
+        { id: "2", src: "/ice.webp", alt: "Boats in the ice", ratio: 0.8 },
+      ]}
+      onClose={() => console.log("closed")}
+      rail
+    />
+  </DialogContent>
+</Dialog>
+```
+
+Two fingers, a double tap or the wheel make a picture larger about the point they are at; one finger then moves it. Otherwise a finger turns to the next, or pulls it down to close it. While a finger moves, nothing is rendered: only the `transform` of the picture changes.
+
+### Layouts
+
+`single` shows one after the other, `spread` two side by side (a wide one alone, and the first with `coverAlone`), and `strip` one below the other, which scrolls. `rtl` has the next one at the left. Set `--wui-media-viewer-column` for the width of a strip and `--wui-media-viewer-row-gap` for the room between its pictures.
+
+### What the host decides
+
+- `preload`: how many on either side are loaded ahead, 0 for none. What is farther away is taken off the page.
+- `origin`: the element a picture was opened from. It comes out of that and goes back into it.
+- Children: draw a picture yourself, for its `item` and `index`. `overlay` lies exactly over a picture (a translation), `caption` and `actions` over all of them.
+- `onTap`: a single press, at a share of the width and height. Return `true` to take it over. `tapSides` turns at the sides.
+- `onPastEnd`: a turn past an end, for another chapter.
+
+### MediaViewer props
+
+<ApiReference component="MediaViewer" />
+
+### Accessibility
+
+- Arrow Left and Right turn, Home and End go to the ends, plus and minus change the size, 0 fits it again, and Escape goes back a step. Once larger, the arrow keys move the picture.
+- The scrubber leads to every picture with one stop of the Tab key; the rail is for the pointer.
+- The number is read as it changes. Give every picture an `alt`.
+- With reduced motion nothing glides.
 
 ## When to use which
 

@@ -1,6 +1,7 @@
 import {
   createListItemController,
   type ListItemAction,
+  type ListItemChoice,
   type ListItemController,
 } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
@@ -18,6 +19,10 @@ export interface UseListItemOptions<Action extends ListItemAction = ListItemActi
   onSelect?: () => void;
   /** Whether the setting it stands for is on: a press anywhere on it asks for the other state. */
   checked?: boolean;
+  /** The values the setting it stands for may have, one of which is its `choice`. */
+  options?: readonly ListItemChoice[];
+  choice?: string;
+  onChoiceChange?: (value: string) => void;
   onCheckedChange?: (checked: boolean) => void;
   /** Out of reach: it cannot be chosen, nor swiped. */
   disabled?: boolean;
@@ -53,6 +58,9 @@ export function useListItem<Action extends ListItemAction>(
         return latest.current.onSelect;
       },
       checked: () => latest.current.checked,
+      options: () => latest.current.options,
+      choice: () => latest.current.choice,
+      onChoiceChange: (value) => latest.current.onChoiceChange?.(value),
       onCheckedChange: (checked) => latest.current.onCheckedChange?.(checked),
       disabled: () => latest.current.disabled ?? false,
       selected: () => latest.current.selected ?? false,

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/virtual-list.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3f9aa43aecfdf73d
+// @generated efb9f2ab5135f5b7
 import type { RowKey, VirtualItem } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -21,6 +21,7 @@ export interface VirtualListProps
     | "gap"
     | "rowGap"
     | "isHeading"
+    | "isWide"
     | "overscan"
     | "label"
     | "onReachEnd"
@@ -52,6 +53,11 @@ export interface VirtualListProps
    * and it stays at the top of the view for as long as they show.
    */
   isHeading?: (index: number) => boolean;
+  /**
+   * Whether the row at an index takes all lanes, a large first card in a wall: the rows after it
+   * start level. Unlike a heading it goes with the others.
+   */
+  isWide?: (index: number) => boolean;
   /** How many screens of rows are on the page above the view, and below it. */
   overscan?: number;
   /** What the rows are, for a screen reader. */

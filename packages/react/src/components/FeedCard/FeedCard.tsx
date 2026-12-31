@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/feed-card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f43c7034b7a490a3
+// @generated cf74e6a98b25088f
 "use client";
 import {
+  cssLength,
   type FeedCardController,
   feedCardStrings as feedCardDefaults,
   type ListItemAction,
@@ -53,12 +54,16 @@ export interface FeedCardProps
     | "expanded"
     | "external"
     | "facts"
+    | "flushMedia"
+    | "headingLevel"
     | "href"
     | "media"
     | "mediaLabel"
     | "mediaRatio"
+    | "mediaWidth"
     | "onSelect"
     | "onTextOpenChange"
+    | "plain"
     | "progress"
     | "read"
     | "selected"
@@ -72,6 +77,7 @@ export interface FeedCardProps
     | "tint"
     | "title"
     | "titleLines"
+    | "titleRoom"
   > {
   /**
    * The owner's textOpen, while it holds one: shown as given, and changes are only reported. With
@@ -103,6 +109,15 @@ export interface FeedCardProps
   title?: string | ReactNode;
   /** The most lines the title takes. */
   titleLines?: number;
+  /** The lines kept for the title, whether it takes them: cards beside each other end level. */
+  titleRoom?: number;
+  /** Has the title be a heading of this level: an entry that is open. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  /**
+   * Without a surface and its padding, for a `tile` or a `full` one on a paper that is there
+   * already.
+   */
+  plain?: boolean;
   /** Who wrote it. */
   author?: string;
   /** Where it is from, after the author. */
@@ -121,6 +136,10 @@ export interface FeedCardProps
    * picture is. Default: 3 / 2.
    */
   mediaRatio?: string | number;
+  /** How wide the media of a `row` is; a number is pixels. Default: 72 to 96 pixels, by the room. */
+  mediaWidth?: string | number;
+  /** The media of a `tile` reaches the card's edges. */
+  flushMedia?: boolean;
   /** Small text on the media: how long a clip is, "+6" for more pictures. */
   mediaLabel?: string;
   /** How far the reader came with it, 0 to 1: a line under the media. */
@@ -132,8 +151,9 @@ export interface FeedCardProps
   /** A color that shines over it from its corner: its site's. */
   tint?: string;
   /**
-   * @remarks `row`: a line of a list, its picture small at the end. `tile`: a card of a wall, its
-   * picture over the words. `full`: one below the other at reading width, large, its picture whole.
+   * @remarks `row`: a dense line of a list, its picture small at the end and its buttons on the
+   * last line beside it. `tile`: a card of a wall, its picture over the words. `full`: one below
+   * the other at reading width, large, its picture whole.
    */
   density?: "row" | "tile" | "full";
   /** Called with the textOpen an interaction asks for. */
@@ -177,12 +197,17 @@ export const FeedCard = /* @__PURE__ */ Object.assign(
       swipeEnd,
       title,
       titleLines,
+      titleRoom,
+      headingLevel,
+      plain = false,
       author,
       source,
       time,
       text,
       textLines,
       mediaRatio,
+      mediaWidth,
+      flushMedia = false,
       mediaLabel,
       progress,
       facts,
@@ -236,6 +261,7 @@ export const FeedCard = /* @__PURE__ */ Object.assign(
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [controller, effect1]);
     const setRef = useMemo(() => mergeRefs<HTMLElement>(ref, elementRef), [ref]);
+    const wuiFeedCardMediaStyle = cssLength(mediaWidth);
     return (
       <FeedCardContext.Provider value={{ controller }}>
         <article
@@ -245,6 +271,10 @@ export const FeedCard = /* @__PURE__ */ Object.assign(
             style: {
               ...style,
               ...(mediaRatio === undefined ? {} : { "--wui-feed-card-ratio": mediaRatio }),
+              ...(wuiFeedCardMediaStyle === undefined
+                ? {}
+                : { "--wui-feed-card-media": wuiFeedCardMediaStyle }),
+              ...(titleRoom === undefined ? {} : { "--wui-feed-card-title-room": titleRoom }),
               ...(tint === undefined ? {} : { "--wui-feed-card-tint": tint }),
             },
           })}
@@ -259,6 +289,8 @@ export const FeedCard = /* @__PURE__ */ Object.assign(
             media != null && "wui-feed-card--pictured",
             tint != null && "wui-feed-card--tinted",
             cover != null && "wui-feed-card--covered",
+            media != null && flushMedia && "wui-feed-card--flush",
+            plain && "wui-feed-card--plain",
             feedCardVariants.density[density],
             className,
           )}
@@ -295,11 +327,14 @@ export const FeedCard = /* @__PURE__ */ Object.assign(
               className={cn("wui-list-item__link", "wui-feed-card__title")}
             >
               <span
-                style={
+                {...domProps<ComponentPropsWithoutRef<"span">>(
+                  controller.getTitleProps(headingLevel),
                   {
-                    ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
-                  } as CSSProperties
-                }
+                    style: {
+                      ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
+                    } as CSSProperties,
+                  },
+                )}
                 className={cn("wui-feed-card__words", titleLines != null && "wui-lines")}
               >
                 {title ?? title}
@@ -317,11 +352,14 @@ export const FeedCard = /* @__PURE__ */ Object.assign(
               className={cn("wui-list-item__link", "wui-feed-card__title")}
             >
               <span
-                style={
+                {...domProps<ComponentPropsWithoutRef<"span">>(
+                  controller.getTitleProps(headingLevel),
                   {
-                    ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
-                  } as CSSProperties
-                }
+                    style: {
+                      ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
+                    } as CSSProperties,
+                  },
+                )}
                 className={cn("wui-feed-card__words", titleLines != null && "wui-lines")}
               >
                 {title ?? title}
@@ -336,11 +374,14 @@ export const FeedCard = /* @__PURE__ */ Object.assign(
           ) : (
             <div className={cn("wui-list-item__name", "wui-feed-card__title")}>
               <span
-                style={
+                {...domProps<ComponentPropsWithoutRef<"span">>(
+                  controller.getTitleProps(headingLevel),
                   {
-                    ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
-                  } as CSSProperties
-                }
+                    style: {
+                      ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
+                    } as CSSProperties,
+                  },
+                )}
                 className={cn("wui-feed-card__words", titleLines != null && "wui-lines")}
               >
                 {title ?? title}

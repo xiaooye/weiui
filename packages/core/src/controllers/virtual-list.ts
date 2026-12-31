@@ -57,6 +57,8 @@ export interface VirtualItem {
   lane: number;
   /** Of a heading: how far it goes along with the rows under it, in pixels. */
   span?: number;
+  /** Whether it takes all lanes. */
+  wide?: boolean;
 }
 
 export interface VirtualListState {
@@ -92,6 +94,11 @@ export interface VirtualListOptions {
    * it stays at the top of the view for as long as they show.
    */
   isHeading?: (index: number) => boolean;
+  /**
+   * Whether the row at an index takes all lanes, a large first card in a wall: the rows after it
+   * start level. Unlike a heading it goes with the others.
+   */
+  isWide?: (index: number) => boolean;
   /** How many screens of rows are on the page above the view, and below it. @default 1 */
   overscan?: Live<number>;
   /** What the rows are, for a screen reader. */
@@ -162,6 +169,7 @@ interface Given extends LaneRule {
   /** The index of each key. */
   readonly places: ReadonlyMap<RowKey, number>;
   readonly headings: readonly boolean[];
+  readonly wides: readonly boolean[];
   readonly gap: number;
   readonly rowGap: number;
   readonly overscan: number;
@@ -212,7 +220,8 @@ function goesOn(before: Stand, { keys, places }: Given): boolean {
   return left * 2 >= before.rows.length;
 }
 
-function itemAt({ keys, headings }: Given, layout: RowsLayout, index: number): VirtualItem {
+function itemAt({ keys, headings, wides }: Given, layout: RowsLayout, index: number): VirtualItem {
+  const wide = wides[index] === true && !headings[index];
   const section = headings[index]
     ? layout.sections.find(({ heading }) => heading === index)
     : undefined;
@@ -222,6 +231,7 @@ function itemAt({ keys, headings }: Given, layout: RowsLayout, index: number): V
     top: layout.tops[index] ?? 0,
     lane: layout.lanes[index] ?? 0,
     span: section && section.bottom - section.top,
+    ...(wide && { wide }),
   };
 }
 
@@ -249,7 +259,7 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
 
   let shown: Stand = {
     revision: 0,
-    given: { keys: [], places: new Map(), headings: [], gap: 0, rowGap: 0, overscan: 1 },
+    given: { keys: [], places: new Map(), headings: [], wides: [], gap: 0, rowGap: 0, overscan: 1 },
     layout: NO_ROWS,
     known: 0,
     laneWidth: 0,
@@ -269,7 +279,7 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
   const read = (): Given => {
     const before = next.given;
     const count = Math.max(0, Math.floor(live(options.count) || 0));
-    const { getKey, isHeading } = options;
+    const { getKey, isHeading, isWide } = options;
     const indices = Array.from({ length: count }, (_, index) => index);
     const keys = same(before.keys, getKey ? indices.map((index) => getKey(index)) : indices);
     const gap = live(options.gap) ?? 0;
@@ -278,6 +288,7 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
       places:
         keys === before.keys ? before.places : new Map(keys.map((key, index) => [key, index])),
       headings: same(before.headings, isHeading ? indices.map((index) => isHeading(index)) : []),
+      wides: same(before.wides, isWide ? indices.map((index) => isWide(index)) : []),
       gap,
       rowGap: live(options.rowGap) ?? gap,
       overscan: Math.max(0, live(options.overscan) ?? 1),
@@ -309,7 +320,7 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
     afresh?: boolean,
   ) => {
     const { layout, given: before } = shown;
-    const { keys, headings, rowGap } = given;
+    const { keys, headings, wides, rowGap } = given;
     if (
       stay &&
       !afresh &&
@@ -317,28 +328,36 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
       shown.laneWidth === laneWidth &&
       before.keys === keys &&
       before.headings === headings &&
+      before.wides === wides &&
       before.rowGap === rowGap
     )
       return layout;
     const estimate = options.estimateSize ?? ROW_HEIGHT;
     const isHeading = (index: number) => headings[index] === true;
+    const isWide = (index: number) => wides[index] === true;
+    const alone = (index: number) => isHeading(index) || isWide(index);
+    const all = laneWidth * laneCount + given.gap * (laneCount - 1);
     const sizeKnown = (index: number) =>
       sizes.get(keys[index] ?? "") ?? left?.sizes.get(keys[index] ?? "");
-    const even = laneCount > 1 ? evenSize(keys.length, sizeKnown, isHeading) : undefined;
+    const even = laneCount > 1 ? evenSize(keys.length, sizeKnown, alone) : undefined;
     return placeRows({
       keys,
       laneCount,
       rowGap,
       sizeOf: (index) =>
         sizeKnown(index) ??
-        (isHeading(index) ? undefined : even) ??
-        ((typeof estimate === "function" ? estimate(index, laneWidth) : estimate) || ROW_HEIGHT),
+        (alone(index) ? undefined : even) ??
+        ((typeof estimate === "function"
+          ? estimate(index, isWide(index) ? all : laneWidth)
+          : estimate) ||
+          ROW_HEIGHT),
       laneOf: (index) =>
         even === undefined
           ? (left?.lanes.get(keys[index] ?? "") ??
             (stay ? lanes.get(keys[index] ?? "") : undefined))
           : undefined,
       isHeading,
+      isWide,
     });
   };
 
@@ -682,7 +701,9 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
     getItems: () => work().items,
     getRootProps: () => {
       const { given, layout } = work();
-      const heading = layout.sections.find((section) => section.heading >= 0)?.heading;
+      const heading = layout.sections.find(
+        (section) => section.heading >= 0 && !section.wide,
+      )?.heading;
       return {
         attributes: {
           ...semanticPart(COMPONENT, "root"),
@@ -700,13 +721,14 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
         },
       };
     },
-    getItemProps: ({ index, top, lane, span }) => ({
+    getItemProps: ({ index, top, lane, span, wide }) => ({
       attributes: {
         ...semanticPart(COMPONENT, "item"),
         role: "listitem",
         "aria-posinset": index + 1,
         "aria-setsize": next.given.keys.length,
         "data-heading": span === undefined ? undefined : "",
+        "data-wide": wide ? "" : undefined,
       },
       style: {
         "inset-block-start": `${top}px`,

@@ -422,6 +422,7 @@ Dialog.ignoreHandledEscape: not a prop of Dialog
 Dialog.locale: the document's locale applies
 Dialog.strings: no JSON form in the specification
 Drawer.id: ids in the page belong to the host
+Drawer.dirty: no JSON form (boolean | (() => boolean) | undefined)
 Drawer.snapPoints: how much of the page it covers is the host's to say
 Drawer.snap: how much of the page it covers is the host's to say
 Drawer.dragFrom: how a finger pulls it is the host's to say
@@ -429,6 +430,7 @@ Drawer.open: its state: bind `open` to data
 Drawer.defaultOpen: its state: bind `open` to data
 Drawer.onSnapChange: a function
 Drawer.onOpenChange: a function
+Drawer.onDismissBlocked: a function
 Drawer.children: a node's children are its `children`
 Drawer.trigger.children: a node's children are its `children`
 Drawer.trigger.asChild: clones a child element, and a document has none
@@ -510,6 +512,8 @@ Menu.highlightOnOpen: not a prop of Menu
 Menu.triggerAction: not a prop of Menu
 Menu.closedContent: not a prop of Menu
 Menu.scheduler: a function or accessor in the specification
+Menu.locale: the document's locale applies
+Menu.strings: no JSON form in the specification
 Spacer.children: a node's children are its `children`
 AspectRatio.children: a node's children are its `children`
 AspectRatio.asChild: clones a child element, and a document has none

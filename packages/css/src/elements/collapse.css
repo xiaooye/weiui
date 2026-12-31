@@ -9,6 +9,10 @@
       grid-template-rows var(--wui-collapse-duration) var(--wui-motion-easing-standard),
       visibility var(--wui-collapse-duration);
   }
+  .wui-collapse[data-still],
+  .wui-collapse[data-still] > .wui-collapse__content {
+    transition: none;
+  }
   .wui-collapse[data-state="open"] {
     grid-template-rows: 1fr;
     visibility: visible;
@@ -19,10 +23,13 @@
     overflow: hidden;
   }
   /* Open, and there: what reaches out of it (a focus ring, a shadow) is cut no more. */
-  .wui-collapse[data-state="open"] > .wui-collapse__content {
+  .wui-collapse[data-state="open"]:not([data-still]) > .wui-collapse__content {
     overflow: visible;
     transition: overflow var(--wui-collapse-duration) step-end;
     transition-behavior: allow-discrete;
+  }
+  .wui-collapse[data-state="open"][data-still] > .wui-collapse__content {
+    overflow: visible;
   }
   @media (prefers-reduced-motion: no-preference) {
     .wui-collapse {

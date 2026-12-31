@@ -289,6 +289,31 @@ export interface CommentThreadStrings {
   readonly loading: string;
   /** Goes to the next comment that answers none. */
   readonly next: string;
+  /** Shows the branch of a comment alone; read with its author; and all of them again. */
+  readonly branch: string;
+  readonly branchOf: (author: string) => string;
+  readonly all: string;
+}
+
+export interface MediaViewerStrings {
+  readonly label: string;
+  /** What it is, read after its name. */
+  readonly viewer: string;
+  readonly close: string;
+  readonly previous: string;
+  readonly next: string;
+  readonly play: string;
+  readonly pause: string;
+  readonly retry: string;
+  /** The name of the line that goes along all pictures. */
+  readonly scrub: string;
+  readonly picture: (at: number, format: WeiFormat) => string;
+  readonly count: (at: number, count: number, format: WeiFormat) => string;
+}
+
+export interface MenuStrings {
+  /** The step that holds what a long list of `actions` leaves out. */
+  readonly more: string;
 }
 
 export interface ListItemStrings {
@@ -444,7 +469,9 @@ export interface WeiStrings {
   readonly kbd: KbdStrings;
   readonly commentThread: CommentThreadStrings;
   readonly feedCard: FeedCardStrings;
+  readonly mediaViewer: MediaViewerStrings;
   readonly listItem: ListItemStrings;
+  readonly menu: MenuStrings;
   readonly multiSelect: MultiSelectStrings;
   readonly pagination: PaginationStrings;
   readonly popover: PopoverStrings;
@@ -736,8 +763,26 @@ export const commentThreadStrings: CommentThreadStrings = {
     `Load ${format.number(count)} more ${format.plural(count) === "one" ? "reply" : "replies"}`,
   loading: "Loading…",
   next: "Next comment",
+  branch: "Only this branch",
+  branchOf: (author) => `Only the branch of ${author}`,
+  all: "All comments",
 };
 
+export const mediaViewerStrings: MediaViewerStrings = {
+  label: "Pictures",
+  viewer: "picture viewer",
+  close: "Close",
+  previous: "Previous",
+  next: "Next",
+  play: "Start the slideshow",
+  pause: "Stop the slideshow",
+  retry: "Try again",
+  scrub: "Go to a picture",
+  picture: (at, format) => `Picture ${format.number(at)}`,
+  count: (at, count, format) => `${format.number(at)} / ${format.number(count)}`,
+};
+
+export const menuStrings: MenuStrings = { more: "More" };
 export const listItemStrings: ListItemStrings = { selected: "Open now" };
 
 export const multiSelectStrings: MultiSelectStrings = {
@@ -869,7 +914,9 @@ export const coreStrings: WeiCoreStrings = {
   kbd: kbdStrings,
   commentThread: commentThreadStrings,
   feedCard: feedCardStrings,
+  mediaViewer: mediaViewerStrings,
   listItem: listItemStrings,
+  menu: menuStrings,
   multiSelect: multiSelectStrings,
   pagination: paginationStrings,
   popover: popoverStrings,

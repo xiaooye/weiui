@@ -65,6 +65,29 @@ const own: Readonly<Record<string, ComponentProfile>> = {
     events: ["press"],
     omit: noSwipe,
   },
+  PosterCard: {
+    kind: "content",
+    description:
+      "An upright cover (`picture`), or one drawn from its title. `press` is a press on it; its `action` slot takes the press on the cover.",
+    children: "none",
+    events: ["press"],
+  },
+  Shelf: {
+    kind: "layout",
+    description:
+      "Covers in columns and in sections that fold, in a ScrollArea. The host draws each: give it as a block.",
+    children: "none",
+    events: ["more"],
+  },
+  MediaViewer: {
+    kind: "content",
+    description:
+      "Pictures as large as the window, in a Dialog of `size` `screen`: `items` bound to the data, `at` the one looked at. `dismiss`: it was pulled away or closed.",
+    state: "at",
+    stateType: { type: "number" },
+    children: "none",
+    events: ["change", "dismiss"],
+  },
   HeroCard: {
     kind: "layout",
     description:

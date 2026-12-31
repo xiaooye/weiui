@@ -879,7 +879,7 @@ walks.
 `import { defineCollapse } from "@weiui/elements/collapse";` Class `WuiCollapseElement`.
 
 - The element is Collapse's root (`div` in other runtimes).
-- Attributes: `open`.
+- Attributes: `open`, `max-animated`.
 
 ```html
 <wui-collapse open>What it shows while it is open.</wui-collapse>
@@ -947,11 +947,11 @@ walks.
 `import { defineCommentThread } from "@weiui/elements/comment-thread";` Class `WuiCommentThreadElement`.
 
 - The element is CommentThread's root (`section` in other runtimes).
-- Written by the element as needed: `<div class="wui-comment-thread__header">`, `<span class="wui-comment-thread__count">`, `<div data-part="sorts" class="wui-comment-thread__sorts">`, `<button data-part="next" class="wui-comment-thread__next">`.
-- Attributes: `label`, `open-levels`, `overscan`, `hide-header`, `folds`, `sort`.
+- Written by the element as needed: `<div class="wui-comment-thread__header wui-comment-thread__header--branch">`, `<button data-part="all" class="wui-comment__button">`, `<div class="wui-comment-thread__header">`, `<span class="wui-comment-thread__count">`, `<div data-part="sorts" class="wui-comment-thread__sorts">`, `<button data-part="next" class="wui-comment-thread__next">`.
+- Attributes: `label`, `open-levels`, `first-reply`, `overscan`, `branches`, `hide-header`, `folds`, `sort`, `branch`.
 - What an entry holds is its `content` property: a function of what the entry is.
 - Methods: `scrollToComment`, `jump`.
-- Events: `folds-change`, `sort-change`, `load-more`, `reachEnd`.
+- Events: `folds-change`, `sort-change`, `branch-change`, `author-press`, `load-more`, `reachEnd`.
 
 ```html
 <wui-scroll-area label="Comments">
@@ -1024,8 +1024,8 @@ walks.
 - DrawerFooter: `data-part="footer"` on a `<div>`.
 - DrawerClose: `data-part="close"` on a `<button>`.
 - Written by the element as needed: `<div data-part="bar" class="wui-drawer__bar">`, `<button data-part="back" class="wui-drawer__back">`, `<h2 data-part="title" class="wui-drawer__title">`.
-- Attributes: `side`, `wide`, `wide-from`, `drag-from`, `modal`, `snap`, `open`.
-- Events: `snap-change`, `open-change`, `interact-outside`, `escape-key-down`, `back`.
+- Attributes: `side`, `wide`, `back-on-dismiss`, `dirty`, `wide-from`, `drag-from`, `modal`, `snap`, `open`.
+- Events: `snap-change`, `open-change`, `dismissBlocked`, `interact-outside`, `escape-key-down`, `back`.
 
 ```html
 <wui-drawer>
@@ -1067,7 +1067,7 @@ walks.
 
 - The element is FeedCard's root (`article` in other runtimes).
 - Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`, `<button data-part="more" class="wui-feed-card__more">`, `<span class="wui-feed-card__label">`, `<div class="wui-feed-card__progress">`.
-- Attributes: `disabled`, `href`, `external`, `selected`, `current`, `expanded`, `feed-card-title`, `title-lines`, `author`, `source`, `time`, `text`, `text-lines`, `media-ratio`, `media-label`, `progress`, `facts`, `read`, `tint`, `density`, `text-open`.
+- Attributes: `disabled`, `href`, `external`, `selected`, `current`, `expanded`, `feed-card-title`, `title-lines`, `title-room`, `heading-level`, `plain`, `author`, `source`, `time`, `text`, `text-lines`, `media-ratio`, `media-width`, `flush-media`, `media-label`, `progress`, `facts`, `read`, `tint`, `density`, `text-open`.
 - Events: `text-open-change`, `select`.
 
 ```html
@@ -1155,7 +1155,7 @@ walks.
 
 - The element is HeroCard's root (`section` in other runtimes).
 - Written by the element as needed: `<div class="wui-hero-card__progress">`.
-- Attributes: `hero-card-title`, `heading-level`, `eyebrow`, `description`, `progress`, `progress-label`, `size`, `soft`, `tint`.
+- Attributes: `hero-card-title`, `heading-level`, `eyebrow`, `description`, `progress`, `progress-label`, `size`, `leading-width`, `soft`, `tint`.
 
 ```html
 <wui-hero-card hero-card-title="Harbour lights" description="The harbour master finds a map." progress="0.4" progress-label="12 minutes left" tint="teal">
@@ -1283,7 +1283,7 @@ walks.
 `import { defineListGroup } from "@weiui/elements/list-group";` Class `WuiListGroupElement`.
 
 - The element is ListGroup's root (`div` in other runtimes).
-- Attributes: `label`, `description`.
+- Attributes: `label`, `arrived`, `description`.
 
 ```html
 <wui-list-group label="Playback">
@@ -1306,9 +1306,9 @@ walks.
 `import { defineListItem } from "@weiui/elements/list-item";` Class `WuiListItemElement`.
 
 - The element is ListItem's root (`div` in other runtimes).
-- Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`, `<div class="wui-list-item__trailing wui-list-item__setting">`, `<span class="wui-list-item__value">`, `<span class="wui-list-item__switch">`, `<span class="wui-list-item__chevron">`.
-- Attributes: `href`, `external`, `checked`, `disabled`, `selected`, `current`, `expanded`, `list-item-title`, `description`, `value`, `chevron`, `title-lines`, `description-lines`, `padding`, `read`, `unlined`, `density`, `status`, `meta-width`, `trailing-width`, `variant`, `color`.
-- Events: `select`, `checkedChange`.
+- Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`, `<div class="wui-list-item__trailing wui-list-item__setting">`, `<span class="wui-list-item__value">`, `<span class="wui-list-item__switch">`, `<span class="wui-list-item__chevron">`, `<div class="wui-list-item__trailing wui-list-item__choice">`, `<fieldset data-part="choices" class="wui-list-item__choices">`, `<legend class="wui-sr-only">`, `<label class="wui-list-item__select">`, `<select data-part="select">`.
+- Attributes: `choice`, `href`, `external`, `checked`, `disabled`, `selected`, `current`, `expanded`, `list-item-title`, `description`, `value`, `arrived`, `chevron`, `title-lines`, `description-lines`, `padding`, `read`, `unlined`, `density`, `status`, `meta-width`, `trailing-width`, `variant`, `color`.
+- Events: `select`, `checkedChange`, `choiceChange`.
 
 ```html
 <wui-list label="Episodes">
@@ -1340,6 +1340,24 @@ walks.
 </wui-list>
 ```
 
+### `<wui-media-viewer>` — MediaViewer
+
+`import { defineMediaViewer } from "@weiui/elements/media-viewer";` Class `WuiMediaViewerElement`.
+
+- The element is MediaViewer's root (`div` in other runtimes).
+- Written by the element as needed: `<div data-part="backdrop" class="wui-media-viewer__backdrop">`, `<div data-part="space" class="wui-media-viewer__space">`, `<span class="wui-media-viewer__count">`, `<button data-part="play" class="wui-media-viewer__button">`, `<button data-part="close" class="wui-media-viewer__button">`, `<button data-part="previous" class="wui-media-viewer__button wui-media-viewer__turn">`, `<button data-part="next" class="wui-media-viewer__button wui-media-viewer__turn wui-media-viewer__turn--next">`, `<div class="wui-media-viewer__rail">`, `<input data-part="scrub" class="wui-media-viewer__scrub">`.
+- Attributes: `layout`, `rtl`, `cover-alone`, `preload`, `interval`, `tap-sides`, `label`, `rail`, `scrubber`, `slideshow`, `at`, `playing`.
+- What an entry holds is its `content` property: a function of what the entry is.
+- Methods: `goTo`, `turn`, `zoomTo`, `close`.
+- Events: `at-change`, `playing-change`, `past-end`, `close`.
+
+```html
+<wui-media-viewer id="pictures"></wui-media-viewer>
+<script type="module">
+  document.getElementById("pictures").items = [{ id: "1", src: "/harbour.webp", alt: "The harbour at dawn", ratio: 1.5 }, { id: "2", src: "/ice.webp", alt: "Boats in the ice", ratio: 0.8 }];
+</script>
+```
+
 ### `<wui-menu>` — Menu
 
 `import { defineMenu } from "@weiui/elements/menu";` Class `WuiMenuElement`.
@@ -1355,7 +1373,7 @@ walks.
 - MenuLabel: `data-part="label"` on a `<div>`, inside its MenuGroup.
 - MenuSeparator: `data-part="separator"` on a `<div>`.
 - Written by the element as needed: `<span class="wui-menu__grip">`, `<div data-part="title" class="wui-menu__title">`, `<span class="wui-menu__description">`, `<span class="wui-menu__shortcut">`, `<span>`, `<span class="wui-sr-only">`, `<span data-part="itemIndicator" class="wui-menu__indicator">`.
-- Attributes: `side`, `align`, `offset`, `open`.
+- Attributes: `more-after`, `side`, `align`, `offset`, `open`.
 - Events: `open-change`, `action`, `interact-outside`, `select`, `checked-change`.
 
 ```html
@@ -1424,6 +1442,19 @@ walks.
     <button data-part="close" type="button">Done</button>
   </div>
 </wui-popover>
+```
+
+### `<wui-poster-card>` — PosterCard
+
+`import { definePosterCard } from "@weiui/elements/poster-card";` Class `WuiPosterCardElement`.
+
+- The element is PosterCard's root (`div` in other runtimes).
+- Written by the element as needed: `<span class="wui-sr-only">`, `<div class="wui-poster-card__drawn">`, `<div class="wui-poster-card__progress">`, `<div class="wui-poster-card__description">`.
+- Attributes: `disabled`, `href`, `external`, `selected`, `current`, `poster-card-title`, `title-lines`, `title-at`, `description`, `ratio`, `badge`, `progress`.
+- Events: `select`.
+
+```html
+<wui-poster-card href="#harbour" poster-card-title="Harbour lights" description="Played yesterday" progress="0.4"></wui-poster-card>
 ```
 
 ### `<wui-progress-bar>` — ProgressBar
@@ -1567,6 +1598,30 @@ walks.
     <div data-part="item" data-value="durian">Durian</div>
   </div>
 </wui-select>
+```
+
+### `<wui-shelf>` — Shelf
+
+`import { defineShelf } from "@weiui/elements/shelf";` Class `WuiShelfElement`.
+
+- The element is Shelf's root (`div` in other runtimes).
+- Attributes: `min-item-width`, `max-lanes`, `lanes`, `gap`, `overscan`, `label`, `heading-level`, `folds`.
+- What an entry holds is its `content` property: a function of what the entry is.
+- Methods: `scrollToKey`.
+- Events: `folds-change`, `reachEnd`.
+
+```html
+<wui-scroll-area label="Games">
+  <div data-part="viewport">
+    <div data-part="content">
+      <wui-shelf id="games" label="Games" lanes="3"></wui-shelf>
+    </div>
+  </div>
+</wui-scroll-area>
+<script type="module">
+  document.getElementById("games").sections = [{ id: "web", items: ["Harbour lights", "Low water"] }, { id: "desk", title: "On the desk", collapsible: true, items: ["Ice"] }];
+  document.getElementById("games").content = ({id})=>{const cover=document.createElement("a");cover.href=`#${id}`;cover.textContent=id;return cover};
+</script>
 ```
 
 ### `<wui-sidebar>` — Sidebar

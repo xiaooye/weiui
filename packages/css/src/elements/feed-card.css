@@ -247,7 +247,7 @@
     .wui-feed-card > :where(.wui-feed-card__facts, [slot="facts"]) {
       grid-column-end: -1;
     }
-    .wui-feed-card
+    .wui-feed-card:not(.wui-feed-card--row)
       > :where(.wui-feed-card__facts, [slot="facts"])
       ~ :where(.wui-feed-card__actions, [slot="actions"]) {
       grid-area: 8 / 1 / 9 / -1;
@@ -263,11 +263,44 @@
     }
   }
 
-  /* A line of a list: the words, and a small picture at the end of them. */
+  .wui-feed-card__words {
+    margin: 0;
+    font: inherit;
+    min-block-size: calc(var(--wui-feed-card-title-room, 0) * 1lh);
+  }
+  /* On a paper that is there already. */
+  .wui-feed-card.wui-feed-card--plain {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  /* The media from edge to edge, with the card's own corners. */
+  .wui-feed-card--tile.wui-feed-card--flush > :where(.wui-feed-card__media, [slot="media"]) {
+    margin: calc(-1 * var(--wui-feed-card-pad)) calc(-1 * var(--wui-feed-card-pad))
+      var(--wui-spacing-3);
+    border-radius: calc(var(--wui-shape-radius-lg) - 1px) calc(var(--wui-shape-radius-lg) - 1px) 0 0;
+  }
+  .wui-feed-card--tile.wui-feed-card--flush > .wui-feed-card__progress {
+    margin-inline: calc(-1 * var(--wui-feed-card-pad));
+    margin-block-end: var(--wui-spacing-3);
+    border-radius: 0;
+  }
+  .wui-feed-card--tile.wui-feed-card--flush > .wui-feed-card__label {
+    margin: 0 calc(var(--wui-spacing-2) - var(--wui-feed-card-pad)) var(--wui-spacing-5) 0;
+  }
+
+  /*
+   * A dense line of a list: the words, and a small picture at the end of them. Its buttons are
+   * full targets on a line no taller than its facts.
+   */
   .wui-feed-card--row {
     --wui-list-item-radius: var(--wui-shape-radius-md);
     --wui-list-item-ring: -3px;
-    padding: var(--wui-spacing-3) var(--wui-feed-card-pad);
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto 0 auto auto auto auto minmax(0, 1fr);
+    padding: var(--wui-spacing-2) var(--wui-feed-card-pad);
     border-radius: var(--wui-shape-radius-md);
   }
   .wui-feed-card--row::before {
@@ -282,22 +315,28 @@
     outline: none;
     background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
   }
-  .wui-feed-card--row > :where(.wui-feed-card__media, [slot="media"]) {
-    grid-area: 1 / 3 / 6 / 4;
+  .wui-feed-card--row > :where(.wui-feed-card__media, [slot="media"]),
+  .wui-feed-card--row > :is(.wui-feed-card__label, .wui-feed-card__progress) {
+    grid-area: 1 / 4 / 8 / 5;
     align-self: start;
     justify-self: end;
-    inline-size: clamp(5.5rem, 26cqi, 12rem);
+  }
+  .wui-feed-card--row > :where(.wui-feed-card__media, [slot="media"]) {
+    aspect-ratio: var(--wui-feed-card-ratio, 8 / 5);
+    inline-size: var(--wui-feed-card-media, clamp(4.5rem, 3.25rem + 5.5cqi, 6rem));
     margin-inline-start: var(--wui-spacing-4);
+    border-radius: var(--wui-shape-radius-sm);
   }
   .wui-feed-card--row > :is(.wui-feed-card__label, .wui-feed-card__progress) {
-    grid-area: 1 / 3 / 6 / 4;
-    align-self: start;
-    justify-self: end;
+    align-self: end;
+  }
+  .wui-feed-card--row > .wui-feed-card__label {
+    margin: var(--wui-spacing-1);
   }
   .wui-feed-card--row > .wui-feed-card__progress {
-    inline-size: clamp(5.5rem, 26cqi, 12rem);
+    inline-size: var(--wui-feed-card-media, clamp(4.5rem, 3.25rem + 5.5cqi, 6rem));
   }
-  .wui-feed-card--row.wui-feed-card--pictured
+  .wui-feed-card--row
     > :is(
       .wui-feed-card__title,
       .wui-feed-card__text,
@@ -306,7 +345,25 @@
       [slot="text"],
       [slot="byline"]
     ) {
+    grid-column-end: 4;
+  }
+  .wui-feed-card--row > :where(.wui-feed-card__byline, [slot="byline"], .wui-feed-card__avatar) {
+    margin-block-end: 2px;
+  }
+  .wui-feed-card--row > :where(.wui-feed-card__text, [slot="text"]) {
+    margin-block-start: 2px;
+  }
+  .wui-feed-card--row > :where(.wui-feed-card__facts, [slot="facts"]) {
+    margin-block-start: 2px;
+  }
+  .wui-feed-card.wui-feed-card--row > :is(.wui-feed-card__facts, [slot="facts"]) {
     grid-column-end: 3;
+  }
+  .wui-feed-card.wui-feed-card--row > :is(.wui-feed-card__actions, [slot="actions"]) {
+    grid-area: 6 / 3 / 7 / 4;
+    justify-self: end;
+    margin-block: -13px;
+    margin-inline: var(--wui-spacing-2) 0;
   }
   /* With a face, the words stand under the name in a place that has the room. */
   @container wui-feed-card (width >= 30rem) {
@@ -322,7 +379,7 @@
       grid-column-start: 2;
     }
     .wui-feed-card--row > :where(.wui-feed-card__avatar, [slot="avatar"]) {
-      grid-row-end: 6;
+      grid-row-end: 8;
       align-self: start;
       margin-inline-end: var(--wui-spacing-4);
     }
@@ -364,6 +421,12 @@
   /* What lies over it (put away, with a way back) has its size: its place in the feed stays. */
   .wui-feed-card--covered > :not(.wui-feed-card__cover, [slot="cover"]) {
     visibility: hidden;
+  }
+  /* A fifth of its picture is left: what was put away is still known by it. */
+  .wui-feed-card--covered > :is(.wui-feed-card__media, [slot="media"]) {
+    visibility: visible;
+    opacity: 0.2;
+    pointer-events: none;
   }
   .wui-feed-card > :where(.wui-feed-card__cover, [slot="cover"]) {
     position: absolute;

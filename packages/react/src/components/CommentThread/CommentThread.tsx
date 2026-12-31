@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/comment-thread.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8c32d283676630b9
+// @generated 54c43e67788b663b
 "use client";
 import {
   type CommentThreadController,
@@ -41,14 +41,21 @@ export interface CommentThreadProps
     ComponentPropsWithoutRef<"section">,
     | "actions"
     | "avatar"
+    | "branch"
+    | "branches"
+    | "byline"
     | "children"
     | "comments"
+    | "defaultBranch"
     | "defaultFolds"
     | "defaultSort"
     | "estimateSize"
+    | "firstReply"
     | "folds"
     | "hideHeader"
     | "label"
+    | "onAuthor"
+    | "onBranchChange"
     | "onFoldsChange"
     | "onLoadMore"
     | "onReachEnd"
@@ -64,6 +71,10 @@ export interface CommentThreadProps
   label?: string;
   /** How many levels are open until the reader folds or opens one. */
   openLevels?: number;
+  /** Whether only the first answer to a comment shows until the reader opens the rest. */
+  firstReply?: boolean;
+  /** A press on an author's name, in place of following their link here. */
+  onAuthor?: (comment: ThreadComment) => void;
   /**
    * The owner's folds, while it holds one: shown as given, and changes are only reported. With
    * `onFoldsChange`, the owner holds it.
@@ -80,22 +91,51 @@ export interface CommentThreadProps
   sort?: string;
   /** The sort at first, while it holds its own state. */
   defaultSort?: string;
+  /**
+   * The owner's branch, while it holds one: shown as given, and changes are only reported. With
+   * `onBranchChange`, the owner holds it.
+   */
+  branch?: string;
+  /** The comment whose branch shows alone at first; an empty text for all of them. */
+  defaultBranch?: string;
   /** Brings the answers a comment does not hold yet (`more`), by its ID. */
   onLoadMore?: (id: string) => void;
   /** How tall a comment is until it has been on the page. */
   estimateSize?: (comment: ThreadComment, width: number) => number;
   /** How many screens of rows are on the page above the view, and below it. */
   overscan?: number;
+  /** Offers to show the branch of a comment alone, with a way back to all of them. */
+  branches?: boolean;
   /** Leaves out the line with the number of comments and their order. */
   hideHeader?: boolean;
   /** Called with the folds an interaction asks for. */
   onFoldsChange?: (folds: Readonly<Record<string, boolean>>) => void;
   /** Called with the sort an interaction asks for. */
   onSortChange?: (sort: string) => void;
+  /** Called with the branch an interaction asks for. */
+  onBranchChange?: (branch: string) => void;
   /** Called as the end comes near: time to load more comments. Once for each number of rows. */
   onReachEnd?: () => void;
   /** The content of its `avatar` slot, or a function of what it gives that content. */
   avatar?:
+    | ReactNode
+    | ((scope: {
+        comment: NonNullable<
+          NonNullable<
+            ReturnType<CommentThreadController["getRows"]>
+          > extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "comment" extends keyof Each
+              ? Each["comment"]
+              : undefined
+            : never
+          : never;
+      }) => ReactNode);
+  /** The content of its `byline` slot, or a function of what it gives that content. */
+  byline?:
     | ReactNode
     | ((scope: {
         comment: NonNullable<
@@ -164,19 +204,26 @@ export const CommentThread = /* @__PURE__ */ Object.assign(
       comments,
       label,
       openLevels,
+      firstReply = false,
+      onAuthor,
       folds,
       defaultFolds,
       sorts,
       sort,
       defaultSort,
+      branch,
+      defaultBranch,
       onLoadMore,
       estimateSize,
       overscan = 1,
+      branches = false,
       hideHeader = false,
       onFoldsChange,
       onSortChange,
+      onBranchChange,
       onReachEnd,
       avatar,
+      byline,
       actions,
       children,
       className,
@@ -191,6 +238,8 @@ export const CommentThread = /* @__PURE__ */ Object.assign(
       comments,
       label,
       openLevels,
+      firstReply,
+      onAuthor,
       folds,
       defaultFolds,
       onFoldsChange,
@@ -198,6 +247,9 @@ export const CommentThread = /* @__PURE__ */ Object.assign(
       sort,
       defaultSort,
       onSortChange,
+      branch,
+      defaultBranch,
+      onBranchChange,
       onLoadMore,
       onReachEnd: () => onReachEnd?.(),
       estimateSize,
@@ -225,7 +277,17 @@ export const CommentThread = /* @__PURE__ */ Object.assign(
           {...domProps<ComponentPropsWithoutRef<"section">>(controller.getRootProps(), rest)}
           className={cn("wui-comment-thread", className)}
         >
-          {!hideHeader ? (
+          {controller.getBranch() != null ? (
+            <div className={cn("wui-comment-thread__header", "wui-comment-thread__header--branch")}>
+              <button
+                {...domProps<ComponentPropsWithoutRef<"button">>(controller.getAllProps())}
+                className="wui-comment__button"
+              >
+                {commentThreadStrings.all}
+              </button>
+            </div>
+          ) : null}
+          {!hideHeader && !(controller.getBranch() != null) ? (
             <div className="wui-comment-thread__header">
               <span className="wui-comment-thread__count">{controller.getCountText()}</span>
               {controller.getSorts()?.[0] != null ? (
@@ -284,7 +346,7 @@ export const CommentThread = /* @__PURE__ */ Object.assign(
                         {controller.getMoreLabel(row)}
                       </button>
                     ) : (
-                      <>
+                      <div className="wui-comment__main">
                         {avatar != null ? (
                           <div className="wui-comment__avatar">
                             {typeof avatar === "function"
@@ -292,65 +354,93 @@ export const CommentThread = /* @__PURE__ */ Object.assign(
                               : avatar}
                           </div>
                         ) : null}
-                        <div className="wui-comment__main">
-                          <div className="wui-comment__byline">
-                            {row.comment?.authorHref != null ? (
-                              <a href={row.comment?.authorHref} className="wui-comment__author">
+                        <div className="wui-comment__byline">
+                          {row.comment?.author != null ? (
+                            row.comment?.authorHref != null ? (
+                              <a
+                                {...domProps<ComponentPropsWithoutRef<"a">>(
+                                  controller.getAuthorProps(row),
+                                )}
+                                className="wui-comment__author"
+                              >
                                 {row.comment?.author}
                               </a>
-                            ) : row.comment?.author != null ? (
-                              <span className="wui-comment__author">{row.comment?.author}</span>
-                            ) : null}
-                            {row.comment?.writer ? (
-                              <span className="wui-comment__writer">
-                                {commentThreadStrings.writer}
-                              </span>
-                            ) : null}
-                            {controller.getReplyText(row) != null ? (
-                              <span
-                                className={cn(
-                                  "wui-comment__to",
-                                  controller.getDepth(row) === "narrow" &&
-                                    "wui-comment__to--narrow",
-                                  controller.getDepth(row) === "wide" && "wui-comment__to--wide",
-                                )}
-                              >
-                                {controller.getReplyText(row)}
-                              </span>
-                            ) : null}
-                            {row.comment?.time != null ? (
-                              <span className="wui-comment__time">{row.comment?.time}</span>
-                            ) : null}
-                          </div>
-                          <div className="wui-comment__body">
-                            {children != null ? (
-                              <SlotContent render={children} scope={{ comment: row.comment }} />
-                            ) : (
-                              row.comment?.text
-                            )}
-                          </div>
-                          <div className="wui-comment__foot">
-                            {row.comment?.facts != null ? (
-                              <span className="wui-comment__facts">{row.comment?.facts}</span>
-                            ) : null}
-                            {controller.hasReplies(row) ? (
+                            ) : controller.hasAuthorPress() ? (
                               <button
                                 {...domProps<ComponentPropsWithoutRef<"button">>(
-                                  controller.getFoldProps(row),
+                                  controller.getAuthorProps(row),
                                 )}
-                                className="wui-comment__button"
+                                className="wui-comment__author"
                               >
-                                {controller.getFoldLabel(row)}
+                                {row.comment?.author}
                               </button>
-                            ) : null}
-                            {actions != null
-                              ? typeof actions === "function"
-                                ? actions({ comment: row.comment })
-                                : actions
-                              : null}
-                          </div>
+                            ) : row.comment?.author != null ? (
+                              <span className="wui-comment__author">{row.comment?.author}</span>
+                            ) : null
+                          ) : null}
+                          {row.comment?.writer ? (
+                            <span className="wui-comment__writer">
+                              {commentThreadStrings.writer}
+                            </span>
+                          ) : null}
+                          {controller.getReplyText(row) != null ? (
+                            <span
+                              className={cn(
+                                "wui-comment__to",
+                                controller.getDepth(row) === "narrow" && "wui-comment__to--narrow",
+                                controller.getDepth(row) === "wide" && "wui-comment__to--wide",
+                              )}
+                            >
+                              {controller.getReplyText(row)}
+                            </span>
+                          ) : null}
+                          {row.comment?.time != null ? (
+                            <span className="wui-comment__time">{row.comment?.time}</span>
+                          ) : null}
+                          {byline != null
+                            ? typeof byline === "function"
+                              ? byline({ comment: row.comment })
+                              : byline
+                            : null}
                         </div>
-                      </>
+                        <div className="wui-comment__body">
+                          {children != null ? (
+                            <SlotContent render={children} scope={{ comment: row.comment }} />
+                          ) : (
+                            row.comment?.text
+                          )}
+                        </div>
+                        <div className="wui-comment__foot">
+                          {row.comment?.facts != null ? (
+                            <span className="wui-comment__facts">{row.comment?.facts}</span>
+                          ) : null}
+                          {controller.hasReplies(row) ? (
+                            <button
+                              {...domProps<ComponentPropsWithoutRef<"button">>(
+                                controller.getFoldProps(row),
+                              )}
+                              className="wui-comment__button"
+                            >
+                              {controller.getFoldLabel(row)}
+                            </button>
+                          ) : null}
+                          {branches && controller.hasReplies(row) ? (
+                            <button
+                              {...domProps<ComponentPropsWithoutRef<"button">>(
+                                controller.getBranchProps(row),
+                              )}
+                              className="wui-comment__button"
+                            >
+                              {commentThreadStrings.branch}
+                            </button>
+                          ) : null}
+                          {actions != null
+                            ? typeof actions === "function"
+                              ? actions({ comment: row.comment })
+                              : actions
+                            : null}
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>

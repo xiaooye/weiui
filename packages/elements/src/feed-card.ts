@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/feed-card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 5dd1e04cd9dc4332
-import { feedCardStrings, type ListItemAction, readDirection } from "@weiui/core";
+// @generated 48d7f92b330a1a30
+import { cssLength, feedCardStrings, type ListItemAction, readDirection } from "@weiui/core";
 import { createFeedCardController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
 import {
@@ -56,6 +56,8 @@ const family: Family = {
               slotted(x, "media") ? "wui-feed-card--pictured" : undefined,
               x.p("tint") !== undefined ? "wui-feed-card--tinted" : undefined,
               slotted(x, "cover") ? "wui-feed-card--covered" : undefined,
+              slotted(x, "media") && x.p("flushMedia") ? "wui-feed-card--flush" : undefined,
+              x.p("plain") ? "wui-feed-card--plain" : undefined,
               (
                 {
                   row: "wui-feed-card--row",
@@ -68,6 +70,8 @@ const family: Family = {
               d: { role: "article" },
               s: {
                 "--wui-feed-card-ratio": x.p("mediaRatio"),
+                "--wui-feed-card-media": cssLength(x.p("mediaWidth") as never),
+                "--wui-feed-card-title-room": x.p("titleRoom"),
                 "--wui-feed-card-tint": x.p("tint"),
               },
             },
@@ -141,7 +145,7 @@ const family: Family = {
               x,
               pl,
               "15",
-              { m: ["a", "link"], sl: ["title"] },
+              { m: ["a", "link"], q: [["span", "title"]], sl: ["title"] },
               (node: Element) => {
                 w(x, node, x.c.getLinkProps?.(), ["wui-list-item__link", "wui-feed-card__title"]);
               },
@@ -150,12 +154,12 @@ const family: Family = {
                   x,
                   pl,
                   "16",
-                  { m: ["span"], sl: ["title"] },
+                  { m: ["span", "title"], sl: ["title"] },
                   (node: Element) => {
                     w(
                       x,
                       node,
-                      undefined,
+                      x.c.getTitleProps?.(x.p("headingLevel")),
                       [
                         "wui-feed-card__words",
                         x.p("titleLines") !== undefined ? "wui-lines" : undefined,
@@ -187,14 +191,18 @@ const family: Family = {
                 }
               },
             );
-            hide(x, [["button", "link"]]);
+            hide(x, [
+              ["button", "link"],
+              ["span", "title"],
+              ["span", "title"],
+            ]);
           } else {
             if ((x.c.getElement?.() as unknown) === "button") {
               el(
                 x,
                 pl,
                 "24",
-                { m: ["button", "link"], sl: ["title"] },
+                { m: ["button", "link"], q: [["span", "title"]], sl: ["title"] },
                 (node: Element) => {
                   w(x, node, x.c.getLinkProps?.(), ["wui-list-item__link", "wui-feed-card__title"]);
                 },
@@ -203,12 +211,12 @@ const family: Family = {
                     x,
                     pl,
                     "25",
-                    { m: ["span"], sl: ["title"] },
+                    { m: ["span", "title"], sl: ["title"] },
                     (node: Element) => {
                       w(
                         x,
                         node,
-                        undefined,
+                        x.c.getTitleProps?.(x.p("headingLevel")),
                         [
                           "wui-feed-card__words",
                           x.p("titleLines") !== undefined ? "wui-lines" : undefined,
@@ -240,12 +248,13 @@ const family: Family = {
                   }
                 },
               );
+              hide(x, [["span", "title"]]);
             } else {
               el(
                 x,
                 pl,
                 "32",
-                { m: ["div"], sl: ["title"] },
+                { m: ["div"], q: [["span", "title"]], sl: ["title"] },
                 (node: Element) => {
                   w(x, node, undefined, ["wui-list-item__name", "wui-feed-card__title"]);
                 },
@@ -254,12 +263,12 @@ const family: Family = {
                     x,
                     pl,
                     "33",
-                    { m: ["span"], sl: ["title"] },
+                    { m: ["span", "title"], sl: ["title"] },
                     (node: Element) => {
                       w(
                         x,
                         node,
-                        undefined,
+                        x.c.getTitleProps?.(x.p("headingLevel")),
                         [
                           "wui-feed-card__words",
                           x.p("titleLines") !== undefined ? "wui-lines" : undefined,
@@ -291,9 +300,15 @@ const family: Family = {
                   }
                 },
               );
-              hide(x, [["button", "link"]]);
+              hide(x, [
+                ["button", "link"],
+                ["span", "title"],
+              ]);
             }
-            hide(x, [["a", "link"]]);
+            hide(x, [
+              ["a", "link"],
+              ["span", "title"],
+            ]);
           }
           if (slotted(x, "avatar")) {
             el(
@@ -548,14 +563,19 @@ const family: Family = {
       expanded: [1],
       swipeStart: [16],
       swipeEnd: [16],
-      title: [2],
+      title: [2, undefined, ["span", "title"]],
       titleLines: [4],
+      titleRoom: [4],
+      headingLevel: [4],
+      plain: [1, false],
       author: [2],
       source: [2],
       time: [2],
       text: [2],
       textLines: [4],
       mediaRatio: [6],
+      mediaWidth: [6],
+      flushMedia: [1, false],
       mediaLabel: [2],
       progress: [4],
       facts: [2],
@@ -582,6 +602,7 @@ const family: Family = {
     ],
     sl: {
       title: [
+        ["span", "title"],
         ["a", "link"],
         ["article", "root", 1],
       ],
@@ -598,11 +619,14 @@ const family: Family = {
       ["div", "action"],
       ["div", "action"],
       ["a", "link"],
+      ["span", "title"],
       ["button", "link"],
+      ["span", "title"],
+      ["span", "title"],
       ["button", "more"],
     ],
   },
-  k: ["action", "link", "more", "root"],
+  k: ["action", "link", "more", "root", "title"],
   al: { title: "feedCardTitle" },
   models: { textOpen: [1, "text-open-change", (x: X) => x.c.isTextOpen?.(), "defaultTextOpen"] },
   ctl: (x: X) =>
@@ -669,6 +693,18 @@ export class WuiFeedCardElement extends WuiElement<WuiFeedCardEventMap> {
   /** The most lines the title takes. */
   declare titleLines: number | undefined;
 
+  /** The lines kept for the title, whether it takes them: cards beside each other end level. */
+  declare titleRoom: number | undefined;
+
+  /** Has the title be a heading of this level: an entry that is open. */
+  declare headingLevel: 1 | 2 | 3 | 4 | 5 | 6 | undefined;
+
+  /**
+   * Without a surface and its padding, for a `tile` or a `full` one on a paper that is there
+   * already.
+   */
+  declare plain: boolean;
+
   /** Who wrote it. */
   declare author: string | undefined;
 
@@ -693,6 +729,14 @@ export class WuiFeedCardElement extends WuiElement<WuiFeedCardEventMap> {
    */
   declare mediaRatio: string | number | undefined;
 
+  /**
+   * How wide the media of a `row` is; a number is pixels. Default: 72 to 96 pixels, by the room.
+   */
+  declare mediaWidth: string | number | undefined;
+
+  /** The media of a `tile` reaches the card's edges. */
+  declare flushMedia: boolean;
+
   /** Small text on the media: how long a clip is, "+6" for more pictures. */
   declare mediaLabel: string | undefined;
 
@@ -709,9 +753,9 @@ export class WuiFeedCardElement extends WuiElement<WuiFeedCardEventMap> {
   declare tint: string | undefined;
 
   /**
-   * @remarks `row`: a line of a list, its picture small at the end. `tile`: a card of a wall, its
-   * picture over the words. `full`: one below the other at reading width, large, its picture
-   * whole.
+   * @remarks `row`: a dense line of a list, its picture small at the end and its buttons on the
+   * last line beside it. `tile`: a card of a wall, its picture over the words. `full`: one below
+   * the other at reading width, large, its picture whole.
    */
   declare density: "row" | "tile" | "full";
 

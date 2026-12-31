@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated acda829487f44014
+// @generated baef0ae58376ee29
 import {
   afterExit,
   createMenuController,
@@ -70,6 +70,11 @@ export const Menu = /* @__PURE__ */ defineComponent({
   props: {
     /** The ID its parts' IDs are derived from. Generated when absent. */
     id: String,
+    /**
+     * How many rows a list of `actions` shows at most: of a longer one the last row is a step
+     * that holds the rest. Those that delete something stand last then.
+     */
+    moreAfter: Number,
     /** What it offers, as data, in place of items written in it. */
     actions: { type: Array as PropType<readonly MenuAction<VNodeChild>[]> },
     /**
@@ -92,6 +97,7 @@ export const Menu = /* @__PURE__ */ defineComponent({
   emits: { "update:open": (_value: boolean) => true, action: (_action: MenuAction) => true },
   slots: Object as SlotsType<{ default?: (scope: { open: boolean }) => VNode[] }>,
   setup(props, { emit, slots }) {
+    const env = useConfig();
     const generatedId = useId();
     const contextTrigger = ref<HTMLElement | null>(null);
     const trigger = ref<HTMLElement | null>(null);
@@ -100,6 +106,7 @@ export const Menu = /* @__PURE__ */ defineComponent({
       () =>
         createMenuController({
           id: props.id ?? generatedId,
+          moreAfter: () => props.moreAfter,
           actions: () => props.actions,
           onAction: (action: MenuAction) => emit("action", action),
           open: () => props.open,
@@ -108,6 +115,8 @@ export const Menu = /* @__PURE__ */ defineComponent({
           highlightOnOpen: "first",
           triggerAction: "open",
           closedContent: "unmounted",
+          locale: () => env().locale,
+          strings: () => env().strings?.menu,
         }),
       (controller) => controller.cancelPending(),
     );

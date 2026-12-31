@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/hero-card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated b723bd0d717c990e
-import { feedCardStrings, semanticPart } from "@weiui/core";
+// @generated 8cf58ea696f0c886
+import { cssLength, feedCardStrings, semanticPart } from "@weiui/core";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { concat, math } from "./runtime/expr.js";
 import { el, slot, slotted, text } from "./runtime/render.js";
@@ -30,6 +30,7 @@ const family: Family = {
               slotted(x, "picture") ? "wui-hero-card--pictured" : undefined,
               slotted(x, "picture") && x.p("soft") ? "wui-hero-card--soft" : undefined,
               slotted(x, "leading") ? "wui-hero-card--led" : undefined,
+              slotted(x, "end") ? "wui-hero-card--ended" : undefined,
               !(slotted(x, "picture") || x.p("tint") !== undefined)
                 ? "wui-hero-card--plain"
                 : undefined,
@@ -37,7 +38,12 @@ const family: Family = {
                 ? undefined
                 : `wui-hero-card--${x.p("size")}`,
             ],
-            { s: { "--wui-hero-card-tint": x.p("tint") } },
+            {
+              s: {
+                "--wui-hero-card-tint": x.p("tint"),
+                "--wui-hero-card-leading": cssLength(x.p("leadingWidth") as never),
+              },
+            },
           );
         },
         (pl: Place) => {
@@ -86,18 +92,33 @@ const family: Family = {
             );
           } else {
           }
-          if (slotted(x, "eyebrow") || x.p("eyebrow") !== undefined) {
+          if (slotted(x, "end")) {
             el(
               x,
               pl,
               "12",
+              { m: ["div"], sl: ["end"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-hero-card__end"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "end");
+              },
+            );
+          } else {
+          }
+          if (slotted(x, "eyebrow") || x.p("eyebrow") !== undefined) {
+            el(
+              x,
+              pl,
+              "15",
               { m: ["div"], sl: ["eyebrow"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-hero-card__eyebrow"]);
               },
               (pl: Place) => {
                 slot(x, pl, "eyebrow", (pl: Place) => {
-                  text(x, pl, "14", x.p("eyebrow"));
+                  text(x, pl, "17", x.p("eyebrow"));
                 });
               },
             );
@@ -106,29 +127,47 @@ const family: Family = {
           el(
             x,
             pl,
-            "15",
+            "18",
             { t: (x: X) => `h${x.p("headingLevel") ?? ""}`, m: ["h{headingLevel}"], sl: ["title"] },
             (node: Element) => {
-              w(x, node, undefined, ["wui-hero-card__title"]);
+              w(x, node, undefined, [
+                "wui-hero-card__title",
+                slotted(x, "logo") ? "wui-sr-only" : undefined,
+              ]);
             },
             (pl: Place) => {
               slot(x, pl, "title", (pl: Place) => {
-                text(x, pl, "17", x.p("title"));
+                text(x, pl, "20", x.p("title"));
               });
             },
           );
+          if (slotted(x, "logo")) {
+            el(
+              x,
+              pl,
+              "22",
+              { m: ["div"], sl: ["logo"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-hero-card__logo"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "logo");
+              },
+            );
+          } else {
+          }
           if (slotted(x, "description") || x.p("description") !== undefined) {
             el(
               x,
               pl,
-              "19",
+              "25",
               { m: ["div"], sl: ["description"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-hero-card__description"]);
               },
               (pl: Place) => {
                 slot(x, pl, "description", (pl: Place) => {
-                  text(x, pl, "21", x.p("description"));
+                  text(x, pl, "27", x.p("description"));
                 });
               },
             );
@@ -138,7 +177,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "23",
+              "29",
               { m: ["div"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-hero-card__progress"], {
@@ -160,7 +199,7 @@ const family: Family = {
                 });
               },
               (pl: Place) => {
-                text(x, pl, "24", x.p("progressLabel"));
+                text(x, pl, "30", x.p("progressLabel"));
               },
             );
           } else {
@@ -169,7 +208,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "26",
+              "32",
               { m: ["div"], sl: ["actions"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-hero-card__actions"]);
@@ -184,7 +223,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "29",
+              "35",
               { m: ["div"], sl: ["default"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-hero-card__content"]);
@@ -206,6 +245,7 @@ const family: Family = {
       progress: [4],
       progressLabel: [2],
       size: [2, "lg"],
+      leadingWidth: [6],
       soft: [1, false],
       tint: [2],
     },
@@ -213,8 +253,10 @@ const family: Family = {
       picture: [["section", undefined, 1]],
       corner: [["section", undefined, 1]],
       leading: [["section", undefined, 1]],
+      end: [["section", undefined, 1]],
       eyebrow: [["section", undefined, 1]],
       title: [["section", undefined, 1]],
+      logo: [["section", undefined, 1]],
       description: [["section", undefined, 1]],
       actions: [["section", undefined, 1]],
       default: [["section", undefined, 1]],
@@ -251,9 +293,12 @@ export class WuiHeroCardElement extends WuiElement<WuiHeroCardEventMap> {
 
   /**
    * `lg` keeps a height of its own for its picture, by the window's. `md` is as tall as its
-   * words.
+   * words, with `leading` beside them in a narrow card too.
    */
   declare size: "md" | "lg";
+
+  /** How wide `leading` is; a number is pixels. Default: by the card's width. */
+  declare leadingWidth: string | number | undefined;
 
   /**
    * Its picture is a ground of colour and no more: blurred, for a cover shown whole in `leading`.

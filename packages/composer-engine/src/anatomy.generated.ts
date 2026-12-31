@@ -1110,6 +1110,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     attributes: {
       side: "side",
       wide: "wide",
+      backOnDismiss: "back-on-dismiss",
+      dirty: "dirty",
       wideFrom: "wide-from",
       dragFrom: "drag-from",
       modal: "modal",
@@ -1546,6 +1548,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     tag: "wui-menu",
     file: "menu",
     attributes: {
+      moreAfter: "more-after",
       side: "side",
       align: "align",
       offset: "offset",

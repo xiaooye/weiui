@@ -4,8 +4,10 @@
  */
 import {
   blueprint,
+  core,
   defined,
   el,
+  element,
   from,
   generatedId,
   or,
@@ -37,12 +39,18 @@ export const listGroup = blueprint({
           description:
             "The name over the items, theirs for a screen reader too; the `label` slot can stand in for it (a Heading).",
         },
+        arrived: {
+          type: "boolean",
+          description:
+            "The reader came for this group, from a link or a list of them: it is scrolled to the top of the view and its label marked for a moment, each time this turns true.",
+        },
         description: {
           type: "string",
           description:
             "What is said of them, under the items: what the settings do. The `description` slot can stand in for it.",
         },
       },
+      effects: [{ while: prop("arrived"), run: core("arriveAt", element("self"), "start") }],
       children: [
         when(labelled, [
           el("div", {

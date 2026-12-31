@@ -94,6 +94,8 @@ WuiListGroupElement	value
 WuiListGroupEventMap	type
 WuiListItemElement	value
 WuiListItemEventMap	type
+WuiMediaViewerElement	value
+WuiMediaViewerEventMap	type
 WuiMenuElement	value
 WuiMenuEventMap	type
 WuiMultiSelectElement	value
@@ -103,6 +105,8 @@ WuiPaginationEventMap	type
 WuiPopoverElement	value
 WuiPopoverEventMap	type
 WuiPortalElement	value
+WuiPosterCardElement	value
+WuiPosterCardEventMap	type
 WuiProgressBarElement	value
 WuiProgressBarEventMap	type
 WuiProseElement	value
@@ -117,6 +121,8 @@ WuiSearchInputElement	value
 WuiSearchInputEventMap	type
 WuiSelectElement	value
 WuiSelectEventMap	type
+WuiShelfElement	value
+WuiShelfEventMap	type
 WuiSidebarElement	value
 WuiSidebarEventMap	type
 WuiSidebarSubMenuElement	value
@@ -218,6 +224,7 @@ defineLink	value
 defineList	value
 defineListGroup	value
 defineListItem	value
+defineMediaViewer	value
 defineMenu	value
 defineMotionPresence	value
 defineMotionShift	value
@@ -225,6 +232,7 @@ defineMultiSelect	value
 definePagination	value
 definePopover	value
 definePortal	value
+definePosterCard	value
 defineProgressBar	value
 defineProse	value
 defineRadioGroup	value
@@ -232,6 +240,7 @@ defineRating	value
 defineScrollArea	value
 defineSearchInput	value
 defineSelect	value
+defineShelf	value
 defineSidebar	value
 defineSidebarSubMenu	value
 defineSkeleton	value

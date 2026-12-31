@@ -1,0 +1,320 @@
+/*
+ * Pictures as large as the room they are looked at in. A picture's place is worked out here, from
+ * its shape and the size of its slide, before the picture is there. Core writes the `transform` of
+ * the track and of the picture as a finger moves; `data-glide` is there while they come to rest.
+ */
+@layer wui-elements {
+  .wui-media-viewer {
+    --wui-media-viewer-gap: 32px;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    overflow: clip;
+    color: oklch(1 0 0);
+    color-scheme: dark;
+  }
+  .wui-media-viewer:focus {
+    outline: none;
+  }
+  /* In a dialog as large as the window it reaches the window's edges, and as it is pulled away what
+     it was opened from is seen behind it. */
+  .wui-dialog__content--screen:has(.wui-media-viewer) {
+    padding: 0;
+    background-color: transparent;
+  }
+  .wui-dialog__content--screen:has(.wui-media-viewer) .wui-media-viewer {
+    flex: 1;
+  }
+  .wui-media-viewer__backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: oklch(0.1 0 0);
+  }
+  .wui-media-viewer__stage {
+    grid-area: 1 / 1;
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  .wui-media-viewer:not([data-layout="strip"]) > .wui-media-viewer__stage {
+    overflow: clip;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .wui-media-viewer[data-large] > .wui-media-viewer__stage {
+    cursor: grab;
+  }
+  .wui-media-viewer__track {
+    position: absolute;
+    inset: 0;
+    transform: translate3d(
+      calc(-1 * var(--wui-media-viewer-at, 0) * (100% + var(--wui-media-viewer-gap))),
+      0,
+      0
+    );
+    will-change: transform;
+  }
+  .wui-media-viewer__slide {
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--wui-media-viewer-slide, 0) * (100% + var(--wui-media-viewer-gap)));
+    inline-size: 100%;
+    container-type: size;
+  }
+  .wui-media-viewer__zoom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: 100%;
+  }
+  .wui-media-viewer[data-rtl] .wui-media-viewer__zoom {
+    flex-direction: row-reverse;
+  }
+  .wui-media-viewer__slide[data-current] > .wui-media-viewer__zoom {
+    will-change: transform;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-media-viewer :is(.wui-media-viewer__track, .wui-media-viewer__zoom)[data-glide] {
+      transition: transform 320ms cubic-bezier(0.22, 0.8, 0.24, 1);
+    }
+  }
+  /* As large as fits, alone or beside another. */
+  .wui-media-viewer__frame {
+    position: relative;
+    flex: none;
+    inline-size: min(
+      100cqi *
+      var(--wui-media-viewer-share, 1),
+      100cqb *
+      var(--wui-media-viewer-ratio, 0.67)
+    );
+    aspect-ratio: var(--wui-media-viewer-ratio, 0.67);
+  }
+  .wui-media-viewer__frame > :where(:not(.wui-media-viewer__overlay)) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    object-fit: contain;
+  }
+  .wui-media-viewer__overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .wui-media-viewer .wui-media-viewer__retry {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: 56px;
+    block-size: 56px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 1.5rem;
+    color: inherit;
+    background-color: oklch(1 0 0 / 0.16);
+    cursor: pointer;
+  }
+
+  /* One below the other, at the width of the column. What is not on the page has its room. */
+  .wui-media-viewer[data-layout="strip"] > .wui-media-viewer__stage {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;
+  }
+  .wui-media-viewer[data-layout="strip"] .wui-media-viewer__frame {
+    inline-size: min(100%, var(--wui-media-viewer-column, 48rem));
+    margin-inline: auto;
+    margin-block-end: var(--wui-media-viewer-row-gap, 0px);
+  }
+  .wui-media-viewer__space {
+    box-sizing: content-box;
+    inline-size: min(100%, var(--wui-media-viewer-column, 48rem));
+    margin-inline: auto;
+    padding-block-end: calc(
+      var(--wui-media-viewer-count, 0) *
+      var(--wui-media-viewer-row-gap, 0px)
+    );
+  }
+  .wui-media-viewer__space::before {
+    content: "";
+    display: block;
+    padding-block-end: calc(var(--wui-media-viewer-tall, 0) * 100%);
+  }
+
+  /* What lies over the pictures: a finger between the buttons reaches the picture below. */
+  .wui-media-viewer__bar {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    pointer-events: none;
+    padding-inline: max(var(--wui-spacing-2), env(safe-area-inset-left, 0px))
+      max(var(--wui-spacing-2), env(safe-area-inset-right, 0px));
+  }
+  .wui-media-viewer__bar :is(button, a[href], input, [role="button"]) {
+    pointer-events: auto;
+  }
+  .wui-media-viewer__bar--top {
+    align-self: start;
+    padding-block: max(var(--wui-spacing-2), env(safe-area-inset-top, 0px)) var(--wui-spacing-8);
+    background: linear-gradient(to bottom, oklch(0 0 0 / 0.6), transparent);
+  }
+  .wui-media-viewer__bar--bottom {
+    align-self: end;
+    flex-direction: column;
+    gap: var(--wui-spacing-2);
+    padding-block: var(--wui-spacing-8) max(var(--wui-spacing-3), env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to top, oklch(0 0 0 / 0.66), transparent);
+  }
+  .wui-media-viewer__bar--bottom:empty {
+    display: none;
+  }
+  .wui-media-viewer:not([data-bars]) > :is(.wui-media-viewer__bar, .wui-media-viewer__turn),
+  .wui-media-viewer[data-leaving] > :is(.wui-media-viewer__bar, .wui-media-viewer__turn) {
+    opacity: 0;
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-media-viewer > :is(.wui-media-viewer__bar, .wui-media-viewer__turn) {
+      transition:
+        opacity var(--wui-motion-duration-fast) var(--wui-motion-easing-standard),
+        visibility var(--wui-motion-duration-fast);
+    }
+  }
+  .wui-media-viewer__count {
+    margin-inline: var(--wui-spacing-2) auto;
+    font-size: var(--wui-font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .wui-media-viewer__actions {
+    display: flex;
+    align-items: center;
+  }
+  .wui-media-viewer__button {
+    display: grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    color: inherit;
+    background-color: transparent;
+    cursor: pointer;
+  }
+  .wui-media-viewer__button > svg {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+  @media (hover: hover) {
+    .wui-media-viewer__button:hover {
+      background-color: oklch(1 0 0 / 0.16);
+    }
+  }
+  .wui-media-viewer :is(button, input):focus-visible {
+    outline: 3px solid oklch(1 0 0);
+    outline-offset: -3px;
+  }
+  .wui-media-viewer__stage:focus-visible {
+    outline: 3px solid oklch(1 0 0 / 0.6);
+    outline-offset: -3px;
+  }
+
+  /* The next one is on the side it comes from, whatever way the page itself is written. */
+  .wui-media-viewer__turn {
+    grid-area: 1 / 1;
+    place-self: center start;
+    margin-inline: var(--wui-spacing-2);
+    background-color: oklch(0 0 0 / 0.4);
+  }
+  .wui-media-viewer > .wui-media-viewer__turn {
+    direction: ltr;
+    justify-self: left;
+  }
+  .wui-media-viewer:not([data-rtl]) > .wui-media-viewer__turn--next,
+  .wui-media-viewer[data-rtl] > .wui-media-viewer__turn:not(.wui-media-viewer__turn--next) {
+    justify-self: right;
+  }
+  .wui-media-viewer:not([data-rtl]) > .wui-media-viewer__turn--next > svg,
+  .wui-media-viewer[data-rtl] > .wui-media-viewer__turn:not(.wui-media-viewer__turn--next) > svg {
+    rotate: 180deg;
+  }
+  .wui-media-viewer__turn:disabled {
+    display: none;
+  }
+  @media (hover: none) {
+    .wui-media-viewer__turn {
+      display: none;
+    }
+  }
+
+  .wui-media-viewer__caption {
+    max-inline-size: 44rem;
+    max-block-size: 30svh;
+    overflow-y: auto;
+    padding-inline: var(--wui-spacing-2);
+    font-size: var(--wui-font-size-sm);
+    line-height: var(--wui-font-lineHeight-relaxed);
+    overflow-wrap: anywhere;
+    text-align: center;
+    pointer-events: auto;
+  }
+  /* The one that is looked at stands in the middle, and the others go along with it. */
+  .wui-media-viewer__rail {
+    position: relative;
+    inline-size: 100%;
+    block-size: 60px;
+    overflow: clip;
+  }
+  .wui-media-viewer__thumb {
+    position: absolute;
+    inset-block: 2px;
+    left: calc(50% - 22px);
+    inline-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--wui-shape-radius-sm);
+    overflow: hidden;
+    font: inherit;
+    font-size: var(--wui-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    background-color: oklch(1 0 0 / 0.14);
+    opacity: 0.55;
+    transform: translateX(calc(var(--wui-media-viewer-off, 0) * 48px));
+    cursor: pointer;
+  }
+  .wui-media-viewer__thumb[aria-current] {
+    opacity: 1;
+    box-shadow: inset 0 0 0 2px oklch(1 0 0);
+  }
+  .wui-media-viewer__thumb > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-media-viewer__thumb {
+      transition:
+        transform 240ms cubic-bezier(0.22, 0.8, 0.24, 1),
+        opacity var(--wui-motion-duration-fast);
+    }
+  }
+  .wui-media-viewer__scrub {
+    inline-size: min(100%, 40rem);
+    block-size: 44px;
+    margin: 0;
+    accent-color: oklch(1 0 0);
+  }
+  .wui-media-viewer[data-rtl] .wui-media-viewer__scrub {
+    direction: rtl;
+  }
+}

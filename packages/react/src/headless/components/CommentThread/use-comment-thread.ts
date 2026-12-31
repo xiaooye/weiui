@@ -17,6 +17,10 @@ export interface UseCommentThreadOptions {
   label?: string;
   /** How many levels are open until the reader folds or opens one. Default: all. */
   openLevels?: number;
+  /** Whether only the first answer to a comment shows until the reader opens the rest. */
+  firstReply?: boolean;
+  /** A press on an author's name, in place of following their link here. */
+  onAuthor?: (comment: ThreadComment) => void;
   /** What is folded (`true`) or opened (`false`) at first, by the comment's ID. */
   defaultFolds?: Readonly<Record<string, boolean>>;
   /** What is folded or opened, when the owner holds it. */
@@ -27,6 +31,10 @@ export interface UseCommentThreadOptions {
   defaultSort?: string;
   sort?: string;
   onSortChange?: (sort: string) => void;
+  defaultBranch?: string;
+  /** The comment whose branch shows alone, by its ID; an empty text for all of them. */
+  branch?: string;
+  onBranchChange?: (branch: string) => void;
   /** Brings the answers a comment does not hold yet (`more`), by its ID. */
   onLoadMore?: (id: string) => void;
   /** Called as the end comes near: time to load more comments. */
@@ -49,6 +57,7 @@ export function useCommentThread(options: UseCommentThreadOptions): CommentThrea
   useOwnerHeldDiagnostics("CommentThread", options, [
     ["folds", "onFoldsChange"],
     ["sort", "onSortChange"],
+    ["branch", "onBranchChange"],
   ]);
   const text = useLocalizedOptions("commentThread");
   const [controller] = useCoreController(() =>
@@ -57,6 +66,10 @@ export function useCommentThread(options: UseCommentThreadOptions): CommentThrea
       comments: () => latest.current.comments,
       label: () => latest.current.label,
       openLevels: () => latest.current.openLevels,
+      firstReply: () => latest.current.firstReply,
+      get onAuthor() {
+        return latest.current.onAuthor;
+      },
       defaultFolds: options.defaultFolds,
       folds: () => latest.current.folds,
       onFoldsChange: (next) => latest.current.onFoldsChange?.(next),
@@ -64,6 +77,9 @@ export function useCommentThread(options: UseCommentThreadOptions): CommentThrea
       defaultSort: options.defaultSort,
       sort: () => latest.current.sort,
       onSortChange: (next) => latest.current.onSortChange?.(next),
+      defaultBranch: options.defaultBranch,
+      branch: () => latest.current.branch,
+      onBranchChange: (next) => latest.current.onBranchChange?.(next),
       onLoadMore: (id) => latest.current.onLoadMore?.(id),
       onReachEnd: () => latest.current.onReachEnd?.(),
       // Read as it is now: without one a comment's height is told from its text.
