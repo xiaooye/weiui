@@ -86,6 +86,21 @@ export const EXCEPTIONS = [
     reason: "React's DataTable marks its rows (hand-written).",
     evidence: `${REACT}/DataTable/DataTable.tsx`,
   },
+  {
+    attribute: "data-wui-room",
+    reason: "Written by the application, on any element of its own.",
+    evidence: "packages/core/src/rooms.ts",
+  },
+  {
+    attribute: "data-wui-show-from",
+    reason: "Written by the application, on any element of its own.",
+    evidence: "packages/core/src/rooms.ts",
+  },
+  {
+    attribute: "data-wui-show-until",
+    reason: "Written by the application, on any element of its own.",
+    evidence: "packages/core/src/rooms.ts",
+  },
   // Written by Core at run time outside any part's props, so the specification does not record it.
   {
     attribute: "data-wui-layer",

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 82bbc5fbb104a889
+// @generated 763a5d14ba5384e6
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -10,12 +10,17 @@ import type { SvelteHTMLElements } from "svelte/elements";
 export interface CardProps
   extends Omit<
     SvelteHTMLElements["div"],
-    "children" | "tint" | "scheme" | "flush" | "variant" | "picture" | "child"
+    "children" | "tint" | "scheme" | "padding" | "flush" | "variant" | "picture" | "child"
   > {
   /** A color that shines over it from the corner that faces the light: a service's, a cover's. */
   tint?: string;
   /** `dark`: a card that is dark on a light page as well, for what is shown by its own light. */
   scheme?: "dark";
+  /**
+   * `none`: the card has no padding of its own, for content that brings its own. Unlike `flush`,
+   * it does not cut what it holds.
+   */
+  padding?: "none";
   /**
    * What it holds reaches its edges and is cut by its corners, such as a map or a frame. The card
    * has no padding then.

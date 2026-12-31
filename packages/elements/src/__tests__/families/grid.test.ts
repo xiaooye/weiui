@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 51b651610523d620
+// @generated 8f47618ae45a8f9b
 import { defineGrid } from "../../grid";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
@@ -24,6 +24,7 @@ visualTests("Grid", defineGrid, {
     alignItems: ["align-items", null],
     justifyContent: ["justify-content", null],
     alignContent: ["align-content", null],
+    at: ["at", null],
     inline: ["inline", null],
   },
   cases: [
@@ -1017,6 +1018,23 @@ visualTests("Grid", defineGrid, {
           "data-align-content": "space-evenly",
         },
         style: {},
+      },
+    },
+    {
+      attributes: {
+        at: '{"sm":{"gap":4,"columns":2,"columnSpan":2,"grow":1},"xl":{"rowGap":6,"alignItems":"center"}}',
+      },
+      written: {
+        classes: ["wui-grid"],
+        attributes: { "data-wui-component": "grid", "data-part": "root", "data-at": "sm xl" },
+        style: {
+          "grid-template-columns":
+            "var(--wui-below-sm, none) var(--wui-from-sm, repeat(2, minmax(0, 1fr)))",
+          "row-gap":
+            "var(--wui-below-sm, normal) var(--wui-from-sm, var(--wui-below-xl, var(--wui-spacing-4))) var(--wui-from-xl, var(--wui-spacing-6))",
+          "column-gap": "var(--wui-below-sm, normal) var(--wui-from-sm, var(--wui-spacing-4))",
+          "align-items": "var(--wui-below-xl, normal) var(--wui-from-xl, center)",
+        },
       },
     },
     {

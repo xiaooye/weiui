@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/virtual-list.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8c5cfa4c5f796c70
+// @generated 3070428890631784
 import {
   createVirtualListController,
   type RowKey,
@@ -58,6 +58,7 @@ const VirtualListComponent = /* @__PURE__ */ defineComponent({
     /** What the rows are, for a screen reader. */
     label: String,
   },
+  emits: { reachEnd: () => true },
   slots: Object as SlotsType<{
     default?: (scope: {
       index: NonNullable<
@@ -71,7 +72,7 @@ const VirtualListComponent = /* @__PURE__ */ defineComponent({
         : never;
     }) => VNode[];
   }>,
-  setup(props, { attrs, slots, expose }) {
+  setup(props, { attrs, emit, slots, expose }) {
     const scrollArea = ScrollAreaContext.optional();
     const element = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
@@ -95,6 +96,7 @@ const VirtualListComponent = /* @__PURE__ */ defineComponent({
         label: () => props.label ?? (attrs["aria-label"] as string | undefined),
         area: () => scrollArea?.read(),
         direction: readDirection,
+        onReachEnd: () => emit("reachEnd"),
       }),
     );
     VirtualListContext.provide(binding);

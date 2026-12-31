@@ -1,0 +1,357 @@
+/*
+ * Rooms: layout by the room a component stands in (`ROOM_SIZES` and `at`, `@weiui/core`'s
+ * `rooms.ts`). The content of the shell's main region and panes, of a dialog and of a drawer is a
+ * room; `data-wui-room` makes one of any element as wide as what it stands in (what it holds no
+ * longer widens it). Outside every room the window's width counts.
+ */
+@layer wui-utilities {
+  .wui-app-shell__main,
+  .wui-app-shell__pane-body,
+  .wui-dialog__content,
+  .wui-drawer,
+  [data-wui-room] {
+    container: wui-room / inline-size;
+  }
+
+  /*
+   * Which sizes the room of an element with `at` reaches. `initial` has `var()` take its fallback,
+   * nothing at all leaves it out: `var(--wui-from-md, 2rem)` is 2rem from md up, and nothing below.
+   */
+  [data-at] {
+    --wui-from-sm: ;
+    --wui-from-md: ;
+    --wui-from-lg: ;
+    --wui-from-xl: ;
+    --wui-from-2xl: ;
+    --wui-from-3xl: ;
+    --wui-below-sm: initial;
+    --wui-below-md: initial;
+    --wui-below-lg: initial;
+    --wui-below-xl: initial;
+    --wui-below-2xl: initial;
+    --wui-below-3xl: initial;
+  }
+  @media (width >= 640px) {
+    [data-at] {
+      --wui-from-sm: initial;
+      --wui-below-sm: ;
+    }
+  }
+  @media (width >= 768px) {
+    [data-at] {
+      --wui-from-md: initial;
+      --wui-below-md: ;
+    }
+  }
+  @media (width >= 1024px) {
+    [data-at] {
+      --wui-from-lg: initial;
+      --wui-below-lg: ;
+    }
+  }
+  @media (width >= 1280px) {
+    [data-at] {
+      --wui-from-xl: initial;
+      --wui-below-xl: ;
+    }
+  }
+  @media (width >= 1536px) {
+    [data-at] {
+      --wui-from-2xl: initial;
+      --wui-below-2xl: ;
+    }
+  }
+  @media (width >= 2048px) {
+    [data-at] {
+      --wui-from-3xl: initial;
+      --wui-below-3xl: ;
+    }
+  }
+
+  /* In a room the window's width counts for nothing: from the start again. */
+  @container wui-room (inline-size >= 0px) {
+    [data-at] {
+      --wui-from-sm: ;
+      --wui-from-md: ;
+      --wui-from-lg: ;
+      --wui-from-xl: ;
+      --wui-from-2xl: ;
+      --wui-from-3xl: ;
+      --wui-below-sm: initial;
+      --wui-below-md: initial;
+      --wui-below-lg: initial;
+      --wui-below-xl: initial;
+      --wui-below-2xl: initial;
+      --wui-below-3xl: initial;
+    }
+  }
+  @container wui-room (inline-size >= 640px) {
+    [data-at] {
+      --wui-from-sm: initial;
+      --wui-below-sm: ;
+    }
+  }
+  @container wui-room (inline-size >= 768px) {
+    [data-at] {
+      --wui-from-md: initial;
+      --wui-below-md: ;
+    }
+  }
+  @container wui-room (inline-size >= 1024px) {
+    [data-at] {
+      --wui-from-lg: initial;
+      --wui-below-lg: ;
+    }
+  }
+  @container wui-room (inline-size >= 1280px) {
+    [data-at] {
+      --wui-from-xl: initial;
+      --wui-below-xl: ;
+    }
+  }
+  @container wui-room (inline-size >= 1536px) {
+    [data-at] {
+      --wui-from-2xl: initial;
+      --wui-below-2xl: ;
+    }
+  }
+  @container wui-room (inline-size >= 2048px) {
+    [data-at] {
+      --wui-from-3xl: initial;
+      --wui-below-3xl: ;
+    }
+  }
+
+  /*
+   * Shown only from a size up, or only below it; whatever else says how it is displayed. The window
+   * is asked only for what is in no room.
+   */
+  @media (width < 640px) {
+    [data-wui-show-from="sm"]:not(
+      :is(
+          .wui-app-shell__main,
+          .wui-app-shell__pane-body,
+          .wui-dialog__content,
+          .wui-drawer,
+          [data-wui-room]
+        )
+        *
+    ) {
+      display: none !important;
+    }
+  }
+  @container wui-room (inline-size < 640px) {
+    [data-wui-show-from="sm"] {
+      display: none !important;
+    }
+  }
+  @media (width >= 640px) {
+    [data-wui-show-until="sm"]:not(
+      :is(
+          .wui-app-shell__main,
+          .wui-app-shell__pane-body,
+          .wui-dialog__content,
+          .wui-drawer,
+          [data-wui-room]
+        )
+        *
+    ) {
+      display: none !important;
+    }
+  }
+  @container wui-room (inline-size >= 640px) {
+    [data-wui-show-until="sm"] {
+      display: none !important;
+    }
+  }
+  @media (width < 768px) {
+    [data-wui-show-from="md"]:not(
+      :is(
+          .wui-app-shell__main,
+          .wui-app-shell__pane-body,
+          .wui-dialog__content,
+          .wui-drawer,
+          [data-wui-room]
+        )
+        *
+    ) {
+      display: none !important;
+    }
+  }
+  @container wui-room (inline-size < 768px) {
+    [data-wui-show-from="md"] {
+      display: none !important;
+    }
+  }
+  @media (width >= 768px) {
+    [data-wui-show-until="md"]:not(
+      :is(
+          .wui-app-shell__main,
+          .wui-app-shell__pane-body,
+          .wui-dialog__content,
+          .wui-drawer,
+          [data-wui-room]
+        )
+        *
+    ) {
+      display: none !important;
+    }
+  }
+  @container wui-room (inline-size >= 768px) {
+    [data-wui-show-until="md"] {
+      display: none !important;
+    }
+  }
+  @media (width < 1024px) {
+    [data-wui-show-from="lg"]:not(
+      :is(
+          .wui-app-shell__main,
+          .wui-app-shell__pane-body,
+          .wui-dialog__content,
+          .wui-drawer,
+          [data-wui-room]
+        )
+        *
+    ) {
+      display: none !important;
+    }
+  }
+  @container wui-room (inline-size < 1024px) {
+    [data-wui-show-from="lg"] {
+      display: none !important;
+    }
+  }
+  @media (width >= 1024px) {
+    [data-wui-show-until="lg"]:not(
+      :is(
+          .wui-app-shell__main,
+          .wui-app-shell__pane-body,
+          .wui-dialog__content,
+          .wui-drawer,
+          [data-wui-room]
+        )
+        *
+    ) {
+      display: none !important;
+    }
+  }
+  @container wui-room (inline-size >= 1024px) {
+    [data-wui-show-until="lg"] {
+      display: none !important;
+    }
+  }
+  @media (width < 1280px) {
+    [data-wui-show-from="xl"]:not(
+      :is(
+          .wui-app-shell__main,
+          .wui-app-shell__pane-body,
+          .wui-dialog__content,
+          .wui-drawer,
+          [data-wui-room]
+        )
+        *
+    ) {
+      display: none !important;
+    }
+  }
+  @container wui-room (inline-size < 1280px) {
+    [data-wui-show-from="xl"] {
+      display: none !important;
+    }
+  }
+  @media (width >= 1280px) {
+    [data-wui-show-until="xl"]:not(
+      :is(
+          .wui-app-shell__main,
+          .wui-app-shell__pane-body,
+          .wui-dialog__content,
+          .wui-drawer,
+          [data-wui-room]
+        )
+        *
+    ) {
+      display: none !important;
+    }
+  }
+  @container wui-room (inline-size >= 1280px) {
+    [data-wui-show-until="xl"] {
+      display: none !important;
+    }
+  }
+  @media (width < 1536px) {
+    [data-wui-show-from="2xl"]:not(
+      :is(
+          .wui-app-shell__main,
+          .wui-app-shell__pane-body,
+          .wui-dialog__content,
+          .wui-drawer,
+          [data-wui-room]
+        )
+        *
+    ) {
+      display: none !important;
+    }
+  }
+  @container wui-room (inline-size < 1536px) {
+    [data-wui-show-from="2xl"] {
+      display: none !important;
+    }
+  }
+  @media (width >= 1536px) {
+    [data-wui-show-until="2xl"]:not(
+      :is(
+          .wui-app-shell__main,
+          .wui-app-shell__pane-body,
+          .wui-dialog__content,
+          .wui-drawer,
+          [data-wui-room]
+        )
+        *
+    ) {
+      display: none !important;
+    }
+  }
+  @container wui-room (inline-size >= 1536px) {
+    [data-wui-show-until="2xl"] {
+      display: none !important;
+    }
+  }
+  @media (width < 2048px) {
+    [data-wui-show-from="3xl"]:not(
+      :is(
+          .wui-app-shell__main,
+          .wui-app-shell__pane-body,
+          .wui-dialog__content,
+          .wui-drawer,
+          [data-wui-room]
+        )
+        *
+    ) {
+      display: none !important;
+    }
+  }
+  @container wui-room (inline-size < 2048px) {
+    [data-wui-show-from="3xl"] {
+      display: none !important;
+    }
+  }
+  @media (width >= 2048px) {
+    [data-wui-show-until="3xl"]:not(
+      :is(
+          .wui-app-shell__main,
+          .wui-app-shell__pane-body,
+          .wui-dialog__content,
+          .wui-drawer,
+          [data-wui-room]
+        )
+        *
+    ) {
+      display: none !important;
+    }
+  }
+  @container wui-room (inline-size >= 2048px) {
+    [data-wui-show-until="3xl"] {
+      display: none !important;
+    }
+  }
+}

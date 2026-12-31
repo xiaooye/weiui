@@ -1,6 +1,14 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated bb3f1b2f4be424e0
-import { type SpacingInset, semanticPart, spacingInset } from "@weiui/core";
+// @generated e4de61c61402c311
+import {
+  atGap,
+  atInset,
+  atSizes,
+  atValue,
+  type SpacingInset,
+  type StackAt,
+  semanticPart,
+} from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { addStyle } from "../binding/part-props";
@@ -115,6 +123,14 @@ export const Stack = /* @__PURE__ */ defineComponent({
       >,
     },
     /**
+     * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+     * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
+     * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+     * comes from the next smaller one, then from the component's own props. It may set
+     * `direction`, `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`.
+     */
+    at: { type: Object as PropType<StackAt> },
+    /**
      * Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than
      * as a block (`display: flex`).
      */
@@ -138,6 +154,7 @@ export const Stack = /* @__PURE__ */ defineComponent({
           {
             ...semanticPart("stack", "root"),
             ...attrs,
+            "data-at": atSizes(props.at),
             "data-direction": props.direction,
             "data-wrap": props.wrap,
             "data-gap": props.gap,
@@ -150,8 +167,14 @@ export const Stack = /* @__PURE__ */ defineComponent({
             class: ["wui-stack", props.tone === "dark" && "dark", attrs.class],
           },
           {
-            "padding-inline": spacingInset(props.paddingInline),
-            "padding-block": spacingInset(props.paddingBlock),
+            "padding-inline": atInset(props.at, "paddingInline", props.paddingInline),
+            "padding-block": atInset(props.at, "paddingBlock", props.paddingBlock),
+            "row-gap": atGap(props.at, "rowGap", props.rowGap, props.gap),
+            "column-gap": atGap(props.at, "columnGap", props.columnGap, props.gap),
+            "flex-direction": atValue(props.at, "direction", props.direction, "column"),
+            "flex-wrap": atValue(props.at, "wrap", props.wrap, "nowrap"),
+            "align-items": atValue(props.at, "alignItems", props.alignItems, "normal"),
+            "justify-content": atValue(props.at, "justifyContent", props.justifyContent, "normal"),
           },
         ),
       );

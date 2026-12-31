@@ -41,6 +41,11 @@ export interface UseVirtualListOptions {
   label?: string;
   /** The scroll area it is in. */
   area?: ScrollAreaController;
+  /**
+   * Called as the rows on the page come within a few of the last: time to load more. Once for each
+   * `count`.
+   */
+  onReachEnd?: () => void;
 }
 
 /**
@@ -54,6 +59,7 @@ export function useVirtualList(options: UseVirtualListOptions): VirtualListContr
   const [controller] = useCoreController(() =>
     createVirtualListController({
       count: () => latest.current.count,
+      onReachEnd: () => latest.current.onReachEnd?.(),
       // Read as they are now: a list without keys goes by its indices.
       get getKey() {
         return latest.current.getKey;

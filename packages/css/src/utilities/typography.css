@@ -65,6 +65,14 @@
     transform-origin: 50% 50%;
   }
 
+  .wui-wrap-anywhere {
+    overflow-wrap: anywhere;
+  }
+  .wui-wrap-pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   .wui-truncate {
     display: block;
     max-inline-size: 100%;

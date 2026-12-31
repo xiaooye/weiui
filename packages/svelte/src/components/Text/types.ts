@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated c92bb1a32cbb819d
+// @generated 6a4ec32a57384a43
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -7,7 +7,17 @@ import type { SvelteHTMLElements } from "svelte/elements";
 export interface TextProps
   extends Omit<
     SvelteHTMLElements["div"],
-    "children" | "size" | "color" | "weight" | "leading" | "numeric" | "lines" | "focus" | "as"
+    | "children"
+    | "size"
+    | "color"
+    | "weight"
+    | "leading"
+    | "numeric"
+    | "lines"
+    | "wrap"
+    | "align"
+    | "focus"
+    | "as"
   > {
   /** Its size on the type scale. */
   size?: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "4xl";
@@ -26,6 +36,13 @@ export interface TextProps
    * the page and a copy still have all of it.
    */
   lines?: number;
+  /**
+   * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+   * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+   */
+  wrap?: "anywhere" | "pre-wrap";
+  /** The side its lines are set on, in the direction of the text. */
+  align?: "start" | "center" | "end";
   /**
    * For a line among others that take turns (a song's lyrics): `false` draws it faint and at
    * three quarters of its size, `true` brings it back, and it takes the room of its full size

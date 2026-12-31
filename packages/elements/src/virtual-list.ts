@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/virtual-list.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e04dd4b74e7c412e
+// @generated ec1aaddc468d4697
 import {
   type RowKey,
   readDirection,
@@ -26,7 +26,13 @@ import { binding } from "./runtime/models.js";
 import { el, list } from "./runtime/render.js";
 
 /** The events `<wui-virtual-list>` and its parts dispatch. */
-export interface WuiVirtualListEventMap extends HTMLElementEventMap {}
+export interface WuiVirtualListEventMap extends HTMLElementEventMap {
+  /**
+   * VirtualList's `reachEnd`, dispatched on its element; it bubbles. The detail is what Core
+   * reports with it.
+   */
+  reachEnd: CustomEvent<unknown>;
+}
 
 /** VirtualList's plan, compiled: its parts, its models and its controller. */
 const family: Family = {
@@ -143,6 +149,7 @@ const family: Family = {
       label: () => x.p("label") ?? attr(x, "aria-label"),
       area: () => ctx(x, "wui-scroll-area"),
       direction: readDirection,
+      onReachEnd: (d?: unknown) => x.emit("reachEnd", d),
     } as never),
   cb: binding,
   names: ["aria-label"],

@@ -1,6 +1,16 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated f9e20b13e0b452b9
-import { cssValue, gridTracks, type SpacingInset, semanticPart, spacingInset } from "@weiui/core";
+// @generated b57b4430ac922b88
+import {
+  atGap,
+  atInset,
+  atSizes,
+  atTracks,
+  atValue,
+  cssValue,
+  type GridAt,
+  type SpacingInset,
+  semanticPart,
+} from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { addStyle } from "../binding/part-props";
@@ -166,6 +176,15 @@ export const Grid = /* @__PURE__ */ defineComponent({
       >,
     },
     /**
+     * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+     * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
+     * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+     * comes from the next smaller one, then from the component's own props. It may set the
+     * columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`,
+     * `alignItems` and `justifyContent`.
+     */
+    at: { type: Object as PropType<GridAt> },
+    /**
      * Whether it lays out inline with the text around it, CSS `display: inline-grid`, rather than
      * as a block (`display: grid`).
      */
@@ -187,6 +206,7 @@ export const Grid = /* @__PURE__ */ defineComponent({
           {
             ...semanticPart("grid", "root"),
             ...attrs,
+            "data-at": atSizes(props.at),
             "data-auto-flow": props.autoFlow,
             "data-gap": props.gap,
             "data-row-gap": props.rowGap,
@@ -205,13 +225,23 @@ export const Grid = /* @__PURE__ */ defineComponent({
             ],
           },
           {
-            "grid-template-columns": gridTracks(props.templateColumns, props.columns),
-            "grid-template-rows": gridTracks(props.templateRows, props.rows),
+            "grid-template-columns": atTracks(
+              props.at,
+              "columns",
+              props.templateColumns,
+              props.columns,
+            ),
+            "grid-template-rows": atTracks(props.at, "rows", props.templateRows, props.rows),
             "grid-template-areas": cssValue(props.templateAreas),
             "grid-auto-columns": cssValue(props.autoColumns),
             "grid-auto-rows": cssValue(props.autoRows),
-            "padding-inline": spacingInset(props.paddingInline),
-            "padding-block": spacingInset(props.paddingBlock),
+            "padding-inline": atInset(props.at, "paddingInline", props.paddingInline),
+            "padding-block": atInset(props.at, "paddingBlock", props.paddingBlock),
+            "row-gap": atGap(props.at, "rowGap", props.rowGap, props.gap),
+            "column-gap": atGap(props.at, "columnGap", props.columnGap, props.gap),
+            "justify-items": atValue(props.at, "justifyItems", props.justifyItems, "normal"),
+            "align-items": atValue(props.at, "alignItems", props.alignItems, "normal"),
+            "justify-content": atValue(props.at, "justifyContent", props.justifyContent, "normal"),
           },
         ),
       );

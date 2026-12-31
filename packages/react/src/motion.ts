@@ -3,11 +3,13 @@
 import type { MotionMode, MotionPreference } from "@weiui/core/motion";
 import {
   createPresenceMotion,
+  createShift,
   type PresenceMotionOptions,
   readMotionMode,
   watchMotionMode,
 } from "@weiui/core/motion-dom";
 import {
+  Component,
   cloneElement,
   type ReactElement,
   type Ref,
@@ -20,6 +22,7 @@ import { mergeRefs } from "./headless/utils/merge-refs";
 
 export * from "@weiui/core/motion";
 export * from "@weiui/core/motion-dom";
+export * from "./presence-group";
 
 /** A mounted node's current effective preference. Server and first render are static. */
 export function useMotionPreference(
@@ -113,4 +116,57 @@ export function Presence({
   }, []);
 
   return present || retained ? cloneElement(children, { ref }) : null;
+}
+
+export interface ShiftProps {
+  /** One host element, or component forwarding its ref to an HTMLElement, whose children glide. */
+  children: ReactElement<{ ref?: Ref<HTMLElement> }>;
+}
+
+/**
+ * Around one element: as an update moves that element's children, those that stay glide from where
+ * they were to where they are now. One on its way goes on from where it is. Nothing moves so under
+ * reduced motion.
+ */
+export class Shift extends Component<ShiftProps> {
+  private node: HTMLElement | null = null;
+  private shift: { node: HTMLElement; run: ReturnType<typeof createShift> } | undefined;
+  private childRef: Ref<HTMLElement> | undefined;
+  private readonly own = (node: HTMLElement | null) => {
+    this.node = node;
+  };
+  private ref: Ref<HTMLElement> = this.own;
+
+  private current() {
+    const { node } = this;
+    if (this.shift?.node !== node) {
+      this.shift?.run.destroy();
+      this.shift = node ? { node, run: createShift(node) } : undefined;
+    }
+    return this.shift?.run;
+  }
+
+  override getSnapshotBeforeUpdate(): null {
+    this.current()?.before();
+    return null;
+  }
+
+  override componentDidUpdate(): void {
+    this.current()?.after();
+  }
+
+  override componentWillUnmount(): void {
+    this.shift?.run.destroy();
+    this.shift = undefined;
+  }
+
+  override render() {
+    const { children } = this.props;
+    const childRef = children.props.ref;
+    if (childRef !== this.childRef) {
+      this.childRef = childRef;
+      this.ref = mergeRefs(this.own, childRef);
+    }
+    return cloneElement(children, { ref: this.ref });
+  }
 }

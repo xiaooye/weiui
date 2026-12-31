@@ -21,6 +21,7 @@ export const card = blueprint({
         { class: "dark", when: eq(prop("scheme"), "dark") },
         { class: "wui-card--pictured", when: slotted("picture") },
         { class: "wui-card--flush", when: prop("flush") },
+        { class: "wui-p-0", when: eq(prop("padding"), "none") },
       ],
       style: { "--wui-card-tint": prop("tint") },
       variants: {
@@ -42,6 +43,11 @@ export const card = blueprint({
           type: { oneOf: ["dark"] },
           description:
             "`dark`: a card that is dark on a light page as well, for what is shown by its own light.",
+        },
+        padding: {
+          type: { oneOf: ["none"] },
+          description:
+            "`none`: the card has no padding of its own, for content that brings its own. Unlike `flush`, it does not cut what it holds.",
         },
         flush: {
           type: "boolean",

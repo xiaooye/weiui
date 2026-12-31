@@ -1,12 +1,18 @@
 // Generated from packages/core/src/blueprint/components/heading.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ea74e52289d7a0cb
+// @generated 547cad224ad99770
 import { defineHeading } from "../../heading";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
 
 familyTests("Heading");
 visualTests("Heading", defineHeading, {
-  props: { level: ["level", 2], size: ["size", null], lines: ["lines", null] },
+  props: {
+    level: ["level", 2],
+    size: ["size", null],
+    lines: ["lines", null],
+    wrap: ["wrap", null],
+    align: ["align", null],
+  },
   root: {
     tag: "h2",
     byTag: {
@@ -145,6 +151,46 @@ visualTests("Heading", defineHeading, {
         classes: ["wui-heading", "wui-heading--2", "wui-lines"],
         attributes: { "data-wui-component": "heading", "data-part": "root" },
         style: { "--wui-lines": "3" },
+      },
+    },
+    {
+      attributes: { wrap: "anywhere" },
+      written: {
+        classes: ["wui-heading", "wui-heading--2", "wui-wrap-anywhere"],
+        attributes: { "data-wui-component": "heading", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { wrap: "pre-wrap" },
+      written: {
+        classes: ["wui-heading", "wui-heading--2", "wui-wrap-pre"],
+        attributes: { "data-wui-component": "heading", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { align: "start" },
+      written: {
+        classes: ["wui-heading", "wui-heading--2", "wui-text-start"],
+        attributes: { "data-wui-component": "heading", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { align: "center" },
+      written: {
+        classes: ["wui-heading", "wui-heading--2", "wui-text-center"],
+        attributes: { "data-wui-component": "heading", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { align: "end" },
+      written: {
+        classes: ["wui-heading", "wui-heading--2", "wui-text-end"],
+        attributes: { "data-wui-component": "heading", "data-part": "root" },
+        style: {},
       },
     },
   ],

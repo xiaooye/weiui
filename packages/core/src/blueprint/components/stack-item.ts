@@ -4,8 +4,8 @@
  * its own. `basis` and `alignSelf` are `data-*` attributes that `@weiui/css` selects; `grow` and
  * `shrink` take any number CSS does, and so are an inline style.
  */
-import { blueprint, prop } from "../format";
-import { flexAlignSelf, flexBasis } from "./shared";
+import { blueprint, core, prop } from "../format";
+import { atAttrs, atProp, atWord, flexAlignSelf, flexBasis } from "./shared";
 
 export const stackItem = blueprint({
   name: "StackItem",
@@ -36,9 +36,15 @@ export const stackItem = blueprint({
           description:
             "Where it sits on the cross axis, CSS `align-self`, over its stack's `alignItems`. Unset: `auto` (the stack's).",
         },
+        ...atProp("StackItemAt", 'all of its props, and `basis` to any CSS size (`"20rem"`)'),
       },
-      attrs: { "data-basis": prop("basis"), "data-align-self": prop("alignSelf") },
-      style: { "flex-grow": prop("grow"), "flex-shrink": prop("shrink") },
+      attrs: { ...atAttrs, "data-basis": prop("basis"), "data-align-self": prop("alignSelf") },
+      style: {
+        "flex-grow": core("atNumber", prop("at"), "grow", prop("grow"), "0"),
+        "flex-shrink": core("atNumber", prop("at"), "shrink", prop("shrink"), "1"),
+        "flex-basis": atWord("basis", "auto"),
+        "align-self": atWord("alignSelf", "auto"),
+      },
     },
   },
 });

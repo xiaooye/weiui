@@ -9,15 +9,27 @@ import type { ReactNode } from "react";
 
 // New components
 
+export type {
+  AppShellDockPull,
+  AppShellPartName,
+  At,
+  GridAt,
+  GridItemAt,
+  RoomSize,
+  ScrollPlace,
+  SpacingInset,
+  StackAt,
+  StackItemAt,
+  ToastPosition,
+} from "@weiui/core";
 export {
-  CollapsingHeader,
-  type CollapsingHeaderHandle,
-  type CollapsingHeaderProps,
-} from "./compositions/CollapsingHeader";
-export { FilterBar, type FilterBarItem, type FilterBarProps } from "./compositions/FilterBar";
-export { LoadState, type LoadStateProps, type LoadStateAction } from "./compositions/LoadState";
-export { MediaItem, type MediaItemProps, type MediaFrame } from "./compositions/MediaItem";
-export type { AppShellDockPull, ScrollPlace, SpacingInset, ToastPosition } from "@weiui/core";
+  appShellPart,
+  appShellParts,
+  imagePart,
+  ROOM_SIZES,
+  scrollViewportOf,
+  sheetDrag,
+} from "@weiui/core";
 export { Alert, AlertDescription, type AlertProps, AlertTitle } from "./components/Alert";
 export {
   AppShell,
@@ -280,6 +292,14 @@ export { TooltipProvider, type TooltipProviderProps } from "./components/Tooltip
 // DataTable and Chart are exported from dedicated subpaths ("@weiui/react/data-table", "@weiui/react/chart")
 // to keep the main barrel free of heavy deps (@tanstack/react-table, recharts).
 export { TreeView, type TreeViewProps } from "./components/TreeView";
+export {
+  CollapsingHeader,
+  type CollapsingHeaderHandle,
+  type CollapsingHeaderProps,
+} from "./compositions/CollapsingHeader";
+export { FilterBar, type FilterBarItem, type FilterBarProps } from "./compositions/FilterBar";
+export { LoadState, type LoadStateAction, type LoadStateProps } from "./compositions/LoadState";
+export { type MediaFrame, MediaItem, type MediaItemProps } from "./compositions/MediaItem";
 /** A node of `TreeView`'s `nodes`: Core's, with an `icon` React renders before its label. */
 export type TreeNode = CoreTreeNode<ReactNode>;
 /** A command of the palette; its `icon` is anything React renders. */

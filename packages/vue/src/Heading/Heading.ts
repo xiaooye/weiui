@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/heading.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1a9c52c49eb382c0
+// @generated c882b17087b2ea87
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { addStyle } from "../binding/part-props";
@@ -21,6 +21,13 @@ export const Heading = /* @__PURE__ */ defineComponent({
      * of the page and a copy still have all of it.
      */
     lines: Number,
+    /**
+     * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+     * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+     */
+    wrap: { type: String as PropType<"anywhere" | "pre-wrap"> },
+    /** The side its lines are set on, in the direction of the text. */
+    align: { type: String as PropType<"start" | "center" | "end"> },
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
@@ -38,6 +45,11 @@ export const Heading = /* @__PURE__ */ defineComponent({
                 `wui-heading--${props.level}`,
               props.size !== undefined && `wui-heading--${props.size}`,
               props.lines !== undefined && "wui-lines",
+              props.wrap === "anywhere" && "wui-wrap-anywhere",
+              props.wrap === "pre-wrap" && "wui-wrap-pre",
+              props.align === "start" && "wui-text-start",
+              props.align === "center" && "wui-text-center",
+              props.align === "end" && "wui-text-end",
               attrs.class,
             ],
           },

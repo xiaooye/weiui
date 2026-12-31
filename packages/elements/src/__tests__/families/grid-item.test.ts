@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/grid-item.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 3edfba4b0b5d5a5e
+// @generated d8495f9ebe596c88
 import { defineGridItem } from "../../grid-item";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
@@ -14,6 +14,7 @@ visualTests("GridItem", defineGridItem, {
     area: ["area", null],
     justifySelf: ["justify-self", null],
     alignSelf: ["align-self", null],
+    at: ["at", null],
   },
   cases: [
     {
@@ -326,6 +327,16 @@ visualTests("GridItem", defineGridItem, {
           "data-align-self": "last baseline",
         },
         style: {},
+      },
+    },
+    {
+      attributes: {
+        at: '{"sm":{"gap":4,"columns":2,"columnSpan":2,"grow":1},"xl":{"rowGap":6,"alignItems":"center"}}',
+      },
+      written: {
+        classes: ["wui-grid__item"],
+        attributes: { "data-wui-component": "grid-item", "data-part": "root", "data-at": "sm xl" },
+        style: { "grid-column": "var(--wui-below-sm, auto) var(--wui-from-sm, span 2)" },
       },
     },
   ],

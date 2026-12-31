@@ -4877,6 +4877,14 @@
               "fieldName": "scheme"
             },
             {
+              "name": "padding",
+              "type": {
+                "text": "\"none\""
+              },
+              "description": "`none`: the card has no padding of its own, for content that brings its own. Unlike `flush`, it does not cut what it holds.",
+              "fieldName": "padding"
+            },
+            {
               "name": "flush",
               "type": {
                 "text": "boolean"
@@ -4912,6 +4920,15 @@
               },
               "description": "`dark`: a card that is dark on a light page as well, for what is shown by its own light.",
               "attribute": "scheme"
+            },
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "\"none\""
+              },
+              "description": "`none`: the card has no padding of its own, for content that brings its own. Unlike `flush`, it does not cut what it holds.",
+              "attribute": "padding"
             },
             {
               "kind": "field",
@@ -7558,6 +7575,14 @@
               "fieldName": "alignContent"
             },
             {
+              "name": "at",
+              "type": {
+                "text": "GridAt"
+              },
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set the columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`, `alignItems` and `justifyContent`.",
+              "fieldName": "at"
+            },
+            {
               "name": "inline",
               "type": {
                 "text": "boolean"
@@ -7722,6 +7747,15 @@
             },
             {
               "kind": "field",
+              "name": "at",
+              "type": {
+                "text": "GridAt"
+              },
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set the columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`, `alignItems` and `justifyContent`.",
+              "attribute": "at"
+            },
+            {
+              "kind": "field",
               "name": "inline",
               "type": {
                 "text": "boolean"
@@ -7822,6 +7856,14 @@
               },
               "description": "Where it sits in its area along the block axis (a column), CSS `align-self`, over its grid's `alignItems`. Unset: `auto` (the grid's).",
               "fieldName": "alignSelf"
+            },
+            {
+              "name": "at",
+              "type": {
+                "text": "GridItemAt"
+              },
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props but `area`.",
+              "fieldName": "at"
             }
           ],
           "members": [
@@ -7887,6 +7929,15 @@
               },
               "description": "Where it sits in its area along the block axis (a column), CSS `align-self`, over its grid's `alignItems`. Unset: `auto` (the grid's).",
               "attribute": "align-self"
+            },
+            {
+              "kind": "field",
+              "name": "at",
+              "type": {
+                "text": "GridItemAt"
+              },
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props but `area`.",
+              "attribute": "at"
             }
           ],
           "events": []
@@ -7950,6 +8001,22 @@
               },
               "description": "The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of the page and a copy still have all of it.",
               "fieldName": "lines"
+            },
+            {
+              "name": "wrap",
+              "type": {
+                "text": "\"anywhere\" | \"pre-wrap\""
+              },
+              "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
+              "fieldName": "wrap"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "\"start\" | \"center\" | \"end\""
+              },
+              "description": "The side its lines are set on, in the direction of the text.",
+              "fieldName": "align"
             }
           ],
           "members": [
@@ -7980,6 +8047,24 @@
               },
               "description": "The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of the page and a copy still have all of it.",
               "attribute": "lines"
+            },
+            {
+              "kind": "field",
+              "name": "wrap",
+              "type": {
+                "text": "\"anywhere\" | \"pre-wrap\""
+              },
+              "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
+              "attribute": "wrap"
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "\"start\" | \"center\" | \"end\""
+              },
+              "description": "The side its lines are set on, in the direction of the text.",
+              "attribute": "align"
             }
           ],
           "events": []
@@ -13512,6 +13597,14 @@
               "fieldName": "alignContent"
             },
             {
+              "name": "at",
+              "type": {
+                "text": "StackAt"
+              },
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set `direction`, `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`.",
+              "fieldName": "at"
+            },
+            {
               "name": "inline",
               "type": {
                 "text": "boolean"
@@ -13623,6 +13716,15 @@
             },
             {
               "kind": "field",
+              "name": "at",
+              "type": {
+                "text": "StackAt"
+              },
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set `direction`, `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`.",
+              "attribute": "at"
+            },
+            {
+              "kind": "field",
               "name": "inline",
               "type": {
                 "text": "boolean"
@@ -13708,6 +13810,14 @@
               },
               "description": "Where it sits on the cross axis, CSS `align-self`, over its stack's `alignItems`. Unset: `auto` (the stack's).",
               "fieldName": "alignSelf"
+            },
+            {
+              "name": "at",
+              "type": {
+                "text": "StackItemAt"
+              },
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props, and `basis` to any CSS size (`\"20rem\"`).",
+              "fieldName": "at"
             }
           ],
           "members": [
@@ -13746,6 +13856,15 @@
               },
               "description": "Where it sits on the cross axis, CSS `align-self`, over its stack's `alignItems`. Unset: `auto` (the stack's).",
               "attribute": "align-self"
+            },
+            {
+              "kind": "field",
+              "name": "at",
+              "type": {
+                "text": "StackItemAt"
+              },
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props, and `basis` to any CSS size (`\"20rem\"`).",
+              "attribute": "at"
             }
           ],
           "events": []
@@ -14209,6 +14328,22 @@
               "fieldName": "lines"
             },
             {
+              "name": "wrap",
+              "type": {
+                "text": "\"anywhere\" | \"pre-wrap\""
+              },
+              "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
+              "fieldName": "wrap"
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "\"start\" | \"center\" | \"end\""
+              },
+              "description": "The side its lines are set on, in the direction of the text.",
+              "fieldName": "align"
+            },
+            {
               "name": "text-focus",
               "type": {
                 "text": "boolean"
@@ -14282,6 +14417,24 @@
               },
               "description": "The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of the page and a copy still have all of it.",
               "attribute": "lines"
+            },
+            {
+              "kind": "field",
+              "name": "wrap",
+              "type": {
+                "text": "\"anywhere\" | \"pre-wrap\""
+              },
+              "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
+              "attribute": "wrap"
+            },
+            {
+              "kind": "field",
+              "name": "align",
+              "type": {
+                "text": "\"start\" | \"center\" | \"end\""
+              },
+              "description": "The side its lines are set on, in the direction of the text.",
+              "attribute": "align"
             },
             {
               "kind": "field",
@@ -15954,7 +16107,15 @@
               "description": "Core's method of this name; it does nothing until the element is on the page."
             }
           ],
-          "events": []
+          "events": [
+            {
+              "name": "reachEnd",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "VirtualList's `reachEnd`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
         }
       ],
       "exports": [

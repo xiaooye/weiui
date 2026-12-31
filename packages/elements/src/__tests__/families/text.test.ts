@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/text.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 616d33adc87bf3b3
+// @generated e30771e2660c9c49
 import { defineText } from "../../text";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
@@ -13,6 +13,8 @@ visualTests("Text", defineText, {
     leading: ["leading", null],
     numeric: ["numeric", null],
     lines: ["lines", null],
+    wrap: ["wrap", null],
+    align: ["align", null],
     textFocus: ["text-focus", null],
     as: ["as", "p"],
   },
@@ -235,6 +237,46 @@ visualTests("Text", defineText, {
         classes: ["wui-text", "wui-text--base", "wui-lines"],
         attributes: { "data-wui-component": "text", "data-part": "root" },
         style: { "--wui-lines": "3" },
+      },
+    },
+    {
+      attributes: { wrap: "anywhere" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-wrap-anywhere"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { wrap: "pre-wrap" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-wrap-pre"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { align: "start" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-text-start"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { align: "center" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-text-center"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { align: "end" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-text-end"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
       },
     },
     {

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9eb787f71088620d
+// @generated 2b2c0969749b3092
 import { defineStack } from "../../stack";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
@@ -17,6 +17,7 @@ visualTests("Stack", defineStack, {
     justifyContent: ["justify-content", null],
     alignItems: ["align-items", null],
     alignContent: ["align-content", null],
+    at: ["at", null],
     inline: ["inline", null],
     tone: ["tone", null],
   },
@@ -1323,6 +1324,27 @@ visualTests("Stack", defineStack, {
           "data-align-content": "space-evenly",
         },
         style: {},
+      },
+    },
+    {
+      attributes: {
+        at: '{"sm":{"gap":4,"columns":2,"columnSpan":2,"grow":1},"xl":{"rowGap":6,"alignItems":"center"}}',
+      },
+      written: {
+        classes: ["wui-stack"],
+        attributes: {
+          "data-wui-component": "stack",
+          "data-part": "root",
+          "data-at": "sm xl",
+          "data-direction": "column",
+          "data-wrap": "nowrap",
+        },
+        style: {
+          "row-gap":
+            "var(--wui-below-sm, normal) var(--wui-from-sm, var(--wui-below-xl, var(--wui-spacing-4))) var(--wui-from-xl, var(--wui-spacing-6))",
+          "column-gap": "var(--wui-below-sm, normal) var(--wui-from-sm, var(--wui-spacing-4))",
+          "align-items": "var(--wui-below-xl, normal) var(--wui-from-xl, center)",
+        },
       },
     },
     {

@@ -1,4 +1,8 @@
-import { createPresenceMotion, type PresenceMotionOptions } from "@weiui/core/motion-dom";
+import {
+  createPresenceMotion,
+  type PresenceMotionOptions,
+  watchShift,
+} from "@weiui/core/motion-dom";
 
 export * from "@weiui/core/motion";
 export * from "@weiui/core/motion-dom";
@@ -99,4 +103,42 @@ export function defineMotionPresence(registry?: CustomElementRegistry): void {
     }
   }
   elements.define("wui-motion-presence", PresenceElement);
+}
+
+/**
+ * Define `<wui-motion-shift>` explicitly. Around one element: as an update moves that element's
+ * children, those that stay glide from where they were to where they are now. One on its way goes on
+ * from where it is. Nothing moves so under reduced motion.
+ */
+export function defineMotionShift(registry?: CustomElementRegistry): void {
+  if (typeof HTMLElement === "undefined") return;
+  const elements = registry ?? globalThis.customElements;
+  if (!elements || elements.get("wui-motion-shift")) return;
+  class ShiftElement extends HTMLElement {
+    private container: Element | null = null;
+    private stop: (() => void) | undefined;
+    private observer = new MutationObserver(() => this.sync());
+
+    connectedCallback() {
+      this.observer.observe(this, { childList: true });
+      this.sync();
+    }
+    disconnectedCallback() {
+      this.observer.disconnect();
+      this.release();
+    }
+    private release() {
+      this.stop?.();
+      this.stop = undefined;
+      this.container = null;
+    }
+    private sync() {
+      const container = this.firstElementChild;
+      if (container === this.container) return;
+      this.release();
+      this.container = container;
+      if (container instanceof HTMLElement) this.stop = watchShift(container);
+    }
+  }
+  elements.define("wui-motion-shift", ShiftElement);
 }

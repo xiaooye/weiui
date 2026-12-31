@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/stack-item.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2b2909ecb89be769
-import { semanticPart } from "@weiui/core";
+// @generated 04e759fe9a993f5e
+import { atNumber, atSizes, atValue, type StackItemAt, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { addStyle } from "../binding/part-props";
@@ -73,6 +73,14 @@ export const StackItem = /* @__PURE__ */ defineComponent({
       >,
     },
     /**
+     * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+     * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
+     * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+     * comes from the next smaller one, then from the component's own props. It may set all of its
+     * props, and `basis` to any CSS size (`"20rem"`).
+     */
+    at: { type: Object as PropType<StackItemAt> },
+    /**
      * Render the single child element in place of this part's own element, with the part's props
      * merged onto it; what the part would render inside it is the child's own.
      */
@@ -89,11 +97,17 @@ export const StackItem = /* @__PURE__ */ defineComponent({
           {
             ...semanticPart("stack-item", "root"),
             ...attrs,
+            "data-at": atSizes(props.at),
             "data-basis": props.basis,
             "data-align-self": props.alignSelf,
             class: ["wui-stack__item", attrs.class],
           },
-          { "flex-grow": props.grow, "flex-shrink": props.shrink },
+          {
+            "flex-grow": atNumber(props.at, "grow", props.grow, "0"),
+            "flex-shrink": atNumber(props.at, "shrink", props.shrink, "1"),
+            "flex-basis": atValue(props.at, "basis", props.basis, "auto"),
+            "align-self": atValue(props.at, "alignSelf", props.alignSelf, "auto"),
+          },
         ),
       );
     };

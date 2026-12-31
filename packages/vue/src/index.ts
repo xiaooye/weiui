@@ -6,8 +6,27 @@
  */
 // The page's toasts are Core's: `toast()` adds one to the queue every `Toaster` shows.
 
-export type { AppShellDockPull, ScrollPlace, SpacingInset } from "@weiui/core";
-export { toast } from "@weiui/core";
+export type {
+  AppShellDockPull,
+  AppShellPartName,
+  At,
+  GridAt,
+  GridItemAt,
+  RoomSize,
+  ScrollPlace,
+  SpacingInset,
+  StackAt,
+  StackItemAt,
+} from "@weiui/core";
+export {
+  appShellPart,
+  appShellParts,
+  imagePart,
+  ROOM_SIZES,
+  scrollViewportOf,
+  sheetDrag,
+  toast,
+} from "@weiui/core";
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./Accordion";
 export { Alert, AlertDescription, AlertTitle } from "./Alert";
 export { AppBar, AppBarActions, AppBarBrand, AppBarLink, AppBarNav } from "./AppBar";

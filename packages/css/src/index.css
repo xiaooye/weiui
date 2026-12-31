@@ -74,5 +74,6 @@
 @import "./elements/text.css";
 @import "./elements/prose.css";
 @import "./utilities/layout.css";
+@import "./utilities/rooms.css";
 @import "./utilities/spacing.css";
 @import "./utilities/typography.css";

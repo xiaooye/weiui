@@ -1283,7 +1283,11 @@ class ComponentPrinter {
         const name = property.startsWith("--") ? property : camel(property);
         if (!isRef(value)) return `${key(name)}: ${this.expr(value, scope)}`;
         const printed = once(`${camel(name.replace(/^--/, ""))}Style`, this.expr(value, scope));
-        return `...(${/^[\w.]+$/.test(printed) ? printed : `(${printed})`} === undefined ? {} : { ${key(name)}: ${printed} })`;
+        // React lists the only words these two take, and none over the sizes of a room.
+        const listed = name === "flexDirection" || name === "flexWrap";
+        if (listed) this.react("CSSProperties", true);
+        const typed = listed ? `${printed} as CSSProperties["${name}"]` : printed;
+        return `...(${/^[\w.]+$/.test(printed) ? printed : `(${printed})`} === undefined ? {} : { ${key(name)}: ${typed} })`;
       });
       // React's type for a style lists the properties of CSS, and no custom ones: an object with
       // nothing else in it is said to be a style.

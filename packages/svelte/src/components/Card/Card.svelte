@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 38760b542ac2fc24 -->
+<!-- @generated c41d3f4a2a7910ef -->
 <!--
 @component
 Content that belongs together, on a surface of its own. What is given as its `picture` fills it, behind all the rest: not with `asChild`.
@@ -13,6 +13,7 @@ import { type CardProps } from "./types.ts";
 let {
   tint,
   scheme,
+  padding,
   flush = false,
   variant: explicitVariant,
   picture,
@@ -44,6 +45,7 @@ const variants = {
     (scheme === "dark") && "dark",
     picture !== undefined && "wui-card--pictured",
     flush && "wui-card--flush",
+    (padding === "none") && "wui-p-0",
     variants.variant[variant],
     className,
   ] }, { "--wui-card-tint": tint }) })}
@@ -58,6 +60,7 @@ const variants = {
       (scheme === "dark") && "dark",
       picture !== undefined && "wui-card--pictured",
       flush && "wui-card--flush",
+      (padding === "none") && "wui-p-0",
       variants.variant[variant],
       className,
     ]}

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3b179e711a880151
+// @generated 566636c9685bb2ef
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -24,12 +24,17 @@ const cardVariants = {
 export interface CardProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
-    "asChild" | "children" | "flush" | "picture" | "scheme" | "tint" | "variant"
+    "asChild" | "children" | "flush" | "padding" | "picture" | "scheme" | "tint" | "variant"
   > {
   /** A color that shines over it from the corner that faces the light: a service's, a cover's. */
   tint?: string;
   /** `dark`: a card that is dark on a light page as well, for what is shown by its own light. */
   scheme?: "dark";
+  /**
+   * `none`: the card has no padding of its own, for content that brings its own. Unlike `flush`, it
+   * does not cut what it holds.
+   */
+  padding?: "none";
   /**
    * What it holds reaches its edges and is cut by its corners, such as a map or a frame. The card
    * has no padding then.
@@ -63,6 +68,7 @@ export const Card = /* @__PURE__ */ Object.assign(
     {
       tint,
       scheme,
+      padding,
       flush = false,
       variant: suppliedVariant,
       picture,
@@ -88,6 +94,7 @@ export const Card = /* @__PURE__ */ Object.assign(
         scheme === "dark" && "dark",
         picture != null && "wui-card--pictured",
         flush && "wui-card--flush",
+        padding === "none" && "wui-p-0",
         cardVariants.variant[variant],
         className,
       ),

@@ -2,14 +2,18 @@
  * A stack: a flex container (CSS Flexible Box Layout). Each prop is one CSS property, under the
  * property's own name and with the values the specification gives it; each is written as a
  * `data-*` attribute that `@weiui/css` selects (`utilities/layout.css`), except the padding, an
- * inline style of that one property from Core (`spacingInset`).
+ * inline style of that one property from Core (`atInset`), and what `at` sets.
  * Its children are its flex items; a `StackItem` around one sets that item's own properties.
  */
 import { blueprint, eq, ifElse, none, prop } from "../format";
 import {
+  atAttrs,
+  atProp,
+  atWord,
   flexAlignContent,
   flexAlignItems,
   flexJustifyContent,
+  gapStyle,
   insetProps,
   insetStyle,
   spacingSteps,
@@ -64,6 +68,10 @@ export const stack = blueprint({
           description:
             "How its lines share the free space on the cross axis, CSS `align-content`: only once the items wrap (`wrap`). Unset: `normal`.",
         },
+        ...atProp(
+          "StackAt",
+          "`direction`, `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`",
+        ),
         inline: {
           type: "boolean",
           description:
@@ -76,6 +84,7 @@ export const stack = blueprint({
         },
       },
       attrs: {
+        ...atAttrs,
         "data-direction": prop("direction"),
         "data-wrap": prop("wrap"),
         "data-gap": prop("gap"),
@@ -86,7 +95,14 @@ export const stack = blueprint({
         "data-align-content": prop("alignContent"),
         "data-inline": ifElse(prop("inline"), "", none),
       },
-      style: insetStyle,
+      style: {
+        ...insetStyle,
+        ...gapStyle,
+        "flex-direction": atWord("direction", "column"),
+        "flex-wrap": atWord("wrap", "nowrap"),
+        "align-items": atWord("alignItems", "normal"),
+        "justify-content": atWord("justifyContent", "normal"),
+      },
     },
   },
 });

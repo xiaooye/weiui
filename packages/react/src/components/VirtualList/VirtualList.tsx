@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/virtual-list.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 14c63155e7a128c4
+// @generated 178aa4900940481a
 "use client";
 import type { RowKey, VirtualListController } from "@weiui/core";
 import {
@@ -43,6 +43,7 @@ export interface VirtualListProps
     | "lanes"
     | "maxLanes"
     | "minLaneWidth"
+    | "onReachEnd"
     | "overscan"
     | "rowGap"
   > {
@@ -77,6 +78,11 @@ export interface VirtualListProps
   overscan?: number;
   /** What the rows are, for a screen reader. */
   label?: string;
+  /**
+   * Called as the rows on the page come within a few of the last: time to load more. Once for each
+   * `count`.
+   */
+  onReachEnd?: () => void;
   /** One row, for its `index`: a ListItem, a Card, any other. It is as tall as it needs to be. */
   children?:
     | ReactNode
@@ -116,6 +122,7 @@ export const VirtualList = /* @__PURE__ */ Object.assign(
       isHeading,
       overscan = 1,
       label,
+      onReachEnd,
       "aria-label": attrAriaLabel,
       children,
       className,
@@ -138,6 +145,7 @@ export const VirtualList = /* @__PURE__ */ Object.assign(
       overscan,
       label: label ?? attrAriaLabel,
       area: scrollArea?.controller,
+      onReachEnd: () => onReachEnd?.(),
     });
     useLayoutEffect(() => {
       const release: unknown = controller.observe(elementRef.current);

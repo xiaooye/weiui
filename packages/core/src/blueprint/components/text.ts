@@ -1,5 +1,5 @@
 import { blueprint, defined, eq, not, prop } from "../format";
-import { linesClass, linesProp, linesStyle } from "./shared";
+import { linesClass, linesProp, linesStyle, settingClasses, settingProps } from "./shared";
 
 export const textBlueprint = blueprint({
   name: "Text",
@@ -18,6 +18,7 @@ export const textBlueprint = blueprint({
         { class: "wui-text--turn", when: defined(prop("focus")) },
         { class: "wui-text--waiting", when: eq(prop("focus"), false) },
         linesClass,
+        ...settingClasses,
       ],
       style: linesStyle,
       props: {
@@ -45,6 +46,7 @@ export const textBlueprint = blueprint({
             "Figures of one width, so that a time or a count that changes does not move what is beside it.",
         },
         ...linesProp,
+        ...settingProps,
         focus: {
           type: "boolean",
           optional: true,

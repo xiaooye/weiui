@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stack-item.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated f8aa82df57129ca2
+// @generated aeb2afcc0f43a955
 import { defineStackItem } from "../../stack-item";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
@@ -11,6 +11,7 @@ visualTests("StackItem", defineStackItem, {
     shrink: ["shrink", null],
     basis: ["basis", null],
     alignSelf: ["align-self", null],
+    at: ["at", null],
   },
   cases: [
     {
@@ -403,6 +404,16 @@ visualTests("StackItem", defineStackItem, {
           "data-align-self": "last baseline",
         },
         style: {},
+      },
+    },
+    {
+      attributes: {
+        at: '{"sm":{"gap":4,"columns":2,"columnSpan":2,"grow":1},"xl":{"rowGap":6,"alignItems":"center"}}',
+      },
+      written: {
+        classes: ["wui-stack__item"],
+        attributes: { "data-wui-component": "stack-item", "data-part": "root", "data-at": "sm xl" },
+        style: { "flex-grow": "var(--wui-below-sm, 0) var(--wui-from-sm, 1)" },
       },
     },
   ],

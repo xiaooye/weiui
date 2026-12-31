@@ -3069,7 +3069,8 @@ function generate(): Map<string, string> {
       ...(ai
         ? []
         : [
-            'export {defineMotionPresence, type MotionPresenceElement} from "./motion.js";',
+            'export {defineMotionPresence, defineMotionShift, type MotionPresenceElement} from "./motion.js";',
+            'export {type AppShellPartName, type At, appShellPart, appShellParts, type GridAt, type GridItemAt, imagePart, ROOM_SIZES, type RoomSize, scrollViewportOf, sheetDrag, type StackAt, type StackItemAt} from "@weiui/core";',
             "/** Read data-wui-defaults in one light DOM root. Call the returned function to detach. */",
             `export function connectDefaults(root:Element | ShadowRoot):()=>void{return bindScopes(root,${q(scoped)})}`,
           ]),

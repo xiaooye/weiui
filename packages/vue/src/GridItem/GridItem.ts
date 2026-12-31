@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/grid-item.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6504a5dd8dcae704
-import { gridLine, semanticPart } from "@weiui/core";
+// @generated f675fcf583e9cd0c
+import { atLine, atSizes, atValue, type GridItemAt, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { addStyle } from "../binding/part-props";
@@ -79,6 +79,14 @@ export const GridItem = /* @__PURE__ */ defineComponent({
       >,
     },
     /**
+     * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+     * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
+     * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+     * comes from the next smaller one, then from the component's own props. It may set all of its
+     * props but `area`.
+     */
+    at: { type: Object as PropType<GridItemAt> },
+    /**
      * Render the single child element in place of this part's own element, with the part's props
      * merged onto it; what the part would render inside it is the child's own.
      */
@@ -95,13 +103,16 @@ export const GridItem = /* @__PURE__ */ defineComponent({
           {
             ...semanticPart("grid-item", "root"),
             ...attrs,
+            "data-at": atSizes(props.at),
             "data-justify-self": props.justifySelf,
             "data-align-self": props.alignSelf,
             class: ["wui-grid__item", attrs.class],
           },
           {
-            "grid-column": gridLine(props.column, props.columnSpan, props.area),
-            "grid-row": gridLine(props.row, props.rowSpan, props.area),
+            "grid-column": atLine(props.at, "column", props.column, props.columnSpan, props.area),
+            "grid-row": atLine(props.at, "row", props.row, props.rowSpan, props.area),
+            "justify-self": atValue(props.at, "justifySelf", props.justifySelf, "auto"),
+            "align-self": atValue(props.at, "alignSelf", props.alignSelf, "auto"),
           },
         ),
       );

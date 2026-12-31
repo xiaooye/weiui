@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/heading.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7df1604a853b75f6 -->
+<!-- @generated 2ec4ead35372cd5d -->
 <!--
 @component
 A heading of a given level, `h1` to `h6`.
@@ -8,7 +8,16 @@ A heading of a given level, `h1` to `h6`.
 import { semanticPart } from "@weiui/core";
 import { type HeadingProps } from "./types.ts";
 
-let { level = 2, size, lines, children, class: className, ...rest }: HeadingProps = $props();
+let {
+  level = 2,
+  size,
+  lines,
+  wrap,
+  align,
+  children,
+  class: className,
+  ...rest
+}: HeadingProps = $props();
 </script>
 
 <svelte:element
@@ -20,6 +29,11 @@ let { level = 2, size, lines, children, class: className, ...rest }: HeadingProp
     !(size !== undefined) && level !== undefined && `wui-heading--${level}`,
     size !== undefined && `wui-heading--${size}`,
     (lines !== undefined) && "wui-lines",
+    (wrap === "anywhere") && "wui-wrap-anywhere",
+    (wrap === "pre-wrap") && "wui-wrap-pre",
+    (align === "start") && "wui-text-start",
+    (align === "center") && "wui-text-center",
+    (align === "end") && "wui-text-end",
     className,
   ]}
   style:--wui-lines={lines}

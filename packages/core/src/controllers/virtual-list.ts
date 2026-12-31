@@ -103,6 +103,11 @@ export interface VirtualListOptions {
    * lane. @default left to right
    */
   direction?: (element: unknown) => "ltr" | "rtl";
+  /**
+   * Called as the rows on the page come within a few of the last: time to load more. Once for each
+   * `count`.
+   */
+  onReachEnd?: () => void;
 }
 
 export interface VirtualListController extends Controller<VirtualListState> {
@@ -211,6 +216,9 @@ function itemAt({ keys, headings }: Given, layout: RowsLayout, index: number): V
     span: section && section.bottom - section.top,
   };
 }
+
+/** How many rows may be left after those on the page as `onReachEnd` is called. */
+const NEAR_END = 4;
 
 export function createVirtualListController(options: VirtualListOptions): VirtualListController {
   const store = createStore<VirtualListState>({ revision: 0 });
@@ -443,6 +451,8 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
     const first = top <= 0 && end <= height - before - after;
     area()?.reveal(first ? { top: 0, size: end } : { top: box.top + top, size });
   };
+  /** The count `onReachEnd` was last called for. */
+  let reached = 0;
   const go = (key: RowKey, focus: boolean) => {
     wanted = { key, focus };
     // On the page already, it is gone to at once.
@@ -638,6 +648,11 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
       if (layout !== before.layout) area()?.placed(layout.height - before.layout.height, another);
       tellLanes();
       arrive();
+      if (!box || shown.rows.length === 0) return;
+      const { length } = given.keys;
+      if (length === reached || (shown.rows.at(-1) ?? 0) < length - 1 - NEAR_END) return;
+      reached = length;
+      options.onReachEnd?.();
     },
     scrollToKey: (key) => go(key, false),
     getItems: () => work().items,

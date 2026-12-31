@@ -13179,6 +13179,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description:
           "Reads the writing direction an element is laid out in, which the arrow keys follow from lane to lane.",
       },
+      {
+        name: "onReachEnd",
+        type: "() => void",
+        optional: true,
+        description:
+          "Called as the rows on the page come within a few of the last: time to load more. Once for each `count`.",
+      },
     ],
     methods: [
       {

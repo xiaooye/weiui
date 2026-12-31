@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/text.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 169c99ff63a15fce
+// @generated 40c35f2123b4b680
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { addStyle } from "../binding/part-props";
@@ -36,6 +36,13 @@ export const Text = /* @__PURE__ */ defineComponent({
      */
     lines: Number,
     /**
+     * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+     * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+     */
+    wrap: { type: String as PropType<"anywhere" | "pre-wrap"> },
+    /** The side its lines are set on, in the direction of the text. */
+    align: { type: String as PropType<"start" | "center" | "end"> },
+    /**
      * For a line among others that take turns (a song's lyrics): `false` draws it faint and at
      * three quarters of its size, `true` brings it back, and it takes the room of its full size
      * either way. Left out, it is an ordinary text.
@@ -65,6 +72,11 @@ export const Text = /* @__PURE__ */ defineComponent({
               props.focus !== undefined && "wui-text--turn",
               props.focus === false && "wui-text--waiting",
               props.lines !== undefined && "wui-lines",
+              props.wrap === "anywhere" && "wui-wrap-anywhere",
+              props.wrap === "pre-wrap" && "wui-wrap-pre",
+              props.align === "start" && "wui-text-start",
+              props.align === "center" && "wui-text-center",
+              props.align === "end" && "wui-text-end",
               attrs.class,
             ],
           },

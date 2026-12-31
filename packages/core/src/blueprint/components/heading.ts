@@ -1,5 +1,5 @@
 import { blueprint, defined, not, prop } from "../format";
-import { linesClass, linesProp, linesStyle } from "./shared";
+import { linesClass, linesProp, linesStyle, settingClasses, settingProps } from "./shared";
 
 export const heading = blueprint({
   name: "Heading",
@@ -13,6 +13,7 @@ export const heading = blueprint({
         { class: "wui-heading--{level}", when: not(defined(prop("size"))) },
         "wui-heading--{size}",
         linesClass,
+        ...settingClasses,
       ],
       style: linesStyle,
       props: {
@@ -27,6 +28,7 @@ export const heading = blueprint({
             "The level it looks like, where its place in the outline asks for another size. Default: its `level`. `display` is larger than any of them, for the first words of a page.",
         },
         ...linesProp,
+        ...settingProps,
       },
     },
   },

@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 4ca9b2fa5ae75080
-import { type SpacingInset, spacingInset } from "@weiui/core";
+// @generated 96eed9105cd8c2af
+import { atGap, atInset, atSizes, atValue, type SpacingInset, type StackAt } from "@weiui/core";
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** Stack's plan, compiled: what the element writes on its root and its parts. */
@@ -18,6 +18,7 @@ const family: VisualFamily = {
     justifyContent: [2],
     alignItems: [2],
     alignContent: [2],
+    at: [16],
     inline: [1],
     tone: [2],
   },
@@ -28,6 +29,7 @@ const family: VisualFamily = {
       {
         "data-wui-component": "stack",
         "data-part": "root",
+        "data-at": atSizes(host.at),
         "data-direction": host.direction,
         "data-wrap": host.wrap,
         "data-gap": host.gap,
@@ -40,8 +42,14 @@ const family: VisualFamily = {
       },
       {},
       {
-        "padding-inline": spacingInset(host.paddingInline),
-        "padding-block": spacingInset(host.paddingBlock),
+        "padding-inline": atInset(host.at, "paddingInline", host.paddingInline),
+        "padding-block": atInset(host.at, "paddingBlock", host.paddingBlock),
+        "row-gap": atGap(host.at, "rowGap", host.rowGap, host.gap),
+        "column-gap": atGap(host.at, "columnGap", host.columnGap, host.gap),
+        "flex-direction": atValue(host.at, "direction", host.direction, "column"),
+        "flex-wrap": atValue(host.at, "wrap", host.wrap, "nowrap"),
+        "align-items": atValue(host.at, "alignItems", host.alignItems, "normal"),
+        "justify-content": atValue(host.at, "justifyContent", host.justifyContent, "normal"),
       },
     );
   },
@@ -205,6 +213,16 @@ export class WuiStackElement extends WuiVisualElement {
     | "space-around"
     | "space-evenly"
     | undefined;
+
+  /**
+   * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+   * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
+   * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+   * comes from the next smaller one, then from the component's own props. It may set `direction`,
+   * `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`. The `at` attribute, as
+   * JSON.
+   */
+  declare at: StackAt | undefined;
 
   /**
    * Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than

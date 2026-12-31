@@ -12,6 +12,7 @@ import {
   each,
   el,
   element,
+  emit,
   fallback,
   from,
   get,
@@ -40,6 +41,7 @@ export const virtualList = blueprint({
     label: from(fallback(prop("label"), attr("aria-label"))),
     area: from(context("ScrollArea")),
     direction: from(service("readDirection")),
+    onReachEnd: from(emit("reachEnd")),
   },
   parts: {
     VirtualList: {
@@ -50,6 +52,7 @@ export const virtualList = blueprint({
       tag: "div",
       part: "root",
       class: ["wui-virtual-list"],
+      events: ["reachEnd"],
       props: {
         label: { type: "string", description: "What the rows are, for a screen reader." },
       },

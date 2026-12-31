@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/text.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated bd2407bc1a4514d5
+// @generated efba463b3c1239e6
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** Text's plan, compiled: what the element writes on its root and its parts. */
@@ -13,6 +13,8 @@ const family: VisualFamily = {
     leading: [2],
     numeric: [1],
     lines: [4],
+    wrap: [2],
+    align: [2],
     textFocus: [1, null],
     as: [2, "p"],
   },
@@ -34,6 +36,11 @@ const family: VisualFamily = {
         host.textFocus !== undefined ? "wui-text--turn" : undefined,
         (host.textFocus as unknown) === false ? "wui-text--waiting" : undefined,
         host.lines !== undefined ? "wui-lines" : undefined,
+        (host.wrap as unknown) === "anywhere" ? "wui-wrap-anywhere" : undefined,
+        (host.wrap as unknown) === "pre-wrap" ? "wui-wrap-pre" : undefined,
+        (host.align as unknown) === "start" ? "wui-text-start" : undefined,
+        (host.align as unknown) === "center" ? "wui-text-center" : undefined,
+        (host.align as unknown) === "end" ? "wui-text-end" : undefined,
       ],
       { "data-wui-component": "text", "data-part": "root" },
       {},
@@ -73,6 +80,16 @@ export class WuiTextElement extends WuiVisualElement {
    * the page and a copy still have all of it. The `lines` attribute.
    */
   declare lines: number | undefined;
+
+  /**
+   * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+   * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words. The `wrap`
+   * attribute.
+   */
+  declare wrap: "anywhere" | "pre-wrap" | undefined;
+
+  /** The side its lines are set on, in the direction of the text. The `align` attribute. */
+  declare align: "start" | "center" | "end" | undefined;
 
   /**
    * For a line among others that take turns (a song's lyrics): `false` draws it faint and at

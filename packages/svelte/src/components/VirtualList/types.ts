@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/virtual-list.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6f6b9ba475e01b8e
+// @generated 3f9aa43aecfdf73d
 import type { RowKey, VirtualItem } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -23,6 +23,7 @@ export interface VirtualListProps
     | "isHeading"
     | "overscan"
     | "label"
+    | "onReachEnd"
   > {
   /** How many rows there are. */
   count: number;
@@ -55,6 +56,7 @@ export interface VirtualListProps
   overscan?: number;
   /** What the rows are, for a screen reader. */
   label?: string;
+  onReachEnd?: () => void;
   /** The content. */
   children?: Snippet<
     [

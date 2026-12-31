@@ -9,6 +9,7 @@ import {
   type Expr,
   el,
   element,
+  eq,
   fallback,
   from,
   get,
@@ -324,10 +325,32 @@ export const insetProps = {
   paddingBlock: insetProp("padding-block", "top", "bottom"),
 };
 
+/** The padding of a layout container, and what `at` makes of it by the size of the room. */
 export const insetStyle = {
-  "padding-inline": core("spacingInset", prop("paddingInline")),
-  "padding-block": core("spacingInset", prop("paddingBlock")),
+  "padding-inline": core("atInset", prop("at"), "paddingInline", prop("paddingInline")),
+  "padding-block": core("atInset", prop("at"), "paddingBlock", prop("paddingBlock")),
 };
+
+/** The gaps `at` gives by the size of the room; the stylesheet has the component's own. */
+export const gapStyle = {
+  "row-gap": core("atGap", prop("at"), "rowGap", prop("rowGap"), prop("gap")),
+  "column-gap": core("atGap", prop("at"), "columnGap", prop("columnGap"), prop("gap")),
+};
+
+/** One keyword property that `at` may set, over the component's own prop of the same name. */
+export const atWord = (name: string, initial: string) =>
+  core("atValue", prop("at"), name, prop(name), initial);
+
+/** The `at` of a layout component: its props by the size of the room (`rooms.ts`). */
+export const atProp = (type: string, sets: string) =>
+  ({
+    at: {
+      type: { core: type },
+      description: `Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or \`data-wui-room\`; the window outside them): \`sm\` from 640px, \`md\` 768, \`lg\` 1024, \`xl\` 1280, \`2xl\` 1536, \`3xl\` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set ${sets}.`,
+    },
+  }) as const;
+
+export const atAttrs = { "data-at": core("atSizes", prop("at")) };
 
 /** The `lines` of a text (Text, Heading): the class that cuts it, and how many are left. */
 export const linesProp = {
@@ -339,6 +362,26 @@ export const linesProp = {
 } as const;
 export const linesClass = { class: "wui-lines", when: defined(prop("lines")) };
 export const linesStyle = { "--wui-lines": prop("lines") };
+
+/** How a text (Text, Heading) breaks its lines, and the side they are set on. */
+export const settingProps = {
+  wrap: {
+    type: { oneOf: ["anywhere", "pre-wrap"] },
+    description:
+      "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
+  },
+  align: {
+    type: { oneOf: ["start", "center", "end"] },
+    description: "The side its lines are set on, in the direction of the text.",
+  },
+} as const;
+export const settingClasses = [
+  { class: "wui-wrap-anywhere", when: eq(prop("wrap"), "anywhere") },
+  { class: "wui-wrap-pre", when: eq(prop("wrap"), "pre-wrap") },
+  { class: "wui-text-start", when: eq(prop("align"), "start") },
+  { class: "wui-text-center", when: eq(prop("align"), "center") },
+  { class: "wui-text-end", when: eq(prop("align"), "end") },
+];
 
 /** `flex-basis` (CSS Flexbox §7.3.3): the keywords, then a step of the spacing scale. */
 export const flexBasis = [

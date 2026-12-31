@@ -19,6 +19,7 @@ import {
   type PropPlan,
 } from "../../core/src/blueprint/index";
 import { cssLength, cssValue, gridLine, gridTracks } from "../../core/src/dom";
+import { atGap, atInset, atLine, atNumber, atSizes, atTracks, atValue } from "../../core/src/rooms";
 import { spacingInset } from "../../core/src/spacing";
 import type { Anatomy, PartAnatomy } from "./markup";
 
@@ -31,7 +32,7 @@ type Ref = { readonly $: string; readonly [key: string]: unknown };
 export class VisualGap extends Error {}
 
 /** What a prop's attribute holds, as the runtime reads it (`src/runtime/visual.ts`). */
-type VisualKind = 1 | 2 | 4 | 6 | 12;
+type VisualKind = 1 | 2 | 4 | 6 | 12 | 16;
 
 /** The tags the element itself stands in for, and the role each has of itself (HTML-AAM). */
 const HOSTS: Readonly<Record<string, string | undefined>> = {
@@ -52,6 +53,13 @@ const HOSTS: Readonly<Record<string, string | undefined>> = {
 
 /** Core's pure functions a visual plan may call: imported by name, and worked out here. */
 const CORE: Readonly<Record<string, (...args: never[]) => unknown>> = {
+  atGap,
+  atInset,
+  atLine,
+  atNumber,
+  atSizes,
+  atTracks,
+  atValue,
   cssLength,
   cssValue,
   gridLine,
@@ -72,7 +80,7 @@ export interface VisualProp {
   readonly name: string;
   readonly property: string;
   readonly attribute: string;
-  /** 1 boolean, 2 string, 4 number, 6 a number where it reads as one, 12 a number or a list of them. */
+  /** 1 boolean, 2 string, 4 number, 6 a number where it reads as one, 12 a number or a list of them, 16 an object, as JSON. */
   readonly kind: VisualKind;
   readonly ts: string;
   /** Names in `ts` that are types of Core's. */
@@ -186,6 +194,7 @@ function kindOf(prop: PropPlan, part: string): VisualKind {
   if (kinds === "number") return 4;
   if (kinds === "number|string") return 6;
   if (kinds === "array|number") return 12;
+  if (kinds === "object") return 16;
   throw new VisualGap(`${part}: the prop "${prop.name}" (${prop.type.ts}) is no scalar attribute`);
 }
 
@@ -418,17 +427,32 @@ function literals(prop: PropPlan): (string | number)[] {
   return values.every((each) => each !== null) ? (values as (string | number)[]) : [];
 }
 
-type Sample = string | number | boolean | readonly number[];
+type Sample = string | number | boolean | readonly number[] | Readonly<Record<string, object>>;
 
 /** The values of a prop a test tries: every one its type names, else one of its kind. */
 function samples(prop: VisualProp, plan: PropPlan): Sample[] {
   if (prop.kind === 1) return [true, false];
   if (prop.kind === 12) return [4, [4, 2.5]];
+  // Of the props by the size of the room (`at`), some each layout component has.
+  if (prop.kind === 16)
+    return [
+      {
+        sm: { gap: 4, columns: 2, columnSpan: 2, grow: 1 },
+        xl: { rowGap: 6, alignItems: "center" },
+      },
+    ];
   const named = literals(plan);
   if (named.length > 0) return named;
   if (prop.kind === 2) return ["24rem"];
   return prop.kind === 4 ? [3] : [3, "1fr 2fr"];
 }
+
+/** A value as its attribute says it. */
+const attributeText = (value: Sample): string => {
+  if (value === true) return "";
+  if (typeof value === "object" && !Array.isArray(value)) return JSON.stringify(value);
+  return [value].flat().join(" ");
+};
 
 /** The cases of one node: no attribute, then each sample of each prop, one at a time. */
 function casesOf(
@@ -443,7 +467,7 @@ function casesOf(
   for (const prop of props)
     for (const value of samples(prop, plans.find((each) => each.name === prop.name) as PropPlan))
       cases.push({
-        attributes: { [prop.attribute]: value === true ? "" : [value].flat().join(" ") },
+        attributes: { [prop.attribute]: attributeText(value) },
         written: written({ ...defaults, [prop.name]: value }),
       });
   return cases;
@@ -597,7 +621,7 @@ export function buildVisual(
     lines.push("");
     lines.push(
       doc(
-        `${prop.description ?? `${plan.name}'s \`${prop.name}\`.`} The \`${prop.attribute}\` attribute${own?.prop === prop.name ? "; while absent, what the root's tag says" : ""}.${prop.default === undefined ? "" : ` Default: ${q(prop.default)}.`}`,
+        `${prop.description ?? `${plan.name}'s \`${prop.name}\`.`} The \`${prop.attribute}\` attribute${prop.kind === 16 ? ", as JSON" : ""}${own?.prop === prop.name ? "; while absent, what the root's tag says" : ""}.${prop.default === undefined ? "" : ` Default: ${q(prop.default)}.`}`,
         "  ",
       ).trimEnd(),
     );

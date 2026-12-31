@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ab3e00cda1bf3795 -->
+<!-- @generated b836afbd69e7cc39 -->
 <!--
 @component
 Body text in one of the type scale's sizes and colours.
@@ -15,6 +15,8 @@ let {
   leading,
   numeric = false,
   lines,
+  wrap,
+  align,
   focus,
   as = "p",
   children,
@@ -37,6 +39,11 @@ let {
     (focus !== undefined) && "wui-text--turn",
     (focus === false) && "wui-text--waiting",
     (lines !== undefined) && "wui-lines",
+    (wrap === "anywhere") && "wui-wrap-anywhere",
+    (wrap === "pre-wrap") && "wui-wrap-pre",
+    (align === "start") && "wui-text-start",
+    (align === "center") && "wui-text-center",
+    (align === "end") && "wui-text-end",
     className,
   ]}
   style:--wui-lines={lines}

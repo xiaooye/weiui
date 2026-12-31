@@ -19,10 +19,10 @@ const Base: typeof HTMLElement =
 
 /**
  * A prop: its kind (1 boolean, 2 string, 4 number, 6 a number where it reads as one, else the
- * string, 12 a number or, of several words, the list of them) and its value while its attribute is
+ * string, 12 a number or, of several words, the list of them, 16 an object, as JSON) and its value while its attribute is
  * absent: `null` for a flag whose `false` is not the same as leaving it out.
  */
-export type VisualProp = readonly [kind: 1 | 2 | 4 | 6 | 12, absent?: unknown];
+export type VisualProp = readonly [kind: 1 | 2 | 4 | 6 | 12 | 16, absent?: unknown];
 
 /** Writes one part: `node` is the consumer's, `host` the element, whose props are its properties. */
 export type VisualRender = (node: HTMLElement, host: never) => void;
@@ -200,6 +200,12 @@ export function defineVisual(tag: string, element: typeof WuiVisualElement): voi
           this.getAttribute(attribute) ?? (o?.[1] === name ? rootIn(this, o[0])[1] : undefined);
         if (raw == null) return variants.get(this)?.[name] ?? none ?? undefined;
         if (kind === 1) return raw !== "false";
+        if (kind === 16)
+          try {
+            return JSON.parse(raw);
+          } catch {
+            return none;
+          }
         if (kind === 12) {
           const all = raw.split(/\s+/).filter(Boolean).map(Number);
           return all.length > 1 ? all : (all[0] ?? none);
@@ -211,7 +217,11 @@ export function defineVisual(tag: string, element: typeof WuiVisualElement): voi
       set(this: HTMLElement, value: unknown) {
         if (value == null || (value === false && !(kind === 1 && (none || none === null))))
           this.removeAttribute(attribute);
-        else this.setAttribute(attribute, value === true ? "" : [value].flat().join(" "));
+        else
+          this.setAttribute(
+            attribute,
+            value === true ? "" : kind === 16 ? JSON.stringify(value) : [value].flat().join(" "),
+          );
       },
     });
   }

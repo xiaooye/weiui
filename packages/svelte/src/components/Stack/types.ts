@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0ad0e04ad09a260d
-import type { SpacingInset } from "@weiui/core";
+// @generated a22ec4bf01036a83
+import type { SpacingInset, StackAt } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -19,6 +19,7 @@ export interface StackProps
     | "justifyContent"
     | "alignItems"
     | "alignContent"
+    | "at"
     | "inline"
     | "tone"
     | "child"
@@ -103,6 +104,14 @@ export interface StackProps
     | "space-between"
     | "space-around"
     | "space-evenly";
+  /**
+   * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+   * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
+   * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+   * comes from the next smaller one, then from the component's own props. It may set `direction`,
+   * `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`.
+   */
+  at?: StackAt;
   /**
    * Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than
    * as a block (`display: flex`).

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated efa0a1c6c5b0afd1
+// @generated 5c4cc40eff223a33
 import {
   defineVisual,
   put,
@@ -12,7 +12,7 @@ import {
 const family: VisualFamily = {
   t: "card",
   k: ["header", "content", "footer"],
-  p: { tint: [2], scheme: [2], flush: [1], variant: [2, "elevated"] },
+  p: { tint: [2], scheme: [2], padding: [2], flush: [1], variant: [2, "elevated"] },
   r: (node: HTMLElement, host: WuiCardElement) => {
     put(
       node,
@@ -23,6 +23,7 @@ const family: VisualFamily = {
         (host.scheme as unknown) === "dark" ? "dark" : undefined,
         slotted(host, "picture") ? "wui-card--pictured" : undefined,
         host.flush ? "wui-card--flush" : undefined,
+        (host.padding as unknown) === "none" ? "wui-p-0" : undefined,
         (
           {
             outlined: "wui-card--outlined",
@@ -74,6 +75,12 @@ export class WuiCardElement extends WuiVisualElement {
    * `scheme` attribute.
    */
   declare scheme: "dark" | undefined;
+
+  /**
+   * `none`: the card has no padding of its own, for content that brings its own. Unlike `flush`,
+   * it does not cut what it holds. The `padding` attribute.
+   */
+  declare padding: "none" | undefined;
 
   /**
    * What it holds reaches its edges and is cut by its corners, such as a map or a frame. The card

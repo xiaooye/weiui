@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated df6120938ab486ce
+// @generated dee70190e8b1e7be
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
@@ -8,7 +8,17 @@ import { cn } from "../../utils/cn";
 export interface TextProps
   extends Omit<
     ComponentPropsWithoutRef<"p">,
-    "as" | "children" | "color" | "focus" | "leading" | "lines" | "numeric" | "size" | "weight"
+    | "align"
+    | "as"
+    | "children"
+    | "color"
+    | "focus"
+    | "leading"
+    | "lines"
+    | "numeric"
+    | "size"
+    | "weight"
+    | "wrap"
   > {
   /** Its size on the type scale. */
   size?: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "4xl";
@@ -25,6 +35,13 @@ export interface TextProps
    * the page and a copy still have all of it.
    */
   lines?: number;
+  /**
+   * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file
+   * name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+   */
+  wrap?: "anywhere" | "pre-wrap";
+  /** The side its lines are set on, in the direction of the text. */
+  align?: "start" | "center" | "end";
   /**
    * For a line among others that take turns (a song's lyrics): `false` draws it faint and at three
    * quarters of its size, `true` brings it back, and it takes the room of its full size either way.
@@ -47,6 +64,8 @@ export const Text = /* @__PURE__ */ Object.assign(
       leading,
       numeric = false,
       lines,
+      wrap,
+      align,
       focus,
       as = "p",
       children,
@@ -73,6 +92,11 @@ export const Text = /* @__PURE__ */ Object.assign(
           focus != null && "wui-text--turn",
           focus === false && "wui-text--waiting",
           lines != null && "wui-lines",
+          wrap === "anywhere" && "wui-wrap-anywhere",
+          wrap === "pre-wrap" && "wui-wrap-pre",
+          align === "start" && "wui-text-start",
+          align === "center" && "wui-text-center",
+          align === "end" && "wui-text-end",
           className,
         )}
       >

@@ -1831,6 +1831,7 @@ walks.
 - Attributes: `count`, `estimate-size`, `lanes`, `min-lane-width`, `max-lanes`, `gap`, `row-gap`, `overscan`, `label`.
 - What an entry holds is its `content` property: a function of what the entry is.
 - Methods: `scrollToKey`.
+- Events: `reachEnd`.
 
 ```html
 <wui-scroll-area label="Episodes">
@@ -1923,7 +1924,7 @@ These components have no behavior: each element writes its component's classes a
 - CardContent: `data-part="content"` on a `<div>`.
 - CardFooter: `data-part="footer"` on a `<div>`.
 - Its picture: `slot="picture"` on a child.
-- Attributes: `tint`, `scheme`, `flush`, `variant`.
+- Attributes: `tint`, `scheme`, `padding`, `flush`, `variant`.
 
 ```html
 <wui-card variant="outlined">
@@ -1966,7 +1967,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineGrid } from "@weiui/elements/grid";` Class `WuiGridElement`.
 
 - The element is Grid's root.
-- Attributes: `columns`, `rows`, `template-columns`, `template-rows`, `template-areas`, `auto-flow`, `auto-columns`, `auto-rows`, `gap`, `row-gap`, `column-gap`, `padding-inline`, `padding-block`, `justify-items`, `align-items`, `justify-content`, `align-content`, `inline`.
+- Attributes: `columns`, `rows`, `template-columns`, `template-rows`, `template-areas`, `auto-flow`, `auto-columns`, `auto-rows`, `gap`, `row-gap`, `column-gap`, `padding-inline`, `padding-block`, `justify-items`, `align-items`, `justify-content`, `align-content`, `at`, `inline`.
 
 ```html
 <wui-grid columns="2" gap="2">
@@ -1984,7 +1985,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineGridItem } from "@weiui/elements/grid-item";` Class `WuiGridItemElement`.
 
 - The element is GridItem's root.
-- Attributes: `column`, `row`, `column-span`, `row-span`, `area`, `justify-self`, `align-self`.
+- Attributes: `column`, `row`, `column-span`, `row-span`, `area`, `justify-self`, `align-self`, `at`.
 
 ```html
 <wui-grid columns="3" gap="4">
@@ -1999,7 +2000,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineHeading } from "@weiui/elements/heading";` Class `WuiHeadingElement`.
 
 - The element holds Heading's own `<h1>`, `<h2>`, `<h3>`, `<h4>`, `<h5>`, `<h6>`, which the consumer writes inside it.
-- Attributes: `level`, `size`, `lines`.
+- Attributes: `level`, `size`, `lines`, `wrap`, `align`.
 
 ```html
 <wui-heading>
@@ -2048,7 +2049,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineStack } from "@weiui/elements/stack";` Class `WuiStackElement`.
 
 - The element is Stack's root.
-- Attributes: `direction`, `wrap`, `gap`, `row-gap`, `column-gap`, `padding-inline`, `padding-block`, `justify-content`, `align-items`, `align-content`, `inline`, `tone`.
+- Attributes: `direction`, `wrap`, `gap`, `row-gap`, `column-gap`, `padding-inline`, `padding-block`, `justify-content`, `align-items`, `align-content`, `at`, `inline`, `tone`.
 
 ```html
 <wui-stack direction="row">
@@ -2065,7 +2066,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineStackItem } from "@weiui/elements/stack-item";` Class `WuiStackItemElement`.
 
 - The element is StackItem's root.
-- Attributes: `grow`, `shrink`, `basis`, `align-self`.
+- Attributes: `grow`, `shrink`, `basis`, `align-self`, `at`.
 
 ```html
 <wui-stack direction="row" gap="4" align-items="center">
@@ -2079,7 +2080,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineText } from "@weiui/elements/text";` Class `WuiTextElement`.
 
 - The element holds Text's own `<p>`, `<span>`, `<div>`, which the consumer writes inside it.
-- Attributes: `size`, `color`, `weight`, `leading`, `numeric`, `lines`, `text-focus`, `as`.
+- Attributes: `size`, `color`, `weight`, `leading`, `numeric`, `lines`, `wrap`, `align`, `text-focus`, `as`.
 
 ```html
 <wui-text size="sm" color="muted">

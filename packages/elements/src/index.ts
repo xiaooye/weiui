@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2e994eaa77fde465
+// @generated 33cd1506382db4e2
 /*
  * `@weiui/elements`: WeiUI's Core behavior on plain HTML. Importing registers nothing: call the
  * `define…()` of each element a page uses, or `defineAll()`.
@@ -89,6 +89,21 @@ import { defineTreeView } from "./tree-view.js";
 import { defineVirtualList } from "./virtual-list.js";
 import { defineVisuallyHidden } from "./visually-hidden.js";
 
+export {
+  type AppShellPartName,
+  type At,
+  appShellPart,
+  appShellParts,
+  type GridAt,
+  type GridItemAt,
+  imagePart,
+  ROOM_SIZES,
+  type RoomSize,
+  type StackAt,
+  type StackItemAt,
+  scrollViewportOf,
+  sheetDrag,
+} from "@weiui/core";
 export * from "./accordion.js";
 export * from "./alert.js";
 export * from "./app-bar.js";
@@ -135,7 +150,7 @@ export * from "./list.js";
 export * from "./list-group.js";
 export * from "./list-item.js";
 export * from "./menu.js";
-export { defineMotionPresence, type MotionPresenceElement } from "./motion.js";
+export { defineMotionPresence, defineMotionShift, type MotionPresenceElement } from "./motion.js";
 export * from "./multi-select.js";
 export * from "./pagination.js";
 export * from "./popover.js";
