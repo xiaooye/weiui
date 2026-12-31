@@ -541,13 +541,16 @@ UseLyricsOptions.onFollowChange	onFollowChange?: (following: boolean) => void
 UseLyricsOptions.onSeek	onSeek?: (position: number) => void
 UseLyricsOptions.position	position?: number
 UseLyricsOptions.rate	rate?: number
+UseLyricsOptions.trackKey	trackKey?: string | number
 UseMediaBarOptions	interface UseMediaBarOptions
 UseMediaBarOptions.duration	duration?: number
+UseMediaBarOptions.formatValueText	formatValueText?: (seconds: number) => string
 UseMediaBarOptions.onNext	onNext?: () => void
 UseMediaBarOptions.onPrevious	onPrevious?: () => void
 UseMediaBarOptions.onSeek	onSeek?: (seconds: number) => void
 UseMediaBarOptions.position	position?: number
 UseMediaBarOptions.rate	rate?: number
+UseMediaBarOptions.trackKey	trackKey?: string | number
 UseMediaViewerOptions	interface UseMediaViewerOptions
 UseMediaViewerOptions.apart	apart?: readonly string[]
 UseMediaViewerOptions.at	at?: number
@@ -736,6 +739,7 @@ UseSliderOptions.defaultValue	defaultValue?: SliderValue
 UseSliderOptions.describedBy	describedBy?: string
 UseSliderOptions.diagnostics	diagnostics?: false
 UseSliderOptions.disabled	disabled?: boolean
+UseSliderOptions.formatHint	formatHint?: (value: number) => string
 UseSliderOptions.formatValueText	formatValueText?: (value: number) => string
 UseSliderOptions.id	id?: string
 UseSliderOptions.label	label?: string
@@ -751,6 +755,7 @@ UseSliderOptions.rate	rate?: number
 UseSliderOptions.readOnly	readOnly?: boolean
 UseSliderOptions.showHint	showHint?: boolean
 UseSliderOptions.step	step?: number
+UseSliderOptions.trackKey	trackKey?: string | number
 UseSliderOptions.value	value?: SliderValue
 UseSliderOptions.variant	variant?: SliderVariant
 UseSparklineOptions	interface UseSparklineOptions

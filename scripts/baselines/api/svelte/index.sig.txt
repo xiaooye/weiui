@@ -1042,7 +1042,7 @@ LyricsLine.id	id?: string
 LyricsLine.text	text: string
 LyricsLine.translation	translation?: string
 LyricsLine.words	words?: readonly LyricsWord[]
-LyricsProps	interface LyricsProps extends Omit<SvelteHTMLElements["div"], "children" | "lines" | "position" | "rate" | "offset" | "eye" | "label" | "foundLine" | "large" | "onSeek" | "onFollowChange" | "onEyeLineChange">
+LyricsProps	interface LyricsProps extends Omit<SvelteHTMLElements["div"], "children" | "lines" | "position" | "rate" | "trackKey" | "offset" | "eye" | "label" | "foundLine" | "large" | "onSeek" | "onFollowChange" | "onEyeLineChange">
 LyricsProps.children	children?: Snippet
 LyricsProps.eye	eye?: number
 LyricsProps.foundLine	foundLine?: number
@@ -1055,15 +1055,17 @@ LyricsProps.onFollowChange	onFollowChange?: (following: boolean) => void
 LyricsProps.onSeek	onSeek?: (position: number) => void
 LyricsProps.position	position?: number
 LyricsProps.rate	rate?: number
+LyricsProps.trackKey	trackKey?: string | number
 MediaBar	from svelte
 MediaBar#2	from svelte
-MediaBarProps	interface MediaBarProps extends Omit<SvelteHTMLElements["div"], "children" | "position" | "duration" | "rate" | "title" | "description" | "openLabel" | "coverSize" | "showTime" | "onOpen" | "onPrevious" | "onNext" | "onSeek" | "cover" | "aside" | "middle">
+MediaBarProps	interface MediaBarProps extends Omit<SvelteHTMLElements["div"], "children" | "position" | "duration" | "rate" | "trackKey" | "formatValueText" | "title" | "description" | "openLabel" | "coverSize" | "showTime" | "onOpen" | "onPrevious" | "onNext" | "onSeek" | "cover" | "aside" | "middle">
 MediaBarProps.aside	aside?: Snippet
 MediaBarProps.children	children?: Snippet
 MediaBarProps.cover	cover?: Snippet
 MediaBarProps.coverSize	coverSize?: number
 MediaBarProps.description	description?: string | Snippet
 MediaBarProps.duration	duration?: number
+MediaBarProps.formatValueText	formatValueText?: (seconds: number) => string
 MediaBarProps.middle	middle?: Snippet
 MediaBarProps.onNext	onNext?: () => void
 MediaBarProps.onOpen	onOpen?: () => void
@@ -1074,6 +1076,7 @@ MediaBarProps.position	position?: number
 MediaBarProps.rate	rate?: number
 MediaBarProps.showTime	showTime?: boolean
 MediaBarProps.title	title?: string | Snippet
+MediaBarProps.trackKey	trackKey?: string | number
 MediaViewer	from svelte
 MediaViewer#2	from svelte
 MediaViewerProps	interface MediaViewerProps extends Omit<SvelteHTMLElements["div"], "children" | "items" | "at" | "defaultAt" | "layout" | "rtl" | "coverAlone" | "panes" | "scale" | "defaultScale" | "stripStep" | "stripSpeed" | "paused" | "overview" | "defaultOverview" | "preload" | "playing" | "defaultPlaying" | "interval" | "chrome" | "defaultChrome" | "chromeDelay" | "apart" | "defaultPlace" | "onPlaceChange" | "tapSides" | "onTap" | "onPastEnd" | "origin" | "label" | "ambient" | "framed" | "stripGap" | "rail" | "scrubber" | "pages" | "slideshow" | "onAtChange" | "onScaleChange" | "onOverviewChange" | "onPlayingChange" | "onChromeChange" | "onClose" | "ground" | "overlay" | "top" | "count" | "actions" | "bottom" | "caption" | "thumb" | "cell">
@@ -1332,7 +1335,7 @@ Portal	from svelte
 Portal#2	from svelte
 PosterCard	from svelte
 PosterCard#2	from svelte
-PosterCardProps	interface PosterCardProps extends Omit<SvelteHTMLElements["div"], "children" | "disabled" | "href" | "external" | "selected" | "current" | "title" | "titleLines" | "titleRoom" | "showAction" | "titleAt" | "description" | "ratio" | "badge" | "progress" | "onSelect" | "picture" | "stills" | "action" | "controls" | "aside" | "trailing">
+PosterCardProps	interface PosterCardProps extends Omit<SvelteHTMLElements["div"], "children" | "disabled" | "href" | "external" | "selected" | "current" | "title" | "titleLines" | "titleRoom" | "showAction" | "read" | "lift" | "titleAt" | "description" | "ratio" | "badge" | "progress" | "onSelect" | "picture" | "stills" | "action" | "controls" | "aside" | "trailing">
 PosterCardProps.action	action?: Snippet
 PosterCardProps.aside	aside?: Snippet
 PosterCardProps.badge	badge?: string | Snippet
@@ -1343,10 +1346,12 @@ PosterCardProps.description	description?: string
 PosterCardProps.disabled	disabled?: boolean
 PosterCardProps.external	external?: boolean
 PosterCardProps.href	href?: string
+PosterCardProps.lift	lift?: boolean
 PosterCardProps.onSelect	onSelect?: () => void
 PosterCardProps.picture	picture?: Snippet
 PosterCardProps.progress	progress?: number
 PosterCardProps.ratio	ratio?: string | number
+PosterCardProps.read	read?: boolean
 PosterCardProps.selected	selected?: boolean
 PosterCardProps.showAction	showAction?: boolean
 PosterCardProps.stills	stills?: Snippet
@@ -1613,12 +1618,13 @@ SliderMark#2	from svelte
 SliderMarkProps	interface SliderMarkProps extends Omit<SvelteHTMLElements["div"], "children" | "value">
 SliderMarkProps.children	children?: Snippet
 SliderMarkProps.value	value: number
-SliderProps	interface SliderProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "min" | "max" | "step" | "origin" | "value" | "defaultValue" | "disabled" | "readOnly" | "orientation" | "variant" | "buffered" | "marks" | "rate" | "formatValueText" | "mediaTime" | "lineWidth" | "handleSize" | "label" | "showTooltip" | "name" | "form" | "handle" | "onValueChange" | "onValueCommit" | "hint">
+SliderProps	interface SliderProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "min" | "max" | "step" | "origin" | "value" | "defaultValue" | "disabled" | "readOnly" | "orientation" | "variant" | "buffered" | "marks" | "rate" | "trackKey" | "formatValueText" | "formatHint" | "mediaTime" | "lineWidth" | "handleSize" | "label" | "showTooltip" | "name" | "form" | "handle" | "onValueChange" | "onValueCommit" | "hint">
 SliderProps.buffered	buffered?: number
 SliderProps.children	children?: Snippet
 SliderProps.defaultValue	defaultValue?: SliderValue
 SliderProps.disabled	disabled?: boolean
 SliderProps.form	form?: string
+SliderProps.formatHint	formatHint?: (value: number) => string
 SliderProps.formatValueText	formatValueText?: (value: number) => string
 SliderProps.handle	handle?: "always" | "hover" | "none"
 SliderProps.handleSize	handleSize?: string | number
@@ -1639,6 +1645,7 @@ SliderProps.rate	rate?: number
 SliderProps.readOnly	readOnly?: boolean
 SliderProps.showTooltip	showTooltip?: boolean
 SliderProps.step	step?: number
+SliderProps.trackKey	trackKey?: string | number
 SliderProps.value	value?: SliderValue
 SliderProps.variant	variant?: SliderVariant
 Spacer	from svelte

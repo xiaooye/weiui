@@ -8,11 +8,14 @@ WuiLyricsElement.lines	lines: readonly LyricsLine[]
 WuiLyricsElement.offset	offset: number
 WuiLyricsElement.position	position: number | undefined
 WuiLyricsElement.rate	rate: number
+WuiLyricsElement.resume	resume(...given: Parameters<LyricsController["resume"]>): void
+WuiLyricsElement.trackKey	trackKey: string | number | undefined
 WuiLyricsEventMap	interface WuiLyricsEventMap extends HTMLElementEventMap
 WuiLyricsEventMap.eyeLineChange	eyeLineChange: CustomEvent<unknown>
 WuiLyricsEventMap.followChange	followChange: CustomEvent<unknown>
 WuiLyricsEventMap.seek	seek: CustomEvent<unknown>
 defineLyrics	function defineLyrics(): void
 internal:Family	as in elements/index.sig.txt
+internal:LyricsController	as in core/index.sig.txt
 internal:LyricsLine	as in core/index.sig.txt
 internal:WuiElement	as in elements/index.sig.txt

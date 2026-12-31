@@ -1056,15 +1056,16 @@ LocalThemeProps.brightness	brightness?: number
 LocalThemeProps.children	children: ReactNode
 LocalThemeProps.surface	surface?: "paper" | "sepia" | "grey" | "black"
 LocalThemeProps.warmth	warmth?: number
-Lyrics	const Lyrics: import("react").ForwardRefExoticComponent<LyricsProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Lyrics	const Lyrics: import("react").ForwardRefExoticComponent<LyricsProps & import("react").RefAttributes<LyricsHandle>> & {…}
 Lyrics.displayName	displayName: string
+LyricsHandle	type LyricsHandle = HTMLDivElement & Pick<LyricsController, "resume">
 LyricsLine	interface LyricsLine
 LyricsLine.at	at?: number
 LyricsLine.id	id?: string
 LyricsLine.text	text: string
 LyricsLine.translation	translation?: string
 LyricsLine.words	words?: readonly LyricsWord[]
-LyricsProps	interface LyricsProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "eye" | "foundLine" | "label" | "large" | "lines" | "offset" | "onEyeLineChange" | "onFollowChange" | "onSeek" | "position" | "rate">
+LyricsProps	interface LyricsProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "eye" | "foundLine" | "label" | "large" | "lines" | "offset" | "onEyeLineChange" | "onFollowChange" | "onSeek" | "position" | "rate" | "trackKey">
 LyricsProps.children	children?: ReactNode
 LyricsProps.eye	eye?: number
 LyricsProps.foundLine	foundLine?: number
@@ -1077,15 +1078,17 @@ LyricsProps.onFollowChange	onFollowChange?: (following: boolean) => void
 LyricsProps.onSeek	onSeek?: (position: number) => void
 LyricsProps.position	position?: number
 LyricsProps.rate	rate?: number
+LyricsProps.trackKey	trackKey?: string | number
 MediaBar	const MediaBar: import("react").ForwardRefExoticComponent<MediaBarProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 MediaBar.displayName	displayName: string
-MediaBarProps	interface MediaBarProps extends Omit<ComponentPropsWithoutRef<"div">, "aside" | "children" | "cover" | "coverSize" | "description" | "duration" | "middle" | "onNext" | "onOpen" | "onPrevious" | "onSeek" | "openLabel" | "position" | "rate" | "showTime" | "title">
+MediaBarProps	interface MediaBarProps extends Omit<ComponentPropsWithoutRef<"div">, "aside" | "children" | "cover" | "coverSize" | "description" | "duration" | "formatValueText" | "middle" | "onNext" | "onOpen" | "onPrevious" | "onSeek" | "openLabel" | "position" | "rate" | "showTime" | "title" | "trackKey">
 MediaBarProps.aside	aside?: ReactNode
 MediaBarProps.children	children?: ReactNode
 MediaBarProps.cover	cover?: ReactNode
 MediaBarProps.coverSize	coverSize?: number
 MediaBarProps.description	description?: string | ReactNode
 MediaBarProps.duration	duration?: number
+MediaBarProps.formatValueText	formatValueText?: (seconds: number) => string
 MediaBarProps.middle	middle?: ReactNode
 MediaBarProps.onNext	onNext?: () => void
 MediaBarProps.onOpen	onOpen?: () => void
@@ -1096,6 +1099,7 @@ MediaBarProps.position	position?: number
 MediaBarProps.rate	rate?: number
 MediaBarProps.showTime	showTime?: boolean
 MediaBarProps.title	title?: string | ReactNode
+MediaBarProps.trackKey	trackKey?: string | number
 MediaFrame	interface MediaFrame
 MediaFrame.fit	fit: NonNullable<ImageProps["fit"]>
 MediaFrame.progress	progress?: number
@@ -1374,7 +1378,7 @@ PortalProps.container	container?: Element | null
 PortalProps.disabled	disabled?: boolean
 PosterCard	const PosterCard: import("react").ForwardRefExoticComponent<PosterCardProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 PosterCard.displayName	displayName: string
-PosterCardProps	interface PosterCardProps extends Omit<ComponentPropsWithoutRef<"div">, "action" | "aside" | "badge" | "children" | "controls" | "current" | "description" | "disabled" | "external" | "href" | "onSelect" | "picture" | "progress" | "ratio" | "selected" | "showAction" | "stills" | "title" | "titleAt" | "titleLines" | "titleRoom" | "trailing">
+PosterCardProps	interface PosterCardProps extends Omit<ComponentPropsWithoutRef<"div">, "action" | "aside" | "badge" | "children" | "controls" | "current" | "description" | "disabled" | "external" | "href" | "lift" | "onSelect" | "picture" | "progress" | "ratio" | "read" | "selected" | "showAction" | "stills" | "title" | "titleAt" | "titleLines" | "titleRoom" | "trailing">
 PosterCardProps.action	action?: ReactNode
 PosterCardProps.aside	aside?: ReactNode
 PosterCardProps.badge	badge?: string | ReactNode
@@ -1385,10 +1389,12 @@ PosterCardProps.description	description?: string
 PosterCardProps.disabled	disabled?: boolean
 PosterCardProps.external	external?: boolean
 PosterCardProps.href	href?: string
+PosterCardProps.lift	lift?: boolean
 PosterCardProps.onSelect	onSelect?: () => void
 PosterCardProps.picture	picture?: ReactNode
 PosterCardProps.progress	progress?: number
 PosterCardProps.ratio	ratio?: string | number
+PosterCardProps.read	read?: boolean
 PosterCardProps.selected	selected?: boolean
 PosterCardProps.showAction	showAction?: boolean
 PosterCardProps.stills	stills?: ReactNode
@@ -1623,12 +1629,13 @@ SliderMark.displayName	displayName: string
 SliderMarkProps	interface SliderMarkProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "value">
 SliderMarkProps.children	children?: ReactNode
 SliderMarkProps.value	value: number
-SliderProps	interface SliderProps<Value extends SliderValue = number> extends Omit<ComponentPropsWithoutRef<"div">, "buffered" | "children" | "defaultValue" | "disabled" | "form" | "formatValueText" | "handle" | "handleSize" | "hint" | "label" | "lineWidth" | "marks" | "max" | "mediaTime" | "min" | "name" | "onValueChange" | "onValueCommit" | "orientation" | "origin" | "rate" | "readOnly" | "showTooltip" | "step" | "value" | "variant">
+SliderProps	interface SliderProps<Value extends SliderValue = number> extends Omit<ComponentPropsWithoutRef<"div">, "buffered" | "children" | "defaultValue" | "disabled" | "form" | "formatHint" | "formatValueText" | "handle" | "handleSize" | "hint" | "label" | "lineWidth" | "marks" | "max" | "mediaTime" | "min" | "name" | "onValueChange" | "onValueCommit" | "orientation" | "origin" | "rate" | "readOnly" | "showTooltip" | "step" | "trackKey" | "value" | "variant">
 SliderProps.buffered	buffered?: number
 SliderProps.children	children?: ReactNode
 SliderProps.defaultValue	defaultValue?: Value
 SliderProps.disabled	disabled?: boolean
 SliderProps.form	form?: string
+SliderProps.formatHint	formatHint?: (value: number) => string
 SliderProps.formatValueText	formatValueText?: (value: number) => string
 SliderProps.handle	handle?: "always" | "hover" | "none"
 SliderProps.handleSize	handleSize?: string | number
@@ -1648,6 +1655,7 @@ SliderProps.rate	rate?: number
 SliderProps.readOnly	readOnly?: boolean
 SliderProps.showTooltip	showTooltip?: boolean
 SliderProps.step	step?: number
+SliderProps.trackKey	trackKey?: string | number
 SliderProps.value	value?: Value
 SliderProps.variant	variant?: SliderVariant
 Spacer	const Spacer: import("react").ForwardRefExoticComponent<SpacerProps & import("react").RefAttributes<HTMLDivElement>> & {…}
@@ -2171,6 +2179,7 @@ internal:ListItemAction	as in core/index.sig.txt
 internal:ListItemChoice	as in core/index.sig.txt
 internal:ListboxFilter	as in core/index.sig.txt
 internal:Listener	type internal:Listener = () => void
+internal:LyricsController	as in core/index.sig.txt
 internal:LyricsWord	as in core/index.sig.txt
 internal:MediaViewerController	as in core/index.sig.txt
 internal:MediaViewerItem	as in core/index.sig.txt

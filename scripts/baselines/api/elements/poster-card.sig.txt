@@ -6,9 +6,11 @@ WuiPosterCardElement.disabled	disabled: boolean
 WuiPosterCardElement.external	external: boolean | undefined
 WuiPosterCardElement.family	static readonly family: Family
 WuiPosterCardElement.href	href: string | undefined
+WuiPosterCardElement.lift	lift: boolean
 WuiPosterCardElement.posterCardTitle	posterCardTitle: string | undefined
 WuiPosterCardElement.progress	progress: number | undefined
 WuiPosterCardElement.ratio	ratio: string | number | undefined
+WuiPosterCardElement.read	read: boolean
 WuiPosterCardElement.selected	selected: boolean
 WuiPosterCardElement.showAction	showAction: boolean
 WuiPosterCardElement.titleAt	titleAt: "below" | "on"

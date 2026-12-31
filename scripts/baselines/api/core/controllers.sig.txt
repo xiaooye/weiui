@@ -1062,6 +1062,7 @@ LyricsOptions.onFollowChange	onFollowChange?: (following: boolean) => void
 LyricsOptions.onSeek	onSeek?: (position: number) => void
 LyricsOptions.position	position?: Live<number | undefined>
 LyricsOptions.rate	rate?: Live<number | undefined>
+LyricsOptions.trackKey	trackKey?: Live<string | number | undefined>
 LyricsState	interface LyricsState
 LyricsState.following	following: boolean
 LyricsWord	interface LyricsWord
@@ -1070,6 +1071,7 @@ LyricsWord.text	text: string
 LyricsWord.until	until?: number
 MediaBarController	interface MediaBarController
 MediaBarController.formatTime	formatTime(seconds: number): string
+MediaBarController.formatValueText	formatValueText(seconds: number): string
 MediaBarController.getDurationText	getDurationText(): string
 MediaBarController.getProgressLabel	getProgressLabel(): string
 MediaBarController.getRootProps	getRootProps(): WeiDOMProps
@@ -1080,11 +1082,13 @@ MediaBarController.seek	seek(seconds: number | readonly number[]): void
 MediaBarOptions	interface MediaBarOptions extends LocalizedOptions<MediaBarStrings>
 MediaBarOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
 MediaBarOptions.duration	duration?: Live<number | undefined>
+MediaBarOptions.formatValueText	formatValueText?: (seconds: number) => string
 MediaBarOptions.onNext	onNext?: () => void
 MediaBarOptions.onPrevious	onPrevious?: () => void
 MediaBarOptions.onSeek	onSeek?: (seconds: number) => void
 MediaBarOptions.position	position?: Live<number | undefined>
 MediaBarOptions.rate	rate?: Live<number | undefined>
+MediaBarOptions.trackKey	trackKey?: Live<string | number | undefined>
 MediaViewerController	interface MediaViewerController extends Controller<MediaViewerState>
 MediaViewerController.canTurn	canTurn(by: 1 | -1): boolean
 MediaViewerController.close	close(): void
@@ -1759,6 +1763,7 @@ SidebarSubmenuOptions.open	open?: () => boolean | undefined
 SliderController	interface SliderController<Value extends SliderValue = SliderValue> extends Controller<SliderState>
 SliderController.dragTo	dragTo(point: SliderPoint, track: SliderRect, direction?: SliderDirection): void
 SliderController.endDrag	endDrag(): void
+SliderController.formatHint	formatHint(value: number): string
 SliderController.formatValue	formatValue(value: number): string
 SliderController.getBufferedProps	getBufferedProps(): WeiDOMProps
 SliderController.getHandleProps	getHandleProps(index: number): WeiDOMProps
@@ -1793,6 +1798,7 @@ SliderOptions.defaultValue	defaultValue?: Value
 SliderOptions.describedBy	describedBy?: Live<string | undefined>
 SliderOptions.direction	direction?: (element: unknown) => SliderDirection
 SliderOptions.disabled	disabled?: Live<boolean>
+SliderOptions.formatHint	formatHint?: (value: number) => string | undefined
 SliderOptions.formatValueText	formatValueText?: (value: number) => string | undefined
 SliderOptions.id	id: string
 SliderOptions.label	label?: Live<string | undefined>
@@ -1809,6 +1815,7 @@ SliderOptions.rate	rate?: Live<number | undefined>
 SliderOptions.readOnly	readOnly?: Live<boolean>
 SliderOptions.showHint	showHint?: Live<boolean>
 SliderOptions.step	step?: Live<number>
+SliderOptions.trackKey	trackKey?: Live<string | number | undefined>
 SliderOptions.value	value?: () => Value | undefined
 SliderOptions.variant	variant?: Live<SliderVariant>
 SliderOrientation	type SliderOrientation = "horizontal" | "vertical"

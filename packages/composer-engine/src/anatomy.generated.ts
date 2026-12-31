@@ -2745,6 +2745,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       variant: "variant",
       buffered: "buffered",
       rate: "rate",
+      trackKey: "track-key",
       lineWidth: "line-width",
       handleSize: "handle-size",
       label: "label",
@@ -2755,7 +2756,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       value: "value",
       defaultValue: "value",
     },
-    properties: ["marks", "formatValueText", "mediaTime"],
+    properties: ["marks", "formatValueText", "formatHint", "mediaTime"],
     inner: [
       {
         tag: "div",

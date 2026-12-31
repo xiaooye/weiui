@@ -818,19 +818,7 @@ ListItem.$slots.leading	leading?: () => VNode[]
 ListItem.$slots.meta	meta?: () => VNode[]
 ListItem.$slots.title	title?: () => VNode[]
 ListItem.$slots.trailing	trailing?: () => VNode[]
-Lyrics	const Lyrics: Vue component
-Lyrics.$props.eye	eye?: number
-Lyrics.$props.foundLine	foundLine?: number
-Lyrics.$props.label	label?: string
-Lyrics.$props.large	large?: boolean
-Lyrics.$props.lines	lines: ReadonlyArray<LyricsLine>
-Lyrics.$props.offset	offset?: number
-Lyrics.$props.onEyeLineChange	onEyeLineChange?: (_line: number | undefined) => any
-Lyrics.$props.onFollowChange	onFollowChange?: (_following: boolean) => any
-Lyrics.$props.onSeek	onSeek?: (_position: number) => any
-Lyrics.$props.position	position?: number
-Lyrics.$props.rate	rate?: number
-Lyrics.$slots.default	default?: () => VNode[]
+Lyrics	const Lyrics: WithMethods<typeof LyricsComponent, Pick<LyricsController, "resume">>
 LyricsLine	interface LyricsLine
 LyricsLine.at	at?: number
 LyricsLine.id	id?: string
@@ -841,6 +829,7 @@ MediaBar	const MediaBar: Vue component
 MediaBar.$props.coverSize	coverSize?: number
 MediaBar.$props.description	description?: string
 MediaBar.$props.duration	duration?: number
+MediaBar.$props.formatValueText	formatValueText?: (seconds: number) => string
 MediaBar.$props.onNext	onNext?: () => any
 MediaBar.$props.onOpen	onOpen?: () => any
 MediaBar.$props.onPrevious	onPrevious?: () => any
@@ -850,6 +839,7 @@ MediaBar.$props.position	position?: number
 MediaBar.$props.rate	rate?: number
 MediaBar.$props.showTime	showTime?: boolean
 MediaBar.$props.title	title?: string
+MediaBar.$props.trackKey	trackKey?: number | string
 MediaBar.$slots.aside	aside?: () => VNode[]
 MediaBar.$slots.cover	cover?: () => VNode[]
 MediaBar.$slots.default	default?: () => VNode[]
@@ -1001,9 +991,11 @@ PosterCard.$props.description	description?: string
 PosterCard.$props.disabled	disabled?: boolean
 PosterCard.$props.external	external?: boolean
 PosterCard.$props.href	href?: string
+PosterCard.$props.lift	lift?: boolean
 PosterCard.$props.onSelect	onSelect?: () => any
 PosterCard.$props.progress	progress?: number
 PosterCard.$props.ratio	ratio?: number | string
+PosterCard.$props.read	read?: boolean
 PosterCard.$props.selected	selected?: boolean
 PosterCard.$props.showAction	showAction?: boolean
 PosterCard.$props.title	title?: string
@@ -1203,6 +1195,7 @@ Slider.$props.buffered	buffered?: number
 Slider.$props.defaultValue	defaultValue?: ReadonlyArray<number> | number
 Slider.$props.disabled	disabled?: boolean
 Slider.$props.form	form?: string
+Slider.$props.formatHint	formatHint?: (value: number) => string
 Slider.$props.formatValueText	formatValueText?: (value: number) => string
 Slider.$props.handle	handle?: "always" | "hover" | "none"
 Slider.$props.handleSize	handleSize?: number | string
@@ -1223,6 +1216,7 @@ Slider.$props.rate	rate?: number
 Slider.$props.readOnly	readOnly?: boolean
 Slider.$props.showTooltip	showTooltip?: boolean
 Slider.$props.step	step?: number
+Slider.$props.trackKey	trackKey?: number | string
 Slider.$props.variant	variant?: "line" | "track"
 Slider.$slots.default	default?: () => VNode[]
 Slider.$slots.hint	hint?: (scope: { value: number; label: string | undefined; }) => VNode[]
@@ -1595,6 +1589,21 @@ internal:Controller	as in core/index.sig.txt
 internal:Distribution	as in core/index.sig.txt
 internal:FlexPosition	as in core/index.sig.txt
 internal:GapAndPadding	as in core/index.sig.txt
+internal:LyricsComponent	const internal:LyricsComponent: Vue component
+internal:LyricsComponent.$props.eye	eye?: number
+internal:LyricsComponent.$props.foundLine	foundLine?: number
+internal:LyricsComponent.$props.label	label?: string
+internal:LyricsComponent.$props.large	large?: boolean
+internal:LyricsComponent.$props.lines	lines: ReadonlyArray<LyricsLine>
+internal:LyricsComponent.$props.offset	offset?: number
+internal:LyricsComponent.$props.onEyeLineChange	onEyeLineChange?: (_line: number | undefined) => any
+internal:LyricsComponent.$props.onFollowChange	onFollowChange?: (_following: boolean) => any
+internal:LyricsComponent.$props.onSeek	onSeek?: (_position: number) => any
+internal:LyricsComponent.$props.position	position?: number
+internal:LyricsComponent.$props.rate	rate?: number
+internal:LyricsComponent.$props.trackKey	trackKey?: number | string
+internal:LyricsComponent.$slots.default	default?: () => VNode[]
+internal:LyricsController	as in core/index.sig.txt
 internal:LyricsWord	as in core/index.sig.txt
 internal:MediaViewerComponent	const internal:MediaViewerComponent: Vue component
 internal:MediaViewerComponent.$props.ambient	ambient?: boolean

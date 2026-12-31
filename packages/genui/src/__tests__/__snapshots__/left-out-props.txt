@@ -135,7 +135,9 @@ Slider.variant: a line is a player's: a document plays nothing
 Slider.buffered: a line is a player's: a document plays nothing
 Slider.marks: a line is a player's: a document plays nothing
 Slider.rate: a line is a player's: a document plays nothing
+Slider.trackKey: a union of types a document cannot tell apart
 Slider.formatValueText: a function
+Slider.formatHint: a function
 Slider.mediaTime: a function
 Slider.lineWidth: a line is a player's: a document plays nothing
 Slider.handleSize: a line is a player's: a document plays nothing

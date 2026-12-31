@@ -2,6 +2,7 @@ WuiSliderElement	class WuiSliderElement extends WuiFormElement<WuiSliderEventMap
 WuiSliderElement.buffered	buffered: number | undefined
 WuiSliderElement.disabled	disabled: boolean
 WuiSliderElement.family	static readonly family: Family
+WuiSliderElement.formatHint	formatHint: ((value: number) => string) | undefined
 WuiSliderElement.formatValueText	formatValueText: ((value: number) => string) | undefined
 WuiSliderElement.handle	handle: "always" | "hover" | "none"
 WuiSliderElement.handleSize	handleSize: string | number | undefined
@@ -18,6 +19,7 @@ WuiSliderElement.rate	rate: number | undefined
 WuiSliderElement.readOnly	readOnly: boolean
 WuiSliderElement.showTooltip	showTooltip: boolean
 WuiSliderElement.step	step: number
+WuiSliderElement.trackKey	trackKey: string | number | undefined
 WuiSliderElement.value	value: SliderValue
 WuiSliderElement.variant	variant: SliderVariant
 WuiSliderEventMap	interface WuiSliderEventMap extends HTMLElementEventMap

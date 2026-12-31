@@ -203,6 +203,7 @@ LoadStateProps	type
 LocalTheme	value
 LocalThemeProps	type
 Lyrics	value
+LyricsHandle	type
 LyricsLine	type
 LyricsProps	type
 MediaBar	value
