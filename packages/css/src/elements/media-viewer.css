@@ -326,8 +326,14 @@
   .wui-media-viewer__turn:disabled {
     display: none;
   }
+  /* A finger turns by a swipe, which a screen reader and a switch cannot make. The buttons go only
+     where the bar below holds something else to turn with. */
   @media (hover: none) {
-    .wui-media-viewer__turn {
+    .wui-media-viewer:has(
+        > .wui-media-viewer__bar--bottom
+          :is(.wui-media-viewer__rail, input[type="range"], [role="slider"])
+      )
+      > .wui-media-viewer__turn {
       display: none;
     }
   }
