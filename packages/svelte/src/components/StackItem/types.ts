@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/stack-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3fca8385ec91c340
-import type { StackItemAt } from "@weiui/core";
+// @generated 078c8665d022f473
+import type { StackItemAt, StackItemBasis } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -22,32 +22,10 @@ export interface StackItemProps
   shrink?: number;
   /**
    * Its size on the main axis before growing or shrinking, CSS `flex-basis`: `auto` (its own
-   * size), `content`, `max-content`, `min-content`, `fit-content`, or a step of the spacing scale
-   * (`--wui-spacing-<step>`; `0` for none). Unset: `auto`.
+   * size), `content`, `max-content`, `min-content`, `fit-content`, a step of the spacing scale
+   * (`--wui-spacing-<step>`; `0` for none), or any CSS size (`20rem`). Unset: `auto`.
    */
-  basis?:
-    | "auto"
-    | "content"
-    | "max-content"
-    | "min-content"
-    | "fit-content"
-    | 0
-    | 0.5
-    | 1
-    | 1.5
-    | 2
-    | 2.5
-    | 3
-    | 3.5
-    | 4
-    | 5
-    | 6
-    | 8
-    | 10
-    | 12
-    | 16
-    | 20
-    | 24;
+  basis?: StackItemBasis;
   /**
    * Where it sits on the cross axis, CSS `align-self`, over its stack's `alignItems`. Unset:
    * `auto` (the stack's).
@@ -71,7 +49,7 @@ export interface StackItemProps
    * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
    * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
    * leaves unset comes from the next smaller one, then from the component's own props. It may set
-   * all of its props, and `basis` to any CSS size (`"20rem"`).
+   * all of its props.
    */
   at?: StackItemAt;
   /** The content. */

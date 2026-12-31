@@ -1,5 +1,6 @@
 // Generated from packages/core/src/blueprint/components/text.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated efba463b3c1239e6
+// @generated f67bef9b0e832f35
+import { spacingInset } from "@weiui/core";
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** Text's plan, compiled: what the element writes on its root and its parts. */
@@ -12,6 +13,8 @@ const family: VisualFamily = {
     weight: [2],
     leading: [2],
     numeric: [1],
+    strike: [1],
+    padding: [4],
     lines: [4],
     wrap: [2],
     align: [2],
@@ -33,6 +36,7 @@ const family: VisualFamily = {
           : undefined,
         host.leading === undefined ? undefined : `wui-text--leading-${host.leading}`,
         host.numeric ? "wui-text--numeric" : undefined,
+        host.strike ? "wui-text--strike" : undefined,
         host.textFocus !== undefined ? "wui-text--turn" : undefined,
         (host.textFocus as unknown) === false ? "wui-text--waiting" : undefined,
         host.lines !== undefined ? "wui-lines" : undefined,
@@ -44,7 +48,7 @@ const family: VisualFamily = {
       ],
       { "data-wui-component": "text", "data-part": "root" },
       {},
-      { "--wui-lines": host.lines },
+      { "--wui-lines": host.lines, padding: spacingInset(host.padding) },
     );
   },
 };
@@ -74,6 +78,36 @@ export class WuiTextElement extends WuiVisualElement {
    * The `numeric` attribute.
    */
   declare numeric: boolean | undefined;
+
+  /**
+   * A line through it, for what no longer holds (an old price, a thing done). It is drawn, not
+   * read out: say it in words too. The `strike` attribute.
+   */
+  declare strike: boolean | undefined;
+
+  /**
+   * The room between its edges and what it holds, on every side: a step of the spacing scale
+   * (`--wui-spacing-<step>`). Unset: its own. The `padding` attribute.
+   */
+  declare padding:
+    | 0
+    | 0.5
+    | 1
+    | 1.5
+    | 2
+    | 2.5
+    | 3
+    | 3.5
+    | 4
+    | 5
+    | 6
+    | 8
+    | 10
+    | 12
+    | 16
+    | 20
+    | 24
+    | undefined;
 
   /**
    * The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of

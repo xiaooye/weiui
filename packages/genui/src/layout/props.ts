@@ -5,6 +5,7 @@
  */
 
 import type { GenLayout, LayoutLength, LayoutProblem, NodeFlow } from "./rules";
+import { layoutLength } from "./style";
 
 /** The spacing scale's steps: what a prop that takes spacing accepts. */
 const STEPS: ReadonlySet<unknown> = new Set([
@@ -46,8 +47,12 @@ export function layoutProps(layout: GenLayout | undefined, parent: NodeFlow): La
     if (key === main) {
       if (value === "fill") Object.assign(props, { grow: 1, shrink: 1, basis: wrap ? "auto" : 0 });
       else if (value === "hug") Object.assign(props, { grow: 0, shrink: 0, basis: "auto" });
-      else if (STEPS.has(value)) Object.assign(props, { grow: 0, shrink: 0, basis: value });
-      else refuse(key, scale);
+      else
+        Object.assign(props, {
+          grow: 0,
+          shrink: 0,
+          basis: STEPS.has(value) ? value : layoutLength(value),
+        });
     } else if (flow === "block") {
       // A block already takes its parent's width.
       if (key !== "width" || value !== "fill") refuse(key, "Put it in a Stack or a Grid.");

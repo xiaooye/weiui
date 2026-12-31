@@ -4424,6 +4424,14 @@
             },
             {
               "kind": "field",
+              "name": "at",
+              "type": {
+                "text": "ButtonAt | undefined"
+              },
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set `size`."
+            },
+            {
+              "kind": "field",
               "name": "disabled",
               "type": {
                 "text": "boolean"
@@ -4845,7 +4853,7 @@
               "type": {
                 "text": "readonly [number, number] | undefined"
               },
-              "description": "The first and the last year the year choice offers."
+              "description": "The first and the last year the year choice offers. Of a span of more than 150 years it lists those within 50 of the year on show, then every tenth up to 200 away, then every hundredth: choosing one brings the years around it."
             },
             {
               "kind": "field",
@@ -5956,6 +5964,15 @@
               "fieldName": "numbered"
             },
             {
+              "name": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The arrow keys go from the last command on to the first, and back.",
+              "default": "false",
+              "fieldName": "loop"
+            },
+            {
               "name": "loading",
               "type": {
                 "text": "boolean"
@@ -5995,6 +6012,14 @@
               },
               "description": "What the list reads when no command matches. Default: the strings table's.",
               "fieldName": "emptyText"
+            },
+            {
+              "name": "auto-focus",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Focus goes to the search field as an `embedded` palette appears. One in a dialog of its own always does so.",
+              "fieldName": "autoFocus"
             },
             {
               "name": "closable",
@@ -6093,6 +6118,16 @@
             },
             {
               "kind": "field",
+              "name": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The arrow keys go from the last command on to the first, and back.",
+              "default": "false",
+              "attribute": "loop"
+            },
+            {
+              "kind": "field",
               "name": "onSelect",
               "type": {
                 "text": "((item: CommandPaletteItem<string>) => void) | undefined"
@@ -6160,6 +6195,15 @@
               },
               "description": "What the list reads when no command matches. Default: the strings table's.",
               "attribute": "empty-text"
+            },
+            {
+              "kind": "field",
+              "name": "autoFocus",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Focus goes to the search field as an `embedded` palette appears. One in a dialog of its own always does so.",
+              "attribute": "auto-focus"
             },
             {
               "kind": "field",
@@ -8239,7 +8283,7 @@
         {
           "kind": "class",
           "name": "WuiHeadingElement",
-          "description": "Heading: classes and attributes only, written on the HTML a consumer writes.",
+          "description": "Heading, upgraded in place.",
           "tagName": "wui-heading",
           "customElement": true,
           "superclass": {
@@ -8259,7 +8303,7 @@
             {
               "name": "size",
               "type": {
-                "text": "2 | 3 | 4 | 5 | \"display\""
+                "text": "2 | 3 | 4 | 5 | \"display\" | undefined"
               },
               "description": "The level it looks like, where its place in the outline asks for another size. Default: its `level`. `display` is larger than any of them, for the first words of a page.",
               "fieldName": "size"
@@ -8267,7 +8311,7 @@
             {
               "name": "lines",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
               "description": "The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of the page and a copy still have all of it.",
               "fieldName": "lines"
@@ -8275,7 +8319,7 @@
             {
               "name": "wrap",
               "type": {
-                "text": "\"anywhere\" | \"pre-wrap\""
+                "text": "\"anywhere\" | \"pre-wrap\" | undefined"
               },
               "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
               "fieldName": "wrap"
@@ -8283,7 +8327,7 @@
             {
               "name": "align",
               "type": {
-                "text": "\"start\" | \"center\" | \"end\""
+                "text": "\"start\" | \"center\" | \"end\" | undefined"
               },
               "description": "The side its lines are set on, in the direction of the text.",
               "fieldName": "align"
@@ -8304,16 +8348,24 @@
               "kind": "field",
               "name": "size",
               "type": {
-                "text": "2 | 3 | 4 | 5 | \"display\""
+                "text": "2 | 3 | 4 | 5 | \"display\" | undefined"
               },
               "description": "The level it looks like, where its place in the outline asks for another size. Default: its `level`. `display` is larger than any of them, for the first words of a page.",
               "attribute": "size"
             },
             {
               "kind": "field",
+              "name": "at",
+              "type": {
+                "text": "HeadingAt | undefined"
+              },
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set `size`."
+            },
+            {
+              "kind": "field",
               "name": "lines",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
               "description": "The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of the page and a copy still have all of it.",
               "attribute": "lines"
@@ -8322,7 +8374,7 @@
               "kind": "field",
               "name": "wrap",
               "type": {
-                "text": "\"anywhere\" | \"pre-wrap\""
+                "text": "\"anywhere\" | \"pre-wrap\" | undefined"
               },
               "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
               "attribute": "wrap"
@@ -8331,7 +8383,7 @@
               "kind": "field",
               "name": "align",
               "type": {
-                "text": "\"start\" | \"center\" | \"end\""
+                "text": "\"start\" | \"center\" | \"end\" | undefined"
               },
               "description": "The side its lines are set on, in the direction of the text.",
               "attribute": "align"
@@ -9147,6 +9199,20 @@
                 "text": "CustomEvent<string>"
               },
               "description": "The value a user asked for. Cancelable: preventing it keeps the value as it was."
+            },
+            {
+              "name": "enter",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Input's `enter`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "escape",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Input's `escape`, dispatched on its element; it bubbles. The detail is what Core reports with it."
             }
           ]
         }
@@ -10068,6 +10134,14 @@
               "fieldName": "descriptionLines"
             },
             {
+              "name": "padding",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined"
+              },
+              "description": "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`). Unset: its own.",
+              "fieldName": "padding"
+            },
+            {
               "name": "read",
               "type": {
                 "text": "boolean"
@@ -10240,6 +10314,15 @@
               },
               "description": "The most lines the description takes, the rest cut with an ellipsis.",
               "attribute": "description-lines"
+            },
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined"
+              },
+              "description": "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`). Unset: its own.",
+              "attribute": "padding"
             },
             {
               "kind": "field",
@@ -12568,6 +12651,20 @@
                 "text": "CustomEvent<string>"
               },
               "description": "The value a user asked for. Cancelable: preventing it keeps the value as it was."
+            },
+            {
+              "name": "enter",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Input's `enter`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "escape",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Input's `escape`, dispatched on its element; it bubbles. The detail is what Core reports with it."
             }
           ]
         }
@@ -14058,7 +14155,7 @@
         {
           "kind": "class",
           "name": "WuiStackItemElement",
-          "description": "StackItem: classes and attributes only, written on the HTML a consumer writes.",
+          "description": "StackItem, upgraded in place.",
           "tagName": "wui-stack-item",
           "customElement": true,
           "superclass": {
@@ -14069,7 +14166,7 @@
             {
               "name": "grow",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
               "description": "The share of the stack's free space it takes, CSS `flex-grow`: 0 or more (`1` beside items at 0 takes all of it). Unset: 0.",
               "fieldName": "grow"
@@ -14077,7 +14174,7 @@
             {
               "name": "shrink",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
               "description": "How much it gives up when the stack has too little room, CSS `flex-shrink`: 0 or more (`0` keeps its size). Unset: 1.",
               "fieldName": "shrink"
@@ -14085,26 +14182,18 @@
             {
               "name": "basis",
               "type": {
-                "text": "\"auto\" | \"content\" | \"max-content\" | \"min-content\" | \"fit-content\" | 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+                "text": "StackItemBasis | undefined"
               },
-              "description": "Its size on the main axis before growing or shrinking, CSS `flex-basis`: `auto` (its own size), `content`, `max-content`, `min-content`, `fit-content`, or a step of the spacing scale (`--wui-spacing-<step>`; `0` for none). Unset: `auto`.",
+              "description": "Its size on the main axis before growing or shrinking, CSS `flex-basis`: `auto` (its own size), `content`, `max-content`, `min-content`, `fit-content`, a step of the spacing scale (`--wui-spacing-<step>`; `0` for none), or any CSS size (`20rem`). Unset: `auto`.",
               "fieldName": "basis"
             },
             {
               "name": "align-self",
               "type": {
-                "text": "\"auto\" | \"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"flex-start\" | \"flex-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+                "text": "\"auto\" | \"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"flex-start\" | \"flex-end\" | \"baseline\" | \"first baseline\" | \"last baseline\" | undefined"
               },
               "description": "Where it sits on the cross axis, CSS `align-self`, over its stack's `alignItems`. Unset: `auto` (the stack's).",
               "fieldName": "alignSelf"
-            },
-            {
-              "name": "at",
-              "type": {
-                "text": "StackItemAt"
-              },
-              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props, and `basis` to any CSS size (`\"20rem\"`).",
-              "fieldName": "at"
             }
           ],
           "members": [
@@ -14112,7 +14201,7 @@
               "kind": "field",
               "name": "grow",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
               "description": "The share of the stack's free space it takes, CSS `flex-grow`: 0 or more (`1` beside items at 0 takes all of it). Unset: 0.",
               "attribute": "grow"
@@ -14121,7 +14210,7 @@
               "kind": "field",
               "name": "shrink",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
               "description": "How much it gives up when the stack has too little room, CSS `flex-shrink`: 0 or more (`0` keeps its size). Unset: 1.",
               "attribute": "shrink"
@@ -14130,16 +14219,16 @@
               "kind": "field",
               "name": "basis",
               "type": {
-                "text": "\"auto\" | \"content\" | \"max-content\" | \"min-content\" | \"fit-content\" | 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+                "text": "StackItemBasis | undefined"
               },
-              "description": "Its size on the main axis before growing or shrinking, CSS `flex-basis`: `auto` (its own size), `content`, `max-content`, `min-content`, `fit-content`, or a step of the spacing scale (`--wui-spacing-<step>`; `0` for none). Unset: `auto`.",
+              "description": "Its size on the main axis before growing or shrinking, CSS `flex-basis`: `auto` (its own size), `content`, `max-content`, `min-content`, `fit-content`, a step of the spacing scale (`--wui-spacing-<step>`; `0` for none), or any CSS size (`20rem`). Unset: `auto`.",
               "attribute": "basis"
             },
             {
               "kind": "field",
               "name": "alignSelf",
               "type": {
-                "text": "\"auto\" | \"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"flex-start\" | \"flex-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+                "text": "\"auto\" | \"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"flex-start\" | \"flex-end\" | \"baseline\" | \"first baseline\" | \"last baseline\" | undefined"
               },
               "description": "Where it sits on the cross axis, CSS `align-self`, over its stack's `alignItems`. Unset: `auto` (the stack's).",
               "attribute": "align-self"
@@ -14148,10 +14237,9 @@
               "kind": "field",
               "name": "at",
               "type": {
-                "text": "StackItemAt"
+                "text": "StackItemAt | undefined"
               },
-              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props, and `basis` to any CSS size (`\"20rem\"`).",
-              "attribute": "at"
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props."
             }
           ],
           "events": []
@@ -14624,6 +14712,22 @@
               "fieldName": "numeric"
             },
             {
+              "name": "strike",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A line through it, for what no longer holds (an old price, a thing done). It is drawn, not read out: say it in words too.",
+              "fieldName": "strike"
+            },
+            {
+              "name": "padding",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`). Unset: its own.",
+              "fieldName": "padding"
+            },
+            {
               "name": "lines",
               "type": {
                 "text": "number"
@@ -14712,6 +14816,24 @@
               },
               "description": "Figures of one width, so that a time or a count that changes does not move what is beside it.",
               "attribute": "numeric"
+            },
+            {
+              "kind": "field",
+              "name": "strike",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A line through it, for what no longer holds (an old price, a thing done). It is drawn, not read out: say it in words too.",
+              "attribute": "strike"
+            },
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`). Unset: its own.",
+              "attribute": "padding"
             },
             {
               "kind": "field",
@@ -14979,6 +15101,20 @@
                 "text": "CustomEvent<string>"
               },
               "description": "The value a user asked for. Cancelable: preventing it keeps the value as it was."
+            },
+            {
+              "name": "enter",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Textarea's `enter`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "escape",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Textarea's `escape`, dispatched on its element; it bubbles. The detail is what Core reports with it."
             }
           ]
         }

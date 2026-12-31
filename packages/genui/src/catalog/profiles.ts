@@ -991,6 +991,7 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
       loading: "commands load through the host, which a document has none of",
       loadingLabel: "commands load through the host, which a document has none of",
       emptyState: "emptyText says it",
+      autoFocus: focusMove,
     },
     children: "nodes",
     parts: {

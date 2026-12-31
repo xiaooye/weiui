@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated baeeaca5f83f6e69
+// @generated ed955e0b0ff08bd2
 import {
   type CommandPaletteFilter,
   type CommandPaletteItem,
   type CommandPaletteRecent,
   commandPaletteStrings,
+  focusPart,
   formatFor,
   formatShortcut,
   isShortcutDefinition,
@@ -558,6 +559,7 @@ const family: Family = {
       embedded: [1, false],
       hotkey: [2, "mod+k"],
       numbered: [1, false],
+      loop: [1, false],
       onSelect: [16],
       filter: [16],
       recent: [16],
@@ -566,6 +568,7 @@ const family: Family = {
       modal: [1, true],
       placeholder: [2],
       emptyText: [2],
+      autoFocus: [1, false],
       closable: [1, false],
       showStatus: [1, false],
       loadingLabel: [2],
@@ -604,6 +607,10 @@ const family: Family = {
         effects,
         [
           { w: (x: X) => x.c.isOpen?.(), run: (x: X) => x.c.opened?.() },
+          {
+            w: (x: X) => x.p("embedded") && x.p("autoFocus"),
+            run: (x: X) => focusPart(x.n.o as never, "command-palette" as never, "input" as never),
+          },
           {
             w: (x: X) => x.c.isOpen?.() && x.p("loading"),
             run: (x: X) =>
@@ -663,6 +670,7 @@ const family: Family = {
       embedded: () => x.p("embedded"),
       hotkey: () => x.p("hotkey"),
       numbered: () => x.p("numbered"),
+      loop: () => x.p("loop"),
       get onSelect() {
         return x.p("onSelect");
       },
@@ -699,6 +707,9 @@ export class WuiCommandPaletteElement extends WuiElement<WuiCommandPaletteEventM
   /** Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key. */
   declare numbered: boolean;
 
+  /** The arrow keys go from the last command on to the first, and back. */
+  declare loop: boolean;
+
   /** A command was chosen: by a press, Enter, or its shortcut. */
   declare onSelect: ((item: CommandPaletteItem<string>) => void) | undefined;
 
@@ -729,6 +740,12 @@ export class WuiCommandPaletteElement extends WuiElement<WuiCommandPaletteEventM
 
   /** What the list reads when no command matches. Default: the strings table's. */
   declare emptyText: string | undefined;
+
+  /**
+   * Focus goes to the search field as an `embedded` palette appears. One in a dialog of its own
+   * always does so.
+   */
+  declare autoFocus: boolean;
 
   /** A button beside the search field closes it, for a thumb. */
   declare closable: boolean;

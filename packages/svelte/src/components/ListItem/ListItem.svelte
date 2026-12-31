@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7571c7237adf1116 -->
+<!-- @generated 09662db08fc8e30d -->
 <!--
 @component
 One item: a title that is a link (`href`) or a button (`onSelect`) and takes a press anywhere on the item, and slots around it whose own controls keep theirs.
@@ -11,6 +11,7 @@ import {
   type ListItemAction,
   listItemStrings as listItemDefaults,
   readDirection,
+  spacingInset,
 } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
@@ -33,6 +34,7 @@ let {
   description,
   titleLines,
   descriptionLines,
+  padding,
   read = false,
   unlined = false,
   density,
@@ -113,6 +115,7 @@ const variants = {
   ]}
   style:--wui-list-item-meta-width={cssLength(metaWidth)}
   style:--wui-list-item-trailing-width={cssLength(trailingWidth)}
+  style:padding={spacingInset(padding)}
 >
   {#if binding.controller.getAction("start") !== undefined}
     <div

@@ -12,10 +12,14 @@ import {
   concat,
   context,
   el,
+  emit,
   fallback,
   from,
+  ifElse,
+  listens,
   measured,
   type Node,
+  none,
   prop,
   targetValue,
   text,
@@ -55,6 +59,8 @@ export const textarea = blueprint({
     invalid: asProp({ optional: true }),
     disabled: asProp({ optional: true }),
     field: from(context("Field")),
+    onEnter: from(ifElse(listens("enter"), emit("enter"), none)),
+    onEscape: from(ifElse(listens("escape"), emit("escape"), none)),
   },
   parts: {
     Textarea: {
@@ -63,6 +69,7 @@ export const textarea = blueprint({
         variant:
           "`field` has a frame of its own. `bare` is the text alone, for a panel that is all about it.",
       },
+      events: ["enter", "escape"],
       forward: "textarea",
       ref: "textarea",
       defaultVariants: { size: "md", variant: "field" },

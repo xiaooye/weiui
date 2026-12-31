@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 352d3a82b89d8e76
+// @generated 007ca7a06f49fac1
 import type {
   CalendarDayState,
   CalendarGranularity,
@@ -68,7 +68,11 @@ export interface CalendarProps
   firstDayOfWeek?: CalendarWeekday;
   /** Names the calendar. */
   label?: string;
-  /** The first and the last year the year choice offers. */
+  /**
+   * The first and the last year the year choice offers. Of a span of more than 150 years it lists
+   * those within 50 of the year on show, then every tenth up to 200 away, then every hundredth:
+   * choosing one brings the years around it.
+   */
   yearRange?: readonly [number, number];
   /**
    * The header offers the month and the year as two choices (`getMonthSelectProps`,

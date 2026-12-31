@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6a48d8d9d988fceb
+// @generated 0a8b2231e2ac7203
 import type { SvelteHTMLElements } from "svelte/elements";
 
 export interface TextareaProps
@@ -19,6 +19,8 @@ export interface TextareaProps
     | "size"
     | "variant"
     | "onValueChange"
+    | "onEnter"
+    | "onEscape"
   > {
   /**
    * The owner's value, while it holds one: shown as given, and changes are only reported.
@@ -49,4 +51,6 @@ export interface TextareaProps
   variant?: "field" | "bare";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
+  onEnter?: (value: string) => void;
+  onEscape?: (value: string) => void;
 }

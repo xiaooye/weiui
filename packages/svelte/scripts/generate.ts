@@ -710,6 +710,21 @@ class PartPrinter {
     }
     const tag = this.forwardTag();
     const head = `${doc(part.description)}export interface ${part.name}Props`;
+    // A preset takes every prop of the part it gives some props of.
+    const preset = part.render.find(
+      (node): node is UseNode =>
+        typeof node === "object" && node.$ === "use" && node.preset === true,
+    );
+    if (preset !== undefined) {
+      types.add(`../${preset.part}/types.ts`, `${preset.part}Props`, true);
+      const given = [
+        ...part.props.map((prop) => prop.name),
+        ...Object.keys(preset.props ?? {}),
+        ...Object.keys(preset.slots ?? {}).map(snippetName),
+      ];
+      const names = [...new Set(given)].map((name) => JSON.stringify(name)).join(" | ");
+      return `${head} extends Omit<${preset.part}Props, ${names}> {\n${members.join("\n")}\n}`;
+    }
     // A part that renders no element of its own (only its content) takes no attributes.
     if (tag === undefined) return `${head} {\n${members.join("\n")}\n}`;
     types.add("svelte/elements", "SvelteHTMLElements", true);

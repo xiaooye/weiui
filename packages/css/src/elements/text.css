@@ -9,6 +9,10 @@
     line-height: var(--wui-font-lineHeight-normal);
   }
 
+  .wui-text--strike {
+    text-decoration-line: line-through;
+  }
+
   /* Sizes */
   .wui-text--xs {
     font-size: var(--wui-font-size-xs);

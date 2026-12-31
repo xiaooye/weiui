@@ -118,10 +118,9 @@ function fromTable(name: string, state: string | undefined, takesChildren: boole
       }
       for (const [event, handler] of Object.entries(emit.on ?? {})) {
         if (node.on[event as GenEvent] === undefined) continue;
-        given[handler] =
-          emit.gives === event
-            ? (value: JsonValue) => fire(event as GenEvent, { value })
-            : () => fire(event as GenEvent);
+        given[handler] = emit.gives?.includes(event as GenEvent)
+          ? (value: JsonValue) => fire(event as GenEvent, { value })
+          : () => fire(event as GenEvent);
       }
       const words = SPANS.has(name) && given.as === "span";
       if (words) {

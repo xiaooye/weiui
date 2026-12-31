@@ -267,6 +267,35 @@
       --wui-button-square: 4rem;
     }
 
+    .wui-button[data-at] {
+      --wui-button-block-xs: 2rem;
+      --wui-button-block-sm: max(2.25rem, var(--wui-size-target));
+      --wui-button-block-md: max(2.5rem, var(--wui-size-target));
+      --wui-button-block-lg: 3rem;
+      --wui-button-block-xl: 3.5rem;
+      --wui-button-inline-xs: 0.8125rem;
+      --wui-button-inline-sm: 0.9375rem;
+      --wui-button-inline-md: 1.125rem;
+      --wui-button-inline-lg: 1.5rem;
+      --wui-button-inline-xl: 1.125rem;
+      --wui-button-inline-2xl: 1.125rem;
+      --wui-button-square-xs: max(2rem, var(--wui-size-target));
+      --wui-button-square-sm: max(2.25rem, var(--wui-size-target));
+      --wui-button-square-md: max(2.5rem, var(--wui-size-target));
+      --wui-button-square-lg: 3rem;
+      --wui-button-square-xl: 4rem;
+    }
+    .wui-button[data-at]:not(.wui-button--icon-only, .wui-button--link) {
+      min-block-size: var(--wui-button-at-block);
+      padding-inline: var(--wui-button-at-inline);
+    }
+    .wui-button[data-at]:not(.wui-button--round) {
+      border-radius: var(--wui-shape-radius-control);
+    }
+    .wui-button.wui-button--icon-only[data-at] {
+      --wui-button-square: var(--wui-button-at-square);
+    }
+
     /* The one thing to do: the light itself. */
     .wui-button--solid:not(
       .wui-button--neutral,

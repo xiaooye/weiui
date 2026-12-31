@@ -459,6 +459,22 @@ export const catalogData: CatalogData = {
             "Figures of one width, so that a time or a count that changes does not move what is beside it.",
           source: "runtime",
         },
+        strike: {
+          type: {
+            type: "boolean",
+          },
+          description: "A line through it, for what no longer holds (an old price, a thing done).",
+          source: "runtime",
+        },
+        padding: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
         lines: {
           type: {
             type: "integer",

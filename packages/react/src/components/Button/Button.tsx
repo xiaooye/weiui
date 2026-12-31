@@ -1,8 +1,11 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 71d5b45ed1974e6e
+// @generated 311abd1a8ba8618f
 "use client";
 import {
   announceOnPage,
+  atSize,
+  atSizes,
+  type ButtonAt,
   preparePageAnnouncer,
   semanticPart,
   spinnerStrings as spinnerDefaults,
@@ -47,6 +50,7 @@ export interface ButtonProps
   extends Omit<
     ComponentPropsWithoutRef<"button">,
     | "asChild"
+    | "at"
     | "children"
     | "color"
     | "dim"
@@ -69,6 +73,13 @@ export interface ButtonProps
    * over the full target.
    */
   size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon";
+  /**
+   * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg`
+   * 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+   * comes from the next smaller one, then from the component's own props. It may set `size`.
+   */
+  at?: ButtonAt;
   /** Out of reach: no press, and not in the tab order. */
   disabled?: boolean;
   /**
@@ -120,6 +131,7 @@ export const Button = /* @__PURE__ */ Object.assign(
     {
       lines,
       size,
+      at,
       disabled = false,
       dim = false,
       loading,
@@ -134,6 +146,7 @@ export const Button = /* @__PURE__ */ Object.assign(
       asChild = false,
       children,
       className,
+      style,
       ...rest
     },
     ref,
@@ -163,12 +176,35 @@ export const Button = /* @__PURE__ */ Object.assign(
       announceOnPage(document, effect1Arg0);
     }, [effect1, effect1Arg0]);
     const nameRef = useAccessibleNameRef<HTMLButtonElement>("Button", asChild, ref);
+    const wuiButtonAtBlockStyle = atSize(
+      at,
+      size ?? buttonGroup?.size ?? "md",
+      "--wui-button-block",
+    );
+    const wuiButtonAtInlineStyle = atSize(
+      at,
+      size ?? buttonGroup?.size ?? "md",
+      "--wui-button-inline",
+    );
+    const wuiButtonAtEdgeStyle = atSize(at, size ?? buttonGroup?.size ?? "md", "--wui-button-edge");
+    const wuiButtonAtFontStyle = atSize(at, size ?? buttonGroup?.size ?? "md", "--wui-button-font");
+    const wuiButtonAtCornerStyle = atSize(
+      at,
+      size ?? buttonGroup?.size ?? "md",
+      "--wui-button-corner",
+    );
+    const wuiButtonAtSquareStyle = atSize(
+      at,
+      size ?? buttonGroup?.size ?? "md",
+      "--wui-button-square",
+    );
     const sizeValue = size ?? buttonGroup?.size ?? "md";
     const disabledValue = disabled || loading;
     const elementProps = {
       ...semanticPart("button", "root", { variant, size: sizeValue, disabled: disabledValue }),
       type: asChild ? undefined : "button",
       ...rest,
+      "data-at": atSizes(at),
       disabled,
       "aria-busy": loading ? "true" : undefined,
       "aria-disabled": disabled || loading || dim ? "true" : undefined,
@@ -180,6 +216,27 @@ export const Button = /* @__PURE__ */ Object.assign(
           return;
         }
         rest.onClick?.(event);
+      },
+      style: {
+        ...style,
+        ...(wuiButtonAtBlockStyle === undefined
+          ? {}
+          : { "--wui-button-at-block": wuiButtonAtBlockStyle }),
+        ...(wuiButtonAtInlineStyle === undefined
+          ? {}
+          : { "--wui-button-at-inline": wuiButtonAtInlineStyle }),
+        ...(wuiButtonAtEdgeStyle === undefined
+          ? {}
+          : { "--wui-button-at-edge": wuiButtonAtEdgeStyle }),
+        ...(wuiButtonAtFontStyle === undefined
+          ? {}
+          : { "--wui-button-at-font": wuiButtonAtFontStyle }),
+        ...(wuiButtonAtCornerStyle === undefined
+          ? {}
+          : { "--wui-button-at-corner": wuiButtonAtCornerStyle }),
+        ...(wuiButtonAtSquareStyle === undefined
+          ? {}
+          : { "--wui-button-at-square": wuiButtonAtSquareStyle }),
       },
       className: cn(
         "wui-button",

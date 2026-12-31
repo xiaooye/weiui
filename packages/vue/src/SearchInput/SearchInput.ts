@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/search-input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 96b89fafa12f9ae4
+// @generated e08089f9c6738359
 import { defineComponent, h } from "vue";
 import { glyph } from "../binding/glyphs";
 import { Input } from "../Input/Input";
@@ -24,4 +24,4 @@ export const SearchInput = /* @__PURE__ */ defineComponent({
       );
     };
   },
-});
+}) as unknown as typeof Input;

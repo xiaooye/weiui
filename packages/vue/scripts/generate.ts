@@ -1560,7 +1560,15 @@ ${bodyText}
       const names = methods.map((name) => JSON.stringify(name)).join(" | ");
       return `const ${part.name}Component = ${component};\n\n${doc(part.description)}export const ${part.name} = ${part.name}Component as unknown as WithMethods<typeof ${part.name}Component, Pick<${plan.controller?.type}, ${names}>>;`;
     }
-    return `${doc(part.description)}export const ${part.name} = ${own ? `/* @__PURE__ */ withAiProvider(${component})` : component};`;
+    // A preset passes its attributes on: its type is that of the part it gives some props of.
+    const preset = part.render.find(
+      (node) => typeof node === "object" && node.$ === "use" && node.preset === true,
+    );
+    const typed =
+      typeof preset === "object" && preset.$ === "use"
+        ? `${component} as unknown as typeof ${preset.part}`
+        : component;
+    return `${doc(part.description)}export const ${part.name} = ${own ? `/* @__PURE__ */ withAiProvider(${component})` : typed};`;
   }
 
   /**

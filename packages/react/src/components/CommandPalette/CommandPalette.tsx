@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 187ddf0f76ca5a93
+// @generated db4f649ca12f3646
 "use client";
 import {
   type CommandPaletteController,
@@ -7,6 +7,7 @@ import {
   type CommandPaletteItem,
   type CommandPaletteRecent,
   commandPaletteStrings as commandPaletteDefaults,
+  focusPart,
   formatShortcut,
   isShortcutDefinition,
   kbdStrings as kbdDefaults,
@@ -49,6 +50,7 @@ const CommandPaletteContext = /* @__PURE__ */ createContext<{
 export interface CommandPaletteProps
   extends Omit<
     ComponentPropsWithoutRef<"dialog">,
+    | "autoFocus"
     | "children"
     | "closable"
     | "defaultQuery"
@@ -62,6 +64,7 @@ export interface CommandPaletteProps
     | "label"
     | "loading"
     | "loadingLabel"
+    | "loop"
     | "modal"
     | "numbered"
     | "onInteractOutside"
@@ -96,6 +99,8 @@ export interface CommandPaletteProps
   hotkey?: string;
   /** Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key. */
   numbered?: boolean;
+  /** The arrow keys go from the last command on to the first, and back. */
+  loop?: boolean;
   /** A command was chosen: by a press, Enter, or its shortcut. */
   onSelect?: (item: CommandPaletteItem<ReactNode>) => void;
   /**
@@ -119,6 +124,11 @@ export interface CommandPaletteProps
   placeholder?: string;
   /** What the list reads when no command matches. Default: the strings table's. */
   emptyText?: string;
+  /**
+   * Focus goes to the search field as an `embedded` palette appears. One in a dialog of its own
+   * always does so.
+   */
+  autoFocus?: boolean;
   /** A button beside the search field closes it, for a thumb. */
   closable?: boolean;
   /** A line under the list says what Enter would run, and the keys. */
@@ -158,6 +168,7 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
       embedded = false,
       hotkey = "mod+k",
       numbered = false,
+      loop = false,
       onSelect,
       filter,
       recent,
@@ -166,6 +177,7 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
       modal = true,
       placeholder,
       emptyText,
+      autoFocus = false,
       closable = false,
       showStatus = false,
       loadingLabel,
@@ -198,6 +210,7 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
       embedded,
       hotkey,
       numbered,
+      loop,
       onSelect,
       filter,
       recent,
@@ -223,13 +236,19 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
       const release: unknown = controller.opened();
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [controller, effect0]);
-    const effect1 = controller.isOpen() && loading;
-    const effect1Arg0 = loadingLabel ?? commandPaletteStrings.loading;
+    const effect1 = embedded && autoFocus;
     useEffect(() => {
       if (!effect1) return undefined;
-      const release: unknown = sayInRegion(statusRef.current, effect1Arg0);
+      const release: unknown = focusPart(elementRef.current, "command-palette", "input");
       return typeof release === "function" ? (release as () => void) : undefined;
-    }, [effect1, effect1Arg0]);
+    }, [effect1]);
+    const effect2 = controller.isOpen() && loading;
+    const effect2Arg0 = loadingLabel ?? commandPaletteStrings.loading;
+    useEffect(() => {
+      if (!effect2) return undefined;
+      const release: unknown = sayInRegion(statusRef.current, effect2Arg0);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect2, effect2Arg0]);
     const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, elementRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDialogElement>(
       "CommandPalette",

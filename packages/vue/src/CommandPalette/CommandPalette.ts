@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0d6b0a878a1e33e0
+// @generated fb10e3fb2e84cc2b
 import {
   type CommandPaletteController,
   type CommandPaletteFilter,
@@ -7,6 +7,7 @@ import {
   type CommandPaletteRecent,
   commandPaletteStrings,
   createCommandPaletteController,
+  focusPart,
   formatFor,
   formatShortcut,
   isShortcutDefinition,
@@ -72,6 +73,8 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
     hotkey: { type: String, default: "mod+k" },
     /** Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key. */
     numbered: { type: Boolean, default: false },
+    /** The arrow keys go from the last command on to the first, and back. */
+    loop: { type: Boolean, default: false },
     /** A command was chosen: by a press, Enter, or its shortcut. */
     onSelect: { type: Function as PropType<(item: CommandPaletteItem<VNodeChild>) => void> },
     /**
@@ -95,6 +98,11 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
     placeholder: String,
     /** What the list reads when no command matches. Default: the strings table's. */
     emptyText: String,
+    /**
+     * Focus goes to the search field as an `embedded` palette appears. One in a dialog of its own
+     * always does so.
+     */
+    autoFocus: Boolean,
     /** A button beside the search field closes it, for a thumb. */
     closable: Boolean,
     /** A line under the list says what Enter would run, and the keys. */
@@ -135,6 +143,7 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
         embedded: () => props.embedded,
         hotkey: () => props.hotkey,
         numbered: () => props.numbered,
+        loop: () => props.loop,
         get onSelect() {
           return props.onSelect;
         },
@@ -181,6 +190,10 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
     whileOn(
       () => binding.read().isOpen(),
       () => binding.read().opened(),
+    );
+    whileOn(
+      () => props.embedded && props.autoFocus,
+      () => focusPart(element.value, "command-palette", "input"),
     );
     whileOn(
       () => binding.read().isOpen() && props.loading,

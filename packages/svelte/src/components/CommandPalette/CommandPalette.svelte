@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/command-palette.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ba9867f30fb028fa -->
+<!-- @generated 7ab27bfa48ba22e7 -->
 <!--
 @component
 The palette: a modal dialog, shown while open, that Ctrl/⌘+K anywhere on the page opens and closes.
@@ -9,6 +9,7 @@ import {
   type CommandPaletteItem,
   commandPaletteStrings as commandPaletteDefaults,
   createCommandPaletteController,
+  focusPart,
   formatFor,
   formatShortcut,
   isShortcutDefinition,
@@ -42,6 +43,7 @@ let {
   embedded = false,
   hotkey = "mod+k",
   numbered = false,
+  loop = false,
   onSelect,
   filter,
   recent,
@@ -50,6 +52,7 @@ let {
   modal = true,
   placeholder,
   emptyText,
+  autoFocus = false,
   closable = false,
   showStatus = false,
   loadingLabel,
@@ -99,6 +102,7 @@ const binding = bindController(() =>
     embedded: () => embedded,
     hotkey: () => hotkey,
     numbered: () => numbered,
+    loop: () => loop,
     get onSelect() {
       return onSelect;
     },
@@ -137,6 +141,10 @@ useDocumentKeys(
 whileOn(
   () => binding.controller.isOpen(),
   () => binding.controller.opened(),
+);
+whileOn(
+  () => embedded && autoFocus,
+  () => focusPart(elementElement, "command-palette", "input"),
 );
 whileOn(
   () => binding.controller.isOpen() && loading,

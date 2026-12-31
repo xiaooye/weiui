@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated dee70190e8b1e7be
-import { semanticPart } from "@weiui/core";
+// @generated 69c2a1359a7d443e
+import { semanticPart, spacingInset } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 
@@ -16,7 +16,9 @@ export interface TextProps
     | "leading"
     | "lines"
     | "numeric"
+    | "padding"
     | "size"
+    | "strike"
     | "weight"
     | "wrap"
   > {
@@ -30,6 +32,16 @@ export interface TextProps
   leading?: "tight" | "normal" | "relaxed" | "loose";
   /** Figures of one width, so that a time or a count that changes does not move what is beside it. */
   numeric?: boolean;
+  /**
+   * A line through it, for what no longer holds (an old price, a thing done). It is drawn, not read
+   * out: say it in words too.
+   */
+  strike?: boolean;
+  /**
+   * The room between its edges and what it holds, on every side: a step of the spacing scale
+   * (`--wui-spacing-<step>`). Unset: its own.
+   */
+  padding?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
   /**
    * The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of
    * the page and a copy still have all of it.
@@ -63,6 +75,8 @@ export const Text = /* @__PURE__ */ Object.assign(
       weight,
       leading,
       numeric = false,
+      strike = false,
+      padding,
       lines,
       wrap,
       align,
@@ -76,12 +90,17 @@ export const Text = /* @__PURE__ */ Object.assign(
     ref,
   ) {
     const Tag = `${as}` as const;
+    const paddingStyle = spacingInset(padding);
     return (
       <Tag
         ref={ref}
         {...semanticPart("text", "root")}
         {...rest}
-        style={{ ...style, ...(lines === undefined ? {} : { "--wui-lines": lines }) }}
+        style={{
+          ...style,
+          ...(lines === undefined ? {} : { "--wui-lines": lines }),
+          ...(paddingStyle === undefined ? {} : { padding: paddingStyle }),
+        }}
         className={cn(
           "wui-text",
           size !== undefined && `wui-text--${size}`,
@@ -89,6 +108,7 @@ export const Text = /* @__PURE__ */ Object.assign(
           !(color === "foreground") && color !== undefined && `wui-text--${color}`,
           leading !== undefined && `wui-text--leading-${leading}`,
           numeric && "wui-text--numeric",
+          strike && "wui-text--strike",
           focus != null && "wui-text--turn",
           focus === false && "wui-text--waiting",
           lines != null && "wui-lines",

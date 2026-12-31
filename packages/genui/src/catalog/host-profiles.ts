@@ -198,6 +198,9 @@ const own: Readonly<Record<string, ComponentProfile>> = {
 
 /** Events a view has beside a generated document's. */
 const events: Readonly<Record<string, readonly GenEvent[]>> = {
+  Input: ["change", "submit", "escape"],
+  Textarea: ["change", "submit", "escape"],
+  SearchInput: ["change", "submit", "escape"],
   Dialog: ["change", "dismiss"],
   Drawer: ["change", "dismiss"],
   Popover: ["change", "dismiss"],

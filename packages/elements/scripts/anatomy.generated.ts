@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 3a5eb6e9b5fb8b98
+// @generated c51e91267445a5b6
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -851,7 +851,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       shape: "shape",
       fullWidth: "full-width",
     },
-    properties: [],
+    properties: ["at"],
     own: {
       tag: "button",
       attrs: { type: "button" },
@@ -1021,11 +1021,13 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       embedded: "embedded",
       hotkey: "hotkey",
       numbered: "numbered",
+      loop: "loop",
       loading: "loading",
       label: "label",
       modal: "modal",
       placeholder: "placeholder",
       emptyText: "empty-text",
+      autoFocus: "auto-focus",
       closable: "closable",
       showStatus: "show-status",
       loadingLabel: "loading-label",
@@ -1250,6 +1252,15 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
+  Heading: {
+    name: "Heading",
+    tag: "wui-heading",
+    file: "heading",
+    attributes: { level: "level", size: "size", lines: "lines", wrap: "wrap", align: "align" },
+    properties: ["at"],
+    own: { tag: "h{level}", forward: true, children: [{ slot: "default" }] },
+    parts: {},
+  },
   Image: {
     name: "Image",
     tag: "wui-image",
@@ -1413,6 +1424,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       description: "description",
       titleLines: "title-lines",
       descriptionLines: "description-lines",
+      padding: "padding",
       read: "read",
       unlined: "unlined",
       density: "density",
@@ -1995,6 +2007,15 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
+  StackItem: {
+    name: "StackItem",
+    tag: "wui-stack-item",
+    file: "stack-item",
+    attributes: { grow: "grow", shrink: "shrink", basis: "basis", alignSelf: "align-self" },
+    properties: ["at"],
+    inner: [{ slot: "default" }],
+    parts: {},
+  },
   Step: {
     name: "Step",
     tag: "wui-step",
@@ -2439,16 +2460,6 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     properties: [],
     parts: {},
   },
-  Heading: {
-    name: "Heading",
-    tag: "wui-heading",
-    file: "heading",
-    attributes: { level: "level", size: "size", lines: "lines", wrap: "wrap", align: "align" },
-    properties: [],
-    own: { tag: "h{level}", forward: true, children: [{ slot: "default" }] },
-    tagged: { level: 2 },
-    parts: {},
-  },
   IconTile: {
     name: "IconTile",
     tag: "wui-icon-tile",
@@ -2495,20 +2506,6 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     properties: [],
     parts: {},
   },
-  StackItem: {
-    name: "StackItem",
-    tag: "wui-stack-item",
-    file: "stack-item",
-    attributes: {
-      grow: "grow",
-      shrink: "shrink",
-      basis: "basis",
-      alignSelf: "align-self",
-      at: "at",
-    },
-    properties: [],
-    parts: {},
-  },
   Text: {
     name: "Text",
     tag: "wui-text",
@@ -2519,6 +2516,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       weight: "weight",
       leading: "leading",
       numeric: "numeric",
+      strike: "strike",
+      padding: "padding",
       lines: "lines",
       wrap: "wrap",
       align: "align",

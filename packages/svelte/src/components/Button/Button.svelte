@@ -1,14 +1,16 @@
 <!-- Generated from packages/core/src/blueprint/components/button.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated afeef75b6d5f961a -->
+<!-- @generated d216a56a6905047f -->
 <script lang="ts">
 import {
   announceOnPage,
+  atSize,
+  atSizes,
   preparePageAnnouncer,
   semanticPart,
   spinnerStrings as spinnerDefaults,
 } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
-import { refuse } from "../../binding/core.svelte.ts";
+import { addStyle, refuse } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { onRise, whileOn } from "../../binding/page.svelte.ts";
 import { ButtonGroupContext } from "../ButtonGroup/context.ts";
@@ -18,6 +20,7 @@ import { type ButtonProps } from "./types.ts";
 let {
   lines,
   size,
+  at,
   disabled = false,
   dim = false,
   loading,
@@ -82,7 +85,7 @@ const variants = {
 </script>
 
 {#if child}
-  {@render child({ props: { ...semanticPart("button", "root", { variant, size: size ?? buttonGroupContext?.size ?? "md", disabled: disabled || loading }), ...refuse(rest, "onclick", () => loading), disabled: disabled, "aria-busy": loading ? "true" : undefined, "aria-disabled": (disabled || loading || dim) ? "true" : undefined, "data-dim": dim ? "" : undefined, "data-loading": loading ? "" : undefined, class: [
+  {@render child({ props: addStyle({ ...semanticPart("button", "root", { variant, size: size ?? buttonGroupContext?.size ?? "md", disabled: disabled || loading }), ...refuse(rest, "onclick", () => loading), "data-at": atSizes(at), disabled: disabled, "aria-busy": loading ? "true" : undefined, "aria-disabled": (disabled || loading || dim) ? "true" : undefined, "data-dim": dim ? "" : undefined, "data-loading": loading ? "" : undefined, class: [
     "wui-button",
     ((size ?? buttonGroupContext?.size ?? "md") === "xs") && "wui-button--xs",
     ((size ?? buttonGroupContext?.size ?? "md") === "sm") && "wui-button--sm",
@@ -98,12 +101,13 @@ const variants = {
     variants.shape[shape],
     fullWidth && "wui-button--full-width",
     className,
-  ] } })}
+  ] }, { "--wui-button-at-block": atSize(at, size ?? buttonGroupContext?.size ?? "md", "--wui-button-block"), "--wui-button-at-inline": atSize(at, size ?? buttonGroupContext?.size ?? "md", "--wui-button-inline"), "--wui-button-at-edge": atSize(at, size ?? buttonGroupContext?.size ?? "md", "--wui-button-edge"), "--wui-button-at-font": atSize(at, size ?? buttonGroupContext?.size ?? "md", "--wui-button-font"), "--wui-button-at-corner": atSize(at, size ?? buttonGroupContext?.size ?? "md", "--wui-button-corner"), "--wui-button-at-square": atSize(at, size ?? buttonGroupContext?.size ?? "md", "--wui-button-square") }) })}
 {:else}
   <button
     type="button"
     {...semanticPart("button", "root", { variant, size: size ?? buttonGroupContext?.size ?? "md", disabled: disabled || loading })}
     {...refuse(rest, "onclick", () => loading)}
+    data-at={atSizes(at)}
     disabled={disabled}
     aria-busy={loading ? "true" : undefined}
     aria-disabled={(disabled || loading || dim) ? "true" : undefined}
@@ -126,6 +130,12 @@ const variants = {
       fullWidth && "wui-button--full-width",
       className,
     ]}
+    style:--wui-button-at-block={atSize(at, size ?? buttonGroupContext?.size ?? "md", "--wui-button-block")}
+    style:--wui-button-at-inline={atSize(at, size ?? buttonGroupContext?.size ?? "md", "--wui-button-inline")}
+    style:--wui-button-at-edge={atSize(at, size ?? buttonGroupContext?.size ?? "md", "--wui-button-edge")}
+    style:--wui-button-at-font={atSize(at, size ?? buttonGroupContext?.size ?? "md", "--wui-button-font")}
+    style:--wui-button-at-corner={atSize(at, size ?? buttonGroupContext?.size ?? "md", "--wui-button-corner")}
+    style:--wui-button-at-square={atSize(at, size ?? buttonGroupContext?.size ?? "md", "--wui-button-square")}
     {@attach diagnosed({"name":"Button","visible":"Button"}, child !== undefined)}
   >
     {#if loading}

@@ -1708,7 +1708,8 @@ export function buildTree(
     const own = repeat.reach;
     errors.push(...scopeErrors(uses.own, own, node.id));
     let inForm = reach.inForm;
-    if (node.on.submit !== undefined) {
+    // A view's field answers Enter: that is no form.
+    if (node.on.submit !== undefined && !(catalog.trusted && entry?.kind === "control")) {
       if (reach.inForm) {
         errors.push(
           genError(

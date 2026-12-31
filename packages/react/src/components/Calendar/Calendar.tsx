@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6e1b02eb300b6f51
+// @generated cd763236634051c9
 "use client";
 import type {
   CalendarController,
@@ -83,7 +83,11 @@ export interface CalendarProps
   firstDayOfWeek?: CalendarWeekday;
   /** Names the calendar. */
   label?: string;
-  /** The first and the last year the year choice offers. */
+  /**
+   * The first and the last year the year choice offers. Of a span of more than 150 years it lists
+   * those within 50 of the year on show, then every tenth up to 200 away, then every hundredth:
+   * choosing one brings the years around it.
+   */
   yearRange?: readonly [number, number];
   /**
    * The header offers the month and the year as two choices (`getMonthSelectProps`,

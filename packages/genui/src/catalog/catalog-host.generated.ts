@@ -718,6 +718,22 @@ export const hostCatalogData: CatalogData = {
             "Figures of one width, so that a time or a count that changes does not move what is beside it.",
           source: "runtime",
         },
+        strike: {
+          type: {
+            type: "boolean",
+          },
+          description: "A line through it, for what no longer holds (an old price, a thing done).",
+          source: "runtime",
+        },
+        padding: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
         lines: {
           type: {
             type: "number",
@@ -1776,7 +1792,7 @@ export const hostCatalogData: CatalogData = {
         suffix: ["@flow"],
         endAddon: ["@flow"],
       },
-      events: ["change"],
+      events: ["change", "submit", "escape"],
     },
     {
       name: "Textarea",
@@ -1890,7 +1906,7 @@ export const hostCatalogData: CatalogData = {
       children: "none",
       accepts: [],
       slots: {},
-      events: ["change"],
+      events: ["change", "submit", "escape"],
     },
     {
       name: "Checkbox",
@@ -6031,7 +6047,7 @@ export const hostCatalogData: CatalogData = {
         endAddon: ["@flow"],
         suffix: ["@flow"],
       },
-      events: ["change"],
+      events: ["change", "submit", "escape"],
     },
     {
       name: "TooltipProvider",
@@ -6775,6 +6791,13 @@ export const hostCatalogData: CatalogData = {
             "Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key.",
           source: "runtime",
         },
+        loop: {
+          type: {
+            type: "boolean",
+          },
+          description: "The arrow keys go from the last command on to the first, and back.",
+          source: "runtime",
+        },
         recent: {
           type: {
             type: "json",
@@ -6817,6 +6840,13 @@ export const hostCatalogData: CatalogData = {
             type: "string",
           },
           description: "What the list reads when no command matches.",
+          source: "runtime",
+        },
+        autoFocus: {
+          type: {
+            type: "boolean",
+          },
+          description: "Focus goes to the search field as an `embedded` palette appears.",
           source: "runtime",
         },
         closable: {
@@ -8800,9 +8830,9 @@ export const hostCatalogData: CatalogData = {
                     "link",
                     "image",
                     "separator",
+                    "strike",
                     "bold",
                     "italic",
-                    "strike",
                     "bulletList",
                     "orderedList",
                     "codeBlock",
@@ -9256,7 +9286,6 @@ export const hostCatalogData: CatalogData = {
             of: [
               {
                 type: "string",
-                enum: ["content", "auto", "max-content", "min-content", "fit-content"],
               },
               {
                 type: "number",
@@ -9265,7 +9294,7 @@ export const hostCatalogData: CatalogData = {
             ],
           },
           description:
-            "Its size on the main axis before growing or shrinking, CSS `flex-basis`: `auto` (its own size), `content`, `max-content`, `min-content`, `fit-content`, or a step of the spacing scale (`--wui-spacing-<step>`; `0` for none).",
+            "Its size on the main axis before growing or shrinking, CSS `flex-basis`: `auto` (its own size), `content`, `max-content`, `min-content`, `fit-content`, a step of the spacing scale (`--wui-spacing-<step>`; `0` for none), or any CSS size (`20rem`).",
           source: "runtime",
         },
         alignSelf: {
@@ -9548,6 +9577,15 @@ export const hostCatalogData: CatalogData = {
           description: "The most lines the description takes, the rest cut with an ellipsis.",
           source: "runtime",
         },
+        padding: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
         read: {
           type: {
             type: "boolean",
@@ -9794,6 +9832,15 @@ export const hostCatalogData: CatalogData = {
           },
           description:
             "A dot before its description, in the color of how the thing it stands for is.",
+          source: "runtime",
+        },
+        padding: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`).",
           source: "runtime",
         },
         variant: {

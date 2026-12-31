@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7d2d18e56d2ebe87
+// @generated d601a9a0d3df2b53
 "use client";
 import type { InputController, InputPurpose } from "@weiui/core";
 import {
@@ -46,6 +46,8 @@ export interface InputProps
     | "endAddon"
     | "invalid"
     | "maxLength"
+    | "onEnter"
+    | "onEscape"
     | "onValueChange"
     | "prefix"
     | "purpose"
@@ -96,6 +98,13 @@ export interface InputProps
   variant?: "field" | "bare";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
+  /**
+   * Enter was pressed, not while a word is being composed: what it holds. The page does nothing
+   * else with the key then.
+   */
+  onEnter?: (value: string) => void;
+  /** Escape was pressed: what it holds. A dialog around it stays open then. */
+  onEscape?: (value: string) => void;
   /** The content of its `startAddon` slot. */
   startAddon?: ReactNode;
   /** The content of its `prefix` slot. */
@@ -125,6 +134,8 @@ export const Input = /* @__PURE__ */ Object.assign(
       size: suppliedSize,
       variant: suppliedVariant,
       onValueChange,
+      onEnter,
+      onEscape,
       startAddon,
       prefix,
       suffix,
@@ -160,6 +171,8 @@ export const Input = /* @__PURE__ */ Object.assign(
       readOnly,
       field,
       onClear: () => clearInput(inputRef.current),
+      onEnter: onEnter !== undefined ? (value: string) => onEnter?.(value) : undefined,
+      onEscape: onEscape !== undefined ? (value: string) => onEscape?.(value) : undefined,
     });
     useFormReset(inputRef, () => controller.setValue(defaultValue ?? ""));
     const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, inputRef), [ref]);

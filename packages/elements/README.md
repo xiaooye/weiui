@@ -919,7 +919,7 @@ walks.
 
 - The element holds CommandPalette's own `<dialog>`, which the consumer writes inside it.
 - Written by the element as needed: `<div class="wui-command__input-wrapper">`, `<span class="wui-command__icon">`, `<input data-part="input" class="wui-command__input">`, `<button data-part="close" class="wui-command__close">`, `<div data-part="list" class="wui-command__list">`, `<div data-part="status" class="wui-command__status">`, `<div class="wui-command-palette__loading">`, `<span>`, `<span class="wui-command-palette__loading-label">`.
-- Attributes: `embedded`, `hotkey`, `numbered`, `loading`, `label`, `modal`, `placeholder`, `empty-text`, `closable`, `show-status`, `loading-label`, `to`, `inline`, `open`, `query`.
+- Attributes: `embedded`, `hotkey`, `numbered`, `loop`, `loading`, `label`, `modal`, `placeholder`, `empty-text`, `auto-focus`, `closable`, `show-status`, `loading-label`, `to`, `inline`, `open`, `query`.
 - Events: `open-change`, `query-change`, `interact-outside`.
 
 ```html
@@ -1088,6 +1088,19 @@ walks.
 </wui-form>
 ```
 
+### `<wui-heading>` — Heading
+
+`import { defineHeading } from "@weiui/elements/heading";` Class `WuiHeadingElement`.
+
+- The element holds Heading's own `<h{level}>`, which the consumer writes inside it.
+- Attributes: `level`, `size`, `lines`, `wrap`, `align`.
+
+```html
+<wui-heading level="2">
+  <h{level}>Dashboard</h{level}>
+</wui-heading>
+```
+
 ### `<wui-image>` — Image
 
 `import { defineImage } from "@weiui/elements/image";` Class `WuiImageElement`.
@@ -1113,7 +1126,7 @@ walks.
 - The element is Input's root (`div` in other runtimes).
 - Written by the element as needed: `<span data-part="count" class="wui-input-group__count">`, `<button data-part="clear" class="wui-input-group__clear">`, `<button data-part="reveal" class="wui-input-group__reveal">`.
 - Attributes: `type`, `purpose`, `max-length`, `clearable`, `show-count`, `revealable`, `invalid`, `disabled`, `read-only`, `size`, `variant`, `value`.
-- Events: `value-change`.
+- Events: `value-change`, `enter`, `escape`.
 
 ```html
 <label for="search">Search</label>
@@ -1228,7 +1241,7 @@ walks.
 
 - The element is ListItem's root (`div` in other runtimes).
 - Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`.
-- Attributes: `href`, `external`, `disabled`, `selected`, `current`, `expanded`, `list-item-title`, `description`, `title-lines`, `description-lines`, `read`, `unlined`, `density`, `status`, `meta-width`, `trailing-width`, `variant`, `color`.
+- Attributes: `href`, `external`, `disabled`, `selected`, `current`, `expanded`, `list-item-title`, `description`, `title-lines`, `description-lines`, `padding`, `read`, `unlined`, `density`, `status`, `meta-width`, `trailing-width`, `variant`, `color`.
 - Events: `select`.
 
 ```html
@@ -1455,7 +1468,7 @@ walks.
 - The element is SearchInput's root (`div` in other runtimes).
 - Written by the element as needed: `<span data-part="count" class="wui-input-group__count">`, `<button data-part="clear" class="wui-input-group__clear">`, `<button data-part="reveal" class="wui-input-group__reveal">`.
 - Attributes: `type`, `purpose`, `max-length`, `clearable`, `show-count`, `revealable`, `invalid`, `disabled`, `read-only`, `size`, `variant`, `value`.
-- Events: `value-change`.
+- Events: `value-change`, `enter`, `escape`.
 
 ```html
 <wui-search-input>
@@ -1615,6 +1628,20 @@ walks.
 </wui-splitter>
 ```
 
+### `<wui-stack-item>` — StackItem
+
+`import { defineStackItem } from "@weiui/elements/stack-item";` Class `WuiStackItemElement`.
+
+- The element is StackItem's root (`div` in other runtimes).
+- Attributes: `grow`, `shrink`, `basis`, `align-self`.
+
+```html
+<wui-stack direction="row" gap="4" align-items="center">
+  <wui-stack-item grow="1">Takes the free space</wui-stack-item>
+  <wui-stack-item basis="24" shrink="0">Stays 96px wide</wui-stack-item>
+</wui-stack>
+```
+
 ### `<wui-step>` — Step
 
 `import { defineStep } from "@weiui/elements/stepper";` Class `WuiStepElement`.
@@ -1685,7 +1712,7 @@ walks.
 - The element is Textarea's root (`div` in other runtimes).
 - Written by the element as needed: `<span data-part="count" class="wui-textarea__count">`.
 - Attributes: `max-length`, `autosize`, `min-rows`, `max-rows`, `invalid`, `disabled`, `show-count`, `size`, `variant`, `value`.
-- Events: `value-change`.
+- Events: `value-change`, `enter`, `escape`.
 
 ```html
 <label for="comment">Comment</label>
@@ -2009,19 +2036,6 @@ These components have no behavior: each element writes its component's classes a
 </wui-grid>
 ```
 
-#### `<wui-heading>` — Heading
-
-`import { defineHeading } from "@weiui/elements/heading";` Class `WuiHeadingElement`.
-
-- The element holds Heading's own `<h1>`, `<h2>`, `<h3>`, `<h4>`, `<h5>`, `<h6>`, which the consumer writes inside it.
-- Attributes: `level`, `size`, `lines`, `wrap`, `align`.
-
-```html
-<wui-heading>
-  <h2>Dashboard</h2>
-</wui-heading>
-```
-
 #### `<wui-icon-tile>` — IconTile
 
 `import { defineIconTile } from "@weiui/elements/icon-tile";` Class `WuiIconTileElement`.
@@ -2075,26 +2089,12 @@ These components have no behavior: each element writes its component's classes a
 </wui-stack>
 ```
 
-#### `<wui-stack-item>` — StackItem
-
-`import { defineStackItem } from "@weiui/elements/stack-item";` Class `WuiStackItemElement`.
-
-- The element is StackItem's root.
-- Attributes: `grow`, `shrink`, `basis`, `align-self`, `at`.
-
-```html
-<wui-stack direction="row" gap="4" align-items="center">
-  <wui-stack-item grow="1">Takes the free space</wui-stack-item>
-  <wui-stack-item basis="24" shrink="0">Stays 96px wide</wui-stack-item>
-</wui-stack>
-```
-
 #### `<wui-text>` — Text
 
 `import { defineText } from "@weiui/elements/text";` Class `WuiTextElement`.
 
 - The element holds Text's own `<p>`, `<span>`, `<div>`, which the consumer writes inside it.
-- Attributes: `size`, `color`, `weight`, `leading`, `numeric`, `lines`, `wrap`, `align`, `text-focus`, `as`.
+- Attributes: `size`, `color`, `weight`, `leading`, `numeric`, `strike`, `padding`, `lines`, `wrap`, `align`, `text-focus`, `as`.
 
 ```html
 <wui-text size="sm" color="muted">

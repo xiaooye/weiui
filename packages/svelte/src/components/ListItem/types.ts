@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5070829a62da153c
+// @generated 54e3f385cbb79d73
 import type { ListItemAction } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -24,6 +24,7 @@ export interface ListItemProps
     | "description"
     | "titleLines"
     | "descriptionLines"
+    | "padding"
     | "read"
     | "unlined"
     | "density"
@@ -69,6 +70,11 @@ export interface ListItemProps
   titleLines?: number;
   /** The most lines the description takes, the rest cut with an ellipsis. */
   descriptionLines?: number;
+  /**
+   * The room between its edges and what it holds, on every side: a step of the spacing scale
+   * (`--wui-spacing-<step>`). Unset: its own.
+   */
+  padding?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
   /** Whether it was opened before: its title is fainter. */
   read?: boolean;
   /** A row without the thin line over it, where a picture at its start keeps the rows apart. */

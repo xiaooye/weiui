@@ -32,6 +32,10 @@ export interface UseInputOptions {
   field?: FieldController | null;
   /** Called when the clear button is pressed: empty the page's input and tell its owner. */
   onClear?: () => void;
+  /** Enter was pressed in it: what it holds. */
+  onEnter?: (value: string) => void;
+  /** Escape was pressed in it: what it holds. */
+  onEscape?: (value: string) => void;
 }
 
 /**
@@ -59,6 +63,12 @@ export function useInput(options: UseInputOptions): InputController {
       readOnly: () => latest.current.readOnly,
       field: () => latest.current.field ?? undefined,
       onClear: () => latest.current.onClear?.(),
+      get onEnter() {
+        return latest.current.onEnter;
+      },
+      get onEscape() {
+        return latest.current.onEscape;
+      },
     }),
   );
   return controller;

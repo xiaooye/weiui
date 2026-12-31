@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a396b8bc992d06a7
+// @generated 7caa2e884ac44dfc
 import {
   createListItemController,
   cssLength,
@@ -7,6 +7,7 @@ import {
   type ListItemController,
   listItemStrings,
   readDirection,
+  spacingInset,
 } from "@weiui/core";
 import {
   defineComponent,
@@ -73,6 +74,15 @@ export const ListItem = /* @__PURE__ */ defineComponent({
     titleLines: Number,
     /** The most lines the description takes, the rest cut with an ellipsis. */
     descriptionLines: Number,
+    /**
+     * The room between its edges and what it holds, on every side: a step of the spacing scale
+     * (`--wui-spacing-<step>`). Unset: its own.
+     */
+    padding: {
+      type: Number as PropType<
+        0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
+      >,
+    },
     /** Whether it was opened before: its title is fainter. */
     read: Boolean,
     /** A row without the thin line over it, where a picture at its start keeps the rows apart. */
@@ -186,6 +196,7 @@ export const ListItem = /* @__PURE__ */ defineComponent({
           {
             "--wui-list-item-meta-width": cssLength(props.metaWidth),
             "--wui-list-item-trailing-width": cssLength(props.trailingWidth),
+            padding: spacingInset(props.padding),
           },
         ),
         [

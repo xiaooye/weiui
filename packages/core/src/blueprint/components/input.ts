@@ -13,10 +13,14 @@ import {
   context,
   el,
   element,
+  emit,
   fallback,
   from,
   icon,
+  ifElse,
+  listens,
   type Node,
+  none,
   or,
   prop,
   slot,
@@ -81,6 +85,8 @@ export const input = blueprint({
     disabled: asProp({ optional: true }),
     readOnly: asProp(),
     field: from(context("Field")),
+    onEnter: from(ifElse(listens("enter"), emit("enter"), none)),
+    onEscape: from(ifElse(listens("escape"), emit("escape"), none)),
     onClear: from(action("clearInput", element("input"))),
   },
   parts: {
@@ -90,6 +96,7 @@ export const input = blueprint({
         variant:
           "`bare` has no frame and no ground: the one field of a panel that is all about it. It has no focus ring either: the panel around it is what shows that one is in it, as a dialog that opens with it does.",
       },
+      events: ["enter", "escape"],
       forward: "input",
       defaultVariants: { size: "md", variant: "field" },
       render: [

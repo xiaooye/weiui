@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/heading.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 03bfd90267754fac
-import { semanticPart } from "@weiui/core";
+// @generated afaab3722d7a041a
+import { atSize, atSizes, type HeadingAt, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 
@@ -8,7 +8,7 @@ import { cn } from "../../utils/cn";
 export interface HeadingProps
   extends Omit<
     ComponentPropsWithoutRef<"h2">,
-    "align" | "children" | "level" | "lines" | "size" | "wrap"
+    "align" | "at" | "children" | "level" | "lines" | "size" | "wrap"
   > {
   /** Its level in the page's outline. */
   level?: 1 | 2 | 3 | 4 | 5 | 6;
@@ -17,6 +17,13 @@ export interface HeadingProps
    * `level`. `display` is larger than any of them, for the first words of a page.
    */
   size?: 2 | 3 | 4 | 5 | "display";
+  /**
+   * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg`
+   * 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+   * comes from the next smaller one, then from the component's own props. It may set `size`.
+   */
+  at?: HeadingAt;
   /**
    * The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of
    * the page and a copy still have all of it.
@@ -36,16 +43,24 @@ export interface HeadingProps
 /** A heading of a given level, `h1` to `h6`. */
 export const Heading = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLHeadingElement, HeadingProps>(function Heading(
-    { level = 2, size, lines, wrap, align, children, className, style, ...rest },
+    { level = 2, size, at, lines, wrap, align, children, className, style, ...rest },
     ref,
   ) {
     const Tag = `h${level}` as const;
+    const fontSizeStyle = atSize(at, size ?? level, "--wui-heading-size");
+    const fontWeightStyle = atSize(at, size ?? level, "--wui-heading-weight");
     return (
       <Tag
         ref={ref}
         {...semanticPart("heading", "root")}
         {...rest}
-        style={{ ...style, ...(lines === undefined ? {} : { "--wui-lines": lines }) }}
+        data-at={atSizes(at)}
+        style={{
+          ...style,
+          ...(lines === undefined ? {} : { "--wui-lines": lines }),
+          ...(fontSizeStyle === undefined ? {} : { fontSize: fontSizeStyle }),
+          ...(fontWeightStyle === undefined ? {} : { fontWeight: fontWeightStyle }),
+        }}
         className={cn(
           "wui-heading",
           !(size != null) && level !== undefined && `wui-heading--${level}`,

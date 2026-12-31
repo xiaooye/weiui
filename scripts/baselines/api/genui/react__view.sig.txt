@@ -1,10 +1,11 @@
-GenView	function GenView<Data>({ document, data, actions, set, blocks, refs, catalog, components, adapters, locale, timeZone, }: GenViewProps<Data>): import("react").JSX.Element
+GenView	function GenView<Data>({ document, data, actions, set, blocks, refs, catalog, components, adapters, contained, locale, timeZone, }: GenViewProps<Data>): import("react").JSX.Element
 GenViewProps	interface GenViewProps<Data = unknown>
 GenViewProps.actions	readonly actions?: Readonly<Record<string, ((params?: never) => unknown) | undefined>>
 GenViewProps.adapters	readonly adapters?: Readonly<Record<string, Adapter>>
 GenViewProps.blocks	readonly blocks?: Readonly<Record<string, AnyComponent>>
 GenViewProps.catalog	readonly catalog?: Catalog
 GenViewProps.components	readonly components?: ReactComponents
+GenViewProps.contained	readonly contained?: boolean
 GenViewProps.data	readonly data?: Data
 GenViewProps.document	readonly document: GenDocumentInput | GenTree
 GenViewProps.locale	readonly locale?: string

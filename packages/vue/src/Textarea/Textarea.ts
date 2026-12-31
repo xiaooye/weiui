@@ -1,12 +1,12 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 796cadc46482891d
+// @generated 7c41d3cb63bd199b
 import { createTextareaController, type TextareaController } from "@weiui/core";
 import { defineComponent, h, type PropType, ref } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useDomProperties, useFormReset, useMeasure } from "../binding/page";
-import { partProps, withListener, without } from "../binding/part-props";
+import { partProps, useListens, withListener, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 
@@ -51,8 +51,13 @@ export const Textarea = /* @__PURE__ */ defineComponent({
      */
     variant: { type: String as PropType<"field" | "bare">, default: undefined },
   },
-  emits: { "update:modelValue": (_value: string) => true },
+  emits: {
+    "update:modelValue": (_value: string) => true,
+    enter: (_value: string) => true,
+    escape: (_value: string) => true,
+  },
   setup(supplied, { attrs, emit }) {
+    const listens = useListens();
     const env = useConfig();
     const fallback = { size: "md", variant: "field" };
     const props = new Proxy(supplied, {
@@ -81,6 +86,8 @@ export const Textarea = /* @__PURE__ */ defineComponent({
         invalid: () => props.invalid,
         disabled: () => props.disabled,
         field: () => field?.read(),
+        onEnter: listens("enter") ? (value: string) => emit("enter", value) : undefined,
+        onEscape: listens("escape") ? (value: string) => emit("escape", value) : undefined,
         locale: () => env().locale,
         strings: () => env().strings?.textarea,
       }),

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/textarea.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated aaf8daca10c31373 -->
+<!-- @generated 4505d9e65259586e -->
 <script lang="ts">
 import { createTextareaController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -24,6 +24,8 @@ let {
   size: explicitSize,
   variant: explicitVariant,
   onValueChange,
+  onEnter,
+  onEscape,
   "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   style,
@@ -55,6 +57,8 @@ const binding = bindController(() =>
     invalid: () => invalid,
     disabled: () => disabled,
     field: () => fieldContext?.controller,
+    onEnter: onEnter !== undefined ? (value: string) => onEnter?.(value) : undefined,
+    onEscape: onEscape !== undefined ? (value: string) => onEscape?.(value) : undefined,
     locale: () => env().locale,
     strings: () => env().strings?.textarea,
   }),

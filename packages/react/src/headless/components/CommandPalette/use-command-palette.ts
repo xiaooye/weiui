@@ -31,6 +31,8 @@ export interface UseCommandPaletteOptions<Item extends CommandPaletteItem> {
   hotkey?: string;
   /** Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key. */
   numbered?: boolean;
+  /** The arrow keys go from the last command on to the first, and back. */
+  loop?: boolean;
   /** Called with the command a press, Enter or its shortcut chose. */
   onSelect?: (item: Item) => void;
   /** The search; Core's `commandContains` while absent. */
@@ -75,6 +77,7 @@ export function useCommandPalette<Item extends CommandPaletteItem>(
       embedded: () => latest.current.embedded ?? false,
       hotkey: () => latest.current.hotkey,
       numbered: () => latest.current.numbered ?? false,
+      loop: () => latest.current.loop ?? false,
       onSelect: (item) => latest.current.onSelect?.(item),
       filter: () => latest.current.filter,
       recent: () => latest.current.recent,

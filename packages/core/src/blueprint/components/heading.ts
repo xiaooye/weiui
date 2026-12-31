@@ -1,5 +1,16 @@
-import { blueprint, defined, not, prop } from "../format";
-import { linesClass, linesProp, linesStyle, settingClasses, settingProps } from "./shared";
+import { blueprint, defined, fallback, not, prop } from "../format";
+import {
+  atAttrs,
+  atSizeOf,
+  atSizeProp,
+  linesClass,
+  linesProp,
+  linesStyle,
+  settingClasses,
+  settingProps,
+} from "./shared";
+
+const looks = fallback(prop("size"), prop("level"));
 
 export const heading = blueprint({
   name: "Heading",
@@ -15,7 +26,12 @@ export const heading = blueprint({
         linesClass,
         ...settingClasses,
       ],
-      style: linesStyle,
+      attrs: atAttrs,
+      style: {
+        ...linesStyle,
+        "font-size": atSizeOf(looks, "--wui-heading-size"),
+        "font-weight": atSizeOf(looks, "--wui-heading-weight"),
+      },
       props: {
         level: {
           type: { oneOf: [1, 2, 3, 4, 5, 6] },
@@ -27,6 +43,7 @@ export const heading = blueprint({
           description:
             "The level it looks like, where its place in the outline asks for another size. Default: its `level`. `display` is larger than any of them, for the first words of a page.",
         },
+        ...atSizeProp("HeadingAt"),
         ...linesProp,
         ...settingProps,
       },

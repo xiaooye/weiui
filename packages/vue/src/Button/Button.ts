@@ -1,12 +1,20 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 72118d7d0c164660
-import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
+// @generated 10e1480542dadb5f
+import {
+  announceOnPage,
+  atSize,
+  atSizes,
+  type ButtonAt,
+  preparePageAnnouncer,
+  semanticPart,
+  spinnerStrings,
+} from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroup";
 import { asChild } from "../binding/as-child";
 import { stringsOf, useConfig } from "../binding/config";
 import { diagnosed } from "../binding/diagnostics";
-import { refuse } from "../binding/part-props";
+import { addStyle, refuse } from "../binding/part-props";
 import { onRise, whileOn } from "../binding/when";
 import { Spinner } from "../Spinner/Spinner";
 
@@ -41,6 +49,14 @@ export const Button = /* @__PURE__ */ defineComponent({
      * press over the full target.
      */
     size: { type: String as PropType<"xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon"> },
+    /**
+     * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+     * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+     * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+     * leaves unset comes from the next smaller one, then from the component's own props. It may
+     * set `size`.
+     */
+    at: { type: Object as PropType<ButtonAt> },
     /** Out of reach: no press, and not in the tab order. */
     disabled: Boolean,
     /**
@@ -143,40 +159,51 @@ export const Button = /* @__PURE__ */ defineComponent({
                 ? h("span", { "aria-hidden": "true", class: "wui-button-icon" }, slots.endIcon?.())
                 : null,
             ]))(
-        refuse(
+        addStyle(
+          refuse(
+            {
+              ...semanticPart("button", "root", {
+                variant: props.variant,
+                size: sizeUsed,
+                disabled: props.disabled || props.loading,
+              }),
+              ...{ type: "button", ...attrs },
+              "data-at": atSizes(props.at),
+              disabled: props.disabled,
+              "aria-busy": props.loading ? "true" : undefined,
+              "aria-disabled": props.disabled || props.loading || props.dim ? "true" : undefined,
+              "data-dim": props.dim ? "" : undefined,
+              "data-loading": props.loading ? "" : undefined,
+              ...diagnosed({ name: "Button", visible: "Button" }, props.asChild),
+              class: [
+                "wui-button",
+                sizeUsed === "xs" && "wui-button--xs",
+                sizeUsed === "sm" && "wui-button--sm",
+                sizeUsed === "lg" && "wui-button--lg",
+                sizeUsed === "xl" && "wui-button--xl",
+                sizeUsed === "2xl" && "wui-button--2xl",
+                sizeUsed === "icon" && "wui-button--icon",
+                props.iconOnly && "wui-button--icon-only",
+                props.dot && "wui-button--dotted",
+                props.lines !== undefined && "wui-truncate",
+                buttonVariants.variant[props.variant],
+                buttonVariants.color[props.color],
+                buttonVariants.shape[props.shape],
+                props.fullWidth && "wui-button--full-width",
+                attrs.class,
+              ],
+            },
+            "onClick",
+            () => props.loading,
+          ),
           {
-            ...semanticPart("button", "root", {
-              variant: props.variant,
-              size: sizeUsed,
-              disabled: props.disabled || props.loading,
-            }),
-            ...{ type: "button", ...attrs },
-            disabled: props.disabled,
-            "aria-busy": props.loading ? "true" : undefined,
-            "aria-disabled": props.disabled || props.loading || props.dim ? "true" : undefined,
-            "data-dim": props.dim ? "" : undefined,
-            "data-loading": props.loading ? "" : undefined,
-            ...diagnosed({ name: "Button", visible: "Button" }, props.asChild),
-            class: [
-              "wui-button",
-              sizeUsed === "xs" && "wui-button--xs",
-              sizeUsed === "sm" && "wui-button--sm",
-              sizeUsed === "lg" && "wui-button--lg",
-              sizeUsed === "xl" && "wui-button--xl",
-              sizeUsed === "2xl" && "wui-button--2xl",
-              sizeUsed === "icon" && "wui-button--icon",
-              props.iconOnly && "wui-button--icon-only",
-              props.dot && "wui-button--dotted",
-              props.lines !== undefined && "wui-truncate",
-              buttonVariants.variant[props.variant],
-              buttonVariants.color[props.color],
-              buttonVariants.shape[props.shape],
-              props.fullWidth && "wui-button--full-width",
-              attrs.class,
-            ],
+            "--wui-button-at-block": atSize(props.at, sizeUsed, "--wui-button-block"),
+            "--wui-button-at-inline": atSize(props.at, sizeUsed, "--wui-button-inline"),
+            "--wui-button-at-edge": atSize(props.at, sizeUsed, "--wui-button-edge"),
+            "--wui-button-at-font": atSize(props.at, sizeUsed, "--wui-button-font"),
+            "--wui-button-at-corner": atSize(props.at, sizeUsed, "--wui-button-corner"),
+            "--wui-button-at-square": atSize(props.at, sizeUsed, "--wui-button-square"),
           },
-          "onClick",
-          () => props.loading,
         ),
       );
     };

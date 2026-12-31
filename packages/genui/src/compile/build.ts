@@ -756,7 +756,7 @@ export function build(
     const events = (skip: readonly GenEvent[] = []): Prop[] =>
       Object.entries(emit.on ?? {}).flatMap(([event, prop]): Prop[] => {
         if (skip.includes(event as GenEvent)) return [];
-        const gives = emit.gives === event;
+        const gives = emit.gives?.includes(event as GenEvent) === true;
         const param = emit.spreads === true ? "given" : "value";
         const value = emit.spreads === true ? "...given" : param;
         const body = calls(node, event as GenEvent, scope, gives ? value : undefined);

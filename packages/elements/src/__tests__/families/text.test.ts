@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/text.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e30771e2660c9c49
+// @generated ba30336a8a7dbcec
 import { defineText } from "../../text";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
@@ -12,6 +12,8 @@ visualTests("Text", defineText, {
     weight: ["weight", null],
     leading: ["leading", null],
     numeric: ["numeric", null],
+    strike: ["strike", null],
+    padding: ["padding", null],
     lines: ["lines", null],
     wrap: ["wrap", null],
     align: ["align", null],
@@ -229,6 +231,158 @@ visualTests("Text", defineText, {
         classes: ["wui-text", "wui-text--base"],
         attributes: { "data-wui-component": "text", "data-part": "root" },
         style: {},
+      },
+    },
+    {
+      attributes: { strike: "" },
+      written: {
+        classes: ["wui-text", "wui-text--base", "wui-text--strike"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { strike: "false" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { padding: "0" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-0)" },
+      },
+    },
+    {
+      attributes: { padding: "0.5" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-0\\.5)" },
+      },
+    },
+    {
+      attributes: { padding: "1" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-1)" },
+      },
+    },
+    {
+      attributes: { padding: "1.5" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-1\\.5)" },
+      },
+    },
+    {
+      attributes: { padding: "2" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-2)" },
+      },
+    },
+    {
+      attributes: { padding: "2.5" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-2\\.5)" },
+      },
+    },
+    {
+      attributes: { padding: "3" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-3)" },
+      },
+    },
+    {
+      attributes: { padding: "3.5" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-3\\.5)" },
+      },
+    },
+    {
+      attributes: { padding: "4" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-4)" },
+      },
+    },
+    {
+      attributes: { padding: "5" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-5)" },
+      },
+    },
+    {
+      attributes: { padding: "6" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-6)" },
+      },
+    },
+    {
+      attributes: { padding: "8" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-8)" },
+      },
+    },
+    {
+      attributes: { padding: "10" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-10)" },
+      },
+    },
+    {
+      attributes: { padding: "12" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-12)" },
+      },
+    },
+    {
+      attributes: { padding: "16" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-16)" },
+      },
+    },
+    {
+      attributes: { padding: "20" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-20)" },
+      },
+    },
+    {
+      attributes: { padding: "24" },
+      written: {
+        classes: ["wui-text", "wui-text--base"],
+        attributes: { "data-wui-component": "text", "data-part": "root" },
+        style: { padding: "var(--wui-spacing-24)" },
       },
     },
     {

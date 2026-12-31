@@ -100,6 +100,16 @@ export type StackItemAt = At<{
   alignSelf: FlexPosition | "auto";
 }>;
 
+/** The main size of a StackItem: a step of the spacing scale, a word of CSS, or any CSS size. */
+export type StackItemBasis =
+  SpacingStep | "auto" | "content" | "max-content" | "min-content" | "fit-content" | (string & {});
+
+/** What a Button's `at` may set. */
+export type ButtonAt = At<{ size: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon" }>;
+
+/** What a Heading's `at` may set. */
+export type HeadingAt = At<{ size: 2 | 3 | 4 | 5 | "display" }>;
+
 type Given = Readonly<Record<string, unknown>>;
 type AnyAt = At<object> | null | undefined;
 type Value = string | number | null | undefined;
@@ -231,6 +241,32 @@ export function atValue(at: AnyAt, name: string, own: Value, initial: string): s
   if (!given(at).some(([, props]) => length(props[name]) !== undefined)) return undefined;
   const read = name === "basis" ? length : word;
   return across(at, (props) => read(props[name]), read(own), initial);
+}
+
+/**
+ * A StackItem's `flex-basis`: over the sizes, and a size of its own the stylesheet has no word for
+ * (`"20rem"`); unset for the words and steps it has.
+ */
+export function atBasis(at: AnyAt, own: Value): string | undefined {
+  const over = atValue(at, "basis", own, "auto");
+  if (over !== undefined || own === undefined || own === null || own === "") return over;
+  const listed =
+    (SPACING_STEPS as readonly number[]).includes(Number(own)) ||
+    ["auto", "content", "max-content", "min-content", "fit-content"].includes(String(own));
+  return listed ? undefined : word(own);
+}
+
+/**
+ * One of the values the stylesheet keeps for a component's sizes (`--wui-button-font-lg`), over the
+ * sizes of the room; unset while `at` gives no size. `own` is the component's without one.
+ */
+export function atSize(at: AnyAt, own: Value, token: string): string | undefined {
+  const read = (props: Given) => {
+    const value = word(props.size);
+    return value !== undefined && /^[a-z0-9]+$/.test(value) ? `var(${token}-${value})` : undefined;
+  };
+  if (!given(at).some(([, props]) => read(props) !== undefined)) return undefined;
+  return across(at, read, read({ size: own }), "initial");
 }
 
 /** A property that is a number (`flex-grow`), over the sizes; its own as it is without `at`. */

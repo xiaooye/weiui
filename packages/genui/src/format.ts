@@ -30,12 +30,12 @@ export const GENUI_FORMAT = `${GENUI_VERSION}.${GENUI_MINOR_VERSION}`;
 export type GenVersion = typeof GENUI_VERSION | `${typeof GENUI_VERSION}.${number}`;
 
 /** What a user does to a node that a host may answer with an action. */
-export type GenEvent = "press" | "change" | "submit" | "more" | "dismiss";
+export type GenEvent = "press" | "change" | "submit" | "more" | "dismiss" | "escape";
 
 /** The events, in the order schemas and descriptions list them. */
 export const GEN_EVENTS: readonly GenEvent[] = ["press", "change", "submit"];
-/** What a view may answer besides: the end of a list came near; something was closed. */
-export const VIEW_EVENTS: readonly GenEvent[] = [...GEN_EVENTS, "more", "dismiss"];
+/** What a view may answer besides: a list's end came near; something was closed; Escape in a field. */
+export const VIEW_EVENTS: readonly GenEvent[] = [...GEN_EVENTS, "more", "dismiss", "escape"];
 
 /** The sizes of a room, small to large (Core's `ROOM_SIZES`). */
 export const ROOM_SIZE_NAMES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;

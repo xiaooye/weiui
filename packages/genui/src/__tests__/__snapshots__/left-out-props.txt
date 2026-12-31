@@ -29,6 +29,7 @@ Card.content.asChild: clones a child element, and a document has none
 Card.footer.children: a node's children are its `children`
 Card.footer.asChild: clones a child element, and a document has none
 Divider.children: a node's children are its `children`
+Heading.at: a node's `at` says it
 Heading.children: a node's children are its `children`
 Text.focus: which line's turn it is changes as something plays: a document stands still
 Text.children: a node's children are its `children`
@@ -51,6 +52,7 @@ Skeleton.children: a node's children are its `children`
 EmptyState.action: a slot: a child node fills it
 EmptyState.children: a node's children are its `children`
 Avatar.children: a node's children are its `children`
+Button.at: a node's `at` says it
 Button.children: a node's children are its `children`
 Button.asChild: clones a child element, and a document has none
 ButtonGroup.children: a node's children are its `children`
@@ -72,6 +74,8 @@ Input.purpose: autocomplete hints for credentials and one-time codes: a generate
 Input.value: its state: bind `value` to data
 Input.defaultValue: its state: bind `value` to data
 Input.onValueChange: a function
+Input.onEnter: a function
+Input.onEscape: a function
 Input.children: a node's children are its `children`
 Input.id: ids in the page belong to the host
 Input.describedBy: ids in the page belong to the host
@@ -82,6 +86,8 @@ Input.strings: no JSON form in the specification
 Textarea.value: its state: bind `value` to data
 Textarea.defaultValue: its state: bind `value` to data
 Textarea.onValueChange: a function
+Textarea.onEnter: a function
+Textarea.onEscape: a function
 Textarea.children: a node's children are its `children`
 Textarea.id: ids in the page belong to the host
 Textarea.describedBy: ids in the page belong to the host
@@ -514,6 +520,8 @@ SearchInput.defaultValue: its state: bind `value` to data
 SearchInput.id: ids in the page belong to the host
 SearchInput.children: a node's children are its `children`
 SearchInput.value: its state: bind `value` to data
+SearchInput.onEnter: a function
+SearchInput.onEscape: a function
 SearchInput.onValueChange: a function
 SearchInput.purpose: autocomplete hints for credentials and one-time codes: a generated form never asks the browser to fill them
 SearchInput.type: not a prop of SearchInput
@@ -584,6 +592,7 @@ CommandPalette.onSelect: a function
 CommandPalette.filter: a function
 CommandPalette.recent: no JSON form (CommandPaletteRecent | undefined)
 CommandPalette.loading: commands load through the host, which a document has none of
+CommandPalette.autoFocus: focus is the person's: a document never moves it
 CommandPalette.loadingLabel: commands load through the host, which a document has none of
 CommandPalette.onInteractOutside: a function
 CommandPalette.to: where the content renders is the host's page, not the document's

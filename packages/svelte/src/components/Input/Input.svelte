@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 295d096563218c26 -->
+<!-- @generated 252c88eeee7c2964 -->
 <script lang="ts">
 import { createInputController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -27,6 +27,8 @@ let {
   size: explicitSize,
   variant: explicitVariant,
   onValueChange,
+  onEnter,
+  onEscape,
   startAddon,
   prefix,
   suffix,
@@ -66,6 +68,8 @@ const binding = bindController(() =>
     readOnly: () => readOnly,
     field: () => fieldContext?.controller,
     onClear: () => clearInput(inputElement),
+    onEnter: onEnter !== undefined ? (value: string) => onEnter?.(value) : undefined,
+    onEscape: onEscape !== undefined ? (value: string) => onEscape?.(value) : undefined,
     locale: () => env().locale,
     strings: () => env().strings?.input,
   }),

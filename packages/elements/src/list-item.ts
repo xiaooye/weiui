@@ -1,6 +1,12 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 6bc17f2d046f2b62
-import { cssLength, type ListItemAction, listItemStrings, readDirection } from "@weiui/core";
+// @generated 29a14c107b8c664e
+import {
+  cssLength,
+  type ListItemAction,
+  listItemStrings,
+  readDirection,
+  spacingInset,
+} from "@weiui/core";
 import { createListItemController } from "@weiui/core/controllers";
 import { cctx } from "./runtime/cctx.js";
 import { ctx } from "./runtime/context.js";
@@ -92,6 +98,7 @@ const family: Family = {
               s: {
                 "--wui-list-item-meta-width": cssLength(x.p("metaWidth") as never),
                 "--wui-list-item-trailing-width": cssLength(x.p("trailingWidth") as never),
+                padding: spacingInset(x.p("padding") as never),
               },
             },
           );
@@ -421,6 +428,7 @@ const family: Family = {
       description: [2],
       titleLines: [4],
       descriptionLines: [4],
+      padding: [4],
       read: [1, false],
       unlined: [1, false],
       density: [2],
@@ -520,6 +528,30 @@ export class WuiListItemElement extends WuiElement<WuiListItemEventMap> {
 
   /** The most lines the description takes, the rest cut with an ellipsis. */
   declare descriptionLines: number | undefined;
+
+  /**
+   * The room between its edges and what it holds, on every side: a step of the spacing scale
+   * (`--wui-spacing-<step>`). Unset: its own.
+   */
+  declare padding:
+    | 0
+    | 0.5
+    | 1
+    | 1.5
+    | 2
+    | 2.5
+    | 3
+    | 3.5
+    | 4
+    | 5
+    | 6
+    | 8
+    | 10
+    | 12
+    | 16
+    | 20
+    | 24
+    | undefined;
 
   /** Whether it was opened before: its title is fainter. */
   declare read: boolean;

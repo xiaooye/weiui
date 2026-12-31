@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated acf8ac3391724ba5
+// @generated fb90917399394a80
 import type { CommandPaletteFilter, CommandPaletteItem, CommandPaletteRecent } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -20,6 +20,7 @@ export interface CommandPaletteProps
     | "embedded"
     | "hotkey"
     | "numbered"
+    | "loop"
     | "onSelect"
     | "filter"
     | "recent"
@@ -28,6 +29,7 @@ export interface CommandPaletteProps
     | "modal"
     | "placeholder"
     | "emptyText"
+    | "autoFocus"
     | "closable"
     | "showStatus"
     | "loadingLabel"
@@ -61,6 +63,8 @@ export interface CommandPaletteProps
   hotkey?: string;
   /** Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key. */
   numbered?: boolean;
+  /** The arrow keys go from the last command on to the first, and back. */
+  loop?: boolean;
   /** A command was chosen: by a press, Enter, or its shortcut. */
   onSelect?: (item: CommandPaletteItem<string>) => void;
   /**
@@ -84,6 +88,11 @@ export interface CommandPaletteProps
   placeholder?: string;
   /** What the list reads when no command matches. Default: the strings table's. */
   emptyText?: string;
+  /**
+   * Focus goes to the search field as an `embedded` palette appears. One in a dialog of its own
+   * always does so.
+   */
+  autoFocus?: boolean;
   /** A button beside the search field closes it, for a thumb. */
   closable?: boolean;
   /** A line under the list says what Enter would run, and the keys. */

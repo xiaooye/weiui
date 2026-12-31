@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/heading.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c882b17087b2ea87
-import { semanticPart } from "@weiui/core";
+// @generated be7b850825a5df2b
+import { atSize, atSizes, type HeadingAt, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { addStyle } from "../binding/part-props";
 
@@ -16,6 +16,14 @@ export const Heading = /* @__PURE__ */ defineComponent({
      * `level`. `display` is larger than any of them, for the first words of a page.
      */
     size: { type: [Number, String] as PropType<2 | 3 | 4 | 5 | "display"> },
+    /**
+     * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+     * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+     * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+     * leaves unset comes from the next smaller one, then from the component's own props. It may
+     * set `size`.
+     */
+    at: { type: Object as PropType<HeadingAt> },
     /**
      * The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search
      * of the page and a copy still have all of it.
@@ -38,6 +46,7 @@ export const Heading = /* @__PURE__ */ defineComponent({
           {
             ...semanticPart("heading", "root"),
             ...attrs,
+            "data-at": atSizes(props.at),
             class: [
               "wui-heading",
               !(props.size !== undefined) &&
@@ -53,7 +62,11 @@ export const Heading = /* @__PURE__ */ defineComponent({
               attrs.class,
             ],
           },
-          { "--wui-lines": props.lines },
+          {
+            "--wui-lines": props.lines,
+            "font-size": atSize(props.at, props.size ?? props.level, "--wui-heading-size"),
+            "font-weight": atSize(props.at, props.size ?? props.level, "--wui-heading-weight"),
+          },
         ),
         slots.default?.(),
       );

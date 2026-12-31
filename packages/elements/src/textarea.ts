@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c5c6f34dffd52cc5
+// @generated 8c308bbd83c776b3
 import { textareaStrings } from "@weiui/core";
 import { createTextareaController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -16,6 +16,7 @@ import {
 } from "./runtime/element.js";
 import { concat } from "./runtime/expr.js";
 import { dom, formReset } from "./runtime/hooks.js";
+import { hear, ls } from "./runtime/listens.js";
 import { measure } from "./runtime/measure.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { locale } from "./runtime/provided.js";
@@ -25,6 +26,16 @@ import { el, hide, text } from "./runtime/render.js";
 export interface WuiTextareaEventMap extends HTMLElementEventMap {
   /** The value a user asked for. Cancelable: preventing it keeps the value as it was. */
   "value-change": CustomEvent<string>;
+  /**
+   * Textarea's `enter`, dispatched on its element; it bubbles. The detail is what Core reports
+   * with it.
+   */
+  enter: CustomEvent<unknown>;
+  /**
+   * Textarea's `escape`, dispatched on its element; it bubbles. The detail is what Core reports
+   * with it.
+   */
+  escape: CustomEvent<unknown>;
 }
 
 /** Textarea's plan, compiled: its parts, its models and its controller. */
@@ -171,10 +182,17 @@ const family: Family = {
       invalid: () => x.p("invalid"),
       disabled: () => x.p("disabled"),
       field: () => ctx(x, "wui-field"),
+      get onEnter() {
+        return ls(x, "enter") ? (d?: unknown) => x.emit("enter", d) : undefined;
+      },
+      get onEscape() {
+        return ls(x, "escape") ? (d?: unknown) => x.emit("escape", d) : undefined;
+      },
       locale: () => locale(x.s.h),
       strings: () => textareaStrings,
     } as never),
   cb: binding,
+  h: hear,
   names: ["aria-describedby"],
 };
 

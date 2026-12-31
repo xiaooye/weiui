@@ -125,6 +125,8 @@ export interface CommandPaletteOptions<Item extends CommandPaletteItem = Command
    * @default false
    */
   numbered?: Live<boolean>;
+  /** The arrow keys go from the last command on to the first, and back. @default false */
+  loop?: Live<boolean>;
   /** A command was chosen: by a press, Enter, or its shortcut. */
   onSelect?: (item: Item) => void;
   /**
@@ -280,9 +282,15 @@ function stepEnabled(
   items: readonly CommandPaletteItem[],
   from: number,
   direction: 1 | -1,
+  loop: boolean,
 ): number {
-  for (let index = from + direction; index >= 0 && index < items.length; index += direction)
-    if (!items[index]?.disabled || items[index]?.disabledReason) return index;
+  const count = items.length;
+  for (let step = 1; step < count; step++) {
+    const index = from + direction * step;
+    if (!loop && (index < 0 || index >= count)) break;
+    const place = ((index % count) + count) % count;
+    if (!items[place]?.disabled || items[place]?.disabledReason) return place;
+  }
   return from;
 }
 
@@ -386,11 +394,14 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     const index = store.getState().highlightedIndex;
     if (keyIs(event, "ArrowDown", "ArrowUp")) {
       prevent(event);
-      highlight(stepEnabled(items, index, event.key === "ArrowDown" ? 1 : -1));
+      highlight(
+        stepEnabled(items, index, event.key === "ArrowDown" ? 1 : -1, live(options.loop ?? false)),
+      );
     } else if (keyIs(event, "Enter")) {
       prevent(event);
       const item = items[index];
-      if (item !== undefined) select(item);
+      // A key that is held runs nothing more.
+      if (item !== undefined && (event as { repeat?: boolean }).repeat !== true) select(item);
     } else if (keyIs(event, "Escape") && !isEmbedded()) {
       setOpen(false);
     }

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated fbfba422a65ccb4f
+// @generated b7a7aed2ff9a7612
 import {
   type CalendarController,
   type CalendarDayState,
@@ -67,7 +67,11 @@ export const Calendar = /* @__PURE__ */ defineComponent({
     firstDayOfWeek: { type: Number as PropType<CalendarWeekday>, default: 0 },
     /** Names the calendar. */
     label: String,
-    /** The first and the last year the year choice offers. */
+    /**
+     * The first and the last year the year choice offers. Of a span of more than 150 years it
+     * lists those within 50 of the year on show, then every tenth up to 200 away, then every
+     * hundredth: choosing one brings the years around it.
+     */
     yearRange: { type: Array as unknown as PropType<readonly [number, number]> },
     /**
      * The header offers the month and the year as two choices (`getMonthSelectProps`,

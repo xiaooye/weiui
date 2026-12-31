@@ -30,7 +30,7 @@ export type RoomSize = keyof typeof ROOM_SIZES;
   size applies from its width up, and what it leaves unset comes from the next smaller size, then
   from the component's own props.
 
-`at` on the four layout components, in every runtime:
+`at` on the layout components, and on those whose size it may change, in every runtime:
 
 ```tsx
 <Grid columns={1} gap={3} at={{ sm: { columns: 2 }, xl: { columns: 3, gap: 5 } }} />
@@ -44,7 +44,9 @@ export type RoomSize = keyof typeof ROOM_SIZES;
 | Grid | `columns`, `templateColumns`, `templateRows`, `gap`, `rowGap`, `columnGap`, `paddingInline`, `paddingBlock`, `justifyItems`, `alignItems`, `justifyContent` |
 | GridItem | `column`, `row`, `columnSpan`, `rowSpan`, `justifySelf`, `alignSelf` |
 | Stack | `direction`, `wrap`, `gap`, `rowGap`, `columnGap`, `paddingInline`, `paddingBlock`, `alignItems`, `justifyContent` |
-| StackItem | `grow`, `shrink`, `basis` (here any CSS size, `"20rem"`), `alignSelf` |
+| StackItem | `grow`, `shrink`, `basis`, `alignSelf` |
+| Button, Heading | `size` |
+| FilterBar (React) | `size`, `gap` |
 
 Any element is shown only in some rooms with `data-wui-show-from="<size>"` and
 `data-wui-show-until="<size>"` (from that size up; below that size). What is not shown is
@@ -115,8 +117,9 @@ Block needs its component to pass a `ref` on to the element that holds the child
 `VirtualList` holds one child with `each`: the list draws only the items in sight. Its `more` event
 fires when its end comes near.
 
-Events beside `press`, `change` and `submit`: `more` (above) and `dismiss` (an overlay, a pane or a
-notice was closed).
+Events beside `press`, `change` and `submit`: `more` (above), `dismiss` (an overlay, a pane or a
+notice was closed) and `escape` (the key, in an Input, SearchInput or Textarea). `submit` of such a
+field is Enter in it (Ctrl or ⌘ and Enter in a Textarea). It gives what the field holds as `value`.
 
 ## 4. Data and actions
 

@@ -1,11 +1,11 @@
 <!-- Generated from packages/core/src/blueprint/components/text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b836afbd69e7cc39 -->
+<!-- @generated 8854eb5d30560e77 -->
 <!--
 @component
 Body text in one of the type scale's sizes and colours.
 -->
 <script lang="ts">
-import { semanticPart } from "@weiui/core";
+import { semanticPart, spacingInset } from "@weiui/core";
 import { type TextProps } from "./types.ts";
 
 let {
@@ -14,6 +14,8 @@ let {
   weight,
   leading,
   numeric = false,
+  strike = false,
+  padding,
   lines,
   wrap,
   align,
@@ -36,6 +38,7 @@ let {
     !(color === "foreground") && color !== undefined && `wui-text--${color}`,
     leading !== undefined && `wui-text--leading-${leading}`,
     numeric && "wui-text--numeric",
+    strike && "wui-text--strike",
     (focus !== undefined) && "wui-text--turn",
     (focus === false) && "wui-text--waiting",
     (lines !== undefined) && "wui-lines",
@@ -47,6 +50,7 @@ let {
     className,
   ]}
   style:--wui-lines={lines}
+  style:padding={spacingInset(padding)}
 >
   {@render children?.()}
 </svelte:element>

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated f631ddebbeb82712
+// @generated d5d8d30a31491ecf
 import {
   type CalendarGranularity,
   type CalendarMode,
@@ -490,7 +490,11 @@ export class WuiCalendarElement extends WuiElement<WuiCalendarEventMap> {
   /** Names the calendar. */
   declare label: string | undefined;
 
-  /** The first and the last year the year choice offers. */
+  /**
+   * The first and the last year the year choice offers. Of a span of more than 150 years it lists
+   * those within 50 of the year on show, then every tenth up to 200 away, then every hundredth:
+   * choosing one brings the years around it.
+   */
   declare yearRange: readonly [number, number] | undefined;
 
   /**

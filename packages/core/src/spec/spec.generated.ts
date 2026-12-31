@@ -1113,7 +1113,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         default:
           "those of `min` and `max`, and 50 years from the year on show where there is no such bound",
-        description: "The first and the last year the year choice offers.",
+        description:
+          "The first and the last year the year choice offers. Of a span of more than 150 years it lists those within 50 of the year on show, then every tenth up to 200 away, then every hundredth: choosing one brings the years around it.",
       },
       {
         name: "monthChoice",
@@ -2823,6 +2824,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         default: "false",
         description:
           "Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key.",
+      },
+      {
+        name: "loop",
+        type: "Live<boolean>",
+        optional: true,
+        default: "false",
+        description: "The arrow keys go from the last command on to the first, and back.",
       },
       {
         name: "onSelect",
@@ -5265,6 +5273,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description:
           "Called when the clear button is pressed. The page's own input has to be emptied and told of it, as a typed deletion would: that is the runtime's to do.",
+      },
+      {
+        name: "onEnter",
+        type: "(value: string) => void",
+        optional: true,
+        description:
+          "Enter was pressed, not while a word is being composed: what it holds. The page does nothing else with the key then.",
+      },
+      {
+        name: "onEscape",
+        type: "(value: string) => void",
+        optional: true,
+        description: "Escape was pressed: what it holds. A dialog around it stays open then.",
       },
       {
         name: "locale",
@@ -11582,6 +11603,18 @@ export const componentSpecs: readonly ComponentSpec[] = [
         type: "Live<FieldController | undefined>",
         optional: true,
         description: "The field the textarea sits in.",
+      },
+      {
+        name: "onEnter",
+        type: "(value: string) => void",
+        optional: true,
+        description: "Ctrl or ⌘ and Enter were pressed: what it holds. Enter alone is a new line.",
+      },
+      {
+        name: "onEscape",
+        type: "(value: string) => void",
+        optional: true,
+        description: "Escape was pressed: what it holds. A dialog around it stays open then.",
       },
       {
         name: "locale",

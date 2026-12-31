@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/search-input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 4fad36c08c0e93b9
+// @generated 7250d0f9445568b5
 import { type InputPurpose, inputStrings } from "@weiui/core";
 import { createInputController } from "@weiui/core/controllers";
 import { clearInput } from "./runtime/actions.js";
@@ -8,6 +8,7 @@ import { ctx } from "./runtime/context.js";
 import { attr, define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { closeIcon, eyeIcon, eyeOffIcon, searchIcon } from "./runtime/glyphs.js";
 import { dom, formReset } from "./runtime/hooks.js";
+import { hear, ls } from "./runtime/listens.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { locale } from "./runtime/provided.js";
 import { advance, el, hide, make, slot, slotted, text } from "./runtime/render.js";
@@ -16,6 +17,16 @@ import { advance, el, hide, make, slot, slotted, text } from "./runtime/render.j
 export interface WuiSearchInputEventMap extends HTMLElementEventMap {
   /** The value a user asked for. Cancelable: preventing it keeps the value as it was. */
   "value-change": CustomEvent<string>;
+  /**
+   * Input's `enter`, dispatched on its element; it bubbles. The detail is what Core reports with
+   * it.
+   */
+  enter: CustomEvent<unknown>;
+  /**
+   * Input's `escape`, dispatched on its element; it bubbles. The detail is what Core reports with
+   * it.
+   */
+  escape: CustomEvent<unknown>;
 }
 
 /** SearchInput's plan, compiled: its parts, its models and its controller. */
@@ -257,10 +268,17 @@ const family: Family = {
       readOnly: () => x.p("readOnly"),
       field: () => ctx(x, "wui-field"),
       onClear: () => clearInput(x.ref("input")),
+      get onEnter() {
+        return ls(x, "enter") ? (d?: unknown) => x.emit("enter", d) : undefined;
+      },
+      get onEscape() {
+        return ls(x, "escape") ? (d?: unknown) => x.emit("escape", d) : undefined;
+      },
       locale: () => locale(x.s.h),
       strings: () => inputStrings,
     } as never),
   cb: binding,
+  h: hear,
   names: ["aria-describedby"],
 };
 

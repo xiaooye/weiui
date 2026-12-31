@@ -1504,6 +1504,13 @@ export const extendedCatalogData: CatalogData = {
             "Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key.",
           source: "spec",
         },
+        loop: {
+          type: {
+            type: "boolean",
+          },
+          description: "The arrow keys go from the last command on to the first, and back.",
+          source: "spec",
+        },
         label: {
           type: {
             type: "string",

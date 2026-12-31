@@ -352,6 +352,20 @@ export const atProp = (type: string, sets: string) =>
 
 export const atAttrs = { "data-at": core("atSizes", prop("at")) };
 
+/** The `at` of a component whose size it may set, and the value of a token of its sizes. */
+export const atSizeProp = (type: string) => atProp(type, "`size`");
+export const atSizeOf = (size: Expr, token: string) => core("atSize", prop("at"), size, token);
+
+/** The room between its edges and what it holds, a step of the spacing scale. */
+export const roomProp = {
+  padding: {
+    type: { oneOf: [...spacingSteps] },
+    description:
+      "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`). Unset: its own.",
+  },
+} as const;
+export const roomStyle = { padding: core("spacingInset", prop("padding")) };
+
 /** The `lines` of a text (Text, Heading): the class that cuts it, and how many are left. */
 export const linesProp = {
   lines: {

@@ -54,8 +54,8 @@ export interface Emit {
   readonly from?: "ai" | "chart" | "data-table" | "editor";
   readonly state?: StateEmit;
   readonly on?: Readonly<Partial<Record<GenEvent, string>>>;
-  /** Events whose handler gets the new value (one that is no state). */
-  readonly gives?: GenEvent;
+  /** Events whose handler gets a value: the new one, or what a field holds. */
+  readonly gives?: readonly GenEvent[];
   /** That value is an object: its fields are the parameters. */
   readonly spreads?: true;
   /** Props it always has. */
@@ -86,6 +86,12 @@ const value = (prop = "value", from?: Emit["from"]): Emit => {
     ...(from === undefined ? {} : { from }),
   };
 };
+/** Enter in it submits what it holds (with Ctrl or ⌘ in a Textarea), Escape says it was pressed. */
+const field: Emit = {
+  ...value(),
+  on: { submit: "onEnter", escape: "onEscape" },
+  gives: ["submit"],
+};
 const overlay: Emit = { ...value("open"), boxless: true };
 const trigger: Emit = { fixed: { asChild: true } };
 const pressed = (press: string, more: Emit = {}): Emit => ({ ...more, on: { press } });
@@ -102,9 +108,9 @@ const disclosure = value("open", "ai");
 export const EMITTERS: Readonly<Record<string, Emit>> = {
   Alert: { on: { dismiss: "onDismiss" } },
   Button: pressed("onClick"),
-  Input: value(),
-  Textarea: value(),
-  SearchInput: value(),
+  Input: field,
+  Textarea: field,
+  SearchInput: field,
   Checkbox: value("checked"),
   Switch: value("checked"),
   RadioGroup: value(),
@@ -160,7 +166,7 @@ export const EMITTERS: Readonly<Record<string, Emit>> = {
     boxless: true,
   },
   Toast: { on: { press: "onAction", dismiss: "onDismiss" } },
-  FileUpload: { on: { change: "onFilesChange" }, gives: "change" },
+  FileUpload: { on: { change: "onFilesChange" }, gives: ["change"] },
   InputOTP: value(),
   SpeedDial: value("open"),
   "SpeedDial.action": pressed("onClick"),
@@ -190,7 +196,7 @@ export const EMITTERS: Readonly<Record<string, Emit>> = {
   PromptInput: {
     ...value("value", "ai"),
     on: { submit: "onSubmit" },
-    gives: "submit",
+    gives: ["submit"],
     inside: [
       { as: "PromptInputTextarea" },
       { as: "PromptInputToolbar", inside: [{ as: "PromptInputSubmit" }] },
@@ -198,7 +204,7 @@ export const EMITTERS: Readonly<Record<string, Emit>> = {
   },
   PromptAttachments: ai({
     on: { change: "onAttachmentsChange" },
-    gives: "change",
+    gives: ["change"],
     inside: [{ as: "PromptAttachmentsPick" }, { as: "PromptAttachmentsList" }],
   }),
   MessageList: ai({ form: "messages" }),
@@ -216,12 +222,12 @@ export const EMITTERS: Readonly<Record<string, Emit>> = {
     ...value("value", "ai"),
     ...collected("reason", "reasons"),
     on: { submit: "onSubmit" },
-    gives: "submit",
+    gives: ["submit"],
     spreads: true,
   },
   Chart: { from: "chart", form: "chart" },
   DataTable: { from: "data-table", on: { press: "onRowClick" } },
-  Editor: { from: "editor", on: { change: "onValueChange" }, gives: "change" },
+  Editor: { from: "editor", on: { change: "onValueChange" }, gives: ["change"] },
 };
 
 const NONE: Emit = {};

@@ -2,7 +2,7 @@ import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
 import { type LocalizedOptions, localized, type TextareaStrings, textareaStrings } from "../i18n";
 import { createStore } from "../store";
 import { type FieldController, fieldControlProps } from "./field";
-import { textValueOf } from "./input";
+import { answerKeys, textValueOf } from "./input";
 import { baseController, type Controller, type Live, live } from "./shared";
 
 export interface TextareaState {
@@ -31,6 +31,10 @@ export interface TextareaOptions extends LocalizedOptions<TextareaStrings> {
   disabled?: Live<boolean | undefined>;
   /** The field the textarea sits in. */
   field?: Live<FieldController | undefined>;
+  /** Ctrl or ⌘ and Enter were pressed: what it holds. Enter alone is a new line. */
+  onEnter?: (value: string) => void;
+  /** Escape was pressed: what it holds. A dialog around it stays open then. */
+  onEscape?: (value: string) => void;
 }
 /** What the page says of a textarea, in pixels, for it to be fitted to its content. */
 export interface TextareaMetrics {
@@ -114,6 +118,7 @@ export function createTextareaController(options: TextareaOptions = {}): Textare
             const typed = textValueOf(event.currentTarget);
             if (typed !== undefined) setValue(typed);
           },
+          ...answerKeys(options, getValue, true),
         },
       };
     },

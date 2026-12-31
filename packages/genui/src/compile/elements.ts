@@ -304,7 +304,11 @@ export function elementsModule(built: Built, options: PrintOptions): Doc {
         if (!(name in named) && places_.includes(name)) slots[name] = value.text;
         else props[name] = value.text;
       } else {
-        const code = valueCode(value, drawn);
+        // A function of the element is typed by no property: it says what it takes.
+        const code =
+          value.kind === "handler" && value.param === "index"
+            ? arrow("index: number", value.body)
+            : valueCode(value, drawn);
         const flat = typeof code === "string" ? code : undefined;
         const literal = flat === "true" ? true : flat === "false" ? false : Number(flat);
         const property =

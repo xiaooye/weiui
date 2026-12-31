@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0d2338f8fbb268f1
+// @generated 66b84cd45e59d28a
 "use client";
 import type { TextareaController } from "@weiui/core";
 import {
@@ -47,6 +47,8 @@ export interface TextareaProps
     | "maxLength"
     | "maxRows"
     | "minRows"
+    | "onEnter"
+    | "onEscape"
     | "onValueChange"
     | "showCount"
     | "size"
@@ -80,6 +82,10 @@ export interface TextareaProps
   variant?: "field" | "bare";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
+  /** Ctrl or ⌘ and Enter were pressed: what it holds. Enter alone is a new line. */
+  onEnter?: (value: string) => void;
+  /** Escape was pressed: what it holds. A dialog around it stays open then. */
+  onEscape?: (value: string) => void;
   /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
 }
@@ -99,6 +105,8 @@ export const Textarea = /* @__PURE__ */ Object.assign(
       size: suppliedSize,
       variant: suppliedVariant,
       onValueChange,
+      onEnter,
+      onEscape,
       "aria-describedby": attrAriaDescribedby,
       children,
       className,
@@ -126,6 +134,8 @@ export const Textarea = /* @__PURE__ */ Object.assign(
       invalid,
       disabled,
       field,
+      onEnter: onEnter !== undefined ? (value: string) => onEnter?.(value) : undefined,
+      onEscape: onEscape !== undefined ? (value: string) => onEscape?.(value) : undefined,
     });
     useMeasure(textareaRef, "contentHeight", {
       into: (reading) => controller.fit(reading),

@@ -25,7 +25,7 @@ import {
   use,
   when,
 } from "../format";
-import { lineClass, lineProp } from "./shared";
+import { atSizeOf, atSizeProp, lineClass, lineProp } from "./shared";
 
 /** The sizes of a button, and of a group's buttons. */
 export const buttonSizes = { oneOf: ["xs", "sm", "md", "lg", "xl", "2xl", "icon"] } as const;
@@ -60,6 +60,15 @@ export const button = blueprint({
         { class: "wui-button--dotted", when: prop("dot") },
         lineClass,
       ],
+      // The stylesheet reads these where `at` gives a size (`data-at`).
+      style: {
+        "--wui-button-at-block": atSizeOf(size, "--wui-button-block"),
+        "--wui-button-at-inline": atSizeOf(size, "--wui-button-inline"),
+        "--wui-button-at-edge": atSizeOf(size, "--wui-button-edge"),
+        "--wui-button-at-font": atSizeOf(size, "--wui-button-font"),
+        "--wui-button-at-corner": atSizeOf(size, "--wui-button-corner"),
+        "--wui-button-at-square": atSizeOf(size, "--wui-button-square"),
+      },
       variants: {
         variant: {
           solid: "wui-button--solid",
@@ -87,6 +96,7 @@ export const button = blueprint({
           description:
             "Its size. Default: its ButtonGroup's, else `md`. `xs` is drawn 32 pixels tall and takes a press over the full target.",
         },
+        ...atSizeProp("ButtonAt"),
         disabled: {
           type: "boolean",
           description: "Out of reach: no press, and not in the tab order.",
@@ -120,6 +130,7 @@ export const button = blueprint({
       // A button in a form does nothing to it unless it says so (`type="submit"`).
       defaults: { type: "button" },
       attrs: {
+        "data-at": core("atSizes", prop("at")),
         disabled: prop("disabled"),
         "aria-busy": ifElse(prop("loading"), "true", none),
         "aria-disabled": ifElse(or(prop("disabled"), prop("loading"), prop("dim")), "true", none),

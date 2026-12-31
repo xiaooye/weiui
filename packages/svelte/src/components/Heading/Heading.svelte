@@ -1,16 +1,17 @@
 <!-- Generated from packages/core/src/blueprint/components/heading.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 2ec4ead35372cd5d -->
+<!-- @generated 85b93cf6be55adba -->
 <!--
 @component
 A heading of a given level, `h1` to `h6`.
 -->
 <script lang="ts">
-import { semanticPart } from "@weiui/core";
+import { atSize, atSizes, semanticPart } from "@weiui/core";
 import { type HeadingProps } from "./types.ts";
 
 let {
   level = 2,
   size,
+  at,
   lines,
   wrap,
   align,
@@ -24,6 +25,7 @@ let {
   this={`h${level}`}
   {...semanticPart("heading", "root")}
   {...rest}
+  data-at={atSizes(at)}
   class={[
     "wui-heading",
     !(size !== undefined) && level !== undefined && `wui-heading--${level}`,
@@ -37,6 +39,8 @@ let {
     className,
   ]}
   style:--wui-lines={lines}
+  style:font-size={atSize(at, size ?? level, "--wui-heading-size")}
+  style:font-weight={atSize(at, size ?? level, "--wui-heading-weight")}
 >
   {@render children?.()}
 </svelte:element>

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6a4ec32a57384a43
+// @generated 3fb8097b2155ca1e
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -13,6 +13,8 @@ export interface TextProps
     | "weight"
     | "leading"
     | "numeric"
+    | "strike"
+    | "padding"
     | "lines"
     | "wrap"
     | "align"
@@ -31,6 +33,16 @@ export interface TextProps
    * Figures of one width, so that a time or a count that changes does not move what is beside it.
    */
   numeric?: boolean;
+  /**
+   * A line through it, for what no longer holds (an old price, a thing done). It is drawn, not
+   * read out: say it in words too.
+   */
+  strike?: boolean;
+  /**
+   * The room between its edges and what it holds, on every side: a step of the spacing scale
+   * (`--wui-spacing-<step>`). Unset: its own.
+   */
+  padding?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
   /**
    * The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of
    * the page and a copy still have all of it.

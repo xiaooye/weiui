@@ -12,6 +12,8 @@ import { defineOwn, hasOwn, isPlainObject } from "./json";
 
 /** What `at` may set, by component. Each value is checked as the component's own prop is. */
 export const AT_PROPS: Readonly<Record<string, readonly string[]>> = {
+  Button: ["size"],
+  FilterBar: ["size", "gap"],
   Grid: [
     "columns",
     "templateColumns",
@@ -25,6 +27,7 @@ export const AT_PROPS: Readonly<Record<string, readonly string[]>> = {
     "alignItems",
     "justifyContent",
   ],
+  Heading: ["size"],
   GridItem: ["column", "row", "columnSpan", "rowSpan", "justifySelf", "alignSelf"],
   Stack: [
     "direction",
@@ -120,7 +123,9 @@ export function checkFields(
       fail(
         "at",
         `${entry.name} takes no at.`,
-        "Only Stack, Grid, StackItem and GridItem do.",
+        `These do: ${Object.keys(AT_PROPS)
+          .filter((name) => catalog.components.has(name))
+          .join(", ")}.`,
         "invalid-layout",
       );
     } else if (!isPlainObject(raw.at)) {
@@ -150,12 +155,7 @@ export function checkFields(
             defineOwn(own, name, value);
             continue;
           }
-          // An item's basis is any size here, where the prop itself is a step or a word.
-          const type: PropType =
-            catalog.trusted && name === "basis"
-              ? { type: "union", of: [def.type, { type: "string" }] }
-              : def.type;
-          const checked = check(value, type, path);
+          const checked = check(value, def.type, path);
           if ("error" in checked) errors.push(checked.error);
           else if ("value" in checked) defineOwn(own, name, checked.value);
         }

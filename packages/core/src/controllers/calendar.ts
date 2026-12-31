@@ -98,7 +98,9 @@ export interface CalendarOptions extends LocalizedOptions<CalendarStrings> {
   /** Names the calendar. @default the strings table's `calendar.label` */
   label?: Live<string | undefined>;
   /**
-   * The first and the last year the year choice offers. @default those of `min` and `max`, and 50
+   * The first and the last year the year choice offers. Of a span of more than 150 years it lists
+   * those within 50 of the year on show, then every tenth up to 200 away, then every hundredth:
+   * choosing one brings the years around it. @default those of `min` and `max`, and 50
    * years from the year on show where there is no such bound
    */
   yearRange?: Live<readonly [number, number] | undefined>;
@@ -117,6 +119,21 @@ export interface CalendarOptions extends LocalizedOptions<CalendarStrings> {
    * arrows follow what the eye sees: the right arrow goes back a day. @default left to right
    */
   direction?: (element: unknown) => "ltr" | "rtl";
+}
+
+/** The years from `first` to `last` to choose from while `year` shows: all, or fewer the farther. */
+function yearsNear(year: number, first: number, last: number): number[] {
+  if (last - first <= 150)
+    return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => first + index);
+  const years = new Set([first, last]);
+  const add = (from: number, to: number, step: number) => {
+    const start = Math.ceil(Math.max(first, from) / step) * step;
+    for (let each = start; each <= Math.min(last, to); each += step) years.add(each);
+  };
+  add(first, last, 100);
+  add(year - 200, year + 200, 10);
+  add(year - 50, year + 50, 1);
+  return [...years].sort((a, b) => a - b);
 }
 
 /** How one day shows on the grid. */
@@ -584,7 +601,7 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
         live(options.min)?.getFullYear() ?? year - 50,
         live(options.max)?.getFullYear() ?? year + 50,
       ];
-      return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => first + index);
+      return yearsNear(year, first, last);
     },
     getDayLabel: (date) =>
       byMonth() ? date.toLocaleDateString(locale(), { month: "short" }) : String(date.getDate()),

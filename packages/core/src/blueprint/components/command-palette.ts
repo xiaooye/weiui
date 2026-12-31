@@ -52,6 +52,7 @@ export const commandPalette = blueprint({
     embedded: asProp(),
     hotkey: asProp(),
     numbered: asProp(),
+    loop: asProp(),
     items: asProp({ required: true }),
     onSelect: asProp(),
     filter: asProp(),
@@ -81,6 +82,11 @@ export const commandPalette = blueprint({
         emptyText: {
           type: "string",
           description: "What the list reads when no command matches. Default: the strings table's.",
+        },
+        autoFocus: {
+          type: "boolean",
+          description:
+            "Focus goes to the search field as an `embedded` palette appears. One in a dialog of its own always does so.",
         },
         closable: {
           type: "boolean",
@@ -127,6 +133,10 @@ export const commandPalette = blueprint({
         // Opened, by a click, the shortcut or its owner: a blank search, the first command active.
         // Open from the start (its owner's `open`) counts too.
         { while: call("isOpen"), run: call("opened") },
+        {
+          while: and(prop("embedded"), prop("autoFocus")),
+          run: core("focusPart", element("self"), "command-palette", "input"),
+        },
         // The loading status is rendered empty, and says its words a frame later.
         {
           while: and(call("isOpen"), prop("loading")),

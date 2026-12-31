@@ -160,6 +160,77 @@
     min-block-size: var(--wui-button-square);
   }
 
+  /*
+   * A size that changes with the room (`at`): what each size is, and the ones the element's own
+   * style picks by its room.
+   */
+  .wui-button[data-at] {
+    --wui-button-block-xs: 32px;
+    --wui-button-block-sm: max(36px, var(--wui-size-target));
+    --wui-button-block-md: var(--wui-size-target);
+    --wui-button-block-lg: 48px;
+    --wui-button-block-xl: 56px;
+    --wui-button-block-2xl: 64px;
+    --wui-button-block-icon: var(--wui-size-target);
+    --wui-button-inline-xs: var(--wui-spacing-2\.5);
+    --wui-button-inline-sm: var(--wui-spacing-3);
+    --wui-button-inline-md: var(--wui-spacing-4);
+    --wui-button-inline-lg: var(--wui-spacing-6);
+    --wui-button-inline-xl: var(--wui-spacing-8);
+    --wui-button-inline-2xl: var(--wui-spacing-10);
+    --wui-button-inline-icon: 0px;
+    --wui-button-edge-xs: 0px;
+    --wui-button-edge-sm: var(--wui-spacing-2);
+    --wui-button-edge-md: var(--wui-spacing-2);
+    --wui-button-edge-lg: var(--wui-spacing-2);
+    --wui-button-edge-xl: var(--wui-spacing-2);
+    --wui-button-edge-2xl: var(--wui-spacing-2);
+    --wui-button-edge-icon: 0px;
+    --wui-button-font-xs: var(--wui-font-size-sm);
+    --wui-button-font-sm: var(--wui-font-size-sm);
+    --wui-button-font-md: var(--wui-font-size-sm);
+    --wui-button-font-lg: var(--wui-font-size-base);
+    --wui-button-font-xl: var(--wui-font-size-lg);
+    --wui-button-font-2xl: var(--wui-font-size-xl);
+    --wui-button-font-icon: var(--wui-font-size-sm);
+    --wui-button-corner-xs: var(--wui-shape-radius-md);
+    --wui-button-corner-sm: var(--wui-shape-radius-base);
+    --wui-button-corner-md: var(--wui-shape-radius-md);
+    --wui-button-corner-lg: var(--wui-shape-radius-md);
+    --wui-button-corner-xl: var(--wui-shape-radius-lg);
+    --wui-button-corner-2xl: var(--wui-shape-radius-lg);
+    --wui-button-corner-icon: var(--wui-shape-radius-md);
+    --wui-button-square-xs: max(32px, var(--wui-size-target));
+    --wui-button-square-sm: max(36px, var(--wui-size-target));
+    --wui-button-square-md: var(--wui-size-target);
+    --wui-button-square-lg: 48px;
+    --wui-button-square-xl: 56px;
+    --wui-button-square-2xl: 64px;
+    --wui-button-square-icon: var(--wui-size-target);
+    font-size: var(--wui-button-at-font);
+  }
+  .wui-button.wui-button--round[data-at] {
+    --wui-button-block-lg: max(44px, var(--wui-size-target));
+    --wui-button-block-xl: 64px;
+    --wui-button-block-2xl: 68px;
+    --wui-button-square-lg: max(44px, var(--wui-size-target));
+    --wui-button-square-xl: 64px;
+    --wui-button-square-2xl: 68px;
+  }
+  .wui-button[data-at]:not(.wui-button--icon-only, .wui-button--link) {
+    min-block-size: var(--wui-button-at-block);
+    padding: var(--wui-button-at-edge) var(--wui-button-at-inline);
+  }
+  .wui-button[data-at]:not(.wui-button--round) {
+    border-radius: var(--wui-button-at-corner);
+  }
+  .wui-button.wui-button--icon-only[data-at] {
+    --wui-button-square: max(var(--wui-button-at-square), var(--wui-button-content));
+  }
+  .wui-button.wui-button--icon-only.wui-button--round[data-at] {
+    --wui-button-square: var(--wui-button-at-square);
+  }
+
   /* Full-width — stretches to container */
   .wui-button--full-width {
     display: flex;

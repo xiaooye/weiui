@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 630b5de2b620b688
+// @generated a1a46906e514f74e
 import type { InputPurpose } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -23,6 +23,8 @@ export interface InputProps
     | "size"
     | "variant"
     | "onValueChange"
+    | "onEnter"
+    | "onEscape"
     | "startAddon"
     | "prefix"
     | "suffix"
@@ -67,6 +69,8 @@ export interface InputProps
   variant?: "field" | "bare";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
+  onEnter?: (value: string) => void;
+  onEscape?: (value: string) => void;
   /** The content of its startAddon slot. */
   startAddon?: Snippet;
   /** The content of its prefix slot. */

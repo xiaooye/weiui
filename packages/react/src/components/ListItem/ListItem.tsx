@@ -1,11 +1,12 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1e7205cc2d3f5ede
+// @generated fb5dc5d596f11cd1
 "use client";
 import {
   cssLength,
   type ListItemAction,
   type ListItemController,
   listItemStrings as listItemDefaults,
+  spacingInset,
 } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
@@ -62,6 +63,7 @@ export interface ListItemProps
     | "meta"
     | "metaWidth"
     | "onSelect"
+    | "padding"
     | "read"
     | "selected"
     | "status"
@@ -101,6 +103,11 @@ export interface ListItemProps
   titleLines?: number;
   /** The most lines the description takes, the rest cut with an ellipsis. */
   descriptionLines?: number;
+  /**
+   * The room between its edges and what it holds, on every side: a step of the spacing scale
+   * (`--wui-spacing-<step>`). Unset: its own.
+   */
+  padding?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
   /** Whether it was opened before: its title is fainter. */
   read?: boolean;
   /** A row without the thin line over it, where a picture at its start keeps the rows apart. */
@@ -164,6 +171,7 @@ export const ListItem = /* @__PURE__ */ Object.assign(
       description,
       titleLines,
       descriptionLines,
+      padding,
       read = false,
       unlined = false,
       density,
@@ -211,6 +219,7 @@ export const ListItem = /* @__PURE__ */ Object.assign(
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
     const wuiListItemMetaWidthStyle = cssLength(metaWidth);
     const wuiListItemTrailingWidthStyle = cssLength(trailingWidth);
+    const paddingStyle = spacingInset(padding);
     return (
       <ListItemContext.Provider value={{ controller }}>
         <div
@@ -226,6 +235,7 @@ export const ListItem = /* @__PURE__ */ Object.assign(
               ...(wuiListItemTrailingWidthStyle === undefined
                 ? {}
                 : { "--wui-list-item-trailing-width": wuiListItemTrailingWidthStyle }),
+              ...(paddingStyle === undefined ? {} : { padding: paddingStyle }),
             },
           })}
           className={cn(

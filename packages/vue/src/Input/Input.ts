@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7ffb6cbf4cac9313
+// @generated eec8c40a22a01eed
 import { createInputController, type InputController, type InputPurpose } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { useConfig } from "../binding/config";
@@ -7,7 +7,7 @@ import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
 import { clearInput, useDomProperties, useFormReset } from "../binding/page";
-import { partProps, withListener, without } from "../binding/part-props";
+import { partProps, useListens, withListener, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 
@@ -61,7 +61,11 @@ export const Input = /* @__PURE__ */ defineComponent({
      */
     variant: { type: String as PropType<"field" | "bare">, default: undefined },
   },
-  emits: { "update:modelValue": (_value: string) => true },
+  emits: {
+    "update:modelValue": (_value: string) => true,
+    enter: (_value: string) => true,
+    escape: (_value: string) => true,
+  },
   slots: Object as SlotsType<{
     startAddon?: () => VNode[];
     prefix?: () => VNode[];
@@ -69,6 +73,7 @@ export const Input = /* @__PURE__ */ defineComponent({
     endAddon?: () => VNode[];
   }>,
   setup(supplied, { attrs, emit, slots }) {
+    const listens = useListens();
     const env = useConfig();
     const fallback = { size: "md", variant: "field" };
     const props = new Proxy(supplied, {
@@ -101,6 +106,8 @@ export const Input = /* @__PURE__ */ defineComponent({
         readOnly: () => props.readOnly,
         field: () => field?.read(),
         onClear: () => clearInput(input.value),
+        onEnter: listens("enter") ? (value: string) => emit("enter", value) : undefined,
+        onEscape: listens("escape") ? (value: string) => emit("escape", value) : undefined,
         locale: () => env().locale,
         strings: () => env().strings?.input,
       }),

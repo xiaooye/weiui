@@ -37,6 +37,7 @@ import {
   text,
   when,
 } from "../format";
+import { roomProp, roomStyle } from "./shared";
 
 /** How much room the items of a list take. */
 export const listDensities = { oneOf: ["dense", "comfortable", "relaxed"] } as const;
@@ -139,6 +140,7 @@ export const listItem = blueprint({
       style: {
         "--wui-list-item-meta-width": core("cssLength", prop("metaWidth")),
         "--wui-list-item-trailing-width": core("cssLength", prop("trailingWidth")),
+        ...roomStyle,
       },
       variants: {
         variant: {
@@ -172,6 +174,7 @@ export const listItem = blueprint({
           type: "number",
           description: "The most lines the description takes, the rest cut with an ellipsis.",
         },
+        ...roomProp,
         read: {
           type: "boolean",
           description: "Whether it was opened before: its title is fainter.",
