@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/image.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7c3ea5b54af0db0a
+// @generated 1ad079559a9227a0
 "use client";
 import {
   cssLength,
@@ -64,6 +64,7 @@ export interface ImageProps
     | "loading"
     | "onBadge"
     | "onRetry"
+    | "placeholder"
     | "position"
     | "priority"
     | "progress"
@@ -80,6 +81,11 @@ export interface ImageProps
   src?: string;
   /** The same picture in other sizes, for the browser to choose from. */
   srcSet?: string;
+  /**
+   * A colour or the `data:` URL of a tiny picture, blurred to fill the frame until the picture is
+   * decoded.
+   */
+  placeholder?: string;
   /** How wide the picture is shown, for the browser to choose from `srcSet`. */
   sizes?: string;
   /** What the picture shows. Empty, it is decoration, and a screen reader passes over it. */
@@ -160,6 +166,7 @@ export const Image = /* @__PURE__ */ Object.assign(
     {
       src,
       srcSet,
+      placeholder,
       sizes,
       alt,
       ratio,
@@ -198,6 +205,7 @@ export const Image = /* @__PURE__ */ Object.assign(
     const controller = useImage({
       src,
       srcSet,
+      placeholder,
       sizes,
       alt,
       ratio,
@@ -244,12 +252,15 @@ export const Image = /* @__PURE__ */ Object.assign(
           )}
         >
           {controller.isShown() ? (
-            <img
-              ref={pictureRef}
-              alt=""
-              {...domProps<ComponentPropsWithoutRef<"img">>(controller.getPictureProps())}
-              className="wui-image__picture"
-            />
+            <>
+              {placeholder ? <span aria-hidden="true" className="wui-image__placeholder" /> : null}
+              <img
+                ref={pictureRef}
+                alt=""
+                {...domProps<ComponentPropsWithoutRef<"img">>(controller.getPictureProps())}
+                className="wui-image__picture"
+              />
+            </>
           ) : (
             <span
               {...domProps<

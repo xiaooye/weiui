@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/image.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 6452ae0ef4bcbe7f -->
+<!-- @generated 6d7307e38f7fc379 -->
 <!--
 @component
 A picture in a frame that keeps its size before the picture comes, once it has, and if it never does.
@@ -22,6 +22,7 @@ import { type ImageProps } from "./types.ts";
 let {
   src,
   srcSet,
+  placeholder,
   sizes,
   alt,
   ratio,
@@ -63,6 +64,7 @@ const binding = bindController(() =>
   createImageController({
     src: () => src,
     srcSet: () => srcSet,
+    placeholder: () => placeholder,
     sizes: () => sizes,
     alt: () => alt,
     ratio: () => ratio,
@@ -115,7 +117,9 @@ const variants = {
   style:--wui-image-ratio={ratio}
 >
   {#if binding.controller.isShown()}
-    <img
+    {#if placeholder}
+      <span aria-hidden="true" class="wui-image__placeholder"></span>
+    {/if}<img
       {...partProps(binding.controller.getPictureProps())}
       bind:this={pictureElement}
       class="wui-image__picture"

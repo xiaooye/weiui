@@ -4889,6 +4889,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "The same picture in other sizes, for the browser to choose from.",
       },
       {
+        name: "placeholder",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "A colour or the `data:` URL of a tiny picture, blurred to fill the frame until the picture is decoded.",
+      },
+      {
         name: "sizes",
         type: "Live<string | undefined>",
         optional: true,
@@ -4987,10 +4994,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
         roles: [],
         attributes: [
           { name: "data-fit", values: ["contain", "cover"] },
+          { name: "data-placeholder", values: ["colour"] },
           { name: "data-state", values: ["failed", "idle", "loaded", "loading"] },
         ],
         listeners: [],
-        style: [],
+        style: ["--wui-image-placeholder"],
       },
       {
         name: "picture",

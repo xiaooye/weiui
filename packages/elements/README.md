@@ -1093,8 +1093,8 @@ walks.
 `import { defineImage } from "@weiui/elements/image";` Class `WuiImageElement`.
 
 - The element is Image's root (`span` in other runtimes).
-- Written by the element as needed: `<span class="wui-image__message">`, `<span class="wui-image__words">`, `<button data-part="retry" class="wui-image__retry">`, `<span class="wui-sr-only">`, `<span class="wui-image__scrim">`, `<span class="wui-image__progress">`.
-- Attributes: `src`, `src-set`, `sizes`, `alt`, `ratio`, `fit`, `position`, `loading`, `priority`, `width`, `fallback-text`, `fallback-direction`, `fallback-tone`, `badge`, `badge-tone`, `progress`, `soft`, `scrim`, `radius`, `fade`, `ground`.
+- Written by the element as needed: `<span class="wui-image__placeholder">`, `<span class="wui-image__message">`, `<span class="wui-image__words">`, `<button data-part="retry" class="wui-image__retry">`, `<span class="wui-sr-only">`, `<span class="wui-image__scrim">`, `<span class="wui-image__progress">`.
+- Attributes: `src`, `src-set`, `placeholder`, `sizes`, `alt`, `ratio`, `fit`, `position`, `loading`, `priority`, `width`, `fallback-text`, `fallback-direction`, `fallback-tone`, `badge`, `badge-tone`, `progress`, `soft`, `scrim`, `radius`, `fade`, `ground`.
 - Events: `retry`, `badge`.
 
 ```html

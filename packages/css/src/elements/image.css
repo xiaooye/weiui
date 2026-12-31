@@ -74,6 +74,25 @@
   .wui-image--soft .wui-image__name {
     visibility: hidden;
   }
+  /* A backing for the picture, never a second img that could send a load event. */
+  .wui-image__placeholder {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .wui-image[data-placeholder="colour"] > .wui-image__placeholder {
+    background-color: var(--wui-image-placeholder);
+  }
+  .wui-image[data-placeholder="picture"] > .wui-image__placeholder {
+    /* Let the blur run past the frame so the edges stay filled. */
+    inset: -1.5rem;
+    background: var(--wui-image-placeholder) center / cover no-repeat;
+    filter: blur(0.5rem);
+  }
+  .wui-image[data-state="loaded"] > .wui-image__placeholder {
+    opacity: 0;
+    visibility: hidden;
+  }
   .wui-image__picture {
     position: absolute;
     inset: 0;
@@ -91,20 +110,36 @@
     position: relative;
     aspect-ratio: 4 / 3;
   }
+  .wui-image--natural[data-placeholder] > .wui-image__picture {
+    aspect-ratio: auto 4 / 3;
+  }
 
   .wui-image--soft > .wui-image__picture {
     filter: blur(2.5rem) saturate(1.7);
     scale: 1.35;
   }
+  @media (scripting: enabled) {
+    .wui-image[data-placeholder] > .wui-image__picture[data-state="idle"] {
+      opacity: 0;
+    }
+  }
   .wui-image__picture[data-state="loading"] {
     opacity: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
+    .wui-image[data-state="loaded"] > .wui-image__placeholder {
+      transition:
+        opacity var(--wui-motion-duration-fast) var(--wui-motion-easing-standard),
+        visibility 0s var(--wui-motion-duration-fast);
+    }
+    .wui-image[data-placeholder] > .wui-image__picture[data-state="loaded"],
     .wui-image__picture[data-late] {
       transition: opacity var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
     }
   }
   /* Less motion: it is simply there. */
+  .wui-image[data-placeholder]:is([data-wui-motion="reduced"] *)
+    > :is(.wui-image__placeholder, .wui-image__picture),
   .wui-image__picture:is([data-wui-motion="reduced"] *) {
     transition: none;
   }
@@ -349,7 +384,9 @@
   .dark .wui-image--fade-bottom:not([data-state="loaded"]) {
     background-image: linear-gradient(to bottom, var(--wui-color-muted) 55%, transparent);
   }
-  .dark .wui-image--fade-bottom > :is(.wui-image__picture, .wui-image__fallback) {
+  .dark
+    .wui-image--fade-bottom
+    > :is(.wui-image__picture, .wui-image__placeholder, .wui-image__fallback) {
     mask-image: linear-gradient(to bottom, #000 55%, transparent);
   }
   .dark .wui-image--fade-bottom::after {

@@ -115,6 +115,7 @@ export const image = blueprint({
   options: {
     src: asProp(),
     srcSet: asProp(),
+    placeholder: asProp(),
     sizes: asProp(),
     alt: asProp(),
     ratio: asProp(),
@@ -224,7 +225,20 @@ export const image = blueprint({
         { follows: prop("src"), run: call("reset") },
       ],
       children: [
-        when(call("isShown"), [picture], [standsIn]),
+        when(
+          call("isShown"),
+          [
+            when(prop("placeholder"), [
+              el("span", {
+                class: ["wui-image__placeholder"],
+                attrs: { "aria-hidden": "true" },
+                children: [],
+              }),
+            ]),
+            picture,
+          ],
+          [standsIn],
+        ),
         when(retryable, [asksAgain]),
         when(defined(prop("scrim")), [
           el("span", {

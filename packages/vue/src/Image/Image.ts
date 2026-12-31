@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/image.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 683b04bae448365f
+// @generated 37b09c08fd01495e
 import {
   createImageController,
   cssLength,
@@ -46,6 +46,11 @@ export const Image = /* @__PURE__ */ defineComponent({
     src: String,
     /** The same picture in other sizes, for the browser to choose from. */
     srcSet: String,
+    /**
+     * A colour or the `data:` URL of a tiny picture, blurred to fill the frame until the picture
+     * is decoded.
+     */
+    placeholder: String,
     /** How wide the picture is shown, for the browser to choose from `srcSet`. */
     sizes: String,
     /** What the picture shows. Empty, it is decoration, and a screen reader passes over it. */
@@ -136,6 +141,7 @@ export const Image = /* @__PURE__ */ defineComponent({
       createImageController({
         src: () => props.src,
         srcSet: () => props.srcSet,
+        placeholder: () => props.placeholder,
         sizes: () => props.sizes,
         alt: () => props.alt,
         ratio: () => props.ratio,
@@ -179,11 +185,16 @@ export const Image = /* @__PURE__ */ defineComponent({
         ),
         [
           controller.isShown()
-            ? h("img", {
-                ...partProps(controller.getPictureProps()),
-                ref: picture,
-                class: "wui-image__picture",
-              })
+            ? [
+                props.placeholder
+                  ? h("span", { "aria-hidden": "true", class: "wui-image__placeholder" })
+                  : null,
+                h("img", {
+                  ...partProps(controller.getPictureProps()),
+                  ref: picture,
+                  class: "wui-image__picture",
+                }),
+              ]
             : h(
                 "span",
                 {

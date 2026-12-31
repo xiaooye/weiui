@@ -6,6 +6,8 @@ export interface UseImageOptions {
   src?: string;
   /** The same picture in other sizes, for the browser to choose from. */
   srcSet?: string;
+  /** A colour or a tiny picture's `data:` URL, shown until the picture is decoded. */
+  placeholder?: string;
   /** How wide the picture is shown, for the browser to choose from `srcSet`. */
   sizes?: string;
   /** What the picture shows. Empty, it is decoration, and a screen reader passes over it. */
@@ -37,6 +39,7 @@ export function useImage(options: UseImageOptions): ImageController {
     createImageController({
       src: () => latest.current.src,
       srcSet: () => latest.current.srcSet,
+      placeholder: () => latest.current.placeholder,
       sizes: () => latest.current.sizes,
       alt: () => latest.current.alt,
       ratio: () => latest.current.ratio,

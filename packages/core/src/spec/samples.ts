@@ -477,6 +477,7 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
       first: () =>
         createImageController({
           src: "a.jpg",
+          placeholder: "#526578",
           fit: "cover",
           priority: true,
           onBadge: () => {},

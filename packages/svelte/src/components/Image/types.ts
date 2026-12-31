@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/image.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5ef222c8cf5e94f3
+// @generated d42fc8860ef5c07b
 import type { ImageFit } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -14,6 +14,7 @@ export interface ImageProps
     | "children"
     | "src"
     | "srcSet"
+    | "placeholder"
     | "sizes"
     | "alt"
     | "ratio"
@@ -41,6 +42,11 @@ export interface ImageProps
   src?: string;
   /** The same picture in other sizes, for the browser to choose from. */
   srcSet?: string;
+  /**
+   * A colour or the `data:` URL of a tiny picture, blurred to fill the frame until the picture is
+   * decoded.
+   */
+  placeholder?: string;
   /** How wide the picture is shown, for the browser to choose from `srcSet`. */
   sizes?: string;
   /** What the picture shows. Empty, it is decoration, and a screen reader passes over it. */

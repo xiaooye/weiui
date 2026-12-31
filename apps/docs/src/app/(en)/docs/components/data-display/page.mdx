@@ -313,12 +313,17 @@ import { Image } from "@weiui/react";
 <Image
   src="/covers/harbour-lights.jpg"
   alt="Harbour lights"
+  placeholder="#526578"
   ratio="3 / 4"
   width={150}
   badge="3 new"
   progress={0.4}
 />
 ```
+
+### While the picture loads
+
+Give `placeholder` a color or the `data:` URL of a tiny picture (base64 JPEG, PNG, WebP, GIF or AVIF, up to 16,384 characters). The tiny picture fills the frame, blurred. Set `ratio` to reserve its space. Once decoded, the full picture fades in, or appears at once with reduced motion. There is no second request. A missing or failed picture still uses `fallback`.
 
 ### Fit
 

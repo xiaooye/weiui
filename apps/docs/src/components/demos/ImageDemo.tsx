@@ -14,6 +14,7 @@ export function ImageDemo() {
       <Image
         src={landscape(210, 300, 400)}
         alt="Harbour lights"
+        placeholder="#526578"
         ratio="3 / 4"
         width={150}
         badge="3 new"

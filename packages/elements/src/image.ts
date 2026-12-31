@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/image.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated cd630b107b1c62fa
+// @generated 8a209a8109f7d320
 import { cssLength, type ImageFit, imageNameOf, imageStrings, imageToneOf } from "@weiui/core";
 import { createImageController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
@@ -75,7 +75,13 @@ const family: Family = {
         },
         (pl: Place) => {
           if (x.c.isShown?.()) {
-            el(x, pl, "3", { m: ["img", "picture"], r: "picture" }, (node: Element) => {
+            if (x.p("placeholder")) {
+              el(x, pl, "4", { m: ["span"] }, (node: Element) => {
+                w(x, node, undefined, ["wui-image__placeholder"], { a: { "aria-hidden": "true" } });
+              });
+            } else {
+            }
+            el(x, pl, "5", { m: ["img", "picture"], r: "picture" }, (node: Element) => {
               w(x, node, x.c.getPictureProps?.(), ["wui-image__picture"]);
             });
             hide(x, [["span", "fallback"]]);
@@ -84,7 +90,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "4",
+              "6",
               { m: ["span", "fallback"], sl: ["fallback"] },
               (node: Element) => {
                 w(x, node, x.c.getFallbackProps?.(), ["wui-image__fallback"], {
@@ -103,7 +109,7 @@ const family: Family = {
                     el(
                       x,
                       pl,
-                      "7",
+                      "9",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, [
@@ -117,7 +123,7 @@ const family: Family = {
                         text(
                           x,
                           pl,
-                          "8",
+                          "10",
                           imageNameOf(
                             x.p("fallbackText") as never,
                             x.p("fallbackDirection") as never,
@@ -136,7 +142,7 @@ const family: Family = {
                   el(
                     x,
                     pl,
-                    "10",
+                    "12",
                     { m: ["span"] },
                     (node: Element) => {
                       w(x, node, undefined, ["wui-image__message"]);
@@ -145,13 +151,13 @@ const family: Family = {
                       el(
                         x,
                         pl,
-                        "11",
+                        "13",
                         { m: ["span"] },
                         (node: Element) => {
                           w(x, node, undefined, ["wui-image__words"]);
                         },
                         (pl: Place) => {
-                          text(x, pl, "12", imageStrings.failed);
+                          text(x, pl, "14", imageStrings.failed);
                         },
                       );
                     },
@@ -166,7 +172,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "14",
+              "16",
               { m: ["button", "retry"] },
               (node: Element) => {
                 w(x, node, x.c.getRetryProps?.(), ["wui-image__retry"]);
@@ -175,7 +181,7 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "15",
+                  "17",
                   { m: ["span"] },
                   (node: Element) => {
                     w(x, node, undefined, [
@@ -188,12 +194,12 @@ const family: Family = {
                   (pl: Place) => {
                     advance(
                       pl,
-                      make(x, pl, "16", () => retryIcon(x.s.h.ownerDocument)),
+                      make(x, pl, "18", () => retryIcon(x.s.h.ownerDocument)),
                     );
                     el(
                       x,
                       pl,
-                      "17",
+                      "19",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, ["wui-image__words"]);
@@ -203,19 +209,19 @@ const family: Family = {
                           el(
                             x,
                             pl,
-                            "19",
+                            "21",
                             { m: ["span"] },
                             (node: Element) => {
                               w(x, node, undefined, ["wui-sr-only"]);
                             },
                             (pl: Place) => {
-                              text(x, pl, "20", x.p("alt"));
+                              text(x, pl, "22", x.p("alt"));
                             },
                           );
-                          lit(x, pl, "21", " ");
+                          lit(x, pl, "23", " ");
                         } else {
                         }
-                        text(x, pl, "22", imageStrings.retry);
+                        text(x, pl, "24", imageStrings.retry);
                       },
                     );
                   },
@@ -226,7 +232,7 @@ const family: Family = {
             hide(x, [["button", "retry"]]);
           }
           if (x.p("scrim") !== undefined) {
-            el(x, pl, "24", { m: ["span"] }, (node: Element) => {
+            el(x, pl, "26", { m: ["span"] }, (node: Element) => {
               w(x, node, undefined, ["wui-image__scrim"], { s: { opacity: x.p("scrim") } });
             });
           } else {
@@ -235,7 +241,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "26",
+              "28",
               { m: ["span", "layer"], sl: ["default"] },
               (node: Element) => {
                 w(x, node, x.c.getLayerProps?.(), ["wui-image__layer"]);
@@ -248,7 +254,7 @@ const family: Family = {
             hide(x, [["span", "layer"]]);
           }
           if (x.p("progress")) {
-            el(x, pl, "29", { m: ["span"] }, (node: Element) => {
+            el(x, pl, "31", { m: ["span"] }, (node: Element) => {
               w(x, node, undefined, ["wui-image__progress"], {
                 a: { "aria-hidden": "true" },
                 s: { "--wui-image-progress": x.p("progress") },
@@ -261,7 +267,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "32",
+                "34",
                 { m: ["button", "badge"], sl: ["badge"] },
                 (node: Element) => {
                   w(x, node, x.c.getBadgeProps?.(), [
@@ -273,7 +279,7 @@ const family: Family = {
                 },
                 (pl: Place) => {
                   slot(x, pl, "badge", (pl: Place) => {
-                    text(x, pl, "34", x.p("badge"));
+                    text(x, pl, "36", x.p("badge"));
                   });
                 },
               );
@@ -282,7 +288,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "35",
+                "37",
                 { m: ["span", "badge"], sl: ["badge"] },
                 (node: Element) => {
                   w(x, node, x.c.getBadgeProps?.(), [
@@ -294,7 +300,7 @@ const family: Family = {
                 },
                 (pl: Place) => {
                   slot(x, pl, "badge", (pl: Place) => {
-                    text(x, pl, "37", x.p("badge"));
+                    text(x, pl, "39", x.p("badge"));
                   });
                 },
               );
@@ -312,6 +318,7 @@ const family: Family = {
     p: {
       src: [2],
       srcSet: [2],
+      placeholder: [2],
       sizes: [2],
       alt: [2],
       ratio: [6],
@@ -370,6 +377,7 @@ const family: Family = {
     createImageController({
       src: () => x.p("src"),
       srcSet: () => x.p("srcSet"),
+      placeholder: () => x.p("placeholder"),
       sizes: () => x.p("sizes"),
       alt: () => x.p("alt"),
       ratio: () => x.p("ratio"),
@@ -400,6 +408,12 @@ export class WuiImageElement extends WuiElement<WuiImageEventMap> {
 
   /** The same picture in other sizes, for the browser to choose from. */
   declare srcSet: string | undefined;
+
+  /**
+   * A colour or the `data:` URL of a tiny picture, blurred to fill the frame until the picture is
+   * decoded.
+   */
+  declare placeholder: string | undefined;
 
   /** How wide the picture is shown, for the browser to choose from `srcSet`. */
   declare sizes: string | undefined;

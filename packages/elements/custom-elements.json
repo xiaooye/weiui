@@ -8150,6 +8150,14 @@
               "fieldName": "srcSet"
             },
             {
+              "name": "placeholder",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "A colour or the `data:` URL of a tiny picture, blurred to fill the frame until the picture is decoded.",
+              "fieldName": "placeholder"
+            },
+            {
               "name": "sizes",
               "type": {
                 "text": "string | undefined"
@@ -8328,6 +8336,15 @@
               },
               "description": "The same picture in other sizes, for the browser to choose from.",
               "attribute": "src-set"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "A colour or the `data:` URL of a tiny picture, blurred to fill the frame until the picture is decoded.",
+              "attribute": "placeholder"
             },
             {
               "kind": "field",

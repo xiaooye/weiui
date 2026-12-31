@@ -20,6 +20,8 @@ export interface ImageOptions {
   src?: Live<string | undefined>;
   /** The same picture in other sizes, for the browser to choose from. */
   srcSet?: Live<string | undefined>;
+  /** A colour or the `data:` URL of a tiny picture, blurred to fill the frame until the picture is decoded. */
+  placeholder?: Live<string | undefined>;
   /** How wide the picture is shown, for the browser to choose from `srcSet`. */
   sizes?: Live<string | undefined>;
   /** What the picture shows. Empty, it is decoration, and a screen reader passes over it. */
@@ -86,6 +88,20 @@ const AT_HAND = 100;
 const NEAR = 1.1;
 const IDLE: ImageState = { status: "idle", late: false, shape: undefined };
 
+// Only an inline bitmap may become a URL. A colour goes to background-color, never a shorthand.
+function placeholderOf(value: string | undefined) {
+  if (!value || typeof value !== "string" || value.length > 16384) return;
+  const text = value.trim();
+  if (/^data:image\/(?:jpeg|png|gif|webp|avif);base64,[a-z0-9+/]+={0,2}$/i.test(text))
+    return { kind: "picture", value: `url(${text})` };
+  if (
+    /^(?:#[\da-f]{3,4}|#[\da-f]{6}(?:[\da-f]{2})?|[a-z]+|(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color|var)\([\w.,% /+-]+\))$/i.test(
+      text,
+    )
+  )
+    return { kind: "colour", value: text };
+}
+
 /**
  * The pictures that have been on the page, by their address, the last seen last. An `<img>` that
  * is made again asks for its picture lazily and draws it later, though it is at hand: its frame
@@ -138,6 +154,7 @@ export function createImageController(options: ImageOptions = {}): ImageControll
   const isRetryable = () => isFailed() && options.onRetry !== undefined;
   /** When its empty place was first seen. */
   let since = 0;
+  let decoding: { picture: HTMLImageElement; src: string | undefined; current: string } | undefined;
 
   const loaded = (picture: unknown, late: boolean) => {
     const { naturalWidth = 0, naturalHeight = 0 } = (picture ?? {}) as Partial<HTMLImageElement>;
@@ -147,6 +164,31 @@ export function createImageController(options: ImageOptions = {}): ImageControll
       late,
       shape: naturalWidth > 0 && naturalHeight > 0 ? naturalWidth / naturalHeight : undefined,
     });
+  };
+  // A cached picture may be complete on arrival and still dispatch load. Wait only once, and
+  // never let an earlier decode finish a different picture or undo an error.
+  const ready = (picture: unknown, late: boolean) => {
+    const element = picture as HTMLImageElement | null | undefined;
+    if (
+      store.getState().status === "loaded" ||
+      !placeholderOf(live(options.placeholder)) ||
+      !element?.decode
+    )
+      return loaded(picture, late);
+    const src = source();
+    const current = element.currentSrc;
+    if (decoding?.picture === element && decoding.src === src && decoding.current === current)
+      return;
+    const request = { picture: element, src, current };
+    decoding = request;
+    const finish = () => {
+      if (request !== decoding) return;
+      decoding = undefined;
+      if (src !== source() || current !== element.currentSrc || !isShown()) return;
+      loaded(element, late || now() - since > AT_HAND);
+    };
+    // A browser can decline decode even for a usable image. The load event is then enough.
+    element.decode().then(finish, finish);
   };
   const retry = () => {
     if (!isFailed()) return;
@@ -172,24 +214,30 @@ export function createImageController(options: ImageOptions = {}): ImageControll
     appear: (picture) => {
       const element = picture as Partial<HTMLImageElement> | null | undefined;
       since = now();
-      if (element?.complete && element.naturalWidth) return loaded(element, false);
+      if (element?.complete && element.naturalWidth) return ready(element, false);
       updateStore(store, { status: "loading" });
       // It failed before anything listened, or is a drawing without a size: asked again, it says.
       if (element?.complete && element.setAttribute !== undefined)
         element.setAttribute("src", source() ?? "");
     },
     reset: () => {
+      if (decoding && decoding.src !== source()) decoding = undefined;
       if (source() === undefined || isFailed()) store.setState(IDLE);
     },
     retry,
-    getRootProps: () => ({
-      attributes: {
-        ...semanticPart("image", "root", {
-          state: source() === undefined ? undefined : store.getState().status,
-        }),
-        "data-fit": getFit(),
-      },
-    }),
+    getRootProps: () => {
+      const state = source() === undefined ? undefined : store.getState().status;
+      const placeholder =
+        state && state !== "failed" ? placeholderOf(live(options.placeholder)) : undefined;
+      return {
+        attributes: {
+          ...semanticPart("image", "root", { state }),
+          "data-fit": getFit(),
+          "data-placeholder": placeholder?.kind,
+        },
+        style: placeholder ? { "--wui-image-placeholder": placeholder.value } : undefined,
+      };
+    },
     getPictureProps: () => {
       const { status, late } = store.getState();
       const priority = live(options.priority ?? false);
@@ -212,12 +260,15 @@ export function createImageController(options: ImageOptions = {}): ImageControll
           load: (event) => {
             const before = store.getState();
             // A larger one that takes the place of the same picture is simply there.
-            loaded(
+            ready(
               event.currentTarget,
               before.status === "loaded" ? before.late : now() - since > AT_HAND,
             );
           },
-          error: () => store.setState({ ...IDLE, status: "failed" }),
+          error: () => {
+            decoding = undefined;
+            store.setState({ ...IDLE, status: "failed" });
+          },
         },
         style: { "object-fit": getFit(), "object-position": live(options.position) },
       };

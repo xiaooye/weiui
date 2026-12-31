@@ -313,12 +313,17 @@ import { Image } from "@weiui/react";
 <Image
   src="/covers/harbour-lights.jpg"
   alt="Harbour lights"
+  placeholder="#526578"
   ratio="3 / 4"
   width={150}
   badge="3 new"
   progress={0.4}
 />
 ```
+
+### 图片加载中
+
+给 `placeholder` 传颜色，或一张小图的 `data:` 地址（Base64 编码的 JPEG、PNG、WebP、GIF 或 AVIF，地址最长 16,384 个字符）。小图会模糊后铺满画框，不另发请求。用 `ratio` 预留空间。原图解码后淡入，开启减弱动态效果时直接显示。没有图片或加载失败时仍用 `fallback`。
 
 ### 适应方式
 
