@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/lyrics.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 8d1391ffeb770632
-import { type LyricsLine, lyricsStrings } from "@weiui/core";
+// @generated 8192352cc51bb7f3
+import { type LyricsController, type LyricsLine, lyricsStrings } from "@weiui/core";
 import { createLyricsController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
 import {
@@ -8,6 +8,7 @@ import {
   define,
   type Family,
   type Place,
+  stateOf,
   WuiElement,
   w,
   type X,
@@ -324,6 +325,7 @@ const family: Family = {
       lines: [88],
       position: [4],
       rate: [4, 0],
+      trackKey: [6],
       offset: [4, 0],
       eye: [4, 0.4],
       label: [2],
@@ -364,6 +366,7 @@ const family: Family = {
       lines: () => x.p("lines"),
       position: () => x.p("position"),
       rate: () => x.p("rate"),
+      trackKey: () => x.p("trackKey"),
       offset: () => x.p("offset"),
       eye: () => x.p("eye"),
       label: () => x.p("label"),
@@ -398,6 +401,11 @@ export class WuiLyricsElement extends WuiElement<WuiLyricsEventMap> {
   /** How fast it goes: 1 while it plays, 0 while it stands. It goes on by itself. */
   declare rate: number;
 
+  /**
+   * Which one plays: with another the clock is set anew, though it begins where the last one did.
+   */
+  declare trackKey: string | number | undefined;
+
   /** How much later than it says each line is sung, in seconds; earlier below 0. */
   declare offset: number;
 
@@ -415,6 +423,11 @@ export class WuiLyricsElement extends WuiElement<WuiLyricsEventMap> {
 
   /** Larger letters, for a page of their own. */
   declare large: boolean;
+
+  /** Core's method of this name; it does nothing until the element is on the page. */
+  resume(...given: Parameters<LyricsController["resume"]>): void {
+    (stateOf(this)?.c as LyricsController | undefined)?.resume(...given);
+  }
 }
 
 /** Registers `<wui-lyrics>`; safe to call more than once. */

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 45e9f67f2e02db67 -->
+<!-- @generated eacd1e5f26125b16 -->
 <!--
 @component
 Pictures as large as the window: fingers, wheel and keys make one larger, move it, turn to the next and pull it away. It stands in a Dialog of `size="screen"`.
@@ -194,7 +194,6 @@ export const setChrome = binding.controller.setChrome;
     "wui-media-viewer",
     "dark",
     framed && "wui-media-viewer--framed",
-    rail && "wui-media-viewer--railed",
     className,
   ]}
   style:--wui-media-viewer-row-gap={cssLength(stripGap)}
@@ -388,23 +387,25 @@ export const setChrome = binding.controller.setChrome;
           </div>
         {/if}
       {/each}{#if rail}
-        <div class="wui-media-viewer__rail">
-          {#each binding.controller.getThumbs() as small (small?.key)}
-            <button
-              {...partProps(binding.controller.getThumbProps(small))}
-              class="wui-media-viewer__thumb"
-            >
-              {#if thumb !== undefined}
-                {@render thumb?.({ item: small?.item, index: small?.index })}
-              {:else}
-                {#if small?.item?.thumbnail !== undefined}
-                  <img src={small?.item?.thumbnail} alt="" decoding="async" />
+        <div {...partProps(binding.controller.getRailProps())} class="wui-media-viewer__rail">
+          <div class="wui-media-viewer__thumbs">
+            {#each binding.controller.getThumbs() as small (small?.key)}
+              <button
+                {...partProps(binding.controller.getThumbProps(small))}
+                class="wui-media-viewer__thumb"
+              >
+                {#if thumb !== undefined}
+                  {@render thumb?.({ item: small?.item, index: small?.index })}
                 {:else}
-                  {small?.index + 1}
+                  {#if small?.item?.thumbnail !== undefined}
+                    <img src={small?.item?.thumbnail} alt="" decoding="async" />
+                  {:else}
+                    {small?.index + 1}
+                  {/if}
                 {/if}
-              {/if}
-            </button>
-          {/each}
+              </button>
+            {/each}
+          </div>
         </div>
       {/if}{#if scrubber}
         <input

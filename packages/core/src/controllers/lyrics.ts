@@ -40,6 +40,8 @@ export interface LyricsOptions extends LocalizedOptions<LyricsStrings> {
   position?: Live<number | undefined>;
   /** How fast it goes: 1 while it plays, 0 while it stands. It goes on by itself. @default 0 */
   rate?: Live<number | undefined>;
+  /** Which one plays: with another the clock is set anew, though it begins where the last one did. */
+  trackKey?: Live<string | number | undefined>;
   /** How much later than it says each line is sung, in seconds; earlier below 0. @default 0 */
   offset?: Live<number | undefined>;
   /** How far down the view the line that is sung stays, from 0 to 1. @default 0.4 */
@@ -212,12 +214,16 @@ export function createLyricsController(options: LyricsOptions): LyricsController
 
   let rules: readonly unknown[] = [];
   /** What the clock was last set by, and the lines the eye is watched among. */
-  let given: { position: number; rate: number } | undefined;
+  let given: { position: number; rate: number; key: unknown } | undefined;
   let watched: readonly LyricsLine[] | undefined;
   const getRules = () => {
-    const next = [options.lines, options.position, options.rate, options.offset].map((each) =>
-      live(each as Live<unknown>),
-    );
+    const next = [
+      options.lines,
+      options.position,
+      options.rate,
+      options.offset,
+      options.trackKey,
+    ].map((each) => live(each as Live<unknown>));
     if (next.some((each, index) => each !== rules[index]) || rules.length === 0) rules = next;
     return rules;
   };
@@ -262,8 +268,12 @@ export function createLyricsController(options: LyricsOptions): LyricsController
     sync: () => {
       const [position, rate] = [live(options.position) ?? 0, live(options.rate) ?? 0];
       // Only a start, a stop or a jump sets it: other lines, or another offset, come as it goes on.
-      if (given?.position !== position || given.rate !== rate) clock.set(position, rate);
-      given = { position, rate };
+      const key = live(options.trackKey);
+      if (given?.position !== position || given.rate !== rate || given.key !== key)
+        clock.set(position, rate);
+      // Another song is gone along with from its start, wherever the reader was in the last one.
+      if (given && given.key !== key) follow(true);
+      given = { position, rate, key };
       if (watched !== lines()) {
         watched = lines();
         watchEye();

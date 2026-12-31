@@ -69,6 +69,8 @@ export interface UseSliderOptions {
    * `min` or `max` changes. Call `glide(root)` in an effect that follows `getPace()`.
    */
   rate?: number;
+  /** What goes along the line, for a line with a `rate`: something else begins at `value`, though that and its length are what they were. */
+  trackKey?: string | number;
   /**
    * Whether a line shows something for the value under the pointer (`isHintShown`).
    * @default false
@@ -82,6 +84,8 @@ export interface UseSliderOptions {
   describedBy?: string;
   /** The words for a value, for `aria-valuetext` and the tooltip. */
   formatValueText?: (value: number) => string;
+  /** The words for the value under the pointer over a line. @default `formatValueText`'s */
+  formatHint?: (value: number) => string;
 }
 
 /**
@@ -117,10 +121,12 @@ export function useSlider(options: UseSliderOptions): SliderController {
       buffered: () => latest.current.buffered,
       marks: () => latest.current.marks,
       rate: () => latest.current.rate,
+      trackKey: () => latest.current.trackKey,
       showHint: () => latest.current.showHint ?? false,
       label: () => latest.current.label,
       labelledBy: () => latest.current.labelledBy,
       describedBy: () => latest.current.describedBy,
+      formatHint: (value) => latest.current.formatHint?.(value),
       formatValueText: (value) => latest.current.formatValueText?.(value),
       measure: measureElement,
       direction: readDirection,

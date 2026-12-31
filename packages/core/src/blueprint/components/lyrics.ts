@@ -62,10 +62,12 @@ const words: readonly Node[] = [
 export const lyrics = blueprint({
   name: "Lyrics",
   controller: "Lyrics",
+  exposes: ["resume"],
   options: {
     lines: asProp({ required: true }),
     position: asProp(),
     rate: asProp(),
+    trackKey: asProp(),
     offset: asProp(),
     eye: asProp(),
     label: asProp(),
@@ -78,7 +80,7 @@ export const lyrics = blueprint({
     Lyrics: {
       childrenDescription: "What stands over the lines: a note, who wrote them.",
       description:
-        "The words of a song in the height it is given: the line that is sung stays where the eye is until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new position only as the song starts, stops or jumps, and another key for another song.",
+        "The words of a song in the height it is given: the line that is sung stays where the eye is until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new position only as the song starts, stops or jumps, and another `trackKey` for another song.",
       tag: "div",
       part: "root",
       class: [

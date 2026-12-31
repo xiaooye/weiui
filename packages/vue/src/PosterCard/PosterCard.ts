@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/poster-card.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 63eac825278e0c24
+// @generated 5c71a3335170316a
 import {
   createFeedCardController,
   type FeedCardController,
@@ -48,6 +48,10 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
      * then says what a press on the cover does.
      */
     showAction: Boolean,
+    /** Whether it was opened before: its title is fainter. */
+    read: Boolean,
+    /** Its cover rises a little under a pointer. */
+    lift: Boolean,
     /** Where the title stands: below the cover, or on its lower end. */
     titleAt: { type: String as PropType<"below" | "on">, default: "below" },
     /** One line of small text under the title. */
@@ -111,6 +115,8 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
               "wui-poster-card",
               (props.href !== undefined || listens("select")) && "wui-list-item--pressable",
               props.current && "wui-list-item--current",
+              props.read && "wui-list-item--read",
+              props.lift && "wui-poster-card--lift",
               props.titleAt === "on" && "wui-poster-card--on",
               slots.picture !== undefined && "wui-poster-card--pictured",
               slots.stills !== undefined && "wui-poster-card--stills",
@@ -138,6 +144,16 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
                     addStyle({ class: "wui-lines" }, { "--wui-lines": props.titleLines }),
                     slots.title?.() ?? props.title,
                   ),
+                  props.read
+                    ? [
+                        " ",
+                        h(
+                          "span",
+                          { class: "wui-sr-only" },
+                          stringsOf(env, "feedCard", feedCardStrings).read,
+                        ),
+                      ]
+                    : null,
                   props.selected
                     ? [
                         " ",
@@ -164,6 +180,16 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
                           addStyle({ class: "wui-lines" }, { "--wui-lines": props.titleLines }),
                           slots.title?.() ?? props.title,
                         ),
+                        props.read
+                          ? [
+                              " ",
+                              h(
+                                "span",
+                                { class: "wui-sr-only" },
+                                stringsOf(env, "feedCard", feedCardStrings).read,
+                              ),
+                            ]
+                          : null,
                         props.selected
                           ? [
                               " ",
@@ -182,6 +208,16 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
                         addStyle({ class: "wui-lines" }, { "--wui-lines": props.titleLines }),
                         slots.title?.() ?? props.title,
                       ),
+                      props.read
+                        ? [
+                            " ",
+                            h(
+                              "span",
+                              { class: "wui-sr-only" },
+                              stringsOf(env, "feedCard", feedCardStrings).read,
+                            ),
+                          ]
+                        : null,
                       props.selected
                         ? [
                             " ",

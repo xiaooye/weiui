@@ -1430,6 +1430,7 @@ MediaViewerController.getPictureProps	getPictureProps(page: ViewerPage): WeiDOMP
 MediaViewerController.getPlace	getPlace(): ViewerPlaceNow | undefined
 MediaViewerController.getPlayProps	getPlayProps(): WeiDOMProps
 MediaViewerController.getPreviousProps	getPreviousProps(): WeiDOMProps
+MediaViewerController.getRailProps	getRailProps(): WeiDOMProps
 MediaViewerController.getRetryProps	getRetryProps(page: ViewerPage): WeiDOMProps
 MediaViewerController.getRevision	getRevision(): string
 MediaViewerController.getRootProps	getRootProps(): WeiDOMProps
@@ -1515,6 +1516,7 @@ MediaViewerState.overview	overview: boolean
 MediaViewerState.pane	pane: number
 MediaViewerState.panes	panes: number
 MediaViewerState.playing	playing: boolean
+MediaViewerState.rail	rail: { readonly from: number; readonly to: number; } | undefined
 MediaViewerState.scale	scale: number
 MediaViewerState.scrub	scrub: number | undefined
 MediaViewerStrings	interface MediaViewerStrings
@@ -3019,7 +3021,7 @@ anatomy."input-otp"	"input-otp": ComponentAnatomy<"input-otp", "root" | "separat
 anatomy."list-group"	"list-group": ComponentAnatomy<"list-group", "root" | "label" | "description" | "items">
 anatomy."list-item"	"list-item": ComponentAnatomy<"list-item", "root" | "content" | "action" | "handle" | "link" | "select" | "choices" | "choice">
 anatomy."media-bar"	"media-bar": ComponentAnatomy<"media-bar", "root">
-anatomy."media-viewer"	"media-viewer": ComponentAnatomy<"media-viewer", "root" | "close" | "cell" | "next" | "picture" | "retry" | "ground" | "pages" | "overview" | "cells" | "column" | "backdrop" | "stage" | "track" | "slide" | "zoom" | "frame" | "space" | "previous" | "play" | "thumb" | "scrub">
+anatomy."media-viewer"	"media-viewer": ComponentAnatomy<"media-viewer", "root" | "close" | "cell" | "next" | "picture" | "retry" | "ground" | "rail" | "pages" | "overview" | "cells" | "column" | "backdrop" | "stage" | "track" | "slide" | "zoom" | "frame" | "space" | "previous" | "play" | "thumb" | "scrub">
 anatomy."message-feedback"	"message-feedback": ComponentAnatomy<"message-feedback", "root" | "reason" | "up" | "down" | "form" | "reasonLabel" | "reasons" | "comment" | "submit" | "thanks">
 anatomy."message-list"	"message-list": ComponentAnatomy<"message-list", "root" | "content" | "scroller" | "historyStatus" | "jumpToLatest">
 anatomy."multi-select"	"multi-select": ComponentAnatomy<"multi-select", "root" | "item" | "trigger" | "content" | "input" | "loading" | "groupLabel" | "selectAll" | "create" | "value" | "valueRemove">

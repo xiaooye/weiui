@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 17411ed3701a5587
+// @generated 2ba49ab6eada6f66
 import type {
   MediaViewerItem,
   MediaViewerLayout,
@@ -165,7 +165,10 @@ export interface MediaViewerProps
   framed?: boolean;
   /** The room between the pictures of a strip; a number is pixels. */
   stripGap?: string | number;
-  /** Shows a rail of small pictures, those near the one that is looked at. */
+  /**
+   * Shows a rail of small pictures, the one that is looked at in its middle: a finger or the
+   * wheel goes along all of them.
+   */
   rail?: boolean;
   /** Shows a line to go along all pictures on, for more than a few. */
   scrubber?: boolean;

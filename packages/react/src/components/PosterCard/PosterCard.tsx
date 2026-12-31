@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/poster-card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 57d386099ef4ecb2
+// @generated 68bb13684e884478
 "use client";
 import {
   type FeedCardController,
@@ -48,10 +48,12 @@ export interface PosterCardProps
     | "disabled"
     | "external"
     | "href"
+    | "lift"
     | "onSelect"
     | "picture"
     | "progress"
     | "ratio"
+    | "read"
     | "selected"
     | "showAction"
     | "stills"
@@ -82,6 +84,10 @@ export interface PosterCardProps
    * says what a press on the cover does.
    */
   showAction?: boolean;
+  /** Whether it was opened before: its title is fainter. */
+  read?: boolean;
+  /** Its cover rises a little under a pointer. */
+  lift?: boolean;
   /** Where the title stands: below the cover, or on its lower end. */
   titleAt?: "below" | "on";
   /** One line of small text under the title. */
@@ -132,6 +138,8 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
       titleLines = 2,
       titleRoom,
       showAction = false,
+      read = false,
+      lift = false,
       titleAt = "below",
       description,
       ratio,
@@ -151,8 +159,8 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const listItemStrings = useGroupStrings("listItem", listItemDefaults);
     const feedCardStrings = useGroupStrings("feedCard", feedCardDefaults);
+    const listItemStrings = useGroupStrings("listItem", listItemDefaults);
     const elementRef = useRef<HTMLDivElement>(null);
     const stillsRef = useRef<HTMLDivElement>(null);
     const controller = useFeedCard({
@@ -197,6 +205,8 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
             "wui-poster-card",
             (href != null || onSelect !== undefined) && "wui-list-item--pressable",
             current && "wui-list-item--current",
+            read && "wui-list-item--read",
+            lift && "wui-poster-card--lift",
             titleAt === "on" && "wui-poster-card--on",
             picture != null && "wui-poster-card--pictured",
             stills != null && "wui-poster-card--stills",
@@ -219,6 +229,12 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
               >
                 {title ?? title}
               </span>
+              {read ? (
+                <>
+                  {" "}
+                  <span className="wui-sr-only">{feedCardStrings.read}</span>
+                </>
+              ) : null}
               {selected ? (
                 <>
                   {" "}
@@ -241,6 +257,12 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
               >
                 {title ?? title}
               </span>
+              {read ? (
+                <>
+                  {" "}
+                  <span className="wui-sr-only">{feedCardStrings.read}</span>
+                </>
+              ) : null}
               {selected ? (
                 <>
                   {" "}
@@ -260,6 +282,12 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
               >
                 {title ?? title}
               </span>
+              {read ? (
+                <>
+                  {" "}
+                  <span className="wui-sr-only">{feedCardStrings.read}</span>
+                </>
+              ) : null}
               {selected ? (
                 <>
                   {" "}

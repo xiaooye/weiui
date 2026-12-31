@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 99e5c3ae2356dd46
+// @generated 0f356291085e36da
 import type { SliderOrientation, SliderSegment, SliderValue, SliderVariant } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -22,7 +22,9 @@ export interface SliderProps
     | "buffered"
     | "marks"
     | "rate"
+    | "trackKey"
     | "formatValueText"
+    | "formatHint"
     | "mediaTime"
     | "lineWidth"
     | "handleSize"
@@ -87,8 +89,15 @@ export interface SliderProps
    * For a line of one number.
    */
   rate?: number;
+  /**
+   * What goes along the line, for a line with a `rate`: something else begins at `value`, though
+   * that and its length are what they were.
+   */
+  trackKey?: string | number;
   /** The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone. */
   formatValueText?: (value: number) => string;
+  /** The words for the value under the pointer over a line. */
+  formatHint?: (value: number) => string;
   /** 在定位容器或 Image 图层底部叠放单值 line 滑块。传入时间格式化函数，指向、拖动或键盘聚焦时显示当前位置和总时长。读屏文字由 formatValueText 指定。 */
   mediaTime?: (value: number) => string;
   /** How thick a line is: pixels, or a CSS length. Default: 2 pixels, 4 for a finger. */

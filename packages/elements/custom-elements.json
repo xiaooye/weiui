@@ -11914,6 +11914,14 @@
               "fieldName": "rate"
             },
             {
+              "name": "track-key",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "Which one plays: with another the clock is set anew, though it begins where the last one did.",
+              "fieldName": "trackKey"
+            },
+            {
               "name": "offset",
               "type": {
                 "text": "number"
@@ -11986,6 +11994,15 @@
             },
             {
               "kind": "field",
+              "name": "trackKey",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "Which one plays: with another the clock is set anew, though it begins where the last one did.",
+              "attribute": "track-key"
+            },
+            {
+              "kind": "field",
               "name": "offset",
               "type": {
                 "text": "number"
@@ -12030,6 +12047,11 @@
               },
               "description": "Larger letters, for a page of their own.",
               "attribute": "large"
+            },
+            {
+              "kind": "method",
+              "name": "resume",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
             }
           ],
           "events": [
@@ -12117,6 +12139,14 @@
               "fieldName": "rate"
             },
             {
+              "name": "track-key",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "Which one plays: with another the clock is set anew, though it begins where the last one did.",
+              "fieldName": "trackKey"
+            },
+            {
               "name": "media-title",
               "type": {
                 "text": "string | undefined"
@@ -12186,6 +12216,23 @@
               "description": "How fast it goes: 1 while it plays, 0 while it stands.",
               "default": "0",
               "attribute": "rate"
+            },
+            {
+              "kind": "field",
+              "name": "trackKey",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "Which one plays: with another the clock is set anew, though it begins where the last one did.",
+              "attribute": "track-key"
+            },
+            {
+              "kind": "field",
+              "name": "formatValueText",
+              "type": {
+                "text": "((seconds: number) => string) | undefined"
+              },
+              "description": "A time on its line as a screen reader says it: \"1 minute 24 of 3 minutes 58\"."
             },
             {
               "kind": "field",
@@ -12438,7 +12485,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows a rail of small pictures, those near the one that is looked at.",
+              "description": "Shows a rail of small pictures, the one that is looked at in its middle: a finger or the wheel goes along all of them.",
               "fieldName": "rail"
             },
             {
@@ -12701,7 +12748,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows a rail of small pictures, those near the one that is looked at.",
+              "description": "Shows a rail of small pictures, the one that is looked at in its middle: a finger or the wheel goes along all of them.",
               "attribute": "rail"
             },
             {
@@ -14499,6 +14546,22 @@
               "fieldName": "showAction"
             },
             {
+              "name": "read",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it was opened before: its title is fainter.",
+              "fieldName": "read"
+            },
+            {
+              "name": "lift",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Its cover rises a little under a pointer.",
+              "fieldName": "lift"
+            },
+            {
               "name": "title-at",
               "type": {
                 "text": "\"below\" | \"on\""
@@ -14622,6 +14685,24 @@
               },
               "description": "Its `action` is always seen, not only under a pointer or with the focus: a touch screen then says what a press on the cover does.",
               "attribute": "show-action"
+            },
+            {
+              "kind": "field",
+              "name": "read",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it was opened before: its title is fainter.",
+              "attribute": "read"
+            },
+            {
+              "kind": "field",
+              "name": "lift",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Its cover rises a little under a pointer.",
+              "attribute": "lift"
             },
             {
               "kind": "field",
@@ -17040,6 +17121,14 @@
               "fieldName": "rate"
             },
             {
+              "name": "track-key",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "What goes along the line, for a line with a `rate`: something else begins at `value`, though that and its length are what they were.",
+              "fieldName": "trackKey"
+            },
+            {
               "name": "line-width",
               "type": {
                 "text": "string | number | undefined"
@@ -17210,11 +17299,28 @@
             },
             {
               "kind": "field",
+              "name": "trackKey",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "What goes along the line, for a line with a `rate`: something else begins at `value`, though that and its length are what they were.",
+              "attribute": "track-key"
+            },
+            {
+              "kind": "field",
               "name": "formatValueText",
               "type": {
                 "text": "((value: number) => string) | undefined"
               },
               "description": "The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone."
+            },
+            {
+              "kind": "field",
+              "name": "formatHint",
+              "type": {
+                "text": "((value: number) => string) | undefined"
+              },
+              "description": "The words for the value under the pointer over a line."
             },
             {
               "kind": "field",

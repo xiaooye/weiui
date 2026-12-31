@@ -135,6 +135,8 @@ export interface SliderOptions<Value extends SliderValue = SliderValue>
    * line of one number.
    */
   rate?: Live<number | undefined>;
+  /** What goes along the line, for a line with a `rate`: something else begins at `value`, though that and its length are what they were. */
+  trackKey?: Live<string | number | undefined>;
   /**
    * Whether a line shows something for the value under the pointer (`isHintShown`). It shows the
    * name of a segment without this.
@@ -152,6 +154,8 @@ export interface SliderOptions<Value extends SliderValue = SliderValue>
   describedBy?: Live<string | undefined>;
   /** The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone. */
   formatValueText?: (value: number) => string | undefined;
+  /** The words for the value under the pointer over a line. @default `formatValueText`'s */
+  formatHint?: (value: number) => string | undefined;
   /**
    * Measures an element: its box on the page. Core does not measure the page itself; it asks for
    * the track's box when a pointer presses or drags, and ignores the pointer without it.
@@ -194,6 +198,8 @@ export interface SliderController<Value extends SliderValue = SliderValue>
   percent(value: number): number;
   /** A value as words: `formatValueText`'s, or the number. */
   formatValue(value: number): string;
+  /** A value as the hint over a line says it. */
+  formatHint(value: number): string;
   /** Whether a thumb is under the pointer, holds focus, or is being dragged. */
   isThumbActive(index: number): boolean;
   /**
@@ -245,7 +251,13 @@ interface PointerButtons {
 }
 
 /** What a line with a `rate` goes by. */
-type Pace = readonly [owner: number | undefined, rate: number, min: number, max: number];
+type Pace = readonly [
+  owner: number | undefined,
+  rate: number,
+  min: number,
+  max: number,
+  key: string | number | undefined,
+];
 
 /** How far an arrow key moves a line, where its length and its step allow. */
 const LINE_ARROW = 5;
@@ -470,7 +482,13 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
       pace = undefined;
       return pace;
     }
-    const next: Pace = [owned() as number | undefined, live(options.rate) ?? 0, min(), max()];
+    const next: Pace = [
+      owned() as number | undefined,
+      live(options.rate) ?? 0,
+      min(),
+      max(),
+      live(options.trackKey),
+    ];
     if (next.some((entry, at) => !Object.is(entry, pace?.[at]))) pace = next;
     return pace;
   };
@@ -488,9 +506,15 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
       superseded = undefined;
       return;
     }
-    const [owner, rate, low, high] = next;
+    const [owner, rate, low, high, key] = next;
     const held = store.getState().dragging !== null;
-    if (before && before[0] === owner && before[2] === low && before[3] === high) {
+    if (
+      before &&
+      before[0] === owner &&
+      before[2] === low &&
+      before[3] === high &&
+      before[4] === key
+    ) {
       // Only its rate is new: it goes on from where it is. Started again at its end, it begins
       // where its owner put it (a song played once more).
       const from = reached();
@@ -741,6 +765,8 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
     dragTo,
     endDrag,
     percent,
+    formatHint: (value) =>
+      options.formatHint?.(value) ?? options.formatValueText?.(value) ?? String(value),
     formatValue: (value) => options.formatValueText?.(value) ?? String(value),
     isThumbActive: (index) => {
       const { hovered, dragging } = store.getState();

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/poster-card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 6586b5682c2a9f95 -->
+<!-- @generated 34d6441e6f9b6607 -->
 <!--
 @component
 An upright cover that fills its frame, or one drawn from its title, with the title on or below it. A press anywhere on it is that of its title; one on the cover can be the `action`'s.
@@ -30,6 +30,8 @@ let {
   titleLines = 2,
   titleRoom,
   showAction = false,
+  read = false,
+  lift = false,
   titleAt = "below",
   description,
   ratio,
@@ -81,6 +83,8 @@ whileOn(
     "wui-poster-card",
     ((href !== undefined) || onSelect !== undefined) && "wui-list-item--pressable",
     current && "wui-list-item--current",
+    read && "wui-list-item--read",
+    lift && "wui-poster-card--lift",
     (titleAt === "on") && "wui-poster-card--on",
     picture !== undefined && "wui-poster-card--pictured",
     stills !== undefined && "wui-poster-card--stills",
@@ -102,7 +106,11 @@ whileOn(
         {:else}
           {(typeof title === "function" ? undefined : title)}
         {/if}
-      </span>{#if selected}
+      </span>{#if read}
+        {" "}<span class="wui-sr-only">
+          {stringsOf(env, "feedCard", feedCardDefaults).read}
+        </span>
+      {/if}{#if selected}
         {" "}<span class="wui-sr-only">
           {stringsOf(env, "listItem", listItemDefaults).selected}
         </span>
@@ -120,7 +128,11 @@ whileOn(
           {:else}
             {(typeof title === "function" ? undefined : title)}
           {/if}
-        </span>{#if selected}
+        </span>{#if read}
+          {" "}<span class="wui-sr-only">
+            {stringsOf(env, "feedCard", feedCardDefaults).read}
+          </span>
+        {/if}{#if selected}
           {" "}<span class="wui-sr-only">
             {stringsOf(env, "listItem", listItemDefaults).selected}
           </span>
@@ -134,7 +146,11 @@ whileOn(
           {:else}
             {(typeof title === "function" ? undefined : title)}
           {/if}
-        </span>{#if selected}
+        </span>{#if read}
+          {" "}<span class="wui-sr-only">
+            {stringsOf(env, "feedCard", feedCardDefaults).read}
+          </span>
+        {/if}{#if selected}
           {" "}<span class="wui-sr-only">
             {stringsOf(env, "listItem", listItemDefaults).selected}
           </span>

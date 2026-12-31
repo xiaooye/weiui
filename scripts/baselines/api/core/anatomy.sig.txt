@@ -16,7 +16,7 @@ anatomy."input-otp"	"input-otp": ComponentAnatomy<"input-otp", "root" | "separat
 anatomy."list-group"	"list-group": ComponentAnatomy<"list-group", "root" | "label" | "description" | "items">
 anatomy."list-item"	"list-item": ComponentAnatomy<"list-item", "root" | "content" | "action" | "handle" | "link" | "select" | "choices" | "choice">
 anatomy."media-bar"	"media-bar": ComponentAnatomy<"media-bar", "root">
-anatomy."media-viewer"	"media-viewer": ComponentAnatomy<"media-viewer", "root" | "close" | "cell" | "next" | "picture" | "retry" | "ground" | "pages" | "overview" | "cells" | "column" | "backdrop" | "stage" | "track" | "slide" | "zoom" | "frame" | "space" | "previous" | "play" | "thumb" | "scrub">
+anatomy."media-viewer"	"media-viewer": ComponentAnatomy<"media-viewer", "root" | "close" | "cell" | "next" | "picture" | "retry" | "ground" | "rail" | "pages" | "overview" | "cells" | "column" | "backdrop" | "stage" | "track" | "slide" | "zoom" | "frame" | "space" | "previous" | "play" | "thumb" | "scrub">
 anatomy."message-feedback"	"message-feedback": ComponentAnatomy<"message-feedback", "root" | "reason" | "up" | "down" | "form" | "reasonLabel" | "reasons" | "comment" | "submit" | "thanks">
 anatomy."message-list"	"message-list": ComponentAnatomy<"message-list", "root" | "content" | "scroller" | "historyStatus" | "jumpToLatest">
 anatomy."multi-select"	"multi-select": ComponentAnatomy<"multi-select", "root" | "item" | "trigger" | "content" | "input" | "loading" | "groupLabel" | "selectAll" | "create" | "value" | "valueRemove">

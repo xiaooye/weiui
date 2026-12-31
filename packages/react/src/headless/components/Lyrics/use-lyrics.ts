@@ -9,6 +9,8 @@ export interface UseLyricsOptions {
   position?: number;
   /** How fast it goes: 1 while it plays, 0 while it stands. @default 0 */
   rate?: number;
+  /** Which one plays: with another the clock is set anew, though it begins where the last one did. */
+  trackKey?: string | number;
   /** How much later than it says each line is sung, in seconds. @default 0 */
   offset?: number;
   /** How far down the view the line that is sung stays, from 0 to 1. @default 0.4 */
@@ -33,6 +35,7 @@ export function useLyrics(options: UseLyricsOptions): LyricsController {
       lines: () => latest.current.lines,
       position: () => latest.current.position,
       rate: () => latest.current.rate,
+      trackKey: () => latest.current.trackKey,
       offset: () => latest.current.offset,
       eye: () => latest.current.eye,
       label: () => latest.current.label,

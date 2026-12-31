@@ -868,7 +868,7 @@ import { Button, Image, PosterCard } from "@weiui/react";
 
 A press anywhere is that of the title. With an `action`, a press on the cover is the action's: it shows itself under a pointer or with the focus. `trailing` holds the button of a menu, `titleAt="on"` puts the title on the cover, and `ratio` gives it another shape. If a picture fails, leave `picture` out.
 
-A touch screen has no pointer to hover: `showAction` has the action always seen. `controls` holds buttons that stay at the cover's lower end, `aside` a score or a mark at the end of the title's line, and the children are quiet lines below, one each: an author, when it is on, how far. `stills` holds pictures a finger swipes through and a mouse shows one after the other; a press on them is still that of the cover. `titleRoom` keeps lines for the title, so that a row ends level.
+A touch screen has no pointer to hover: `showAction` has the action always seen. `controls` holds buttons that stay at the cover's lower end, `aside` a score or a mark at the end of the title's line, and the children are quiet lines below, one each: an author, when it is on, how far. `stills` holds pictures a finger swipes through and a mouse shows one after the other; a press on them is still that of the cover. `titleRoom` keeps lines for the title, so that a row ends level. `read` makes the title fainter, and with `lift` the cover rises a little under a pointer.
 
 <Preview label="A film, a series and a book">
   <PosterDemo />
@@ -993,7 +993,7 @@ Two fingers, a double tap or the wheel make a picture larger about the point the
 
 - `preload`: how many on either side are loaded ahead, 0 for none. What is farther away is taken off the page.
 - `ambient`: a soft blur of the picture itself behind it, from its `thumbnail`; the `ground` slot stands in with a small picture of your own.
-- `chrome`: whether the buttons and words over the pictures show, for you to hold. `chromeDelay` has them go by themselves after so many milliseconds, and while a picture is larger. `framed` stands the picture between the bars on a large screen.
+- `chrome`: whether the buttons and words over the pictures show, for you to hold. `chromeDelay` has them go by themselves after so many milliseconds, and while a picture is larger. `framed` stands the picture between the bars on a large screen. The room kept is as tall as what stands in the bars, whatever you put there.
 - `top` and `bottom` draw a whole bar yourself, `count` only the number; each is given `item`, `index`, `pane` and `panes`. `thumb` draws a small picture of the rail. A single picture has no number.
 - `defaultPlace` and `onPlaceChange`: which picture, which part of it and which share of a long one the reader is at, to be kept and given back; `goTo(at, { pane, share })` on the reference goes there.
 - `apart`: the IDs of pictures that stand alone in a `spread`; those after them pair anew.
@@ -1139,7 +1139,7 @@ import { Button, MediaBar } from "@weiui/react";
 </MediaBar>
 ```
 
-On a computer the main buttons go in `middle`, and stay in the middle; `aside` stands beside the title, for a heart, and `coverSize` makes the cover larger. The line ends before the buttons, or goes the whole way under a `middle`; a pointer over it is shown the time. Give the bar another `key` for something else to play, since its clock is set only as `position`, `rate` or `duration` change.
+On a computer the main buttons go in `middle`, and stay in the middle; `aside` stands beside the title, for a heart, and `coverSize` makes the cover larger. The line ends before the buttons, or goes the whole way under a `middle`; a pointer over it is shown the time. Give another `trackKey` for something else to play: its clock is set anew, and the buttons keep their focus. `formatValueText` says a time in words for a screen reader.
 
 <ApiReference component="MediaBar" />
 
@@ -1165,7 +1165,7 @@ import { Lyrics } from "@weiui/react";
 />
 ```
 
-`foundLine` brings a line to the eye and marks it, for a search in the words, timed or not. `onEyeLineChange` says which line the reader has scrolled to the eye, which is marked, to play from there. Only a new `position` or `rate` sets the clock, so a translation or an `offset` may come at any time; give another song another `key`. It fills the room it is given: in a column as wide as its content (`fit-content`) it has no width.
+`foundLine` brings a line to the eye and marks it, for a search in the words, timed or not. `onEyeLineChange` says which line the reader has scrolled to the eye, which is marked, to play from there. Only a new `position` or `rate` sets the clock, so a translation or an `offset` may come at any time; another song has another `trackKey`. `resume()` on its handle goes back to the line that is sung. It fills the room it is given: in a column as wide as its content (`fit-content`) it has no width.
 
 <ApiReference component="Lyrics" />
 

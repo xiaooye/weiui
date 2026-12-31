@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/lyrics.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated f3491e0846722be9
+// @generated 1cfc26aadc181700
 import type { LyricsLine } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -7,7 +7,7 @@ import type { SvelteHTMLElements } from "svelte/elements";
 /**
  * The words of a song in the height it is given: the line that is sung stays where the eye is
  * until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new
- * position only as the song starts, stops or jumps, and another key for another song.
+ * position only as the song starts, stops or jumps, and another `trackKey` for another song.
  */
 export interface LyricsProps
   extends Omit<
@@ -16,6 +16,7 @@ export interface LyricsProps
     | "lines"
     | "position"
     | "rate"
+    | "trackKey"
     | "offset"
     | "eye"
     | "label"
@@ -31,6 +32,10 @@ export interface LyricsProps
   position?: number;
   /** How fast it goes: 1 while it plays, 0 while it stands. It goes on by itself. */
   rate?: number;
+  /**
+   * Which one plays: with another the clock is set anew, though it begins where the last one did.
+   */
+  trackKey?: string | number;
   /** How much later than it says each line is sung, in seconds; earlier below 0. */
   offset?: number;
   /** How far down the view the line that is sung stays, from 0 to 1. */

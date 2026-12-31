@@ -177,7 +177,7 @@ export { Link, type LinkProps } from "./components/Link";
 export { List, type ListProps } from "./components/List";
 export { ListGroup, type ListGroupProps } from "./components/ListGroup";
 export { ListItem, type ListItemProps } from "./components/ListItem";
-export { Lyrics, type LyricsProps } from "./components/Lyrics";
+export { Lyrics, type LyricsHandle, type LyricsProps } from "./components/Lyrics";
 export { MediaBar, type MediaBarProps } from "./components/MediaBar";
 export {
   MediaViewer,

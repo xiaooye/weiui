@@ -127,7 +127,6 @@ export const mediaViewer = blueprint({
         "wui-media-viewer",
         "dark",
         { class: "wui-media-viewer--framed", when: prop("framed") },
-        { class: "wui-media-viewer--railed", when: prop("rail") },
       ],
       style: { "--wui-media-viewer-row-gap": core("cssLength", prop("stripGap")) },
       events: ["close"],
@@ -148,7 +147,8 @@ export const mediaViewer = blueprint({
         },
         rail: {
           type: "boolean",
-          description: "Shows a rail of small pictures, those near the one that is looked at.",
+          description:
+            "Shows a rail of small pictures, the one that is looked at in its middle: a finger or the wheel goes along all of them.",
         },
         scrubber: {
           type: "boolean",
@@ -384,42 +384,48 @@ export const mediaViewer = blueprint({
                 ]),
                 when(prop("rail"), [
                   el("div", {
+                    part: "rail",
                     class: ["wui-media-viewer__rail"],
                     children: [
-                      each(
-                        call("getThumbs"),
-                        "small",
-                        [
-                          el("button", {
-                            part: "thumb",
-                            args: [item("small")],
-                            class: ["wui-media-viewer__thumb"],
-                            children: [
-                              when(
-                                slotted("thumb"),
-                                [slot({ name: "thumb", scope: scopeOf(item("small")) })],
-                                [
+                      el("div", {
+                        class: ["wui-media-viewer__thumbs"],
+                        children: [
+                          each(
+                            call("getThumbs"),
+                            "small",
+                            [
+                              el("button", {
+                                part: "thumb",
+                                args: [item("small")],
+                                class: ["wui-media-viewer__thumb"],
+                                children: [
                                   when(
-                                    defined(get(get(item("small"), "item"), "thumbnail")),
+                                    slotted("thumb"),
+                                    [slot({ name: "thumb", scope: scopeOf(item("small")) })],
                                     [
-                                      el("img", {
-                                        attrs: {
-                                          src: get(get(item("small"), "item"), "thumbnail"),
-                                          alt: "",
-                                          decoding: "async",
-                                        },
-                                        children: [],
-                                      }),
+                                      when(
+                                        defined(get(get(item("small"), "item"), "thumbnail")),
+                                        [
+                                          el("img", {
+                                            attrs: {
+                                              src: get(get(item("small"), "item"), "thumbnail"),
+                                              alt: "",
+                                              decoding: "async",
+                                            },
+                                            children: [],
+                                          }),
+                                        ],
+                                        [text(mathNext(get(item("small"), "index")))],
+                                      ),
                                     ],
-                                    [text(mathNext(get(item("small"), "index")))],
                                   ),
                                 ],
-                              ),
+                              }),
                             ],
-                          }),
+                            get(item("small"), "key"),
+                          ),
                         ],
-                        get(item("small"), "key"),
-                      ),
+                      }),
                     ],
                   }),
                 ]),

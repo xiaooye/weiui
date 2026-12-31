@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a366f38c14ce0d0d
+// @generated 31335aaec28ab4d6
 "use client";
 import {
   cssLength,
@@ -187,7 +187,10 @@ export interface MediaViewerProps
   framed?: boolean;
   /** The room between the pictures of a strip; a number is pixels. */
   stripGap?: string | number;
-  /** Shows a rail of small pictures, those near the one that is looked at. */
+  /**
+   * Shows a rail of small pictures, the one that is looked at in its middle: a finger or the wheel
+   * goes along all of them.
+   */
   rail?: boolean;
   /** Shows a line to go along all pictures on, for more than a few. */
   scrubber?: boolean;
@@ -679,7 +682,6 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
             "wui-media-viewer",
             "dark",
             framed && "wui-media-viewer--framed",
-            rail && "wui-media-viewer--railed",
             className,
           )}
         >
@@ -1019,29 +1021,34 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
                   </Fragment>
                 ))}
                 {rail ? (
-                  <div className="wui-media-viewer__rail">
-                    {controller.getThumbs().map((small) => (
-                      <Fragment key={small.key}>
-                        <button
-                          {...domProps<ComponentPropsWithoutRef<"button">>(
-                            controller.getThumbProps(small),
-                          )}
-                          className="wui-media-viewer__thumb"
-                        >
-                          {thumb != null ? (
-                            typeof thumb === "function" ? (
-                              thumb({ item: small.item, index: small.index })
+                  <div
+                    {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRailProps())}
+                    className="wui-media-viewer__rail"
+                  >
+                    <div className="wui-media-viewer__thumbs">
+                      {controller.getThumbs().map((small) => (
+                        <Fragment key={small.key}>
+                          <button
+                            {...domProps<ComponentPropsWithoutRef<"button">>(
+                              controller.getThumbProps(small),
+                            )}
+                            className="wui-media-viewer__thumb"
+                          >
+                            {thumb != null ? (
+                              typeof thumb === "function" ? (
+                                thumb({ item: small.item, index: small.index })
+                              ) : (
+                                thumb
+                              )
+                            ) : small.item?.thumbnail != null ? (
+                              <img src={small.item?.thumbnail} alt="" decoding="async" />
                             ) : (
-                              thumb
-                            )
-                          ) : small.item?.thumbnail != null ? (
-                            <img src={small.item?.thumbnail} alt="" decoding="async" />
-                          ) : (
-                            small.index + 1
-                          )}
-                        </button>
-                      </Fragment>
-                    ))}
+                              small.index + 1
+                            )}
+                          </button>
+                        </Fragment>
+                      ))}
+                    </div>
                   </div>
                 ) : null}
                 {scrubber ? (

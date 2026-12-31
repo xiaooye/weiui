@@ -1,7 +1,7 @@
 // Generated from packages/core/src/blueprint/components/media-bar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a4c513191cf5e5f5
+// @generated 7949622f815e9b9d
 import { createMediaBarController, type MediaBarController, readDirection } from "@weiui/core";
-import { defineComponent, h, ref, type SlotsType, type VNode } from "vue";
+import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync } from "../binding/page";
@@ -28,6 +28,13 @@ export const MediaBar = /* @__PURE__ */ defineComponent({
     duration: Number,
     /** How fast it goes: 1 while it plays, 0 while it stands. */
     rate: { type: Number, default: 0 },
+    /**
+     * Which one plays: with another the clock is set anew, though it begins where the last one
+     * did.
+     */
+    trackKey: { type: [Number, String] as PropType<string | number> },
+    /** A time on its line as a screen reader says it: "1 minute 24 of 3 minutes 58". */
+    formatValueText: { type: Function as PropType<(seconds: number) => string> },
     /** What plays. */
     title: String,
     /** Whose it is: a fainter line under it. */
@@ -63,6 +70,10 @@ export const MediaBar = /* @__PURE__ */ defineComponent({
         position: () => props.position,
         duration: () => props.duration,
         rate: () => props.rate,
+        trackKey: () => props.trackKey,
+        get formatValueText() {
+          return props.formatValueText;
+        },
         onPrevious: listens("previous") ? () => emit("previous") : undefined,
         onNext: listens("next") ? () => emit("next") : undefined,
         onSeek: (seconds: number) => emit("seek", seconds),
@@ -173,7 +184,9 @@ export const MediaBar = /* @__PURE__ */ defineComponent({
                   max: props.duration,
                   rate: props.rate ?? 0,
                   readOnly: !listens("seek"),
-                  formatValueText: controller.formatTime,
+                  trackKey: props.trackKey,
+                  formatValueText: controller.formatValueText,
+                  formatHint: controller.formatTime,
                   showTooltip: listens("seek"),
                   onValueCommit: controller.seek,
                 }),

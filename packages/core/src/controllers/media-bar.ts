@@ -16,6 +16,10 @@ export interface MediaBarOptions extends LocalizedOptions<MediaBarStrings> {
   duration?: Live<number | undefined>;
   /** How fast it goes: 1 while it plays, 0 while it stands. @default 0 */
   rate?: Live<number | undefined>;
+  /** Which one plays: with another the clock is set anew, though it begins where the last one did. */
+  trackKey?: Live<string | number | undefined>;
+  /** A time on its line as a screen reader says it: "1 minute 24 of 3 minutes 58". @default `1:24` */
+  formatValueText?: (seconds: number) => string;
   /** What a finger that swipes the words towards the end of the line asks for: the one before. */
   onPrevious?: () => void;
   /** What a finger that swipes the words towards the start of the line asks for: the next one. */
@@ -31,7 +35,9 @@ export interface MediaBarController {
   /** How long it is, as text. */
   getDurationText(): string;
   getProgressLabel(): string;
-  /** A time on its line, as words. */
+  /** A time on its line, for a screen reader. */
+  formatValueText(seconds: number): string;
+  /** A time on its line, under the pointer. */
   formatTime(seconds: number): string;
   /** Lets a finger swipe `words` sideways, to another title. Returns what stops it. */
   holdSwipe(words: unknown): () => void;
@@ -53,12 +59,18 @@ export function createMediaBarController(options: MediaBarOptions = {}): MediaBa
   let rules: readonly unknown[] = [];
   return {
     getRules: () => {
-      const next = [live(options.position), live(options.duration), live(options.rate)];
+      const next = [
+        live(options.position),
+        live(options.duration),
+        live(options.rate),
+        live(options.trackKey),
+      ];
       if (rules.length === 0 || next.some((each, index) => each !== rules[index])) rules = next;
       return rules;
     },
     getDurationText: () => formatClock(live(options.duration)),
     getProgressLabel: () => text.strings().progress,
+    formatValueText: (seconds) => options.formatValueText?.(seconds) ?? formatClock(seconds),
     formatTime: formatClock,
     holdTime: (time) =>
       showPlayTime(time, {

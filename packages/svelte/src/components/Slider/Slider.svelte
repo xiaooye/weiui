@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated f140a6faf46ca10f -->
+<!-- @generated 8a090d9174d21a76 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -36,7 +36,9 @@ let {
   buffered,
   marks,
   rate,
+  trackKey,
   formatValueText,
+  formatHint,
   mediaTime,
   lineWidth,
   handleSize,
@@ -92,12 +94,16 @@ const binding = bindController(
       buffered: () => buffered,
       marks: () => marks,
       rate: () => rate,
+      trackKey: () => trackKey,
       showHint: () => hint !== undefined || showTooltip,
       label: () => label ?? ariaLabelAttribute,
       labelledBy: () => ariaLabelledbyAttribute ?? undefined,
       describedBy: () => ariaDescribedbyAttribute ?? undefined,
       get formatValueText() {
         return formatValueText;
+      },
+      get formatHint() {
+        return formatHint;
       },
       measure: measureElement,
       direction: readDirection,
@@ -183,7 +189,7 @@ const variants = {
                 </span>
               {/if}{#if showTooltip}
                 <span>
-                  {binding.controller.formatValue(binding.controller.getHintValue())}
+                  {binding.controller.formatHint(binding.controller.getHintValue())}
                 </span>
               {/if}
             </div>

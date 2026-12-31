@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6f6556be3e85ecc2
+// @generated ad1780f1c99bf11a
 import {
   createMediaViewerController,
   cssLength,
@@ -123,7 +123,10 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
     framed: Boolean,
     /** The room between the pictures of a strip; a number is pixels. */
     stripGap: { type: [Number, String] as PropType<string | number> },
-    /** Shows a rail of small pictures, those near the one that is looked at. */
+    /**
+     * Shows a rail of small pictures, the one that is looked at in its middle: a finger or the
+     * wheel goes along all of them.
+     */
     rail: Boolean,
     /** Shows a line to go along all pictures on, for more than a few. */
     scrubber: Boolean,
@@ -440,7 +443,6 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
               "wui-media-viewer",
               "dark",
               props.framed && "wui-media-viewer--framed",
-              props.rail && "wui-media-viewer--railed",
               attrs.class,
             ],
           },
@@ -744,30 +746,37 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
                   props.rail
                     ? h(
                         "div",
-                        { class: "wui-media-viewer__rail" },
-                        controller.getThumbs().map((small) =>
-                          h(Fragment, { key: small?.key }, [
-                            h(
-                              "button",
-                              {
-                                ...partProps(controller.getThumbProps(small)),
-                                class: "wui-media-viewer__thumb",
-                              },
-                              [
-                                slots.thumb !== undefined
-                                  ? slots.thumb?.({ item: small?.item, index: small?.index })
-                                  : [
-                                      small?.item?.thumbnail !== undefined
-                                        ? h("img", {
-                                            src: small?.item?.thumbnail,
-                                            alt: "",
-                                            decoding: "async",
-                                          })
-                                        : small?.index + 1,
-                                    ],
-                              ],
-                            ),
-                          ]),
+                        {
+                          ...partProps(controller.getRailProps()),
+                          class: "wui-media-viewer__rail",
+                        },
+                        h(
+                          "div",
+                          { class: "wui-media-viewer__thumbs" },
+                          controller.getThumbs().map((small) =>
+                            h(Fragment, { key: small?.key }, [
+                              h(
+                                "button",
+                                {
+                                  ...partProps(controller.getThumbProps(small)),
+                                  class: "wui-media-viewer__thumb",
+                                },
+                                [
+                                  slots.thumb !== undefined
+                                    ? slots.thumb?.({ item: small?.item, index: small?.index })
+                                    : [
+                                        small?.item?.thumbnail !== undefined
+                                          ? h("img", {
+                                              src: small?.item?.thumbnail,
+                                              alt: "",
+                                              decoding: "async",
+                                            })
+                                          : small?.index + 1,
+                                      ],
+                                ],
+                              ),
+                            ]),
+                          ),
                         ),
                       )
                     : null,

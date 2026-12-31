@@ -6726,6 +6726,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "How fast it goes: 1 while it plays, 0 while it stands. It goes on by itself.",
       },
       {
+        name: "trackKey",
+        type: "Live<string | number | undefined>",
+        optional: true,
+        description:
+          "Which one plays: with another the clock is set anew, though it begins where the last one did.",
+      },
+      {
         name: "offset",
         type: "Live<number | undefined>",
         optional: true,
@@ -6889,6 +6896,21 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "How fast it goes: 1 while it plays, 0 while it stands.",
       },
       {
+        name: "trackKey",
+        type: "Live<string | number | undefined>",
+        optional: true,
+        description:
+          "Which one plays: with another the clock is set anew, though it begins where the last one did.",
+      },
+      {
+        name: "formatValueText",
+        type: "(seconds: number) => string",
+        optional: true,
+        default: "`1:24`",
+        description:
+          'A time on its line as a screen reader says it: "1 minute 24 of 3 minutes 58".',
+      },
+      {
         name: "onPrevious",
         type: "() => void",
         optional: true,
@@ -6937,7 +6959,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       { name: "getDurationText", description: "How long it is, as text." },
       { name: "getProgressLabel" },
-      { name: "formatTime", description: "A time on its line, as words." },
+      { name: "formatValueText", description: "A time on its line, for a screen reader." },
+      { name: "formatTime", description: "A time on its line, under the pointer." },
       {
         name: "holdSwipe",
         description:
@@ -7190,7 +7213,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
       { name: "zoomTo", description: "To a size about the middle: 1 fits it in." },
       { name: "getSheets" },
       { name: "getPages", description: "The pictures of a strip that have their own place now." },
-      { name: "getThumbs" },
+      {
+        name: "getThumbs",
+        description:
+          "The small pictures of the rail near its view: all others have their room in it.",
+      },
       {
         name: "getCurrent",
         description: "The picture looked at, alone in a list: none of an empty viewer.",
@@ -7224,6 +7251,15 @@ export const componentSpecs: readonly ComponentSpec[] = [
         ],
         listeners: [],
         style: [],
+      },
+      {
+        name: "rail",
+        parent: "root",
+        methods: ["getRailProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
+        style: ["--wui-media-viewer-rest"],
       },
       {
         name: "pages",
@@ -7434,7 +7470,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "thumb",
-        parent: "root",
+        parent: "rail",
         methods: ["getThumbProps"],
         roles: [],
         attributes: [
@@ -11963,6 +11999,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
           "How much the value of a line grows each second by itself, so that a player says where it is only as it starts, stops or jumps. While it is given (`0`: it stands still), the line goes on from `value`, or from where a person puts it, and is back at `value` when that, `min` or `max` changes: with a new length, give the place anew. Where it has come to is not reported. For a line of one number.",
       },
       {
+        name: "trackKey",
+        type: "Live<string | number | undefined>",
+        optional: true,
+        description:
+          "What goes along the line, for a line with a `rate`: something else begins at `value`, though that and its length are what they were.",
+      },
+      {
         name: "showHint",
         type: "Live<boolean>",
         optional: true,
@@ -11995,6 +12038,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description:
           "The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone.",
+      },
+      {
+        name: "formatHint",
+        type: "(value: number) => string | undefined",
+        optional: true,
+        default: "`formatValueText`'s",
+        description: "The words for the value under the pointer over a line.",
       },
       {
         name: "measure",
@@ -12066,6 +12116,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "How far along the track a value sits, in percent of its length.",
       },
       { name: "formatValue", description: "A value as words: `formatValueText`'s, or the number." },
+      { name: "formatHint", description: "A value as the hint over a line says it." },
       {
         name: "isThumbActive",
         description: "Whether a thumb is under the pointer, holds focus, or is being dragged.",

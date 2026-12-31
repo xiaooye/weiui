@@ -98,7 +98,7 @@ const hint = when(call("isHintShown"), [
                 el("span", { class: ["wui-slider__hint-name"], children: [text(segment)] }),
               ]),
               when(prop("showTooltip"), [
-                el("span", { children: [text(call("formatValue", pointed))] }),
+                el("span", { children: [text(call("formatHint", pointed))] }),
               ]),
             ],
           }),
@@ -129,6 +129,7 @@ export const slider = blueprint({
     buffered: asProp(),
     marks: asProp(),
     rate: asProp(),
+    trackKey: asProp(),
     // Followed over a line only where something is shown for it.
     showHint: from(or(slotted("hint"), prop("showTooltip"))),
     // Its `label`, else the `aria-label` written on it: the thumbs' names, which Core tells apart.
@@ -136,6 +137,7 @@ export const slider = blueprint({
     labelledBy: from(attr("aria-labelledby")),
     describedBy: from(attr("aria-describedby")),
     formatValueText: asProp(),
+    formatHint: asProp(),
     // A pointer is placed against the track's box; right to left, the axis runs the other way.
     measure: from(service("measureElement")),
     direction: from(service("readDirection")),

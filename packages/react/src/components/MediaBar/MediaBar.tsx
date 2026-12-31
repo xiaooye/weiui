@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-bar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 85b853d82866f383
+// @generated ef3c7ae93297a394
 "use client";
 import type { MediaBarController } from "@weiui/core";
 import {
@@ -35,6 +35,7 @@ export interface MediaBarProps
     | "coverSize"
     | "description"
     | "duration"
+    | "formatValueText"
     | "middle"
     | "onNext"
     | "onOpen"
@@ -45,6 +46,7 @@ export interface MediaBarProps
     | "rate"
     | "showTime"
     | "title"
+    | "trackKey"
   > {
   /** Where it was, in seconds, as it last started, stopped or jumped. It goes on by itself. */
   position?: number;
@@ -52,6 +54,10 @@ export interface MediaBarProps
   duration?: number;
   /** How fast it goes: 1 while it plays, 0 while it stands. */
   rate?: number;
+  /** Which one plays: with another the clock is set anew, though it begins where the last one did. */
+  trackKey?: string | number;
+  /** A time on its line as a screen reader says it: "1 minute 24 of 3 minutes 58". */
+  formatValueText?: (seconds: number) => string;
   /** What plays. */
   title?: string | ReactNode;
   /** Whose it is: a fainter line under it. */
@@ -94,6 +100,8 @@ export const MediaBar = /* @__PURE__ */ Object.assign(
       position,
       duration,
       rate = 0,
+      trackKey,
+      formatValueText,
       title,
       description,
       openLabel,
@@ -120,6 +128,8 @@ export const MediaBar = /* @__PURE__ */ Object.assign(
       position,
       duration,
       rate,
+      trackKey,
+      formatValueText,
       onPrevious: onPrevious !== undefined ? () => onPrevious?.() : undefined,
       onNext: onNext !== undefined ? () => onNext?.() : undefined,
       onSeek: (seconds: number) => onSeek?.(seconds),
@@ -204,7 +214,9 @@ export const MediaBar = /* @__PURE__ */ Object.assign(
                 max={duration}
                 rate={rate ?? 0}
                 readOnly={!(onSeek !== undefined)}
-                formatValueText={controller.formatTime}
+                trackKey={trackKey}
+                formatValueText={controller.formatValueText}
+                formatHint={controller.formatTime}
                 showTooltip={onSeek !== undefined}
                 onValueCommit={controller.seek}
               />

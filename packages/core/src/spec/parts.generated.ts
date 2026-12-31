@@ -187,6 +187,7 @@ export const componentParts = {
   "media-bar": ["root"],
   "media-viewer": [
     "ground",
+    "rail",
     "pages",
     "overview",
     "cells",

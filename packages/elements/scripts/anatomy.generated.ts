@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 7153cda6b4ccbca5
+// @generated 522f7898d6828fb7
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -1605,6 +1605,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     attributes: {
       position: "position",
       rate: "rate",
+      trackKey: "track-key",
       offset: "offset",
       eye: "eye",
       label: "label",
@@ -1623,13 +1624,14 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       position: "position",
       duration: "duration",
       rate: "rate",
+      trackKey: "track-key",
       title: "media-title",
       description: "description",
       openLabel: "open-label",
       coverSize: "cover-size",
       showTime: "show-time",
     },
-    properties: [],
+    properties: ["formatValueText"],
     inner: [
       { slot: "cover" },
       {
@@ -1950,6 +1952,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       titleLines: "title-lines",
       titleRoom: "title-room",
       showAction: "show-action",
+      read: "read",
+      lift: "lift",
       titleAt: "title-at",
       description: "description",
       ratio: "ratio",
@@ -2280,6 +2284,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       variant: "variant",
       buffered: "buffered",
       rate: "rate",
+      trackKey: "track-key",
       lineWidth: "line-width",
       handleSize: "handle-size",
       label: "label",
@@ -2290,7 +2295,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       value: "value",
       defaultValue: "value",
     },
-    properties: ["marks", "formatValueText", "mediaTime"],
+    properties: ["marks", "formatValueText", "formatHint", "mediaTime"],
     inner: [
       {
         tag: "div",

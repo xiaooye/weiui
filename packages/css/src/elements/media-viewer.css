@@ -112,10 +112,7 @@
   @container wui-media-viewer (width >= 44rem) {
     @media (height >= 32rem) {
       .wui-media-viewer--framed .wui-media-viewer__slide {
-        padding: 4.25rem 5rem 4.25rem;
-      }
-      .wui-media-viewer--framed.wui-media-viewer--railed .wui-media-viewer__slide {
-        padding-block-end: 8.25rem;
+        padding: var(--wui-media-viewer-head, 4.25rem) 5rem var(--wui-media-viewer-foot, 4.25rem);
       }
     }
   }
@@ -342,17 +339,27 @@
     text-align: center;
     pointer-events: auto;
   }
-  /* The one that is looked at stands in the middle, and the others go along with it. */
+  /* The one that is looked at stands in the middle; the first and the last can stand there too. */
   .wui-media-viewer__rail {
-    position: relative;
+    direction: ltr;
+    container-type: inline-size;
     inline-size: 100%;
     block-size: 60px;
-    overflow: clip;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    pointer-events: auto;
+  }
+  .wui-media-viewer__thumbs {
+    position: relative;
+    block-size: 100%;
+    inline-size: calc(100cqi + var(--wui-media-viewer-rest, 0) * 48px);
   }
   .wui-media-viewer__thumb {
     position: absolute;
     inset-block: 2px;
-    left: calc(50% - 22px);
+    left: calc(50cqi - 22px + var(--wui-media-viewer-off, 0) * 48px);
     inline-size: 44px;
     padding: 0;
     border: 0;
@@ -364,7 +371,6 @@
     color: inherit;
     background-color: oklch(1 0 0 / 0.14);
     opacity: 0.55;
-    transform: translateX(calc(var(--wui-media-viewer-off, 0) * 48px));
     cursor: pointer;
   }
   .wui-media-viewer__thumb[aria-current] {
@@ -379,9 +385,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .wui-media-viewer__thumb {
-      transition:
-        transform 240ms cubic-bezier(0.22, 0.8, 0.24, 1),
-        opacity var(--wui-motion-duration-fast);
+      transition: opacity var(--wui-motion-duration-fast);
     }
   }
   /* All of them, over the one that is looked at. */

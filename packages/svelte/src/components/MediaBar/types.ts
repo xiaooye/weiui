@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-bar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0563f9db0367560f
+// @generated 9d4beff675c99ad7
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -15,6 +15,8 @@ export interface MediaBarProps
     | "position"
     | "duration"
     | "rate"
+    | "trackKey"
+    | "formatValueText"
     | "title"
     | "description"
     | "openLabel"
@@ -34,6 +36,12 @@ export interface MediaBarProps
   duration?: number;
   /** How fast it goes: 1 while it plays, 0 while it stands. */
   rate?: number;
+  /**
+   * Which one plays: with another the clock is set anew, though it begins where the last one did.
+   */
+  trackKey?: string | number;
+  /** A time on its line as a screen reader says it: "1 minute 24 of 3 minutes 58". */
+  formatValueText?: (seconds: number) => string;
   /** What plays. A snippet can stand in for the text. */
   title?: string | Snippet;
   /** Whose it is: a fainter line under it. A snippet can stand in for the text. */

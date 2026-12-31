@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/media-bar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ab51c8bc1eeae3ea -->
+<!-- @generated ce81147e3f7c51d1 -->
 <!--
 @component
 What plays, at the foot of an application, in an AppShellDock or anywhere. `onOpen` answers a press on it, `onPrevious` and `onNext` a swipe sideways; give buttons for them too, since not everyone can swipe.
@@ -17,6 +17,8 @@ let {
   position,
   duration,
   rate = 0,
+  trackKey,
+  formatValueText,
   title,
   description,
   openLabel,
@@ -42,6 +44,10 @@ const binding = bindController(() =>
     position: () => position,
     duration: () => duration,
     rate: () => rate,
+    trackKey: () => trackKey,
+    get formatValueText() {
+      return formatValueText;
+    },
     onPrevious: onPrevious !== undefined ? () => onPrevious?.() : undefined,
     onNext: onNext !== undefined ? () => onNext?.() : undefined,
     onSeek: (seconds: number) => onSeek?.(seconds),
@@ -149,7 +155,7 @@ useSync(
     </div>
   {/if}{#if duration !== undefined}
     <div class="wui-media-bar__line">
-      <Slider variant="line" label={binding.controller.getProgressLabel()} value={position ?? 0} max={duration} rate={rate ?? 0} readOnly={!onSeek !== undefined} formatValueText={binding.controller.formatTime} showTooltip={onSeek !== undefined} onValueCommit={binding.controller.seek} />
+      <Slider variant="line" label={binding.controller.getProgressLabel()} value={position ?? 0} max={duration} rate={rate ?? 0} readOnly={!onSeek !== undefined} trackKey={trackKey} formatValueText={binding.controller.formatValueText} formatHint={binding.controller.formatTime} showTooltip={onSeek !== undefined} onValueCommit={binding.controller.seek} />
     </div>
   {/if}
 </div>

@@ -101,6 +101,8 @@ export interface MediaViewerState {
   /** Whether the grid of all pictures shows, and the pictures of it that are on the page. */
   overview: boolean;
   cells: { readonly from: number; readonly to: number; readonly columns: number };
+  /** The places of the rail that are on the page, once it was scrolled. */
+  rail: { readonly from: number; readonly to: number } | undefined;
   /** Another number each time the shape of a picture was learnt, or one failed. */
   known: number;
 }
@@ -214,7 +216,9 @@ export interface MediaViewerController extends Controller<MediaViewerState> {
   getSheets(): readonly ViewerSheet[];
   /** The pictures of a strip that have their own place now. */
   getPages(): readonly ViewerPage[];
+  /** The small pictures of the rail near its view: all others have their room in it. */
   getThumbs(): readonly ViewerPage[];
+  getRailProps(): WeiDOMProps;
   /** The picture looked at, alone in a list: none of an empty viewer. */
   getCurrent(): readonly ViewerPage[];
   isFailed(page: ViewerPage): boolean;
@@ -278,6 +282,8 @@ const SECOND = 280;
 const SHAPE = 2 / 3;
 /** The rail's pictures on either side; the pictures of a strip on either side, and its step. */
 const THUMBS = 12;
+/** How far one small picture of the rail stands from the next, in pixels: the CSS has the same. */
+const THUMB = 48;
 const STRIP = 24;
 const STEP = 12;
 /** The share of a strip's height the picture that is read stands at. */
@@ -323,6 +329,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     scale: options.defaultScale ?? 1,
     overview: options.defaultOverview ?? false,
     cells: { from: 0, to: 24, columns: 4 },
+    rail: undefined,
     known: 0,
   });
   const getItems = () => live(options.items) ?? [];
@@ -1146,6 +1153,77 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     );
   };
 
+  /*
+   * The rail: it scrolls as the browser has it, through all pictures, of which those near its view
+   * are on the page. A place in it is counted from the left, whatever way the pictures are read.
+   */
+  let rail: HTMLElement | undefined;
+  let railWidth = 0;
+  let railed = -1;
+  const placeIn = (index: number) => (isRtl() ? getItems().length - 1 - index : index);
+  const lookAtRail = () => {
+    if (!rail) return;
+    const middle = Math.round(rail.scrollLeft / THUMB);
+    const reach = Math.ceil(railWidth / THUMB / 2) + 6;
+    // By steps, so that not every small picture that goes by is a render.
+    const from = Math.max(0, Math.floor((middle - reach) / 6) * 6);
+    const to = Math.min(getItems().length, Math.ceil((middle + reach + 1) / 6) * 6);
+    const now = store.getState().rail;
+    if (now?.from !== from || now.to !== to) updateStore(store, { rail: { from, to } });
+  };
+  /** Brings the picture looked at to the middle of the rail. */
+  const centre = () => {
+    const place = placeIn(getAt());
+    if (!rail || railed === place) return;
+    const near = railed >= 0 && Math.abs(place - railed) <= THUMBS;
+    railed = place;
+    const left = place * THUMB;
+    if (near && !isCalm() && rail.scrollTo) rail.scrollTo({ left, behavior: "smooth" });
+    else rail.scrollLeft = left;
+    lookAtRail();
+  };
+  /** The rail, and what lies over the pictures, may come and go: heard of as they are there. */
+  const attend = (signal: AbortSignal, sizes: ResizeObserver | undefined) => {
+    for (const bar of root?.querySelectorAll(".wui-media-viewer__bar") ?? []) sizes?.observe(bar);
+    const element = find("rail");
+    if (element === rail) return;
+    rail = element;
+    railed = -1;
+    if (!rail) return;
+    railWidth = rail.clientWidth;
+    sizes?.observe(rail);
+    rail.addEventListener("scroll", lookAtRail, { signal, passive: true });
+    rail.addEventListener(
+      "wheel",
+      (event) => {
+        const line = event.currentTarget as HTMLElement;
+        if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+        event.preventDefault();
+        line.scrollLeft += event.deltaY * (event.deltaMode === 0 ? 1 : 16);
+      },
+      { signal, passive: false },
+    );
+    centre();
+  };
+  let watching: (() => void) | undefined;
+  /** How much of the room the bars take, whatever stands in them: `framed` keeps that free. */
+  const fitBars = () => {
+    const view = root?.ownerDocument.defaultView;
+    if (!root || !view) return;
+    for (const [name, side, fade] of [
+      ["top", "head", "paddingBottom"],
+      ["bottom", "foot", "paddingTop"],
+    ] as const) {
+      const bar = root.querySelector<HTMLElement>(`.wui-media-viewer__bar--${name}`);
+      if (!bar) continue;
+      // Its fade reaches over the picture; its content does not.
+      const height = bar.offsetHeight - (Number.parseFloat(view.getComputedStyle(bar)[fade]) || 0);
+      const room = Math.min(Math.max(0, height) + 8, root.clientHeight * 0.45);
+      root.style.setProperty(`--wui-media-viewer-${side}`, `${Math.round(room)}px`);
+    }
+    if (rail) railWidth = rail.clientWidth;
+  };
+
   /* Where the reader is, told as they come to rest. */
   const getPlace = (): ViewerPlaceNow | undefined => {
     const index = getAt();
@@ -1354,6 +1432,8 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       held.ownerDocument.addEventListener("visibilitychange", wind, { signal });
       const sizes = view.ResizeObserver
         ? new view.ResizeObserver(() => {
+            fitBars();
+            lookAtRail();
             if (isStrip()) {
               measure();
               stripWidth = find("column")?.offsetWidth ?? 0;
@@ -1373,6 +1453,9 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
           })
         : undefined;
       if (pictures) sizes?.observe(pictures);
+      watching = () => attend(signal, sizes);
+      fitBars();
+      watching();
       drift.listen(signal);
       if (!held.contains(held.ownerDocument.activeElement)) held.focus({ preventScroll: true });
       // With the focus on the dialog itself the keys are those of what it shows.
@@ -1445,6 +1528,8 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       ].join(),
     rendered: () => {
       if (!root) return;
+      watching?.();
+      centre();
       // Pictures that came before anything listened: the page was drawn on a server.
       for (const image of root.querySelectorAll<HTMLImageElement>(`img${part("picture")}`)) {
         const item = getItems()[Number(image.dataset.index)];
@@ -1517,14 +1602,19 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       return pages;
     },
     getThumbs: () => {
-      const at = getAt();
+      const at = placeIn(getAt());
+      const { from, to } = store.getState().rail ?? { from: at - THUMBS, to: at + THUMBS + 1 };
       const thumbs: ViewerPage[] = [];
-      for (let index = at - THUMBS; index <= at + THUMBS; index += 1) {
-        const page = pageAt(index, true);
+      for (let place = from; place < to; place += 1) {
+        const page = pageAt(placeIn(place), true);
         if (page) thumbs.push(page);
       }
       return thumbs;
     },
+    getRailProps: () => ({
+      attributes: semanticPart(COMPONENT, "rail"),
+      style: { "--wui-media-viewer-rest": Math.max(0, getItems().length - 1) },
+    }),
     getCurrent: () => {
       const page = pageAt(getAt(), true);
       return page ? [page] : [];
@@ -1733,7 +1823,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
         // The scrubber leads to every picture by the keyboard, with one stop.
         { tabIndex: -1, "aria-current": index === getAt() ? "true" : undefined },
       );
-      return { ...props, style: { "--wui-media-viewer-off": (index - getAt()) * way() } };
+      return { ...props, style: { "--wui-media-viewer-off": placeIn(index) } };
     },
     getScrubProps: () => {
       const count = getItems().length;

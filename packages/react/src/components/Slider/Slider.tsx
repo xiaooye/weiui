@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8afbe7ed76e50c95
+// @generated fe6ccc203c8e5946
 "use client";
 import {
   announceFormValue,
@@ -61,6 +61,7 @@ export interface SliderProps<Value extends SliderValue = number>
     | "defaultValue"
     | "disabled"
     | "form"
+    | "formatHint"
     | "formatValueText"
     | "handle"
     | "handleSize"
@@ -80,6 +81,7 @@ export interface SliderProps<Value extends SliderValue = number>
     | "readOnly"
     | "showTooltip"
     | "step"
+    | "trackKey"
     | "value"
     | "variant"
   > {
@@ -133,8 +135,15 @@ export interface SliderProps<Value extends SliderValue = number>
    * line of one number.
    */
   rate?: number;
+  /**
+   * What goes along the line, for a line with a `rate`: something else begins at `value`, though
+   * that and its length are what they were.
+   */
+  trackKey?: string | number;
   /** The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone. */
   formatValueText?: (value: number) => string;
+  /** The words for the value under the pointer over a line. */
+  formatHint?: (value: number) => string;
   /** 在定位容器或 Image 图层底部叠放单值 line 滑块。传入时间格式化函数，指向、拖动或键盘聚焦时显示当前位置和总时长。读屏文字由 formatValueText 指定。 */
   mediaTime?: (value: number) => string;
   /** How thick a line is: pixels, or a CSS length. Default: 2 pixels, 4 for a finger. */
@@ -205,7 +214,9 @@ export const Slider = /* @__PURE__ */ Object.assign(
       buffered,
       marks,
       rate,
+      trackKey,
       formatValueText,
+      formatHint,
       mediaTime,
       lineWidth,
       handleSize,
@@ -253,11 +264,13 @@ export const Slider = /* @__PURE__ */ Object.assign(
       buffered,
       marks,
       rate,
+      trackKey,
       showHint: hint != null || showTooltip,
       label: label ?? attrAriaLabel,
       labelledBy: attrAriaLabelledby,
       describedBy: attrAriaDescribedby,
       formatValueText,
+      formatHint,
     });
     useFormReset(formAnchorRef, () => controller.syncValue(defaultValue ?? min ?? 0));
     const effect0 = controller.getValues();
@@ -387,7 +400,7 @@ export const Slider = /* @__PURE__ */ Object.assign(
                           </span>
                         ) : null}
                         {showTooltip ? (
-                          <span>{controller.formatValue(controller.getHintValue())}</span>
+                          <span>{controller.formatHint(controller.getHintValue())}</span>
                         ) : null}
                       </div>
                     )}

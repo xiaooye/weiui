@@ -868,7 +868,7 @@ import { Button, Image, PosterCard } from "@weiui/react";
 
 按任意处等于按标题。给了 `action` 后，按封面触发这个操作；按钮在鼠标悬停或获得焦点时才显示。`trailing` 放菜单按钮，`titleAt="on"` 把标题放在封面上，`ratio` 改变形状。图片加载失败时不要传 `picture`。
 
-触屏没有悬停，加 `showAction` 让操作按钮一直显示。`controls` 放封面右下角常驻的按钮，`aside` 放在标题行末尾（评分、新标记），子内容是标题下的小字，每个子元素占一行（作者、播出时间、进度）。`stills` 放几张剧照：手指左右滑动，鼠标横移时逐张切换，按下时仍触发封面的操作。`titleRoom` 给标题预留行数，让同一排等高。
+触屏没有悬停，加 `showAction` 让操作按钮一直显示。`controls` 放封面右下角常驻的按钮，`aside` 放在标题行末尾（评分、新标记），子内容是标题下的小字，每个子元素占一行（作者、播出时间、进度）。`stills` 放几张剧照：手指左右滑动，鼠标横移时逐张切换，按下时仍触发封面的操作。`titleRoom` 给标题预留行数，让同一排等高。`read` 让看过的标题变淡，`lift` 让封面在鼠标悬停时微微抬起。
 
 <Preview label="A film, a series and a book">
   <PosterDemo />
@@ -993,7 +993,7 @@ import { Dialog, DialogContent, MediaViewer } from "@weiui/react";
 
 - `preload`：前后各预读几张，0 为不预读。更远的图片会从页面移除。
 - `ambient`：用图片自身的柔和模糊作背景，取 `thumbnail`；`ground` 插槽可以换成自己的小图。
-- `chrome`：图片上方的按钮和文字是否显示，由应用控制；`chromeDelay` 让它们静止若干毫秒后或放大时自动隐藏。`framed` 在大屏上把图片放在上下栏之间。
+- `chrome`：图片上方的按钮和文字是否显示，由应用控制；`chromeDelay` 让它们静止若干毫秒后或放大时自动隐藏。`framed` 在大屏上把图片放在上下栏之间。留出的高度按上下栏的实际内容计算，栏里放什么都不会盖住图片。
 - `top`、`bottom`：自己画整条顶栏或底栏，`count` 只换页码，都能拿到 `item`、`index`、`pane`、`panes`。`thumb` 自己画缩略图条里的小图。只有一张时不显示页码。
 - `defaultPlace` 和 `onPlaceChange`：读到哪张、哪一格、长图的几分之几，保存后可原样恢复；ref 上的 `goTo(at, { pane, share })` 直接跳过去。
 - `apart`：在 `spread` 里单独占一屏的图片 ID，后面的重新配对。
@@ -1139,7 +1139,7 @@ import { Button, MediaBar } from "@weiui/react";
 </MediaBar>
 ```
 
-电脑上把主要按钮放进 `middle`，始终居中；`aside` 紧挨标题，适合放收藏按钮；`coverSize` 放大封面。进度线到按钮前为止，有 `middle` 时贯穿整条；鼠标停在线上会显示时间。只有 `position`、`rate`、`duration` 变化时才重新对时，所以换播另一首时请换 `key`。
+电脑上把主要按钮放进 `middle`，始终居中；`aside` 紧挨标题，适合放收藏按钮；`coverSize` 放大封面。进度线到按钮前为止，有 `middle` 时贯穿整条；鼠标停在线上会显示时间。换播另一首时换 `trackKey`：只重新对时，按钮的焦点不丢。`formatValueText` 给读屏软件用文字说出时间。
 
 <ApiReference component="MediaBar" />
 
@@ -1165,7 +1165,7 @@ import { Lyrics } from "@weiui/react";
 />
 ```
 
-`foundLine` 把找到的那一行带到视线处并标出，有没有时间都可以用。`onEyeLineChange` 告诉你读者把哪一行滚到了视线处（该行会标亮），用来“从这里播放”。只有 `position` 或 `rate` 变化才重新对时，译文和 `offset` 可以随时更新；换歌时请换 `key`。它填满给它的空间，放在 `fit-content` 宽的列里宽度会是 0。
+`foundLine` 把找到的那一行带到视线处并标出，有没有时间都可以用。`onEyeLineChange` 告诉你读者把哪一行滚到了视线处（该行会标亮），用来“从这里播放”。只有 `position` 或 `rate` 变化才重新对时，译文和 `offset` 可以随时更新；换歌时换 `trackKey`。句柄上的 `resume()` 回到正在唱的那一行。它填满给它的空间，放在 `fit-content` 宽的列里宽度会是 0。
 
 <ApiReference component="Lyrics" />
 

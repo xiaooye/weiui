@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/lyrics.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6dd6a191b80590b2
+// @generated 2f21931cca31a425
 import {
   createLyricsController,
   type LyricsController,
@@ -12,17 +12,12 @@ import { createContext } from "../binding/context";
 import { glyph } from "../binding/glyphs";
 import { useSync } from "../binding/page";
 import { partProps, useListens } from "../binding/part-props";
-import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { type BindingOf, bindController, type WithMethods } from "../binding/use-core-controller";
 import { whileOn } from "../binding/when";
 
 export const LyricsContext = /* @__PURE__ */ createContext<BindingOf<LyricsController>>("Lyrics");
 
-/**
- * The words of a song in the height it is given: the line that is sung stays where the eye is
- * until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new
- * position only as the song starts, stops or jumps, and another key for another song.
- */
-export const Lyrics = /* @__PURE__ */ defineComponent({
+const LyricsComponent = /* @__PURE__ */ defineComponent({
   name: "WuiLyrics",
   inheritAttrs: false,
   props: {
@@ -32,6 +27,11 @@ export const Lyrics = /* @__PURE__ */ defineComponent({
     position: Number,
     /** How fast it goes: 1 while it plays, 0 while it stands. It goes on by itself. */
     rate: { type: Number, default: 0 },
+    /**
+     * Which one plays: with another the clock is set anew, though it begins where the last one
+     * did.
+     */
+    trackKey: { type: [Number, String] as PropType<string | number> },
     /** How much later than it says each line is sung, in seconds; earlier below 0. */
     offset: { type: Number, default: 0 },
     /** How far down the view the line that is sung stays, from 0 to 1. */
@@ -52,7 +52,7 @@ export const Lyrics = /* @__PURE__ */ defineComponent({
     eyeLineChange: (_line: number | undefined) => true,
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
-  setup(props, { attrs, emit, slots }) {
+  setup(props, { attrs, emit, slots, expose }) {
     const listens = useListens();
     const env = useConfig();
     const viewport = ref<HTMLElement | null>(null);
@@ -61,6 +61,7 @@ export const Lyrics = /* @__PURE__ */ defineComponent({
         lines: () => props.lines,
         position: () => props.position,
         rate: () => props.rate,
+        trackKey: () => props.trackKey,
         offset: () => props.offset,
         eye: () => props.eye,
         label: () => props.label,
@@ -87,6 +88,7 @@ export const Lyrics = /* @__PURE__ */ defineComponent({
       () => props.foundLine,
       () => binding.read().showFound(),
     );
+    expose({ resume: binding.controller.resume });
     return () => {
       const controller = binding.read();
       return h(
@@ -190,3 +192,13 @@ export const Lyrics = /* @__PURE__ */ defineComponent({
     };
   },
 });
+
+/**
+ * The words of a song in the height it is given: the line that is sung stays where the eye is
+ * until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new
+ * position only as the song starts, stops or jumps, and another `trackKey` for another song.
+ */
+export const Lyrics = LyricsComponent as unknown as WithMethods<
+  typeof LyricsComponent,
+  Pick<LyricsController, "resume">
+>;

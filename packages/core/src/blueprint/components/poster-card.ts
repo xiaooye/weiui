@@ -37,6 +37,10 @@ const title: readonly Node[] = [
     style: { "--wui-lines": prop("titleLines") },
     children: [slot({ name: "title", fallback: [text(prop("title"))] })],
   }),
+  when(prop("read"), [
+    " ",
+    el("span", { class: ["wui-sr-only"], children: [text(string("feedCard", "read"))] }),
+  ]),
   when(prop("selected"), [
     " ",
     el("span", { class: ["wui-sr-only"], children: [text(string("listItem", "selected"))] }),
@@ -90,6 +94,8 @@ export const posterCard = blueprint({
           when: or(defined(prop("href")), listens("select")),
         },
         { class: "wui-list-item--current", when: prop("current") },
+        { class: "wui-list-item--read", when: prop("read") },
+        { class: "wui-poster-card--lift", when: prop("lift") },
         { class: "wui-poster-card--on", when: eq(prop("titleAt"), "on") },
         { class: "wui-poster-card--pictured", when: slotted("picture") },
         { class: "wui-poster-card--stills", when: slotted("stills") },
@@ -118,6 +124,11 @@ export const posterCard = blueprint({
           description:
             "Its `action` is always seen, not only under a pointer or with the focus: a touch screen then says what a press on the cover does.",
         },
+        read: {
+          type: "boolean",
+          description: "Whether it was opened before: its title is fainter.",
+        },
+        lift: { type: "boolean", description: "Its cover rises a little under a pointer." },
         titleAt: {
           type: { oneOf: ["below", "on"] },
           default: "below",

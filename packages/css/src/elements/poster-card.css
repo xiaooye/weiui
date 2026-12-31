@@ -226,6 +226,34 @@
     }
   }
 
+  /* The cover and all that lies on it rise together, out of nothing that would cut them. */
+  @media (hover: hover) {
+    .wui-poster-card--lift:hover
+      > :is(
+        .wui-poster-card__drawn,
+        .wui-poster-card__picture,
+        .wui-poster-card__stills,
+        .wui-poster-card__badge,
+        .wui-poster-card__progress,
+        .wui-poster-card__action,
+        .wui-poster-card__controls
+      ),
+    .wui-poster-card--lift.wui-poster-card--on:hover
+      > :is(.wui-poster-card__title, .wui-poster-card__aside) {
+      translate: 0 -4px;
+    }
+    .wui-poster-card--lift:hover > .wui-poster-card__drawn {
+      box-shadow: var(--wui-elevation-3);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-poster-card--lift > * {
+      transition:
+        translate var(--wui-motion-duration-fast) var(--wui-motion-easing-standard),
+        box-shadow var(--wui-motion-duration-fast);
+    }
+  }
+
   /* The title on the lower end of its cover, on a dark of its own. */
   .wui-poster-card--on > .wui-poster-card__title {
     grid-area: 1 / 1 / 2 / -1;

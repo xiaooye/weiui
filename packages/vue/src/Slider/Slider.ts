@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 38e27f9deb27b811
+// @generated 577e95c5a69002bc
 import {
   announceFormValue,
   createSliderController,
@@ -90,9 +90,16 @@ export const Slider = /* @__PURE__ */ defineComponent({
      */
     rate: Number,
     /**
+     * What goes along the line, for a line with a `rate`: something else begins at `value`,
+     * though that and its length are what they were.
+     */
+    trackKey: { type: [Number, String] as PropType<string | number> },
+    /**
      * The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone.
      */
     formatValueText: { type: Function as PropType<(value: number) => string> },
+    /** The words for the value under the pointer over a line. */
+    formatHint: { type: Function as PropType<(value: number) => string> },
     /** 在定位容器或 Image 图层底部叠放单值 line 滑块。传入时间格式化函数，指向、拖动或键盘聚焦时显示当前位置和总时长。读屏文字由 formatValueText 指定。 */
     mediaTime: { type: Function as PropType<(value: number) => string> },
     /** How thick a line is: pixels, or a CSS length. Default: 2 pixels, 4 for a finger. */
@@ -175,12 +182,16 @@ export const Slider = /* @__PURE__ */ defineComponent({
           buffered: () => props.buffered,
           marks: () => props.marks,
           rate: () => props.rate,
+          trackKey: () => props.trackKey,
           showHint: () => slots.hint !== undefined || props.showTooltip,
           label: () => props.label ?? (attrs["aria-label"] as string | undefined),
           labelledBy: () => attrs["aria-labelledby"] as string | undefined,
           describedBy: () => attrs["aria-describedby"] as string | undefined,
           get formatValueText() {
             return props.formatValueText;
+          },
+          get formatHint() {
+            return props.formatHint;
           },
           measure: measureElement,
           direction: readDirection,
@@ -315,7 +326,7 @@ export const Slider = /* @__PURE__ */ defineComponent({
                                   )
                                 : null,
                               props.showTooltip
-                                ? h("span", null, controller.formatValue(controller.getHintValue()))
+                                ? h("span", null, controller.formatHint(controller.getHintValue()))
                                 : null,
                             ]),
                         )

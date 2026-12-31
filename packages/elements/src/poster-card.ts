@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/poster-card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 8e0ea2059faa71d6
+// @generated 4682a2ed09559d06
 import {
   feedCardStrings,
   listItemStrings,
@@ -46,6 +46,8 @@ const family: Family = {
               "wui-poster-card",
               x.p("href") !== undefined || ls(x, "select") ? "wui-list-item--pressable" : undefined,
               x.p("current") ? "wui-list-item--current" : undefined,
+              x.p("read") ? "wui-list-item--read" : undefined,
+              x.p("lift") ? "wui-poster-card--lift" : undefined,
               (x.p("titleAt") as unknown) === "on" ? "wui-poster-card--on" : undefined,
               slotted(x, "picture") ? "wui-poster-card--pictured" : undefined,
               slotted(x, "stills") ? "wui-poster-card--stills" : undefined,
@@ -87,7 +89,7 @@ const family: Family = {
                     });
                   },
                 );
-                if (x.p("selected")) {
+                if (x.p("read")) {
                   lit(x, pl, "8", " ");
                   el(
                     x,
@@ -98,7 +100,23 @@ const family: Family = {
                       w(x, node, undefined, ["wui-sr-only"]);
                     },
                     (pl: Place) => {
-                      text(x, pl, "10", listItemStrings.selected);
+                      text(x, pl, "10", feedCardStrings.read);
+                    },
+                  );
+                } else {
+                }
+                if (x.p("selected")) {
+                  lit(x, pl, "12", " ");
+                  el(
+                    x,
+                    pl,
+                    "13",
+                    { m: ["span"] },
+                    (node: Element) => {
+                      w(x, node, undefined, ["wui-sr-only"]);
+                    },
+                    (pl: Place) => {
+                      text(x, pl, "14", listItemStrings.selected);
                     },
                   );
                 } else {
@@ -111,7 +129,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "12",
+                "16",
                 { m: ["button", "link"], sl: ["title"] },
                 (node: Element) => {
                   w(x, node, x.c.getLinkProps?.(), [
@@ -123,7 +141,7 @@ const family: Family = {
                   el(
                     x,
                     pl,
-                    "13",
+                    "17",
                     { m: ["span"], sl: ["title"] },
                     (node: Element) => {
                       w(x, node, undefined, ["wui-lines"], {
@@ -132,54 +150,26 @@ const family: Family = {
                     },
                     (pl: Place) => {
                       slot(x, pl, "title", (pl: Place) => {
-                        text(x, pl, "15", x.p("title"));
+                        text(x, pl, "19", x.p("title"));
                       });
                     },
                   );
-                  if (x.p("selected")) {
-                    lit(x, pl, "17", " ");
+                  if (x.p("read")) {
+                    lit(x, pl, "21", " ");
                     el(
                       x,
                       pl,
-                      "18",
+                      "22",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, ["wui-sr-only"]);
                       },
                       (pl: Place) => {
-                        text(x, pl, "19", listItemStrings.selected);
+                        text(x, pl, "23", feedCardStrings.read);
                       },
                     );
                   } else {
                   }
-                },
-              );
-            } else {
-              el(
-                x,
-                pl,
-                "20",
-                { m: ["div"], sl: ["title"] },
-                (node: Element) => {
-                  w(x, node, undefined, ["wui-list-item__name", "wui-poster-card__title"]);
-                },
-                (pl: Place) => {
-                  el(
-                    x,
-                    pl,
-                    "21",
-                    { m: ["span"], sl: ["title"] },
-                    (node: Element) => {
-                      w(x, node, undefined, ["wui-lines"], {
-                        s: { "--wui-lines": x.p("titleLines") },
-                      });
-                    },
-                    (pl: Place) => {
-                      slot(x, pl, "title", (pl: Place) => {
-                        text(x, pl, "23", x.p("title"));
-                      });
-                    },
-                  );
                   if (x.p("selected")) {
                     lit(x, pl, "25", " ");
                     el(
@@ -198,6 +188,66 @@ const family: Family = {
                   }
                 },
               );
+            } else {
+              el(
+                x,
+                pl,
+                "28",
+                { m: ["div"], sl: ["title"] },
+                (node: Element) => {
+                  w(x, node, undefined, ["wui-list-item__name", "wui-poster-card__title"]);
+                },
+                (pl: Place) => {
+                  el(
+                    x,
+                    pl,
+                    "29",
+                    { m: ["span"], sl: ["title"] },
+                    (node: Element) => {
+                      w(x, node, undefined, ["wui-lines"], {
+                        s: { "--wui-lines": x.p("titleLines") },
+                      });
+                    },
+                    (pl: Place) => {
+                      slot(x, pl, "title", (pl: Place) => {
+                        text(x, pl, "31", x.p("title"));
+                      });
+                    },
+                  );
+                  if (x.p("read")) {
+                    lit(x, pl, "33", " ");
+                    el(
+                      x,
+                      pl,
+                      "34",
+                      { m: ["span"] },
+                      (node: Element) => {
+                        w(x, node, undefined, ["wui-sr-only"]);
+                      },
+                      (pl: Place) => {
+                        text(x, pl, "35", feedCardStrings.read);
+                      },
+                    );
+                  } else {
+                  }
+                  if (x.p("selected")) {
+                    lit(x, pl, "37", " ");
+                    el(
+                      x,
+                      pl,
+                      "38",
+                      { m: ["span"] },
+                      (node: Element) => {
+                        w(x, node, undefined, ["wui-sr-only"]);
+                      },
+                      (pl: Place) => {
+                        text(x, pl, "39", listItemStrings.selected);
+                      },
+                    );
+                  } else {
+                  }
+                },
+              );
               hide(x, [["button", "link"]]);
             }
             hide(x, [["a", "link"]]);
@@ -205,20 +255,20 @@ const family: Family = {
           el(
             x,
             pl,
-            "28",
+            "40",
             { m: ["div"] },
             (node: Element) => {
               w(x, node, undefined, ["wui-poster-card__drawn"], { a: { "aria-hidden": "true" } });
             },
             (pl: Place) => {
-              text(x, pl, "29", x.p("title"));
+              text(x, pl, "41", x.p("title"));
             },
           );
           if (slotted(x, "picture")) {
             el(
               x,
               pl,
-              "31",
+              "43",
               { m: ["div"], sl: ["picture"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__picture"]);
@@ -233,7 +283,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "34",
+              "46",
               { m: ["div"], sl: ["stills"], r: "stills" },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__stills"], { a: { tabIndex: -1 } });
@@ -248,21 +298,21 @@ const family: Family = {
             el(
               x,
               pl,
-              "37",
+              "49",
               { m: ["div"], sl: ["badge"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__badge"]);
               },
               (pl: Place) => {
                 slot(x, pl, "badge", (pl: Place) => {
-                  text(x, pl, "39", x.p("badge"));
+                  text(x, pl, "51", x.p("badge"));
                 });
               },
             );
           } else {
           }
           if (x.p("progress") !== undefined) {
-            el(x, pl, "41", { m: ["div"] }, (node: Element) => {
+            el(x, pl, "53", { m: ["div"] }, (node: Element) => {
               w(x, node, undefined, ["wui-poster-card__progress"], {
                 a: {
                   role: "progressbar",
@@ -286,7 +336,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "43",
+              "55",
               { m: ["div"], sl: ["action"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__action"]);
@@ -301,7 +351,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "46",
+              "58",
               { m: ["div"], sl: ["controls"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__controls"]);
@@ -316,7 +366,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "49",
+              "61",
               { m: ["div"], sl: ["aside"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__aside"]);
@@ -331,7 +381,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "52",
+              "64",
               { m: ["div"], sl: ["default"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__lines"]);
@@ -346,13 +396,13 @@ const family: Family = {
             el(
               x,
               pl,
-              "55",
+              "67",
               { m: ["div"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__description"]);
               },
               (pl: Place) => {
-                text(x, pl, "56", x.p("description"));
+                text(x, pl, "68", x.p("description"));
               },
             );
           } else {
@@ -361,7 +411,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "58",
+              "70",
               { m: ["div"], sl: ["trailing"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__trailing"]);
@@ -385,6 +435,8 @@ const family: Family = {
       titleLines: [4, 2],
       titleRoom: [4],
       showAction: [1, false],
+      read: [1, false],
+      lift: [1, false],
       titleAt: [2, "below"],
       description: [2],
       ratio: [6],
@@ -482,6 +534,12 @@ export class WuiPosterCardElement extends WuiElement<WuiPosterCardEventMap> {
    * says what a press on the cover does.
    */
   declare showAction: boolean;
+
+  /** Whether it was opened before: its title is fainter. */
+  declare read: boolean;
+
+  /** Its cover rises a little under a pointer. */
+  declare lift: boolean;
 
   /** Where the title stands: below the cover, or on its lower end. */
   declare titleAt: "below" | "on";

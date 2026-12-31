@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-bar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 7f41ffa5a855788d
+// @generated 2fa000ffb67746c5
 import { mediaBarStrings, readDirection } from "@weiui/core";
 import { createMediaBarController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
@@ -305,7 +305,9 @@ const family: Family = {
                     max: x.p("duration"),
                     rate: x.p("rate") ?? 0,
                     readOnly: !ls(x, "seek"),
-                    formatValueText: (...a: unknown[]) => x.c.formatTime?.(...a),
+                    trackKey: x.p("trackKey"),
+                    formatValueText: (...a: unknown[]) => x.c.formatValueText?.(...a),
+                    formatHint: (...a: unknown[]) => x.c.formatTime?.(...a),
                     showTooltip: ls(x, "seek"),
                   },
                   {
@@ -328,6 +330,8 @@ const family: Family = {
       position: [4],
       duration: [4],
       rate: [4, 0],
+      trackKey: [6],
+      formatValueText: [16],
       title: [2],
       description: [2],
       openLabel: [2],
@@ -366,6 +370,10 @@ const family: Family = {
       position: () => x.p("position"),
       duration: () => x.p("duration"),
       rate: () => x.p("rate"),
+      trackKey: () => x.p("trackKey"),
+      get formatValueText() {
+        return x.p("formatValueText");
+      },
       get onPrevious() {
         return ls(x, "previous") ? (d?: unknown) => x.emit("previous", d) : undefined;
       },
@@ -397,6 +405,14 @@ export class WuiMediaBarElement extends WuiElement<WuiMediaBarEventMap> {
 
   /** How fast it goes: 1 while it plays, 0 while it stands. */
   declare rate: number;
+
+  /**
+   * Which one plays: with another the clock is set anew, though it begins where the last one did.
+   */
+  declare trackKey: string | number | undefined;
+
+  /** A time on its line as a screen reader says it: "1 minute 24 of 3 minutes 58". */
+  declare formatValueText: ((seconds: number) => string) | undefined;
 
   /** What plays. */
   declare mediaTitle: string | undefined;

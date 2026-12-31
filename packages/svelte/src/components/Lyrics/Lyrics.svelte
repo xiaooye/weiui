@@ -1,8 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/lyrics.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a5d3430b420461ad -->
+<!-- @generated c0037fe1ca83db36 -->
 <!--
 @component
-The words of a song in the height it is given: the line that is sung stays where the eye is until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new position only as the song starts, stops or jumps, and another key for another song.
+The words of a song in the height it is given: the line that is sung stays where the eye is until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new position only as the song starts, stops or jumps, and another `trackKey` for another song.
 -->
 <script lang="ts">
 import { createLyricsController, lyricsStrings as lyricsDefaults } from "@weiui/core";
@@ -17,6 +17,7 @@ let {
   lines,
   position,
   rate = 0,
+  trackKey,
   offset = 0,
   eye = 0.4,
   label,
@@ -36,6 +37,7 @@ const binding = bindController(() =>
     lines: () => lines,
     position: () => position,
     rate: () => rate,
+    trackKey: () => trackKey,
     offset: () => offset,
     eye: () => eye,
     label: () => label,
@@ -63,6 +65,7 @@ useSync(
   () => foundLine,
   () => binding.controller.showFound(),
 );
+export const resume = binding.controller.resume;
 </script>
 
 <div

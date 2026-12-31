@@ -113,6 +113,7 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
   "media-viewer": {
     track: "stage",
     ground: "backdrop",
+    thumb: "rail",
     column: "stage",
     space: "column",
     cells: "overview",

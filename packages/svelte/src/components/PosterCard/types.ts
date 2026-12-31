@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/poster-card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7cc5c144be229cf1
+// @generated e82646eedc2ccaed
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -20,6 +20,8 @@ export interface PosterCardProps
     | "titleLines"
     | "titleRoom"
     | "showAction"
+    | "read"
+    | "lift"
     | "titleAt"
     | "description"
     | "ratio"
@@ -57,6 +59,10 @@ export interface PosterCardProps
    * says what a press on the cover does.
    */
   showAction?: boolean;
+  /** Whether it was opened before: its title is fainter. */
+  read?: boolean;
+  /** Its cover rises a little under a pointer. */
+  lift?: boolean;
   /** Where the title stands: below the cover, or on its lower end. */
   titleAt?: "below" | "on";
   /** One line of small text under the title. */

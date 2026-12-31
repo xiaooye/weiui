@@ -1112,6 +1112,7 @@ MediaViewerController.getPictureProps	getPictureProps(page: ViewerPage): WeiDOMP
 MediaViewerController.getPlace	getPlace(): ViewerPlaceNow | undefined
 MediaViewerController.getPlayProps	getPlayProps(): WeiDOMProps
 MediaViewerController.getPreviousProps	getPreviousProps(): WeiDOMProps
+MediaViewerController.getRailProps	getRailProps(): WeiDOMProps
 MediaViewerController.getRetryProps	getRetryProps(page: ViewerPage): WeiDOMProps
 MediaViewerController.getRevision	getRevision(): string
 MediaViewerController.getRootProps	getRootProps(): WeiDOMProps
@@ -1197,6 +1198,7 @@ MediaViewerState.overview	overview: boolean
 MediaViewerState.pane	pane: number
 MediaViewerState.panes	panes: number
 MediaViewerState.playing	playing: boolean
+MediaViewerState.rail	rail: { readonly from: number; readonly to: number; } | undefined
 MediaViewerState.scale	scale: number
 MediaViewerState.scrub	scrub: number | undefined
 MenuAction	interface MenuAction<Icon = any>

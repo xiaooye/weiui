@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 3de23d7793135ccf
+// @generated 1279c4a31aff25a7
 import {
   announceFormValue,
   cssLength,
@@ -249,7 +249,7 @@ const family: Family = {
                             }
                             if (x.p("showTooltip")) {
                               el(x, pl, "26", { m: ["span"] }, undefined, (pl: Place) => {
-                                text(x, pl, "27", x.c.formatValue?.(x.c.getHintValue?.()));
+                                text(x, pl, "27", x.c.formatHint?.(x.c.getHintValue?.()));
                               });
                             } else {
                             }
@@ -459,7 +459,9 @@ const family: Family = {
       buffered: [4],
       marks: [24],
       rate: [4],
+      trackKey: [6],
       formatValueText: [16],
+      formatHint: [16],
       mediaTime: [16],
       lineWidth: [6],
       handleSize: [6],
@@ -586,12 +588,16 @@ const family: Family = {
       buffered: () => x.p("buffered"),
       marks: () => x.p("marks"),
       rate: () => x.p("rate"),
+      trackKey: () => x.p("trackKey"),
       showHint: () => slotted(x, "hint") || x.p("showTooltip"),
       label: () => x.p("label") ?? attr(x, "aria-label"),
       labelledBy: () => attr(x, "aria-labelledby"),
       describedBy: () => attr(x, "aria-describedby"),
       get formatValueText() {
         return x.p("formatValueText");
+      },
+      get formatHint() {
+        return x.p("formatHint");
       },
       measure: measureElement,
       direction: readDirection,
@@ -663,8 +669,17 @@ export class WuiSliderElement extends WuiFormElement<WuiSliderEventMap> {
    */
   declare rate: number | undefined;
 
+  /**
+   * What goes along the line, for a line with a `rate`: something else begins at `value`, though
+   * that and its length are what they were.
+   */
+  declare trackKey: string | number | undefined;
+
   /** The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone. */
   declare formatValueText: ((value: number) => string) | undefined;
+
+  /** The words for the value under the pointer over a line. */
+  declare formatHint: ((value: number) => string) | undefined;
 
   /** 在定位容器或 Image 图层底部叠放单值 line 滑块。传入时间格式化函数，指向、拖动或键盘聚焦时显示当前位置和总时长。读屏文字由 formatValueText 指定。 */
   declare mediaTime: ((value: number) => string) | undefined;

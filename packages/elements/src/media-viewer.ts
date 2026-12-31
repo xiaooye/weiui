@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 6389aafa19784f32
+// @generated 961410290797a07f
 import {
   cssLength,
   type MediaViewerController,
@@ -78,12 +78,7 @@ const family: Family = {
             x,
             node,
             x.c.getRootProps?.(),
-            [
-              "wui-media-viewer",
-              "dark",
-              x.p("framed") ? "wui-media-viewer--framed" : undefined,
-              x.p("rail") ? "wui-media-viewer--railed" : undefined,
-            ],
+            ["wui-media-viewer", "dark", x.p("framed") ? "wui-media-viewer--framed" : undefined],
             { s: { "--wui-media-viewer-row-gap": cssLength(x.p("stripGap") as never) } },
           );
         },
@@ -623,6 +618,7 @@ const family: Family = {
             {
               m: ["div"],
               q: [
+                ["div", "rail"],
                 ["button", "thumb"],
                 ["input", "scrub"],
               ],
@@ -643,6 +639,7 @@ const family: Family = {
                 };
                 each8(x, pl, "76", x.c.getCurrent?.());
                 hide(x, [
+                  ["div", "rail"],
                   ["button", "thumb"],
                   ["input", "scrub"],
                 ]);
@@ -686,67 +683,87 @@ const family: Family = {
                     x,
                     pl,
                     "86",
-                    { m: ["div"], q: [["button", "thumb"]], sl: ["thumb"] },
+                    { m: ["div", "rail"], q: [["button", "thumb"]], sl: ["thumb"] },
                     (node: Element) => {
-                      w(x, node, undefined, ["wui-media-viewer__rail"]);
+                      w(x, node, x.c.getRailProps?.(), ["wui-media-viewer__rail"]);
                     },
                     (pl: Place) => {
-                      const each10 = (x: X, pl: Place, k: string, of: unknown): void => {
-                        for (const v of list(of)) {
-                          const x10 = x.at(
-                            new Map<string, unknown>([...(x.i ?? []), ["small", v]]),
-                          );
-                          const k10 = JSON.stringify((it(x10, "small") as unknown as Dyn)?.key);
-                          el(
-                            x10,
-                            pl,
-                            `${k}.${k10}.88`,
-                            { m: ["button", "thumb"], sl: ["thumb"] },
-                            (node: Element) => {
-                              w(x10, node, x10.c.getThumbProps?.(it(x10, "small")), [
-                                "wui-media-viewer__thumb",
-                              ]);
-                            },
-                            (pl: Place) => {
-                              if (slotted(x10, "thumb")) {
-                              } else {
-                                if (
-                                  ((it(x10, "small") as unknown as Dyn)?.item as unknown as Dyn)
-                                    ?.thumbnail !== undefined
-                                ) {
-                                  el(x10, pl, `${k}.${k10}.92`, { m: ["img"] }, (node: Element) => {
-                                    w(x10, node, undefined, [], {
-                                      a: {
-                                        src: (
-                                          (it(x10, "small") as unknown as Dyn)
-                                            ?.item as unknown as Dyn
-                                        )?.thumbnail,
-                                        alt: "",
-                                        decoding: "async",
-                                      },
-                                    });
-                                  });
-                                } else {
-                                  text(
-                                    x10,
-                                    pl,
-                                    `${k}.${k10}.93`,
-                                    math("+", (it(x10, "small") as unknown as Dyn)?.index, 1),
-                                  );
-                                }
-                              }
-                            },
-                          );
-                        }
-                      };
-                      each10(x, pl, "87", x.c.getThumbs?.());
+                      el(
+                        x,
+                        pl,
+                        "87",
+                        { m: ["div"], q: [["button", "thumb"]], sl: ["thumb"] },
+                        (node: Element) => {
+                          w(x, node, undefined, ["wui-media-viewer__thumbs"]);
+                        },
+                        (pl: Place) => {
+                          const each10 = (x: X, pl: Place, k: string, of: unknown): void => {
+                            for (const v of list(of)) {
+                              const x10 = x.at(
+                                new Map<string, unknown>([...(x.i ?? []), ["small", v]]),
+                              );
+                              const k10 = JSON.stringify((it(x10, "small") as unknown as Dyn)?.key);
+                              el(
+                                x10,
+                                pl,
+                                `${k}.${k10}.89`,
+                                { m: ["button", "thumb"], sl: ["thumb"] },
+                                (node: Element) => {
+                                  w(x10, node, x10.c.getThumbProps?.(it(x10, "small")), [
+                                    "wui-media-viewer__thumb",
+                                  ]);
+                                },
+                                (pl: Place) => {
+                                  if (slotted(x10, "thumb")) {
+                                  } else {
+                                    if (
+                                      ((it(x10, "small") as unknown as Dyn)?.item as unknown as Dyn)
+                                        ?.thumbnail !== undefined
+                                    ) {
+                                      el(
+                                        x10,
+                                        pl,
+                                        `${k}.${k10}.93`,
+                                        { m: ["img"] },
+                                        (node: Element) => {
+                                          w(x10, node, undefined, [], {
+                                            a: {
+                                              src: (
+                                                (it(x10, "small") as unknown as Dyn)
+                                                  ?.item as unknown as Dyn
+                                              )?.thumbnail,
+                                              alt: "",
+                                              decoding: "async",
+                                            },
+                                          });
+                                        },
+                                      );
+                                    } else {
+                                      text(
+                                        x10,
+                                        pl,
+                                        `${k}.${k10}.94`,
+                                        math("+", (it(x10, "small") as unknown as Dyn)?.index, 1),
+                                      );
+                                    }
+                                  }
+                                },
+                              );
+                            }
+                          };
+                          each10(x, pl, "88", x.c.getThumbs?.());
+                        },
+                      );
                     },
                   );
                 } else {
-                  hide(x, [["button", "thumb"]]);
+                  hide(x, [
+                    ["div", "rail"],
+                    ["button", "thumb"],
+                  ]);
                 }
                 if (x.p("scrubber")) {
-                  el(x, pl, "95", { m: ["input", "scrub"] }, (node: Element) => {
+                  el(x, pl, "96", { m: ["input", "scrub"] }, (node: Element) => {
                     w(x, node, x.c.getScrubProps?.(), ["wui-media-viewer__scrub"]);
                   });
                 } else {
@@ -759,7 +776,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "97",
+              "98",
               {
                 m: ["div", "overview"],
                 q: [
@@ -776,7 +793,7 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "98",
+                  "99",
                   { m: ["div", "cells"], q: [["button", "cell"]], sl: ["cell"] },
                   (node: Element) => {
                     w(x, node, x.c.getCellsProps?.(), ["wui-media-viewer__cells"]);
@@ -789,7 +806,7 @@ const family: Family = {
                         el(
                           x11,
                           pl,
-                          `${k}.${k11}.100`,
+                          `${k}.${k11}.101`,
                           { m: ["button", "cell"], sl: ["cell"] },
                           (node: Element) => {
                             w(x11, node, x11.c.getCellProps?.(it(x11, "place")), [
@@ -803,7 +820,7 @@ const family: Family = {
                                 ((it(x11, "place") as unknown as Dyn)?.item as unknown as Dyn)
                                   ?.thumbnail !== undefined
                               ) {
-                                el(x11, pl, `${k}.${k11}.104`, { m: ["img"] }, (node: Element) => {
+                                el(x11, pl, `${k}.${k11}.105`, { m: ["img"] }, (node: Element) => {
                                   w(x11, node, undefined, [], {
                                     a: {
                                       src: (
@@ -820,7 +837,7 @@ const family: Family = {
                             el(
                               x11,
                               pl,
-                              `${k}.${k11}.105`,
+                              `${k}.${k11}.106`,
                               { m: ["span"] },
                               (node: Element) => {
                                 w(x11, node, undefined, ["wui-media-viewer__number"]);
@@ -829,7 +846,7 @@ const family: Family = {
                                 text(
                                   x11,
                                   pl,
-                                  `${k}.${k11}.106`,
+                                  `${k}.${k11}.107`,
                                   x11.c.getCellNumber?.(it(x11, "place")),
                                 );
                               },
@@ -838,7 +855,7 @@ const family: Family = {
                         );
                       }
                     };
-                    each11(x, pl, "99", x.c.getCells?.());
+                    each11(x, pl, "100", x.c.getCells?.());
                   },
                 );
               },
@@ -930,6 +947,7 @@ const family: Family = {
       caption: [["div", "root", 1]],
       thumb: [
         ["button", "thumb"],
+        ["div", "rail"],
         ["div", "root", 1],
       ],
       cell: [
@@ -960,6 +978,7 @@ const family: Family = {
       ["button", "close"],
       ["button", "previous"],
       ["button", "next"],
+      ["div", "rail"],
       ["button", "thumb"],
       ["input", "scrub"],
       ["div", "overview"],
@@ -981,6 +1000,7 @@ const family: Family = {
     "picture",
     "play",
     "previous",
+    "rail",
     "retry",
     "root",
     "scrub",
@@ -1146,7 +1166,10 @@ export class WuiMediaViewerElement extends WuiElement<WuiMediaViewerEventMap> {
   /** The room between the pictures of a strip; a number is pixels. */
   declare stripGap: string | number | undefined;
 
-  /** Shows a rail of small pictures, those near the one that is looked at. */
+  /**
+   * Shows a rail of small pictures, the one that is looked at in its middle: a finger or the
+   * wheel goes along all of them.
+   */
   declare rail: boolean;
 
   /** Shows a line to go along all pictures on, for more than a few. */
