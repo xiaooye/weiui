@@ -918,9 +918,13 @@ function useFilled(node: GenNode, scope: Scope | undefined): string {
       .filter(([, ids]) =>
         ids.some((id) => {
           const child = nodes.get(id);
-          return (
-            child !== undefined && (child.each !== undefined || isShown(child, scope, context))
-          );
+          if (child === undefined) return false;
+          if (child.each === undefined) return isShown(child, scope, context);
+          if (child.each.empty !== undefined) return true;
+          const { keys, keyPointer } = readList(child, scope, context.env(context.data.get()));
+          return child.when === undefined
+            ? keys.length > 0
+            : keys.some((key) => isShown(child, itemScope(child, key, keyPointer, scope), context));
         }),
       )
       .map(([slot]) => slot)

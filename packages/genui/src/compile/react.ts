@@ -117,7 +117,11 @@ function attribute({ name, value }: Prop): Doc {
 /** Elements inside an expression. */
 function drawn(value: Value): Doc {
   if (value.kind === "view") return asCode(value.views);
-  if (value.kind === "draw") return ["() => ", arrowBody(value.views)];
+  if (value.kind === "draw") {
+    const draw: Doc = ["() => ", arrowBody(value.views)];
+    if (value.test === undefined || value.other === undefined) return draw;
+    return [value.test, " ? ", draw, " : ", valueCode(value.other, drawn)];
+  }
   if (value.kind !== "row") return "undefined";
   return [
     "({ index }) => {",

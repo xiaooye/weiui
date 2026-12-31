@@ -112,7 +112,13 @@ export type Value =
   /** A function: what the user did, or what the component draws. */
   | { readonly kind: "handler"; readonly param?: string; readonly body: readonly Doc[] }
   /** Elements drawn on demand. */
-  | { readonly kind: "draw"; readonly views: readonly View[] }
+  | {
+      readonly kind: "draw";
+      readonly views: readonly View[];
+      /** While this does not hold, `other` is given instead. */
+      readonly test?: string;
+      readonly other?: Value;
+    }
   /** The row at `index` of `list`, its item named `item`. */
   | {
       readonly kind: "row";
@@ -198,6 +204,41 @@ function countOf(views: readonly View[]): string {
   }
   if (fixed > 0 || counted.length === 0) counted.push(String(fixed));
   return counted.join(" + ");
+}
+
+/** When `view` draws something; `undefined` when it always does. */
+function testOf(view: View): string | undefined {
+  if (view.kind === "if") return view.other.length === 0 ? view.test : undefined;
+  if (view.kind === "presence" && view.when !== undefined)
+    return view.when.test === "true" ? undefined : view.when.test;
+  const each = view.kind === "each" ? view : view.kind === "presence" ? view.each : undefined;
+  if (each === undefined) return undefined;
+  const test =
+    view.kind === "each"
+      ? view.body.kind === "if"
+        ? view.body.test
+        : undefined
+      : view.kind === "presence"
+        ? view.each?.test
+        : undefined;
+  if (test === undefined) return `${each.list}.length > 0`;
+  const params = `${each.item}${each.index === undefined || !mentions(test, each.index) ? "" : `, ${each.index}`}`;
+  return `${each.list}.some((${params}) => ${test})`;
+}
+
+/** What fills a slot: nothing at all, and so no place kept for it, while none of it is there. */
+function filling(views: readonly View[]): readonly View[] {
+  const [only] = views;
+  if (views.length === 0 || (views.length === 1 && only?.kind === "if")) return views;
+  const tests = views.map(testOf);
+  // One of a pair, this or not this, is always there.
+  if (tests.some((test) => test === undefined || tests.includes(`!${test}`))) return views;
+  const each = [...new Set(tests as string[])];
+  const test =
+    each.length === 1
+      ? (each[0] as string)
+      : each.map((one) => (/ \?\??\s/.test(one) ? `(${one})` : one)).join(" || ");
+  return [{ kind: "if", test, yes: views, other: [] }];
 }
 
 /** Whether what `view` prints names `name`. */
@@ -491,7 +532,7 @@ export function build(
       }
     }
     for (const [slot, ids] of Object.entries(node.slots)) {
-      out.set(slot, { kind: "view", views: ids.flatMap((id) => place(id, scope, flow)) });
+      out.set(slot, { kind: "view", views: filling(ids.flatMap((id) => place(id, scope, flow))) });
     }
     return out;
   };
@@ -826,12 +867,15 @@ export function build(
         if (image.length > 0 && !image.some(([key]) => key === "alt"))
           image.push(["alt", text("")]);
         interactive ||= picture !== undefined;
+        const other: Value = image.length === 0 ? code("null") : { kind: "object", entries: image };
+        const pictured = picture?.kind === "view" ? picture.views : undefined;
+        const [lone] = pictured ?? [];
         const value: Value =
-          picture?.kind === "view"
-            ? { kind: "draw", views: picture.views }
-            : image.length === 0
-              ? code("null")
-              : { kind: "object", entries: image };
+          pictured === undefined
+            ? other
+            : pictured.length === 1 && lone?.kind === "if" && lone.other.length === 0
+              ? { kind: "draw", views: lone.yes, test: lone.test, other }
+              : { kind: "draw", views: pictured };
         return drawn(
           [{ name: "image", value }, ...rest(), ...events(), ...attributes],
           childrenOf(node, scope, flow),
@@ -948,7 +992,7 @@ export function build(
       });
     }
     for (const [slot, ids] of Object.entries(node.slots)) {
-      const views = ids.flatMap((id) => place(id, scope, flow));
+      const views = filling(ids.flatMap((id) => place(id, scope, flow)));
       params.push({ name: slot, value: { kind: "view", views } });
     }
     return {
