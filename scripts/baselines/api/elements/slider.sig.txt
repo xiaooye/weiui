@@ -9,6 +9,7 @@ WuiSliderElement.label	label: string | undefined
 WuiSliderElement.lineWidth	lineWidth: string | number | undefined
 WuiSliderElement.marks	marks: readonly SliderSegment[] | undefined
 WuiSliderElement.max	max: number
+WuiSliderElement.mediaTime	mediaTime: ((value: number) => string) | undefined
 WuiSliderElement.min	min: number
 WuiSliderElement.name	name: string | undefined
 WuiSliderElement.orientation	orientation: SliderOrientation

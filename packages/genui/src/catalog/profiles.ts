@@ -63,6 +63,8 @@ export interface ComponentProfile extends PropDecisions {
    * date, or a range `{ start, end }` in range mode.
    */
   readonly range?: string;
+  /** The state's type, where no specification holds it. */
+  readonly stateType?: PropType;
   readonly children: ChildrenRule;
   readonly accepts?: readonly string[];
   /**

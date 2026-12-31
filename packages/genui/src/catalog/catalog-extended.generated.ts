@@ -772,7 +772,7 @@ export const extendedCatalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           description: "Its size.",
           source: "runtime",
@@ -831,7 +831,7 @@ export const extendedCatalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -1682,8 +1682,8 @@ export const extendedCatalogData: CatalogData = {
           type: {
             type: "string",
           },
-          description: "Helper text shown under the drop zone's label.",
-          source: "runtime",
+          description: "What stands under its label in the drop zone, said after that.",
+          source: "spec",
         },
         name: {
           type: {

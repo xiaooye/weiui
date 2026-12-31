@@ -10,7 +10,15 @@
  */
 
 import { LINK_REL } from "@weiui/core/ai/links";
-import type { ComponentType, CSSProperties, ReactNode } from "react";
+import {
+  type ComponentType,
+  type CSSProperties,
+  cloneElement,
+  createContext,
+  isValidElement,
+  type ReactNode,
+  useContext,
+} from "react";
 import { fromLocalDate, isDateRange, toLocalDate } from "../dates";
 import type { GenEvent, GenNode, JsonObject, JsonValue } from "../format";
 import type { CollectedItem } from "../instances";
@@ -96,6 +104,17 @@ export interface AdapterProps {
    * element at the end of its region such content renders into, `null` until it is there.
    */
   readonly container: HTMLElement | null | undefined;
+  /** In a view, a VirtualList's rows: how many, and each drawn by its place. */
+  readonly rows?: Rows | undefined;
+  /** In a view, the application's own components by the names a Block gives. */
+  readonly blocks?: Readonly<Record<string, AnyComponent>> | undefined;
+}
+
+export interface Rows {
+  readonly keys: readonly string[];
+  readonly draw: (index: number) => ReactNode;
+  /** What stands in the list's place when it is empty. */
+  readonly empty: ReactNode;
 }
 
 /** What GenUI's form check found: the values to submit, or the errors that stop it. */
@@ -166,6 +185,10 @@ const optionsOf = (items: readonly CollectedItem[]) =>
  * unless the node has a layout: then it is the node's box, the component laid out inside it.
  */
 export function Contents({ attrs, children }: { attrs: NodeAttrs; children: ReactNode }) {
+  // A view has no element its document does not say: what goes on the node goes on the component.
+  if (useContext(BareContext)) {
+    return isValidElement(children) ? cloneElement(children, attrs as object) : children;
+  }
   const { "aria-invalid": invalid, style, ...rest } = attrs;
   return (
     <div
@@ -178,6 +201,8 @@ export function Contents({ attrs, children }: { attrs: NodeAttrs; children: Reac
   );
 }
 const CONTENTS = { display: "contents" } as const;
+/** Set in a view (`GenView`): no element of GenUI's own around a component that takes none. */
+export const BareContext = createContext(false);
 
 /** A date state as a component takes it: one `Date`, or the two ends of a range. */
 function dateProps(value: JsonValue | undefined, range: boolean, set: (value: JsonValue) => void) {

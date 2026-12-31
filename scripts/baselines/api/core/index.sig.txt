@@ -940,6 +940,7 @@ ImageOptions.loading	loading?: Live<"lazy" | "eager">
 ImageOptions.now	now?: () => number
 ImageOptions.onBadge	onBadge?: () => void
 ImageOptions.onRetry	onRetry?: () => void
+ImageOptions.placeholder	placeholder?: Live<string | undefined>
 ImageOptions.position	position?: Live<string | undefined>
 ImageOptions.priority	priority?: Live<boolean>
 ImageOptions.ratio	ratio?: Live<number | string | undefined>
@@ -2506,6 +2507,7 @@ mergeStrings	function mergeStrings(base: WeiStrings, override: WeiStringsOverrid
 mergeStrings#2	function mergeStrings(base: WeiStringsOverride | undefined, override: WeiStringsOverride | undefined): WeiStringsOverride | undefined
 messageOf	function messageOf(given: boolean | string | null | undefined): string | undefined
 moveFocusByKey	function moveFocusByKey<Target extends FocusTarget>(event: FocusKeyEvent & { target?: unknown; }, targets: readonly Target[], options?: "horizontal" | "vertical" | MoveFocusOptions): Target | undefined
+movedBy	const movedBy: (view: Element) => number
 multiSelectStrings	const multiSelectStrings: MultiSelectStrings
 nameColorOf	function nameColorOf(name: string): NameColor
 nextFocusIndex	function nextFocusIndex(current: number, count: number, direction: 1 | -1, loop?: boolean): number

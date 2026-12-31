@@ -1,5 +1,6 @@
 Stack.paddingInline: the node's `layout.padding` says it
 Stack.paddingBlock: the node's `layout.padding` says it
+Stack.at: a node's `at` says it
 Stack.tone: it is for what lies over a picture, and a document lays nothing over one
 Stack.children: a node's children are its `children`
 Stack.asChild: clones a child element, and a document has none
@@ -10,6 +11,7 @@ Grid.autoColumns: a free CSS string: a document never writes CSS
 Grid.autoRows: a free CSS string: a document never writes CSS
 Grid.paddingInline: the node's `layout.padding` says it
 Grid.paddingBlock: the node's `layout.padding` says it
+Grid.at: a node's `at` says it
 Grid.children: a node's children are its `children`
 Grid.asChild: clones a child element, and a document has none
 Container.children: a node's children are its `children`
@@ -127,6 +129,7 @@ Slider.buffered: a line is a player's: a document plays nothing
 Slider.marks: a line is a player's: a document plays nothing
 Slider.rate: a line is a player's: a document plays nothing
 Slider.formatValueText: a function
+Slider.mediaTime: a function
 Slider.lineWidth: a line is a player's: a document plays nothing
 Slider.handleSize: a line is a player's: a document plays nothing
 Slider.form: names a form element of the host page

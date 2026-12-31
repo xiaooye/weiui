@@ -11,6 +11,8 @@ import {
 import {
   Component,
   cloneElement,
+  createElement,
+  forwardRef,
   type ReactElement,
   type Ref,
   useLayoutEffect,
@@ -123,15 +125,16 @@ export interface ShiftProps {
   children: ReactElement<{ ref?: Ref<HTMLElement> }>;
 }
 
-/**
- * Around one element: as an update moves that element's children, those that stay glide from where
- * they were to where they are now. One on its way goes on from where it is. Nothing moves so under
- * reduced motion.
- */
-export class Shift extends Component<ShiftProps> {
+interface ShiftingProps extends ShiftProps {
+  outerRef: Ref<HTMLElement>;
+}
+
+/** A class: only one is told just before React changes the page (`getSnapshotBeforeUpdate`). */
+class Shifting extends Component<ShiftingProps> {
   private node: HTMLElement | null = null;
   private shift: { node: HTMLElement; run: ReturnType<typeof createShift> } | undefined;
   private childRef: Ref<HTMLElement> | undefined;
+  private outerRef: Ref<HTMLElement> | undefined;
   private readonly own = (node: HTMLElement | null) => {
     this.node = node;
   };
@@ -161,12 +164,22 @@ export class Shift extends Component<ShiftProps> {
   }
 
   override render() {
-    const { children } = this.props;
+    const { children, outerRef } = this.props;
     const childRef = children.props.ref;
-    if (childRef !== this.childRef) {
+    if (childRef !== this.childRef || outerRef !== this.outerRef) {
       this.childRef = childRef;
-      this.ref = mergeRefs(this.own, childRef);
+      this.outerRef = outerRef;
+      this.ref = mergeRefs(this.own, childRef, outerRef);
     }
     return cloneElement(children, { ref: this.ref });
   }
 }
+
+/**
+ * Around one element: as an update moves that element's children, those that stay glide from where
+ * they were to where they are now. One on its way goes on from where it is. Nothing moves so under
+ * reduced motion. Its `ref` is the element.
+ */
+export const Shift = forwardRef<HTMLElement, ShiftProps>(function Shift({ children }, ref) {
+  return createElement(Shifting, { outerRef: ref, children });
+});

@@ -19,9 +19,9 @@
  * locale.
  */
 
-import { isCalendarDate } from "./dates";
 import { type GenError, genError, type JsonObject, type JsonValue, UNSAFE_KEYS } from "./format";
-import { hasOwn, isPlainObject, jsonEqual } from "./json";
+import { defineOwn, hasOwn, isPlainObject, jsonEqual } from "./json";
+import { formatDate, formatList, formatNumber, formatRelative, plural } from "./ops";
 import { type DataRef, parseRef, resolveRef, type Scope } from "./refs";
 
 /* ---------------------------------------------------------------------------------------------
@@ -113,6 +113,8 @@ export interface ExprContext {
   readonly timeZone?: string;
   /** The longest text an expression may give. */
   readonly maxString: number;
+  /** Steps it may take. @default EVALUATION_BUDGET */
+  readonly budget?: number;
 }
 
 class OverBudget extends Error {}
@@ -124,7 +126,7 @@ interface Run {
 
 const step = (run: Run, count = 1) => {
   run.steps += count;
-  if (run.steps > EVALUATION_BUDGET) throw new OverBudget();
+  if (run.steps > (run.context.budget ?? EVALUATION_BUDGET)) throw new OverBudget();
 };
 
 const num = (value: JsonValue | undefined): number | undefined =>
@@ -139,17 +141,6 @@ function plain(value: JsonValue | undefined): string {
   return "";
 }
 
-/* Intl formatters are costly to build: a few are kept, by locale and options. */
-const formatters = new Map<string, unknown>();
-function cached<T>(key: string, make: () => T): T {
-  const found = formatters.get(key);
-  if (found !== undefined) return found as T;
-  const made = make();
-  if (formatters.size >= 64) formatters.delete(formatters.keys().next().value as string);
-  formatters.set(key, made);
-  return made;
-}
-
 /** `locale` if it is a valid BCP 47 tag, canonicalized; else `undefined`. */
 export function canonicalLocale(locale: unknown): string | undefined {
   if (typeof locale !== "string" || locale.length === 0 || locale.length > 64) return undefined;
@@ -158,23 +149,6 @@ export function canonicalLocale(locale: unknown): string | undefined {
   } catch {
     return undefined;
   }
-}
-
-function toDate(value: JsonValue | undefined): Date | undefined {
-  let time: number;
-  if (typeof value === "number") time = value;
-  else if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) time = Date.parse(value);
-  else return undefined;
-  if (!Number.isFinite(time) || Math.abs(time) > 8.64e15) return undefined;
-  return new Date(time);
-}
-
-function formatNumber(value: number, options: JsonObject, context: ExprContext): string {
-  const key = `n|${context.locale}|${JSON.stringify(options)}`;
-  return cached(
-    key,
-    () => new Intl.NumberFormat(context.locale, options as Intl.NumberFormatOptions),
-  ).format(value);
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -628,10 +602,8 @@ const OPS: Readonly<Record<string, OpDef>> = {
     gives: STRING | NULL,
     options: NUMBER_OPTIONS,
     probe: (options) => new Intl.NumberFormat("en", options as Intl.NumberFormatOptions),
-    run: ([value], context, options) => {
-      const n = num(value);
-      return n === undefined ? null : formatNumber(n, options, context);
-    },
+    run: ([value], context, options) =>
+      formatNumber(num(value), context.locale, options as Intl.NumberFormatOptions) ?? null,
   },
   formatDate: {
     description: "a date (ISO 8601 text, or milliseconds) for people, in the document's locale",
@@ -641,21 +613,13 @@ const OPS: Readonly<Record<string, OpDef>> = {
     gives: STRING | NULL,
     options: DATE_OPTIONS,
     probe: (options) => new Intl.DateTimeFormat("en", options as Intl.DateTimeFormatOptions),
-    run: ([value], context, options) => {
-      const date = toDate(value);
-      if (date === undefined) return null;
-      const all: JsonObject = { ...options };
-      // A calendar date is a day, not an instant: read at UTC midnight, it is shown in UTC so
-      // that no time zone moves it to the day before.
-      if (all.timeZone === undefined && isCalendarDate(value)) all.timeZone = "UTC";
-      if (all.timeZone === undefined && context.timeZone !== undefined)
-        all.timeZone = context.timeZone;
-      const key = `d|${context.locale}|${JSON.stringify(all)}`;
-      return cached(
-        key,
-        () => new Intl.DateTimeFormat(context.locale, all as Intl.DateTimeFormatOptions),
-      ).format(date);
-    },
+    run: ([value], context, options) =>
+      formatDate(
+        typeof value === "number" ? value : text(value),
+        context.locale,
+        options as Intl.DateTimeFormatOptions,
+        context.timeZone,
+      ) ?? null,
   },
   formatRelative: {
     description: 'a distance in time ("in 3 days", "2 hours ago"), in the given unit',
@@ -669,14 +633,12 @@ const OPS: Readonly<Record<string, OpDef>> = {
       style: style("long", "short", "narrow"),
     },
     requires: ["unit"],
-    run: ([value], context, { unit, ...rest }) => {
-      const n = num(value);
-      if (n === undefined) return null;
-      return cached(
-        `r|${context.locale}|${JSON.stringify(rest)}`,
-        () => new Intl.RelativeTimeFormat(context.locale, rest as Intl.RelativeTimeFormatOptions),
-      ).format(n, unit as Intl.RelativeTimeFormatUnit);
-    },
+    run: ([value], context, options) =>
+      formatRelative(
+        num(value),
+        context.locale,
+        options as unknown as Parameters<typeof formatRelative>[2],
+      ) ?? null,
   },
   formatList: {
     description: '"a, b and c", in the document\'s locale',
@@ -688,13 +650,12 @@ const OPS: Readonly<Record<string, OpDef>> = {
       type: style("conjunction", "disjunction", "unit"),
       style: style("long", "short", "narrow"),
     },
-    run: ([list], context, options) => {
-      const items = Array.isArray(list) ? list.map(plain).filter((item) => item !== "") : [];
-      return cached(
-        `l|${context.locale}|${JSON.stringify(options)}`,
-        () => new Intl.ListFormat(context.locale, options as Intl.ListFormatOptions),
-      ).format(items);
-    },
+    run: ([list], context, options) =>
+      formatList(
+        Array.isArray(list) ? list.map(plain) : [],
+        context.locale,
+        options as Intl.ListFormatOptions,
+      ),
   },
   plural: {
     description:
@@ -712,17 +673,8 @@ const OPS: Readonly<Record<string, OpDef>> = {
       other: PLURAL_FORM,
     },
     requires: ["other"],
-    run: ([value], context, forms) => {
-      const n = num(value);
-      if (n === undefined) return null;
-      const category =
-        n === 0 && typeof forms.zero === "string"
-          ? "zero"
-          : cached(`p|${context.locale}`, () => new Intl.PluralRules(context.locale)).select(n);
-      const form = forms[category] ?? forms.other;
-      if (typeof form !== "string") return null;
-      return form.replace(/#/g, formatNumber(n, {}, context));
-    },
+    run: ([value], context, forms) =>
+      plural(num(value), context.locale, forms as { other: string }) ?? null,
   },
 };
 
@@ -788,6 +740,17 @@ export function evaluate(expr: unknown, context: ExprContext): JsonValue {
     return null;
   }
   return fits(value, context.maxString) ? value : null;
+}
+
+/** `value` with every expression in it computed (parameters hold them at any depth). */
+export function computeJson(value: JsonValue, context: ExprContext): JsonValue {
+  if (isComputed(value)) return evaluate(value, context);
+  if (Array.isArray(value)) return value.map((item) => computeJson(item, context));
+  if (!isPlainObject(value)) return value;
+  const out: JsonObject = {};
+  for (const [key, item] of Object.entries(value))
+    defineOwn(out, key, computeJson(item as JsonValue, context));
+  return out;
 }
 
 function fits(value: JsonValue, maxString: number): boolean {
@@ -1065,6 +1028,7 @@ export function maskOfType(type: string): number {
       return STRING | OBJECT;
     case "record":
       return OBJECT;
+    // A union or any JSON: checked by value.
     default:
       return KNOWN;
   }

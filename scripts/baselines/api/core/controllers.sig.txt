@@ -727,6 +727,7 @@ ImageOptions.loading	loading?: Live<"lazy" | "eager">
 ImageOptions.now	now?: () => number
 ImageOptions.onBadge	onBadge?: () => void
 ImageOptions.onRetry	onRetry?: () => void
+ImageOptions.placeholder	placeholder?: Live<string | undefined>
 ImageOptions.position	position?: Live<string | undefined>
 ImageOptions.priority	priority?: Live<boolean>
 ImageOptions.ratio	ratio?: Live<number | string | undefined>
@@ -1838,6 +1839,7 @@ listboxName	function listboxName(content: ListboxContentOptions, control: string
 matchesAccept	function matchesAccept(file: FileInfo, accept: string): boolean
 matchesShortcut	function matchesShortcut(shortcut: string, event: WeiUIEvent, platform?: ShortcutPlatform): boolean
 messageOf	function messageOf(given: boolean | string | null | undefined): string | undefined
+movedBy	const movedBy: (view: Element) => number
 numberInputMode	function numberInputMode(step: number, formatOptions: Intl.NumberFormatOptions | undefined, locale: string): "numeric" | "decimal"
 parseColor	function parseColor(value: string): { hex: string; alpha?: number; } | undefined
 parseShortcut	function parseShortcut(shortcut: string): ParsedShortcut

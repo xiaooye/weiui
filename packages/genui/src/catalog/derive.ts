@@ -13,6 +13,7 @@
 
 import type { ComponentRegistryEntry } from "@weiui/core/registry";
 import type { ComponentSpec } from "@weiui/core/spec";
+import { emitOf } from "../compile/table";
 import {
   type ComponentProfile,
   componentProfiles,
@@ -282,6 +283,7 @@ export const EXCLUDED_PROPS: Readonly<Record<string, string>> = {
   describedBy: "ids in the page belong to the host",
   form: "names a form element of the host page",
   locale: "the document's locale applies",
+  at: "a node's `at` says it",
 };
 
 interface AttributeContext {
@@ -351,7 +353,14 @@ interface EntryInput {
   readonly slots: readonly string[];
   readonly aliases: AliasTable;
   readonly skipped: string[];
+  /** For a view's catalog: props as the component declares them (`host-profiles.ts`). */
+  readonly host?: boolean;
+  /** Names the profile gives itself (`adapterProps`): not derived. */
+  readonly given?: readonly string[];
 }
+
+/** A declared shape no document can hold: code, an element, a file. */
+const CODE = /=>|Ref\b|RefObject|Element|\bFile\b|\bDate\b|Controller|Formatter|Schema/;
 
 /**
  * A catalog entry's props, from its React exports' declared props, by the rules above; and every
@@ -360,7 +369,11 @@ interface EntryInput {
 export function deriveProps(input: EntryInput): {
   readonly props: Record<string, PropDef>;
   readonly considered: ReadonlySet<string>;
+  /** Props that take elements: slots, in a view's catalog. */
+  readonly elements: readonly string[];
 } {
+  const elements: string[] = [];
+  const host = input.host === true;
   const { name, kind, decisions, table, spec, state, aliases, skipped } = input;
   const isPart = kind === "part";
   const exports = reactExports(name, decisions);
@@ -403,8 +416,9 @@ export function deriveProps(input: EntryInput): {
       }
       if (prop.inherited) {
         if (prop.name === "aria-label") {
-          if ((kind !== "control" && decisions.named !== true) || ownLabel) continue;
-          as = "label";
+          if (ownLabel || (!host && kind !== "control" && decisions.named !== true)) continue;
+          // A view gives each prop by its own name.
+          if (!host) as = "label";
         } else if (
           DOM_ATTRIBUTES[prop.name]?.(context) !== true &&
           (isPart || specType(spec, prop.name, aliases) === undefined)
@@ -415,6 +429,7 @@ export function deriveProps(input: EntryInput): {
       if (seen.has(as)) continue;
       seen.add(as);
 
+      if (input.given?.includes(as)) continue;
       const omit = Object.hasOwn(decisions.omit ?? {}, as) ? decisions.omit?.[as] : undefined;
       if (omit !== undefined) omitted.add(as);
       const refusal = Object.hasOwn(EXCLUDED_PROPS, as)
@@ -426,6 +441,31 @@ export function deriveProps(input: EntryInput): {
             : omit;
       if (refusal !== undefined) {
         skip(as, refusal);
+        continue;
+      }
+      if (host) {
+        const type = hostType(prop.shape);
+        if (type === undefined) {
+          skip(as, "code, an element or a file");
+          continue;
+        }
+        if (prop.shape.kind === "node") elements.push(as);
+        const format = Object.hasOwn(FORMATS, as) ? FORMATS[as] : undefined;
+        const description =
+          specType(spec, as, aliases)?.description ?? firstSentence(prop.description);
+        props[as] = {
+          type: format !== undefined && type.type === "string" ? { ...type, format } : type,
+          ...(description === undefined ? {} : { description }),
+          // An element prop may be its slot's: whether it is there is the compiled view's to check.
+          // A list may be its item children's.
+          ...(!prop.optional &&
+          !prop.inherited &&
+          prop.shape.kind !== "node" &&
+          emitOf(name).items?.prop !== as
+            ? { required: true as const }
+            : {}),
+          source: "runtime",
+        };
         continue;
       }
       if (prop.shape.kind === "function") {
@@ -517,6 +557,7 @@ export function deriveProps(input: EntryInput): {
       };
     }
   }
+  if (host) return { props, considered: seen, elements };
   for (const prop of Object.keys(decisions.narrow ?? {})) {
     if (!narrowed.has(prop)) throw new Error(`${name}.${prop}: narrowed, but not a prop`);
   }
@@ -541,10 +582,29 @@ export function deriveProps(input: EntryInput): {
         if (later.has(key)) ordered.label = props.label;
         ordered[key] = prop;
       }
-      return { props: ordered, considered: seen };
+      return { props: ordered, considered: seen, elements };
     }
   }
-  return { props, considered: seen };
+  return { props, considered: seen, elements };
+}
+
+/** A declared shape as a view's document may hold it; `undefined` for code. */
+function hostType(shape: ReactPropShape): PropType | undefined {
+  switch (shape.kind) {
+    case "function":
+      return undefined;
+    case "node":
+      return { type: "string" };
+    case "json": {
+      const [first, ...rest] = shape.alternatives;
+      if (first === undefined) return undefined;
+      return rest.length === 0 ? first : { type: "union", of: shape.alternatives };
+    }
+    case "other":
+      if (/^Date( \| (null|undefined))*$/.test(shape.text))
+        return { type: "string", format: "date" };
+      return CODE.test(shape.text) ? undefined : { type: "json" };
+  }
 }
 
 export interface DerivationInput {
@@ -554,6 +614,8 @@ export interface DerivationInput {
   /** The React exports' declared props (`readReactProps`). */
   readonly react: ReactPropTable;
   readonly profiles?: Readonly<Record<string, ComponentProfile>>;
+  /** Derives a view's catalog (`hostProfiles`). */
+  readonly host?: boolean;
 }
 
 export interface Derivation {
@@ -568,6 +630,7 @@ export function deriveCatalog({
   aliases,
   react,
   profiles = componentProfiles,
+  host = false,
 }: DerivationInput): Derivation {
   const components: CatalogComponentData[] = [];
   const skipped: string[] = [];
@@ -582,7 +645,8 @@ export function deriveCatalog({
     const slots = Object.keys(profile.slots ?? {});
 
     let stateType: PropType | undefined;
-    if (profile.state !== undefined) {
+    if (profile.stateType !== undefined) stateType = profile.stateType;
+    else if (profile.state !== undefined) {
       const state = profile.state;
       const defaultName = `default${state[0]?.toUpperCase()}${state.slice(1)}`;
       const options = spec?.options ?? [];
@@ -608,7 +672,9 @@ export function deriveCatalog({
         stateType = { type: "dateOrRange" };
       }
     }
-    const { props, considered } = deriveProps({
+    const { props, considered, elements } = deriveProps({
+      host,
+      given: Object.keys(profile.adapterProps ?? {}),
       name,
       kind: profile.kind,
       decisions: profile,
@@ -644,6 +710,18 @@ export function deriveCatalog({
     for (const [part, partProfile] of Object.entries(profile.parts ?? {})) {
       if (!entry.parts.includes(part)) throw new Error(`${name}.${part}: not a part of ${name}`);
       const partName = `${name}.${part}`;
+      const derived = deriveProps({
+        host,
+        name: partName,
+        kind: "part",
+        decisions: partProfile,
+        table: react,
+        spec,
+        ...(profile.state === undefined ? {} : { ownerState: profile.state }),
+        slots: [],
+        aliases,
+        skipped,
+      });
       partEntries.push({
         name: partName,
         component: name,
@@ -651,24 +729,14 @@ export function deriveCatalog({
         status: entry.status,
         kind: "part",
         description: partProfile.description,
-        props: deriveProps({
-          name: partName,
-          kind: "part",
-          decisions: partProfile,
-          table: react,
-          spec,
-          ...(profile.state === undefined ? {} : { ownerState: profile.state }),
-          slots: [],
-          aliases,
-          skipped,
-        }).props,
+        props: derived.props,
         children: partProfile.children,
         accepts: [...(partProfile.accepts ?? [])],
         parent:
           partProfile.parent === undefined
             ? exposedParent(name, part, spec, exposed)
             : `${name}.${partProfile.parent}`,
-        slots: {},
+        slots: Object.fromEntries(derived.elements.map((slot) => [slot, ["@flow"]])),
         events: [...(partProfile.events ?? [])],
         ...(partProfile.requires === undefined ? {} : { requires: [...partProfile.requires] }),
       });
@@ -706,7 +774,10 @@ export function deriveCatalog({
       children: profile.children,
       accepts: [...(profile.accepts ?? [])],
       ...(profile.parent === undefined ? {} : { parent: profile.parent }),
-      slots: profile.slots ?? {},
+      slots: {
+        ...profile.slots,
+        ...Object.fromEntries(elements.map((slot) => [slot, ["@flow"]])),
+      },
       events: profile.events ?? [],
       ...(profile.optIn === undefined ? {} : { optIn: { risk: profile.optIn } }),
       ...(profile.reactOnly === true ? { reactOnly: true as const } : {}),

@@ -1,6 +1,8 @@
 WuiProseElement	class WuiProseElement extends WuiElement<WuiProseEventMap>
 WuiProseElement.family	static readonly family: Family
+WuiProseElement.fontFamily	fontFamily: "sans" | "serif" | "mono" | "display" | undefined
 WuiProseElement.indent	indent: boolean
+WuiProseElement.leading	leading: "tight" | "snug" | "normal" | "relaxed" | "loose" | undefined
 WuiProseElement.mark	mark: ProsePhrase | undefined
 WuiProseElement.measure	measure: string | number | undefined
 WuiProseElement.onPhrase	onPhrase: ((index: number, phrase: ProsePhrase) => void) | undefined

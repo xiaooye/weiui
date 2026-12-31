@@ -12,7 +12,7 @@
 
 import type { Catalog } from "./catalog/catalog";
 import type { CatalogComponent } from "./catalog/types";
-import { type ExprContext, evaluate, formOf, truthy } from "./expr";
+import { computeJson, type ExprContext, evaluate, formOf, truthy } from "./expr";
 import {
   type GenBinding,
   type GenError,
@@ -24,7 +24,7 @@ import {
 } from "./format";
 import { defineOwn, isPlainObject, parsePointer } from "./json";
 import { cachedKeys, parseRef, type Resolved, resolveRef, type Scope } from "./refs";
-import { checkValue } from "./validate";
+import { BLOCK, checkValue } from "./validate";
 
 /** What every node of one rendering reads: the data, the language, the user's unbound state. */
 export interface RenderEnv {
@@ -50,6 +50,7 @@ export function contextOf(env: RenderEnv, scope: Scope | undefined, catalog: Cat
     locale: env.locale,
     ...(env.timeZone === undefined ? {} : { timeZone: env.timeZone }),
     maxString: catalog.limits.maxStringLength,
+    ...(catalog.trusted ? { budget: Number.POSITIVE_INFINITY } : {}),
   };
 }
 
@@ -130,6 +131,11 @@ export function resolveNode(
     if (def === undefined) continue;
     if (prop === entry?.state && read.path !== undefined) statePath = read.path;
     if (read.value === undefined || read.value === null) continue;
+    // The application's own data is what its components take: given as it is.
+    if (catalog.trusted) {
+      defineOwn(props, prop, read.value);
+      continue;
+    }
     const checked = checkValue(
       read.value,
       def.type,
@@ -138,6 +144,16 @@ export function resolveNode(
       node.id,
     );
     if ("value" in checked) defineOwn(props, prop, checked.value);
+  }
+  if (node.component === BLOCK) {
+    const written = node.props.params;
+    const bound = node.bind.params === undefined ? undefined : props.params;
+    props.params = {
+      ...(isPlainObject(written)
+        ? (computeJson(written, contextOf(env, scope, catalog)) as object)
+        : {}),
+      ...(isPlainObject(bound) ? bound : {}),
+    } as JsonObject;
   }
   const state = entry?.state;
   if (state !== undefined && statePath === undefined && env.local !== undefined) {
@@ -218,6 +234,18 @@ export interface Expansion {
 
 /** `tree` expanded against `env`, within the catalog's limits. Never throws. */
 export function expandTree(tree: GenTree, catalog: Catalog, env: RenderEnv): Expansion {
+  const rootNode = tree.root === undefined ? undefined : tree.nodes.get(tree.root);
+  return expandNode(tree, catalog, env, rootNode, undefined);
+}
+
+/** One node of `tree` where it shows, with all that is in it. */
+export function expandNode(
+  tree: GenTree,
+  catalog: Catalog,
+  env: RenderEnv,
+  start: GenNode | undefined,
+  scope: Scope | undefined,
+): Expansion {
   const caps = new Map<string, number>();
   const shown = new Map<string, number>();
   const errors: GenError[] = [];
@@ -286,8 +314,7 @@ export function expandTree(tree: GenTree, catalog: Catalog, env: RenderEnv): Exp
     return out;
   };
 
-  const rootNode = tree.root === undefined ? undefined : tree.nodes.get(tree.root);
-  const root = rootNode === undefined ? undefined : one(rootNode, undefined);
+  const root = start === undefined ? undefined : one(start, scope);
   return { root, caps, shown, count, errors };
 }
 
@@ -319,6 +346,8 @@ export interface CollectedItem {
   readonly children: readonly string[];
   /** The items in it: of the same part (a tree's branch), or of the part it holds (a menu group's). */
   readonly items: readonly CollectedItem[];
+  /** What fills its slots, by name. */
+  readonly slots?: Readonly<Record<string, readonly string[]>>;
 }
 
 /**
@@ -343,6 +372,7 @@ export function collectItems(
       ...(resolved.text === undefined ? {} : { text: resolved.text }),
       children: typeof node.children === "string" ? [] : node.children,
       items: collectItems(child, inner),
+      ...(Object.keys(node.slots).length === 0 ? {} : { slots: node.slots }),
     });
   }
   return out;

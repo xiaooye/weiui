@@ -238,6 +238,11 @@ const ZH: { readonly [code in Issue["code"]]: Words } = {
   "too-many-items": (facts) => [`${its(facts)}条目太多，多出的没有显示。`, "减少条目。"],
   "unsupported-version": () => ["不支持这个文档版本。", "用当前的格式版本。"],
   "unknown-field": () => ["文档里有不认识的字段。", "去掉它。"],
+  "invalid-motion": (facts) => [
+    `${its(facts)}动效写法不合要求。`,
+    "用 preset、direction、speed、easing、appear、stagger、shift，取给定的词。",
+  ],
+  "unknown-block": () => ["没有登记这个组件块。", "换一个登记过的名字。"],
   "invalid-layout": (facts) =>
     facts.layout !== undefined && isMovedLayoutKey(facts.layout)
       ? movedWords(facts, facts.layout)

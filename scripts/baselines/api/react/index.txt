@@ -83,6 +83,9 @@ Chip	value
 ChipProps	type
 Code	value
 CodeProps	type
+CollapsingHeader	value
+CollapsingHeaderHandle	type
+CollapsingHeaderProps	type
 ColorPicker	value
 ColorPickerProps	type
 Combobox	value
@@ -145,6 +148,9 @@ FieldLabel	value
 FieldProps	type
 FileUpload	value
 FileUploadProps	type
+FilterBar	value
+FilterBarItem	type
+FilterBarProps	type
 Form	value
 FormErrorSummary	value
 FormErrorSummaryProps	type
@@ -178,6 +184,14 @@ ListItem	value
 ListItemAction	type
 ListItemProps	type
 ListProps	type
+LoadState	value
+LoadStateAction	type
+LoadStateProps	type
+LocalTheme	value
+LocalThemeProps	type
+MediaFrame	type
+MediaItem	value
+MediaItemProps	type
 Menu	value
 MenuCheckboxItem	value
 MenuCheckboxItemProps	type

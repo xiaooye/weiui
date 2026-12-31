@@ -733,7 +733,7 @@ IconTileProps.size	size?: "sm" | "md" | "lg"
 IconTileProps.variant	variant?: "solid" | "soft"
 Image	from svelte
 Image#2	from svelte
-ImageProps	interface ImageProps extends Omit<SvelteHTMLElements["span"], "children" | "src" | "srcSet" | "sizes" | "alt" | "ratio" | "fit" | "position" | "loading" | "priority" | "width" | "fallbackText" | "fallbackDirection" | "fallbackTone" | "badge" | "badgeTone" | "progress" | "soft" | "scrim" | "radius" | "fade" | "ground" | "onRetry" | "onBadge" | "fallback">
+ImageProps	interface ImageProps extends Omit<SvelteHTMLElements["span"], "children" | "src" | "srcSet" | "placeholder" | "sizes" | "alt" | "ratio" | "fit" | "position" | "loading" | "priority" | "width" | "fallbackText" | "fallbackDirection" | "fallbackTone" | "badge" | "badgeTone" | "progress" | "soft" | "scrim" | "radius" | "fade" | "ground" | "onRetry" | "onBadge" | "fallback">
 ImageProps.alt	alt?: string
 ImageProps.badge	badge?: string | Snippet
 ImageProps.badgeTone	badgeTone?: "default" | "danger"
@@ -748,6 +748,7 @@ ImageProps.ground	ground?: "sunken" | "white"
 ImageProps.loading	loading?: "lazy" | "eager"
 ImageProps.onBadge	onBadge?: () => void
 ImageProps.onRetry	onRetry?: () => void
+ImageProps.placeholder	placeholder?: string
 ImageProps.position	position?: string
 ImageProps.priority	priority?: boolean
 ImageProps.progress	progress?: number
@@ -1048,9 +1049,11 @@ ProgressBarProps.size	size?: "sm" | "md" | "lg"
 ProgressBarProps.value	value?: number
 Prose	from svelte
 Prose#2	from svelte
-ProseProps	interface ProseProps extends Omit<SvelteHTMLElements["div"], "children" | "mark" | "phrases" | "onPhrase" | "size" | "measure" | "indent" | "selection">
+ProseProps	interface ProseProps extends Omit<SvelteHTMLElements["div"], "children" | "mark" | "phrases" | "onPhrase" | "fontFamily" | "leading" | "size" | "measure" | "indent" | "selection">
 ProseProps.children	children?: Snippet
+ProseProps.fontFamily	fontFamily?: "sans" | "serif" | "mono" | "display"
 ProseProps.indent	indent?: boolean
+ProseProps.leading	leading?: "tight" | "snug" | "normal" | "relaxed" | "loose"
 ProseProps.mark	mark?: ProsePhrase
 ProseProps.measure	measure?: string | number
 ProseProps.onPhrase	onPhrase?: (index: number, phrase: ProsePhrase) => void
@@ -1244,7 +1247,7 @@ SliderMark#2	from svelte
 SliderMarkProps	interface SliderMarkProps extends Omit<SvelteHTMLElements["div"], "children" | "value">
 SliderMarkProps.children	children?: Snippet
 SliderMarkProps.value	value: number
-SliderProps	interface SliderProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "min" | "max" | "step" | "origin" | "value" | "defaultValue" | "disabled" | "readOnly" | "orientation" | "variant" | "buffered" | "marks" | "rate" | "formatValueText" | "lineWidth" | "handleSize" | "label" | "showTooltip" | "name" | "form" | "handle" | "onValueChange" | "onValueCommit" | "hint">
+SliderProps	interface SliderProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "min" | "max" | "step" | "origin" | "value" | "defaultValue" | "disabled" | "readOnly" | "orientation" | "variant" | "buffered" | "marks" | "rate" | "formatValueText" | "mediaTime" | "lineWidth" | "handleSize" | "label" | "showTooltip" | "name" | "form" | "handle" | "onValueChange" | "onValueCommit" | "hint">
 SliderProps.buffered	buffered?: number
 SliderProps.children	children?: Snippet
 SliderProps.defaultValue	defaultValue?: SliderValue
@@ -1259,6 +1262,7 @@ SliderProps.label	label?: string
 SliderProps.lineWidth	lineWidth?: string | number
 SliderProps.marks	marks?: readonly SliderSegment[]
 SliderProps.max	max?: number
+SliderProps.mediaTime	mediaTime?: (value: number) => string
 SliderProps.min	min?: number
 SliderProps.name	name?: string
 SliderProps.onValueChange	onValueChange?: (value: SliderValue) => void

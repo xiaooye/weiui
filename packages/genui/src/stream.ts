@@ -420,12 +420,18 @@ export type GenOp =
  * The node fields the `field` operation sets (props, bindings, handlers and children have their
  * own). `layout` only in a catalog with `layout: true`, so it is not in `GEN_FIELDS`.
  */
-export type GenField = "when" | "each" | "loading" | "error" | "live" | "slot" | "layout";
+export type GenField =
+  "when" | "each" | "loading" | "error" | "live" | "slot" | "layout" | "at" | "show" | "motion";
 export const GEN_FIELDS: readonly GenField[] = ["when", "each", "loading", "error", "live", "slot"];
 
 /** The fields the `field` operation sets in this catalog. */
 export function fieldsOf(catalog: Catalog): readonly GenField[] {
-  return catalog.layout ? [...GEN_FIELDS, "layout"] : GEN_FIELDS;
+  if (!catalog.layout && !catalog.motion) return GEN_FIELDS;
+  return [
+    ...GEN_FIELDS,
+    ...(catalog.layout ? (["layout", "at", "show"] as const) : []),
+    ...(catalog.motion ? (["motion"] as const) : []),
+  ];
 }
 
 export const GEN_OPS = [
@@ -462,7 +468,7 @@ function rawOf(node: GenNode): Record<string, unknown> {
     bind: { ...node.bind },
     on: { ...node.on },
   };
-  for (const field of ["slot", "when", "each", "loading", "error", "live", "layout"] as const) {
+  for (const field of [...GEN_FIELDS, "layout", "at", "show", "motion"] as const) {
     if (node[field] !== undefined) raw[field] = node[field];
   }
   return raw;

@@ -403,6 +403,7 @@ UseImageOptions.fit	fit?: ImageFit
 UseImageOptions.loading	loading?: "lazy" | "eager"
 UseImageOptions.onBadge	onBadge?: () => void
 UseImageOptions.onRetry	onRetry?: () => void
+UseImageOptions.placeholder	placeholder?: string
 UseImageOptions.position	position?: string
 UseImageOptions.priority	priority?: boolean
 UseImageOptions.ratio	ratio?: number | string

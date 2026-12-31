@@ -363,6 +363,7 @@ WuiImageElement.family	static readonly family: Family
 WuiImageElement.fit	fit: ImageFit
 WuiImageElement.ground	ground: "sunken" | "white"
 WuiImageElement.loading	loading: "lazy" | "eager"
+WuiImageElement.placeholder	placeholder: string | undefined
 WuiImageElement.position	position: string | undefined
 WuiImageElement.priority	priority: boolean
 WuiImageElement.progress	progress: number | undefined
@@ -554,7 +555,9 @@ WuiProgressBarElement.value	value: number
 WuiProgressBarEventMap	interface WuiProgressBarEventMap extends HTMLElementEventMap
 WuiProseElement	class WuiProseElement extends WuiElement<WuiProseEventMap>
 WuiProseElement.family	static readonly family: Family
+WuiProseElement.fontFamily	fontFamily: "sans" | "serif" | "mono" | "display" | undefined
 WuiProseElement.indent	indent: boolean
+WuiProseElement.leading	leading: "tight" | "snug" | "normal" | "relaxed" | "loose" | undefined
 WuiProseElement.mark	mark: ProsePhrase | undefined
 WuiProseElement.measure	measure: string | number | undefined
 WuiProseElement.onPhrase	onPhrase: ((index: number, phrase: ProsePhrase) => void) | undefined
@@ -667,6 +670,7 @@ WuiSliderElement.label	label: string | undefined
 WuiSliderElement.lineWidth	lineWidth: string | number | undefined
 WuiSliderElement.marks	marks: readonly SliderSegment[] | undefined
 WuiSliderElement.max	max: number
+WuiSliderElement.mediaTime	mediaTime: ((value: number) => string) | undefined
 WuiSliderElement.min	min: number
 WuiSliderElement.name	name: string | undefined
 WuiSliderElement.orientation	orientation: SliderOrientation

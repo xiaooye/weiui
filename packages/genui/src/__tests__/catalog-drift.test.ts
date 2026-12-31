@@ -6,6 +6,7 @@ import { componentSpecs } from "@weiui/core/spec";
 import { describe, expect, it } from "vitest";
 import { catalogData } from "../catalog/catalog.generated";
 import { extendedCatalogData } from "../catalog/catalog-extended.generated";
+import { hostCatalogData } from "../catalog/catalog-host.generated";
 import {
   accessorType,
   aliasesFromDeclarations,
@@ -18,6 +19,7 @@ import {
   reactExportsOf,
   undecidedComponents,
 } from "../catalog/derive";
+import { hostProfiles, hostRegistry } from "../catalog/host-profiles";
 import { componentProfiles, notExposed } from "../catalog/profiles";
 import { readReactProps } from "../catalog/react-props";
 import type { CatalogData, PropType } from "../catalog/types";
@@ -58,7 +60,7 @@ const react = readReactProps({
     join(reactSrc, "editor-entry.ts"),
   ],
   coreDist,
-  names: reactExportsOf(),
+  names: [...new Set([...reactExportsOf(), ...reactExportsOf(hostProfiles)])],
 });
 const derived = deriveCatalog({
   specs: componentSpecs,
@@ -66,6 +68,17 @@ const derived = deriveCatalog({
   aliases,
   react,
 });
+
+// A view's catalog: the application's own documents (`@weiui/genui/host`).
+const host = deriveCatalog({
+  specs: componentSpecs,
+  registry: [...componentRegistry, ...hostRegistry],
+  aliases,
+  react,
+  profiles: hostProfiles,
+  host: true,
+});
+const hostFile = fileURLToPath(new URL("../catalog/catalog-host.generated.ts", import.meta.url));
 
 // The opt-in roots and all their parts go to their own file, which the root entry never imports.
 const optInRoots = new Set(
@@ -91,8 +104,13 @@ describe("catalog derivation", () => {
         extendedFile,
         `${header('import type { CatalogData } from "./types";')}\n\nexport const extendedCatalogData: CatalogData = ${JSON.stringify(split(true), null, 2)};\n`,
       );
+      writeFileSync(
+        hostFile,
+        `${header('import type { CatalogData } from "./types";')}\n\nexport const hostCatalogData: CatalogData = ${JSON.stringify(host.data, null, 1)};\n`,
+      );
       return;
     }
+    expect(hostCatalogData).toEqual(host.data);
     expect(catalogData).toEqual(split(false));
     expect(extendedCatalogData).toEqual(split(true));
   });

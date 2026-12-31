@@ -577,6 +577,7 @@ mergeDOMProps	value
 mergeStrings	value
 messageOf	value
 moveFocusByKey	value
+movedBy	value
 multiSelectStrings	value
 nameColorOf	value
 nextFocusIndex	value

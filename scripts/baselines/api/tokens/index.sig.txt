@@ -55,7 +55,7 @@ ContrastKind	type ContrastKind = "text" | "ui-text" | "non-text"
 DEFAULT_THEME_INPUT	const DEFAULT_THEME_INPUT: Readonly<Required<Omit<ThemeInput, "fonts">>> & {…}
 DEFAULT_THEME_INPUT.fonts	fonts: Readonly<Required<ThemeFonts>>
 Density	type Density = "compact" | "comfortable" | "spacious"
-Depth	type Depth = "flat" | "lit"
+Depth	type Depth = "flat" | "lit" | "matte"
 DesignToken	interface DesignToken
 DesignToken.$description	$description?: string
 DesignToken.$extensions	$extensions?: Record<string, unknown>
@@ -168,11 +168,17 @@ SURFACE_SELECTED	const SURFACE_SELECTED: "var(--wui-surface-selected)"
 SURFACE_SELECTED_SHADOW	const SURFACE_SELECTED_SHADOW: "var(--wui-surface-selected-shadow)"
 SURFACE_SUNKEN	const SURFACE_SUNKEN: "var(--wui-surface-sunken)"
 SURFACE_THUMB	const SURFACE_THUMB: "var(--wui-surface-thumb)"
+SWITCH_MIN_TARGET	const SWITCH_MIN_TARGET: "var(--wui-switch-min-target)"
+SWITCH_THUMB_OFF	const SWITCH_THUMB_OFF: "var(--wui-switch-thumb-off)"
 Scheme	type Scheme = "light" | "dark"
+TABS_PLAIN_GAP	const TABS_PLAIN_GAP: "var(--wui-tabs-plain-gap)"
+TABS_PLAIN_INDICATOR	const TABS_PLAIN_INDICATOR: "var(--wui-tabs-plain-indicator)"
+TABS_PLAIN_SELECTED_WEIGHT	const TABS_PLAIN_SELECTED_WEIGHT: "var(--wui-tabs-plain-selected-weight)"
 Theme	interface Theme
 Theme.adjustments	adjustments: ThemeAdjustment[]
 Theme.dark	dark: FlatToken[]
 Theme.light	light: FlatToken[]
+Theme.oled	oled?: boolean
 Theme.pairs	pairs: ThemePair[]
 ThemeAdjustment	interface ThemeAdjustment
 ThemeAdjustment.from	from: string
@@ -190,6 +196,7 @@ ThemeInput.density	density?: Density
 ThemeInput.depth	depth?: Depth
 ThemeInput.fonts	fonts?: ThemeFonts
 ThemeInput.neutral	neutral?: string
+ThemeInput.oled	oled?: boolean
 ThemeInput.radius	radius?: number
 ThemeInputError	class ThemeInputError extends Error
 ThemeInputError.constructor	constructor(message: string, caller?: string)

@@ -264,6 +264,23 @@ export const catalogData: CatalogData = {
       kind: "layout",
       description: "A surface grouping related content: header, content, footer.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description:
+            "`none`: the card has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
+        flush: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "What it holds reaches its edges and is cut by its corners, such as a map or a frame.",
+          source: "runtime",
+        },
         variant: {
           type: {
             type: "string",
@@ -373,6 +390,23 @@ export const catalogData: CatalogData = {
           description: "The most lines it shows.",
           source: "runtime",
         },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
+        align: {
+          type: {
+            type: "string",
+            enum: ["center", "start", "end"],
+          },
+          description: "The side its lines are set on, in the direction of the text.",
+          source: "runtime",
+        },
       },
       children: "text",
       accepts: [],
@@ -389,7 +423,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["base", "xs", "sm", "lg", "xl", "2xl", "4xl"],
+            enum: ["base", "sm", "lg", "xl", "2xl", "xs", "4xl"],
           },
           description: "Its size on the type scale.",
           source: "runtime",
@@ -433,6 +467,23 @@ export const catalogData: CatalogData = {
             maximum: 20,
           },
           description: "The most lines it shows.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
+        align: {
+          type: {
+            type: "string",
+            enum: ["center", "start", "end"],
+          },
+          description: "The side its lines are set on, in the direction of the text.",
           source: "runtime",
         },
         as: {
@@ -557,7 +608,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -591,7 +642,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -677,7 +728,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           description: "Its height.",
           source: "runtime",
@@ -727,7 +778,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           description: "Its size.",
           source: "runtime",
@@ -831,7 +882,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           description: "Its scale.",
           source: "runtime",
@@ -905,7 +956,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "xl", "md"],
+            enum: ["sm", "md", "lg", "xl"],
           },
           source: "runtime",
         },
@@ -925,7 +976,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["xs", "sm", "lg", "xl", "2xl", "md", "icon"],
+            enum: ["sm", "md", "lg", "xl", "2xl", "xs", "icon"],
           },
           description: "Its size.",
           source: "runtime",
@@ -1055,7 +1106,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["xs", "sm", "lg", "xl", "2xl", "md", "icon"],
+            enum: ["sm", "md", "lg", "xl", "2xl", "xs", "icon"],
           },
           description: "The size of each button that gives none of its own.",
           source: "runtime",
@@ -1209,7 +1260,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -1345,7 +1396,14 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["field", "bare"],
           },
           source: "runtime",
         },
@@ -1447,7 +1505,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -1515,7 +1573,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -1606,7 +1664,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -1787,6 +1845,14 @@ export const catalogData: CatalogData = {
           },
           description:
             "How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`.",
+          source: "spec",
+        },
+        origin: {
+          type: {
+            type: "number",
+          },
+          description:
+            "Where the fill of a slider with one thumb begins, for a value that goes both ways: more, or less, than usual.",
           source: "spec",
         },
         disabled: {
@@ -2003,7 +2069,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -2087,6 +2153,14 @@ export const catalogData: CatalogData = {
             type: "string",
             enum: ["automatic", "manual"],
           },
+          source: "spec",
+        },
+        detached: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "What the tabs show is elsewhere on the page: they name no panel of their own.",
           source: "spec",
         },
         variant: {

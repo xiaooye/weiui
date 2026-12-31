@@ -355,6 +355,16 @@ Code.displayName	displayName: string
 CodeProps	interface CodeProps extends Omit<ComponentPropsWithoutRef<"code">, "children" | "inline">
 CodeProps.children	children?: ReactNode
 CodeProps.inline	inline?: boolean
+CollapsingHeader	function CollapsingHeader({ header, scroller, resetKey, onCollapsedChange, handleRef, className, children, ...rest }: CollapsingHeaderProps): import("react").JSX.Element
+CollapsingHeaderHandle	interface CollapsingHeaderHandle
+CollapsingHeaderHandle.reveal	reveal: () => void
+CollapsingHeaderProps	interface CollapsingHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "style">
+CollapsingHeaderProps.children	children?: ReactNode
+CollapsingHeaderProps.handleRef	handleRef?: Ref<CollapsingHeaderHandle>
+CollapsingHeaderProps.header	header?: ReactNode
+CollapsingHeaderProps.onCollapsedChange	onCollapsedChange?: (collapsed: boolean) => void
+CollapsingHeaderProps.resetKey	resetKey?: string
+CollapsingHeaderProps.scroller	scroller?: RefObject<HTMLElement | null>
 ColorPicker	const ColorPicker: import("react").ForwardRefExoticComponent<ColorPickerProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 ColorPicker.displayName	displayName: string
 ColorPickerProps	interface ColorPickerProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultAlpha" | "defaultValue" | "disabled" | "form" | "format" | "label" | "name" | "onFormatChange" | "onValueChange" | "showAlpha" | "showFormatToggle" | "swatches" | "value" | "variant">
@@ -643,6 +653,23 @@ FileUploadProps.onFilesChange	onFilesChange?: (files: File[]) => void
 FileUploadProps.progress	progress?: Readonly<Record<string, number>>
 FileUploadProps.required	required?: boolean
 FileUploadProps.thumbnails	thumbnails?: boolean
+FilterBar	function FilterBar<K extends Key>(props: FilterBarProps<K>): string | number | bigint | boolean | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | import("react").JSX.Element | null
+FilterBarItem	interface FilterBarItem<K extends Key = Key>
+FilterBarItem.count	count?: number
+FilterBarItem.disabled	disabled?: boolean
+FilterBarItem.label	label: string
+FilterBarItem.title	title?: string
+FilterBarItem.value	value: K
+FilterBarProps	type FilterBarProps<K extends Key = Key> = {…} & ({ multiple?: false; value: K | null; onValueChange: (value: K) => void; onReselect?: (value: K) => void; } | { multiple: true; value: readonly K[]; onValueChange: (value: K[]) => void; })
+FilterBarProps.busy	busy?: boolean
+FilterBarProps.disabled	disabled?: boolean
+FilterBarProps.empty	empty?: ReactNode
+FilterBarProps.gap	gap?: StackProps["gap"]
+FilterBarProps.items	items: readonly FilterBarItem<K>[]
+FilterBarProps.label	label: string
+FilterBarProps.overflow	overflow?: "wrap" | "scroll"
+FilterBarProps.size	size?: "sm" | "md"
+FilterBarProps.trailing	trailing?: ReactNode
 Form	const Form: (<Schema extends StandardSchemaV1 | undefined = undefined>(props: FormProps<Schema> & RefAttributes<HTMLFormElement>) => ReactElement | null) & {…}
 Form.displayName	displayName: string
 FormErrorSummary	const FormErrorSummary: import("react").ForwardRefExoticComponent<FormErrorSummaryProps & RefAttributes<HTMLDivElement>> & {…}
@@ -711,7 +738,7 @@ IconTileProps.size	size?: "sm" | "md" | "lg"
 IconTileProps.variant	variant?: "solid" | "soft"
 Image	const Image: import("react").ForwardRefExoticComponent<ImageProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
 Image.displayName	displayName: string
-ImageProps	interface ImageProps extends Omit<ComponentPropsWithoutRef<"span">, "alt" | "badge" | "badgeTone" | "children" | "fade" | "fallback" | "fallbackDirection" | "fallbackText" | "fallbackTone" | "fit" | "ground" | "loading" | "onBadge" | "onRetry" | "position" | "priority" | "progress" | "radius" | "ratio" | "scrim" | "sizes" | "soft" | "src" | "srcSet" | "width">
+ImageProps	interface ImageProps extends Omit<ComponentPropsWithoutRef<"span">, "alt" | "badge" | "badgeTone" | "children" | "fade" | "fallback" | "fallbackDirection" | "fallbackText" | "fallbackTone" | "fit" | "ground" | "loading" | "onBadge" | "onRetry" | "placeholder" | "position" | "priority" | "progress" | "radius" | "ratio" | "scrim" | "sizes" | "soft" | "src" | "srcSet" | "width">
 ImageProps.alt	alt?: string
 ImageProps.badge	badge?: string | ReactNode
 ImageProps.badgeTone	badgeTone?: "default" | "danger"
@@ -726,6 +753,7 @@ ImageProps.ground	ground?: "sunken" | "white"
 ImageProps.loading	loading?: "lazy" | "eager"
 ImageProps.onBadge	onBadge?: () => void
 ImageProps.onRetry	onRetry?: () => void
+ImageProps.placeholder	placeholder?: string
 ImageProps.position	position?: string
 ImageProps.priority	priority?: boolean
 ImageProps.progress	progress?: number
@@ -855,6 +883,35 @@ ListProps.asChild	asChild?: boolean
 ListProps.children	children?: ReactNode
 ListProps.density	density?: "dense" | "comfortable" | "relaxed"
 ListProps.label	label?: string
+LoadState	function LoadState(props: LoadStateProps): import("react").JSX.Element
+LoadStateAction	interface LoadStateAction
+LoadStateAction.disabled	disabled?: boolean
+LoadStateAction.id	id?: string
+LoadStateAction.label	label: string
+LoadStateAction.onClick	onClick: () => void
+LoadStateProps	type LoadStateProps = { state: "ready"; children: ReactNode; } | { state: "loading" | "empty" | "error" | "offline"; title: string; headingLevel?: HeadingProps["level"]; description?: string; retry?: LoadStateAction; retrying?: boolean; actions?: readonly LoadStateAction[]; compact?: boolean; announce?: boolean; visual?: ReactNode; }
+LocalTheme	function LocalTheme({ children, asChild, surface, appearance, brightness, warmth, }: LocalThemeProps): import("react").JSX.Element
+LocalThemeProps	interface LocalThemeProps
+LocalThemeProps.appearance	appearance?: "light" | "dark"
+LocalThemeProps.asChild	asChild?: boolean
+LocalThemeProps.brightness	brightness?: number
+LocalThemeProps.children	children: ReactNode
+LocalThemeProps.surface	surface?: "paper" | "sepia" | "grey" | "black"
+LocalThemeProps.warmth	warmth?: number
+MediaFrame	interface MediaFrame
+MediaFrame.fit	fit: NonNullable<ImageProps["fit"]>
+MediaFrame.progress	progress?: number
+MediaFrame.ratio	ratio: NonNullable<ImageProps["ratio"]>
+MediaFrame.width	width: NonNullable<ImageProps["width"]>
+MediaItem	const MediaItem: import("react").ForwardRefExoticComponent<MediaItemProps & import("react").RefAttributes<HTMLDivElement>>
+MediaItemProps	interface MediaItemProps extends Omit<ListItemProps, "leading" | "title">
+MediaItemProps.fit	fit?: ImageProps["fit"]
+MediaItemProps.image	image: Omit<ImageProps, keyof MediaFrame> | ((frame: MediaFrame) => ReactNode) | null
+MediaItemProps.progress	progress?: number
+MediaItemProps.progressLabel	progressLabel?: string
+MediaItemProps.ratio	ratio?: ImageProps["ratio"]
+MediaItemProps.title	title: ReactNode
+MediaItemProps.width	width?: ImageProps["width"]
 Menu	const Menu: (({ open, defaultOpen, side, align, offset, onOpenChange, children, ...rest }: MenuProps) => import("react").JSX.Element) & {…}
 Menu.displayName	displayName: string
 MenuCheckboxItem	const MenuCheckboxItem: import("react").ForwardRefExoticComponent<MenuCheckboxItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
@@ -1030,9 +1087,11 @@ ProgressBarProps.size	size?: "sm" | "md" | "lg"
 ProgressBarProps.value	value?: number
 Prose	const Prose: import("react").ForwardRefExoticComponent<ProseProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 Prose.displayName	displayName: string
-ProseProps	interface ProseProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "indent" | "mark" | "measure" | "onPhrase" | "phrases" | "selection" | "size">
+ProseProps	interface ProseProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "fontFamily" | "indent" | "leading" | "mark" | "measure" | "onPhrase" | "phrases" | "selection" | "size">
 ProseProps.children	children?: ReactNode
+ProseProps.fontFamily	fontFamily?: "sans" | "serif" | "mono" | "display"
 ProseProps.indent	indent?: boolean
+ProseProps.leading	leading?: "tight" | "snug" | "normal" | "relaxed" | "loose"
 ProseProps.mark	mark?: ProsePhrase
 ProseProps.measure	measure?: string | number
 ProseProps.onPhrase	onPhrase?: (index: number, phrase: ProsePhrase) => void
@@ -1191,7 +1250,7 @@ SliderMark.displayName	displayName: string
 SliderMarkProps	interface SliderMarkProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "value">
 SliderMarkProps.children	children?: ReactNode
 SliderMarkProps.value	value: number
-SliderProps	interface SliderProps<Value extends SliderValue = number> extends Omit<ComponentPropsWithoutRef<"div">, "buffered" | "children" | "defaultValue" | "disabled" | "form" | "formatValueText" | "handle" | "handleSize" | "hint" | "label" | "lineWidth" | "marks" | "max" | "min" | "name" | "onValueChange" | "onValueCommit" | "orientation" | "origin" | "rate" | "readOnly" | "showTooltip" | "step" | "value" | "variant">
+SliderProps	interface SliderProps<Value extends SliderValue = number> extends Omit<ComponentPropsWithoutRef<"div">, "buffered" | "children" | "defaultValue" | "disabled" | "form" | "formatValueText" | "handle" | "handleSize" | "hint" | "label" | "lineWidth" | "marks" | "max" | "mediaTime" | "min" | "name" | "onValueChange" | "onValueCommit" | "orientation" | "origin" | "rate" | "readOnly" | "showTooltip" | "step" | "value" | "variant">
 SliderProps.buffered	buffered?: number
 SliderProps.children	children?: ReactNode
 SliderProps.defaultValue	defaultValue?: Value
@@ -1205,6 +1264,7 @@ SliderProps.label	label?: string
 SliderProps.lineWidth	lineWidth?: string | number
 SliderProps.marks	marks?: readonly SliderSegment[]
 SliderProps.max	max?: number
+SliderProps.mediaTime	mediaTime?: (value: number) => string
 SliderProps.min	min?: number
 SliderProps.name	name?: string
 SliderProps.onValueChange	onValueChange?: (value: Value) => void
@@ -1662,6 +1722,7 @@ internal:FormFirstCheck	as in core/index.sig.txt
 internal:FormOutput	as in core/index.sig.txt
 internal:ImageFit	as in core/index.sig.txt
 internal:InputPurpose	as in core/index.sig.txt
+internal:Key	type internal:Key = string | number
 internal:ListItemAction	as in core/index.sig.txt
 internal:ListboxFilter	as in core/index.sig.txt
 internal:Listener	type internal:Listener = () => void

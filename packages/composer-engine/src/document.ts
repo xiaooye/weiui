@@ -60,6 +60,9 @@ function initial(field: Field, id: string, name: string): Value {
   // A record is what a list holds (rows, columns), never a field of its own.
   if (type.type === "record") throw new Error(`${name}.${field.key}: a record outside a list`);
   if (type.type === "dateOrRange") return "2026-01-01";
+  // Only a view's catalog has these.
+  if (type.type === "union") return initial({ ...field, type: type.of[0] ?? type }, id, name);
+  if (type.type === "json") return [];
   if (type.enum?.[0] !== undefined) return type.enum[0];
   if (type.type !== "string") return type.minimum ?? 0;
   if (type.format === "url") return "https://example.com";

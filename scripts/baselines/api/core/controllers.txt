@@ -364,6 +364,7 @@ listboxName	value
 matchesAccept	value
 matchesShortcut	value
 messageOf	value
+movedBy	value
 numberInputMode	value
 parseColor	value
 parseShortcut	value

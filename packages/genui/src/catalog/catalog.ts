@@ -68,6 +68,12 @@ export interface CatalogOptions {
    * @default false
    */
   readonly layout?: boolean;
+  /**
+   * Lets a node say how it comes, goes and moves (`motion`), in Core's motion words. The reader's
+   * preference for less motion always wins.
+   * @default false
+   */
+  readonly motion?: boolean;
 }
 
 export interface Catalog {
@@ -79,6 +85,15 @@ export interface Catalog {
   readonly allowImage: ((url: URL) => boolean) | undefined;
   /** Whether a node may carry a `layout`. */
   readonly layout: boolean;
+  /** Whether a node may carry a `motion`. */
+  readonly motion: boolean;
+  /**
+   * The documents are the application's own (`createViewCatalog`), not generated: links may be
+   * relative, images come from anywhere, and without `actions` any action may be named.
+   */
+  readonly trusted: boolean;
+  /** The components of the application a `Block` may name; `undefined` when any. */
+  readonly blocks: ReadonlySet<string> | undefined;
 }
 
 const data = catalogData.components;
@@ -145,7 +160,18 @@ export function createCatalog(options: CatalogOptions = {}): Catalog {
     }
   }
   const wanted = new Set(names);
-  const allowed = pool.filter((entry) => wanted.has(entry.component));
+  return assembleCatalog(
+    pool.filter((entry) => wanted.has(entry.component)),
+    options,
+  );
+}
+
+/** A catalog of these entries: `createCatalog` once it chose them, and a view's catalog. */
+export function assembleCatalog(
+  allowed: readonly CatalogComponentData[],
+  options: CatalogOptions,
+  own: { readonly trusted?: boolean; readonly blocks?: ReadonlySet<string> | undefined } = {},
+): Catalog {
   const components = new Map<string, CatalogComponent>();
   for (const entry of allowed) {
     components.set(entry.name, {
@@ -171,5 +197,8 @@ export function createCatalog(options: CatalogOptions = {}): Catalog {
     links: { allowedProtocols: options.links?.allowedProtocols ?? DEFAULT_ALLOWED_PROTOCOLS },
     allowImage: options.allowImage,
     layout: options.layout === true,
+    motion: options.motion === true,
+    trusted: own.trusted === true,
+    blocks: own.blocks,
   };
 }

@@ -571,6 +571,7 @@ Image.$props.ground	ground?: "sunken" | "white"
 Image.$props.loading	loading?: "eager" | "lazy"
 Image.$props.onBadge	onBadge?: () => any
 Image.$props.onRetry	onRetry?: () => any
+Image.$props.placeholder	placeholder?: string
 Image.$props.position	position?: string
 Image.$props.priority	priority?: boolean
 Image.$props.progress	progress?: number
@@ -825,7 +826,9 @@ ProgressBar.$props.showLabel	showLabel?: boolean
 ProgressBar.$props.size	size?: "lg" | "md" | "sm"
 ProgressBar.$props.value	value?: number
 Prose	const Prose: Vue component
+Prose.$props.fontFamily	fontFamily?: "display" | "mono" | "sans" | "serif"
 Prose.$props.indent	indent?: boolean
+Prose.$props.leading	leading?: "loose" | "normal" | "relaxed" | "snug" | "tight"
 Prose.$props.mark	mark?: ProsePhrase
 Prose.$props.measure	measure?: number | string
 Prose.$props.onPhrase	onPhrase?: (index: number, phrase: ProsePhrase) => void
@@ -978,6 +981,7 @@ Slider.$props.label	label?: string
 Slider.$props.lineWidth	lineWidth?: number | string
 Slider.$props.marks	marks?: ReadonlyArray<SliderSegment>
 Slider.$props.max	max?: number
+Slider.$props.mediaTime	mediaTime?: (value: number) => string
 Slider.$props.min	min?: number
 Slider.$props.modelValue	modelValue?: ReadonlyArray<number> | number
 Slider.$props.name	name?: string
