@@ -1,6 +1,9 @@
 // Generated from packages/core/src/blueprint/components/virtual-list.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2065644eccf9007f
+// @generated 33288f9a5e50ea3c
 import {
+  holdOrder,
+  lastMove,
+  listStrings,
   type RowKey,
   readDirection,
   type VirtualItem,
@@ -22,6 +25,7 @@ import {
 } from "./runtime/element.js";
 import { entries, fill } from "./runtime/filled.js";
 import { it } from "./runtime/item.js";
+import { hear, ls } from "./runtime/listens.js";
 import { binding } from "./runtime/models.js";
 import { el, list } from "./runtime/render.js";
 
@@ -32,6 +36,11 @@ export interface WuiVirtualListEventMap extends HTMLElementEventMap {
    * reports with it.
    */
   reachEnd: CustomEvent<unknown>;
+  /**
+   * VirtualList's `reorder`, dispatched on its element; it bubbles. The detail is what Core
+   * reports with it.
+   */
+  reorder: CustomEvent<unknown>;
 }
 
 /** VirtualList's plan, compiled: its parts, its models and its controller. */
@@ -113,6 +122,15 @@ const family: Family = {
         [
           { w: () => true, run: (x: X) => x.c.observe?.(x.n.o) },
           { f: (x: X) => x.c.getRevision?.(), run: (x: X) => x.c.rendered?.() },
+          {
+            w: (x: X) => ls(x, "reorder"),
+            run: (x: X) =>
+              holdOrder(
+                x.n.o as never,
+                (() => x.emit("reorder", lastMove(x.n.o as never))) as never,
+                listStrings.moved as never,
+              ),
+          },
         ],
       ],
     ],
@@ -156,6 +174,7 @@ const family: Family = {
       onReachEnd: (d?: unknown) => x.emit("reachEnd", d),
     } as never),
   cb: binding,
+  h: hear,
   names: ["aria-label"],
 };
 

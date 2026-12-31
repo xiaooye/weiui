@@ -1,0 +1,50 @@
+// Generated from packages/core/src/blueprint/components/media-bar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
+// @generated 491c76331aaa96c4
+import type { Snippet } from "svelte";
+import type { SvelteHTMLElements } from "svelte/elements";
+
+/**
+ * What plays, at the foot of an application, in an AppShellDock or anywhere. `onOpen` answers a
+ * press on it, `onPrevious` and `onNext` a swipe sideways; give buttons for them too, since not
+ * everyone can swipe.
+ */
+export interface MediaBarProps
+  extends Omit<
+    SvelteHTMLElements["div"],
+    | "children"
+    | "position"
+    | "duration"
+    | "rate"
+    | "title"
+    | "description"
+    | "openLabel"
+    | "showTime"
+    | "onOpen"
+    | "onPrevious"
+    | "onNext"
+    | "onSeek"
+    | "cover"
+  > {
+  /** Where it was, in seconds, as it last started, stopped or jumped. It goes on by itself. */
+  position?: number;
+  /** How long it is, in seconds. */
+  duration?: number;
+  /** How fast it goes: 1 while it plays, 0 while it stands. */
+  rate?: number;
+  /** What plays. A snippet can stand in for the text. */
+  title?: string | Snippet;
+  /** Whose it is: a fainter line under it. A snippet can stand in for the text. */
+  description?: string | Snippet;
+  /** What a press on it does, read after its name ("open the player"). */
+  openLabel?: string;
+  /** How much has gone by and how long it is, where there is room. */
+  showTime?: boolean;
+  onOpen?: () => void;
+  onPrevious?: () => void;
+  onNext?: () => void;
+  onSeek?: (seconds: number) => void;
+  /** The content of its cover slot. */
+  cover?: Snippet;
+  /** The content. */
+  children?: Snippet;
+}

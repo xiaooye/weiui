@@ -1,6 +1,12 @@
 // Generated from packages/core/src/blueprint/components/feed-card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 48d7f92b330a1a30
-import { cssLength, feedCardStrings, type ListItemAction, readDirection } from "@weiui/core";
+// @generated 46b512dbe0574079
+import {
+  cssLength,
+  feedCardStrings,
+  type ListItemAction,
+  readDirection,
+  spacingInset,
+} from "@weiui/core";
 import { createFeedCardController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
 import {
@@ -73,6 +79,7 @@ const family: Family = {
                 "--wui-feed-card-media": cssLength(x.p("mediaWidth") as never),
                 "--wui-feed-card-title-room": x.p("titleRoom"),
                 "--wui-feed-card-tint": x.p("tint"),
+                "--wui-feed-card-pad": spacingInset(x.p("padding") as never),
               },
             },
           );
@@ -150,44 +157,60 @@ const family: Family = {
                 w(x, node, x.c.getLinkProps?.(), ["wui-list-item__link", "wui-feed-card__title"]);
               },
               (pl: Place) => {
-                el(
-                  x,
-                  pl,
-                  "16",
-                  { m: ["span", "title"], sl: ["title"] },
-                  (node: Element) => {
-                    w(
-                      x,
-                      node,
-                      x.c.getTitleProps?.(x.p("headingLevel")),
-                      [
-                        "wui-feed-card__words",
-                        x.p("titleLines") !== undefined ? "wui-lines" : undefined,
-                      ],
-                      { s: { "--wui-lines": x.p("titleLines") } },
-                    );
-                  },
-                  (pl: Place) => {
-                    slot(x, pl, "title", (pl: Place) => {
-                      text(x, pl, "18", x.p("title"));
-                    });
-                  },
-                );
-                if (x.p("read")) {
-                  lit(x, pl, "20", " ");
+                if (slotted(x, "title") || x.p("title") !== undefined) {
                   el(
                     x,
                     pl,
-                    "21",
+                    "17",
+                    { m: ["span", "title"], sl: ["title"] },
+                    (node: Element) => {
+                      w(
+                        x,
+                        node,
+                        x.c.getTitleProps?.(x.p("headingLevel")),
+                        [
+                          "wui-feed-card__words",
+                          x.p("titleLines") !== undefined ? "wui-lines" : undefined,
+                        ],
+                        { s: { "--wui-lines": x.p("titleLines") } },
+                      );
+                    },
+                    (pl: Place) => {
+                      slot(x, pl, "title", (pl: Place) => {
+                        text(x, pl, "19", x.p("title"));
+                      });
+                    },
+                  );
+                  if (x.p("read")) {
+                    lit(x, pl, "21", " ");
+                    el(
+                      x,
+                      pl,
+                      "22",
+                      { m: ["span"] },
+                      (node: Element) => {
+                        w(x, node, undefined, ["wui-sr-only"]);
+                      },
+                      (pl: Place) => {
+                        text(x, pl, "23", feedCardStrings.read);
+                      },
+                    );
+                  } else {
+                  }
+                } else {
+                  el(
+                    x,
+                    pl,
+                    "24",
                     { m: ["span"] },
                     (node: Element) => {
                       w(x, node, undefined, ["wui-sr-only"]);
                     },
                     (pl: Place) => {
-                      text(x, pl, "22", feedCardStrings.read);
+                      text(x, pl, "25", feedCardStrings.open);
                     },
                   );
-                } else {
+                  hide(x, [["span", "title"]]);
                 }
               },
             );
@@ -201,105 +224,125 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "24",
+                "27",
                 { m: ["button", "link"], q: [["span", "title"]], sl: ["title"] },
                 (node: Element) => {
                   w(x, node, x.c.getLinkProps?.(), ["wui-list-item__link", "wui-feed-card__title"]);
                 },
                 (pl: Place) => {
-                  el(
-                    x,
-                    pl,
-                    "25",
-                    { m: ["span", "title"], sl: ["title"] },
-                    (node: Element) => {
-                      w(
-                        x,
-                        node,
-                        x.c.getTitleProps?.(x.p("headingLevel")),
-                        [
-                          "wui-feed-card__words",
-                          x.p("titleLines") !== undefined ? "wui-lines" : undefined,
-                        ],
-                        { s: { "--wui-lines": x.p("titleLines") } },
-                      );
-                    },
-                    (pl: Place) => {
-                      slot(x, pl, "title", (pl: Place) => {
-                        text(x, pl, "27", x.p("title"));
-                      });
-                    },
-                  );
-                  if (x.p("read")) {
-                    lit(x, pl, "29", " ");
+                  if (slotted(x, "title") || x.p("title") !== undefined) {
                     el(
                       x,
                       pl,
-                      "30",
+                      "29",
+                      { m: ["span", "title"], sl: ["title"] },
+                      (node: Element) => {
+                        w(
+                          x,
+                          node,
+                          x.c.getTitleProps?.(x.p("headingLevel")),
+                          [
+                            "wui-feed-card__words",
+                            x.p("titleLines") !== undefined ? "wui-lines" : undefined,
+                          ],
+                          { s: { "--wui-lines": x.p("titleLines") } },
+                        );
+                      },
+                      (pl: Place) => {
+                        slot(x, pl, "title", (pl: Place) => {
+                          text(x, pl, "31", x.p("title"));
+                        });
+                      },
+                    );
+                    if (x.p("read")) {
+                      lit(x, pl, "33", " ");
+                      el(
+                        x,
+                        pl,
+                        "34",
+                        { m: ["span"] },
+                        (node: Element) => {
+                          w(x, node, undefined, ["wui-sr-only"]);
+                        },
+                        (pl: Place) => {
+                          text(x, pl, "35", feedCardStrings.read);
+                        },
+                      );
+                    } else {
+                    }
+                  } else {
+                    el(
+                      x,
+                      pl,
+                      "36",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, ["wui-sr-only"]);
                       },
                       (pl: Place) => {
-                        text(x, pl, "31", feedCardStrings.read);
+                        text(x, pl, "37", feedCardStrings.open);
                       },
                     );
-                  } else {
+                    hide(x, [["span", "title"]]);
                   }
                 },
               );
               hide(x, [["span", "title"]]);
             } else {
-              el(
-                x,
-                pl,
-                "32",
-                { m: ["div"], q: [["span", "title"]], sl: ["title"] },
-                (node: Element) => {
-                  w(x, node, undefined, ["wui-list-item__name", "wui-feed-card__title"]);
-                },
-                (pl: Place) => {
-                  el(
-                    x,
-                    pl,
-                    "33",
-                    { m: ["span", "title"], sl: ["title"] },
-                    (node: Element) => {
-                      w(
-                        x,
-                        node,
-                        x.c.getTitleProps?.(x.p("headingLevel")),
-                        [
-                          "wui-feed-card__words",
-                          x.p("titleLines") !== undefined ? "wui-lines" : undefined,
-                        ],
-                        { s: { "--wui-lines": x.p("titleLines") } },
-                      );
-                    },
-                    (pl: Place) => {
-                      slot(x, pl, "title", (pl: Place) => {
-                        text(x, pl, "35", x.p("title"));
-                      });
-                    },
-                  );
-                  if (x.p("read")) {
-                    lit(x, pl, "37", " ");
+              if (slotted(x, "title") || x.p("title") !== undefined) {
+                el(
+                  x,
+                  pl,
+                  "39",
+                  { m: ["div"], q: [["span", "title"]], sl: ["title"] },
+                  (node: Element) => {
+                    w(x, node, undefined, ["wui-list-item__name", "wui-feed-card__title"]);
+                  },
+                  (pl: Place) => {
                     el(
                       x,
                       pl,
-                      "38",
-                      { m: ["span"] },
+                      "40",
+                      { m: ["span", "title"], sl: ["title"] },
                       (node: Element) => {
-                        w(x, node, undefined, ["wui-sr-only"]);
+                        w(
+                          x,
+                          node,
+                          x.c.getTitleProps?.(x.p("headingLevel")),
+                          [
+                            "wui-feed-card__words",
+                            x.p("titleLines") !== undefined ? "wui-lines" : undefined,
+                          ],
+                          { s: { "--wui-lines": x.p("titleLines") } },
+                        );
                       },
                       (pl: Place) => {
-                        text(x, pl, "39", feedCardStrings.read);
+                        slot(x, pl, "title", (pl: Place) => {
+                          text(x, pl, "42", x.p("title"));
+                        });
                       },
                     );
-                  } else {
-                  }
-                },
-              );
+                    if (x.p("read")) {
+                      lit(x, pl, "44", " ");
+                      el(
+                        x,
+                        pl,
+                        "45",
+                        { m: ["span"] },
+                        (node: Element) => {
+                          w(x, node, undefined, ["wui-sr-only"]);
+                        },
+                        (pl: Place) => {
+                          text(x, pl, "46", feedCardStrings.read);
+                        },
+                      );
+                    } else {
+                    }
+                  },
+                );
+              } else {
+                hide(x, [["span", "title"]]);
+              }
               hide(x, [
                 ["button", "link"],
                 ["span", "title"],
@@ -314,7 +357,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "41",
+              "48",
               { m: ["div"], sl: ["avatar"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-feed-card__avatar"]);
@@ -334,7 +377,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "44",
+              "51",
               { m: ["div"], sl: ["byline"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-feed-card__byline"]);
@@ -345,13 +388,13 @@ const family: Family = {
                     el(
                       x,
                       pl,
-                      "47",
+                      "54",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, ["wui-feed-card__author"]);
                       },
                       (pl: Place) => {
-                        text(x, pl, "48", x.p("author"));
+                        text(x, pl, "55", x.p("author"));
                       },
                     );
                   } else {
@@ -360,13 +403,13 @@ const family: Family = {
                     el(
                       x,
                       pl,
-                      "50",
+                      "57",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, ["wui-feed-card__source"]);
                       },
                       (pl: Place) => {
-                        text(x, pl, "51", x.p("source"));
+                        text(x, pl, "58", x.p("source"));
                       },
                     );
                   } else {
@@ -375,13 +418,13 @@ const family: Family = {
                     el(
                       x,
                       pl,
-                      "53",
+                      "60",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, ["wui-feed-card__time"]);
                       },
                       (pl: Place) => {
-                        text(x, pl, "54", x.p("time"));
+                        text(x, pl, "61", x.p("time"));
                       },
                     );
                   } else {
@@ -395,7 +438,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "56",
+              "63",
               { m: ["div"], sl: ["text"], r: "text" },
               (node: Element) => {
                 w(
@@ -412,7 +455,7 @@ const family: Family = {
               },
               (pl: Place) => {
                 slot(x, pl, "text", (pl: Place) => {
-                  text(x, pl, "58", x.p("text"));
+                  text(x, pl, "65", x.p("text"));
                 });
               },
             );
@@ -422,7 +465,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "60",
+              "67",
               { m: ["button", "more"] },
               (node: Element) => {
                 w(x, node, x.c.getMoreProps?.(), [
@@ -431,7 +474,7 @@ const family: Family = {
                 ]);
               },
               (pl: Place) => {
-                text(x, pl, "61", x.c.getMoreLabel?.());
+                text(x, pl, "68", x.c.getMoreLabel?.());
               },
             );
           } else {
@@ -441,7 +484,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "63",
+              "70",
               { m: ["div"], sl: ["media"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-feed-card__media"]);
@@ -456,19 +499,19 @@ const family: Family = {
             el(
               x,
               pl,
-              "66",
+              "73",
               { m: ["span"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-feed-card__label"]);
               },
               (pl: Place) => {
-                text(x, pl, "67", x.p("mediaLabel"));
+                text(x, pl, "74", x.p("mediaLabel"));
               },
             );
           } else {
           }
           if (slotted(x, "media") && x.p("progress") !== undefined) {
-            el(x, pl, "69", { m: ["div"] }, (node: Element) => {
+            el(x, pl, "76", { m: ["div"] }, (node: Element) => {
               w(x, node, undefined, ["wui-feed-card__progress"], {
                 a: {
                   role: "progressbar",
@@ -492,14 +535,14 @@ const family: Family = {
             el(
               x,
               pl,
-              "71",
+              "78",
               { m: ["div"], sl: ["facts"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-feed-card__facts"]);
               },
               (pl: Place) => {
                 slot(x, pl, "facts", (pl: Place) => {
-                  text(x, pl, "73", x.p("facts"));
+                  text(x, pl, "80", x.p("facts"));
                 });
               },
             );
@@ -509,7 +552,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "75",
+              "82",
               { m: ["div"], sl: ["actions"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-feed-card__actions"]);
@@ -524,7 +567,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "78",
+              "85",
               { m: ["div"], sl: ["default"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-feed-card__content"]);
@@ -539,7 +582,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "81",
+              "88",
               { m: ["div"], sl: ["cover"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-feed-card__cover"]);
@@ -579,6 +622,7 @@ const family: Family = {
       mediaLabel: [2],
       progress: [4],
       facts: [2],
+      padding: [4],
       read: [1, false],
       tint: [2],
       density: [2, "tile"],
@@ -745,6 +789,30 @@ export class WuiFeedCardElement extends WuiElement<WuiFeedCardEventMap> {
 
   /** Small text at its foot; the `facts` slot can stand in for it. */
   declare facts: string | undefined;
+
+  /**
+   * The room between its edges and what it holds, on every side: a step of the spacing scale
+   * (`--wui-spacing-<step>`). Unset: its own.
+   */
+  declare padding:
+    | 0
+    | 0.5
+    | 1
+    | 1.5
+    | 2
+    | 2.5
+    | 3
+    | 3.5
+    | 4
+    | 5
+    | 6
+    | 8
+    | 10
+    | 12
+    | 16
+    | 20
+    | 24
+    | undefined;
 
   /** Whether it was opened before: its title is fainter. */
   declare read: boolean;

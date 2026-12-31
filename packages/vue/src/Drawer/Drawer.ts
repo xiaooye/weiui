@@ -1,7 +1,9 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated f36310d971474b60
+// @generated 3e23563216712ff3
 import {
+  afterExit,
   createDrawerController,
+  type DrawerAnchor,
   type DrawerController,
   type DrawerDragFrom,
   type DrawerPlace,
@@ -52,7 +54,7 @@ export const DrawerContext = /* @__PURE__ */ createContext<
 
 /** The classes of DrawerContent's variants, by prop and value. */
 const drawerContentVariants = {
-  size: { sm: "wui-drawer--sm", md: "", lg: "wui-drawer--lg" },
+  size: { xs: "wui-drawer--xs", sm: "wui-drawer--sm", md: "", lg: "wui-drawer--lg" },
 } as const;
 
 export const Drawer = /* @__PURE__ */ defineComponent({
@@ -66,6 +68,12 @@ export const Drawer = /* @__PURE__ */ defineComponent({
      * scrolled to stay as the window is made wider or narrower.
      */
     wide: { type: String as PropType<DrawerPlace> },
+    /** What it stands by with `wide="anchor"`, whatever opened it. */
+    anchor: { type: [Function, Object, String] as PropType<DrawerAnchor | null> },
+    /** The side of it a drawer that stands by something is on. */
+    anchorSide: { type: String as PropType<"top" | "bottom" | "start" | "end">, default: "bottom" },
+    /** Where it lines up along that side. */
+    anchorAlign: { type: String as PropType<"start" | "center" | "end">, default: "end" },
     /**
      * Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`)
      * one step back rather than close it.
@@ -126,6 +134,9 @@ export const Drawer = /* @__PURE__ */ defineComponent({
       createDrawerController({
         side: () => props.side,
         wide: () => props.wide,
+        anchor: () => props.anchor,
+        anchorSide: () => props.anchorSide,
+        anchorAlign: () => props.anchorAlign,
         backOnDismiss: () => props.backOnDismiss,
         dirty: () => props.dirty,
         onDismissBlocked: () => emit("dismissBlocked"),
@@ -194,6 +205,13 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
   props: {
     /** What it is about: it names the drawer, and shows in a bar at its top. */
     title: String,
+    /** The most lines its `title` takes, the rest cut with an ellipsis. Default: 1. */
+    titleLines: Number,
+    /**
+     * Takes what it holds off the page once it has closed, so that nothing in it goes on.
+     * Default: it stays, with its state, for the next time.
+     */
+    discard: Boolean,
     /**
      * Which step of several it shows, any text: as it changes, a step seen before is scrolled to
      * where it was and a new one to its top, and the focus stays in the drawer. Take one back
@@ -211,10 +229,10 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
      */
     onEscapeKeyDown: { type: Function as PropType<(event: KeyboardEvent) => void> },
     /**
-     * @remarks How wide it is at a side or in the middle: 20, 24 and 32rem at a side, 24, 32 and
-     * 48rem in the middle.
+     * @remarks How wide it is where it does not cover the window: 13.5, 20, 24 and 32rem at a
+     * side or by its trigger, 20, 24, 32 and 48rem in the middle.
      */
-    size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
+    size: { type: String as PropType<"xs" | "sm" | "md" | "lg">, default: undefined },
     /**
      * Where the open content is rendered (a CSS selector) where the browser has no top layer for
      * it. In the top layer it is rendered where it is written.
@@ -265,9 +283,9 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
       content: () => content.value,
       layer: (element: HTMLElement) =>
         showOverlay(element, {
-          anchor: root.read().isAnchored() ? root.trigger.value : undefined,
-          side: "bottom",
-          align: "end",
+          anchor: root.read().isAnchored() ? root.read().getAnchor(root.trigger.value) : undefined,
+          side: root.read().getAnchorSide(),
+          align: root.read().getAnchorAlign(),
           offset: 8,
           modal: root.read().isModal(),
           lockScroll: root.read().isModal(),
@@ -294,6 +312,13 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
       () => {
         localOpened.value = true;
       },
+    );
+    whileOn(
+      () => props.discard && localOpened.value && !root.read().isOpen(),
+      () =>
+        afterExit(content.value, () => {
+          localOpened.value = false;
+        }),
     );
     whileOn(
       () => root.read().isOpen() && root.read().getSide() === "bottom",
@@ -340,10 +365,16 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
                               props.title !== undefined
                                 ? h(
                                     "h2",
-                                    {
-                                      ...partProps(controller.getTitleProps()),
-                                      class: "wui-drawer__title",
-                                    },
+                                    addStyle(
+                                      {
+                                        ...partProps(controller.getTitleProps()),
+                                        class: [
+                                          "wui-drawer__title",
+                                          props.titleLines !== undefined && "wui-lines",
+                                        ],
+                                      },
+                                      { "--wui-lines": props.titleLines },
+                                    ),
                                     props.title,
                                   )
                                 : null,

@@ -330,6 +330,12 @@
     outline-offset: 3px;
     border-radius: var(--wui-shape-radius-sm);
   }
+  .wui-list-item__choice--tiny .wui-list-item__choices {
+    display: flex;
+  }
+  .wui-list-item__choice--tiny .wui-list-item__select {
+    display: none;
+  }
   @media (width >= 40rem) {
     .wui-list-item__choice--short .wui-list-item__choices {
       display: flex;
@@ -352,6 +358,56 @@
     }
     .wui-list-item__choice--short .wui-list-item__select {
       display: none;
+    }
+  }
+  /* The handle an item is moved by: two rows of dots, over the room kept for it. */
+  .wui-list-item--handled {
+    position: relative;
+    padding-inline-end: 44px;
+  }
+  .wui-list-item__handle {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--wui-shape-radius-md);
+    color: var(--wui-color-muted-foreground);
+    background: none;
+    display: grid;
+    place-items: center;
+    touch-action: none;
+    cursor: grab;
+  }
+  .wui-list-item__handle:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  .wui-list-item__handle::before {
+    content: "";
+    inline-size: 14px;
+    block-size: 21px;
+    background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0 0 / 7px 7px;
+  }
+  [data-reordering] {
+    user-select: none;
+  }
+  [data-reordering] .wui-list-item__handle {
+    cursor: grabbing;
+  }
+  [data-dragged] {
+    z-index: 2;
+    border-radius: var(--wui-shape-radius-md);
+    background-color: var(--wui-surface-overlay);
+    box-shadow: var(--wui-elevation-3);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reordering] > :not([data-dragged]),
+    [data-reordering] .wui-list-item:not([data-dragged]) {
+      transition: translate var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
     }
   }
   /* What a reader came for: marked for as long as Core leaves the mark, and then no more. */

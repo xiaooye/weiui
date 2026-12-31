@@ -1,7 +1,9 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2dd755ae29b3ebcc
+// @generated 0fefc45ff0c2917d
 "use client";
 import {
+  afterExit,
+  type DrawerAnchor,
   type DrawerController,
   type DrawerDragFrom,
   type DrawerPlace,
@@ -12,6 +14,7 @@ import {
 } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
+  type CSSProperties,
   createContext,
   forwardRef,
   type ReactNode,
@@ -47,7 +50,7 @@ const DrawerContext = /* @__PURE__ */ createContext<{
 
 /** The classes of DrawerContent's variants, by prop and value. */
 const drawerContentVariants = {
-  size: { sm: "wui-drawer--sm", md: "", lg: "wui-drawer--lg" },
+  size: { xs: "wui-drawer--xs", sm: "wui-drawer--sm", md: "", lg: "wui-drawer--lg" },
 } as const;
 
 export interface DrawerProps {
@@ -60,6 +63,12 @@ export interface DrawerProps {
    * to stay as the window is made wider or narrower.
    */
   wide?: DrawerPlace;
+  /** What it stands by with `wide="anchor"`, whatever opened it. */
+  anchor?: DrawerAnchor | null;
+  /** The side of it a drawer that stands by something is on. */
+  anchorSide?: "top" | "bottom" | "start" | "end";
+  /** Where it lines up along that side. */
+  anchorAlign?: "start" | "center" | "end";
   /**
    * Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`) one
    * step back rather than close it.
@@ -122,6 +131,9 @@ export const Drawer = /* @__PURE__ */ Object.assign(
   function Drawer({
     side = "right",
     wide,
+    anchor,
+    anchorSide = "bottom",
+    anchorAlign = "end",
     backOnDismiss = true,
     dirty = false,
     wideFrom,
@@ -141,6 +153,9 @@ export const Drawer = /* @__PURE__ */ Object.assign(
     const controller = useDrawer({
       side,
       wide,
+      anchor,
+      anchorSide,
+      anchorAlign,
       backOnDismiss,
       dirty,
       onDismissBlocked: () => onDismissBlocked?.(),
@@ -219,6 +234,7 @@ export interface DrawerContentProps
     ComponentPropsWithoutRef<"dialog">,
     | "asChild"
     | "children"
+    | "discard"
     | "inline"
     | "onBack"
     | "onEscapeKeyDown"
@@ -226,10 +242,18 @@ export interface DrawerContentProps
     | "size"
     | "step"
     | "title"
+    | "titleLines"
     | "to"
   > {
   /** What it is about: it names the drawer, and shows in a bar at its top. */
   title?: string;
+  /** The most lines its `title` takes, the rest cut with an ellipsis. Default: 1. */
+  titleLines?: number;
+  /**
+   * Takes what it holds off the page once it has closed, so that nothing in it goes on. Default: it
+   * stays, with its state, for the next time.
+   */
+  discard?: boolean;
   /**
    * Which step of several it shows, any text: as it changes, a step seen before is scrolled to
    * where it was and a new one to its top, and the focus stays in the drawer. Take one back with
@@ -247,10 +271,10 @@ export interface DrawerContentProps
    */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   /**
-   * @remarks How wide it is at a side or in the middle: 20, 24 and 32rem at a side, 24, 32 and
-   * 48rem in the middle.
+   * @remarks How wide it is where it does not cover the window: 13.5, 20, 24 and 32rem at a side or
+   * by its trigger, 20, 24, 32 and 48rem in the middle.
    */
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for it.
    * In the top layer it is rendered where it is written.
@@ -281,6 +305,8 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDialogElement, DrawerContentProps>(function DrawerContent(
     {
       title,
+      titleLines,
+      discard = false,
       step,
       onInteractOutside,
       onEscapeKeyDown,
@@ -316,10 +342,10 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
     useFocusMoves(shown, contentRef);
     const overlayRef = useRef<HTMLDivElement>(null);
     const { native } = useOverlayLayer(contentRef, shown, {
-      anchor: controller.isAnchored() ? triggerRef : undefined,
+      anchor: controller.isAnchored() ? () => controller.getAnchor(triggerRef.current) : undefined,
       measure: true,
-      side: "bottom",
-      align: "end",
+      side: controller.getAnchorSide(),
+      align: controller.getAnchorAlign(),
       offset: 8,
       modal: controller.isModal(),
       lockScroll: controller.isModal(),
@@ -352,12 +378,18 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
       if (!effect3 || was) return;
       setLocalOpened(true);
     }, [effect3]);
-    const effect4 = shown && controller.getSide() === "bottom";
+    const effect4 = discard && localOpened && !controller.isOpen();
     useEffect(() => {
       if (!effect4) return undefined;
+      const release: unknown = afterExit(contentRef.current, () => setLocalOpened(false));
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect4]);
+    const effect5 = shown && controller.getSide() === "bottom";
+    useEffect(() => {
+      if (!effect5) return undefined;
       const release: unknown = controller.holdSheet(contentRef.current);
       return typeof release === "function" ? (release as () => void) : undefined;
-    }, [controller, effect4]);
+    }, [controller, effect5]);
     const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDialogElement>("Drawer", undefined, setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
@@ -447,8 +479,12 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
                 ) : null}
                 {title != null ? (
                   <h2
-                    {...domProps<ComponentPropsWithoutRef<"h2">>(controller.getTitleProps())}
-                    className="wui-drawer__title"
+                    {...domProps<ComponentPropsWithoutRef<"h2">>(controller.getTitleProps(), {
+                      style: {
+                        ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
+                      } as CSSProperties,
+                    })}
+                    className={cn("wui-drawer__title", titleLines != null && "wui-lines")}
                   >
                     {title}
                   </h2>

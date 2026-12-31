@@ -1110,6 +1110,9 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     attributes: {
       side: "side",
       wide: "wide",
+      anchor: "anchor",
+      anchorSide: "anchor-side",
+      anchorAlign: "anchor-align",
       backOnDismiss: "back-on-dismiss",
       dirty: "dirty",
       wideFrom: "wide-from",
@@ -1144,6 +1147,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         tag: "dialog",
         props: {
           title: "data-title",
+          titleLines: "data-title-lines",
+          discard: "data-discard",
           step: "data-step",
           size: "data-size",
           to: "data-to",
@@ -1549,6 +1554,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     file: "menu",
     attributes: {
       moreAfter: "more-after",
+      step: "step",
       side: "side",
       align: "align",
       offset: "offset",
@@ -1591,6 +1597,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         props: {
           narrow: "data-narrow",
           title: "data-title",
+          wholeTitle: "data-whole-title",
           to: "data-to",
           inline: "data-inline",
         },

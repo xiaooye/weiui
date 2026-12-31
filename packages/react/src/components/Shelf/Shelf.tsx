@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/shelf.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 591c8f5fecfed460
+// @generated fc7f3a189e23deb9
 "use client";
 import type { ShelfController, ShelfSection } from "@weiui/core";
 import {
@@ -34,6 +34,7 @@ export interface ShelfProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
     | "children"
+    | "current"
     | "defaultFolds"
     | "estimateSize"
     | "folds"
@@ -67,6 +68,11 @@ export interface ShelfProps
   /** How tall an entry is at a width, until one has been on the page. */
   estimateSize?: (width: number) => number;
   overscan?: number;
+  /**
+   * The entry the reader is at, by its ID: its section is open, and the shelf opens with it in the
+   * middle of the view.
+   */
+  current?: string;
   label?: string;
   /** The level of the sections' headings in the page's outline. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
@@ -97,6 +103,7 @@ export const Shelf = /* @__PURE__ */ Object.assign(
       gap = 16,
       estimateSize,
       overscan,
+      current,
       label,
       headingLevel = 2,
       onFoldsChange,
@@ -120,6 +127,7 @@ export const Shelf = /* @__PURE__ */ Object.assign(
       gap,
       estimateSize,
       overscan,
+      current,
       label,
       onReachEnd: () => onReachEnd?.(),
       area: scrollArea?.controller,
@@ -144,7 +152,7 @@ export const Shelf = /* @__PURE__ */ Object.assign(
         <div
           ref={setRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
-          className={cn("wui-virtual-list", "wui-shelf", className)}
+          className={cn("wui-virtual-list", className)}
         >
           {controller.getRows().map((row) => (
             <Fragment key={row.key}>

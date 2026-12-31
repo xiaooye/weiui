@@ -400,8 +400,9 @@ CodeProps.children	children?: Snippet
 CodeProps.inline	inline?: boolean
 Collapse	from svelte
 Collapse#2	from svelte
-CollapseProps	interface CollapseProps extends Omit<SvelteHTMLElements["div"], "children" | "open" | "maxAnimated">
+CollapseProps	interface CollapseProps extends Omit<SvelteHTMLElements["div"], "children" | "open" | "discard" | "maxAnimated">
 CollapseProps.children	children?: Snippet
+CollapseProps.discard	discard?: boolean
 CollapseProps.maxAnimated	maxAnimated?: number
 CollapseProps.open	open?: boolean
 ColorPicker	from svelte
@@ -496,7 +497,7 @@ CommandPaletteProps.showStatus	showStatus?: boolean
 CommandPaletteProps.to	to?: string
 CommentThread	from svelte
 CommentThread#2	from svelte
-CommentThreadProps	interface CommentThreadProps extends Omit<SvelteHTMLElements["section"], "children" | "comments" | "label" | "openLevels" | "firstReply" | "onAuthor" | "folds" | "defaultFolds" | "sorts" | "sort" | "defaultSort" | "branch" | "defaultBranch" | "onLoadMore" | "estimateSize" | "overscan" | "branches" | "hideHeader" | "onFoldsChange" | "onSortChange" | "onBranchChange" | "onReachEnd" | "avatar" | "byline" | "actions">
+CommentThreadProps	interface CommentThreadProps extends Omit<SvelteHTMLElements["section"], "children" | "comments" | "label" | "openLevels" | "firstReply" | "onAuthor" | "folds" | "defaultFolds" | "sorts" | "sort" | "defaultSort" | "branch" | "defaultBranch" | "onLoadMore" | "estimateSize" | "overscan" | "branches" | "hideNext" | "hideHeader" | "onFoldsChange" | "onSortChange" | "onBranchChange" | "onReachEnd" | "avatar" | "byline" | "actions">
 CommentThreadProps.actions	actions?: Snippet<[ { comment: NonNullable<NonNullable<readonly ThreadRow[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "comment" extends keyof Each ? Each["comment"] : undefined : never : never; } ]>
 CommentThreadProps.avatar	avatar?: Snippet<[ { comment: NonNullable<NonNullable<readonly ThreadRow[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "comment" extends keyof Each ? Each["comment"] : undefined : never : never; } ]>
 CommentThreadProps.branch	branch?: string
@@ -511,6 +512,7 @@ CommentThreadProps.estimateSize	estimateSize?: (comment: ThreadComment, width: n
 CommentThreadProps.firstReply	firstReply?: boolean
 CommentThreadProps.folds	folds?: Readonly<Record<string, boolean>>
 CommentThreadProps.hideHeader	hideHeader?: boolean
+CommentThreadProps.hideNext	hideNext?: boolean
 CommentThreadProps.label	label?: string
 CommentThreadProps.onAuthor	onAuthor?: (comment: ThreadComment) => void
 CommentThreadProps.onBranchChange	onBranchChange?: (branch: string) => void
@@ -631,16 +633,18 @@ DrawerCloseProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
 DrawerCloseProps.children	children?: Snippet
 DrawerContent	from svelte
 DrawerContent#2	from svelte
-DrawerContentProps	interface DrawerContentProps extends Omit<SvelteHTMLElements["dialog"], "children" | "title" | "step" | "onInteractOutside" | "onEscapeKeyDown" | "size" | "to" | "inline" | "onBack" | "child">
+DrawerContentProps	interface DrawerContentProps extends Omit<SvelteHTMLElements["dialog"], "children" | "title" | "titleLines" | "discard" | "step" | "onInteractOutside" | "onEscapeKeyDown" | "size" | "to" | "inline" | "onBack" | "child">
 DrawerContentProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
 DrawerContentProps.children	children?: Snippet
+DrawerContentProps.discard	discard?: boolean
 DrawerContentProps.inline	inline?: boolean
 DrawerContentProps.onBack	onBack?: () => void
 DrawerContentProps.onEscapeKeyDown	onEscapeKeyDown?: (event: KeyboardEvent) => void
 DrawerContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
-DrawerContentProps.size	size?: "sm" | "md" | "lg"
+DrawerContentProps.size	size?: "xs" | "sm" | "md" | "lg"
 DrawerContentProps.step	step?: string
 DrawerContentProps.title	title?: string
+DrawerContentProps.titleLines	titleLines?: number
 DrawerContentProps.to	to?: string
 DrawerFooter	from svelte
 DrawerFooter#2	from svelte
@@ -656,6 +660,9 @@ DrawerHeaderProps	interface DrawerHeaderProps extends Omit<SvelteHTMLElements["d
 DrawerHeaderProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
 DrawerHeaderProps.children	children?: Snippet
 DrawerProps	interface DrawerProps
+DrawerProps.anchor	anchor?: DrawerAnchor | null
+DrawerProps.anchorAlign	anchorAlign?: "start" | "center" | "end"
+DrawerProps.anchorSide	anchorSide?: "top" | "bottom" | "start" | "end"
 DrawerProps.backOnDismiss	backOnDismiss?: boolean
 DrawerProps.children	children?: Snippet<[ { open: boolean; close: () => void; } ]>
 DrawerProps.defaultOpen	defaultOpen?: boolean
@@ -689,7 +696,7 @@ EmptyStateProps.size	size?: "sm" | "md" | "lg"
 EmptyStateProps.title	title: string
 FeedCard	from svelte
 FeedCard#2	from svelte
-FeedCardProps	interface FeedCardProps extends Omit<SvelteHTMLElements["article"], "children" | "textOpen" | "defaultTextOpen" | "disabled" | "href" | "external" | "selected" | "current" | "expanded" | "swipeStart" | "swipeEnd" | "title" | "titleLines" | "titleRoom" | "headingLevel" | "plain" | "author" | "source" | "time" | "text" | "textLines" | "mediaRatio" | "mediaWidth" | "flushMedia" | "mediaLabel" | "progress" | "facts" | "read" | "tint" | "density" | "onTextOpenChange" | "onSelect" | "avatar" | "byline" | "media" | "actions" | "cover">
+FeedCardProps	interface FeedCardProps extends Omit<SvelteHTMLElements["article"], "children" | "textOpen" | "defaultTextOpen" | "disabled" | "href" | "external" | "selected" | "current" | "expanded" | "swipeStart" | "swipeEnd" | "title" | "titleLines" | "titleRoom" | "headingLevel" | "plain" | "author" | "source" | "time" | "text" | "textLines" | "mediaRatio" | "mediaWidth" | "flushMedia" | "mediaLabel" | "progress" | "facts" | "padding" | "read" | "tint" | "density" | "onTextOpenChange" | "onSelect" | "avatar" | "byline" | "media" | "actions" | "cover">
 FeedCardProps.actions	actions?: Snippet
 FeedCardProps.author	author?: string
 FeedCardProps.avatar	avatar?: Snippet
@@ -712,6 +719,7 @@ FeedCardProps.mediaRatio	mediaRatio?: string | number
 FeedCardProps.mediaWidth	mediaWidth?: string | number
 FeedCardProps.onSelect	onSelect?: () => void
 FeedCardProps.onTextOpenChange	onTextOpenChange?: (textOpen: boolean) => void
+FeedCardProps.padding	padding?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
 FeedCardProps.plain	plain?: boolean
 FeedCardProps.progress	progress?: number
 FeedCardProps.read	read?: boolean
@@ -984,7 +992,7 @@ ListGroupProps.id	id?: string
 ListGroupProps.label	label?: string | Snippet
 ListItem	from svelte
 ListItem#2	from svelte
-ListItemProps	interface ListItemProps extends Omit<SvelteHTMLElements["div"], "children" | "options" | "choice" | "href" | "external" | "checked" | "disabled" | "selected" | "current" | "expanded" | "swipeStart" | "swipeEnd" | "title" | "description" | "value" | "arrived" | "chevron" | "titleLines" | "descriptionLines" | "padding" | "read" | "unlined" | "density" | "status" | "metaWidth" | "trailingWidth" | "variant" | "color" | "onSelect" | "onCheckedChange" | "onChoiceChange" | "leading" | "meta" | "trailing">
+ListItemProps	interface ListItemProps extends Omit<SvelteHTMLElements["div"], "children" | "options" | "choice" | "href" | "external" | "checked" | "disabled" | "selected" | "current" | "expanded" | "swipeStart" | "swipeEnd" | "title" | "description" | "value" | "handle" | "arrived" | "chevron" | "titleLines" | "descriptionLines" | "padding" | "read" | "unlined" | "density" | "status" | "metaWidth" | "trailingWidth" | "variant" | "color" | "onSelect" | "onCheckedChange" | "onChoiceChange" | "leading" | "meta" | "trailing">
 ListItemProps.arrived	arrived?: boolean
 ListItemProps.checked	checked?: boolean
 ListItemProps.chevron	chevron?: boolean
@@ -998,6 +1006,7 @@ ListItemProps.descriptionLines	descriptionLines?: number
 ListItemProps.disabled	disabled?: boolean
 ListItemProps.expanded	expanded?: boolean
 ListItemProps.external	external?: boolean
+ListItemProps.handle	handle?: boolean
 ListItemProps.href	href?: string
 ListItemProps.leading	leading?: Snippet
 ListItemProps.meta	meta?: Snippet
@@ -1019,38 +1028,84 @@ ListItemProps.trailingWidth	trailingWidth?: string | number
 ListItemProps.unlined	unlined?: boolean
 ListItemProps.value	value?: string
 ListItemProps.variant	variant?: "row" | "bare" | "cover"
-ListProps	interface ListProps extends Omit<SvelteHTMLElements["div"], "children" | "density" | "label" | "child">
+ListProps	interface ListProps extends Omit<SvelteHTMLElements["div"], "children" | "density" | "label" | "onReorder" | "child">
 ListProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
 ListProps.children	children?: Snippet
 ListProps.density	density?: "dense" | "comfortable" | "relaxed"
 ListProps.label	label?: string
+ListProps.onReorder	onReorder?: (detail: ReturnType<typeof lastMove>) => void
+Lyrics	from svelte
+Lyrics#2	from svelte
+LyricsLine	interface LyricsLine
+LyricsLine.at	at?: number
+LyricsLine.id	id?: string
+LyricsLine.text	text: string
+LyricsLine.translation	translation?: string
+LyricsLine.words	words?: readonly LyricsWord[]
+LyricsProps	interface LyricsProps extends Omit<SvelteHTMLElements["div"], "children" | "lines" | "position" | "rate" | "offset" | "eye" | "label" | "large" | "onSeek" | "onFollowChange">
+LyricsProps.children	children?: Snippet
+LyricsProps.eye	eye?: number
+LyricsProps.label	label?: string
+LyricsProps.large	large?: boolean
+LyricsProps.lines	lines: readonly LyricsLine[]
+LyricsProps.offset	offset?: number
+LyricsProps.onFollowChange	onFollowChange?: (following: boolean) => void
+LyricsProps.onSeek	onSeek?: (position: number) => void
+LyricsProps.position	position?: number
+LyricsProps.rate	rate?: number
+MediaBar	from svelte
+MediaBar#2	from svelte
+MediaBarProps	interface MediaBarProps extends Omit<SvelteHTMLElements["div"], "children" | "position" | "duration" | "rate" | "title" | "description" | "openLabel" | "showTime" | "onOpen" | "onPrevious" | "onNext" | "onSeek" | "cover">
+MediaBarProps.children	children?: Snippet
+MediaBarProps.cover	cover?: Snippet
+MediaBarProps.description	description?: string | Snippet
+MediaBarProps.duration	duration?: number
+MediaBarProps.onNext	onNext?: () => void
+MediaBarProps.onOpen	onOpen?: () => void
+MediaBarProps.onPrevious	onPrevious?: () => void
+MediaBarProps.onSeek	onSeek?: (seconds: number) => void
+MediaBarProps.openLabel	openLabel?: string
+MediaBarProps.position	position?: number
+MediaBarProps.rate	rate?: number
+MediaBarProps.showTime	showTime?: boolean
+MediaBarProps.title	title?: string | Snippet
 MediaViewer	from svelte
 MediaViewer#2	from svelte
-MediaViewerProps	interface MediaViewerProps extends Omit<SvelteHTMLElements["div"], "children" | "items" | "at" | "defaultAt" | "layout" | "rtl" | "coverAlone" | "preload" | "playing" | "defaultPlaying" | "interval" | "tapSides" | "onTap" | "onPastEnd" | "origin" | "label" | "rail" | "scrubber" | "slideshow" | "onAtChange" | "onPlayingChange" | "onClose" | "overlay" | "actions" | "caption">
+MediaViewerProps	interface MediaViewerProps extends Omit<SvelteHTMLElements["div"], "children" | "items" | "at" | "defaultAt" | "layout" | "rtl" | "coverAlone" | "panes" | "scale" | "defaultScale" | "stripStep" | "overview" | "defaultOverview" | "preload" | "playing" | "defaultPlaying" | "interval" | "tapSides" | "onTap" | "onPastEnd" | "origin" | "label" | "rail" | "scrubber" | "pages" | "slideshow" | "onAtChange" | "onScaleChange" | "onOverviewChange" | "onPlayingChange" | "onClose" | "overlay" | "actions" | "caption" | "cell">
 MediaViewerProps.actions	actions?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
 MediaViewerProps.at	at?: number
 MediaViewerProps.caption	caption?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
+MediaViewerProps.cell	cell?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
 MediaViewerProps.children	children?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
 MediaViewerProps.coverAlone	coverAlone?: boolean
 MediaViewerProps.defaultAt	defaultAt?: number
+MediaViewerProps.defaultOverview	defaultOverview?: boolean
 MediaViewerProps.defaultPlaying	defaultPlaying?: boolean
+MediaViewerProps.defaultScale	defaultScale?: number
 MediaViewerProps.interval	interval?: number
 MediaViewerProps.items	items: readonly MediaViewerItem[]
 MediaViewerProps.label	label?: string
 MediaViewerProps.layout	layout?: MediaViewerLayout
 MediaViewerProps.onAtChange	onAtChange?: (at: number) => void
 MediaViewerProps.onClose	onClose?: () => void
+MediaViewerProps.onOverviewChange	onOverviewChange?: (overview: boolean) => void
 MediaViewerProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 MediaViewerProps.onPlayingChange	onPlayingChange?: (playing: boolean) => void
+MediaViewerProps.onScaleChange	onScaleChange?: (scale: number) => void
 MediaViewerProps.onTap	onTap?: (x: number, y: number) => boolean
 MediaViewerProps.origin	origin?: (item: MediaViewerItem, index: number) => unknown
 MediaViewerProps.overlay	overlay?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
+MediaViewerProps.overview	overview?: boolean
+MediaViewerProps.pages	pages?: boolean
+MediaViewerProps.panes	panes?: MediaViewerPanes
 MediaViewerProps.playing	playing?: boolean
 MediaViewerProps.preload	preload?: number
 MediaViewerProps.rail	rail?: boolean
 MediaViewerProps.rtl	rtl?: boolean
+MediaViewerProps.scale	scale?: number
 MediaViewerProps.scrubber	scrubber?: boolean
 MediaViewerProps.slideshow	slideshow?: boolean
+MediaViewerProps.stripStep	stripStep?: number
 MediaViewerProps.tapSides	tapSides?: boolean
 Menu	from svelte
 Menu#2	from svelte
@@ -1067,7 +1122,7 @@ MenuCheckboxItemProps.onSelect	onSelect?: () => void
 MenuCheckboxItemProps.shortcut	shortcut?: string
 MenuContent	from svelte
 MenuContent#2	from svelte
-MenuContentProps	interface MenuContentProps extends Omit<SvelteHTMLElements["div"], "children" | "narrow" | "title" | "onInteractOutside" | "to" | "inline" | "child">
+MenuContentProps	interface MenuContentProps extends Omit<SvelteHTMLElements["div"], "children" | "narrow" | "title" | "wholeTitle" | "onInteractOutside" | "to" | "inline" | "child">
 MenuContentProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
 MenuContentProps.children	children?: Snippet
 MenuContentProps.inline	inline?: boolean
@@ -1075,6 +1130,7 @@ MenuContentProps.narrow	narrow?: "popover" | "sheet"
 MenuContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 MenuContentProps.title	title?: string
 MenuContentProps.to	to?: string
+MenuContentProps.wholeTitle	wholeTitle?: boolean
 MenuContextTrigger	from svelte
 MenuContextTrigger#2	from svelte
 MenuContextTriggerProps	interface MenuContextTriggerProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
@@ -1112,8 +1168,10 @@ MenuProps.moreAfter	moreAfter?: number
 MenuProps.offset	offset?: number
 MenuProps.onAction	onAction?: (action: MenuAction) => void
 MenuProps.onOpenChange	onOpenChange?: (open: boolean) => void
+MenuProps.onStepChange	onStepChange?: (step: readonly string[]) => void
 MenuProps.open	open?: boolean
 MenuProps.side	side?: "top" | "bottom" | "start" | "end" | "left" | "right"
+MenuProps.step	step?: readonly string[]
 MenuRadioItem	from svelte
 MenuRadioItem#2	from svelte
 MenuRadioItemProps	interface MenuRadioItemProps extends Omit<SvelteHTMLElements["div"], "children" | "disabled" | "shortcut" | "value" | "checked" | "closeOnSelect" | "onSelect">
@@ -1157,6 +1215,33 @@ MultiSelectProps.placeholder	placeholder?: string
 MultiSelectProps.required	required?: boolean
 MultiSelectProps.selectAll	selectAll?: boolean
 MultiSelectProps.value	value?: readonly string[]
+PagedText	from svelte
+PagedText#2	from svelte
+PagedTextProps	interface PagedTextProps extends Omit<SvelteHTMLElements["div"], "children" | "chapters" | "defaultPlace" | "onPlaceChange" | "onProgress" | "onNeed" | "onPastEnd" | "layout" | "fontSize" | "lineHeight" | "fontFamily" | "measure" | "margin" | "indent" | "tapZones" | "marks" | "onMarkPress" | "hits" | "hit" | "spoken" | "label" | "onMiddle" | "picture" | "selection">
+PagedTextProps.chapters	chapters: readonly TextChapter[]
+PagedTextProps.children	children?: Snippet<[ { block: NonNullable<NonNullable<NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; } ]>
+PagedTextProps.defaultPlace	defaultPlace?: TextPlace
+PagedTextProps.fontFamily	fontFamily?: string
+PagedTextProps.fontSize	fontSize?: number
+PagedTextProps.hit	hit?: number
+PagedTextProps.hits	hits?: readonly TextSpan[]
+PagedTextProps.indent	indent?: "auto" | "in" | "none"
+PagedTextProps.label	label?: string
+PagedTextProps.layout	layout?: PagedTextLayout
+PagedTextProps.lineHeight	lineHeight?: number
+PagedTextProps.margin	margin?: number
+PagedTextProps.marks	marks?: readonly TextMark[]
+PagedTextProps.measure	measure?: number
+PagedTextProps.onMarkPress	onMarkPress?: (id: string) => void
+PagedTextProps.onMiddle	onMiddle?: () => void
+PagedTextProps.onNeed	onNeed?: (chapter: string) => void
+PagedTextProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
+PagedTextProps.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
+PagedTextProps.onProgress	onProgress?: (progress: TextProgress) => void
+PagedTextProps.picture	picture?: Snippet<[ { block: NonNullable<NonNullable<NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; } ]>
+PagedTextProps.selection	selection?: Snippet<[ { selection: NonNullable<readonly TextSelection[]> extends readonly (infer Each)[] ? Each : unknown; } ]>
+PagedTextProps.spoken	spoken?: TextSpan
+PagedTextProps.tapZones	tapZones?: "sides" | "forward" | "off"
 Pagination	from svelte
 Pagination#2	from svelte
 PaginationProps	interface PaginationProps extends Omit<SvelteHTMLElements["nav"], "children" | "id" | "totalPages" | "siblingCount" | "page" | "defaultPage" | "pageSize" | "defaultPageSize" | "total" | "size" | "showFirstLast" | "showTotal" | "jumpInput" | "pageSizeOptions" | "onPageChange" | "onPageSizeChange">
@@ -1175,6 +1260,10 @@ PaginationProps.siblingCount	siblingCount?: number
 PaginationProps.size	size?: "sm" | "md" | "lg"
 PaginationProps.total	total?: number
 PaginationProps.totalPages	totalPages?: number
+PlayingMark	from svelte
+PlayingMark#2	from svelte
+PlayingMarkProps	interface PlayingMarkProps extends Omit<SvelteHTMLElements["span"], "children" | "paused">
+PlayingMarkProps.paused	paused?: boolean
 Popover	from svelte
 Popover#2	from svelte
 PopoverArrow	from svelte
@@ -1315,10 +1404,22 @@ RatingProps.onValueChange	onValueChange?: (value: number) => void
 RatingProps.readOnly	readOnly?: boolean
 RatingProps.required	required?: boolean
 RatingProps.value	value?: number
+ReaderProgress	from svelte
+ReaderProgress#2	from svelte
+ReaderProgressProps	interface ReaderProgressProps extends Omit<SvelteHTMLElements["div"], "children" | "value" | "formatValue" | "onSeek" | "chapter" | "remaining" | "quiet">
+ReaderProgressProps.chapter	chapter?: string
+ReaderProgressProps.formatValue	formatValue?: (value: number) => string
+ReaderProgressProps.onSeek	onSeek?: (value: number) => void
+ReaderProgressProps.quiet	quiet?: boolean
+ReaderProgressProps.remaining	remaining?: string
+ReaderProgressProps.value	value: number
+ReorderMove	interface ReorderMove
+ReorderMove.from	from: number
+ReorderMove.to	to: number
 RoomSize	type RoomSize = keyof typeof ROOM_SIZES
 ScrollArea	from svelte
 ScrollArea#2	from svelte
-ScrollAreaProps	interface ScrollAreaProps extends Omit<SvelteHTMLElements["div"], "children" | "axis" | "restoreKey" | "anchor" | "pull" | "onPull" | "reachMargin" | "follow" | "label" | "inset" | "gap" | "itemWidth" | "maxHeight" | "fade" | "fadeSize" | "gutter" | "snap" | "controls" | "onAnchor" | "onReachEnd" | "onFollowChange">
+ScrollAreaProps	interface ScrollAreaProps extends Omit<SvelteHTMLElements["div"], "children" | "axis" | "restoreKey" | "anchor" | "pull" | "onPull" | "reachMargin" | "follow" | "label" | "inset" | "gap" | "insetBlock" | "itemHeight" | "itemWidth" | "maxHeight" | "fade" | "fadeSize" | "gutter" | "snap" | "controls" | "onAnchor" | "onReachEnd" | "onFollowChange">
 ScrollAreaProps.anchor	anchor?: ScrollPlace | null
 ScrollAreaProps.axis	axis?: ScrollAxis
 ScrollAreaProps.children	children?: Snippet
@@ -1329,6 +1430,8 @@ ScrollAreaProps.follow	follow?: ScrollFollow | null
 ScrollAreaProps.gap	gap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
 ScrollAreaProps.gutter	gutter?: boolean
 ScrollAreaProps.inset	inset?: SpacingInset
+ScrollAreaProps.insetBlock	insetBlock?: SpacingInset
+ScrollAreaProps.itemHeight	itemHeight?: string | number
 ScrollAreaProps.itemWidth	itemWidth?: string | number
 ScrollAreaProps.label	label?: string
 ScrollAreaProps.maxHeight	maxHeight?: string | number
@@ -1386,8 +1489,9 @@ SelectValueProps	interface SelectValueProps extends Omit<SvelteHTMLElements["spa
 SelectValueProps.placeholder	placeholder?: string
 Shelf	from svelte
 Shelf#2	from svelte
-ShelfProps	interface ShelfProps extends Omit<SvelteHTMLElements["div"], "children" | "sections" | "folds" | "defaultFolds" | "minItemWidth" | "maxLanes" | "lanes" | "gap" | "estimateSize" | "overscan" | "label" | "headingLevel" | "onFoldsChange" | "onReachEnd">
-ShelfProps.children	children?: Snippet<[ { id: NonNullable<NonNullable<readonly ShelfRow[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "id" extends keyof Each ? Each["id"] : undefined : never : never; } ]>
+ShelfProps	interface ShelfProps extends Omit<SvelteHTMLElements["div"], "children" | "sections" | "folds" | "defaultFolds" | "minItemWidth" | "maxLanes" | "lanes" | "gap" | "estimateSize" | "overscan" | "current" | "label" | "headingLevel" | "onFoldsChange" | "onReachEnd">
+ShelfProps.children	children?: Snippet<[ { id: string; } ]>
+ShelfProps.current	current?: string
 ShelfProps.defaultFolds	defaultFolds?: Readonly<Record<string, boolean>>
 ShelfProps.estimateSize	estimateSize?: (width: number) => number
 ShelfProps.folds	folds?: Readonly<Record<string, boolean>>
@@ -1505,6 +1609,21 @@ Spacer	from svelte
 Spacer#2	from svelte
 SpacerProps	interface SpacerProps extends Omit<SvelteHTMLElements["div"], "children">
 SpacingInset	type SpacingInset = SpacingStep | readonly [ start: SpacingStep, end: SpacingStep ]
+Sparkline	from svelte
+Sparkline#2	from svelte
+SparklineProps	interface SparklineProps extends Omit<SvelteHTMLElements["div"], "children" | "values" | "labels" | "shape" | "interactive" | "target" | "targetStep" | "label" | "formatValue" | "height" | "color" | "filled" | "onTargetChange">
+SparklineProps.color	color?: "default" | "primary" | "success" | "warning" | "destructive"
+SparklineProps.filled	filled?: boolean
+SparklineProps.formatValue	formatValue?: (value: number) => string
+SparklineProps.height	height?: number
+SparklineProps.interactive	interactive?: boolean
+SparklineProps.label	label?: string
+SparklineProps.labels	labels?: readonly string[]
+SparklineProps.onTargetChange	onTargetChange?: (target: number) => void
+SparklineProps.shape	shape?: "line" | "step"
+SparklineProps.target	target?: number
+SparklineProps.targetStep	targetStep?: number
+SparklineProps.values	values: readonly number[]
 SpeedDial	from svelte
 SpeedDial#2	from svelte
 SpeedDialAction	from svelte
@@ -1847,7 +1966,7 @@ TreeViewProps.selectionMode	selectionMode?: TreeViewSelectionMode
 UseAppShellReturn	type UseAppShellReturn = AppShellFacts & Pick<AppShellController, "showDock">
 VirtualList	from svelte
 VirtualList#2	from svelte
-VirtualListProps	interface VirtualListProps extends Omit<SvelteHTMLElements["div"], "children" | "count" | "getKey" | "estimateSize" | "lanes" | "minLaneWidth" | "maxLanes" | "gap" | "rowGap" | "isHeading" | "isWide" | "overscan" | "label" | "onReachEnd">
+VirtualListProps	interface VirtualListProps extends Omit<SvelteHTMLElements["div"], "children" | "count" | "getKey" | "estimateSize" | "lanes" | "minLaneWidth" | "maxLanes" | "gap" | "rowGap" | "isHeading" | "isWide" | "overscan" | "label" | "onReachEnd" | "onReorder">
 VirtualListProps.children	children?: Snippet<[ { index: NonNullable<NonNullable<readonly VirtualItem[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
 VirtualListProps.count	count: number
 VirtualListProps.estimateSize	estimateSize?: number | ((index: number, laneWidth: number) => number)
@@ -1860,6 +1979,7 @@ VirtualListProps.lanes	lanes?: number
 VirtualListProps.maxLanes	maxLanes?: number
 VirtualListProps.minLaneWidth	minLaneWidth?: number
 VirtualListProps.onReachEnd	onReachEnd?: () => void
+VirtualListProps.onReorder	onReorder?: (detail: ReturnType<typeof lastMove>) => void
 VirtualListProps.overscan	overscan?: number
 VirtualListProps.rowGap	rowGap?: number
 VisuallyHidden	from svelte
@@ -1880,6 +2000,7 @@ WeiUIProvider#2	from svelte
 appShellPart	function appShellPart(name: AppShellPartName, root?: ParentNode): HTMLElement | null
 appShellParts	function appShellParts(name: AppShellPartName, root?: ParentNode): HTMLElement[]
 bindController	function bindController<C extends object>(create: () => C, dispose?: (controller: C) => void): CoreBinding<C>
+formatClock	function formatClock(seconds: number | null | undefined): string
 imagePart	function imagePart(node: Element, part: "frame" | "picture"): HTMLElement | null
 partProps	function partProps(dom: WeiDOMProps, own?: Record<string, unknown>): Record<string, unknown>
 scrollViewportOf	function scrollViewportOf(node: Element): HTMLElement | null
@@ -1911,6 +2032,7 @@ internal:ComponentDefaults	as in core/index.sig.txt
 internal:Controller	as in core/index.sig.txt
 internal:DatePickerPreset	as in core/index.sig.txt
 internal:Distribution	as in core/index.sig.txt
+internal:DrawerAnchor	as in core/index.sig.txt
 internal:DrawerDragFrom	as in core/index.sig.txt
 internal:DrawerPlace	as in core/index.sig.txt
 internal:DrawerSide	as in core/index.sig.txt
@@ -1926,11 +2048,14 @@ internal:InputPurpose	as in core/index.sig.txt
 internal:ListItemAction	as in core/index.sig.txt
 internal:ListItemChoice	as in core/index.sig.txt
 internal:ListboxFilter	as in core/index.sig.txt
+internal:LyricsWord	as in core/index.sig.txt
 internal:MediaViewerItem	as in core/index.sig.txt
 internal:MediaViewerLayout	as in core/index.sig.txt
+internal:MediaViewerPanes	as in core/index.sig.txt
 internal:MenuAction	as in core/index.sig.txt
 internal:MultiSelectOption	as in core/index.sig.txt
 internal:OtpPattern	as in core/index.sig.txt
+internal:PagedTextLayout	as in core/index.sig.txt
 internal:Position	as in core/index.sig.txt
 internal:ProsePhrase	as in core/index.sig.txt
 internal:ProseSize	as in core/index.sig.txt
@@ -1941,7 +2066,6 @@ internal:SHELL_PARTS	as in core/index.sig.txt
 internal:ScrollAxis	as in core/index.sig.txt
 internal:ScrollFollow	as in core/index.sig.txt
 internal:ScrollPull	as in core/index.sig.txt
-internal:ShelfRow	as in core/index.sig.txt
 internal:ShelfSection	as in core/index.sig.txt
 internal:ShortcutPlatform	as in core/index.sig.txt
 internal:ShowToast	as in core/index.sig.txt
@@ -1958,7 +2082,13 @@ internal:StandardSchemaV1	as in core/index.sig.txt
 internal:StepperOrientation	as in core/index.sig.txt
 internal:TabsActivationMode	as in core/index.sig.txt
 internal:TabsOrientation	as in core/index.sig.txt
+internal:TextChapter	as in core/index.sig.txt
 internal:TextDirection	as in core/index.sig.txt
+internal:TextMark	as in core/index.sig.txt
+internal:TextPlace	as in core/index.sig.txt
+internal:TextProgress	as in core/index.sig.txt
+internal:TextSelection	as in core/index.sig.txt
+internal:TextSpan	as in core/index.sig.txt
 internal:ThreadComment	as in core/index.sig.txt
 internal:ThreadRow	as in core/index.sig.txt
 internal:ThreadSort	as in core/index.sig.txt
@@ -1974,3 +2104,4 @@ internal:VirtualItem	as in core/index.sig.txt
 internal:WeiDOMProps	as in core/index.sig.txt
 internal:WeiFormat	as in core/index.sig.txt
 internal:WeiStrings	as in core/index.sig.txt
+internal:lastMove	as in core/index.sig.txt

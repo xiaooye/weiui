@@ -79,6 +79,18 @@
       display: none;
     }
   }
+  .wui-menu__loading {
+    min-block-size: 44px;
+    padding-inline: var(--wui-spacing-3);
+    align-content: center;
+    color: var(--wui-color-muted-foreground);
+  }
+  /* Beside its trigger a long one scrolls. */
+  .wui-menu__content[data-wui-position] {
+    max-block-size: min(70dvh, 36rem);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
   /* A next step in the same menu, and the way back out of it. */
   .wui-menu__back {
     font-weight: var(--wui-font-weight-semibold);
@@ -130,6 +142,15 @@
   .wui-menu__grip,
   .wui-menu__title {
     display: none;
+  }
+  .wui-menu__title--whole {
+    display: block;
+    max-inline-size: 16rem;
+    padding-block: var(--wui-spacing-2);
+    padding-inline: var(--wui-spacing-3);
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-muted-foreground);
+    overflow-wrap: anywhere;
   }
   [data-wui-component="menu"][data-part="content"][data-narrow="sheet"] {
     --wui-menu-row: max(36px, var(--wui-size-target));
@@ -222,6 +243,13 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    .wui-menu__title--whole {
+      max-inline-size: none;
+      font-size: var(--wui-font-size-base);
+      font-weight: var(--wui-font-weight-semibold);
+      color: var(--wui-color-foreground);
+      white-space: normal;
     }
     /* The keyboard's place shows once there is a keyboard; a finger's sheet opens on no item. */
     .wui-menu__sheet [data-wui-component="menu"][data-highlighted]:not(:focus-visible) {

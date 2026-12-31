@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2f089a1f67379c0c
-import type { MediaViewerItem, MediaViewerLayout, ViewerPage } from "@weiui/core";
+// @generated 31724571e4f9c1da
+import type { MediaViewerItem, MediaViewerLayout, MediaViewerPanes, ViewerPage } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -18,6 +18,12 @@ export interface MediaViewerProps
     | "layout"
     | "rtl"
     | "coverAlone"
+    | "panes"
+    | "scale"
+    | "defaultScale"
+    | "stripStep"
+    | "overview"
+    | "defaultOverview"
     | "preload"
     | "playing"
     | "defaultPlaying"
@@ -29,13 +35,17 @@ export interface MediaViewerProps
     | "label"
     | "rail"
     | "scrubber"
+    | "pages"
     | "slideshow"
     | "onAtChange"
+    | "onScaleChange"
+    | "onOverviewChange"
     | "onPlayingChange"
     | "onClose"
     | "overlay"
     | "actions"
     | "caption"
+    | "cell"
   > {
   items: readonly MediaViewerItem[];
   /**
@@ -49,6 +59,27 @@ export interface MediaViewerProps
   rtl?: boolean;
   /** In a spread, whether the first picture stands alone, as a cover does. */
   coverAlone?: boolean;
+  /** Has `single` pages read in parts, in the order of reading, each as large as fits. */
+  panes?: MediaViewerPanes;
+  /**
+   * The owner's scale, while it holds one: shown as given, and changes are only reported.
+   * `bind:scale`.
+   */
+  scale?: number;
+  /** How wide a strip is against its column, 0.5 to 4. */
+  defaultScale?: number;
+  /**
+   * How far a press at a side scrolls a strip, as a share of the view: 0.5 for half a screen.
+   * Where it is given, Page Up, Page Down and Space go as far.
+   */
+  stripStep?: number;
+  /**
+   * The owner's overview, while it holds one: shown as given, and changes are only reported.
+   * `bind:overview`.
+   */
+  overview?: boolean;
+  /** Whether the grid of all pictures shows. */
+  defaultOverview?: boolean;
   /** How many pictures or spreads on either side are loaded ahead; 0 for none. */
   preload?: number;
   /**
@@ -77,10 +108,16 @@ export interface MediaViewerProps
   rail?: boolean;
   /** Shows a line to go along all pictures on, for more than a few. */
   scrubber?: boolean;
+  /** Shows the button that opens the grid of all pictures. */
+  pages?: boolean;
   /** Shows the button that has it go on by itself. */
   slideshow?: boolean;
   /** Called with the at an interaction asks for. */
   onAtChange?: (at: number) => void;
+  /** Called with the scale an interaction asks for. */
+  onScaleChange?: (scale: number) => void;
+  /** Called with the overview an interaction asks for. */
+  onOverviewChange?: (overview: boolean) => void;
   /** Called with the playing an interaction asks for. */
   onPlayingChange?: (playing: boolean) => void;
   onClose?: () => void;
@@ -161,6 +198,31 @@ export interface MediaViewerProps
   >;
   /** The content of its caption slot. */
   caption?: Snippet<
+    [
+      {
+        item: NonNullable<
+          NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "item" extends keyof Each
+              ? Each["item"]
+              : undefined
+            : never
+          : never;
+        index: NonNullable<
+          NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "index" extends keyof Each
+              ? Each["index"]
+              : undefined
+            : never
+          : never;
+      },
+    ]
+  >;
+  /** The content of its cell slot. */
+  cell?: Snippet<
     [
       {
         item: NonNullable<

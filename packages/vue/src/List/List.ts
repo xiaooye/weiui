@@ -1,15 +1,22 @@
 // Generated from packages/core/src/blueprint/components/list.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 26ac665d1b0615ac
-import { semanticPart } from "@weiui/core";
-import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
+// @generated 1f7ec2b9734313ac
+import { holdOrder, lastMove, listStrings, semanticPart } from "@weiui/core";
+import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { useListens } from "../binding/part-props";
+import { whileOn } from "../binding/when";
 
 export const ListContext = /* @__PURE__ */ createContext<{
   readonly density: "dense" | "comfortable" | "relaxed";
 }>("List");
 
-/** Items one above another, their ends lined up, a thin line between rows. Give it a name. */
+/**
+ * Items one above another, their ends lined up, a thin line between rows. Give it a name. With
+ * `onReorder` a reader moves an item by its `handle`, with a finger, a mouse or the arrow keys:
+ * it is told `from` and `to`, and you put your data in that order.
+ */
 export const List = /* @__PURE__ */ defineComponent({
   name: "WuiList",
   inheritAttrs: false,
@@ -30,9 +37,22 @@ export const List = /* @__PURE__ */ defineComponent({
      */
     asChild: Boolean,
   },
+  emits: { reorder: (_detail: ReturnType<typeof lastMove>) => true },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
-  setup(props, { attrs, slots }) {
+  setup(props, { attrs, emit, slots }) {
+    const listens = useListens();
+    const env = useConfig();
+    const element = ref<HTMLElement | null>(null);
     ListContext.provide(props);
+    whileOn(
+      () => listens("reorder"),
+      () =>
+        holdOrder(
+          element.value,
+          () => emit("reorder", lastMove(element.value)),
+          stringsOf(env, "list", listStrings).moved,
+        ),
+    );
     return () => {
       return ((ownProps) =>
         props.asChild
@@ -42,6 +62,7 @@ export const List = /* @__PURE__ */ defineComponent({
         role: "list",
         "aria-label": props.label,
         ...attrs,
+        ref: element,
         class: ["wui-list", attrs.class],
       });
     };

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ac39f153cb0e35dd
+// @generated ea27822d4d79b996
 import {
   arriveAt,
   cssLength,
@@ -10,7 +10,6 @@ import {
   spacingInset,
 } from "@weiui/core";
 import { createListItemController } from "@weiui/core/controllers";
-import { cctx } from "./runtime/cctx.js";
 import { ctx } from "./runtime/context.js";
 import { effects } from "./runtime/effects.js";
 import {
@@ -66,12 +65,12 @@ const family: Family = {
             [
               "wui-list-item",
               ((x.p("density") ??
-                (cctx(x, "wui-list", ["density"]) as unknown as Dyn)?.density ??
+                (ctx(x, "wui-list") as unknown as Dyn)?.density ??
                 "comfortable") as unknown) === "dense"
                 ? "wui-list-item--dense"
                 : undefined,
               ((x.p("density") ??
-                (cctx(x, "wui-list", ["density"]) as unknown as Dyn)?.density ??
+                (ctx(x, "wui-list") as unknown as Dyn)?.density ??
                 "comfortable") as unknown) === "relaxed"
                 ? "wui-list-item--relaxed"
                 : undefined,
@@ -82,6 +81,7 @@ const family: Family = {
                 ? "wui-list-item--described"
                 : undefined,
               slotted(x, "trailing") && !slotted(x, "meta") ? "wui-list-item--control" : undefined,
+              x.p("handle") ? "wui-list-item--handled" : undefined,
               x.p("read") ? "wui-list-item--read" : undefined,
               x.p("current") ? "wui-list-item--current" : undefined,
               x.p("unlined") ? "wui-list-item--unlined" : undefined,
@@ -104,8 +104,7 @@ const family: Family = {
             {
               d: {
                 role:
-                  cctx(x, "wui-list", ["density"]) !== undefined ||
-                  ctx(x, "wui-list-group") !== undefined
+                  ctx(x, "wui-list") !== undefined || ctx(x, "wui-list-group") !== undefined
                     ? "listitem"
                     : undefined,
               },
@@ -490,7 +489,10 @@ const family: Family = {
                 w(x, node, undefined, [
                   "wui-list-item__trailing",
                   "wui-list-item__choice",
-                  x.c.isChoiceShort?.() ? "wui-list-item__choice--short" : undefined,
+                  x.c.isChoiceShort?.() && !x.c.isChoiceTiny?.()
+                    ? "wui-list-item__choice--short"
+                    : undefined,
+                  x.c.isChoiceTiny?.() ? "wui-list-item__choice--tiny" : undefined,
                 ]);
               },
               (pl: Place) => {
@@ -656,11 +658,20 @@ const family: Family = {
               ["select", "select"],
             ]);
           }
+          if (x.p("handle")) {
+            el(x, pl, "84", { m: ["button", "handle"] }, (node: Element) => {
+              w(x, node, x.c.getHandleProps?.(), ["wui-list-item__handle"], {
+                a: { "aria-label": listItemStrings.move },
+              });
+            });
+          } else {
+            hide(x, [["button", "handle"]]);
+          }
           if (slotted(x, "default")) {
             el(
               x,
               pl,
-              "84",
+              "86",
               { m: ["div", "content"], sl: ["default"] },
               (node: Element) => {
                 w(x, node, x.c.getContentProps?.(), ["wui-list-item__content"]);
@@ -690,6 +701,7 @@ const family: Family = {
       title: [2],
       description: [2],
       value: [2],
+      handle: [1, false],
       arrived: [1, false],
       chevron: [1, false],
       titleLines: [4],
@@ -740,10 +752,11 @@ const family: Family = {
       ["button", "choice"],
       ["label"],
       ["select", "select"],
+      ["button", "handle"],
       ["div", "content"],
     ],
   },
-  k: ["action", "choice", "choices", "content", "link", "root", "select"],
+  k: ["action", "choice", "choices", "content", "handle", "link", "root", "select"],
   al: { title: "listItemTitle" },
   ctl: (x: X) =>
     createListItemController({
@@ -829,6 +842,12 @@ export class WuiListItemElement extends WuiElement<WuiListItemEventMap> {
    * in for it, for `checked` and for `chevron`.
    */
   declare value: string | undefined;
+
+  /**
+   * A handle at its end that moves it, in a List with `onReorder`: held by a finger or a mouse,
+   * or with the arrow keys on it.
+   */
+  declare handle: boolean;
 
   /**
    * The reader came for it, from a link or a search: it is scrolled into view and marked for a

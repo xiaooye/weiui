@@ -1,6 +1,8 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 988d913393bc466b
+// @generated 8bc5ac79f1a3ae22
 import {
+  afterExit,
+  type DrawerAnchor,
   type DrawerDragFrom,
   type DrawerPlace,
   type DrawerSide,
@@ -72,6 +74,9 @@ const family: Family = {
     p: {
       side: [2, "right"],
       wide: [2],
+      anchor: [18],
+      anchorSide: [2, "bottom"],
+      anchorAlign: [2, "end"],
       backOnDismiss: [1, true],
       dirty: [17, false],
       wideFrom: [2],
@@ -131,9 +136,12 @@ const family: Family = {
                 (x.c.getSide?.() as unknown) === "end" ? "wui-drawer--end" : undefined,
                 (x.c.getSide?.() as unknown) === "center" ? "wui-drawer--center" : undefined,
                 (x.c.getSide?.() as unknown) === "anchor" ? "wui-drawer--anchor" : undefined,
-                ({ sm: "wui-drawer--sm", lg: "wui-drawer--lg" } as Record<string, string>)[
-                  String(x.p("size") ?? "md")
-                ],
+                (
+                  { xs: "wui-drawer--xs", sm: "wui-drawer--sm", lg: "wui-drawer--lg" } as Record<
+                    string,
+                    string
+                  >
+                )[String(x.p("size") ?? "md")],
               ],
               {
                 d: { tabindex: "-1" },
@@ -194,7 +202,16 @@ const family: Family = {
                       "11",
                       { m: ["h2", "title"] },
                       (node: Element) => {
-                        w(x, node, x.c.getTitleProps?.(), ["wui-drawer__title"]);
+                        w(
+                          x,
+                          node,
+                          x.c.getTitleProps?.(),
+                          [
+                            "wui-drawer__title",
+                            x.p("titleLines") !== undefined ? "wui-lines" : undefined,
+                          ],
+                          { s: { "--wui-lines": x.p("titleLines") } },
+                        );
                       },
                       (pl: Place) => {
                         text(x, pl, "12", x.p("title"));
@@ -218,6 +235,8 @@ const family: Family = {
       },
       p: {
         title: [2, undefined, ["h2", "title"]],
+        titleLines: [4],
+        discard: [1, false],
         step: [2],
         size: [2, "md"],
         to: [2, "body"],
@@ -228,9 +247,11 @@ const family: Family = {
         [
           layer,
           {
-            an: (x: X) => (x.c.isAnchored?.() ? x.ref("trigger") : undefined),
+            an: (x: X) => (x.c.isAnchored?.() ? x.c.getAnchor?.(x.ref("trigger")) : undefined),
             si: "bottom",
+            sf: (x: X) => x.c.getAnchorSide?.(),
             al: "end",
+            af: (x: X) => x.c.getAnchorAlign?.(),
             of: 8,
             mo: (x: X) => x.c.isModal?.(),
             ls: (x: X) => x.c.isModal?.(),
@@ -254,6 +275,13 @@ const family: Family = {
             { w: (x: X) => x.c.isOpen?.(), run: (x: X) => x.c.holdSteps?.(x.n.o) },
             { f: (x: X) => x.p("step"), run: (x: X) => x.c.showStep?.(x.n.o, x.p("step")) },
             { r: (x: X) => x.c.isOpen?.(), run: (x: X) => x.so("opened", true) },
+            {
+              w: (x: X) =>
+                x.p("discard") &&
+                (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()) &&
+                !x.c.isOpen?.(),
+              run: (x: X) => afterExit(x.n.o as never, (() => x.so("opened", false)) as never),
+            },
             {
               w: (x: X) => x.c.isOpen?.() && (x.c.getSide?.() as unknown) === "bottom",
               run: (x: X) => x.c.holdSheet?.(x.n.o),
@@ -372,6 +400,9 @@ const family: Family = {
     createDrawerController({
       side: () => x.p("side"),
       wide: () => x.p("wide"),
+      anchor: () => x.p("anchor"),
+      anchorSide: () => x.p("anchorSide"),
+      anchorAlign: () => x.p("anchorAlign"),
       backOnDismiss: () => x.p("backOnDismiss"),
       dirty: () => x.p("dirty"),
       onDismissBlocked: (d?: unknown) => x.emit("dismissBlocked", d),
@@ -412,6 +443,15 @@ export class WuiDrawerElement extends WuiElement<WuiDrawerEventMap> {
    * scrolled to stay as the window is made wider or narrower.
    */
   declare wide: DrawerPlace | undefined;
+
+  /** What it stands by with `wide="anchor"`, whatever opened it. */
+  declare anchor: DrawerAnchor | null | undefined;
+
+  /** The side of it a drawer that stands by something is on. */
+  declare anchorSide: "top" | "bottom" | "start" | "end";
+
+  /** Where it lines up along that side. */
+  declare anchorAlign: "start" | "center" | "end";
 
   /**
    * Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`)

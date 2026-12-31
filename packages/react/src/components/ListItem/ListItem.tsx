@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5365a9c72696fab0
+// @generated 8fdd9704830e30d8
 "use client";
 import {
   arriveAt,
@@ -66,6 +66,7 @@ export interface ListItemProps
     | "disabled"
     | "expanded"
     | "external"
+    | "handle"
     | "href"
     | "leading"
     | "meta"
@@ -128,6 +129,11 @@ export interface ListItemProps
    * for it, for `checked` and for `chevron`.
    */
   value?: string;
+  /**
+   * A handle at its end that moves it, in a List with `onReorder`: held by a finger or a mouse, or
+   * with the arrow keys on it.
+   */
+  handle?: boolean;
   /**
    * The reader came for it, from a link or a search: it is scrolled into view and marked for a
    * moment, each time this turns true.
@@ -213,6 +219,7 @@ export const ListItem = /* @__PURE__ */ Object.assign(
       title,
       description,
       value,
+      handle = false,
       arrived = false,
       chevron = false,
       titleLines,
@@ -306,6 +313,7 @@ export const ListItem = /* @__PURE__ */ Object.assign(
             leading != null && "wui-list-item--led",
             (description != null || description != null) && "wui-list-item--described",
             trailing != null && !(meta != null) && "wui-list-item--control",
+            handle && "wui-list-item--handled",
             read && "wui-list-item--read",
             current && "wui-list-item--current",
             unlined && "wui-list-item--unlined",
@@ -462,7 +470,10 @@ export const ListItem = /* @__PURE__ */ Object.assign(
               className={cn(
                 "wui-list-item__trailing",
                 "wui-list-item__choice",
-                controller.isChoiceShort() && "wui-list-item__choice--short",
+                controller.isChoiceShort() &&
+                  !controller.isChoiceTiny() &&
+                  "wui-list-item__choice--short",
+                controller.isChoiceTiny() && "wui-list-item__choice--tiny",
               )}
             >
               {controller.isChoiceShort() ? (
@@ -505,6 +516,14 @@ export const ListItem = /* @__PURE__ */ Object.assign(
                 </select>
               </label>
             </div>
+          ) : null}
+          {handle ? (
+            <button
+              {...domProps<ComponentPropsWithoutRef<"button">>(controller.getHandleProps(), {
+                "aria-label": listItemStrings.move,
+              })}
+              className="wui-list-item__handle"
+            />
           ) : null}
           {children != null ? (
             <div

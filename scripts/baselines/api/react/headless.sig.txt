@@ -372,6 +372,9 @@ UseDisclosureReturn.onClose	onClose: () => void
 UseDisclosureReturn.onOpen	onOpen: () => void
 UseDisclosureReturn.onToggle	onToggle: () => void
 UseDrawerOptions	interface UseDrawerOptions
+UseDrawerOptions.anchor	anchor?: DrawerAnchor | null
+UseDrawerOptions.anchorAlign	anchorAlign?: "start" | "center" | "end"
+UseDrawerOptions.anchorSide	anchorSide?: "top" | "bottom" | "start" | "end"
 UseDrawerOptions.backOnDismiss	backOnDismiss?: boolean
 UseDrawerOptions.defaultOpen	defaultOpen?: boolean
 UseDrawerOptions.dirty	dirty?: boolean | (() => boolean)
@@ -527,24 +530,48 @@ UseListItemOptions.options	options?: readonly ListItemChoice[]
 UseListItemOptions.selected	selected?: boolean
 UseListItemOptions.swipeEnd	swipeEnd?: Action
 UseListItemOptions.swipeStart	swipeStart?: Action
+UseLyricsOptions	interface UseLyricsOptions
+UseLyricsOptions.eye	eye?: number
+UseLyricsOptions.label	label?: string
+UseLyricsOptions.lines	lines: readonly LyricsLine[]
+UseLyricsOptions.offset	offset?: number
+UseLyricsOptions.onFollowChange	onFollowChange?: (following: boolean) => void
+UseLyricsOptions.onSeek	onSeek?: (position: number) => void
+UseLyricsOptions.position	position?: number
+UseLyricsOptions.rate	rate?: number
+UseMediaBarOptions	interface UseMediaBarOptions
+UseMediaBarOptions.duration	duration?: number
+UseMediaBarOptions.onNext	onNext?: () => void
+UseMediaBarOptions.onPrevious	onPrevious?: () => void
+UseMediaBarOptions.onSeek	onSeek?: (seconds: number) => void
+UseMediaBarOptions.position	position?: number
+UseMediaBarOptions.rate	rate?: number
 UseMediaViewerOptions	interface UseMediaViewerOptions
 UseMediaViewerOptions.at	at?: number
 UseMediaViewerOptions.coverAlone	coverAlone?: boolean
 UseMediaViewerOptions.defaultAt	defaultAt?: number
+UseMediaViewerOptions.defaultOverview	defaultOverview?: boolean
 UseMediaViewerOptions.defaultPlaying	defaultPlaying?: boolean
+UseMediaViewerOptions.defaultScale	defaultScale?: number
 UseMediaViewerOptions.interval	interval?: number
 UseMediaViewerOptions.items	items: readonly MediaViewerItem[]
 UseMediaViewerOptions.label	label?: string
 UseMediaViewerOptions.layout	layout?: MediaViewerLayout
 UseMediaViewerOptions.onAtChange	onAtChange?: (at: number) => void
 UseMediaViewerOptions.onClose	onClose?: () => void
+UseMediaViewerOptions.onOverviewChange	onOverviewChange?: (overview: boolean) => void
 UseMediaViewerOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 UseMediaViewerOptions.onPlayingChange	onPlayingChange?: (playing: boolean) => void
+UseMediaViewerOptions.onScaleChange	onScaleChange?: (scale: number) => void
 UseMediaViewerOptions.onTap	onTap?: (x: number, y: number) => boolean | undefined
 UseMediaViewerOptions.origin	origin?: (item: MediaViewerItem, index: number) => unknown
+UseMediaViewerOptions.overview	overview?: boolean
+UseMediaViewerOptions.panes	panes?: MediaViewerPanes
 UseMediaViewerOptions.playing	playing?: boolean
 UseMediaViewerOptions.preload	preload?: number
 UseMediaViewerOptions.rtl	rtl?: boolean
+UseMediaViewerOptions.scale	scale?: number
+UseMediaViewerOptions.stripStep	stripStep?: number
 UseMediaViewerOptions.tapSides	tapSides?: boolean
 UseMenuOptions	interface UseMenuOptions<Action extends MenuAction = MenuAction>
 UseMenuOptions.actions	actions?: readonly Action[]
@@ -553,7 +580,9 @@ UseMenuOptions.id	id?: string
 UseMenuOptions.moreAfter	moreAfter?: number
 UseMenuOptions.onAction	onAction?: (action: Action) => void
 UseMenuOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseMenuOptions.onStepChange	onStepChange?: (step: readonly string[]) => void
 UseMenuOptions.open	open?: boolean
+UseMenuOptions.step	step?: readonly string[]
 UseMultiSelectOptions	interface UseMultiSelectOptions<Item extends CollectionItem>
 UseMultiSelectOptions.creatable	creatable?: boolean
 UseMultiSelectOptions.defaultValue	defaultValue?: readonly string[]
@@ -569,6 +598,28 @@ UseMultiSelectOptions.max	max?: number
 UseMultiSelectOptions.onCreate	onCreate?: (value: string) => void
 UseMultiSelectOptions.onValueChange	onValueChange?: (value: string[]) => void
 UseMultiSelectOptions.value	value?: readonly string[]
+UsePagedTextOptions	interface UsePagedTextOptions
+UsePagedTextOptions.chapters	chapters: readonly TextChapter[]
+UsePagedTextOptions.defaultPlace	defaultPlace?: TextPlace
+UsePagedTextOptions.fontFamily	fontFamily?: string
+UsePagedTextOptions.fontSize	fontSize?: number
+UsePagedTextOptions.hit	hit?: number
+UsePagedTextOptions.hits	hits?: readonly TextSpan[]
+UsePagedTextOptions.indent	indent?: "auto" | "in" | "none"
+UsePagedTextOptions.label	label?: string
+UsePagedTextOptions.layout	layout?: PagedTextLayout
+UsePagedTextOptions.lineHeight	lineHeight?: number
+UsePagedTextOptions.margin	margin?: number
+UsePagedTextOptions.marks	marks?: readonly TextMark[]
+UsePagedTextOptions.measure	measure?: number
+UsePagedTextOptions.onMarkPress	onMarkPress?: (id: string) => void
+UsePagedTextOptions.onMiddle	onMiddle?: () => void
+UsePagedTextOptions.onNeed	onNeed?: (chapter: string) => void
+UsePagedTextOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
+UsePagedTextOptions.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
+UsePagedTextOptions.onProgress	onProgress?: (progress: TextProgress) => void
+UsePagedTextOptions.spoken	spoken?: TextSpan
+UsePagedTextOptions.tapZones	tapZones?: "sides" | "forward" | "off"
 UsePaginationOptions	interface UsePaginationOptions
 UsePaginationOptions.defaultPage	defaultPage?: number
 UsePaginationOptions.defaultPageSize	defaultPageSize?: number
@@ -614,6 +665,10 @@ UseRatingOptions.max	max?: number
 UseRatingOptions.onValueChange	onValueChange?: (value: number) => void
 UseRatingOptions.readOnly	readOnly?: boolean
 UseRatingOptions.value	value?: number
+UseReaderProgressOptions	interface UseReaderProgressOptions
+UseReaderProgressOptions.formatValue	formatValue?: (value: number) => string
+UseReaderProgressOptions.onSeek	onSeek?: (value: number) => void
+UseReaderProgressOptions.value	value: number
 UseScrollAreaOptions	interface UseScrollAreaOptions
 UseScrollAreaOptions.anchor	anchor?: ScrollPlace | null
 UseScrollAreaOptions.axis	axis?: ScrollAxis
@@ -638,6 +693,7 @@ UseSelectOptions.open	open?: boolean
 UseSelectOptions.value	value?: string
 UseShelfOptions	interface UseShelfOptions
 UseShelfOptions.area	area?: ScrollAreaController
+UseShelfOptions.current	current?: string
 UseShelfOptions.defaultFolds	defaultFolds?: Readonly<Record<string, boolean>>
 UseShelfOptions.estimateSize	estimateSize?: (width: number) => number
 UseShelfOptions.folds	folds?: Readonly<Record<string, boolean>>
@@ -679,6 +735,16 @@ UseSliderOptions.showHint	showHint?: boolean
 UseSliderOptions.step	step?: number
 UseSliderOptions.value	value?: SliderValue
 UseSliderOptions.variant	variant?: SliderVariant
+UseSparklineOptions	interface UseSparklineOptions
+UseSparklineOptions.formatValue	formatValue?: (value: number) => string
+UseSparklineOptions.interactive	interactive?: boolean
+UseSparklineOptions.label	label?: string
+UseSparklineOptions.labels	labels?: readonly string[]
+UseSparklineOptions.onTargetChange	onTargetChange?: (target: number) => void
+UseSparklineOptions.shape	shape?: "line" | "step"
+UseSparklineOptions.target	target?: number
+UseSparklineOptions.targetStep	targetStep?: number
+UseSparklineOptions.values	values: readonly number[]
 UseSpeedDialOptions	interface UseSpeedDialOptions
 UseSpeedDialOptions.closeDelay	closeDelay?: number
 UseSpeedDialOptions.defaultOpen	defaultOpen?: boolean
@@ -875,15 +941,19 @@ useKeyboardNav	function useKeyboardNav(props: UseKeyboardNavProps): UseKeyboardN
 useListGroup	function useListGroup(options: UseListGroupOptions): ListGroupController
 useListItem	function useListItem<Action extends ListItemAction>(options: UseListItemOptions<Action>): ListItemController<Action>
 useLocalizedOptions	function useLocalizedOptions<Group extends keyof WeiStrings>(group: Group, locale?: string): { strings: () => Partial<WeiStrings[Group]> | undefined; locale: () => string; }
+useLyrics	function useLyrics(options: UseLyricsOptions): LyricsController
+useMediaBar	function useMediaBar(options: UseMediaBarOptions): MediaBarController
 useMediaViewer	function useMediaViewer(options: UseMediaViewerOptions): MediaViewerController
 useMenu	function useMenu<Action extends MenuAction = MenuAction>(options?: UseMenuOptions<Action>): MenuController<Action>
 useMultiSelect	function useMultiSelect<Item extends CollectionItem>(options: UseMultiSelectOptions<Item>): MultiSelectController<Item>
 useOutsideClick	function useOutsideClick(ref: RefObject<HTMLElement | null>, handler: () => void, active: boolean, ignoreRef?: RefObject<HTMLElement | null>, activation?: "press" | "release"): void
+usePagedText	function usePagedText(options: UsePagedTextOptions): PagedTextController
 usePagination	function usePagination(options: UsePaginationOptions): PaginationController
 usePopover	function usePopover(options?: UsePopoverOptions): PopoverController
 useProse	function useProse(options: UseProseOptions): ProseController
 useRadioGroup	function useRadioGroup(options: UseRadioGroupOptions): RadioGroupController
 useRating	function useRating(options: UseRatingOptions): RatingController
+useReaderProgress	function useReaderProgress(options: UseReaderProgressOptions): ReaderProgressController
 useScrollArea	function useScrollArea(options?: UseScrollAreaOptions): ScrollAreaController
 useSelect	function useSelect(options: UseSelectOptions): SelectController
 useShelf	function useShelf(options: UseShelfOptions): ShelfController
@@ -891,6 +961,7 @@ useShortcut	function useShortcut(shortcut: string): ShortcutDisplay
 useShortcut#2	function useShortcut(shortcut: string | undefined): ShortcutDisplay | undefined
 useSidebar	function useSidebar(options: UseSidebarOptions): SidebarController
 useSlider	function useSlider(options: UseSliderOptions): SliderController
+useSparkline	function useSparkline(options: UseSparklineOptions): SparklineController
 useSpeedDial	function useSpeedDial(options?: UseSpeedDialOptions): SpeedDialController
 useSplitter	function useSplitter(options: UseSplitterOptions): SplitterController
 useStepper	function useStepper(options: UseStepperOptions): StepperController
@@ -933,6 +1004,7 @@ internal:CommentThreadController	as in core/index.sig.txt
 internal:ComponentDefaults	as in core/index.sig.txt
 internal:DatePickerController	as in core/index.sig.txt
 internal:DialogController	as in core/index.sig.txt
+internal:DrawerAnchor	as in core/index.sig.txt
 internal:DrawerController	as in core/index.sig.txt
 internal:DrawerDragFrom	as in core/index.sig.txt
 internal:DrawerPlace	as in core/index.sig.txt
@@ -961,19 +1033,26 @@ internal:ListItemAction	as in core/index.sig.txt
 internal:ListItemChoice	as in core/index.sig.txt
 internal:ListItemController	as in core/index.sig.txt
 internal:ListboxFilter	as in core/index.sig.txt
+internal:LyricsController	as in core/index.sig.txt
+internal:LyricsLine	as in core/index.sig.txt
+internal:MediaBarController	as in core/index.sig.txt
 internal:MediaViewerController	as in core/index.sig.txt
 internal:MediaViewerItem	as in core/index.sig.txt
 internal:MediaViewerLayout	as in core/index.sig.txt
+internal:MediaViewerPanes	as in core/index.sig.txt
 internal:MenuAction	as in core/index.sig.txt
 internal:MenuController	as in core/index.sig.txt
 internal:MultiSelectController	as in core/index.sig.txt
 internal:OtpPattern	as in core/index.sig.txt
+internal:PagedTextController	as in core/index.sig.txt
+internal:PagedTextLayout	as in core/index.sig.txt
 internal:PaginationController	as in core/index.sig.txt
 internal:PopoverController	as in core/index.sig.txt
 internal:ProseController	as in core/index.sig.txt
 internal:ProsePhrase	as in core/index.sig.txt
 internal:RadioGroupController	as in core/index.sig.txt
 internal:RatingController	as in core/index.sig.txt
+internal:ReaderProgressController	as in core/index.sig.txt
 internal:RoomSize	as in core/index.sig.txt
 internal:RowKey	as in core/index.sig.txt
 internal:ScrollAreaController	as in core/index.sig.txt
@@ -990,6 +1069,7 @@ internal:SliderController	as in core/index.sig.txt
 internal:SliderSegment	as in core/index.sig.txt
 internal:SliderValue	as in core/index.sig.txt
 internal:SliderVariant	as in core/index.sig.txt
+internal:SparklineController	as in core/index.sig.txt
 internal:SpeedDialController	as in core/index.sig.txt
 internal:SpeedDialDirection	as in core/index.sig.txt
 internal:SpeedDialTriggerMode	as in core/index.sig.txt
@@ -1001,7 +1081,12 @@ internal:TabsActivationMode	type internal:TabsActivationMode = "automatic" | "ma
 internal:TabsActivationMode@2	as in core/index.sig.txt
 internal:TabsController	as in core/index.sig.txt
 internal:TabsOrientation	as in core/index.sig.txt
+internal:TextChapter	as in core/index.sig.txt
 internal:TextDirection	as in core/index.sig.txt
+internal:TextMark	as in core/index.sig.txt
+internal:TextPlace	as in core/index.sig.txt
+internal:TextProgress	as in core/index.sig.txt
+internal:TextSpan	as in core/index.sig.txt
 internal:TextareaController	as in core/index.sig.txt
 internal:ThreadComment	as in core/index.sig.txt
 internal:ThreadSort	as in core/index.sig.txt

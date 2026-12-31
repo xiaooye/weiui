@@ -295,6 +295,14 @@
       "types": "./dist/list-item.d.ts",
       "import": "./dist/list-item.js"
     },
+    "./lyrics": {
+      "types": "./dist/lyrics.d.ts",
+      "import": "./dist/lyrics.js"
+    },
+    "./media-bar": {
+      "types": "./dist/media-bar.d.ts",
+      "import": "./dist/media-bar.js"
+    },
     "./media-viewer": {
       "types": "./dist/media-viewer.d.ts",
       "import": "./dist/media-viewer.js"
@@ -307,9 +315,17 @@
       "types": "./dist/multi-select.d.ts",
       "import": "./dist/multi-select.js"
     },
+    "./paged-text": {
+      "types": "./dist/paged-text.d.ts",
+      "import": "./dist/paged-text.js"
+    },
     "./pagination": {
       "types": "./dist/pagination.d.ts",
       "import": "./dist/pagination.js"
+    },
+    "./playing-mark": {
+      "types": "./dist/playing-mark.d.ts",
+      "import": "./dist/playing-mark.js"
     },
     "./popover": {
       "types": "./dist/popover.d.ts",
@@ -338,6 +354,10 @@
     "./rating": {
       "types": "./dist/rating.d.ts",
       "import": "./dist/rating.js"
+    },
+    "./reader-progress": {
+      "types": "./dist/reader-progress.d.ts",
+      "import": "./dist/reader-progress.js"
     },
     "./scroll-area": {
       "types": "./dist/scroll-area.d.ts",
@@ -374,6 +394,10 @@
     "./spacer": {
       "types": "./dist/spacer.d.ts",
       "import": "./dist/spacer.js"
+    },
+    "./sparkline": {
+      "types": "./dist/sparkline.d.ts",
+      "import": "./dist/sparkline.js"
     },
     "./speed-dial": {
       "types": "./dist/speed-dial.d.ts",

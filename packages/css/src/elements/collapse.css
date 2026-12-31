@@ -17,6 +17,11 @@
     grid-template-rows: 1fr;
     visibility: visible;
   }
+  @starting-style {
+    .wui-collapse[data-state="open"][data-drawn] {
+      grid-template-rows: 0fr;
+    }
+  }
   .wui-collapse__content {
     min-inline-size: 0;
     min-block-size: 0;

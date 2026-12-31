@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated baef0ae58376ee29
+// @generated 06e56540e99f5b06
 import {
   afterExit,
   createMenuController,
@@ -77,6 +77,8 @@ export const Menu = /* @__PURE__ */ defineComponent({
     moreAfter: Number,
     /** What it offers, as data, in place of items written in it. */
     actions: { type: Array as PropType<readonly MenuAction<VNodeChild>[]> },
+    /** The step it is at, for an owner that holds it: the ids gone into, outermost first. */
+    step: { type: Array as PropType<readonly string[]> },
     /**
      * The owner's open, while it holds one: shown as given, and changes are only reported.
      * `v-model:open`.
@@ -94,7 +96,11 @@ export const Menu = /* @__PURE__ */ defineComponent({
     /** The gap between the trigger and it, in pixels. */
     offset: { type: Number, default: 4 },
   },
-  emits: { "update:open": (_value: boolean) => true, action: (_action: MenuAction) => true },
+  emits: {
+    "update:open": (_value: boolean) => true,
+    action: (_action: MenuAction) => true,
+    stepChange: (_step: readonly string[]) => true,
+  },
   slots: Object as SlotsType<{ default?: (scope: { open: boolean }) => VNode[] }>,
   setup(props, { emit, slots }) {
     const env = useConfig();
@@ -109,6 +115,8 @@ export const Menu = /* @__PURE__ */ defineComponent({
           moreAfter: () => props.moreAfter,
           actions: () => props.actions,
           onAction: (action: MenuAction) => emit("action", action),
+          step: () => props.step,
+          onStepChange: (step: readonly string[]) => emit("stepChange", step),
           open: () => props.open,
           defaultOpen: props.defaultOpen,
           onOpenChange: (value) => emit("update:open", value),
@@ -209,6 +217,11 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
      * sheet.
      */
     title: String,
+    /**
+     * Shows its `title` whole, on several lines, and beside its trigger as well: for a name one
+     * line cannot hold.
+     */
+    wholeTitle: Boolean,
     /**
      * Called when a press lands outside the menu content, its trigger's included. Call
      * `event.preventDefault()` to keep it open.
@@ -327,7 +340,10 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
                                     "div",
                                     {
                                       ...partProps(controller.getTitleProps()),
-                                      class: "wui-menu__title",
+                                      class: [
+                                        "wui-menu__title",
+                                        props.wholeTitle && "wui-menu__title--whole",
+                                      ],
                                     },
                                     props.title,
                                   )
@@ -363,6 +379,13 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
                                           ),
                                           h("span", { class: "wui-menu__label" }, row?.label),
                                         ],
+                                      )
+                                    : null,
+                                  row?.kind === "loading"
+                                    ? h(
+                                        "div",
+                                        { role: "status", class: "wui-menu__loading" },
+                                        row?.label,
                                       )
                                     : null,
                                   row?.kind === "link"
@@ -411,6 +434,16 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
                                                 )
                                               : null,
                                           ]),
+                                          row?.external
+                                            ? h(
+                                                "span",
+                                                {
+                                                  ...partProps(controller.getItemIconProps()),
+                                                  class: "wui-menu__next",
+                                                },
+                                                "↗",
+                                              )
+                                            : null,
                                         ],
                                       )
                                     : null,
@@ -484,7 +517,10 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
                                   "div",
                                   {
                                     ...partProps(controller.getTitleProps()),
-                                    class: "wui-menu__title",
+                                    class: [
+                                      "wui-menu__title",
+                                      props.wholeTitle && "wui-menu__title--whole",
+                                    ],
                                   },
                                   props.title,
                                 )
@@ -520,6 +556,13 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
                                         ),
                                         h("span", { class: "wui-menu__label" }, row?.label),
                                       ],
+                                    )
+                                  : null,
+                                row?.kind === "loading"
+                                  ? h(
+                                      "div",
+                                      { role: "status", class: "wui-menu__loading" },
+                                      row?.label,
                                     )
                                   : null,
                                 row?.kind === "link"
@@ -568,6 +611,16 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
                                               )
                                             : null,
                                         ]),
+                                        row?.external
+                                          ? h(
+                                              "span",
+                                              {
+                                                ...partProps(controller.getItemIconProps()),
+                                                class: "wui-menu__next",
+                                              },
+                                              "↗",
+                                            )
+                                          : null,
                                       ],
                                     )
                                   : null,

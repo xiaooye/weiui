@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 8b203b4490214804 -->
+<!-- @generated fc2c5dd7b2e2564a -->
 <!--
 @component
 One item: a title that is a link (`href`) or a button (`onSelect`) and takes a press anywhere on the item, and slots around it whose own controls keep theirs.
@@ -38,6 +38,7 @@ let {
   title,
   description,
   value,
+  handle = false,
   arrived = false,
   chevron = false,
   titleLines,
@@ -122,6 +123,7 @@ const variants = {
     leading !== undefined && "wui-list-item--led",
     (typeof description === "function" || ((typeof description === "function" ? undefined : description) !== undefined)) && "wui-list-item--described",
     (trailing !== undefined && (!meta !== undefined)) && "wui-list-item--control",
+    handle && "wui-list-item--handled",
     read && "wui-list-item--read",
     current && "wui-list-item--current",
     unlined && "wui-list-item--unlined",
@@ -256,7 +258,8 @@ const variants = {
       class={[
         "wui-list-item__trailing",
         "wui-list-item__choice",
-        binding.controller.isChoiceShort() && "wui-list-item__choice--short",
+        (binding.controller.isChoiceShort() && (!binding.controller.isChoiceTiny())) && "wui-list-item__choice--short",
+        binding.controller.isChoiceTiny() && "wui-list-item__choice--tiny",
       ]}
     >
       {#if binding.controller.isChoiceShort()}
@@ -288,6 +291,11 @@ const variants = {
         </select>
       </label>
     </div>
+  {/if}{#if handle}
+    <button
+      {...partProps(binding.controller.getHandleProps(), { "aria-label": stringsOf(env, "listItem", listItemDefaults).move })}
+      class="wui-list-item__handle"
+    ></button>
   {/if}{#if children !== undefined}
     <div {...partProps(binding.controller.getContentProps())} class="wui-list-item__content">
       {@render children?.()}

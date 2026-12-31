@@ -33,7 +33,7 @@ import {
 
 const title: readonly Node[] = [
   el("span", {
-    class: ["wui-poster-card__words", "wui-lines"],
+    class: ["wui-lines"],
     style: { "--wui-lines": prop("titleLines") },
     children: [slot({ name: "title", fallback: [text(prop("title"))] })],
   }),
@@ -90,7 +90,6 @@ export const posterCard = blueprint({
         { class: "wui-list-item--current", when: prop("current") },
         { class: "wui-poster-card--on", when: eq(prop("titleAt"), "on") },
         { class: "wui-poster-card--pictured", when: slotted("picture") },
-        { class: "wui-poster-card--acting", when: slotted("action") },
       ],
       style: {
         "--wui-poster-card-ratio": prop("ratio"),

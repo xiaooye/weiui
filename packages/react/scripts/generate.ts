@@ -134,6 +134,8 @@ const PILOT = [
   "PosterCard",
   "Shelf",
   "MediaViewer",
+  "PagedText",
+  "ReaderProgress",
   "Toaster",
   "Sidebar",
   "SidebarSubMenu",
@@ -144,6 +146,11 @@ const PILOT = [
   "Calendar",
   "DatePicker",
   "Collapse",
+  "Lyrics",
+  "MediaBar",
+  "PlayingMark",
+  "Sparkline",
+
   "TimePicker",
   "TreeView",
   "PromptSuggestions",
@@ -1104,6 +1111,19 @@ class ComponentPrinter {
     if (of.$ !== "ifElse") return undefined;
     const then = this.refOf(of.yes, part, scope);
     const otherwise = this.refOf(of.no, part, scope);
+    return then === undefined || otherwise === undefined
+      ? undefined
+      : `${this.wrapped(of.test, scope)} ? ${then} : ${otherwise}`;
+  }
+
+  /** What a layer is placed against: a ref, or a function that finds the element as it opens. */
+  anchorOf(of: Expr, part: PartPlan, scope: Scope): string | undefined {
+    const ref = this.refOf(of, part, scope);
+    if (ref !== undefined || !isRef(of)) return ref;
+    if (of.$ === "call") return `() => ${this.expr(of, scope)}`;
+    if (of.$ !== "ifElse") return undefined;
+    const then = this.anchorOf(of.yes, part, scope);
+    const otherwise = this.anchorOf(of.no, part, scope);
     return then === undefined || otherwise === undefined
       ? undefined
       : `${this.wrapped(of.test, scope)} ? ${then} : ${otherwise}`;
@@ -2693,7 +2713,7 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
       const options: string[] = [];
       if (layer.anchored) options.push("anchored: true");
       if (layer.anchor !== undefined) {
-        const anchor = this.refOf(layer.anchor, part, scope);
+        const anchor = this.anchorOf(layer.anchor, part, scope);
         if (anchor === undefined)
           this.gap(
             part,

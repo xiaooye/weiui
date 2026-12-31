@@ -12,6 +12,8 @@ export type {
   At,
   GridAt,
   GridItemAt,
+  LyricsLine,
+  ReorderMove,
   RoomSize,
   ScrollPlace,
   SpacingInset,
@@ -21,6 +23,7 @@ export type {
 export {
   appShellPart,
   appShellParts,
+  formatClock,
   imagePart,
   ROOM_SIZES,
   scrollViewportOf,
@@ -105,9 +108,6 @@ export { Grid } from "./Grid";
 export { GridItem } from "./GridItem";
 export { Heading } from "./Heading";
 export { HeroCard } from "./HeroCard";
-export { MediaViewer } from "./MediaViewer";
-export { PosterCard } from "./PosterCard";
-export { Shelf } from "./Shelf";
 export { IconTile } from "./IconTile";
 export { Image } from "./Image";
 export { Input } from "./Input";
@@ -119,6 +119,9 @@ export { Link } from "./Link";
 export { List } from "./List";
 export { ListGroup } from "./ListGroup";
 export { ListItem } from "./ListItem";
+export { Lyrics } from "./Lyrics";
+export { MediaBar } from "./MediaBar";
+export { MediaViewer } from "./MediaViewer";
 export {
   Menu,
   MenuCheckboxItem,
@@ -132,7 +135,9 @@ export {
   MenuTrigger,
 } from "./Menu";
 export { MultiSelect, MultiSelectList } from "./MultiSelect";
+export { PagedText } from "./PagedText";
 export { Pagination } from "./Pagination";
+export { PlayingMark } from "./PlayingMark";
 export {
   Popover,
   PopoverArrow,
@@ -140,13 +145,16 @@ export {
   PopoverContent,
   PopoverTrigger,
 } from "./Popover";
+export { PosterCard } from "./PosterCard";
 export { ProgressBar } from "./ProgressBar";
 export { Prose } from "./Prose";
 export { RadioGroup, RadioGroupItem } from "./RadioGroup";
 export { Rating } from "./Rating";
+export { ReaderProgress } from "./ReaderProgress";
 export { ScrollArea } from "./ScrollArea";
 export { SearchInput } from "./SearchInput";
 export { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./Select";
+export { Shelf } from "./Shelf";
 export {
   Sidebar,
   SidebarContent,
@@ -161,6 +169,7 @@ export { SidebarSubMenu } from "./SidebarSubMenu";
 export { Skeleton } from "./Skeleton";
 export { Slider, SliderMark } from "./Slider";
 export { Spacer } from "./Spacer";
+export { Sparkline } from "./Sparkline";
 export { SpeedDial, SpeedDialAction, SpeedDialMenu } from "./SpeedDial";
 export { Spinner } from "./Spinner";
 export { Splitter, SplitterPanel } from "./Splitter";

@@ -1,5 +1,6 @@
 WuiShelfElement	class WuiShelfElement extends WuiElement<WuiShelfEventMap>
-WuiShelfElement.content	content: ((scope: { id: NonNullable<NonNullable<readonly ShelfRow[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "id" extends keyof Each ? Each["id"] : undefined : never : never; }) => Node | string | null | undefined) | undefined
+WuiShelfElement.content	content: ((scope: { id: string; }) => Node | string | null | undefined) | undefined
+WuiShelfElement.current	current: string | undefined
 WuiShelfElement.estimateSize	estimateSize: ((width: number) => number) | undefined
 WuiShelfElement.family	static readonly family: Family
 WuiShelfElement.folds	folds: Readonly<Record<string, boolean>>
@@ -18,6 +19,5 @@ WuiShelfEventMap.reachEnd	reachEnd: CustomEvent<unknown>
 defineShelf	function defineShelf(): void
 internal:Family	as in elements/index.sig.txt
 internal:ShelfController	as in core/index.sig.txt
-internal:ShelfRow	as in core/index.sig.txt
 internal:ShelfSection	as in core/index.sig.txt
 internal:WuiElement	as in elements/index.sig.txt

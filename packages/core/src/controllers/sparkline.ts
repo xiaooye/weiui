@@ -1,10 +1,5 @@
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
-import {
-  type LocalizedOptions,
-  localized,
-  type SparklineStrings,
-  sparklineStrings,
-} from "../i18n";
+import { type LocalizedOptions, localized, type SparklineStrings, sparklineStrings } from "../i18n";
 import { createStore } from "../store";
 import {
   baseController,

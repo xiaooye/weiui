@@ -289,11 +289,18 @@ ${indent(prompt("<PromptTriggerPopup />"))}
   TooltipProvider: `<TooltipProvider>\n${indent(tooltip)}\n</TooltipProvider>`,
   Transfer: `<Transfer searchable :sourceItems="${fruit}" />`,
   TreeView: `<TreeView label="Files" :nodes="[{ id: 'docs', label: 'Documents', children: [{ id: 'guide', label: 'Guide' }] }]" />`,
+  Lyrics: `<Lyrics :lines="[{ text: 'Low water', at: 0 }, { text: 'Only the lamps move', at: 4 }]" :position="0" :rate="1" />`,
+  MediaBar: '<MediaBar title="Low water" description="The Lamps" :position="30" :duration="180" />',
+  PlayingMark: "<PlayingMark />",
+  Sparkline: '<Sparkline label="Price" :values="[79, 74, 69, 59, 64]" />',
   UsageMeter: '<UsageMeter :used="320" :max="1000" label="Context used" />',
   FeedCard: `<FeedCard title="The harbour freezes over" author="Mara Holt" time="2 hours ago" text="The first boats are stuck." facts="128 points" href="#harbour" />`,
   CommentThread: `<ScrollArea label="Comments" maxHeight="20rem">
   <CommentThread :comments="[{ id: '1', author: 'Mara', text: 'It froze in one night.', replies: [{ id: '2', author: 'Jon', text: 'As it did in 1963.' }] }]" />
 </ScrollArea>`,
+  PagedText: `<div style="height: 24rem"><PagedText label="Harbour lights" :chapters="[{ id: '1', title: 'Fog', blocks: [{ id: 'a', text: 'It froze in one night.' }] }]" /></div>`,
+  ReaderProgress:
+    '<ReaderProgress :value="0.42" chapter="Chapter 12" remaining="8 minutes left" />',
   PosterCard: `<PosterCard title="Harbour lights" description="Played yesterday" :progress="0.4" href="#harbour" />`,
   Shelf: `<ScrollArea label="Games" maxHeight="24rem">
   <Shelf label="Games" :sections="[{ id: 'web', items: ['Harbour lights', 'Low water'] }, { id: 'desk', title: 'On the desk', collapsible: true, items: ['Ice'] }]">

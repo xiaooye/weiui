@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/comment-thread.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a7cfa82846482173
+// @generated abd5a50303a52202
 import {
   type CommentThreadController,
   commentThreadStrings,
@@ -67,6 +67,8 @@ const CommentThreadComponent = /* @__PURE__ */ defineComponent({
     overscan: { type: Number, default: 1 },
     /** Offers to show the branch of a comment alone, with a way back to all of them. */
     branches: Boolean,
+    /** Leaves out the button to the next top comment. */
+    hideNext: Boolean,
     /** Leaves out the line with the number of comments and their order. */
     hideHeader: Boolean,
   },
@@ -358,7 +360,7 @@ const CommentThreadComponent = /* @__PURE__ */ defineComponent({
               ]),
             ),
           ),
-          controller.canJump()
+          controller.canJump() && !props.hideNext
             ? h(
                 "button",
                 { ...partProps(controller.getNextProps()), class: "wui-comment-thread__next" },

@@ -27,6 +27,8 @@ export interface UseShelfOptions {
   estimateSize?: (width: number) => number;
   /** How many screens of rows are on the page above the view, and below it. @default 1 */
   overscan?: number;
+  /** The entry the reader is at: its section is open, and the shelf opens with it in the middle. */
+  current?: string;
   label?: string;
   onReachEnd?: () => void;
   /** The scroll area it is in. */
@@ -56,6 +58,7 @@ export function useShelf(options: UseShelfOptions): ShelfController {
         return latest.current.estimateSize;
       },
       overscan: () => latest.current.overscan ?? 1,
+      current: () => latest.current.current,
       label: () => latest.current.label,
       onReachEnd: () => latest.current.onReachEnd?.(),
       area: () => latest.current.area,

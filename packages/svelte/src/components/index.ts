@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4bd536c13135aff7
+// @generated 9525ba7876e299b8
 export { default as Accordion } from "./Accordion/Accordion.svelte";
 export { default as AccordionContent } from "./Accordion/AccordionContent.svelte";
 export { default as AccordionItem } from "./Accordion/AccordionItem.svelte";
@@ -210,6 +210,10 @@ export { default as ListGroup } from "./ListGroup/ListGroup.svelte";
 export type { ListGroupProps } from "./ListGroup/types.ts";
 export { default as ListItem } from "./ListItem/ListItem.svelte";
 export type { ListItemProps } from "./ListItem/types.ts";
+export { default as Lyrics } from "./Lyrics/Lyrics.svelte";
+export type { LyricsProps } from "./Lyrics/types.ts";
+export { default as MediaBar } from "./MediaBar/MediaBar.svelte";
+export type { MediaBarProps } from "./MediaBar/types.ts";
 export { default as MediaViewer } from "./MediaViewer/MediaViewer.svelte";
 export type { MediaViewerProps } from "./MediaViewer/types.ts";
 export { default as Menu } from "./Menu/Menu.svelte";
@@ -237,8 +241,12 @@ export type {
 export { default as MultiSelect } from "./MultiSelect/MultiSelect.svelte";
 export { default as MultiSelectList } from "./MultiSelect/MultiSelectList.svelte";
 export type { MultiSelectListProps, MultiSelectProps } from "./MultiSelect/types.ts";
+export { default as PagedText } from "./PagedText/PagedText.svelte";
+export type { PagedTextProps } from "./PagedText/types.ts";
 export { default as Pagination } from "./Pagination/Pagination.svelte";
 export type { PaginationProps } from "./Pagination/types.ts";
+export { default as PlayingMark } from "./PlayingMark/PlayingMark.svelte";
+export type { PlayingMarkProps } from "./PlayingMark/types.ts";
 export { default as Popover } from "./Popover/Popover.svelte";
 export { default as PopoverArrow } from "./Popover/PopoverArrow.svelte";
 export { default as PopoverClose } from "./Popover/PopoverClose.svelte";
@@ -262,6 +270,8 @@ export { default as RadioGroupItem } from "./RadioGroup/RadioGroupItem.svelte";
 export type { RadioGroupItemProps, RadioGroupProps } from "./RadioGroup/types.ts";
 export { default as Rating } from "./Rating/Rating.svelte";
 export type { RatingProps } from "./Rating/types.ts";
+export { default as ReaderProgress } from "./ReaderProgress/ReaderProgress.svelte";
+export type { ReaderProgressProps } from "./ReaderProgress/types.ts";
 export { default as ScrollArea } from "./ScrollArea/ScrollArea.svelte";
 export type { ScrollAreaProps } from "./ScrollArea/types.ts";
 export { default as SearchInput } from "./SearchInput/SearchInput.svelte";
@@ -307,6 +317,8 @@ export { default as SliderMark } from "./Slider/SliderMark.svelte";
 export type { SliderMarkProps, SliderProps } from "./Slider/types.ts";
 export { default as Spacer } from "./Spacer/Spacer.svelte";
 export type { SpacerProps } from "./Spacer/types.ts";
+export { default as Sparkline } from "./Sparkline/Sparkline.svelte";
+export type { SparklineProps } from "./Sparkline/types.ts";
 export { default as SpeedDial } from "./SpeedDial/SpeedDial.svelte";
 export { default as SpeedDialAction } from "./SpeedDial/SpeedDialAction.svelte";
 export { default as SpeedDialMenu } from "./SpeedDial/SpeedDialMenu.svelte";

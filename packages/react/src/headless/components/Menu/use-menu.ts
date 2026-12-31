@@ -26,6 +26,9 @@ export interface UseMenuOptions<Action extends MenuAction = MenuAction> {
   actions?: readonly Action[];
   /** How many rows a list of `actions` shows at most: the rest is behind one more step. */
   moreAfter?: number;
+  /** The step it is at, when the owner holds it: the ids gone into, outermost first. */
+  step?: readonly string[];
+  onStepChange?: (step: readonly string[]) => void;
   /** Called with one of `actions` as it is chosen, after its own `onSelect`. */
   onAction?: (action: Action) => void;
   /** The menu's ID; its parts' IDs are derived from it. Generated when absent. */
@@ -55,6 +58,8 @@ export function useMenu<Action extends MenuAction = MenuAction>(
       ...text,
       actions: () => latest.current.actions,
       moreAfter: () => latest.current.moreAfter,
+      step: () => latest.current.step,
+      onStepChange: (step) => latest.current.onStepChange?.(step),
       onAction: (action) => latest.current.onAction?.(action),
       open: () => latest.current.open,
       defaultOpen: options.defaultOpen,

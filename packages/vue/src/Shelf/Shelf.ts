@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/shelf.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3ffdac05ea5ced64
+// @generated 1c13d959106f63a7
 import {
   createShelfController,
   readDirection,
@@ -41,6 +41,11 @@ const ShelfComponent = /* @__PURE__ */ defineComponent({
     /** How tall an entry is at a width, until one has been on the page. */
     estimateSize: { type: Function as PropType<(width: number) => number> },
     overscan: Number,
+    /**
+     * The entry the reader is at, by its ID: its section is open, and the shelf opens with it in
+     * the middle of the view.
+     */
+    current: String,
     label: String,
     /** The level of the sections' headings in the page's outline. */
     headingLevel: { type: Number as PropType<2 | 3 | 4 | 5 | 6>, default: 2 },
@@ -67,6 +72,7 @@ const ShelfComponent = /* @__PURE__ */ defineComponent({
           return props.estimateSize;
         },
         overscan: () => props.overscan,
+        current: () => props.current,
         label: () => props.label,
         onReachEnd: () => emit("reachEnd"),
         area: () => scrollArea?.read(),
@@ -90,7 +96,7 @@ const ShelfComponent = /* @__PURE__ */ defineComponent({
         {
           ...partProps(controller.getRootProps(), attrs),
           ref: element,
-          class: ["wui-virtual-list", "wui-shelf", attrs.class],
+          class: ["wui-virtual-list", attrs.class],
         },
         controller.getRows().map((row) =>
           h(Fragment, { key: row?.key }, [

@@ -53,16 +53,21 @@ import { link } from "./components/link";
 import { list } from "./components/list";
 import { listGroup } from "./components/list-group";
 import { listItem } from "./components/list-item";
+import { lyrics } from "./components/lyrics";
+import { mediaBar } from "./components/media-bar";
 import { mediaViewer } from "./components/media-viewer";
 import { menu } from "./components/menu";
 import { multiSelect } from "./components/multi-select";
+import { pagedText } from "./components/paged-text";
 import { pagination } from "./components/pagination";
+import { playingMark } from "./components/playing-mark";
 import { popover } from "./components/popover";
 import { posterCard } from "./components/poster-card";
 import { progressBar } from "./components/progress-bar";
 import { prose } from "./components/prose";
 import { radioGroup } from "./components/radio-group";
 import { rating } from "./components/rating";
+import { readerProgress } from "./components/reader-progress";
 import { scrollArea } from "./components/scroll-area";
 import { searchInput } from "./components/search-input";
 import { select } from "./components/select";
@@ -72,6 +77,7 @@ import { sidebarSubMenu } from "./components/sidebar-submenu";
 import { skeleton } from "./components/skeleton";
 import { slider } from "./components/slider";
 import { spacer } from "./components/spacer";
+import { sparkline } from "./components/sparkline";
 import { speedDial } from "./components/speed-dial";
 import { spinner } from "./components/spinner";
 import { splitter } from "./components/splitter";
@@ -147,6 +153,10 @@ export const blueprintFiles: Readonly<Record<string, Blueprint>> = {
   combobox,
   "command-palette": commandPalette,
   collapse,
+  lyrics,
+  "media-bar": mediaBar,
+  "playing-mark": playingMark,
+  sparkline,
   "date-picker": datePicker,
   "time-picker": timePicker,
   dialog,
@@ -183,6 +193,8 @@ export const blueprintFiles: Readonly<Record<string, Blueprint>> = {
   "poster-card": posterCard,
   shelf,
   "media-viewer": mediaViewer,
+  "paged-text": pagedText,
+  "reader-progress": readerProgress,
   drawer,
   sidebar,
   "sidebar-submenu": sidebarSubMenu,

@@ -14,21 +14,24 @@ anatomy."file-upload"	"file-upload": ComponentAnatomy<"file-upload", "root" | "i
 anatomy."input-number"	"input-number": ComponentAnatomy<"input-number", "root" | "input" | "incrementTrigger" | "decrementTrigger">
 anatomy."input-otp"	"input-otp": ComponentAnatomy<"input-otp", "root" | "separator" | "slot">
 anatomy."list-group"	"list-group": ComponentAnatomy<"list-group", "root" | "label" | "description" | "items">
-anatomy."list-item"	"list-item": ComponentAnatomy<"list-item", "root" | "content" | "action" | "link" | "select" | "choices" | "choice">
-anatomy."media-viewer"	"media-viewer": ComponentAnatomy<"media-viewer", "root" | "close" | "next" | "picture" | "retry" | "backdrop" | "stage" | "track" | "slide" | "zoom" | "frame" | "space" | "previous" | "play" | "thumb" | "scrub">
+anatomy."list-item"	"list-item": ComponentAnatomy<"list-item", "root" | "content" | "action" | "handle" | "link" | "select" | "choices" | "choice">
+anatomy."media-bar"	"media-bar": ComponentAnatomy<"media-bar", "root">
+anatomy."media-viewer"	"media-viewer": ComponentAnatomy<"media-viewer", "root" | "close" | "cell" | "next" | "picture" | "retry" | "pages" | "overview" | "cells" | "column" | "backdrop" | "stage" | "track" | "slide" | "zoom" | "frame" | "space" | "previous" | "play" | "thumb" | "scrub">
 anatomy."message-feedback"	"message-feedback": ComponentAnatomy<"message-feedback", "root" | "reason" | "up" | "down" | "form" | "reasonLabel" | "reasons" | "comment" | "submit" | "thanks">
 anatomy."message-list"	"message-list": ComponentAnatomy<"message-list", "root" | "content" | "scroller" | "historyStatus" | "jumpToLatest">
 anatomy."multi-select"	"multi-select": ComponentAnatomy<"multi-select", "root" | "item" | "trigger" | "content" | "input" | "loading" | "groupLabel" | "selectAll" | "create" | "value" | "valueRemove">
+anatomy."paged-text"	"paged-text": ComponentAnatomy<"paged-text", "root" | "content" | "picture" | "retry" | "layer" | "stage" | "track" | "chapter" | "block" | "selection">
 anatomy."prompt-attachments"	"prompt-attachments": ComponentAnatomy<"prompt-attachments", "item" | "input" | "list" | "pick" | "itemName" | "itemProgress" | "itemError" | "itemRetry" | "itemRemove" | "dropOverlay" | "rejections">
 anatomy."prompt-input"	"prompt-input": ComponentAnatomy<"prompt-input", "root" | "submit" | "textarea" | "hint" | "toolbar">
 anatomy."prompt-suggestions"	"prompt-suggestions": ComponentAnatomy<"prompt-suggestions", "root" | "item">
 anatomy."prompt-trigger"	"prompt-trigger": ComponentAnatomy<"prompt-trigger", "item" | "status" | "popup" | "listbox" | "itemLabel" | "itemDescription">
 anatomy."radio-group"	"radio-group": ComponentAnatomy<"radio-group", "root" | "item" | "label" | "description">
+anatomy."reader-progress"	"reader-progress": ComponentAnatomy<"reader-progress", "root" | "line">
 anatomy."response-error"	"response-error": ComponentAnatomy<"response-error", "root" | "title" | "details" | "retry" | "message" | "detailsTrigger">
-anatomy."scroll-area"	"scroll-area": ComponentAnatomy<"scroll-area", "root" | "content" | "next" | "previous" | "viewport" | "refresh">
+anatomy."scroll-area"	"scroll-area": ComponentAnatomy<"scroll-area", "root" | "content" | "next" | "viewport" | "previous" | "refresh">
 anatomy."source-card"	"source-card": ComponentAnatomy<"source-card", "root" | "icon" | "title" | "newTab" | "host" | "kind">
 anatomy."speed-dial"	"speed-dial": ComponentAnatomy<"speed-dial", "root" | "trigger" | "action" | "menu">
-anatomy."streaming-text"	"streaming-text": ComponentAnatomy<"streaming-text", "root" | "newTab" | "link" | "host" | "block" | "image" | "caret">
+anatomy."streaming-text"	"streaming-text": ComponentAnatomy<"streaming-text", "root" | "newTab" | "link" | "block" | "host" | "image" | "caret">
 anatomy."task-list"	"task-list": ComponentAnatomy<"task-list", "root" | "item" | "header" | "list" | "progress" | "itemIcon" | "heading" | "itemStatus" | "itemTitle" | "itemDetail" | "sublist">
 anatomy."time-picker"	"time-picker": ComponentAnatomy<"time-picker", "root" | "trigger" | "content" | "input" | "hiddenInput" | "list" | "clear" | "option">
 anatomy."toggle-group"	"toggle-group": ComponentAnatomy<"toggle-group", "root" | "item">
@@ -53,6 +56,7 @@ anatomy.field	field: ComponentAnatomy<"field", "root" | "control" | "label" | "d
 anatomy.form	form: ComponentAnatomy<"form", "root" | "status" | "summary" | "summaryTitle" | "summaryLink">
 anatomy.image	image: ComponentAnatomy<"image", "root" | "picture" | "fallback" | "retry" | "layer" | "badge">
 anatomy.input	input: ComponentAnatomy<"input", "input" | "group" | "clear" | "reveal" | "count">
+anatomy.lyrics	lyrics: ComponentAnatomy<"lyrics", "root" | "line" | "viewport" | "word" | "translation" | "resume">
 anatomy.menu	menu: ComponentAnatomy<"menu", "root" | "item" | "trigger" | "content" | "title" | "label" | "group" | "separator" | "contextTrigger" | "sheet" | "itemIndicator" | "itemIcon">
 anatomy.message	message: ComponentAnatomy<"message", "root" | "body" | "actions" | "status" | "author" | "avatar" | "time">
 anatomy.pagination	pagination: ComponentAnatomy<"pagination", "root" | "item" | "next" | "previous" | "first" | "last" | "ellipsis" | "pageSizeSelect" | "jumpInput">
@@ -64,6 +68,7 @@ anatomy.select	select: ComponentAnatomy<"select", "root" | "item" | "trigger" | 
 anatomy.shelf	shelf: ComponentAnatomy<"shelf", "root" | "item" | "trigger" | "row">
 anatomy.sidebar	sidebar: ComponentAnatomy<"sidebar", "root" | "item" | "trigger" | "content" | "header" | "group" | "groupLabel" | "footer" | "submenu" | "submenuTrigger" | "submenuIndicator" | "submenuContent">
 anatomy.slider	slider: ComponentAnatomy<"slider", "root" | "hiddenInput" | "line" | "handle" | "track" | "thumb" | "hint" | "buffered" | "range" | "tooltip" | "mark">
+anatomy.sparkline	sparkline: ComponentAnatomy<"sparkline", "root" | "mark" | "plot" | "readout" | "target">
 anatomy.splitter	splitter: ComponentAnatomy<"splitter", "root" | "handle" | "panel">
 anatomy.stepper	stepper: ComponentAnatomy<"stepper", "root" | "separator" | "step">
 anatomy.switch	switch: ComponentAnatomy<"switch", "root" | "hiddenInput" | "control" | "label" | "description" | "error">

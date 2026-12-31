@@ -1,7 +1,7 @@
 // Generated from packages/core/src/blueprint/components/collapse.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 93c4dc877e5b4c9c
+// @generated 12d808bf2ad4397f
 "use client";
-import { semanticPart, settleCollapse } from "@weiui/core";
+import { afterExit, semanticPart, settleCollapse } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   forwardRef,
@@ -20,9 +20,14 @@ import { cn } from "../../utils/cn";
  * that opens it is yours: give that `aria-expanded`, and `aria-controls` with this one's `id`.
  */
 export interface CollapseProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "children" | "maxAnimated" | "open"> {
+  extends Omit<ComponentPropsWithoutRef<"div">, "children" | "discard" | "maxAnimated" | "open"> {
   /** Whether what it holds shows. */
   open?: boolean;
+  /**
+   * Takes it off the page once it has closed, itself and what it holds: a Stack keeps no gap for it
+   * then. Default: it stays, with its state.
+   */
+  discard?: boolean;
   /**
    * The tallest content it moves for, in pixels: taller, it opens and closes at once, since more of
    * the page would move than an eye can follow.
@@ -38,10 +43,11 @@ export interface CollapseProps
  */
 export const Collapse = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, CollapseProps>(function Collapse(
-    { open = false, maxAnimated = 240, children, className, ...rest },
+    { open = false, discard = false, maxAnimated = 240, children, className, ...rest },
     ref,
   ) {
     const [localOpened, setLocalOpened] = useState(open);
+    const [localDrawn, setLocalDrawn] = useState(false);
     const elementRef = useRef<HTMLDivElement>(null);
     const effect0 = open;
     const effect0Arg0 = maxAnimated;
@@ -54,7 +60,18 @@ export const Collapse = /* @__PURE__ */ Object.assign(
       if (!effect1 || was) return;
       setLocalOpened(true);
     }, [effect1]);
+    useEffect(() => {
+      const release: unknown = setLocalDrawn(true);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, []);
+    const effect3 = discard && localOpened && !open;
+    useEffect(() => {
+      if (!effect3) return undefined;
+      const release: unknown = afterExit(elementRef.current, () => setLocalOpened(false));
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect3]);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
+    if (!(!discard || open || localOpened)) return null;
     const stateValue = open ? "open" : "closed";
     return (
       <div
@@ -62,6 +79,7 @@ export const Collapse = /* @__PURE__ */ Object.assign(
         {...semanticPart("collapse", "root", { state: stateValue })}
         {...rest}
         inert={!open}
+        data-drawn={localDrawn ? "" : undefined}
         className={cn("wui-collapse", className)}
       >
         <div className="wui-collapse__content">{open || localOpened ? children : null}</div>

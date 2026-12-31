@@ -99,7 +99,20 @@ const rows: Node = each(
         ],
       }),
     ]),
-    when(eq(row("kind"), "link"), [actionRow("a")]),
+    when(eq(row("kind"), "loading"), [
+      el("div", {
+        class: ["wui-menu__loading"],
+        attrs: { role: "status" },
+        children: [text(row("label"))],
+      }),
+    ]),
+    when(eq(row("kind"), "link"), [
+      actionRow("a", [
+        when(row("external"), [
+          el("span", { part: "itemIcon", class: ["wui-menu__next"], children: ["↗"] }),
+        ]),
+      ]),
+    ]),
     when(eq(row("kind"), "action"), [
       actionRow("div", [
         when(defined(action("actions")), [
@@ -140,7 +153,11 @@ const closeOnSelect = {
 /** The content is a sheet on a phone: it then renders the sheet around what it holds. */
 const sheet = eq(prop("narrow"), "sheet");
 const title = when(defined(prop("title")), [
-  el("div", { part: "title", class: ["wui-menu__title"], children: [text(prop("title"))] }),
+  el("div", {
+    part: "title",
+    class: ["wui-menu__title", { class: "wui-menu__title--whole", when: prop("wholeTitle") }],
+    children: [text(prop("title"))],
+  }),
 ]);
 /** Opened from its context trigger it is placed there, and focus goes back to what had it. */
 const back = ifElse(call("openedFromContext"), none, element("trigger"));
@@ -153,6 +170,8 @@ export const menu = blueprint({
   options: {
     actions: asProp(),
     moreAfter: asProp(),
+    step: asProp(),
+    onStepChange: from(emit("stepChange")),
     onAction: from(emit("action")),
     loop: omit("The arrows wrap, the default."),
     // Open or closed: its own, or held by its owner (`v-model:open`, `open` / `onOpenChange`).
@@ -168,7 +187,7 @@ export const menu = blueprint({
     Menu: {
       // No element of its own: its trigger and its content sit where the consumer puts them.
       props: placementProps({ side: "bottom", align: "start", offset: 4 }),
-      events: ["action"],
+      events: ["action", "stepChange"],
       render: [slot({ scope: { open: call("isOpen") } })],
       // A long press under way when it goes opens nothing.
       dispose: "cancelPending",
@@ -207,6 +226,11 @@ export const menu = blueprint({
           description:
             "What it is about, the entry it belongs to: it names the menu, and shows at the top of the sheet.",
           hostName: "menu-content-title",
+        },
+        wholeTitle: {
+          type: "boolean",
+          description:
+            "Shows its `title` whole, on several lines, and beside its trigger as well: for a name one line cannot hold.",
         },
       },
       args: [{ titled: defined(prop("title")) }],

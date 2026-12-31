@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/comment-thread.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 44aac1cdf60e5429 -->
+<!-- @generated c2b9cc7a8c311409 -->
 <!--
 @component
 Comments and the answers to them, however deep and however many: only those near the view are on the page. It stands in a ScrollArea.
@@ -34,6 +34,7 @@ let {
   estimateSize,
   overscan = 1,
   branches = false,
+  hideNext = false,
   hideHeader = false,
   onFoldsChange,
   onSortChange,
@@ -258,7 +259,7 @@ export const jump = binding.controller.jump;
         </div>
       </div>
     {/each}
-  </div>{#if binding.controller.canJump()}
+  </div>{#if binding.controller.canJump() && (!hideNext)}
     <button {...partProps(binding.controller.getNextProps())} class="wui-comment-thread__next">
       {stringsOf(env, "commentThread", commentThreadDefaults).next}
     </button>

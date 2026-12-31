@@ -290,6 +290,8 @@ import { Button, Menu, MenuContent, MenuTrigger } from "@weiui/react";
 
 A long list can be folded: with `moreAfter={7}` the seventh row is a step that holds the rest, and those that delete something stand last.
 
+The `actions` of an action may be a function, called only once that step is open; while it gives `undefined`, a line says they are loading. `closeOnSelect: false` leaves the menu open for several choices in a row. `step` and `onStepChange` hand the step to the page, so that its own way back can take one back. `wholeTitle` on `MenuContent` shows a long title whole. A link that leaves the site carries ↗. On a wide window a long menu scrolls.
+
 ### Context menu
 
 `MenuContextTrigger` wraps what a menu belongs to, such as a card or a row. A right click opens the menu at the pointer, a long press (520 ms) at the finger, and the context menu key or Shift+F10 at what has focus. Text fields inside keep the browser's own menu. Keep a visible `MenuTrigger` for the same menu: not everyone can hold a finger down, or knows to.

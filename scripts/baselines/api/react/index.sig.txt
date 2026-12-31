@@ -367,8 +367,9 @@ CodeProps.children	children?: ReactNode
 CodeProps.inline	inline?: boolean
 Collapse	const Collapse: import("react").ForwardRefExoticComponent<CollapseProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 Collapse.displayName	displayName: string
-CollapseProps	interface CollapseProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "maxAnimated" | "open">
+CollapseProps	interface CollapseProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "discard" | "maxAnimated" | "open">
 CollapseProps.children	children?: ReactNode
+CollapseProps.discard	discard?: boolean
 CollapseProps.maxAnimated	maxAnimated?: number
 CollapseProps.open	open?: boolean
 CollapsingHeader	function CollapsingHeader({ header, scroller, resetKey, onCollapsedChange, handleRef, className, children, ...rest }: CollapsingHeaderProps): import("react").JSX.Element
@@ -475,7 +476,7 @@ CommandPaletteProps.to	to?: string
 CommentThread	const CommentThread: import("react").ForwardRefExoticComponent<CommentThreadProps & import("react").RefAttributes<CommentThreadHandle>> & {…}
 CommentThread.displayName	displayName: string
 CommentThreadHandle	type CommentThreadHandle = HTMLElement & Pick<CommentThreadController, "scrollToComment" | "jump">
-CommentThreadProps	interface CommentThreadProps extends Omit<ComponentPropsWithoutRef<"section">, "actions" | "avatar" | "branch" | "branches" | "byline" | "children" | "comments" | "defaultBranch" | "defaultFolds" | "defaultSort" | "estimateSize" | "firstReply" | "folds" | "hideHeader" | "label" | "onAuthor" | "onBranchChange" | "onFoldsChange" | "onLoadMore" | "onReachEnd" | "onSortChange" | "openLevels" | "overscan" | "sort" | "sorts">
+CommentThreadProps	interface CommentThreadProps extends Omit<ComponentPropsWithoutRef<"section">, "actions" | "avatar" | "branch" | "branches" | "byline" | "children" | "comments" | "defaultBranch" | "defaultFolds" | "defaultSort" | "estimateSize" | "firstReply" | "folds" | "hideHeader" | "hideNext" | "label" | "onAuthor" | "onBranchChange" | "onFoldsChange" | "onLoadMore" | "onReachEnd" | "onSortChange" | "openLevels" | "overscan" | "sort" | "sorts">
 CommentThreadProps.actions	actions?: ReactNode | ((scope: { comment: NonNullable<NonNullable<ReturnType<CommentThreadController["getRows"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "comment" extends keyof Each ? Each["comment"] : undefined : never : never; }) => ReactNode)
 CommentThreadProps.avatar	avatar?: ReactNode | ((scope: { comment: NonNullable<NonNullable<ReturnType<CommentThreadController["getRows"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "comment" extends keyof Each ? Each["comment"] : undefined : never : never; }) => ReactNode)
 CommentThreadProps.branch	branch?: string
@@ -490,6 +491,7 @@ CommentThreadProps.estimateSize	estimateSize?: (comment: ThreadComment, width: n
 CommentThreadProps.firstReply	firstReply?: boolean
 CommentThreadProps.folds	folds?: Readonly<Record<string, boolean>>
 CommentThreadProps.hideHeader	hideHeader?: boolean
+CommentThreadProps.hideNext	hideNext?: boolean
 CommentThreadProps.label	label?: string
 CommentThreadProps.onAuthor	onAuthor?: (comment: ThreadComment) => void
 CommentThreadProps.onBranchChange	onBranchChange?: (branch: string) => void
@@ -617,7 +619,7 @@ Divider.displayName	displayName: string
 DividerProps	interface DividerProps extends Omit<ComponentPropsWithoutRef<"hr">, "children" | "orientation">
 DividerProps.children	children?: ReactNode
 DividerProps.orientation	orientation?: "horizontal" | "vertical"
-Drawer	const Drawer: (({ side, wide, backOnDismiss, dirty, wideFrom, snapPoints, snap, dragFrom, open, defaultOpen, modal, onSnapChange, onOpenChange, onDismissBlocked, children, ...rest }: DrawerProps) => import("react").JSX.Element) & {…}
+Drawer	const Drawer: (({ side, wide, anchor, anchorSide, anchorAlign, backOnDismiss, dirty, wideFrom, snapPoints, snap, dragFrom, open, defaultOpen, modal, onSnapChange, onOpenChange, onDismissBlocked, children, ...rest }: DrawerProps) => import("react").JSX.Element) & {…}
 Drawer.displayName	displayName: string
 DrawerBody	const DrawerBody: import("react").ForwardRefExoticComponent<DrawerBodyProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 DrawerBody.displayName	displayName: string
@@ -631,16 +633,18 @@ DrawerCloseProps.asChild	asChild?: boolean
 DrawerCloseProps.children	children?: ReactNode
 DrawerContent	const DrawerContent: import("react").ForwardRefExoticComponent<DrawerContentProps & import("react").RefAttributes<HTMLDialogElement>> & {…}
 DrawerContent.displayName	displayName: string
-DrawerContentProps	interface DrawerContentProps extends Omit<ComponentPropsWithoutRef<"dialog">, "asChild" | "children" | "inline" | "onBack" | "onEscapeKeyDown" | "onInteractOutside" | "size" | "step" | "title" | "to">
+DrawerContentProps	interface DrawerContentProps extends Omit<ComponentPropsWithoutRef<"dialog">, "asChild" | "children" | "discard" | "inline" | "onBack" | "onEscapeKeyDown" | "onInteractOutside" | "size" | "step" | "title" | "titleLines" | "to">
 DrawerContentProps.asChild	asChild?: boolean
 DrawerContentProps.children	children?: ReactNode
+DrawerContentProps.discard	discard?: boolean
 DrawerContentProps.inline	inline?: boolean
 DrawerContentProps.onBack	onBack?: () => void
 DrawerContentProps.onEscapeKeyDown	onEscapeKeyDown?: (event: KeyboardEvent) => void
 DrawerContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
-DrawerContentProps.size	size?: "sm" | "md" | "lg"
+DrawerContentProps.size	size?: "xs" | "sm" | "md" | "lg"
 DrawerContentProps.step	step?: string
 DrawerContentProps.title	title?: string
+DrawerContentProps.titleLines	titleLines?: number
 DrawerContentProps.to	to?: string
 DrawerFooter	const DrawerFooter: import("react").ForwardRefExoticComponent<DrawerFooterProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 DrawerFooter.displayName	displayName: string
@@ -651,6 +655,9 @@ DrawerHandleProps.children	children?: ReactNode
 DrawerHeader	const DrawerHeader: import("react").ForwardRefExoticComponent<DrawerHeaderProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 DrawerHeader.displayName	displayName: string
 DrawerProps	interface DrawerProps
+DrawerProps.anchor	anchor?: DrawerAnchor | null
+DrawerProps.anchorAlign	anchorAlign?: "start" | "center" | "end"
+DrawerProps.anchorSide	anchorSide?: "top" | "bottom" | "start" | "end"
 DrawerProps.backOnDismiss	backOnDismiss?: boolean
 DrawerProps.children	children?: ReactNode | ((scope: { open: ReturnType<DrawerController["isOpen"]>; close: DrawerController["close"]; }) => ReactNode)
 DrawerProps.defaultOpen	defaultOpen?: boolean
@@ -685,7 +692,7 @@ EmptyStateProps.size	size?: "sm" | "md" | "lg"
 EmptyStateProps.title	title: string
 FeedCard	const FeedCard: import("react").ForwardRefExoticComponent<FeedCardProps & import("react").RefAttributes<HTMLElement>> & {…}
 FeedCard.displayName	displayName: string
-FeedCardProps	interface FeedCardProps extends Omit<ComponentPropsWithoutRef<"article">, "actions" | "author" | "avatar" | "byline" | "children" | "cover" | "current" | "defaultTextOpen" | "density" | "disabled" | "expanded" | "external" | "facts" | "flushMedia" | "headingLevel" | "href" | "media" | "mediaLabel" | "mediaRatio" | "mediaWidth" | "onSelect" | "onTextOpenChange" | "plain" | "progress" | "read" | "selected" | "source" | "swipeEnd" | "swipeStart" | "text" | "textLines" | "textOpen" | "time" | "tint" | "title" | "titleLines" | "titleRoom">
+FeedCardProps	interface FeedCardProps extends Omit<ComponentPropsWithoutRef<"article">, "actions" | "author" | "avatar" | "byline" | "children" | "cover" | "current" | "defaultTextOpen" | "density" | "disabled" | "expanded" | "external" | "facts" | "flushMedia" | "headingLevel" | "href" | "media" | "mediaLabel" | "mediaRatio" | "mediaWidth" | "onSelect" | "onTextOpenChange" | "padding" | "plain" | "progress" | "read" | "selected" | "source" | "swipeEnd" | "swipeStart" | "text" | "textLines" | "textOpen" | "time" | "tint" | "title" | "titleLines" | "titleRoom">
 FeedCardProps.actions	actions?: ReactNode
 FeedCardProps.author	author?: string
 FeedCardProps.avatar	avatar?: ReactNode
@@ -708,6 +715,7 @@ FeedCardProps.mediaRatio	mediaRatio?: string | number
 FeedCardProps.mediaWidth	mediaWidth?: string | number
 FeedCardProps.onSelect	onSelect?: () => void
 FeedCardProps.onTextOpenChange	onTextOpenChange?: (textOpen: boolean) => void
+FeedCardProps.padding	padding?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
 FeedCardProps.plain	plain?: boolean
 FeedCardProps.progress	progress?: number
 FeedCardProps.read	read?: boolean
@@ -991,7 +999,7 @@ ListGroupProps.label	label?: string | ReactNode
 ListItem	const ListItem: import("react").ForwardRefExoticComponent<ListItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 ListItem.displayName	displayName: string
 ListItemAction	type ListItemAction = CoreListItemAction<ReactNode>
-ListItemProps	interface ListItemProps extends Omit<ComponentPropsWithoutRef<"div">, "arrived" | "checked" | "chevron" | "children" | "choice" | "color" | "current" | "density" | "description" | "descriptionLines" | "disabled" | "expanded" | "external" | "href" | "leading" | "meta" | "metaWidth" | "onCheckedChange" | "onChoiceChange" | "onSelect" | "options" | "padding" | "read" | "selected" | "status" | "swipeEnd" | "swipeStart" | "title" | "titleLines" | "trailing" | "trailingWidth" | "unlined" | "value" | "variant">
+ListItemProps	interface ListItemProps extends Omit<ComponentPropsWithoutRef<"div">, "arrived" | "checked" | "chevron" | "children" | "choice" | "color" | "current" | "density" | "description" | "descriptionLines" | "disabled" | "expanded" | "external" | "handle" | "href" | "leading" | "meta" | "metaWidth" | "onCheckedChange" | "onChoiceChange" | "onSelect" | "options" | "padding" | "read" | "selected" | "status" | "swipeEnd" | "swipeStart" | "title" | "titleLines" | "trailing" | "trailingWidth" | "unlined" | "value" | "variant">
 ListItemProps.arrived	arrived?: boolean
 ListItemProps.checked	checked?: boolean
 ListItemProps.chevron	chevron?: boolean
@@ -1005,6 +1013,7 @@ ListItemProps.descriptionLines	descriptionLines?: number
 ListItemProps.disabled	disabled?: boolean
 ListItemProps.expanded	expanded?: boolean
 ListItemProps.external	external?: boolean
+ListItemProps.handle	handle?: boolean
 ListItemProps.href	href?: string
 ListItemProps.leading	leading?: ReactNode
 ListItemProps.meta	meta?: ReactNode
@@ -1026,11 +1035,12 @@ ListItemProps.trailingWidth	trailingWidth?: string | number
 ListItemProps.unlined	unlined?: boolean
 ListItemProps.value	value?: string
 ListItemProps.variant	variant?: "row" | "bare" | "cover"
-ListProps	interface ListProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "density" | "label">
+ListProps	interface ListProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "density" | "label" | "onReorder">
 ListProps.asChild	asChild?: boolean
 ListProps.children	children?: ReactNode
 ListProps.density	density?: "dense" | "comfortable" | "relaxed"
 ListProps.label	label?: string
+ListProps.onReorder	onReorder?: (detail: ReturnType<typeof lastMove>) => void
 LoadState	function LoadState(props: LoadStateProps): import("react").JSX.Element
 LoadStateAction	interface LoadStateAction
 LoadStateAction.disabled	disabled?: boolean
@@ -1046,6 +1056,41 @@ LocalThemeProps.brightness	brightness?: number
 LocalThemeProps.children	children: ReactNode
 LocalThemeProps.surface	surface?: "paper" | "sepia" | "grey" | "black"
 LocalThemeProps.warmth	warmth?: number
+Lyrics	const Lyrics: import("react").ForwardRefExoticComponent<LyricsProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Lyrics.displayName	displayName: string
+LyricsLine	interface LyricsLine
+LyricsLine.at	at?: number
+LyricsLine.id	id?: string
+LyricsLine.text	text: string
+LyricsLine.translation	translation?: string
+LyricsLine.words	words?: readonly LyricsWord[]
+LyricsProps	interface LyricsProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "eye" | "label" | "large" | "lines" | "offset" | "onFollowChange" | "onSeek" | "position" | "rate">
+LyricsProps.children	children?: ReactNode
+LyricsProps.eye	eye?: number
+LyricsProps.label	label?: string
+LyricsProps.large	large?: boolean
+LyricsProps.lines	lines: readonly LyricsLine[]
+LyricsProps.offset	offset?: number
+LyricsProps.onFollowChange	onFollowChange?: (following: boolean) => void
+LyricsProps.onSeek	onSeek?: (position: number) => void
+LyricsProps.position	position?: number
+LyricsProps.rate	rate?: number
+MediaBar	const MediaBar: import("react").ForwardRefExoticComponent<MediaBarProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MediaBar.displayName	displayName: string
+MediaBarProps	interface MediaBarProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "cover" | "description" | "duration" | "onNext" | "onOpen" | "onPrevious" | "onSeek" | "openLabel" | "position" | "rate" | "showTime" | "title">
+MediaBarProps.children	children?: ReactNode
+MediaBarProps.cover	cover?: ReactNode
+MediaBarProps.description	description?: string | ReactNode
+MediaBarProps.duration	duration?: number
+MediaBarProps.onNext	onNext?: () => void
+MediaBarProps.onOpen	onOpen?: () => void
+MediaBarProps.onPrevious	onPrevious?: () => void
+MediaBarProps.onSeek	onSeek?: (seconds: number) => void
+MediaBarProps.openLabel	openLabel?: string
+MediaBarProps.position	position?: number
+MediaBarProps.rate	rate?: number
+MediaBarProps.showTime	showTime?: boolean
+MediaBarProps.title	title?: string | ReactNode
 MediaFrame	interface MediaFrame
 MediaFrame.fit	fit: NonNullable<ImageProps["fit"]>
 MediaFrame.progress	progress?: number
@@ -1063,33 +1108,43 @@ MediaItemProps.width	width?: ImageProps["width"]
 MediaViewer	const MediaViewer: import("react").ForwardRefExoticComponent<MediaViewerProps & import("react").RefAttributes<MediaViewerHandle>> & {…}
 MediaViewer.displayName	displayName: string
 MediaViewerHandle	type MediaViewerHandle = HTMLDivElement & Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close">
-MediaViewerProps	interface MediaViewerProps extends Omit<ComponentPropsWithoutRef<"div">, "actions" | "at" | "caption" | "children" | "coverAlone" | "defaultAt" | "defaultPlaying" | "interval" | "items" | "label" | "layout" | "onAtChange" | "onClose" | "onPastEnd" | "onPlayingChange" | "onTap" | "origin" | "overlay" | "playing" | "preload" | "rail" | "rtl" | "scrubber" | "slideshow" | "tapSides">
+MediaViewerProps	interface MediaViewerProps extends Omit<ComponentPropsWithoutRef<"div">, "actions" | "at" | "caption" | "cell" | "children" | "coverAlone" | "defaultAt" | "defaultOverview" | "defaultPlaying" | "defaultScale" | "interval" | "items" | "label" | "layout" | "onAtChange" | "onClose" | "onOverviewChange" | "onPastEnd" | "onPlayingChange" | "onScaleChange" | "onTap" | "origin" | "overlay" | "overview" | "pages" | "panes" | "playing" | "preload" | "rail" | "rtl" | "scale" | "scrubber" | "slideshow" | "stripStep" | "tapSides">
 MediaViewerProps.actions	actions?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
 MediaViewerProps.at	at?: number
 MediaViewerProps.caption	caption?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
+MediaViewerProps.cell	cell?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getCells"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getCells"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
 MediaViewerProps.children	children?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getPages"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getPages"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
 MediaViewerProps.coverAlone	coverAlone?: boolean
 MediaViewerProps.defaultAt	defaultAt?: number
+MediaViewerProps.defaultOverview	defaultOverview?: boolean
 MediaViewerProps.defaultPlaying	defaultPlaying?: boolean
+MediaViewerProps.defaultScale	defaultScale?: number
 MediaViewerProps.interval	interval?: number
 MediaViewerProps.items	items: readonly MediaViewerItem[]
 MediaViewerProps.label	label?: string
 MediaViewerProps.layout	layout?: MediaViewerLayout
 MediaViewerProps.onAtChange	onAtChange?: (at: number) => void
 MediaViewerProps.onClose	onClose?: () => void
+MediaViewerProps.onOverviewChange	onOverviewChange?: (overview: boolean) => void
 MediaViewerProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 MediaViewerProps.onPlayingChange	onPlayingChange?: (playing: boolean) => void
+MediaViewerProps.onScaleChange	onScaleChange?: (scale: number) => void
 MediaViewerProps.onTap	onTap?: (x: number, y: number) => boolean
 MediaViewerProps.origin	origin?: (item: MediaViewerItem, index: number) => unknown
 MediaViewerProps.overlay	overlay?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getPages"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getPages"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
+MediaViewerProps.overview	overview?: boolean
+MediaViewerProps.pages	pages?: boolean
+MediaViewerProps.panes	panes?: MediaViewerPanes
 MediaViewerProps.playing	playing?: boolean
 MediaViewerProps.preload	preload?: number
 MediaViewerProps.rail	rail?: boolean
 MediaViewerProps.rtl	rtl?: boolean
+MediaViewerProps.scale	scale?: number
 MediaViewerProps.scrubber	scrubber?: boolean
 MediaViewerProps.slideshow	slideshow?: boolean
+MediaViewerProps.stripStep	stripStep?: number
 MediaViewerProps.tapSides	tapSides?: boolean
-Menu	const Menu: (({ moreAfter, actions, open, defaultOpen, side, align, offset, onOpenChange, onAction, children, ...rest }: MenuProps) => import("react").JSX.Element) & {…}
+Menu	const Menu: (({ moreAfter, actions, step, open, defaultOpen, side, align, offset, onOpenChange, onAction, onStepChange, children, ...rest }: MenuProps) => import("react").JSX.Element) & {…}
 Menu.displayName	displayName: string
 MenuCheckboxItem	const MenuCheckboxItem: import("react").ForwardRefExoticComponent<MenuCheckboxItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 MenuCheckboxItem.displayName	displayName: string
@@ -1104,7 +1159,7 @@ MenuCheckboxItemProps.onSelect	onSelect?: () => void
 MenuCheckboxItemProps.shortcut	shortcut?: string
 MenuContent	const MenuContent: import("react").ForwardRefExoticComponent<MenuContentProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 MenuContent.displayName	displayName: string
-MenuContentProps	interface MenuContentProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "inline" | "narrow" | "onInteractOutside" | "title" | "to">
+MenuContentProps	interface MenuContentProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "inline" | "narrow" | "onInteractOutside" | "title" | "to" | "wholeTitle">
 MenuContentProps.asChild	asChild?: boolean
 MenuContentProps.children	children?: ReactNode
 MenuContentProps.inline	inline?: boolean
@@ -1112,6 +1167,7 @@ MenuContentProps.narrow	narrow?: "popover" | "sheet"
 MenuContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 MenuContentProps.title	title?: string
 MenuContentProps.to	to?: string
+MenuContentProps.wholeTitle	wholeTitle?: boolean
 MenuContextTrigger	const MenuContextTrigger: import("react").ForwardRefExoticComponent<MenuContextTriggerProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 MenuContextTrigger.displayName	displayName: string
 MenuContextTriggerProps	interface MenuContextTriggerProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
@@ -1149,8 +1205,10 @@ MenuProps.moreAfter	moreAfter?: number
 MenuProps.offset	offset?: number
 MenuProps.onAction	onAction?: (action: MenuAction) => void
 MenuProps.onOpenChange	onOpenChange?: (open: boolean) => void
+MenuProps.onStepChange	onStepChange?: (step: readonly string[]) => void
 MenuProps.open	open?: boolean
 MenuProps.side	side?: "top" | "bottom" | "start" | "end" | "left" | "right"
+MenuProps.step	step?: readonly string[]
 MenuRadioItem	const MenuRadioItem: import("react").ForwardRefExoticComponent<MenuRadioItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 MenuRadioItem.displayName	displayName: string
 MenuRadioItemProps	interface MenuRadioItemProps extends Omit<ComponentPropsWithoutRef<"div">, "checked" | "children" | "closeOnSelect" | "disabled" | "onSelect" | "shortcut" | "value">
@@ -1192,6 +1250,34 @@ MultiSelectProps.placeholder	placeholder?: string
 MultiSelectProps.required	required?: boolean
 MultiSelectProps.selectAll	selectAll?: boolean
 MultiSelectProps.value	value?: readonly string[]
+PagedText	const PagedText: import("react").ForwardRefExoticComponent<PagedTextProps & import("react").RefAttributes<PagedTextHandle>> & {…}
+PagedText.displayName	displayName: string
+PagedTextHandle	type PagedTextHandle = HTMLDivElement & Pick<PagedTextController, "turn" | "goTo" | "goToShare" | "getPlace" | "getProgress" | "clearSelection">
+PagedTextProps	interface PagedTextProps extends Omit<ComponentPropsWithoutRef<"div">, "chapters" | "children" | "defaultPlace" | "fontFamily" | "fontSize" | "hit" | "hits" | "indent" | "label" | "layout" | "lineHeight" | "margin" | "marks" | "measure" | "onMarkPress" | "onMiddle" | "onNeed" | "onPastEnd" | "onPlaceChange" | "onProgress" | "picture" | "selection" | "spoken" | "tapZones">
+PagedTextProps.chapters	chapters: readonly TextChapter[]
+PagedTextProps.children	children?: ReactNode | ((scope: { block: NonNullable<NonNullable<NonNullable<ReturnType<PagedTextController["getChapters"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; }) => ReactNode)
+PagedTextProps.defaultPlace	defaultPlace?: TextPlace
+PagedTextProps.fontFamily	fontFamily?: string
+PagedTextProps.fontSize	fontSize?: number
+PagedTextProps.hit	hit?: number
+PagedTextProps.hits	hits?: readonly TextSpan[]
+PagedTextProps.indent	indent?: "auto" | "in" | "none"
+PagedTextProps.label	label?: string
+PagedTextProps.layout	layout?: PagedTextLayout
+PagedTextProps.lineHeight	lineHeight?: number
+PagedTextProps.margin	margin?: number
+PagedTextProps.marks	marks?: readonly TextMark[]
+PagedTextProps.measure	measure?: number
+PagedTextProps.onMarkPress	onMarkPress?: (id: string) => void
+PagedTextProps.onMiddle	onMiddle?: () => void
+PagedTextProps.onNeed	onNeed?: (chapter: string) => void
+PagedTextProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
+PagedTextProps.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
+PagedTextProps.onProgress	onProgress?: (progress: TextProgress) => void
+PagedTextProps.picture	picture?: ReactNode | ((scope: { block: NonNullable<NonNullable<NonNullable<ReturnType<PagedTextController["getChapters"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; }) => ReactNode)
+PagedTextProps.selection	selection?: ReactNode | ((scope: { selection: NonNullable<ReturnType<PagedTextController["getSelection"]>> extends readonly (infer Each)[] ? Each : unknown; }) => ReactNode)
+PagedTextProps.spoken	spoken?: TextSpan
+PagedTextProps.tapZones	tapZones?: "sides" | "forward" | "off"
 Pagination	const Pagination: import("react").ForwardRefExoticComponent<PaginationProps & import("react").RefAttributes<HTMLElement>> & {…}
 Pagination.displayName	displayName: string
 PaginationProps	interface PaginationProps extends Omit<ComponentPropsWithoutRef<"nav">, "children" | "defaultPage" | "defaultPageSize" | "jumpInput" | "onPageChange" | "onPageSizeChange" | "page" | "pageSize" | "pageSizeOptions" | "showFirstLast" | "showTotal" | "siblingCount" | "size" | "total" | "totalPages">
@@ -1210,6 +1296,11 @@ PaginationProps.siblingCount	siblingCount?: number
 PaginationProps.size	size?: "sm" | "md" | "lg"
 PaginationProps.total	total?: number
 PaginationProps.totalPages	totalPages?: number
+PlayingMark	const PlayingMark: import("react").ForwardRefExoticComponent<PlayingMarkProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
+PlayingMark.displayName	displayName: string
+PlayingMarkProps	interface PlayingMarkProps extends Omit<ComponentPropsWithoutRef<"span">, "children" | "paused">
+PlayingMarkProps.children	children?: ReactNode
+PlayingMarkProps.paused	paused?: boolean
 Popover	const Popover: (({ modal, stickyOnScroll, open, defaultOpen, side, align, offset, collisionPadding, onOpenChange, children, ...rest }: PopoverProps) => import("react").JSX.Element) & {…}
 Popover.displayName	displayName: string
 PopoverArrow	const PopoverArrow: import("react").ForwardRefExoticComponent<PopoverArrowProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
@@ -1346,10 +1437,23 @@ RatingProps.onValueChange	onValueChange?: (value: number) => void
 RatingProps.readOnly	readOnly?: boolean
 RatingProps.required	required?: boolean
 RatingProps.value	value?: number
+ReaderProgress	const ReaderProgress: import("react").ForwardRefExoticComponent<ReaderProgressProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ReaderProgress.displayName	displayName: string
+ReaderProgressProps	interface ReaderProgressProps extends Omit<ComponentPropsWithoutRef<"div">, "chapter" | "children" | "formatValue" | "onSeek" | "quiet" | "remaining" | "value">
+ReaderProgressProps.chapter	chapter?: string
+ReaderProgressProps.children	children?: ReactNode
+ReaderProgressProps.formatValue	formatValue?: (value: number) => string
+ReaderProgressProps.onSeek	onSeek?: (value: number) => void
+ReaderProgressProps.quiet	quiet?: boolean
+ReaderProgressProps.remaining	remaining?: string
+ReaderProgressProps.value	value: number
+ReorderMove	interface ReorderMove
+ReorderMove.from	from: number
+ReorderMove.to	to: number
 RoomSize	type RoomSize = keyof typeof ROOM_SIZES
 ScrollArea	const ScrollArea: import("react").ForwardRefExoticComponent<ScrollAreaProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 ScrollArea.displayName	displayName: string
-ScrollAreaProps	interface ScrollAreaProps extends Omit<ComponentPropsWithoutRef<"div">, "anchor" | "axis" | "children" | "controls" | "fade" | "fadeSize" | "follow" | "gap" | "gutter" | "inset" | "itemWidth" | "label" | "maxHeight" | "onAnchor" | "onFollowChange" | "onPull" | "onReachEnd" | "pull" | "reachMargin" | "restoreKey" | "snap">
+ScrollAreaProps	interface ScrollAreaProps extends Omit<ComponentPropsWithoutRef<"div">, "anchor" | "axis" | "children" | "controls" | "fade" | "fadeSize" | "follow" | "gap" | "gutter" | "inset" | "insetBlock" | "itemHeight" | "itemWidth" | "label" | "maxHeight" | "onAnchor" | "onFollowChange" | "onPull" | "onReachEnd" | "pull" | "reachMargin" | "restoreKey" | "snap">
 ScrollAreaProps.anchor	anchor?: ScrollPlace | null
 ScrollAreaProps.axis	axis?: ScrollAxis
 ScrollAreaProps.children	children?: ReactNode
@@ -1360,6 +1464,8 @@ ScrollAreaProps.follow	follow?: ScrollFollow | null
 ScrollAreaProps.gap	gap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
 ScrollAreaProps.gutter	gutter?: boolean
 ScrollAreaProps.inset	inset?: SpacingInset
+ScrollAreaProps.insetBlock	insetBlock?: SpacingInset
+ScrollAreaProps.itemHeight	itemHeight?: string | number
 ScrollAreaProps.itemWidth	itemWidth?: string | number
 ScrollAreaProps.label	label?: string
 ScrollAreaProps.maxHeight	maxHeight?: string | number
@@ -1405,8 +1511,9 @@ SelectValueProps.placeholder	placeholder?: string
 Shelf	const Shelf: import("react").ForwardRefExoticComponent<ShelfProps & import("react").RefAttributes<ShelfHandle>> & {…}
 Shelf.displayName	displayName: string
 ShelfHandle	type ShelfHandle = HTMLDivElement & Pick<ShelfController, "scrollToKey">
-ShelfProps	interface ShelfProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultFolds" | "estimateSize" | "folds" | "gap" | "headingLevel" | "label" | "lanes" | "maxLanes" | "minItemWidth" | "onFoldsChange" | "onReachEnd" | "overscan" | "sections">
-ShelfProps.children	children?: ReactNode | ((scope: { id: NonNullable<NonNullable<ReturnType<ShelfController["getRows"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "id" extends keyof Each ? Each["id"] : undefined : never : never; }) => ReactNode)
+ShelfProps	interface ShelfProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "current" | "defaultFolds" | "estimateSize" | "folds" | "gap" | "headingLevel" | "label" | "lanes" | "maxLanes" | "minItemWidth" | "onFoldsChange" | "onReachEnd" | "overscan" | "sections">
+ShelfProps.children	children?: ReactNode | ((scope: { id: ReturnType<ShelfController["getId"]>; }) => ReactNode)
+ShelfProps.current	current?: string
 ShelfProps.defaultFolds	defaultFolds?: Readonly<Record<string, boolean>>
 ShelfProps.estimateSize	estimateSize?: (width: number) => number
 ShelfProps.folds	folds?: Readonly<Record<string, boolean>>
@@ -1511,6 +1618,22 @@ SliderProps.variant	variant?: SliderVariant
 Spacer	const Spacer: import("react").ForwardRefExoticComponent<SpacerProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 Spacer.displayName	displayName: string
 SpacingInset	type SpacingInset = SpacingStep | readonly [ start: SpacingStep, end: SpacingStep ]
+Sparkline	const Sparkline: import("react").ForwardRefExoticComponent<SparklineProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Sparkline.displayName	displayName: string
+SparklineProps	interface SparklineProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "color" | "filled" | "formatValue" | "height" | "interactive" | "label" | "labels" | "onTargetChange" | "shape" | "target" | "targetStep" | "values">
+SparklineProps.children	children?: ReactNode
+SparklineProps.color	color?: "default" | "primary" | "success" | "warning" | "destructive"
+SparklineProps.filled	filled?: boolean
+SparklineProps.formatValue	formatValue?: (value: number) => string
+SparklineProps.height	height?: number
+SparklineProps.interactive	interactive?: boolean
+SparklineProps.label	label?: string
+SparklineProps.labels	labels?: readonly string[]
+SparklineProps.onTargetChange	onTargetChange?: (target: number) => void
+SparklineProps.shape	shape?: "line" | "step"
+SparklineProps.target	target?: number
+SparklineProps.targetStep	targetStep?: number
+SparklineProps.values	values: readonly number[]
 SpeedDial	const SpeedDial: import("react").ForwardRefExoticComponent<SpeedDialProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 SpeedDial.displayName	displayName: string
 SpeedDialAction	const SpeedDialAction: import("react").ForwardRefExoticComponent<SpeedDialActionProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
@@ -1859,7 +1982,7 @@ UseAppShellReturn	type UseAppShellReturn = AppShellFacts & Pick<AppShellControll
 VirtualList	const VirtualList: import("react").ForwardRefExoticComponent<VirtualListProps & import("react").RefAttributes<VirtualListHandle>> & {…}
 VirtualList.displayName	displayName: string
 VirtualListHandle	type VirtualListHandle = HTMLDivElement & Pick<VirtualListController, "scrollToKey">
-VirtualListProps	interface VirtualListProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "count" | "estimateSize" | "gap" | "getKey" | "isHeading" | "isWide" | "label" | "lanes" | "maxLanes" | "minLaneWidth" | "onReachEnd" | "overscan" | "rowGap">
+VirtualListProps	interface VirtualListProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "count" | "estimateSize" | "gap" | "getKey" | "isHeading" | "isWide" | "label" | "lanes" | "maxLanes" | "minLaneWidth" | "onReachEnd" | "onReorder" | "overscan" | "rowGap">
 VirtualListProps.children	children?: ReactNode | ((scope: { index: NonNullable<NonNullable<ReturnType<VirtualListController["getItems"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
 VirtualListProps.count	count: number
 VirtualListProps.estimateSize	estimateSize?: number | ((index: number, laneWidth: number) => number)
@@ -1872,6 +1995,7 @@ VirtualListProps.lanes	lanes?: number
 VirtualListProps.maxLanes	maxLanes?: number
 VirtualListProps.minLaneWidth	minLaneWidth?: number
 VirtualListProps.onReachEnd	onReachEnd?: () => void
+VirtualListProps.onReorder	onReorder?: (detail: ReturnType<typeof lastMove>) => void
 VirtualListProps.overscan	overscan?: number
 VirtualListProps.rowGap	rowGap?: number
 VisuallyHidden	const VisuallyHidden: import("react").ForwardRefExoticComponent<VisuallyHiddenProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
@@ -1900,6 +2024,7 @@ appShellParts	function appShellParts(name: AppShellPartName, root?: ParentNode):
 buttonVariants	const buttonVariants: import("tailwind-variants/config").TVReturnType<{ readonly variant: { readonly solid: "wui-button--solid"; readonly outline: "wui-button--outline"; readonly ghost: "wui-button--ghost"; readonly soft: "wui-button--soft"; readonly link: "wui-button--link"; }; readonly size: { readonly sm: "wui-button--sm"; readonly md: ""; readonly lg: "wui-button--lg"; readonly xl: "wui-button--xl"; readonly icon: "wui-button--icon"; }; readonly color: { readonly primary: ""; readonly secondary: ""; readonly destructive: "wui-button--destructive"; readonly success: "wui-button--success"; readonly warning: "wui-button--warning"; readonly neutral: ""; }; }, undefined, "wui-button", undefined, undefined, undefined>
 cn	function cn(...inputs: (string | undefined | null | false)[]): string
 configureDiagnostics	function configureDiagnostics(config: DiagnosticsConfig): void
+formatClock	function formatClock(seconds: number | null | undefined): string
 getToasts	function getToasts(): ToastItem[]
 imagePart	function imagePart(node: Element, part: "frame" | "picture"): HTMLElement | null
 removeToast	function removeToast(id: string): void
@@ -1972,6 +2097,7 @@ internal:ComponentDefaults	as in core/index.sig.txt
 internal:DatePickerPreset	as in core/index.sig.txt
 internal:DialogController	as in core/index.sig.txt
 internal:Distribution	as in core/index.sig.txt
+internal:DrawerAnchor	as in core/index.sig.txt
 internal:DrawerController	as in core/index.sig.txt
 internal:DrawerDragFrom	as in core/index.sig.txt
 internal:DrawerFooterProps	interface DrawerFooterProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
@@ -2005,13 +2131,17 @@ internal:ListItemAction	as in core/index.sig.txt
 internal:ListItemChoice	as in core/index.sig.txt
 internal:ListboxFilter	as in core/index.sig.txt
 internal:Listener	type internal:Listener = () => void
+internal:LyricsWord	as in core/index.sig.txt
 internal:MediaViewerController	as in core/index.sig.txt
 internal:MediaViewerItem	as in core/index.sig.txt
 internal:MediaViewerLayout	as in core/index.sig.txt
+internal:MediaViewerPanes	as in core/index.sig.txt
 internal:MenuAction	as in core/index.sig.txt
 internal:MenuController	as in core/index.sig.txt
 internal:MultiSelectOption	as in core/index.sig.txt
 internal:OtpPattern	as in core/index.sig.txt
+internal:PagedTextController	as in core/index.sig.txt
+internal:PagedTextLayout	as in core/index.sig.txt
 internal:PopoverController	as in core/index.sig.txt
 internal:Position	as in core/index.sig.txt
 internal:ProseController	as in core/index.sig.txt
@@ -2050,7 +2180,12 @@ internal:StandardSchemaV1	as in core/index.sig.txt
 internal:StepperOrientation	as in core/index.sig.txt
 internal:TabsActivationMode	as in core/index.sig.txt
 internal:TabsOrientation	as in core/index.sig.txt
+internal:TextChapter	as in core/index.sig.txt
 internal:TextDirection	as in core/index.sig.txt
+internal:TextMark	as in core/index.sig.txt
+internal:TextPlace	as in core/index.sig.txt
+internal:TextProgress	as in core/index.sig.txt
+internal:TextSpan	as in core/index.sig.txt
 internal:ThreadComment	as in core/index.sig.txt
 internal:ThreadSort	as in core/index.sig.txt
 internal:ToastItem	type internal:ToastItem = PageToast<ReactNode>
@@ -2072,4 +2207,5 @@ internal:WeiStringsOverride	as in core/index.sig.txt
 internal:WeiUIStringGroup	type internal:WeiUIStringGroup = keyof WeiCoreStrings
 internal:WeiUIStrings	type internal:WeiUIStrings = WeiCoreStrings & {…}
 internal:WeiUIStrings.ai	readonly ai?: WeiStringsOverride["ai"]
+internal:lastMove	as in core/index.sig.txt
 internal:PageToast	as in core/index.sig.txt

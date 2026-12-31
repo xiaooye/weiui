@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 34372d5e46e4efe6
+// @generated c72779cd913f2d81
 import type { MenuAction } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -14,6 +14,8 @@ export interface MenuProps {
   moreAfter?: number;
   /** What it offers, as data, in place of items written in it. */
   actions?: readonly MenuAction<string>[];
+  /** The step it is at, for an owner that holds it: the ids gone into, outermost first. */
+  step?: readonly string[];
   /**
    * The owner's open, while it holds one: shown as given, and changes are only reported.
    * `bind:open`.
@@ -30,6 +32,7 @@ export interface MenuProps {
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
   onAction?: (action: MenuAction) => void;
+  onStepChange?: (step: readonly string[]) => void;
   /** The content. */
   children?: Snippet<[{ open: boolean }]>;
 }
@@ -63,7 +66,7 @@ export interface MenuContextTriggerProps
 export interface MenuContentProps
   extends Omit<
     SvelteHTMLElements["div"],
-    "children" | "narrow" | "title" | "onInteractOutside" | "to" | "inline" | "child"
+    "children" | "narrow" | "title" | "wholeTitle" | "onInteractOutside" | "to" | "inline" | "child"
   > {
   /**
    * What it is on a phone (up to 40rem wide, or a touch screen up to 37.5rem high): a popover
@@ -75,6 +78,11 @@ export interface MenuContentProps
    * sheet.
    */
   title?: string;
+  /**
+   * Shows its `title` whole, on several lines, and beside its trigger as well: for a name one
+   * line cannot hold.
+   */
+  wholeTitle?: boolean;
   /**
    * Called when a press lands outside the menu content, its trigger's included. Call
    * `event.preventDefault()` to keep it open.

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/scroll-area.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 632fb9d1e0295056
+// @generated d5c33240e5710e3b
 import type { ScrollAxis, ScrollFollow, ScrollPlace, ScrollPull, SpacingInset } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -22,6 +22,8 @@ export interface ScrollAreaProps
     | "label"
     | "inset"
     | "gap"
+    | "insetBlock"
+    | "itemHeight"
     | "itemWidth"
     | "maxHeight"
     | "fade"
@@ -70,10 +72,20 @@ export interface ScrollAreaProps
   inset?: SpacingInset;
   /**
    * With `axis="x"`, a lane: its children stand side by side, this far apart (a step of the
-   * spacing scale), those out of sight cost nothing to draw, and the arrow keys go from one to
-   * the next.
+   * spacing scale), and the arrow keys go from one to the next.
    */
   gap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
+  /**
+   * The room over and under the items of a lane, a step of the spacing scale or two: for their
+   * shadows and focus rings, which are cut at its edge.
+   */
+  insetBlock?: SpacingInset;
+  /**
+   * About how tall the items of a lane are, pixels or a CSS length: those out of sight are then
+   * left undrawn and keep that room, so that a long lane costs what a short one does and its
+   * height is steady.
+   */
+  itemHeight?: string | number;
   /**
    * How wide each item of a lane is: pixels, or a CSS length (`80cqi` is 80% of the area,
    * `min(80cqi, 18rem)` at most 18rem). Default: each as wide as it is.

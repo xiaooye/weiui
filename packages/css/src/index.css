@@ -34,6 +34,7 @@
 @import "./elements/timeline.css";
 @import "./elements/calendar.css";
 @import "./elements/collapse.css";
+@import "./elements/player.css";
 @import "./elements/date-picker.css";
 @import "./elements/time-picker.css";
 @import "./elements/data-table.css";
@@ -50,6 +51,7 @@
 @import "./elements/hero-card.css";
 @import "./elements/poster-card.css";
 @import "./elements/media-viewer.css";
+@import "./elements/paged-text.css";
 @import "./elements/popover.css";
 @import "./elements/accordion.css";
 @import "./elements/transfer.css";

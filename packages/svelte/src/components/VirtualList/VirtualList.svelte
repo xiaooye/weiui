@@ -1,11 +1,18 @@
 <!-- Generated from packages/core/src/blueprint/components/virtual-list.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 2437dc6ea9f041cf -->
+<!-- @generated 1371f4b40e533c7d -->
 <!--
 @component
-A list of hundreds or thousands of rows, of which only those near the view are on the page. It stands in a ScrollArea.
+A list of hundreds or thousands of rows, of which only those near the view are on the page. It stands in a ScrollArea. Listened to, `reorder` lets a row be dragged by the `handle` of its ListItem.
 -->
 <script lang="ts">
-import { createVirtualListController, readDirection } from "@weiui/core";
+import {
+  createVirtualListController,
+  holdOrder,
+  lastMove,
+  listStrings as listDefaults,
+  readDirection,
+} from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
 import { useSync, whileOn } from "../../binding/page.svelte.ts";
 import { ScrollAreaContext } from "../ScrollArea/context.ts";
@@ -26,11 +33,13 @@ let {
   overscan = 1,
   label,
   onReachEnd,
+  onReorder,
   children,
   "aria-label": ariaLabelAttribute,
   class: className,
   ...rest
 }: VirtualListProps = $props();
+const env = useConfig();
 const scrollAreaContext = ScrollAreaContext.optional();
 let elementElement: HTMLElement | null = $state(null);
 const binding = bindController(() =>
@@ -68,6 +77,15 @@ whileOn(
 useSync(
   () => binding.controller.getRevision(),
   () => binding.controller.rendered(),
+);
+whileOn(
+  () => onReorder !== undefined,
+  () =>
+    holdOrder(
+      elementElement,
+      () => onReorder?.(lastMove(elementElement)),
+      stringsOf(env, "list", listDefaults).moved,
+    ),
 );
 export const scrollToKey = binding.controller.scrollToKey;
 </script>

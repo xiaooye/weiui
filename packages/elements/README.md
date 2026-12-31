@@ -879,7 +879,7 @@ walks.
 `import { defineCollapse } from "@weiui/elements/collapse";` Class `WuiCollapseElement`.
 
 - The element is Collapse's root (`div` in other runtimes).
-- Attributes: `open`, `max-animated`.
+- Attributes: `open`, `discard`, `max-animated`.
 
 ```html
 <wui-collapse open>What it shows while it is open.</wui-collapse>
@@ -948,7 +948,7 @@ walks.
 
 - The element is CommentThread's root (`section` in other runtimes).
 - Written by the element as needed: `<div class="wui-comment-thread__header wui-comment-thread__header--branch">`, `<button data-part="all" class="wui-comment__button">`, `<div class="wui-comment-thread__header">`, `<span class="wui-comment-thread__count">`, `<div data-part="sorts" class="wui-comment-thread__sorts">`, `<button data-part="next" class="wui-comment-thread__next">`.
-- Attributes: `label`, `open-levels`, `first-reply`, `overscan`, `branches`, `hide-header`, `folds`, `sort`, `branch`.
+- Attributes: `label`, `open-levels`, `first-reply`, `overscan`, `branches`, `hide-next`, `hide-header`, `folds`, `sort`, `branch`.
 - What an entry holds is its `content` property: a function of what the entry is.
 - Methods: `scrollToComment`, `jump`.
 - Events: `folds-change`, `sort-change`, `branch-change`, `author-press`, `load-more`, `reachEnd`.
@@ -1017,14 +1017,14 @@ walks.
 
 - Drawer renders no element of its own: the element holds its parts.
 - DrawerTrigger: `data-part="trigger"` on a `<button>`.
-- DrawerContent: `data-part="content"` on a `<dialog>`; title `data-title`, step `data-step`, size `data-size`, to `data-to`, inline `data-inline`.
+- DrawerContent: `data-part="content"` on a `<dialog>`; title `data-title`, titleLines `data-title-lines`, discard `data-discard`, step `data-step`, size `data-size`, to `data-to`, inline `data-inline`.
 - DrawerHandle: `data-part="handle"` on a `<button>`.
 - DrawerBody: `data-part="body"` on a `<div>`.
 - DrawerHeader: `data-part="header"` on a `<div>`.
 - DrawerFooter: `data-part="footer"` on a `<div>`.
 - DrawerClose: `data-part="close"` on a `<button>`.
 - Written by the element as needed: `<div data-part="bar" class="wui-drawer__bar">`, `<button data-part="back" class="wui-drawer__back">`, `<h2 data-part="title" class="wui-drawer__title">`.
-- Attributes: `side`, `wide`, `back-on-dismiss`, `dirty`, `wide-from`, `drag-from`, `modal`, `snap`, `open`.
+- Attributes: `side`, `wide`, `anchor`, `anchor-side`, `anchor-align`, `back-on-dismiss`, `dirty`, `wide-from`, `drag-from`, `modal`, `snap`, `open`.
 - Events: `snap-change`, `open-change`, `dismissBlocked`, `interact-outside`, `escape-key-down`, `back`.
 
 ```html
@@ -1067,7 +1067,7 @@ walks.
 
 - The element is FeedCard's root (`article` in other runtimes).
 - Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`, `<button data-part="more" class="wui-feed-card__more">`, `<span class="wui-feed-card__label">`, `<div class="wui-feed-card__progress">`.
-- Attributes: `disabled`, `href`, `external`, `selected`, `current`, `expanded`, `feed-card-title`, `title-lines`, `title-room`, `heading-level`, `plain`, `author`, `source`, `time`, `text`, `text-lines`, `media-ratio`, `media-width`, `flush-media`, `media-label`, `progress`, `facts`, `read`, `tint`, `density`, `text-open`.
+- Attributes: `disabled`, `href`, `external`, `selected`, `current`, `expanded`, `feed-card-title`, `title-lines`, `title-room`, `heading-level`, `plain`, `author`, `source`, `time`, `text`, `text-lines`, `media-ratio`, `media-width`, `flush-media`, `media-label`, `progress`, `facts`, `padding`, `read`, `tint`, `density`, `text-open`.
 - Events: `text-open-change`, `select`.
 
 ```html
@@ -1278,6 +1278,22 @@ walks.
 </wui-link>
 ```
 
+### `<wui-list>` — List
+
+`import { defineList } from "@weiui/elements/list";` Class `WuiListElement`.
+
+- The element is List's root (`div` in other runtimes).
+- Attributes: `density`, `label`.
+- Events: `reorder`.
+
+```html
+<wui-list label="Recent">
+  <wui-list-item href="#lights" list-item-title="Harbour lights" description="Opened today"></wui-list-item>
+  <wui-list-item href="#tides" list-item-title="Tide tables" current></wui-list-item>
+  <wui-list-item href="#charts" list-item-title="Sea charts" read></wui-list-item>
+</wui-list>
+```
+
 ### `<wui-list-group>` — ListGroup
 
 `import { defineListGroup } from "@weiui/elements/list-group";` Class `WuiListGroupElement`.
@@ -1306,8 +1322,8 @@ walks.
 `import { defineListItem } from "@weiui/elements/list-item";` Class `WuiListItemElement`.
 
 - The element is ListItem's root (`div` in other runtimes).
-- Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`, `<div class="wui-list-item__trailing wui-list-item__setting">`, `<span class="wui-list-item__value">`, `<span class="wui-list-item__switch">`, `<span class="wui-list-item__chevron">`, `<div class="wui-list-item__trailing wui-list-item__choice">`, `<fieldset data-part="choices" class="wui-list-item__choices">`, `<legend class="wui-sr-only">`, `<label class="wui-list-item__select">`, `<select data-part="select">`.
-- Attributes: `choice`, `href`, `external`, `checked`, `disabled`, `selected`, `current`, `expanded`, `list-item-title`, `description`, `value`, `arrived`, `chevron`, `title-lines`, `description-lines`, `padding`, `read`, `unlined`, `density`, `status`, `meta-width`, `trailing-width`, `variant`, `color`.
+- Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`, `<div class="wui-list-item__trailing wui-list-item__setting">`, `<span class="wui-list-item__value">`, `<span class="wui-list-item__switch">`, `<span class="wui-list-item__chevron">`, `<div class="wui-list-item__trailing wui-list-item__choice">`, `<fieldset data-part="choices" class="wui-list-item__choices">`, `<legend class="wui-sr-only">`, `<label class="wui-list-item__select">`, `<select data-part="select">`, `<button data-part="handle" class="wui-list-item__handle">`.
+- Attributes: `choice`, `href`, `external`, `checked`, `disabled`, `selected`, `current`, `expanded`, `list-item-title`, `description`, `value`, `handle`, `arrived`, `chevron`, `title-lines`, `description-lines`, `padding`, `read`, `unlined`, `density`, `status`, `meta-width`, `trailing-width`, `variant`, `color`.
 - Events: `select`, `checkedChange`, `choiceChange`.
 
 ```html
@@ -1340,16 +1356,45 @@ walks.
 </wui-list>
 ```
 
+### `<wui-lyrics>` — Lyrics
+
+`import { defineLyrics } from "@weiui/elements/lyrics";` Class `WuiLyricsElement`.
+
+- The element is Lyrics's root (`div` in other runtimes).
+- Written by the element as needed: `<button data-part="resume" class="wui-lyrics__resume">`, `<span>`.
+- Attributes: `position`, `rate`, `offset`, `eye`, `label`, `large`.
+- Events: `seek`, `followChange`.
+
+```html
+<wui-lyrics id="lyrics" position="0"></wui-lyrics>
+<script type="module">
+  document.getElementById("lyrics").lines = [{ text: "Low water", at: 0 }, { text: "Only the lamps move", at: 4 }];
+</script>
+```
+
+### `<wui-media-bar>` — MediaBar
+
+`import { defineMediaBar } from "@weiui/elements/media-bar";` Class `WuiMediaBarElement`.
+
+- The element is MediaBar's root (`div` in other runtimes).
+- Written by the element as needed: `<span class="wui-sr-only">`, `<div class="wui-media-bar__time">`, `<span>`, `<div class="wui-media-bar__line">`.
+- Attributes: `position`, `duration`, `rate`, `media-title`, `description`, `open-label`, `show-time`.
+- Events: `open`, `previous`, `next`, `seek`.
+
+```html
+<wui-media-bar media-title="Low water" description="The Lamps" position="30" duration="180"></wui-media-bar>
+```
+
 ### `<wui-media-viewer>` — MediaViewer
 
 `import { defineMediaViewer } from "@weiui/elements/media-viewer";` Class `WuiMediaViewerElement`.
 
 - The element is MediaViewer's root (`div` in other runtimes).
-- Written by the element as needed: `<div data-part="backdrop" class="wui-media-viewer__backdrop">`, `<div data-part="space" class="wui-media-viewer__space">`, `<span class="wui-media-viewer__count">`, `<button data-part="play" class="wui-media-viewer__button">`, `<button data-part="close" class="wui-media-viewer__button">`, `<button data-part="previous" class="wui-media-viewer__button wui-media-viewer__turn">`, `<button data-part="next" class="wui-media-viewer__button wui-media-viewer__turn wui-media-viewer__turn--next">`, `<div class="wui-media-viewer__rail">`, `<input data-part="scrub" class="wui-media-viewer__scrub">`.
-- Attributes: `layout`, `rtl`, `cover-alone`, `preload`, `interval`, `tap-sides`, `label`, `rail`, `scrubber`, `slideshow`, `at`, `playing`.
+- Written by the element as needed: `<div data-part="backdrop" class="wui-media-viewer__backdrop">`, `<div data-part="space" class="wui-media-viewer__space">`, `<span class="wui-media-viewer__count">`, `<button data-part="pages" class="wui-media-viewer__button">`, `<button data-part="play" class="wui-media-viewer__button">`, `<button data-part="close" class="wui-media-viewer__button">`, `<button data-part="previous" class="wui-media-viewer__button wui-media-viewer__turn">`, `<button data-part="next" class="wui-media-viewer__button wui-media-viewer__turn wui-media-viewer__turn--next">`, `<div class="wui-media-viewer__rail">`, `<input data-part="scrub" class="wui-media-viewer__scrub">`.
+- Attributes: `layout`, `rtl`, `cover-alone`, `panes`, `strip-step`, `preload`, `interval`, `tap-sides`, `label`, `rail`, `scrubber`, `pages`, `slideshow`, `at`, `scale`, `overview`, `playing`.
 - What an entry holds is its `content` property: a function of what the entry is.
 - Methods: `goTo`, `turn`, `zoomTo`, `close`.
-- Events: `at-change`, `playing-change`, `past-end`, `close`.
+- Events: `at-change`, `scale-change`, `overview-change`, `playing-change`, `past-end`, `close`.
 
 ```html
 <wui-media-viewer id="pictures"></wui-media-viewer>
@@ -1365,7 +1410,7 @@ walks.
 - Menu renders no element of its own: the element holds its parts.
 - MenuTrigger: `data-part="trigger"` on a `<button>`.
 - MenuContextTrigger: `data-part="contextTrigger"` on a `<div>`.
-- MenuContent: `data-part="content"` on a `<div>`; narrow `data-narrow`, title `data-title`, to `data-to`, inline `data-inline`.
+- MenuContent: `data-part="content"` on a `<div>`; narrow `data-narrow`, title `data-title`, wholeTitle `data-whole-title`, to `data-to`, inline `data-inline`.
 - MenuItem: `data-part="item"` on a `<div>`; disabled `data-disabled`, dim `data-dim`, description `data-description`, closeOnSelect `data-close-on-select`, shortcut `data-shortcut`, color `data-color`.
 - MenuCheckboxItem: `data-part="checkbox-item"` on a `<div>`; disabled `data-disabled`, closeOnSelect `data-close-on-select`, shortcut `data-shortcut`, defaultChecked `data-default-checked`; starts checked with `data-checked`.
 - MenuRadioItem: `data-part="radio-item"` on a `<div>`; disabled `data-disabled`, shortcut `data-shortcut`, value `data-value`, checked `data-checked`, closeOnSelect `data-close-on-select`.
@@ -1373,8 +1418,8 @@ walks.
 - MenuLabel: `data-part="label"` on a `<div>`, inside its MenuGroup.
 - MenuSeparator: `data-part="separator"` on a `<div>`.
 - Written by the element as needed: `<span class="wui-menu__grip">`, `<div data-part="title" class="wui-menu__title">`, `<span class="wui-menu__description">`, `<span class="wui-menu__shortcut">`, `<span>`, `<span class="wui-sr-only">`, `<span data-part="itemIndicator" class="wui-menu__indicator">`.
-- Attributes: `more-after`, `side`, `align`, `offset`, `open`.
-- Events: `open-change`, `action`, `interact-outside`, `select`, `checked-change`.
+- Attributes: `more-after`, `step`, `side`, `align`, `offset`, `open`.
+- Events: `open-change`, `action`, `stepChange`, `interact-outside`, `select`, `checked-change`.
 
 ```html
 <wui-menu>
@@ -1408,6 +1453,24 @@ walks.
 </script>
 ```
 
+### `<wui-paged-text>` — PagedText
+
+`import { definePagedText } from "@weiui/elements/paged-text";` Class `WuiPagedTextElement`.
+
+- The element is PagedText's root (`div` in other runtimes).
+- Written by the element as needed: `<span class="wui-paged-text__probe">`.
+- Attributes: `layout`, `font-size`, `line-height`, `font-family`, `measure`, `margin`, `indent`, `tap-zones`, `hit`, `label`.
+- What an entry holds is its `content` property: a function of what the entry is.
+- Methods: `turn`, `goTo`, `goToShare`, `getPlace`, `getProgress`, `clearSelection`.
+- Events: `place-change`, `reading-progress`, `need-chapter`, `past-end`, `mark-press`, `middle`.
+
+```html
+<wui-paged-text id="book" label="Harbour lights"></wui-paged-text>
+<script type="module">
+  document.getElementById("book").chapters = [{ id: "1", title: "Fog", blocks: [{ id: "1-1", text: "It froze in one night, and in the morning the harbour was still." }, { id: "1-2", text: "Nobody had seen that since 1963." }] }];
+</script>
+```
+
 ### `<wui-pagination>` — Pagination
 
 `import { definePagination } from "@weiui/elements/pagination";` Class `WuiPaginationElement`.
@@ -1419,6 +1482,18 @@ walks.
 
 ```html
 <wui-pagination page="1" total-pages="10" show-first-last jump-input show-total total="95" page-size="10" page-size-options="10 25 50"></wui-pagination>
+```
+
+### `<wui-playing-mark>` — PlayingMark
+
+`import { definePlayingMark } from "@weiui/elements/playing-mark";` Class `WuiPlayingMarkElement`.
+
+- The element is PlayingMark's root (`span` in other runtimes).
+- Written by the element as needed: `<span>`.
+- Attributes: `paused`.
+
+```html
+<wui-playing-mark></wui-playing-mark>
 ```
 
 ### `<wui-popover>` — Popover
@@ -1536,13 +1611,26 @@ walks.
 <wui-rating label="Quality" name="quality" value="3"></wui-rating>
 ```
 
+### `<wui-reader-progress>` — ReaderProgress
+
+`import { defineReaderProgress } from "@weiui/elements/reader-progress";` Class `WuiReaderProgressElement`.
+
+- The element is ReaderProgress's root (`div` in other runtimes).
+- Written by the element as needed: `<div class="wui-reader-progress__words">`, `<span class="wui-reader-progress__chapter">`, `<span class="wui-reader-progress__remaining">`, `<span class="wui-reader-progress__share">`, `<input data-part="line" class="wui-reader-progress__line">`, `<div data-part="line" class="wui-reader-progress__line">`.
+- Attributes: `value`, `chapter`, `remaining`, `quiet`.
+- Events: `seek-share`.
+
+```html
+<wui-reader-progress value="0.42" chapter="Chapter 12" remaining="8 minutes left"></wui-reader-progress>
+```
+
 ### `<wui-scroll-area>` — ScrollArea
 
 `import { defineScrollArea } from "@weiui/elements/scroll-area";` Class `WuiScrollAreaElement`.
 
 - The element is ScrollArea's root (`div` in other runtimes).
 - Written by the element as needed: `<button data-part="previous" class="wui-scroll-area__control wui-scroll-area__control--previous">`, `<button data-part="next" class="wui-scroll-area__control wui-scroll-area__control--next">`, `<div data-part="refresh" class="wui-scroll-area__refresh">`.
-- Attributes: `axis`, `restore-key`, `pull`, `reach-margin`, `label`, `inset`, `gap`, `item-width`, `max-height`, `fade`, `fade-size`, `gutter`, `snap`, `controls`.
+- Attributes: `axis`, `restore-key`, `pull`, `reach-margin`, `label`, `inset`, `gap`, `inset-block`, `item-height`, `item-width`, `max-height`, `fade`, `fade-size`, `gutter`, `snap`, `controls`.
 - Events: `pull-down`, `anchor`, `reachEnd`, `followChange`.
 
 ```html
@@ -1605,7 +1693,7 @@ walks.
 `import { defineShelf } from "@weiui/elements/shelf";` Class `WuiShelfElement`.
 
 - The element is Shelf's root (`div` in other runtimes).
-- Attributes: `min-item-width`, `max-lanes`, `lanes`, `gap`, `overscan`, `label`, `heading-level`, `folds`.
+- Attributes: `min-item-width`, `max-lanes`, `lanes`, `gap`, `overscan`, `current`, `label`, `heading-level`, `folds`.
 - What an entry holds is its `content` property: a function of what the entry is.
 - Methods: `scrollToKey`.
 - Events: `folds-change`, `reachEnd`.
@@ -1692,6 +1780,19 @@ walks.
 
 ```html
 <wui-slider label="Volume" value="40" name="volume"></wui-slider>
+```
+
+### `<wui-sparkline>` — Sparkline
+
+`import { defineSparkline } from "@weiui/elements/sparkline";` Class `WuiSparklineElement`.
+
+- The element is Sparkline's root (`div` in other runtimes).
+- Written by the element as needed: `<div data-part="plot" class="wui-sparkline__plot">`, `<div data-part="mark" class="wui-sparkline__mark">`, `<div data-part="readout" class="wui-sparkline__readout">`, `<span>`, `<div data-part="target" class="wui-sparkline__target">`, `<span class="wui-sparkline__target-label">`.
+- Attributes: `values`, `labels`, `shape`, `interactive`, `target`, `target-step`, `label`, `height`, `color`, `filled`.
+- Events: `targetChange`.
+
+```html
+<wui-sparkline id="price" values="12 11 13 9 10" label="Price"></wui-sparkline>
 ```
 
 ### `<wui-speed-dial>` — SpeedDial
@@ -1993,7 +2094,7 @@ walks.
 - Attributes: `count`, `estimate-size`, `lanes`, `min-lane-width`, `max-lanes`, `gap`, `row-gap`, `overscan`, `label`.
 - What an entry holds is its `content` property: a function of what the entry is.
 - Methods: `scrollToKey`.
-- Events: `reachEnd`.
+- Events: `reachEnd`, `reorder`.
 
 ```html
 <wui-scroll-area label="Episodes">
@@ -2166,21 +2267,6 @@ These components have no behavior: each element writes its component's classes a
 
 ```html
 <wui-icon-tile color="#0a7d5a">Aa</wui-icon-tile>
-```
-
-#### `<wui-list>` — List
-
-`import { defineList } from "@weiui/elements/list";` Class `WuiListElement`.
-
-- The element is List's root.
-- Attributes: `density`, `label`.
-
-```html
-<wui-list label="Recent">
-  <wui-list-item href="#lights" list-item-title="Harbour lights" description="Opened today"></wui-list-item>
-  <wui-list-item href="#tides" list-item-title="Tide tables" current></wui-list-item>
-  <wui-list-item href="#charts" list-item-title="Sea charts" read></wui-list-item>
-</wui-list>
 ```
 
 #### `<wui-spacer>` — Spacer

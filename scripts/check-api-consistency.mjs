@@ -131,6 +131,11 @@ const colorExceptions = new Map([
 
 /** `placement`: a prop that places something but is not side + align. */
 const placementExceptions = new Map([
+  ["react:MediaBarProps.position", "a time, in seconds"],
+  ["react:LyricsProps.position", "a time, in seconds"],
+  ["react/headless:UseLyricsOptions.position", "a time, in seconds"],
+  ["react/headless:UseMediaBarOptions.position", "a time, in seconds"],
+  ["react:DrawerProps.anchor", "the element it stands by, not where"],
   // Where the toasts stack: a corner or edge of the viewport, not a side of an anchor.
   ["core:Toaster.position", "a viewport corner"],
   ["react:ToasterProps.position", "a viewport corner"],

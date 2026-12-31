@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 5ab94323a1fcb01a
+// @generated b385c7bdb4234c4e
 import {
   afterExit,
   drawerStrings,
@@ -46,6 +46,11 @@ export interface WuiMenuEventMap extends Omit<HTMLElementEventMap, "select"> {
    */
   action: CustomEvent<unknown>;
   /**
+   * Menu's `stepChange`, dispatched on its element; it bubbles. The detail is what Core reports
+   * with it.
+   */
+  stepChange: CustomEvent<unknown>;
+  /**
    * MenuContent asks before a press outside closes it, dispatched on its element with the DOM
    * event as its detail; it bubbles. Cancelable: preventing it refuses the step.
    */
@@ -74,6 +79,7 @@ const family: Family = {
       id: [2],
       moreAfter: [4],
       actions: [24],
+      step: [8],
       defaultOpen: [1, false, undefined, "open"],
       side: [2, "bottom"],
       align: [2, "start"],
@@ -157,6 +163,7 @@ const family: Family = {
                     ["a", "item"],
                     ["span", "itemIndicator"],
                     ["span", "itemIcon"],
+                    ["span", "itemIcon"],
                     ["div", "item"],
                     ["span", "itemIndicator"],
                     ["span", "itemIcon"],
@@ -179,7 +186,10 @@ const family: Family = {
                       "11",
                       { m: ["div", "title"] },
                       (node: Element) => {
-                        w(x, node, x.c.getTitleProps?.(), ["wui-menu__title"]);
+                        w(x, node, x.c.getTitleProps?.(), [
+                          "wui-menu__title",
+                          x.p("wholeTitle") ? "wui-menu__title--whole" : undefined,
+                        ]);
                       },
                       (pl: Place) => {
                         text(x, pl, "12", x.p("title"));
@@ -272,15 +282,33 @@ const family: Family = {
                           ["span", "itemIcon"],
                         ]);
                       }
-                      if (((it(x1, "row") as unknown as Dyn)?.kind as unknown) === "link") {
+                      if (((it(x1, "row") as unknown as Dyn)?.kind as unknown) === "loading") {
                         el(
                           x1,
                           pl,
                           `${k}.${k1}.25`,
+                          { m: ["div"] },
+                          (node: Element) => {
+                            w(x1, node, undefined, ["wui-menu__loading"], {
+                              a: { role: "status" },
+                            });
+                          },
+                          (pl: Place) => {
+                            text(x1, pl, `${k}.${k1}.26`, (it(x1, "row") as unknown as Dyn)?.label);
+                          },
+                        );
+                      } else {
+                      }
+                      if (((it(x1, "row") as unknown as Dyn)?.kind as unknown) === "link") {
+                        el(
+                          x1,
+                          pl,
+                          `${k}.${k1}.28`,
                           {
                             m: ["a", "item"],
                             q: [
                               ["span", "itemIndicator"],
+                              ["span", "itemIcon"],
                               ["span", "itemIcon"],
                             ],
                           },
@@ -301,7 +329,7 @@ const family: Family = {
                               el(
                                 x1,
                                 pl,
-                                `${k}.${k1}.27`,
+                                `${k}.${k1}.30`,
                                 { m: ["span", "itemIndicator"] },
                                 (node: Element) => {
                                   w(
@@ -321,7 +349,7 @@ const family: Family = {
                                   ) {
                                     advance(
                                       pl,
-                                      make(x1, pl, `${k}.${k1}.29`, () =>
+                                      make(x1, pl, `${k}.${k1}.32`, () =>
                                         checkIcon(x1.s.h.ownerDocument),
                                       ),
                                     );
@@ -339,7 +367,7 @@ const family: Family = {
                               el(
                                 x1,
                                 pl,
-                                `${k}.${k1}.31`,
+                                `${k}.${k1}.34`,
                                 { m: ["span", "itemIcon"] },
                                 (node: Element) => {
                                   w(x1, node, x1.c.getItemIconProps?.(), ["wui-menu__icon"]);
@@ -348,7 +376,7 @@ const family: Family = {
                                   text(
                                     x1,
                                     pl,
-                                    `${k}.${k1}.32`,
+                                    `${k}.${k1}.35`,
                                     ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
                                       ?.icon,
                                   );
@@ -360,7 +388,7 @@ const family: Family = {
                             el(
                               x1,
                               pl,
-                              `${k}.${k1}.33`,
+                              `${k}.${k1}.36`,
                               { m: ["span"] },
                               (node: Element) => {
                                 w(x1, node, undefined, ["wui-menu__label"]);
@@ -369,14 +397,14 @@ const family: Family = {
                                 text(
                                   x1,
                                   pl,
-                                  `${k}.${k1}.34`,
+                                  `${k}.${k1}.37`,
                                   (it(x1, "row") as unknown as Dyn)?.label,
                                 );
                                 if ((it(x1, "row") as unknown as Dyn)?.help !== undefined) {
                                   el(
                                     x1,
                                     pl,
-                                    `${k}.${k1}.36`,
+                                    `${k}.${k1}.39`,
                                     { m: ["span"] },
                                     (node: Element) => {
                                       w(x1, node, undefined, ["wui-menu__description"]);
@@ -385,7 +413,7 @@ const family: Family = {
                                       text(
                                         x1,
                                         pl,
-                                        `${k}.${k1}.37`,
+                                        `${k}.${k1}.40`,
                                         (it(x1, "row") as unknown as Dyn)?.help,
                                       );
                                     },
@@ -394,6 +422,22 @@ const family: Family = {
                                 }
                               },
                             );
+                            if ((it(x1, "row") as unknown as Dyn)?.external) {
+                              el(
+                                x1,
+                                pl,
+                                `${k}.${k1}.42`,
+                                { m: ["span", "itemIcon"] },
+                                (node: Element) => {
+                                  w(x1, node, x1.c.getItemIconProps?.(), ["wui-menu__next"]);
+                                },
+                                (pl: Place) => {
+                                  lit(x1, pl, `${k}.${k1}.43`, "↗");
+                                },
+                              );
+                            } else {
+                              hide(x1, [["span", "itemIcon"]]);
+                            }
                           },
                         );
                       } else {
@@ -401,13 +445,14 @@ const family: Family = {
                           ["a", "item"],
                           ["span", "itemIndicator"],
                           ["span", "itemIcon"],
+                          ["span", "itemIcon"],
                         ]);
                       }
                       if (((it(x1, "row") as unknown as Dyn)?.kind as unknown) === "action") {
                         el(
                           x1,
                           pl,
-                          `${k}.${k1}.39`,
+                          `${k}.${k1}.45`,
                           {
                             m: ["div", "item"],
                             q: [
@@ -433,7 +478,7 @@ const family: Family = {
                               el(
                                 x1,
                                 pl,
-                                `${k}.${k1}.41`,
+                                `${k}.${k1}.47`,
                                 { m: ["span", "itemIndicator"] },
                                 (node: Element) => {
                                   w(
@@ -453,7 +498,7 @@ const family: Family = {
                                   ) {
                                     advance(
                                       pl,
-                                      make(x1, pl, `${k}.${k1}.43`, () =>
+                                      make(x1, pl, `${k}.${k1}.49`, () =>
                                         checkIcon(x1.s.h.ownerDocument),
                                       ),
                                     );
@@ -471,7 +516,7 @@ const family: Family = {
                               el(
                                 x1,
                                 pl,
-                                `${k}.${k1}.45`,
+                                `${k}.${k1}.51`,
                                 { m: ["span", "itemIcon"] },
                                 (node: Element) => {
                                   w(x1, node, x1.c.getItemIconProps?.(), ["wui-menu__icon"]);
@@ -480,7 +525,7 @@ const family: Family = {
                                   text(
                                     x1,
                                     pl,
-                                    `${k}.${k1}.46`,
+                                    `${k}.${k1}.52`,
                                     ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
                                       ?.icon,
                                   );
@@ -492,7 +537,7 @@ const family: Family = {
                             el(
                               x1,
                               pl,
-                              `${k}.${k1}.47`,
+                              `${k}.${k1}.53`,
                               { m: ["span"] },
                               (node: Element) => {
                                 w(x1, node, undefined, ["wui-menu__label"]);
@@ -501,14 +546,14 @@ const family: Family = {
                                 text(
                                   x1,
                                   pl,
-                                  `${k}.${k1}.48`,
+                                  `${k}.${k1}.54`,
                                   (it(x1, "row") as unknown as Dyn)?.label,
                                 );
                                 if ((it(x1, "row") as unknown as Dyn)?.help !== undefined) {
                                   el(
                                     x1,
                                     pl,
-                                    `${k}.${k1}.50`,
+                                    `${k}.${k1}.56`,
                                     { m: ["span"] },
                                     (node: Element) => {
                                       w(x1, node, undefined, ["wui-menu__description"]);
@@ -517,7 +562,7 @@ const family: Family = {
                                       text(
                                         x1,
                                         pl,
-                                        `${k}.${k1}.51`,
+                                        `${k}.${k1}.57`,
                                         (it(x1, "row") as unknown as Dyn)?.help,
                                       );
                                     },
@@ -533,7 +578,7 @@ const family: Family = {
                               el(
                                 x1,
                                 pl,
-                                `${k}.${k1}.53`,
+                                `${k}.${k1}.59`,
                                 { m: ["span", "itemIcon"] },
                                 (node: Element) => {
                                   w(x1, node, x1.c.getItemIconProps?.(), [
@@ -544,7 +589,7 @@ const family: Family = {
                                 (pl: Place) => {
                                   advance(
                                     pl,
-                                    make(x1, pl, `${k}.${k1}.54`, () =>
+                                    make(x1, pl, `${k}.${k1}.60`, () =>
                                       chevronLeftIcon(x1.s.h.ownerDocument),
                                     ),
                                   );
@@ -577,6 +622,7 @@ const family: Family = {
                 ["a", "item"],
                 ["span", "itemIndicator"],
                 ["span", "itemIcon"],
+                ["span", "itemIcon"],
                 ["div", "item"],
                 ["span", "itemIndicator"],
                 ["span", "itemIcon"],
@@ -587,13 +633,16 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "57",
+                  "63",
                   { m: ["div", "title"] },
                   (node: Element) => {
-                    w(x, node, x.c.getTitleProps?.(), ["wui-menu__title"]);
+                    w(x, node, x.c.getTitleProps?.(), [
+                      "wui-menu__title",
+                      x.p("wholeTitle") ? "wui-menu__title--whole" : undefined,
+                    ]);
                   },
                   (pl: Place) => {
-                    text(x, pl, "58", x.p("title"));
+                    text(x, pl, "64", x.p("title"));
                   },
                 );
               } else {
@@ -604,7 +653,7 @@ const family: Family = {
                   const x2 = x.at(new Map<string, unknown>([...(x.i ?? []), ["row", v]]));
                   const k2 = JSON.stringify((it(x2, "row") as unknown as Dyn)?.key);
                   if ((it(x2, "row") as unknown as Dyn)?.parted) {
-                    el(x2, pl, `${k}.${k2}.61`, { m: ["div", "separator"] }, (node: Element) => {
+                    el(x2, pl, `${k}.${k2}.67`, { m: ["div", "separator"] }, (node: Element) => {
                       w(x2, node, x2.c.getSeparatorProps?.(), ["wui-menu__separator"]);
                     });
                   } else {
@@ -614,7 +663,7 @@ const family: Family = {
                     el(
                       x2,
                       pl,
-                      `${k}.${k2}.63`,
+                      `${k}.${k2}.69`,
                       { m: ["div", "item"], q: [["span", "itemIcon"]] },
                       (node: Element) => {
                         w(x2, node, x2.c.getActionRowProps?.(it(x2, "row")), [
@@ -626,7 +675,7 @@ const family: Family = {
                         el(
                           x2,
                           pl,
-                          `${k}.${k2}.64`,
+                          `${k}.${k2}.70`,
                           { m: ["span", "itemIcon"] },
                           (node: Element) => {
                             w(x2, node, x2.c.getItemIconProps?.(), ["wui-menu__icon"]);
@@ -634,7 +683,7 @@ const family: Family = {
                           (pl: Place) => {
                             advance(
                               pl,
-                              make(x2, pl, `${k}.${k2}.65`, () =>
+                              make(x2, pl, `${k}.${k2}.71`, () =>
                                 chevronLeftIcon(x2.s.h.ownerDocument),
                               ),
                             );
@@ -643,25 +692,25 @@ const family: Family = {
                         el(
                           x2,
                           pl,
-                          `${k}.${k2}.66`,
+                          `${k}.${k2}.72`,
                           { m: ["span"] },
                           (node: Element) => {
                             w(x2, node, undefined, ["wui-sr-only"]);
                           },
                           (pl: Place) => {
-                            text(x2, pl, `${k}.${k2}.67`, drawerStrings.back);
+                            text(x2, pl, `${k}.${k2}.73`, drawerStrings.back);
                           },
                         );
                         el(
                           x2,
                           pl,
-                          `${k}.${k2}.68`,
+                          `${k}.${k2}.74`,
                           { m: ["span"] },
                           (node: Element) => {
                             w(x2, node, undefined, ["wui-menu__label"]);
                           },
                           (pl: Place) => {
-                            text(x2, pl, `${k}.${k2}.69`, (it(x2, "row") as unknown as Dyn)?.label);
+                            text(x2, pl, `${k}.${k2}.75`, (it(x2, "row") as unknown as Dyn)?.label);
                           },
                         );
                       },
@@ -672,15 +721,31 @@ const family: Family = {
                       ["span", "itemIcon"],
                     ]);
                   }
+                  if (((it(x2, "row") as unknown as Dyn)?.kind as unknown) === "loading") {
+                    el(
+                      x2,
+                      pl,
+                      `${k}.${k2}.77`,
+                      { m: ["div"] },
+                      (node: Element) => {
+                        w(x2, node, undefined, ["wui-menu__loading"], { a: { role: "status" } });
+                      },
+                      (pl: Place) => {
+                        text(x2, pl, `${k}.${k2}.78`, (it(x2, "row") as unknown as Dyn)?.label);
+                      },
+                    );
+                  } else {
+                  }
                   if (((it(x2, "row") as unknown as Dyn)?.kind as unknown) === "link") {
                     el(
                       x2,
                       pl,
-                      `${k}.${k2}.71`,
+                      `${k}.${k2}.80`,
                       {
                         m: ["a", "item"],
                         q: [
                           ["span", "itemIndicator"],
+                          ["span", "itemIcon"],
                           ["span", "itemIcon"],
                         ],
                       },
@@ -701,7 +766,7 @@ const family: Family = {
                           el(
                             x2,
                             pl,
-                            `${k}.${k2}.73`,
+                            `${k}.${k2}.82`,
                             { m: ["span", "itemIndicator"] },
                             (node: Element) => {
                               w(
@@ -721,7 +786,7 @@ const family: Family = {
                               ) {
                                 advance(
                                   pl,
-                                  make(x2, pl, `${k}.${k2}.75`, () =>
+                                  make(x2, pl, `${k}.${k2}.84`, () =>
                                     checkIcon(x2.s.h.ownerDocument),
                                   ),
                                 );
@@ -739,7 +804,7 @@ const family: Family = {
                           el(
                             x2,
                             pl,
-                            `${k}.${k2}.77`,
+                            `${k}.${k2}.86`,
                             { m: ["span", "itemIcon"] },
                             (node: Element) => {
                               w(x2, node, x2.c.getItemIconProps?.(), ["wui-menu__icon"]);
@@ -748,7 +813,7 @@ const family: Family = {
                               text(
                                 x2,
                                 pl,
-                                `${k}.${k2}.78`,
+                                `${k}.${k2}.87`,
                                 ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)?.icon,
                               );
                             },
@@ -759,18 +824,18 @@ const family: Family = {
                         el(
                           x2,
                           pl,
-                          `${k}.${k2}.79`,
+                          `${k}.${k2}.88`,
                           { m: ["span"] },
                           (node: Element) => {
                             w(x2, node, undefined, ["wui-menu__label"]);
                           },
                           (pl: Place) => {
-                            text(x2, pl, `${k}.${k2}.80`, (it(x2, "row") as unknown as Dyn)?.label);
+                            text(x2, pl, `${k}.${k2}.89`, (it(x2, "row") as unknown as Dyn)?.label);
                             if ((it(x2, "row") as unknown as Dyn)?.help !== undefined) {
                               el(
                                 x2,
                                 pl,
-                                `${k}.${k2}.82`,
+                                `${k}.${k2}.91`,
                                 { m: ["span"] },
                                 (node: Element) => {
                                   w(x2, node, undefined, ["wui-menu__description"]);
@@ -779,7 +844,7 @@ const family: Family = {
                                   text(
                                     x2,
                                     pl,
-                                    `${k}.${k2}.83`,
+                                    `${k}.${k2}.92`,
                                     (it(x2, "row") as unknown as Dyn)?.help,
                                   );
                                 },
@@ -788,6 +853,22 @@ const family: Family = {
                             }
                           },
                         );
+                        if ((it(x2, "row") as unknown as Dyn)?.external) {
+                          el(
+                            x2,
+                            pl,
+                            `${k}.${k2}.94`,
+                            { m: ["span", "itemIcon"] },
+                            (node: Element) => {
+                              w(x2, node, x2.c.getItemIconProps?.(), ["wui-menu__next"]);
+                            },
+                            (pl: Place) => {
+                              lit(x2, pl, `${k}.${k2}.95`, "↗");
+                            },
+                          );
+                        } else {
+                          hide(x2, [["span", "itemIcon"]]);
+                        }
                       },
                     );
                   } else {
@@ -795,13 +876,14 @@ const family: Family = {
                       ["a", "item"],
                       ["span", "itemIndicator"],
                       ["span", "itemIcon"],
+                      ["span", "itemIcon"],
                     ]);
                   }
                   if (((it(x2, "row") as unknown as Dyn)?.kind as unknown) === "action") {
                     el(
                       x2,
                       pl,
-                      `${k}.${k2}.85`,
+                      `${k}.${k2}.97`,
                       {
                         m: ["div", "item"],
                         q: [
@@ -827,7 +909,7 @@ const family: Family = {
                           el(
                             x2,
                             pl,
-                            `${k}.${k2}.87`,
+                            `${k}.${k2}.99`,
                             { m: ["span", "itemIndicator"] },
                             (node: Element) => {
                               w(
@@ -847,7 +929,7 @@ const family: Family = {
                               ) {
                                 advance(
                                   pl,
-                                  make(x2, pl, `${k}.${k2}.89`, () =>
+                                  make(x2, pl, `${k}.${k2}.101`, () =>
                                     checkIcon(x2.s.h.ownerDocument),
                                   ),
                                 );
@@ -865,7 +947,7 @@ const family: Family = {
                           el(
                             x2,
                             pl,
-                            `${k}.${k2}.91`,
+                            `${k}.${k2}.103`,
                             { m: ["span", "itemIcon"] },
                             (node: Element) => {
                               w(x2, node, x2.c.getItemIconProps?.(), ["wui-menu__icon"]);
@@ -874,7 +956,7 @@ const family: Family = {
                               text(
                                 x2,
                                 pl,
-                                `${k}.${k2}.92`,
+                                `${k}.${k2}.104`,
                                 ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)?.icon,
                               );
                             },
@@ -885,18 +967,23 @@ const family: Family = {
                         el(
                           x2,
                           pl,
-                          `${k}.${k2}.93`,
+                          `${k}.${k2}.105`,
                           { m: ["span"] },
                           (node: Element) => {
                             w(x2, node, undefined, ["wui-menu__label"]);
                           },
                           (pl: Place) => {
-                            text(x2, pl, `${k}.${k2}.94`, (it(x2, "row") as unknown as Dyn)?.label);
+                            text(
+                              x2,
+                              pl,
+                              `${k}.${k2}.106`,
+                              (it(x2, "row") as unknown as Dyn)?.label,
+                            );
                             if ((it(x2, "row") as unknown as Dyn)?.help !== undefined) {
                               el(
                                 x2,
                                 pl,
-                                `${k}.${k2}.96`,
+                                `${k}.${k2}.108`,
                                 { m: ["span"] },
                                 (node: Element) => {
                                   w(x2, node, undefined, ["wui-menu__description"]);
@@ -905,7 +992,7 @@ const family: Family = {
                                   text(
                                     x2,
                                     pl,
-                                    `${k}.${k2}.97`,
+                                    `${k}.${k2}.109`,
                                     (it(x2, "row") as unknown as Dyn)?.help,
                                   );
                                 },
@@ -921,7 +1008,7 @@ const family: Family = {
                           el(
                             x2,
                             pl,
-                            `${k}.${k2}.99`,
+                            `${k}.${k2}.111`,
                             { m: ["span", "itemIcon"] },
                             (node: Element) => {
                               w(x2, node, x2.c.getItemIconProps?.(), [
@@ -932,7 +1019,7 @@ const family: Family = {
                             (pl: Place) => {
                               advance(
                                 pl,
-                                make(x2, pl, `${k}.${k2}.100`, () =>
+                                make(x2, pl, `${k}.${k2}.112`, () =>
                                   chevronLeftIcon(x2.s.h.ownerDocument),
                                 ),
                               );
@@ -953,7 +1040,7 @@ const family: Family = {
                   }
                 }
               };
-              each2(x, pl, "59", x.c.getActionRows?.());
+              each2(x, pl, "65", x.c.getActionRows?.());
               slot(x, pl, "default", undefined, 1);
               hide(x, [
                 ["div", "sheet"],
@@ -963,6 +1050,7 @@ const family: Family = {
                 ["span", "itemIcon"],
                 ["a", "item"],
                 ["span", "itemIndicator"],
+                ["span", "itemIcon"],
                 ["span", "itemIcon"],
                 ["div", "item"],
                 ["span", "itemIndicator"],
@@ -976,6 +1064,7 @@ const family: Family = {
       p: {
         narrow: [2, "popover"],
         title: [2, undefined, ["div", "title"]],
+        wholeTitle: [1, false],
         to: [2, "body"],
         inline: [1, false],
       },
@@ -1048,6 +1137,7 @@ const family: Family = {
         ["a", "item"],
         ["span", "itemIndicator"],
         ["span", "itemIcon"],
+        ["span", "itemIcon"],
         ["div", "item"],
         ["span", "itemIndicator"],
         ["span", "itemIcon"],
@@ -1058,6 +1148,7 @@ const family: Family = {
         ["span", "itemIcon"],
         ["a", "item"],
         ["span", "itemIndicator"],
+        ["span", "itemIcon"],
         ["span", "itemIcon"],
         ["div", "item"],
         ["span", "itemIndicator"],
@@ -1071,7 +1162,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "102",
+          "114",
           { m: ["div", "item", 1] },
           (node: Element) => {
             w(
@@ -1096,7 +1187,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "104",
+                "116",
                 { m: ["span", "itemIcon"], sl: ["icon"] },
                 (node: Element) => {
                   w(x, node, x.c.getItemIconProps?.(), ["wui-menu__icon"]);
@@ -1116,7 +1207,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "107",
+                "119",
                 { m: ["span"], sl: ["default"] },
                 (node: Element) => {
                   w(x, node, undefined, ["wui-menu__label"]);
@@ -1127,13 +1218,13 @@ const family: Family = {
                     el(
                       x,
                       pl,
-                      "110",
+                      "122",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, ["wui-menu__description"]);
                       },
                       (pl: Place) => {
-                        text(x, pl, "111", x.p("description"));
+                        text(x, pl, "123", x.p("description"));
                       },
                     );
                   } else {
@@ -1144,7 +1235,7 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "113",
+                  "125",
                   { m: ["span"] },
                   (node: Element) => {
                     w(x, node, undefined, ["wui-menu__shortcut"]);
@@ -1154,7 +1245,7 @@ const family: Family = {
                       el(
                         x,
                         pl,
-                        "115",
+                        "127",
                         { m: ["span"] },
                         (node: Element) => {
                           w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
@@ -1163,7 +1254,7 @@ const family: Family = {
                           text(
                             x,
                             pl,
-                            "116",
+                            "128",
                             (
                               formatShortcut(
                                 x.p("shortcut") as never,
@@ -1178,7 +1269,7 @@ const family: Family = {
                       el(
                         x,
                         pl,
-                        "117",
+                        "129",
                         { m: ["span"] },
                         (node: Element) => {
                           w(x, node, undefined, ["wui-sr-only"]);
@@ -1187,7 +1278,7 @@ const family: Family = {
                           text(
                             x,
                             pl,
-                            "118",
+                            "130",
                             (
                               formatShortcut(
                                 x.p("shortcut") as never,
@@ -1200,7 +1291,7 @@ const family: Family = {
                         },
                       );
                     } else {
-                      text(x, pl, "119", x.p("shortcut"));
+                      text(x, pl, "131", x.p("shortcut"));
                     }
                   },
                 );
@@ -1236,7 +1327,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "121",
+          "133",
           { m: ["div", "item", 1] },
           (node: Element) => {
             w(
@@ -1257,7 +1348,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "122",
+              "134",
               { m: ["span", "itemIndicator"] },
               (node: Element) => {
                 w(x, node, x.c.getItemIndicatorProps?.(lv(x.s, x.n, "checked")), [
@@ -1268,7 +1359,7 @@ const family: Family = {
                 if (lv(x.s, x.n, "checked")) {
                   advance(
                     pl,
-                    make(x, pl, "124", () => checkIcon(x.s.h.ownerDocument)),
+                    make(x, pl, "136", () => checkIcon(x.s.h.ownerDocument)),
                   );
                 } else {
                 }
@@ -1278,7 +1369,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "126",
+                "138",
                 { m: ["span"], sl: ["default"] },
                 (node: Element) => {
                   w(x, node, undefined, ["wui-menu__label"]);
@@ -1291,7 +1382,7 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "129",
+                  "141",
                   { m: ["span"] },
                   (node: Element) => {
                     w(x, node, undefined, ["wui-menu__shortcut"]);
@@ -1301,7 +1392,7 @@ const family: Family = {
                       el(
                         x,
                         pl,
-                        "131",
+                        "143",
                         { m: ["span"] },
                         (node: Element) => {
                           w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
@@ -1310,7 +1401,7 @@ const family: Family = {
                           text(
                             x,
                             pl,
-                            "132",
+                            "144",
                             (
                               formatShortcut(
                                 x.p("shortcut") as never,
@@ -1325,7 +1416,7 @@ const family: Family = {
                       el(
                         x,
                         pl,
-                        "133",
+                        "145",
                         { m: ["span"] },
                         (node: Element) => {
                           w(x, node, undefined, ["wui-sr-only"]);
@@ -1334,7 +1425,7 @@ const family: Family = {
                           text(
                             x,
                             pl,
-                            "134",
+                            "146",
                             (
                               formatShortcut(
                                 x.p("shortcut") as never,
@@ -1347,7 +1438,7 @@ const family: Family = {
                         },
                       );
                     } else {
-                      text(x, pl, "135", x.p("shortcut"));
+                      text(x, pl, "147", x.p("shortcut"));
                     }
                   },
                 );
@@ -1376,7 +1467,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "137",
+          "149",
           { m: ["div", "item", 1] },
           (node: Element) => {
             w(
@@ -1396,14 +1487,14 @@ const family: Family = {
             el(
               x,
               pl,
-              "138",
+              "150",
               { m: ["span", "itemIndicator"] },
               (node: Element) => {
                 w(x, node, x.c.getItemIndicatorProps?.(x.p("checked")), ["wui-menu__indicator"]);
               },
               (pl: Place) => {
                 if (x.p("checked")) {
-                  lit(x, pl, "140", "●");
+                  lit(x, pl, "152", "●");
                 } else {
                 }
               },
@@ -1411,7 +1502,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "141",
+              "153",
               { m: ["span"], sl: ["default"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-menu__label"]);
@@ -1424,7 +1515,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "144",
+                "156",
                 { m: ["span"] },
                 (node: Element) => {
                   w(x, node, undefined, ["wui-menu__shortcut"]);
@@ -1434,7 +1525,7 @@ const family: Family = {
                     el(
                       x,
                       pl,
-                      "146",
+                      "158",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
@@ -1443,7 +1534,7 @@ const family: Family = {
                         text(
                           x,
                           pl,
-                          "147",
+                          "159",
                           (
                             formatShortcut(
                               x.p("shortcut") as never,
@@ -1458,7 +1549,7 @@ const family: Family = {
                     el(
                       x,
                       pl,
-                      "148",
+                      "160",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, ["wui-sr-only"]);
@@ -1467,7 +1558,7 @@ const family: Family = {
                         text(
                           x,
                           pl,
-                          "149",
+                          "161",
                           (
                             formatShortcut(
                               x.p("shortcut") as never,
@@ -1480,7 +1571,7 @@ const family: Family = {
                       },
                     );
                   } else {
-                    text(x, pl, "150", x.p("shortcut"));
+                    text(x, pl, "162", x.p("shortcut"));
                   }
                 },
               );
@@ -1509,7 +1600,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "151",
+          "163",
           { m: ["div", "group", 1] },
           (node: Element) => {
             w(x, node, x.c.getGroupProps?.(x.n.v.has("key") ? x.n.v.get("key") : pid(x)), []);
@@ -1529,7 +1620,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "153",
+          "165",
           { m: ["div", "label", 1] },
           (node: Element) => {
             w(x, node, x.c.getLabelProps?.(it(x, "key")), []);
@@ -1545,7 +1636,7 @@ const family: Family = {
     separator: {
       n: "MenuSeparator",
       r: (x: X, pl: Place) => {
-        el(x, pl, "155", { m: ["div", "separator", 1] }, (node: Element) => {
+        el(x, pl, "167", { m: ["div", "separator", 1] }, (node: Element) => {
           w(x, node, x.c.getSeparatorProps?.(), ["wui-menu__separator"]);
         });
       },
@@ -1573,6 +1664,8 @@ const family: Family = {
       moreAfter: () => x.p("moreAfter"),
       actions: () => x.p("actions"),
       onAction: (d?: unknown) => x.emit("action", d),
+      step: () => x.p("step"),
+      onStepChange: (d?: unknown) => x.emit("stepChange", d),
       open: () => ov(x.s, "open"),
       defaultOpen: x.p("defaultOpen"),
       onOpenChange: (v: unknown) => ch(x.s, undefined, "open", v),
@@ -1608,6 +1701,9 @@ export class WuiMenuElement extends WuiElement<WuiMenuEventMap> {
 
   /** What it offers, as data, in place of items written in it. */
   declare actions: readonly MenuAction<string>[] | undefined;
+
+  /** The step it is at, for an owner that holds it: the ids gone into, outermost first. */
+  declare step: readonly string[] | undefined;
 
   /** The side of its trigger it opens on; `start` and `end` follow the writing direction. */
   declare side: "top" | "bottom" | "start" | "end" | "left" | "right";

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/poster-card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9457e48272bb0ef0
+// @generated b75b5ba8556effbf
 "use client";
 import {
   type FeedCardController,
@@ -163,7 +163,6 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
             current && "wui-list-item--current",
             titleAt === "on" && "wui-poster-card--on",
             picture != null && "wui-poster-card--pictured",
-            action != null && "wui-poster-card--acting",
             className,
           )}
         >
@@ -178,7 +177,7 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
                     ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
                   } as CSSProperties
                 }
-                className={cn("wui-poster-card__words", "wui-lines")}
+                className="wui-lines"
               >
                 {title ?? title}
               </span>
@@ -200,7 +199,7 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
                     ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
                   } as CSSProperties
                 }
-                className={cn("wui-poster-card__words", "wui-lines")}
+                className="wui-lines"
               >
                 {title ?? title}
               </span>
@@ -219,7 +218,7 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
                     ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
                   } as CSSProperties
                 }
-                className={cn("wui-poster-card__words", "wui-lines")}
+                className="wui-lines"
               >
                 {title ?? title}
               </span>

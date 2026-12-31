@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/comment-thread.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3c03517cee107c9d
+// @generated f9db43fd7d179dba
 import type { ThreadComment, ThreadRow, ThreadSort } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -28,6 +28,7 @@ export interface CommentThreadProps
     | "estimateSize"
     | "overscan"
     | "branches"
+    | "hideNext"
     | "hideHeader"
     | "onFoldsChange"
     | "onSortChange"
@@ -78,6 +79,8 @@ export interface CommentThreadProps
   overscan?: number;
   /** Offers to show the branch of a comment alone, with a way back to all of them. */
   branches?: boolean;
+  /** Leaves out the button to the next top comment. */
+  hideNext?: boolean;
   /** Leaves out the line with the number of comments and their order. */
   hideHeader?: boolean;
   /** Called with the folds an interaction asks for. */

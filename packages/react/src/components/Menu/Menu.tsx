@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8943bbe7e19ea0d5
+// @generated 32e630e12526e199
 "use client";
 import {
   afterExit,
@@ -80,6 +80,8 @@ export interface MenuProps {
   moreAfter?: number;
   /** What it offers, as data, in place of items written in it. */
   actions?: readonly MenuAction<ReactNode>[];
+  /** The step it is at, for an owner that holds it: the ids gone into, outermost first. */
+  step?: readonly string[];
   /**
    * The owner's open, while it holds one: shown as given, and changes are only reported. With
    * `onOpenChange`, the owner holds it.
@@ -97,6 +99,8 @@ export interface MenuProps {
   onOpenChange?: (open: boolean) => void;
   /** Called with one of `actions` as it is chosen, after its own `onSelect`; not for a next step. */
   onAction?: (action: MenuAction) => void;
+  /** Called with the step a press asks for, further in or back. */
+  onStepChange?: (step: readonly string[]) => void;
   /** Its content, or a function of what it gives its content. */
   children?:
     | ReactNode
@@ -107,6 +111,7 @@ export const Menu = /* @__PURE__ */ Object.assign(
   function Menu({
     moreAfter,
     actions,
+    step,
     open,
     defaultOpen = false,
     side = "bottom",
@@ -114,6 +119,7 @@ export const Menu = /* @__PURE__ */ Object.assign(
     offset = 4,
     onOpenChange,
     onAction,
+    onStepChange,
     children,
     ...rest
   }: MenuProps) {
@@ -124,6 +130,8 @@ export const Menu = /* @__PURE__ */ Object.assign(
       moreAfter,
       actions,
       onAction: (action: MenuAction) => onAction?.(action),
+      step,
+      onStepChange: (step: readonly string[]) => onStepChange?.(step),
       open,
       defaultOpen,
       onOpenChange,
@@ -239,7 +247,14 @@ export const MenuContextTrigger = /* @__PURE__ */ Object.assign(
 export interface MenuContentProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
-    "asChild" | "children" | "inline" | "narrow" | "onInteractOutside" | "title" | "to"
+    | "asChild"
+    | "children"
+    | "inline"
+    | "narrow"
+    | "onInteractOutside"
+    | "title"
+    | "to"
+    | "wholeTitle"
   > {
   /**
    * What it is on a phone (up to 40rem wide, or a touch screen up to 37.5rem high): a popover
@@ -251,6 +266,11 @@ export interface MenuContentProps
    * sheet.
    */
   title?: string;
+  /**
+   * Shows its `title` whole, on several lines, and beside its trigger as well: for a name one line
+   * cannot hold.
+   */
+  wholeTitle?: boolean;
   /**
    * Called when a press lands outside the menu content, its trigger's included. Call
    * `event.preventDefault()` to keep it open.
@@ -277,6 +297,7 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
     {
       narrow = "popover",
       title,
+      wholeTitle = false,
       onInteractOutside,
       to = "body",
       inline = false,
@@ -385,7 +406,7 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
                 {title != null ? (
                   <div
                     {...domProps<ComponentPropsWithoutRef<"div">>(controller.getTitleProps())}
-                    className="wui-menu__title"
+                    className={cn("wui-menu__title", wholeTitle && "wui-menu__title--whole")}
                   >
                     {title}
                   </div>
@@ -434,6 +455,11 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
                         <span className="wui-menu__label">{row.label}</span>
                       </div>
                     ) : null}
+                    {row.kind === "loading" ? (
+                      <div role="status" className="wui-menu__loading">
+                        {row.label}
+                      </div>
+                    ) : null}
                     {row.kind === "link" ? (
                       <a
                         {...domProps<ComponentPropsWithoutRef<"a">>(
@@ -470,6 +496,16 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
                             <span className="wui-menu__description">{row.help}</span>
                           ) : null}
                         </span>
+                        {row.external ? (
+                          <span
+                            {...domProps<ComponentPropsWithoutRef<"span">>(
+                              controller.getItemIconProps(),
+                            )}
+                            className="wui-menu__next"
+                          >
+                            {"↗"}
+                          </span>
+                        ) : null}
                       </a>
                     ) : null}
                     {row.kind === "action" ? (
@@ -544,7 +580,7 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
                 {title != null ? (
                   <div
                     {...domProps<ComponentPropsWithoutRef<"div">>(controller.getTitleProps())}
-                    className="wui-menu__title"
+                    className={cn("wui-menu__title", wholeTitle && "wui-menu__title--whole")}
                   >
                     {title}
                   </div>
@@ -593,6 +629,11 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
                         <span className="wui-menu__label">{row.label}</span>
                       </div>
                     ) : null}
+                    {row.kind === "loading" ? (
+                      <div role="status" className="wui-menu__loading">
+                        {row.label}
+                      </div>
+                    ) : null}
                     {row.kind === "link" ? (
                       <a
                         {...domProps<ComponentPropsWithoutRef<"a">>(
@@ -629,6 +670,16 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
                             <span className="wui-menu__description">{row.help}</span>
                           ) : null}
                         </span>
+                        {row.external ? (
+                          <span
+                            {...domProps<ComponentPropsWithoutRef<"span">>(
+                              controller.getItemIconProps(),
+                            )}
+                            className="wui-menu__next"
+                          >
+                            {"↗"}
+                          </span>
+                        ) : null}
                       </a>
                     ) : null}
                     {row.kind === "action" ? (

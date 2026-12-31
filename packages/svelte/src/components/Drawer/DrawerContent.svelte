@@ -1,11 +1,11 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5eaf8e1352b8280e -->
+<!-- @generated 1085473ec5fbf8fa -->
 <!--
 @component
 The drawer itself: name it with its `title`, or with `aria-label` or `aria-labelledby`. Its `back` event is that of the button at the start of its bar, which is there where someone listens: for a drawer that shows a next step in place of what it held.
 -->
 <script lang="ts">
-import { drawerStrings as drawerDefaults, showOverlay, trapFocus } from "@weiui/core";
+import { afterExit, drawerStrings as drawerDefaults, showOverlay, trapFocus } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { addStyle, attachment, partProps, withListener } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
@@ -26,6 +26,8 @@ import { type DrawerContentProps } from "./types.ts";
 
 let {
   title,
+  titleLines,
+  discard = false,
   step,
   onInteractOutside,
   onEscapeKeyDown,
@@ -58,9 +60,11 @@ useFocusMoves({
   open: () => topLayer.known && root.controller.isOpen(),
   content: () => contentElement,
   layer: () => ({
-    anchor: root.controller.isAnchored() ? root.triggerElement : undefined,
-    side: "bottom",
-    align: "end",
+    anchor: root.controller.isAnchored()
+      ? root.controller.getAnchor(root.triggerElement)
+      : undefined,
+    side: root.controller.getAnchorSide(),
+    align: root.controller.getAnchorAlign(),
     offset: 8,
     modal: root.controller.isModal(),
     lockScroll: root.controller.isModal(),
@@ -89,11 +93,20 @@ onRise(
   },
 );
 whileOn(
+  () => discard && localOpened && !root.controller.isOpen(),
+  () =>
+    afterExit(contentElement, () => {
+      localOpened = false;
+    }),
+);
+whileOn(
   () => root.controller.isOpen() && root.controller.getSide() === "bottom",
   () => root.controller.holdSheet(contentElement),
 );
 /** The classes of its variants, by prop and value. */
-const variants = { size: { sm: "wui-drawer--sm", md: "", lg: "wui-drawer--lg" } } as const;
+const variants = {
+  size: { xs: "wui-drawer--xs", sm: "wui-drawer--sm", md: "", lg: "wui-drawer--lg" },
+} as const;
 </script>
 
 <!-- In the top layer the content's own ::backdrop stands for it. -->{#if (root.controller.isOpen() || localOpened) && !topLayer.current && root.controller.isModal()}
@@ -154,7 +167,11 @@ contentElement = null;
             <Glyph name="chevron-left" />
           </button>
         {/if}{#if title !== undefined}
-          <h2 {...partProps(root.controller.getTitleProps())} class="wui-drawer__title">
+          <h2
+            {...partProps(root.controller.getTitleProps())}
+            class={["wui-drawer__title", (titleLines !== undefined) && "wui-lines"]}
+            style:--wui-lines={titleLines}
+          >
             {title}
           </h2>
         {/if}

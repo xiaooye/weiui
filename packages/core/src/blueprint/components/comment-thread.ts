@@ -75,6 +75,10 @@ export const commentThread = blueprint({
           description:
             "Offers to show the branch of a comment alone, with a way back to all of them.",
         },
+        hideNext: {
+          type: "boolean",
+          description: "Leaves out the button to the next top comment.",
+        },
         hideHeader: {
           type: "boolean",
           description: "Leaves out the line with the number of comments and their order.",
@@ -284,7 +288,7 @@ export const commentThread = blueprint({
             ),
           ],
         }),
-        when(call("canJump"), [
+        when(and(call("canJump"), not(prop("hideNext"))), [
           el("button", {
             part: "next",
             class: ["wui-comment-thread__next"],

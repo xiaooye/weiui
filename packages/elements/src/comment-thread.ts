@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/comment-thread.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 42e99efcf1fdf60b
+// @generated 3dde3aa87b4aac66
 import {
   type CommentThreadController,
   commentThreadStrings,
@@ -645,7 +645,7 @@ const family: Family = {
               each2(x, pl, "16", x.c.getRows?.());
             },
           );
-          if (x.c.canJump?.()) {
+          if (x.c.canJump?.() && !x.p("hideNext")) {
             el(
               x,
               pl,
@@ -678,6 +678,7 @@ const family: Family = {
       estimateSize: [16],
       overscan: [4, 1],
       branches: [1, false],
+      hideNext: [1, false],
       hideHeader: [1, false],
       content: [16],
     },
@@ -832,6 +833,9 @@ export class WuiCommentThreadElement extends WuiElement<WuiCommentThreadEventMap
 
   /** Offers to show the branch of a comment alone, with a way back to all of them. */
   declare branches: boolean;
+
+  /** Leaves out the button to the next top comment. */
+  declare hideNext: boolean;
 
   /** Leaves out the line with the number of comments and their order. */
   declare hideHeader: boolean;

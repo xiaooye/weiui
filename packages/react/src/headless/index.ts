@@ -111,6 +111,8 @@ export {
 export { type UseInputOTPOptions, useInputOTP } from "./components/InputOTP/use-input-otp";
 export { type UseListGroupOptions, useListGroup } from "./components/ListGroup/use-list-group";
 export { type UseListItemOptions, useListItem } from "./components/ListItem/use-list-item";
+export { type UseLyricsOptions, useLyrics } from "./components/Lyrics/use-lyrics";
+export { type UseMediaBarOptions, useMediaBar } from "./components/MediaBar/use-media-bar";
 export {
   type UseMediaViewerOptions,
   useMediaViewer,
@@ -133,6 +135,7 @@ export {
   type UseMultiSelectOptions,
   useMultiSelect,
 } from "./components/MultiSelect/use-multi-select";
+export { type UsePagedTextOptions, usePagedText } from "./components/PagedText/use-paged-text";
 export { type UsePaginationOptions, usePagination } from "./components/Pagination/use-pagination";
 // Components - Popover
 export {
@@ -149,6 +152,10 @@ export { type UsePopoverOptions, usePopover } from "./components/Popover/use-pop
 export { type UseProseOptions, useProse } from "./components/Prose/use-prose";
 export { type UseRadioGroupOptions, useRadioGroup } from "./components/RadioGroup/use-radio-group";
 export { type UseRatingOptions, useRating } from "./components/Rating/use-rating";
+export {
+  type UseReaderProgressOptions,
+  useReaderProgress,
+} from "./components/ReaderProgress/use-reader-progress";
 export { type UseScrollAreaOptions, useScrollArea } from "./components/ScrollArea/use-scroll-area";
 // Components - Select
 export {
@@ -167,6 +174,7 @@ export { type UseSelectOptions, useSelect } from "./components/Select/use-select
 export { type UseShelfOptions, useShelf } from "./components/Shelf/use-shelf";
 export { type UseSidebarOptions, useSidebar } from "./components/Sidebar/use-sidebar";
 export { type UseSliderOptions, useSlider } from "./components/Slider/use-slider";
+export { type UseSparklineOptions, useSparkline } from "./components/Sparkline/use-sparkline";
 export { type UseSpeedDialOptions, useSpeedDial } from "./components/SpeedDial/use-speed-dial";
 export { type UseSplitterOptions, useSplitter } from "./components/Splitter/use-splitter";
 export { type UseStepperOptions, useStepper } from "./components/Stepper/use-stepper";

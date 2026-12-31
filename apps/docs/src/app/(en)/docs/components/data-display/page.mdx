@@ -1,3 +1,4 @@
+import { PlayerDemo, ReorderDemo, SparklineDemo } from "../../../../../components/demos/PlayerDemo";
 import { SettingsDemo } from "../../../../../components/demos/PagePartsDemo";
 import { Preview } from "../../../../../components/preview/Preview";
 import { CardDemo } from "../../../../../components/demos/CardDemo";
@@ -17,6 +18,7 @@ import { CommentThreadDemo } from "../../../../../components/demos/CommentThread
 import { HeroCardDemo } from "../../../../../components/demos/HeroCardDemo";
 import { ShelfDemo } from "../../../../../components/demos/ShelfDemo";
 import { MediaViewerDemo } from "../../../../../components/demos/MediaViewerDemo";
+import { PagedTextDemo } from "../../../../../components/demos/PagedTextDemo";
 
 # Data Display
 
@@ -448,6 +450,26 @@ const save = {
 </List>
 ```
 
+### An order the reader changes
+
+With `onReorder` a reader moves an item by its `handle`: with a finger or a mouse, the list scrolling on near its ends, or with the arrow keys, Home and End on the handle, which says where the item went. Put your data in the order it tells you. For swiping one away give the item a `swipeEnd`.
+
+<Preview label="A list in the reader's order">
+  <ReorderDemo />
+</Preview>
+
+```tsx
+import { List, ListItem } from "@weiui/react";
+
+const songs = ["Low water", "Morning boat", "Lamps"];
+
+<List label="Up next" onReorder={({ from, to }) => console.log(from, to)}>
+  {songs.map((title) => (
+    <ListItem key={title} title={title} handle />
+  ))}
+</List>
+```
+
 ### List props
 
 <ApiReference component="List" />
@@ -670,7 +692,7 @@ A row that `isHeading` names takes all columns, and stays at the top of the view
 
 ### Going to a row
 
-`scrollToKey` brings a row into view, by the least scrolling that shows it, or to the top with `{ align: "start" }`. `{ focus: true }` moves the focus there as well.
+`scrollToKey` brings a row into view, by the least scrolling that shows it, or to the top with `{ align: "start" }` and to the middle with `"center"`. `{ focus: true }` moves the focus there as well.
 
 ```tsx
 import { Button, ScrollArea, VirtualList, type VirtualListHandle } from "@weiui/react";
@@ -880,6 +902,30 @@ import { PosterCard, ScrollArea, Shelf } from "@weiui/react";
 
 A section names its entries by their IDs, and the children draw one of them. The heading of a section stays at the top while its covers show. `folds` holds what is folded, to be kept for the next visit; `scrollToKey(id)` opens a folded section first. Give new arrays when entries change.
 
+In one column it is the contents of a book: thousands of chapters, volumes that fold. The section of `current` stays open, and the list opens with that chapter in its middle.
+
+```tsx
+import { ListItem, ScrollArea, Shelf } from "@weiui/react";
+
+<ScrollArea label="Contents" maxHeight={480}>
+  <Shelf
+    label="Contents"
+    lanes={1}
+    gap={0}
+    estimateSize={() => 44}
+    current="12"
+    sections={[
+      { id: "one", title: "Part one", collapsible: true, folded: true, items: ["1", "2"] },
+      { id: "two", title: "Part two", collapsible: true, items: ["11", "12"] },
+    ]}
+  >
+    {({ id }) => (
+      <ListItem density="dense" title={`Chapter ${id}`} read={Number(id) < 12} current={id === "12"} />
+    )}
+  </Shelf>
+</ScrollArea>
+```
+
 ### Shelf props
 
 <ApiReference component="Shelf" />
@@ -919,6 +965,8 @@ Two fingers, a double tap or the wheel make a picture larger about the point the
 
 `single` shows one after the other, `spread` two side by side (a wide one alone, and the first with `coverAlone`), and `strip` one below the other, which scrolls. `rtl` has the next one at the left. Set `--wui-media-viewer-column` for the width of a strip and `--wui-media-viewer-row-gap` for the room between its pictures.
 
+`panes` has a `single` page read in parts, in the order of reading: `halves` divides a wide one only, `rows` any in two, and `quarters` in four. Two fingers, a double tap or the wheel with Ctrl widen a strip, and what is under the finger stays there; `scale` is how wide it is. With `stripStep={0.5}` a press at a side and Page Down go half a screen. `pages` shows the button that opens the grid of all pictures, and `overview` says whether that is open.
+
 ### What the host decides
 
 - `preload`: how many on either side are loaded ahead, 0 for none. What is farther away is taken off the page.
@@ -938,6 +986,89 @@ Two fingers, a double tap or the wheel make a picture larger about the point the
 - The number is read as it changes. Give every picture an `alt`.
 - With reduced motion nothing glides.
 
+## PagedText
+
+<Runtimes name="PagedText" />
+
+<RuntimeTabs component="PagedText" />
+
+A long text to read, a chapter at a time: as pages, as two side by side, or as one scroll. Give it a height.
+
+<Preview label="Twelve chapters, with marks and another size of letters">
+  <PagedTextDemo />
+</Preview>
+
+```tsx
+import { PagedText } from "@weiui/react";
+
+<div style={{ height: 480 }}>
+  <PagedText
+    label="Harbour lights"
+    chapters={[
+      {
+        id: "1",
+        title: "Fog",
+        blocks: [
+          { id: "1-1", text: "It froze in one night." },
+          { id: "1-2", kind: "picture", src: "/ice.webp", alt: "Boats in the ice", ratio: 1.5 },
+        ],
+      },
+      { id: "2", title: "Ice" },
+    ]}
+    onNeed={(chapter) => console.log("load", chapter)}
+    onPlaceChange={(place) => console.log("keep", place)}
+  />
+</div>
+```
+
+The browser sets each chapter in columns as tall as the view, so the pages are right with any font, size and line height. To turn moves that row and renders nothing. The chapters before and after are laid out as well: one without `blocks` is asked for with `onNeed`.
+
+### The place of the reader
+
+A place is a chapter, a block and how many signs into it, so it holds whatever the letters are. `onPlaceChange` gives it as the reader comes to rest; keep it, and give it back as `defaultPlace`. `onProgress` says the page, the share of the chapter and the signs that are left. On the reference are `goTo(place)`, `goToShare(chapter, share)` and `turn(1)`.
+
+### Marks, search and voice
+
+`marks`, `hits` and `spoken` are pieces of blocks (`chapter`, `block`, `from`, `to`). They are drawn over the words without touching them, by the browser's own highlights where it has them. The pages follow `spoken`, but for four seconds after the reader turned by hand. The `selection` slot shows what can be done with selected words; it has their `text` and `spans`, ready to be marks.
+
+### Setting
+
+`fontSize`, `lineHeight`, `fontFamily`, `measure` (letters to a line) and `margin` set the page; its colors are the theme's. A Chinese chapter begins its paragraphs two letters in, unless `indent` says otherwise. Set `lang` for the right line breaks. `tapZones="forward"` turns forward at both sides, for one hand. The children draw a block's words themselves, for a link or a note: keep its letters those of `text`, or places and marks no longer fit.
+
+### PagedText props
+
+<ApiReference component="PagedText" />
+
+### Accessibility
+
+- With focus in the text, Arrow Left and Right, Page Up and Down and Space turn; Home and End go to the ends of the chapter.
+- A screen reader reads the whole chapter on, whatever page shows. A link reached by the Tab key brings its page.
+- With reduced motion the pages change at once.
+
+## ReaderProgress
+
+<Runtimes name="ReaderProgress" />
+
+<RuntimeTabs component="ReaderProgress" />
+
+The lowest line of a reader: the chapter, what is left, how far it is, and all of the text as a thread. With `onSeek` the thread can be pulled: it says where that would be (`formatValue`) and goes there once it is let go. `quiet` leaves only the thread.
+
+```tsx
+import { ReaderProgress } from "@weiui/react";
+
+<ReaderProgress
+  value={0.42}
+  chapter="Chapter 12"
+  remaining="8 minutes left in this chapter"
+  formatValue={(value) => `Chapter ${Math.floor(value * 30) + 1}`}
+  onSeek={(value) => console.log("go to", value)}
+/>
+```
+
+### ReaderProgress props
+
+<ApiReference component="ReaderProgress" />
+
 ## When to use which
 
 | Need                                 | Use                              |
@@ -955,3 +1086,95 @@ Two fingers, a double tap or the wheel make a picture larger about the point the
 | A dismissible pill with actions      | See [Chip](/docs/components/toast-chip-progress#chip) |
 
 Avoid using a Card as a page section — semantic `<section>` with a heading is cheaper and more accessible. Reach for Card when you need the visual affordance of "grouped, separable unit" (e.g. a list of projects, feed items).
+
+## MediaBar
+
+<Runtimes name="MediaBar" />
+
+<RuntimeTabs component="MediaBar" />
+
+What plays, in one bar: its cover, its name, how far it is and a few buttons. A press opens the player (`onOpen`), a swipe sideways asks for `onPrevious` or `onNext`, and in an AppShellDock a pull upwards opens it too. Give both `position` and `rate` only as playing starts, stops or jumps: they go on by themselves, and nothing renders meanwhile.
+
+<Preview label="A player">
+  <PlayerDemo />
+</Preview>
+
+```tsx
+import { Button, MediaBar } from "@weiui/react";
+
+<MediaBar title="Low water" description="The Lamps" position={30} duration={180} rate={1} showTime onOpen={() => {}} onNext={() => {}}>
+  <Button variant="ghost">Pause</Button>
+</MediaBar>
+```
+
+<ApiReference component="MediaBar" />
+
+## Lyrics
+
+<Runtimes name="Lyrics" />
+
+<RuntimeTabs component="Lyrics" />
+
+The words of a song. The line that is sung stays where the eye is until the reader scrolls, with a button back; a press on a line goes there. Lines may have a `translation` and the time of each of their `words`; without times they simply stand there.
+
+```tsx
+import { Lyrics } from "@weiui/react";
+
+<Lyrics
+  lines={[
+    { text: "Low water", at: 0, translation: "潮水退去" },
+    { text: "Only the lamps", at: 4, words: [{ text: "Only ", at: 4 }, { text: "the lamps", at: 5 }] },
+  ]}
+  position={30}
+  rate={1}
+  onSeek={(seconds) => console.log(seconds)}
+/>
+```
+
+<ApiReference component="Lyrics" />
+
+## PlayingMark
+
+<Runtimes name="PlayingMark" />
+
+<RuntimeTabs component="PlayingMark" />
+
+Three bars that move while something plays, for the cover or the item of what is current.
+
+```tsx
+import { ListItem, PlayingMark } from "@weiui/react";
+
+<ListItem title="Low water" current trailing={<PlayingMark />} />
+```
+
+<ApiReference component="PlayingMark" />
+
+## Sparkline
+
+<Runtimes name="Sparkline" />
+
+<RuntimeTabs component="Sparkline" />
+
+One series over time as a small line that a server draws. With `interactive` a press, a mouse or the arrow keys read its points; `target` is a dashed line, moved by hand or by keys where `onTargetChange` listens. For axes, legends and several series use a Chart.
+
+<Preview label="Sparkline">
+  <SparklineDemo />
+</Preview>
+
+```tsx
+import { Sparkline } from "@weiui/react";
+
+<Sparkline
+  label="Price this year"
+  values={[79, 74, 69, 59, 64]}
+  labels={["Jan", "Feb", "Mar", "Apr", "May"]}
+  shape="step"
+  height={160}
+  filled
+  interactive
+  target={55}
+  onTargetChange={(price) => console.log(price)}
+/>
+```
+
+<ApiReference component="Sparkline" />

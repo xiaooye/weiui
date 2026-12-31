@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e0df7d96f13d4a51 -->
+<!-- @generated ef540475457606a8 -->
 <script lang="ts">
 import { afterExit, drawerStrings as drawerDefaults, showOverlay } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
@@ -24,6 +24,7 @@ import { type MenuContentProps } from "./types.ts";
 let {
   narrow = "popover",
   title,
+  wholeTitle = false,
   onInteractOutside,
   to = "body",
   inline = false,
@@ -120,7 +121,10 @@ contentElement = null;
         class="wui-menu__sheet"
       >
         <span aria-hidden="true" class="wui-menu__grip"></span>{#if title !== undefined}
-          <div {...partProps(root.controller.getTitleProps())} class="wui-menu__title">
+          <div
+            {...partProps(root.controller.getTitleProps())}
+            class={["wui-menu__title", wholeTitle && "wui-menu__title--whole"]}
+          >
             {title}
           </div>
         {/if}{#each root.controller.getActionRows() as row (row?.key)}
@@ -138,6 +142,10 @@ contentElement = null;
               </span><span class="wui-menu__label">
                 {row?.label}
               </span>
+            </div>
+          {/if}{#if row?.kind === "loading"}
+            <div role="status" class="wui-menu__loading">
+              {row?.label}
             </div>
           {/if}{#if row?.kind === "link"}
             <a
@@ -166,7 +174,11 @@ contentElement = null;
                     {row?.help}
                   </span>
                 {/if}
-              </span>
+              </span>{#if row?.external}
+                <span {...partProps(root.controller.getItemIconProps())} class="wui-menu__next">
+                  ↗
+                </span>
+              {/if}
             </a>
           {/if}{#if row?.kind === "action"}
             <div
@@ -209,7 +221,10 @@ contentElement = null;
       </div>
     {:else}
       {#if title !== undefined}
-        <div {...partProps(root.controller.getTitleProps())} class="wui-menu__title">
+        <div
+          {...partProps(root.controller.getTitleProps())}
+          class={["wui-menu__title", wholeTitle && "wui-menu__title--whole"]}
+        >
           {title}
         </div>
       {/if}{#each root.controller.getActionRows() as row (row?.key)}
@@ -227,6 +242,10 @@ contentElement = null;
             </span><span class="wui-menu__label">
               {row?.label}
             </span>
+          </div>
+        {/if}{#if row?.kind === "loading"}
+          <div role="status" class="wui-menu__loading">
+            {row?.label}
           </div>
         {/if}{#if row?.kind === "link"}
           <a
@@ -255,7 +274,11 @@ contentElement = null;
                   {row?.help}
                 </span>
               {/if}
-            </span>
+            </span>{#if row?.external}
+              <span {...partProps(root.controller.getItemIconProps())} class="wui-menu__next">
+                ↗
+              </span>
+            {/if}
           </a>
         {/if}{#if row?.kind === "action"}
           <div

@@ -41,6 +41,8 @@ export type DrawerSide = "left" | "right" | "top" | "bottom" | "start" | "end";
  * that opened it, as a popover, the page behind usable (in the middle when something else opened it).
  */
 export type DrawerPlace = DrawerSide | "center" | "anchor";
+/** What a drawer stands by: an element, its ID, or a function that gives it as the drawer opens. */
+export type DrawerAnchor = Element | string | (() => Element | null | undefined);
 
 /** What a swipe reads from a pointer event. Structural, as Core reads every event. */
 export interface SwipePointerEvent extends WeiUIEvent {
@@ -260,6 +262,14 @@ export interface DrawerOptions extends Omit<DialogOptions, "component"> {
    */
   wide?: Live<DrawerPlace | undefined>;
   /**
+   * What it stands by with `wide="anchor"`, whatever opened it. @default its trigger, when that did
+   */
+  anchor?: Live<DrawerAnchor | null | undefined>;
+  /** The side of it a drawer that stands by something is on. @default "bottom" */
+  anchorSide?: Live<"top" | "bottom" | "start" | "end" | undefined>;
+  /** Where it lines up along that side. @default "end" */
+  anchorAlign?: Live<"start" | "center" | "end" | undefined>;
+  /**
    * Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`) one
    * step back rather than close it. @default true
    */
@@ -317,6 +327,10 @@ export interface DrawerController
   isWide(): boolean;
   /** Whether it stands by its trigger. */
   isAnchored(): boolean;
+  /** What it stands by: its `anchor`, else the trigger the runtime knows. */
+  getAnchor(trigger?: unknown): Element | undefined;
+  getAnchorSide(): "top" | "bottom" | "start" | "end";
+  getAnchorAlign(): "start" | "center" | "end";
   /** Escape, or the browser's ask to close it: one step back, or closed, or kept if `dirty`. */
   dismiss(): void;
   /** For a runtime to call while it has `wide`: follows the window's width. Returns what stops it. */
@@ -391,7 +405,7 @@ export function createDrawerController(options: DrawerOptions): DrawerController
   let byTrigger = false;
   const getSide = (): DrawerPlace => {
     const wide = isWide() ? live(options.wide) : undefined;
-    if (wide === "anchor" && !byTrigger) return "center";
+    if (wide === "anchor" && !byTrigger && !live(options.anchor)) return "center";
     return wide ?? live(options.side ?? "right");
   };
   // Modal unless its owner says otherwise (`modal`, as a dialog's).
@@ -535,6 +549,15 @@ export function createDrawerController(options: DrawerOptions): DrawerController
     ...dialog,
     isModal,
     isAnchored: () => getSide() === "anchor",
+    getAnchor: (trigger) => {
+      let given: unknown = live(options.anchor);
+      if (typeof given === "function") given = given();
+      if (typeof given === "string")
+        given = typeof document === "undefined" ? undefined : document.getElementById(given);
+      return (given ?? trigger ?? undefined) as Element | undefined;
+    },
+    getAnchorSide: () => live(options.anchorSide) ?? "bottom",
+    getAnchorAlign: () => live(options.anchorAlign) ?? "end",
     dismiss: () => {
       if (dialog.isOpen() && !stepsBack()) dialog.close();
     },

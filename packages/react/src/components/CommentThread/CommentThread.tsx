@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/comment-thread.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 54c43e67788b663b
+// @generated 9a6da1116709ba0b
 "use client";
 import {
   type CommentThreadController,
@@ -53,6 +53,7 @@ export interface CommentThreadProps
     | "firstReply"
     | "folds"
     | "hideHeader"
+    | "hideNext"
     | "label"
     | "onAuthor"
     | "onBranchChange"
@@ -106,6 +107,8 @@ export interface CommentThreadProps
   overscan?: number;
   /** Offers to show the branch of a comment alone, with a way back to all of them. */
   branches?: boolean;
+  /** Leaves out the button to the next top comment. */
+  hideNext?: boolean;
   /** Leaves out the line with the number of comments and their order. */
   hideHeader?: boolean;
   /** Called with the folds an interaction asks for. */
@@ -217,6 +220,7 @@ export const CommentThread = /* @__PURE__ */ Object.assign(
       estimateSize,
       overscan = 1,
       branches = false,
+      hideNext = false,
       hideHeader = false,
       onFoldsChange,
       onSortChange,
@@ -447,7 +451,7 @@ export const CommentThread = /* @__PURE__ */ Object.assign(
               </Fragment>
             ))}
           </div>
-          {controller.canJump() ? (
+          {controller.canJump() && !hideNext ? (
             <button
               {...domProps<ComponentPropsWithoutRef<"button">>(controller.getNextProps())}
               className="wui-comment-thread__next"

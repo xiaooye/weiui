@@ -9,6 +9,7 @@ import {
   blueprint,
   call,
   context,
+  core,
   each,
   el,
   element,
@@ -17,9 +18,11 @@ import {
   from,
   get,
   item,
+  listens,
   prop,
   service,
   slot,
+  string,
 } from "../format";
 
 export const virtualList = blueprint({
@@ -49,17 +52,26 @@ export const virtualList = blueprint({
       childrenDescription:
         "One row, for its `index`: a ListItem, a Card, any other. It is as tall as it needs to be.",
       description:
-        "A list of hundreds or thousands of rows, of which only those near the view are on the page. It stands in a ScrollArea.",
+        "A list of hundreds or thousands of rows, of which only those near the view are on the page. It stands in a ScrollArea. Listened to, `reorder` lets a row be dragged by the `handle` of its ListItem.",
       tag: "div",
       part: "root",
       class: ["wui-virtual-list"],
-      events: ["reachEnd"],
+      events: ["reachEnd", "reorder"],
       props: {
         label: { type: "string", description: "What the rows are, for a screen reader." },
       },
       effects: [
         { while: true, beforePaint: true, run: call("observe", element("self")) },
         { follows: call("getRevision"), beforePaint: true, run: call("rendered") },
+        {
+          while: listens("reorder"),
+          run: core(
+            "holdOrder",
+            element("self"),
+            emit("reorder", core("lastMove", element("self"))),
+            string("list", "moved"),
+          ),
+        },
       ],
       children: [
         each(

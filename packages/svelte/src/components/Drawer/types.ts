@@ -1,6 +1,13 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 52cd3dfa122d8948
-import type { DrawerDragFrom, DrawerPlace, DrawerSide, DrawerSnap, RoomSize } from "@weiui/core";
+// @generated b6881f613b2c0fdf
+import type {
+  DrawerAnchor,
+  DrawerDragFrom,
+  DrawerPlace,
+  DrawerSide,
+  DrawerSnap,
+  RoomSize,
+} from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -12,6 +19,12 @@ export interface DrawerProps {
    * scrolled to stay as the window is made wider or narrower.
    */
   wide?: DrawerPlace;
+  /** What it stands by with `wide="anchor"`, whatever opened it. */
+  anchor?: DrawerAnchor | null;
+  /** The side of it a drawer that stands by something is on. */
+  anchorSide?: "top" | "bottom" | "start" | "end";
+  /** Where it lines up along that side. */
+  anchorAlign?: "start" | "center" | "end";
   /**
    * Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`)
    * one step back rather than close it.
@@ -84,6 +97,8 @@ export interface DrawerContentProps
     SvelteHTMLElements["dialog"],
     | "children"
     | "title"
+    | "titleLines"
+    | "discard"
     | "step"
     | "onInteractOutside"
     | "onEscapeKeyDown"
@@ -95,6 +110,13 @@ export interface DrawerContentProps
   > {
   /** What it is about: it names the drawer, and shows in a bar at its top. */
   title?: string;
+  /** The most lines its `title` takes, the rest cut with an ellipsis. Default: 1. */
+  titleLines?: number;
+  /**
+   * Takes what it holds off the page once it has closed, so that nothing in it goes on. Default:
+   * it stays, with its state, for the next time.
+   */
+  discard?: boolean;
   /**
    * Which step of several it shows, any text: as it changes, a step seen before is scrolled to
    * where it was and a new one to its top, and the focus stays in the drawer. Take one back with
@@ -112,10 +134,10 @@ export interface DrawerContentProps
    */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   /**
-   * @remarks How wide it is at a side or in the middle: 20, 24 and 32rem at a side, 24, 32 and
-   * 48rem in the middle.
+   * @remarks How wide it is where it does not cover the window: 13.5, 20, 24 and 32rem at a side
+   * or by its trigger, 20, 24, 32 and 48rem in the middle.
    */
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for
    * it. In the top layer it is rendered where it is written.

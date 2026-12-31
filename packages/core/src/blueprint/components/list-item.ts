@@ -144,7 +144,11 @@ const choice: Node = when(and(defined(prop("options")), not(slotted("trailing"))
     class: [
       "wui-list-item__trailing",
       "wui-list-item__choice",
-      { class: "wui-list-item__choice--short", when: call("isChoiceShort") },
+      {
+        class: "wui-list-item__choice--short",
+        when: and(call("isChoiceShort"), not(call("isChoiceTiny"))),
+      },
+      { class: "wui-list-item__choice--tiny", when: call("isChoiceTiny") },
     ],
     children: [
       when(call("isChoiceShort"), [
@@ -248,6 +252,7 @@ export const listItem = blueprint({
           class: "wui-list-item--control",
           when: and(slotted("trailing"), not(slotted("meta"))),
         },
+        { class: "wui-list-item--handled", when: prop("handle") },
         { class: "wui-list-item--read", when: prop("read") },
         { class: "wui-list-item--current", when: prop("current") },
         { class: "wui-list-item--unlined", when: prop("unlined") },
@@ -289,6 +294,11 @@ export const listItem = blueprint({
           type: "string",
           description:
             "What the setting it stands for is now, in faint text at its end. The `trailing` slot stands in for it, for `checked` and for `chevron`.",
+        },
+        handle: {
+          type: "boolean",
+          description:
+            "A handle at its end that moves it, in a List with `onReorder`: held by a finger or a mouse, or with the arrow keys on it.",
         },
         arrived: {
           type: "boolean",
@@ -377,6 +387,14 @@ export const listItem = blueprint({
         column("trailing", "trailingWidth"),
         setting,
         choice,
+        when(prop("handle"), [
+          el("button", {
+            part: "handle",
+            class: ["wui-list-item__handle"],
+            attrs: { "aria-label": string("listItem", "move") },
+            children: [],
+          }),
+        ]),
         when(slotted(), [
           el("div", { part: "content", class: ["wui-list-item__content"], children: [slot()] }),
         ]),

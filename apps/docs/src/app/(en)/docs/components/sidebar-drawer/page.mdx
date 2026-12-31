@@ -256,6 +256,8 @@ const [step, setStep] = useState("list");
 
 With `wide="anchor"` it stands by its trigger as a popover, and in the middle when something else opened it. Escape and the phone's way back go one step back while there is an `onBack`, and close only from the first step; `backOnDismiss={false}` turns that off. Set `dirty` (a boolean, or a function asked at that moment) while something typed would be lost: a press outside, a swipe and Escape then leave the drawer open and call `onDismissBlocked`, the moment to ask.
 
+Opened from a menu, a key or another button, give `anchor` (an element, its ID or a function that finds it) for what it stands by, with `anchorSide` and `anchorAlign`. On `DrawerContent`, `size="xs"` is 13.5rem wide, for a short list; `titleLines` lets the title take several lines; `discard` takes the content off the page once closed. A page that keeps its own history lays its step down again in `onDismissBlocked`.
+
 ### Nested drawers
 
 Nested drawers stack — the outer one stays visible and shifts back slightly (CSS peek effect) when the inner opens. Close bubbles outward:

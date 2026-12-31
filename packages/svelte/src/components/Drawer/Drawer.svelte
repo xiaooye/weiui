@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e4c3e71030817ca8 -->
+<!-- @generated 2fbd17a5a63edd0f -->
 <script lang="ts">
 import {
   createDrawerController,
@@ -15,6 +15,9 @@ import { type DrawerProps } from "./types.ts";
 let {
   side = "right",
   wide,
+  anchor,
+  anchorSide = "bottom",
+  anchorAlign = "end",
   backOnDismiss = true,
   dirty = false,
   wideFrom,
@@ -46,6 +49,9 @@ const binding = bindController(() =>
   createDrawerController({
     side: () => side,
     wide: () => wide,
+    anchor: () => anchor,
+    anchorSide: () => anchorSide,
+    anchorAlign: () => anchorAlign,
     backOnDismiss: () => backOnDismiss,
     dirty: () => dirty,
     onDismissBlocked: () => onDismissBlocked?.(),

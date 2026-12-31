@@ -12,24 +12,32 @@ WuiMediaViewerElement.layout	layout: MediaViewerLayout
 WuiMediaViewerElement.onPastEnd	onPastEnd: ((way: 1 | -1) => void) | undefined
 WuiMediaViewerElement.onTap	onTap: ((x: number, y: number) => boolean) | undefined
 WuiMediaViewerElement.origin	origin: ((item: MediaViewerItem, index: number) => unknown) | undefined
+WuiMediaViewerElement.overview	overview: boolean
+WuiMediaViewerElement.pages	pages: boolean
+WuiMediaViewerElement.panes	panes: MediaViewerPanes | undefined
 WuiMediaViewerElement.playing	playing: boolean
 WuiMediaViewerElement.preload	preload: number
 WuiMediaViewerElement.rail	rail: boolean
 WuiMediaViewerElement.rtl	rtl: boolean
+WuiMediaViewerElement.scale	scale: number
 WuiMediaViewerElement.scrubber	scrubber: boolean
 WuiMediaViewerElement.slideshow	slideshow: boolean
+WuiMediaViewerElement.stripStep	stripStep: number
 WuiMediaViewerElement.tapSides	tapSides: boolean
 WuiMediaViewerElement.turn	turn(...given: Parameters<MediaViewerController["turn"]>): void
 WuiMediaViewerElement.zoomTo	zoomTo(...given: Parameters<MediaViewerController["zoomTo"]>): void
 WuiMediaViewerEventMap	interface WuiMediaViewerEventMap extends Omit<HTMLElementEventMap, "close">
 WuiMediaViewerEventMap."at-change"	"at-change": CustomEvent<number>
+WuiMediaViewerEventMap."overview-change"	"overview-change": CustomEvent<boolean>
 WuiMediaViewerEventMap."past-end"	"past-end": CustomEvent<{ way: 1 | -1; }>
 WuiMediaViewerEventMap."playing-change"	"playing-change": CustomEvent<boolean>
+WuiMediaViewerEventMap."scale-change"	"scale-change": CustomEvent<number>
 WuiMediaViewerEventMap.close	close: CustomEvent<unknown>
 defineMediaViewer	function defineMediaViewer(): void
 internal:Family	as in elements/index.sig.txt
 internal:MediaViewerController	as in core/index.sig.txt
 internal:MediaViewerItem	as in core/index.sig.txt
 internal:MediaViewerLayout	as in core/index.sig.txt
+internal:MediaViewerPanes	as in core/index.sig.txt
 internal:ViewerPage	as in core/index.sig.txt
 internal:WuiElement	as in elements/index.sig.txt

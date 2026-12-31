@@ -5477,6 +5477,14 @@
               "fieldName": "open"
             },
             {
+              "name": "discard",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Takes it off the page once it has closed, itself and what it holds: a Stack keeps no gap for it then. Default: it stays, with its state.",
+              "fieldName": "discard"
+            },
+            {
               "name": "max-animated",
               "type": {
                 "text": "number"
@@ -5495,6 +5503,15 @@
               },
               "description": "Whether what it holds shows.",
               "attribute": "open"
+            },
+            {
+              "kind": "field",
+              "name": "discard",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Takes it off the page once it has closed, itself and what it holds: a Stack keeps no gap for it then. Default: it stays, with its state.",
+              "attribute": "discard"
             },
             {
               "kind": "field",
@@ -6447,6 +6464,14 @@
               "fieldName": "branches"
             },
             {
+              "name": "hide-next",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Leaves out the button to the next top comment.",
+              "fieldName": "hideNext"
+            },
+            {
               "name": "hide-header",
               "type": {
                 "text": "boolean"
@@ -6565,6 +6590,15 @@
               },
               "description": "Offers to show the branch of a comment alone, with a way back to all of them.",
               "attribute": "branches"
+            },
+            {
+              "kind": "field",
+              "name": "hideNext",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Leaves out the button to the next top comment.",
+              "attribute": "hide-next"
             },
             {
               "kind": "field",
@@ -7324,6 +7358,32 @@
               "fieldName": "wide"
             },
             {
+              "name": "anchor",
+              "type": {
+                "text": "DrawerAnchor | null | undefined"
+              },
+              "description": "What it stands by with `wide=\"anchor\"`, whatever opened it.",
+              "fieldName": "anchor"
+            },
+            {
+              "name": "anchor-side",
+              "type": {
+                "text": "\"top\" | \"bottom\" | \"start\" | \"end\""
+              },
+              "description": "The side of it a drawer that stands by something is on.",
+              "default": "\"bottom\"",
+              "fieldName": "anchorSide"
+            },
+            {
+              "name": "anchor-align",
+              "type": {
+                "text": "\"start\" | \"center\" | \"end\""
+              },
+              "description": "Where it lines up along that side.",
+              "default": "\"end\"",
+              "fieldName": "anchorAlign"
+            },
+            {
               "name": "back-on-dismiss",
               "type": {
                 "text": "boolean"
@@ -7402,6 +7462,35 @@
               },
               "description": "Where it stands instead while the window is wide: `\"end\"`, a sheet along the side, or `\"center\"`, a dialog. It is the same drawer: what it holds, its focus and where it is scrolled to stay as the window is made wider or narrower.",
               "attribute": "wide"
+            },
+            {
+              "kind": "field",
+              "name": "anchor",
+              "type": {
+                "text": "DrawerAnchor | null | undefined"
+              },
+              "description": "What it stands by with `wide=\"anchor\"`, whatever opened it.",
+              "attribute": "anchor"
+            },
+            {
+              "kind": "field",
+              "name": "anchorSide",
+              "type": {
+                "text": "\"top\" | \"bottom\" | \"start\" | \"end\""
+              },
+              "description": "The side of it a drawer that stands by something is on.",
+              "default": "\"bottom\"",
+              "attribute": "anchor-side"
+            },
+            {
+              "kind": "field",
+              "name": "anchorAlign",
+              "type": {
+                "text": "\"start\" | \"center\" | \"end\""
+              },
+              "description": "Where it lines up along that side.",
+              "default": "\"end\"",
+              "attribute": "anchor-align"
             },
             {
               "kind": "field",
@@ -7848,6 +7937,14 @@
               "fieldName": "facts"
             },
             {
+              "name": "padding",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined"
+              },
+              "description": "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`). Unset: its own.",
+              "fieldName": "padding"
+            },
+            {
               "name": "read",
               "type": {
                 "text": "boolean"
@@ -8095,6 +8192,15 @@
               },
               "description": "Small text at its foot; the `facts` slot can stand in for it.",
               "attribute": "facts"
+            },
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined"
+              },
+              "description": "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`). Unset: its own.",
+              "attribute": "padding"
             },
             {
               "kind": "field",
@@ -11092,7 +11198,7 @@
         {
           "kind": "class",
           "name": "WuiListElement",
-          "description": "List: classes and attributes only, written on the HTML a consumer writes.",
+          "description": "List, upgraded in place.",
           "tagName": "wui-list",
           "customElement": true,
           "superclass": {
@@ -11112,7 +11218,7 @@
             {
               "name": "label",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
               "description": "What the items are, for a screen reader.",
               "fieldName": "label"
@@ -11133,13 +11239,21 @@
               "kind": "field",
               "name": "label",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
               "description": "What the items are, for a screen reader.",
               "attribute": "label"
             }
           ],
-          "events": []
+          "events": [
+            {
+              "name": "reorder",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "List's `reorder`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
         }
       ],
       "exports": [
@@ -11354,6 +11468,14 @@
               },
               "description": "What the setting it stands for is now, in faint text at its end. The `trailing` slot stands in for it, for `checked` and for `chevron`.",
               "fieldName": "value"
+            },
+            {
+              "name": "handle",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A handle at its end that moves it, in a List with `onReorder`: held by a finger or a mouse, or with the arrow keys on it.",
+              "fieldName": "handle"
             },
             {
               "name": "arrived",
@@ -11588,6 +11710,15 @@
             },
             {
               "kind": "field",
+              "name": "handle",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A handle at its end that moves it, in a List with `onReorder`: held by a finger or a mouse, or with the arrow keys on it.",
+              "attribute": "handle"
+            },
+            {
+              "kind": "field",
               "name": "arrived",
               "type": {
                 "text": "boolean"
@@ -11752,6 +11883,367 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/lyrics.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiLyricsElement",
+          "description": "Lyrics, upgraded in place.",
+          "tagName": "wui-lyrics",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "position",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Where the song was, in seconds, as it last started, stopped or jumped.",
+              "fieldName": "position"
+            },
+            {
+              "name": "rate",
+              "type": {
+                "text": "number"
+              },
+              "description": "How fast it goes: 1 while it plays, 0 while it stands. It goes on by itself.",
+              "default": "0",
+              "fieldName": "rate"
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "description": "How much later than it says each line is sung, in seconds; earlier below 0.",
+              "default": "0",
+              "fieldName": "offset"
+            },
+            {
+              "name": "eye",
+              "type": {
+                "text": "number"
+              },
+              "description": "How far down the view the line that is sung stays, from 0 to 1.",
+              "default": "0.4",
+              "fieldName": "eye"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What it is, for a screen reader.",
+              "fieldName": "label"
+            },
+            {
+              "name": "large",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Larger letters, for a page of their own.",
+              "fieldName": "large"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "lines",
+              "type": {
+                "text": "readonly LyricsLine[]"
+              },
+              "description": "The lines, in the order they are sung."
+            },
+            {
+              "kind": "field",
+              "name": "position",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Where the song was, in seconds, as it last started, stopped or jumped.",
+              "attribute": "position"
+            },
+            {
+              "kind": "field",
+              "name": "rate",
+              "type": {
+                "text": "number"
+              },
+              "description": "How fast it goes: 1 while it plays, 0 while it stands. It goes on by itself.",
+              "default": "0",
+              "attribute": "rate"
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "number"
+              },
+              "description": "How much later than it says each line is sung, in seconds; earlier below 0.",
+              "default": "0",
+              "attribute": "offset"
+            },
+            {
+              "kind": "field",
+              "name": "eye",
+              "type": {
+                "text": "number"
+              },
+              "description": "How far down the view the line that is sung stays, from 0 to 1.",
+              "default": "0.4",
+              "attribute": "eye"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What it is, for a screen reader.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "large",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Larger letters, for a page of their own.",
+              "attribute": "large"
+            }
+          ],
+          "events": [
+            {
+              "name": "seek",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Lyrics's `seek`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "followChange",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Lyrics's `followChange`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiLyricsElement",
+          "declaration": {
+            "name": "WuiLyricsElement",
+            "module": "dist/lyrics.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-lyrics",
+          "declaration": {
+            "name": "WuiLyricsElement",
+            "module": "dist/lyrics.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/media-bar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiMediaBarElement",
+          "description": "MediaBar, upgraded in place.",
+          "tagName": "wui-media-bar",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "position",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Where it was, in seconds, as it last started, stopped or jumped. It goes on by itself.",
+              "fieldName": "position"
+            },
+            {
+              "name": "duration",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How long it is, in seconds.",
+              "fieldName": "duration"
+            },
+            {
+              "name": "rate",
+              "type": {
+                "text": "number"
+              },
+              "description": "How fast it goes: 1 while it plays, 0 while it stands.",
+              "default": "0",
+              "fieldName": "rate"
+            },
+            {
+              "name": "media-title",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What plays.",
+              "fieldName": "mediaTitle"
+            },
+            {
+              "name": "description",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Whose it is: a fainter line under it.",
+              "fieldName": "description"
+            },
+            {
+              "name": "open-label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a press on it does, read after its name (\"open the player\").",
+              "fieldName": "openLabel"
+            },
+            {
+              "name": "show-time",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "How much has gone by and how long it is, where there is room.",
+              "fieldName": "showTime"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "position",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Where it was, in seconds, as it last started, stopped or jumped. It goes on by itself.",
+              "attribute": "position"
+            },
+            {
+              "kind": "field",
+              "name": "duration",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "How long it is, in seconds.",
+              "attribute": "duration"
+            },
+            {
+              "kind": "field",
+              "name": "rate",
+              "type": {
+                "text": "number"
+              },
+              "description": "How fast it goes: 1 while it plays, 0 while it stands.",
+              "default": "0",
+              "attribute": "rate"
+            },
+            {
+              "kind": "field",
+              "name": "mediaTitle",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What plays.",
+              "attribute": "media-title"
+            },
+            {
+              "kind": "field",
+              "name": "description",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Whose it is: a fainter line under it.",
+              "attribute": "description"
+            },
+            {
+              "kind": "field",
+              "name": "openLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a press on it does, read after its name (\"open the player\").",
+              "attribute": "open-label"
+            },
+            {
+              "kind": "field",
+              "name": "showTime",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "How much has gone by and how long it is, where there is room.",
+              "attribute": "show-time"
+            }
+          ],
+          "events": [
+            {
+              "name": "open",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "MediaBar's `open`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "previous",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "MediaBar's `previous`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "next",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "MediaBar's `next`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "seek",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "MediaBar's `seek`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiMediaBarElement",
+          "declaration": {
+            "name": "WuiMediaBarElement",
+            "module": "dist/media-bar.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-media-bar",
+          "declaration": {
+            "name": "WuiMediaBarElement",
+            "module": "dist/media-bar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/media-viewer.js",
       "declarations": [
         {
@@ -11790,6 +12282,23 @@
               "description": "In a spread, whether the first picture stands alone, as a cover does.",
               "default": "false",
               "fieldName": "coverAlone"
+            },
+            {
+              "name": "panes",
+              "type": {
+                "text": "MediaViewerPanes | undefined"
+              },
+              "description": "Has `single` pages read in parts, in the order of reading, each as large as fits.",
+              "fieldName": "panes"
+            },
+            {
+              "name": "strip-step",
+              "type": {
+                "text": "number"
+              },
+              "description": "How far a press at a side scrolls a strip, as a share of the view: 0.5 for half a screen. Where it is given, Page Up, Page Down and Space go as far.",
+              "default": "0.85",
+              "fieldName": "stripStep"
             },
             {
               "name": "preload",
@@ -11842,6 +12351,14 @@
               "fieldName": "scrubber"
             },
             {
+              "name": "pages",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the button that opens the grid of all pictures.",
+              "fieldName": "pages"
+            },
+            {
               "name": "slideshow",
               "type": {
                 "text": "boolean"
@@ -11856,6 +12373,22 @@
               },
               "description": "The at now: setting it changes it without an event. Its attribute `at` is where it starts (the picture shown at first, by its place).",
               "fieldName": "at"
+            },
+            {
+              "name": "scale",
+              "type": {
+                "text": "number"
+              },
+              "description": "The scale now: setting it changes it without an event. Its attribute `scale` is where it starts (how wide a strip is against its column, 0.5 to 4).",
+              "fieldName": "scale"
+            },
+            {
+              "name": "overview",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The overview now: setting it changes it without an event. Its attribute `overview` is where it starts (whether the grid of all pictures shows).",
+              "fieldName": "overview"
             },
             {
               "name": "playing",
@@ -11902,6 +12435,25 @@
               "description": "In a spread, whether the first picture stands alone, as a cover does.",
               "default": "false",
               "attribute": "cover-alone"
+            },
+            {
+              "kind": "field",
+              "name": "panes",
+              "type": {
+                "text": "MediaViewerPanes | undefined"
+              },
+              "description": "Has `single` pages read in parts, in the order of reading, each as large as fits.",
+              "attribute": "panes"
+            },
+            {
+              "kind": "field",
+              "name": "stripStep",
+              "type": {
+                "text": "number"
+              },
+              "description": "How far a press at a side scrolls a strip, as a share of the view: 0.5 for half a screen. Where it is given, Page Up, Page Down and Space go as far.",
+              "default": "0.85",
+              "attribute": "strip-step"
             },
             {
               "kind": "field",
@@ -11985,6 +12537,15 @@
             },
             {
               "kind": "field",
+              "name": "pages",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the button that opens the grid of all pictures.",
+              "attribute": "pages"
+            },
+            {
+              "kind": "field",
               "name": "slideshow",
               "type": {
                 "text": "boolean"
@@ -12008,6 +12569,24 @@
               },
               "description": "The at now: setting it changes it without an event. Its attribute `at` is where it starts (the picture shown at first, by its place).",
               "attribute": "at"
+            },
+            {
+              "kind": "field",
+              "name": "scale",
+              "type": {
+                "text": "number"
+              },
+              "description": "The scale now: setting it changes it without an event. Its attribute `scale` is where it starts (how wide a strip is against its column, 0.5 to 4).",
+              "attribute": "scale"
+            },
+            {
+              "kind": "field",
+              "name": "overview",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The overview now: setting it changes it without an event. Its attribute `overview` is where it starts (whether the grid of all pictures shows).",
+              "attribute": "overview"
             },
             {
               "kind": "field",
@@ -12046,6 +12625,20 @@
                 "text": "CustomEvent<number>"
               },
               "description": "The at a user asked for. Cancelable: preventing it keeps the at as it was."
+            },
+            {
+              "name": "scale-change",
+              "type": {
+                "text": "CustomEvent<number>"
+              },
+              "description": "The scale a user asked for. Cancelable: preventing it keeps the scale as it was."
+            },
+            {
+              "name": "overview-change",
+              "type": {
+                "text": "CustomEvent<boolean>"
+              },
+              "description": "The overview a user asked for. Cancelable: preventing it keeps the overview as it was."
             },
             {
               "name": "playing-change",
@@ -12114,6 +12707,14 @@
               "fieldName": "moreAfter"
             },
             {
+              "name": "step",
+              "type": {
+                "text": "readonly string[] | undefined"
+              },
+              "description": "The step it is at, for an owner that holds it: the ids gone into, outermost first.",
+              "fieldName": "step"
+            },
+            {
               "name": "side",
               "type": {
                 "text": "\"top\" | \"bottom\" | \"start\" | \"end\" | \"left\" | \"right\""
@@ -12169,6 +12770,15 @@
             },
             {
               "kind": "field",
+              "name": "step",
+              "type": {
+                "text": "readonly string[] | undefined"
+              },
+              "description": "The step it is at, for an owner that holds it: the ids gone into, outermost first.",
+              "attribute": "step"
+            },
+            {
+              "kind": "field",
               "name": "side",
               "type": {
                 "text": "\"top\" | \"bottom\" | \"start\" | \"end\" | \"left\" | \"right\""
@@ -12221,6 +12831,13 @@
                 "text": "CustomEvent<unknown>"
               },
               "description": "Menu's `action`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "stepChange",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Menu's `stepChange`, dispatched on its element; it bubbles. The detail is what Core reports with it."
             },
             {
               "name": "interact-outside",
@@ -12563,6 +13180,368 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/paged-text.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiPagedTextElement",
+          "description": "PagedText, upgraded in place.",
+          "tagName": "wui-paged-text",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "layout",
+              "type": {
+                "text": "PagedTextLayout"
+              },
+              "default": "\"page\"",
+              "fieldName": "layout"
+            },
+            {
+              "name": "font-size",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The size of its letters, in pixels.",
+              "fieldName": "fontSize"
+            },
+            {
+              "name": "line-height",
+              "type": {
+                "text": "number"
+              },
+              "default": "1.75",
+              "fieldName": "lineHeight"
+            },
+            {
+              "name": "font-family",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "fontFamily"
+            },
+            {
+              "name": "measure",
+              "type": {
+                "text": "number"
+              },
+              "description": "The most a line is long, in the width of a letter as wide as it is tall.",
+              "default": "38",
+              "fieldName": "measure"
+            },
+            {
+              "name": "margin",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The least room beside a page, in pixels.",
+              "fieldName": "margin"
+            },
+            {
+              "name": "indent",
+              "type": {
+                "text": "\"auto\" | \"in\" | \"none\""
+              },
+              "description": "Whether a paragraph begins two letters in. `auto`: where it is Chinese.",
+              "default": "\"auto\"",
+              "fieldName": "indent"
+            },
+            {
+              "name": "tap-zones",
+              "type": {
+                "text": "\"sides\" | \"forward\" | \"off\""
+              },
+              "description": "What a press at a side does: turn that way, or forward at both.",
+              "default": "\"sides\"",
+              "fieldName": "tapZones"
+            },
+            {
+              "name": "hit",
+              "type": {
+                "text": "number | undefined"
+              },
+              "fieldName": "hit"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "chapters",
+              "type": {
+                "text": "readonly TextChapter[]"
+              },
+              "description": "All chapters, in their order."
+            },
+            {
+              "kind": "field",
+              "name": "onPlaceChange",
+              "type": {
+                "text": "((place: TextPlace) => void) | undefined"
+              },
+              "description": "Called with the place as the reader comes to rest at another."
+            },
+            {
+              "kind": "field",
+              "name": "onProgress",
+              "type": {
+                "text": "((progress: TextProgress) => void) | undefined"
+              },
+              "description": "Called along with it: how far that is."
+            },
+            {
+              "kind": "field",
+              "name": "onNeed",
+              "type": {
+                "text": "((chapter: string) => void) | undefined"
+              },
+              "description": "Called for a chapter that is near and has no `blocks` yet, once until it has."
+            },
+            {
+              "kind": "field",
+              "name": "onPastEnd",
+              "type": {
+                "text": "((way: 1 | -1) => void) | undefined"
+              },
+              "description": "A turn past the last page (1), or before the first (-1)."
+            },
+            {
+              "kind": "field",
+              "name": "layout",
+              "type": {
+                "text": "PagedTextLayout"
+              },
+              "default": "\"page\"",
+              "attribute": "layout"
+            },
+            {
+              "kind": "field",
+              "name": "fontSize",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The size of its letters, in pixels.",
+              "attribute": "font-size"
+            },
+            {
+              "kind": "field",
+              "name": "lineHeight",
+              "type": {
+                "text": "number"
+              },
+              "default": "1.75",
+              "attribute": "line-height"
+            },
+            {
+              "kind": "field",
+              "name": "fontFamily",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "font-family"
+            },
+            {
+              "kind": "field",
+              "name": "measure",
+              "type": {
+                "text": "number"
+              },
+              "description": "The most a line is long, in the width of a letter as wide as it is tall.",
+              "default": "38",
+              "attribute": "measure"
+            },
+            {
+              "kind": "field",
+              "name": "margin",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The least room beside a page, in pixels.",
+              "attribute": "margin"
+            },
+            {
+              "kind": "field",
+              "name": "indent",
+              "type": {
+                "text": "\"auto\" | \"in\" | \"none\""
+              },
+              "description": "Whether a paragraph begins two letters in. `auto`: where it is Chinese.",
+              "default": "\"auto\"",
+              "attribute": "indent"
+            },
+            {
+              "kind": "field",
+              "name": "tapZones",
+              "type": {
+                "text": "\"sides\" | \"forward\" | \"off\""
+              },
+              "description": "What a press at a side does: turn that way, or forward at both.",
+              "default": "\"sides\"",
+              "attribute": "tap-zones"
+            },
+            {
+              "kind": "field",
+              "name": "marks",
+              "type": {
+                "text": "readonly TextMark[] | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "onMarkPress",
+              "type": {
+                "text": "((id: string) => void) | undefined"
+              },
+              "description": "A press on what is marked, with the mark's ID."
+            },
+            {
+              "kind": "field",
+              "name": "hits",
+              "type": {
+                "text": "readonly TextSpan[] | undefined"
+              },
+              "description": "What a search found, and which of it the reader is at."
+            },
+            {
+              "kind": "field",
+              "name": "hit",
+              "type": {
+                "text": "number | undefined"
+              },
+              "attribute": "hit"
+            },
+            {
+              "kind": "field",
+              "name": "spoken",
+              "type": {
+                "text": "TextSpan | undefined"
+              },
+              "description": "What is read aloud now: the pages follow it, but for a while after the reader turned."
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "content",
+              "type": {
+                "text": "((scope: { block: (NonNullable<(NonNullable<(NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown)> extends infer Each ? Each extends unknown ? \"blocks\" extends keyof Each ? Each[\"blocks\"] : undefined : never : never)> extends readonly (infer Each)[] ? Each : unknown) }) => Node | string | null | undefined) | undefined"
+              },
+              "description": "What an entry holds: a function of what the entry is, asked once for each and again only when another function is set. It gives a node, several in a fragment, or text."
+            },
+            {
+              "kind": "method",
+              "name": "turn",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            },
+            {
+              "kind": "method",
+              "name": "goTo",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            },
+            {
+              "kind": "method",
+              "name": "goToShare",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            },
+            {
+              "kind": "method",
+              "name": "getPlace",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            },
+            {
+              "kind": "method",
+              "name": "getProgress",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            },
+            {
+              "kind": "method",
+              "name": "clearSelection",
+              "description": "Core's method of this name; it does nothing until the element is on the page."
+            }
+          ],
+          "events": [
+            {
+              "name": "place-change",
+              "type": {
+                "text": "CustomEvent<{ place: TextPlace }>"
+              },
+              "description": "`onPlaceChange` as an event, for a page that sets no property: dispatched on its element each time PagedText hands a place over, before the `onPlaceChange` set (if any) is called, with the place as the detail; it bubbles."
+            },
+            {
+              "name": "reading-progress",
+              "type": {
+                "text": "CustomEvent<{ progress: TextProgress }>"
+              },
+              "description": "`onProgress` as an event, for a page that sets no property: dispatched on its element each time PagedText hands a progress over, before the `onProgress` set (if any) is called, with the progress as the detail; it bubbles."
+            },
+            {
+              "name": "need-chapter",
+              "type": {
+                "text": "CustomEvent<{ chapter: string }>"
+              },
+              "description": "`onNeed` as an event, for a page that sets no property: dispatched on its element each time PagedText hands a chapter over, before the `onNeed` set (if any) is called, with the chapter as the detail; it bubbles."
+            },
+            {
+              "name": "past-end",
+              "type": {
+                "text": "CustomEvent<{ way: 1 | -1 }>"
+              },
+              "description": "`onPastEnd` as an event, for a page that sets no property: dispatched on its element each time PagedText hands a way over, before the `onPastEnd` set (if any) is called, with the way as the detail; it bubbles."
+            },
+            {
+              "name": "mark-press",
+              "type": {
+                "text": "CustomEvent<{ id: string }>"
+              },
+              "description": "`onMarkPress` as an event, for a page that sets no property: dispatched on its element each time PagedText hands a id over, before the `onMarkPress` set (if any) is called, with the id as the detail; it bubbles."
+            },
+            {
+              "name": "middle",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "PagedText's `middle`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiPagedTextElement",
+          "declaration": {
+            "name": "WuiPagedTextElement",
+            "module": "dist/paged-text.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-paged-text",
+          "declaration": {
+            "name": "WuiPagedTextElement",
+            "module": "dist/paged-text.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/pagination.js",
       "declarations": [
         {
@@ -12786,6 +13765,63 @@
           "declaration": {
             "name": "WuiPaginationElement",
             "module": "dist/pagination.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/playing-mark.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiPlayingMarkElement",
+          "description": "PlayingMark, upgraded in place.",
+          "tagName": "wui-playing-mark",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "paused",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it stands still.",
+              "fieldName": "paused"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "paused",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it stands still.",
+              "attribute": "paused"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiPlayingMarkElement",
+          "declaration": {
+            "name": "WuiPlayingMarkElement",
+            "module": "dist/playing-mark.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-playing-mark",
+          "declaration": {
+            "name": "WuiPlayingMarkElement",
+            "module": "dist/playing-mark.js"
           }
         }
       ]
@@ -14068,6 +15104,138 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/reader-progress.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiReaderProgressElement",
+          "description": "ReaderProgress, upgraded in place.",
+          "tagName": "wui-reader-progress",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "description": "How far of all the reader is, 0 to 1.",
+              "fieldName": "value"
+            },
+            {
+              "name": "chapter",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Which chapter it is.",
+              "fieldName": "chapter"
+            },
+            {
+              "name": "remaining",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What is left, in words (\"12 minutes left in this chapter\").",
+              "fieldName": "remaining"
+            },
+            {
+              "name": "quiet",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Only the thread is left: while the reader reads undisturbed.",
+              "fieldName": "quiet"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "description": "How far of all the reader is, 0 to 1.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "formatValue",
+              "type": {
+                "text": "((value: number) => string) | undefined"
+              },
+              "description": "What stands at a share of all: the name of its chapter."
+            },
+            {
+              "kind": "field",
+              "name": "onSeek",
+              "type": {
+                "text": "((value: number) => void) | undefined"
+              },
+              "description": "The line was let go at a share of all. Without it, it cannot be pulled."
+            },
+            {
+              "kind": "field",
+              "name": "chapter",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Which chapter it is.",
+              "attribute": "chapter"
+            },
+            {
+              "kind": "field",
+              "name": "remaining",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What is left, in words (\"12 minutes left in this chapter\").",
+              "attribute": "remaining"
+            },
+            {
+              "kind": "field",
+              "name": "quiet",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Only the thread is left: while the reader reads undisturbed.",
+              "attribute": "quiet"
+            }
+          ],
+          "events": [
+            {
+              "name": "seek-share",
+              "type": {
+                "text": "CustomEvent<{ value: number }>"
+              },
+              "description": "`onSeek` as an event, for a page that sets no property: dispatched on its element each time ReaderProgress hands a value over, before the `onSeek` set (if any) is called, with the value as the detail; it bubbles."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiReaderProgressElement",
+          "declaration": {
+            "name": "WuiReaderProgressElement",
+            "module": "dist/reader-progress.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-reader-progress",
+          "declaration": {
+            "name": "WuiReaderProgressElement",
+            "module": "dist/reader-progress.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/scroll-area.js",
       "declarations": [
         {
@@ -14136,8 +15304,24 @@
               "type": {
                 "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined"
               },
-              "description": "With `axis=\"x\"`, a lane: its children stand side by side, this far apart (a step of the spacing scale), those out of sight cost nothing to draw, and the arrow keys go from one to the next.",
+              "description": "With `axis=\"x\"`, a lane: its children stand side by side, this far apart (a step of the spacing scale), and the arrow keys go from one to the next.",
               "fieldName": "gap"
+            },
+            {
+              "name": "inset-block",
+              "type": {
+                "text": "SpacingInset | undefined"
+              },
+              "description": "The room over and under the items of a lane, a step of the spacing scale or two: for their shadows and focus rings, which are cut at its edge.",
+              "fieldName": "insetBlock"
+            },
+            {
+              "name": "item-height",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "About how tall the items of a lane are, pixels or a CSS length: those out of sight are then left undrawn and keep that room, so that a long lane costs what a short one does and its height is steady.",
+              "fieldName": "itemHeight"
             },
             {
               "name": "item-width",
@@ -14283,8 +15467,26 @@
               "type": {
                 "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined"
               },
-              "description": "With `axis=\"x\"`, a lane: its children stand side by side, this far apart (a step of the spacing scale), those out of sight cost nothing to draw, and the arrow keys go from one to the next.",
+              "description": "With `axis=\"x\"`, a lane: its children stand side by side, this far apart (a step of the spacing scale), and the arrow keys go from one to the next.",
               "attribute": "gap"
+            },
+            {
+              "kind": "field",
+              "name": "insetBlock",
+              "type": {
+                "text": "SpacingInset | undefined"
+              },
+              "description": "The room over and under the items of a lane, a step of the spacing scale or two: for their shadows and focus rings, which are cut at its edge.",
+              "attribute": "inset-block"
+            },
+            {
+              "kind": "field",
+              "name": "itemHeight",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "About how tall the items of a lane are, pixels or a CSS length: those out of sight are then left undrawn and keep that room, so that a long lane costs what a short one does and its height is steady.",
+              "attribute": "item-height"
             },
             {
               "kind": "field",
@@ -14900,6 +16102,14 @@
               "fieldName": "overscan"
             },
             {
+              "name": "current",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The entry the reader is at, by its ID: its section is open, and the shelf opens with it in the middle of the view.",
+              "fieldName": "current"
+            },
+            {
               "name": "label",
               "type": {
                 "text": "string | undefined"
@@ -14985,6 +16195,15 @@
                 "text": "number | undefined"
               },
               "attribute": "overscan"
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The entry the reader is at, by its ID: its section is open, and the shelf opens with it in the middle of the view.",
+              "attribute": "current"
             },
             {
               "kind": "field",
@@ -15762,6 +16981,240 @@
           "declaration": {
             "name": "WuiSpacerElement",
             "module": "dist/spacer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/sparkline.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiSparklineElement",
+          "description": "Sparkline, upgraded in place.",
+          "tagName": "wui-sparkline",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "values",
+              "type": {
+                "text": "readonly number[]"
+              },
+              "description": "The values, in even steps, the oldest first.",
+              "fieldName": "values"
+            },
+            {
+              "name": "labels",
+              "type": {
+                "text": "readonly string[] | undefined"
+              },
+              "description": "What each value is of: a day, a month. Read with it.",
+              "fieldName": "labels"
+            },
+            {
+              "name": "shape",
+              "type": {
+                "text": "\"line\" | \"step\""
+              },
+              "default": "\"line\"",
+              "fieldName": "shape"
+            },
+            {
+              "name": "interactive",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether a press or the arrow keys read its points.",
+              "default": "false",
+              "fieldName": "interactive"
+            },
+            {
+              "name": "target",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "A value that is waited for: a dashed line.",
+              "fieldName": "target"
+            },
+            {
+              "name": "target-step",
+              "type": {
+                "text": "number"
+              },
+              "description": "What a moved target is a whole number of.",
+              "default": "1",
+              "fieldName": "targetStep"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What it shows, for a screen reader.",
+              "fieldName": "label"
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "description": "How tall it is, in pixels.",
+              "default": "48",
+              "fieldName": "height"
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "\"default\" | \"primary\" | \"success\" | \"warning\" | \"destructive\""
+              },
+              "description": "Its colour: how what it shows is.",
+              "default": "\"default\"",
+              "fieldName": "color"
+            },
+            {
+              "name": "filled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A faint ground under its line.",
+              "fieldName": "filled"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "values",
+              "type": {
+                "text": "readonly number[]"
+              },
+              "description": "The values, in even steps, the oldest first.",
+              "attribute": "values"
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "readonly string[] | undefined"
+              },
+              "description": "What each value is of: a day, a month. Read with it.",
+              "attribute": "labels"
+            },
+            {
+              "kind": "field",
+              "name": "shape",
+              "type": {
+                "text": "\"line\" | \"step\""
+              },
+              "default": "\"line\"",
+              "attribute": "shape"
+            },
+            {
+              "kind": "field",
+              "name": "interactive",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether a press or the arrow keys read its points.",
+              "default": "false",
+              "attribute": "interactive"
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "A value that is waited for: a dashed line.",
+              "attribute": "target"
+            },
+            {
+              "kind": "field",
+              "name": "targetStep",
+              "type": {
+                "text": "number"
+              },
+              "description": "What a moved target is a whole number of.",
+              "default": "1",
+              "attribute": "target-step"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What it shows, for a screen reader.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "formatValue",
+              "type": {
+                "text": "((value: number) => string) | undefined"
+              },
+              "description": "A value as text."
+            },
+            {
+              "kind": "field",
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "description": "How tall it is, in pixels.",
+              "default": "48",
+              "attribute": "height"
+            },
+            {
+              "kind": "field",
+              "name": "color",
+              "type": {
+                "text": "\"default\" | \"primary\" | \"success\" | \"warning\" | \"destructive\""
+              },
+              "description": "Its colour: how what it shows is.",
+              "default": "\"default\"",
+              "attribute": "color"
+            },
+            {
+              "kind": "field",
+              "name": "filled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A faint ground under its line.",
+              "attribute": "filled"
+            }
+          ],
+          "events": [
+            {
+              "name": "targetChange",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "Sparkline's `targetChange`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiSparklineElement",
+          "declaration": {
+            "name": "WuiSparklineElement",
+            "module": "dist/sparkline.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-sparkline",
+          "declaration": {
+            "name": "WuiSparklineElement",
+            "module": "dist/sparkline.js"
           }
         }
       ]
@@ -19026,6 +20479,13 @@
                 "text": "CustomEvent<unknown>"
               },
               "description": "VirtualList's `reachEnd`, dispatched on its element; it bubbles. The detail is what Core reports with it."
+            },
+            {
+              "name": "reorder",
+              "type": {
+                "text": "CustomEvent<unknown>"
+              },
+              "description": "VirtualList's `reorder`, dispatched on its element; it bubbles. The detail is what Core reports with it."
             }
           ]
         }

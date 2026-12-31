@@ -244,12 +244,13 @@
   }
   @container wui-feed-card (width < 16rem) {
     /* Several buttons and the facts have no room beside each other. */
-    .wui-feed-card > :where(.wui-feed-card__facts, [slot="facts"]) {
+    .wui-feed-card:has(> :is(.wui-feed-card__actions, [slot="actions"]) > :nth-child(2))
+      > :where(.wui-feed-card__facts, [slot="facts"]) {
       grid-column-end: -1;
     }
     .wui-feed-card:not(.wui-feed-card--row)
       > :where(.wui-feed-card__facts, [slot="facts"])
-      ~ :where(.wui-feed-card__actions, [slot="actions"]) {
+      ~ :where(.wui-feed-card__actions, [slot="actions"]):has(> :nth-child(2)) {
       grid-area: 8 / 1 / 9 / -1;
       justify-self: stretch;
       justify-content: space-between;

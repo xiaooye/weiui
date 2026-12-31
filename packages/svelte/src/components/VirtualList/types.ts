@@ -1,12 +1,13 @@
 // Generated from packages/core/src/blueprint/components/virtual-list.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated efb9f2ab5135f5b7
-import type { RowKey, VirtualItem } from "@weiui/core";
+// @generated 5af5496fb091189f
+import type { lastMove, RowKey, VirtualItem } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
 /**
  * A list of hundreds or thousands of rows, of which only those near the view are on the page. It
- * stands in a ScrollArea.
+ * stands in a ScrollArea. Listened to, `reorder` lets a row be dragged by the `handle` of its
+ * ListItem.
  */
 export interface VirtualListProps
   extends Omit<
@@ -25,6 +26,7 @@ export interface VirtualListProps
     | "overscan"
     | "label"
     | "onReachEnd"
+    | "onReorder"
   > {
   /** How many rows there are. */
   count: number;
@@ -63,6 +65,7 @@ export interface VirtualListProps
   /** What the rows are, for a screen reader. */
   label?: string;
   onReachEnd?: () => void;
+  onReorder?: (detail: ReturnType<typeof lastMove>) => void;
   /** The content. */
   children?: Snippet<
     [

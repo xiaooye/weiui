@@ -291,6 +291,8 @@ import { Button, Menu, MenuContent, MenuTrigger } from "@weiui/react";
 
 操作很多时可以收起：`moreAfter={7}` 让第七行变成“更多”，其余的在下一步里，会删除内容的排在最后。
 
+`actions` 里的 `actions` 可以是函数，打开那一步时才调用；返回 `undefined` 时显示“正在加载”。`closeOnSelect: false` 让菜单选后不关，适合连续勾选。`step` 和 `onStepChange` 把当前步骤交给页面，页面的返回键就能退一步。`MenuContent` 的 `wholeTitle` 完整显示长标题。离站链接带 ↗。宽窗口里过长的菜单自己滚动。
+
 ### 条目菜单
 
 用 `MenuContextTrigger` 包住菜单所属的内容，例如一张卡片或一行。右键在指针处打开菜单，长按（520 毫秒）在手指处打开，菜单键或 Shift+F10 在焦点处打开。其中的文本输入框仍使用浏览器自带的菜单。请为同一个菜单保留可见的 `MenuTrigger`：不是每个人都能长按，也不是每个人都知道可以长按。

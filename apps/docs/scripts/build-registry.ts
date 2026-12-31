@@ -106,6 +106,10 @@ const CATEGORY_MAP: Record<string, string> = {
   Spinner: "feedback",
   // display
   Collapse: "display",
+  Lyrics: "display",
+  MediaBar: "display",
+  PlayingMark: "display",
+  Sparkline: "display",
   Accordion: "display",
   Avatar: "display",
   AvatarGroup: "display",
@@ -123,7 +127,9 @@ const CATEGORY_MAP: Record<string, string> = {
   CommentThread: "display",
   HeroCard: "display",
   MediaViewer: "display",
+  PagedText: "display",
   PosterCard: "display",
+  ReaderProgress: "display",
   Shelf: "display",
   // layout
   AppShell: "layout",

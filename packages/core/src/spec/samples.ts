@@ -30,20 +30,25 @@ import {
   createInputOTPController,
   createListGroupController,
   createListItemController,
+  createLyricsController,
+  createMediaBarController,
   createMediaViewerController,
   createMenuController,
   createMultiSelectController,
+  createPagedTextController,
   createPaginationController,
   createPopoverController,
   createProseController,
   createRadioGroupController,
   createRatingController,
+  createReaderProgressController,
   createScrollAreaController,
   createSelectController,
   createShelfController,
   createSidebarController,
   createSidebarSubmenuController,
   createSliderController,
+  createSparklineController,
   createSpeedDialController,
   createSplitterController,
   createStepperController,
@@ -77,6 +82,16 @@ export type { AnySample, ControllerSample, PartArgs, PartMethod } from "./sample
  * (`src/ai/<group>/spec-samples.ts`) and are spread in at the end.
  */
 
+const LYRICS = [
+  {
+    text: "One two",
+    at: 1,
+    words: [
+      { text: "One ", at: 1 },
+      { text: "two", at: 2 },
+    ],
+  },
+] as const;
 const MENU_ACTIONS = [
   { id: "save", label: "Save", checked: true },
   { id: "site", label: "Site", href: "https://example.com" },
@@ -543,6 +558,25 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
     variants: { disabled: () => createInputOTPController({ disabled: true }) },
     args: { getSlotProps: [[0], [2], [5]] },
   }),
+  Lyrics: sample({
+    create: () => createLyricsController({ lines: LYRICS, position: 1, rate: 0, onSeek: () => {} }),
+    variants: { still: () => createLyricsController({ lines: [{ text: "One" }] }) },
+    args: { getLineProps: [[LYRICS[0]]] },
+  }),
+  MediaBar: sample({ create: () => createMediaBarController({ position: 3, duration: 60 }) }),
+  Sparkline: sample({
+    create: () => createSparklineController({ values: [3, 1, 2], label: "Price" }),
+    variants: {
+      interactive: () =>
+        createSparklineController({
+          values: [3, 1, 2],
+          interactive: true,
+          target: 1,
+          onTargetChange: () => {},
+        }),
+      waiting: () => createSparklineController({ values: [3, 1, 2], target: 1 }),
+    },
+  }),
   ListGroup: sample({
     create: () => createListGroupController({ id: "g", labelled: true }),
     variants: { unnamed: () => createListGroupController({ id: "g" }) },
@@ -956,6 +990,44 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
       getTriggerProps: (c) => c.getRows().map((row) => [row.section]),
     },
   }),
+  PagedText: sample({
+    create: () =>
+      createPagedTextController({
+        chapters: [
+          {
+            id: "1",
+            title: "Fog",
+            blocks: [
+              { id: "a", text: "It froze in one night." },
+              { id: "b", kind: "picture", src: "a.webp", ratio: 1.5 },
+            ],
+          },
+          { id: "2", failed: true },
+        ],
+      }),
+    variants: {
+      scroll: () => createPagedTextController({ chapters: [{ id: "1" }], layout: "scroll" }),
+    },
+    args: {
+      getChapterProps: (c) => c.getChapters().map((chapter) => [chapter]),
+      getContentProps: (c) => c.getChapters().map((chapter) => [chapter]),
+      getRetryProps: (c) => c.getChapters().map((chapter) => [chapter]),
+      getBlockProps: (c) =>
+        c
+          .getChapters()
+          .flatMap(({ blocks = [] }) => blocks.map((block): [typeof block] => [block])),
+      getPictureProps: (c) =>
+        c
+          .getChapters()
+          .flatMap(({ blocks = [] }) => blocks.map((block): [typeof block] => [block])),
+      getSelectionProps: [[{ text: "froze", spans: [], left: 10, top: 10, bottom: 30 }]],
+    },
+  }),
+  ReaderProgress: sample({
+    create: () => createReaderProgressController({ value: 0.4, onSeek: () => {} }),
+    states: { pulled: (c) => hear(c.getLineProps(), "input", { target: { value: "700" } }) },
+    variants: { still: () => createReaderProgressController({ value: 0.4 }) },
+  }),
   MediaViewer: sample({
     create: () =>
       createMediaViewerController({
@@ -979,6 +1051,7 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
       getPictureProps: (c) => c.getThumbs().map((page) => [page]),
       getRetryProps: (c) => c.getThumbs().map((page) => [page]),
       getThumbProps: (c) => c.getThumbs().map((page) => [page]),
+      getCellProps: (c) => c.getCells().map((page) => [page]),
       getSpaceProps: [["before"], ["after"]],
     },
   }),

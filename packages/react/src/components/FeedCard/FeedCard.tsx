@@ -1,11 +1,12 @@
 // Generated from packages/core/src/blueprint/components/feed-card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated cf74e6a98b25088f
+// @generated 0b3d61573fa0a2d7
 "use client";
 import {
   cssLength,
   type FeedCardController,
   feedCardStrings as feedCardDefaults,
   type ListItemAction,
+  spacingInset,
 } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
@@ -63,6 +64,7 @@ export interface FeedCardProps
     | "mediaWidth"
     | "onSelect"
     | "onTextOpenChange"
+    | "padding"
     | "plain"
     | "progress"
     | "read"
@@ -146,6 +148,11 @@ export interface FeedCardProps
   progress?: number;
   /** Small text at its foot; the `facts` slot can stand in for it. */
   facts?: string | ReactNode;
+  /**
+   * The room between its edges and what it holds, on every side: a step of the spacing scale
+   * (`--wui-spacing-<step>`). Unset: its own.
+   */
+  padding?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
   /** Whether it was opened before: its title is fainter. */
   read?: boolean;
   /** A color that shines over it from its corner: its site's. */
@@ -211,6 +218,7 @@ export const FeedCard = /* @__PURE__ */ Object.assign(
       mediaLabel,
       progress,
       facts,
+      padding,
       read = false,
       tint,
       density: suppliedDensity,
@@ -262,6 +270,7 @@ export const FeedCard = /* @__PURE__ */ Object.assign(
     }, [controller, effect1]);
     const setRef = useMemo(() => mergeRefs<HTMLElement>(ref, elementRef), [ref]);
     const wuiFeedCardMediaStyle = cssLength(mediaWidth);
+    const wuiFeedCardPadStyle = spacingInset(padding);
     return (
       <FeedCardContext.Provider value={{ controller }}>
         <article
@@ -276,6 +285,9 @@ export const FeedCard = /* @__PURE__ */ Object.assign(
                 : { "--wui-feed-card-media": wuiFeedCardMediaStyle }),
               ...(titleRoom === undefined ? {} : { "--wui-feed-card-title-room": titleRoom }),
               ...(tint === undefined ? {} : { "--wui-feed-card-tint": tint }),
+              ...(wuiFeedCardPadStyle === undefined
+                ? {}
+                : { "--wui-feed-card-pad": wuiFeedCardPadStyle }),
             },
           })}
           className={cn(
@@ -326,52 +338,64 @@ export const FeedCard = /* @__PURE__ */ Object.assign(
               {...domProps<ComponentPropsWithoutRef<"a">>(controller.getLinkProps())}
               className={cn("wui-list-item__link", "wui-feed-card__title")}
             >
-              <span
-                {...domProps<ComponentPropsWithoutRef<"span">>(
-                  controller.getTitleProps(headingLevel),
-                  {
-                    style: {
-                      ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
-                    } as CSSProperties,
-                  },
-                )}
-                className={cn("wui-feed-card__words", titleLines != null && "wui-lines")}
-              >
-                {title ?? title}
-              </span>
-              {read ? (
+              {title != null || title != null ? (
                 <>
-                  {" "}
-                  <span className="wui-sr-only">{feedCardStrings.read}</span>
+                  <span
+                    {...domProps<ComponentPropsWithoutRef<"span">>(
+                      controller.getTitleProps(headingLevel),
+                      {
+                        style: {
+                          ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
+                        } as CSSProperties,
+                      },
+                    )}
+                    className={cn("wui-feed-card__words", titleLines != null && "wui-lines")}
+                  >
+                    {title ?? title}
+                  </span>
+                  {read ? (
+                    <>
+                      {" "}
+                      <span className="wui-sr-only">{feedCardStrings.read}</span>
+                    </>
+                  ) : null}
                 </>
-              ) : null}
+              ) : (
+                <span className="wui-sr-only">{feedCardStrings.open}</span>
+              )}
             </a>
           ) : controller.getElement() === "button" ? (
             <button
               {...domProps<ComponentPropsWithoutRef<"button">>(controller.getLinkProps())}
               className={cn("wui-list-item__link", "wui-feed-card__title")}
             >
-              <span
-                {...domProps<ComponentPropsWithoutRef<"span">>(
-                  controller.getTitleProps(headingLevel),
-                  {
-                    style: {
-                      ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
-                    } as CSSProperties,
-                  },
-                )}
-                className={cn("wui-feed-card__words", titleLines != null && "wui-lines")}
-              >
-                {title ?? title}
-              </span>
-              {read ? (
+              {title != null || title != null ? (
                 <>
-                  {" "}
-                  <span className="wui-sr-only">{feedCardStrings.read}</span>
+                  <span
+                    {...domProps<ComponentPropsWithoutRef<"span">>(
+                      controller.getTitleProps(headingLevel),
+                      {
+                        style: {
+                          ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
+                        } as CSSProperties,
+                      },
+                    )}
+                    className={cn("wui-feed-card__words", titleLines != null && "wui-lines")}
+                  >
+                    {title ?? title}
+                  </span>
+                  {read ? (
+                    <>
+                      {" "}
+                      <span className="wui-sr-only">{feedCardStrings.read}</span>
+                    </>
+                  ) : null}
                 </>
-              ) : null}
+              ) : (
+                <span className="wui-sr-only">{feedCardStrings.open}</span>
+              )}
             </button>
-          ) : (
+          ) : title != null || title != null ? (
             <div className={cn("wui-list-item__name", "wui-feed-card__title")}>
               <span
                 {...domProps<ComponentPropsWithoutRef<"span">>(
@@ -393,7 +417,7 @@ export const FeedCard = /* @__PURE__ */ Object.assign(
                 </>
               ) : null}
             </div>
-          )}
+          ) : null}
           {avatar != null ? <div className="wui-feed-card__avatar">{avatar}</div> : null}
           {byline != null || author != null || source != null || time != null ? (
             <div className="wui-feed-card__byline">

@@ -90,6 +90,10 @@ export const mediaViewer = blueprint({
     rtl: asProp(),
     coverAlone: asProp(),
     preload: asProp(),
+    panes: asProp(),
+    scale: asModel(),
+    stripStep: asProp(),
+    overview: asModel({ current: call("isOverview") }),
     playing: asModel({ current: call("isPlaying") }),
     interval: asProp(),
     tapSides: asProp(),
@@ -119,6 +123,10 @@ export const mediaViewer = blueprint({
           type: "boolean",
           description: "Shows a line to go along all pictures on, for more than a few.",
         },
+        pages: {
+          type: "boolean",
+          description: "Shows the button that opens the grid of all pictures.",
+        },
         slideshow: {
           type: "boolean",
           description: "Shows the button that has it go on by itself.",
@@ -127,6 +135,11 @@ export const mediaViewer = blueprint({
       effects: [
         { while: true, beforePaint: true, run: call("observe", element("self")) },
         { follows: call("getRevision"), beforePaint: true, run: call("rendered") },
+        {
+          while: call("isOverview"),
+          beforePaint: true,
+          run: call("observeOverview", element("overview")),
+        },
       ],
       children: [
         el("div", { part: "backdrop", class: ["wui-media-viewer__backdrop"], children: [] }),
@@ -138,17 +151,23 @@ export const mediaViewer = blueprint({
               call("isStrip"),
               [
                 el("div", {
-                  part: "space",
-                  args: ["before"],
-                  class: ["wui-media-viewer__space"],
-                  children: [],
-                }),
-                each(call("getPages"), "page", [frame], get(page, "key")),
-                el("div", {
-                  part: "space",
-                  args: ["after"],
-                  class: ["wui-media-viewer__space"],
-                  children: [],
+                  part: "column",
+                  class: ["wui-media-viewer__column"],
+                  children: [
+                    el("div", {
+                      part: "space",
+                      args: ["before"],
+                      class: ["wui-media-viewer__space"],
+                      children: [],
+                    }),
+                    each(call("getPages"), "page", [frame], get(page, "key")),
+                    el("div", {
+                      part: "space",
+                      args: ["after"],
+                      class: ["wui-media-viewer__space"],
+                      children: [],
+                    }),
+                  ],
                 }),
               ],
               [
@@ -199,6 +218,13 @@ export const mediaViewer = blueprint({
                   children: [slot({ name: "actions", scope })],
                 }),
               ]),
+            ]),
+            when(prop("pages"), [
+              el("button", {
+                part: "pages",
+                class: ["wui-media-viewer__button"],
+                children: ["▦"],
+              }),
             ]),
             when(prop("slideshow"), [
               el("button", {
@@ -289,6 +315,55 @@ export const mediaViewer = blueprint({
             ]),
           ],
         }),
+        when(call("isOverview"), [
+          el("div", {
+            part: "overview",
+            ref: "overview",
+            class: ["wui-media-viewer__overview"],
+            children: [
+              el("div", {
+                part: "cells",
+                class: ["wui-media-viewer__cells"],
+                children: [
+                  each(
+                    call("getCells"),
+                    "place",
+                    [
+                      el("button", {
+                        part: "cell",
+                        args: [item("place")],
+                        class: ["wui-media-viewer__cell"],
+                        children: [
+                          when(
+                            slotted("cell"),
+                            [slot({ name: "cell", scope: scopeOf(item("place")) })],
+                            [
+                              when(defined(get(get(item("place"), "item"), "thumbnail")), [
+                                el("img", {
+                                  attrs: {
+                                    src: get(get(item("place"), "item"), "thumbnail"),
+                                    alt: "",
+                                    decoding: "async",
+                                  },
+                                  children: [],
+                                }),
+                              ]),
+                            ],
+                          ),
+                          el("span", {
+                            class: ["wui-media-viewer__number"],
+                            children: [text(call("getCellNumber", item("place")))],
+                          }),
+                        ],
+                      }),
+                    ],
+                    get(item("place"), "key"),
+                  ),
+                ],
+              }),
+            ],
+          }),
+        ]),
       ],
     },
   },

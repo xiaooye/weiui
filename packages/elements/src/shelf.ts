@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/shelf.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 913f10a3a42a4969
+// @generated d58ef8c361c1a087
 import { readDirection, type ShelfController, type ShelfSection } from "@weiui/core";
 import { createShelfController } from "@weiui/core/controllers";
 import { ctx } from "./runtime/context.js";
@@ -43,7 +43,7 @@ const family: Family = {
         "1",
         { m: ["div", "root", 1] },
         (node: Element) => {
-          w(x, node, x.c.getRootProps?.(), ["wui-virtual-list", "wui-shelf"]);
+          w(x, node, x.c.getRootProps?.(), ["wui-virtual-list"]);
         },
         (pl: Place) => {
           const each1 = (x: X, pl: Place, k: string, of: unknown): void =>
@@ -201,6 +201,7 @@ const family: Family = {
       gap: [4, 16],
       estimateSize: [16],
       overscan: [4],
+      current: [2],
       label: [2],
       headingLevel: [4, 2],
       content: [16],
@@ -244,6 +245,7 @@ const family: Family = {
         return x.p("estimateSize");
       },
       overscan: () => x.p("overscan"),
+      current: () => x.p("current"),
       label: () => x.p("label"),
       onReachEnd: (d?: unknown) => x.emit("reachEnd", d),
       area: () => ctx(x, "wui-scroll-area"),
@@ -277,6 +279,12 @@ export class WuiShelfElement extends WuiElement<WuiShelfEventMap> {
   declare estimateSize: ((width: number) => number) | undefined;
 
   declare overscan: number | undefined;
+
+  /**
+   * The entry the reader is at, by its ID: its section is open, and the shelf opens with it in
+   * the middle of the view.
+   */
+  declare current: string | undefined;
 
   declare label: string | undefined;
 

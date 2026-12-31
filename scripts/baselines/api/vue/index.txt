@@ -103,6 +103,9 @@ Link	value
 List	value
 ListGroup	value
 ListItem	value
+Lyrics	value
+LyricsLine	type
+MediaBar	value
 MediaViewer	value
 Menu	value
 MenuCheckboxItem	value
@@ -116,7 +119,9 @@ MenuSeparator	value
 MenuTrigger	value
 MultiSelect	value
 MultiSelectList	value
+PagedText	value
 Pagination	value
+PlayingMark	value
 Popover	value
 PopoverArrow	value
 PopoverClose	value
@@ -131,6 +136,8 @@ ROOM_SIZES	value
 RadioGroup	value
 RadioGroupItem	value
 Rating	value
+ReaderProgress	value
+ReorderMove	type
 RoomSize	type
 ScrollArea	value
 ScrollPlace	type
@@ -155,6 +162,7 @@ Slider	value
 SliderMark	value
 Spacer	value
 SpacingInset	type
+Sparkline	value
 SpeedDial	value
 SpeedDialAction	value
 SpeedDialMenu	value
@@ -196,6 +204,7 @@ WeiUIConfig	type
 WeiUIProvider	value
 appShellPart	value
 appShellParts	value
+formatClock	value
 imagePart	value
 partProps	value
 scrollViewportOf	value

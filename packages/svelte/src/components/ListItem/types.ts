@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8da76112bb568dc1
+// @generated 5709b2d3a70fa8c3
 import type { ListItemAction, ListItemChoice } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -26,6 +26,7 @@ export interface ListItemProps
     | "title"
     | "description"
     | "value"
+    | "handle"
     | "arrived"
     | "chevron"
     | "titleLines"
@@ -91,6 +92,11 @@ export interface ListItemProps
    * in for it, for `checked` and for `chevron`.
    */
   value?: string;
+  /**
+   * A handle at its end that moves it, in a List with `onReorder`: held by a finger or a mouse,
+   * or with the arrow keys on it.
+   */
+  handle?: boolean;
   /**
    * The reader came for it, from a link or a search: it is scrolled into view and marked for a
    * moment, each time this turns true.

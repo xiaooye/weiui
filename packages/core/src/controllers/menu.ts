@@ -68,8 +68,14 @@ export interface MenuAction<Icon = any> {
   disabledReason?: string;
   /** Where it leads: it is a link then. */
   href?: string;
-  /** What choosing it goes on to: a next step in the same menu, with a way back. */
-  actions?: readonly MenuAction<Icon>[];
+  /**
+   * What choosing it goes on to: a next step in the same menu, with a way back. A function is asked
+   * only once the step is open, each time the menu is drawn; `undefined` from it says they are still
+   * coming.
+   */
+  actions?: readonly MenuAction<Icon>[] | (() => readonly MenuAction<Icon>[] | undefined);
+  /** Whether choosing it closes the menu: off for several in a row. @default true */
+  closeOnSelect?: boolean;
   /** What choosing it does: called before the menu's own `onAction`. */
   onSelect?: () => void;
 }
@@ -78,8 +84,10 @@ export interface MenuActionRow<Action extends MenuAction = MenuAction> {
   key: string;
   /** Its place among the rows. */
   index: number;
-  /** The way back to the step before, or an action. */
-  kind: "back" | "link" | "action";
+  /** The way back to the step before, an action, or a line that says actions are coming. */
+  kind: "back" | "link" | "action" | "loading";
+  /** Whether it leads off the site. */
+  external: boolean;
   label: string;
   /** What stands under its label: why it cannot be chosen, else its description. */
   help: string | undefined;
@@ -99,6 +107,10 @@ export interface MenuOptions<Action extends MenuAction = MenuAction>
   actions?: Live<readonly Action[] | undefined>;
   /** Called with one of `actions` as it is chosen, after its own `onSelect`; not for a next step. */
   onAction?: (action: Action) => void;
+  /** The step it is at, for an owner that holds it: the ids gone into, outermost first. */
+  step?: Live<readonly string[] | undefined>;
+  /** Called with the step a press asks for, further in or back. */
+  onStepChange?: (step: readonly string[]) => void;
   /** @remarks Wraps keyboard focus from the last enabled menu item to the first and vice versa. */
   loop?: boolean;
   /**
@@ -305,6 +317,9 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
     ];
   };
 
+  /** The step a press asks for, while what follows from it is worked out before its owner has it. */
+  let ahead: readonly string[] | undefined;
+  const getStep = () => ahead ?? live(options.step) ?? store.getState().step;
   /* A menu given as data: the rows of the step it is at. */
   let made:
     | {
@@ -317,17 +332,23 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
   const getActionRows = (): readonly MenuActionRow<Action>[] => {
     const from = live(options.actions);
     if (from === undefined) return NO_ROWS;
-    const { step } = store.getState();
+    const step = getStep();
     const most = live(options.moreAfter);
     if (made?.from === from && made.step === step && made.most === most) return made.rows;
     let actions = folded(from, most);
     let into: Action | undefined;
+    /** What is asked for as it is drawn is asked anew each time. */
+    let asked = false;
+    let coming = false;
     for (const id of step) {
       const next = actions.find((action) => action.id === id);
       // Its owner has taken it away meanwhile: as far as there still is something.
       if (!next?.actions) break;
       into = next;
-      actions = next.actions as readonly Action[];
+      asked ||= typeof next.actions === "function";
+      const given = typeof next.actions === "function" ? next.actions() : next.actions;
+      coming = given === undefined;
+      actions = (given ?? []) as readonly Action[];
       // What was over is not folded once more: it all shows, and scrolls.
       if (id !== MORE) actions = folded(actions, most);
     }
@@ -340,10 +361,22 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
             label: into.label,
             help: undefined,
             parted: false,
+            external: false,
             action: undefined,
           },
         ]
       : [];
+    if (coming)
+      rows.push({
+        key: "loading",
+        index: rows.length,
+        kind: "loading",
+        label: text.strings().loading,
+        help: undefined,
+        parted: true,
+        external: false,
+        action: undefined,
+      });
     for (const [at, action] of actions.entries())
       rows.push({
         key: `action:${action.id}`,
@@ -352,19 +385,20 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
         label: action.label,
         help: (action.disabled && action.disabledReason) || action.description,
         parted: at === 0 ? into !== undefined : action.group !== actions[at - 1]?.group,
+        external: action.href !== undefined && isExternalHref(action.href),
         action,
       });
-    made = { from, step, most, rows };
+    made = asked ? undefined : { from, step, most, rows };
     return rows;
   };
   const isData = () => live(options.actions) !== undefined;
   /** What the keys go through: the rows of its data, or the items written in it. */
   const items = (): readonly CollectionItem[] =>
     isData()
-      ? getActionRows().map(({ key, label, action }) => ({
+      ? getActionRows().map(({ key, kind, label, action }) => ({
           value: key,
           label,
-          disabled: action?.disabled === true && !action.disabledReason,
+          disabled: kind === "loading" || (action?.disabled === true && !action.disabledReason),
         }))
       : collection.items;
   const closedContent = options.closedContent ?? "hidden";
@@ -387,17 +421,23 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
   };
   /** To the step `step`, with the row that `to` is the place of highlighted, or the next after it. */
   const goTo = (step: readonly string[], to: number) => {
-    store.setState({ ...store.getState(), step });
+    if (live(options.step) === undefined) store.setState({ ...store.getState(), step });
+    options.onStepChange?.(step);
+    ahead = step;
     const rows = items();
+    ahead = undefined;
     const found = rows.findIndex((row, index) => index >= to && !row.disabled);
-    highlight(found < 0 ? edge("first") : found);
+    highlight(found < 0 ? 0 : found);
   };
-  const goInto = (action: Action) => goTo([...store.getState().step, action.id], 1);
+  const goInto = (action: Action) => goTo([...getStep(), action.id], 1);
   const goBack = () => {
-    const { step } = store.getState();
+    const step = getStep();
     const left = step[step.length - 1];
-    goTo(step.slice(0, -1), 0);
+    const before = step.slice(0, -1);
+    goTo(before, 0);
+    ahead = before;
     const row = getActionRows().find(({ action }) => action?.id === left);
+    ahead = undefined;
     if (row) highlight(row.index);
   };
   const syncOpen = (open: boolean) =>
@@ -417,7 +457,7 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
     if (open) fromContext = context;
     highlightOnItems = false;
     const onOpen = from ?? (options.highlightOnOpen === "first" ? "first" : undefined);
-    if (open && store.getState().step.length > 0) store.setState({ ...store.getState(), step: [] });
+    if (open && getStep().length > 0) goTo([], 0);
     store.setState({
       ...store.getState(),
       // What the owner holds stays as the owner has it.
@@ -479,7 +519,8 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
   /** Along the line: into the next step of the row highlighted, and back out of this one. */
   const stepKey = (event: WeiUIEvent): boolean => {
     if (!isData()) return false;
-    const { step, highlightedIndex } = store.getState();
+    const { highlightedIndex } = store.getState();
+    const step = getStep();
     const rtl = readDirection(event.currentTarget) === "rtl";
     const action = getActionRows()[highlightedIndex]?.action;
     if (keyIs(event, rtl ? "ArrowLeft" : "ArrowRight") && action?.actions && !action.disabled)
@@ -561,7 +602,7 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
   };
   /** The step `enterStep` last saw. */
   let entered: string | undefined;
-  const getStepKey = () => JSON.stringify(store.getState().step);
+  const getStepKey = () => JSON.stringify(getStep());
 
   return {
     ...baseController(store),
@@ -569,7 +610,7 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
     getActionRows,
     getStepKey,
     startOver: () => {
-      if (store.getState().step.length > 0) goTo([], 0);
+      if (getStep().length > 0) goTo([], 0);
     },
     enterStep: (content) => {
       const step = getStepKey();
@@ -591,7 +632,7 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
         checked,
         disabled: disabled && !told,
         dim: told,
-        closeOnSelect: !told && !actions,
+        closeOnSelect: !told && !actions && action.closeOnSelect !== false,
         onSelect: () => {
           if (told) return;
           if (actions) return goInto(action);

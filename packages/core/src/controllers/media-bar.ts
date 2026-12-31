@@ -7,8 +7,7 @@ import {
 } from "../i18n";
 import { allowsMotion } from "../motion-preference";
 import { formatClock, showPlayTime } from "../play-clock";
-import { pointerTakenIn } from "./shared";
-import { type Live, live } from "./shared";
+import { type Live, live, pointerTakenIn } from "./shared";
 
 export interface MediaBarOptions extends LocalizedOptions<MediaBarStrings> {
   /** Where it was, in seconds, as it last started, stopped or jumped. It goes on by itself. */
@@ -21,6 +20,8 @@ export interface MediaBarOptions extends LocalizedOptions<MediaBarStrings> {
   onPrevious?: () => void;
   /** What a finger that swipes the words towards the start of the line asks for: the next one. */
   onNext?: () => void;
+  /** Called with where a reader puts its line, in seconds. */
+  onSeek?: (seconds: number) => void;
   /** Reads the writing direction an element is laid out in. @default left to right */
   direction?: (element: unknown) => "ltr" | "rtl";
 }
@@ -34,6 +35,8 @@ export interface MediaBarController {
   holdSwipe(words: unknown): () => void;
   /** Keeps `time` at the time gone by. Returns what stops it. */
   holdTime(time: unknown): () => void;
+  /** What its line calls once it is let go. */
+  seek(seconds: number | readonly number[]): void;
   getRootProps(): WeiDOMProps;
 }
 
@@ -64,7 +67,9 @@ export function createMediaBarController(options: MediaBarOptions = {}): MediaBa
       const element = words as HTMLElement | null | undefined;
       const root = element?.parentElement;
       if (!element || typeof root?.addEventListener !== "function") return () => {};
-      let press: { id: number; x: number; y: number; at: number; by: number; set: boolean } | undefined;
+      let press:
+        | { id: number; x: number; y: number; at: number; by: number; set: boolean }
+        | undefined;
       /** Which way it asks for: 1 for the next, -1 for the one before. */
       const wayOf = (by: number) =>
         (by < 0 ? 1 : -1) * (options.direction?.(element) === "rtl" ? -1 : 1);
@@ -147,6 +152,7 @@ export function createMediaBarController(options: MediaBarOptions = {}): MediaBa
         root.removeEventListener("click", click, true);
       };
     },
+    seek: (seconds) => options.onSeek?.(Array.isArray(seconds) ? seconds[0] : (seconds as number)),
     getRootProps: () => ({
       attributes: { ...semanticPart("media-bar", "root"), role: "group" },
     }),

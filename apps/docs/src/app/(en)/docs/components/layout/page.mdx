@@ -429,7 +429,9 @@ In Elements, `anchor`, `follow` and `onPull` are properties, set from a script, 
 
 ### A lane of items
 
-With `axis="x"` and a `gap` or an `itemWidth` the area sets its children side by side itself. Those out of sight are neither laid out nor drawn, so a long lane costs what a short one does. The arrow keys go from one item to the next, Home and End to the first and the last.
+With `axis="x"` and a `gap` or an `itemWidth` the area sets its children side by side itself. The arrow keys go from one item to the next, Home and End to the first and the last.
+
+`insetBlock` leaves room above and below for shadows and focus rings. With `itemHeight`, about how tall the items are, those out of sight are left undrawn and keep that room, so the lane does not change height.
 
 <Preview label="A lane">
   <LaneDemo />
@@ -437,7 +439,7 @@ With `axis="x"` and a `gap` or an `itemWidth` the area sets its children side by
 ```tsx
 import { Card, ScrollArea } from "@weiui/react";
 
-<ScrollArea axis="x" label="Forty cards" gap={4} itemWidth="min(70cqi, 14rem)" snap="start" fade controls>
+<ScrollArea axis="x" label="Forty cards" gap={4} itemWidth="min(70cqi, 14rem)" itemHeight={120} snap="start" fade controls>
   {Array.from({ length: 40 }, (_, index) => (
     <Card key={index}>{`Card ${index + 1}`}</Card>
   ))}

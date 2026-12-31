@@ -113,6 +113,8 @@ export interface ListItemController<Action extends ListItemAction = ListItemActi
   getElement(): ListItemElement;
   /** Whether its `options` may stand side by side: few, and short. */
   isChoiceShort(): boolean;
+  /** Whether they are so short that they do on a phone as well. */
+  isChoiceTiny(): boolean;
   /** The label of its `choice`; `""` for none. */
   getChoiceLabel(): string;
   /** The browser's own list of its `options`, over the whole item. */
@@ -137,6 +139,8 @@ export interface ListItemController<Action extends ListItemAction = ListItemActi
    * goes with the item offers the same action to everyone.
    */
   getActionProps(side: ListItemSide): WeiDOMProps;
+  /** The handle a reader moves it by, in a List with `onReorder`. */
+  getHandleProps(): WeiDOMProps;
   /** What lies below the rest of it. */
   getContentProps(): WeiDOMProps;
 }
@@ -270,19 +274,21 @@ export function createListItemController<Action extends ListItemAction = ListIte
   };
 
   const choices = () => live(options.options) ?? [];
+  /** How wide their labels are together, in letters: a sign of Chinese or Japanese is two. */
+  const choiceWidth = () =>
+    choices().reduce(
+      (sum, { label }) =>
+        Array.from(label).reduce((all, sign) => all + (sign > "\u2e80" ? 2 : 1), sum),
+      0,
+    );
   const chooseValue = (value: string) => {
     if (!isDisabled() && value !== live(options.choice)) options.onChoiceChange?.(value);
   };
 
   return {
     ...baseController(store),
-    isChoiceShort: () => {
-      const all = choices();
-      // A sign of Chinese or Japanese is as wide as two letters.
-      const width = (label: string) =>
-        Array.from(label).reduce((sum, sign) => sum + (sign > "\u2e80" ? 2 : 1), 0);
-      return all.length <= 4 && all.reduce((sum, { label }) => sum + width(label), 0) <= 28;
-    },
+    isChoiceShort: () => choices().length <= 4 && choiceWidth() <= 28,
+    isChoiceTiny: () => choices().length <= 4 && choiceWidth() + 3 * choices().length <= 22,
     getChoiceLabel: () =>
       choices().find(({ value }) => value === live(options.choice))?.label ?? "",
     getSelectProps: () => ({
@@ -420,6 +426,13 @@ export function createListItemController<Action extends ListItemAction = ListIte
         "data-side": side,
         "data-on": getAction(side)?.on ? "" : undefined,
         "aria-hidden": true,
+      },
+    }),
+    getHandleProps: () => ({
+      attributes: {
+        ...semanticPart("list-item", "handle"),
+        type: "button",
+        disabled: isDisabled() || undefined,
       },
     }),
     getContentProps: () => ({ attributes: semanticPart("list-item", "content") }),

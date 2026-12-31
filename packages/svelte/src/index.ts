@@ -12,6 +12,8 @@ export type {
   At,
   GridAt,
   GridItemAt,
+  LyricsLine,
+  ReorderMove,
   RoomSize,
   ScrollPlace,
   SpacingInset,
@@ -22,6 +24,7 @@ export type {
 export {
   appShellPart,
   appShellParts,
+  formatClock,
   imagePart,
   ROOM_SIZES,
   scrollViewportOf,

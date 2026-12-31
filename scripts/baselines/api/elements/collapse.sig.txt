@@ -1,4 +1,5 @@
 WuiCollapseElement	class WuiCollapseElement extends WuiElement<WuiCollapseEventMap>
+WuiCollapseElement.discard	discard: boolean
 WuiCollapseElement.family	static readonly family: Family
 WuiCollapseElement.maxAnimated	maxAnimated: number
 WuiCollapseElement.open	open: boolean

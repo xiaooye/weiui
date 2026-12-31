@@ -1,16 +1,17 @@
 <!-- Generated from packages/core/src/blueprint/components/collapse.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 4e44f4eb34ec8f9e -->
+<!-- @generated 2e23700245f4a34d -->
 <!--
 @component
 Opens and closes a part of the page in its place, what stands below moving along. The button that opens it is yours: give that `aria-expanded`, and `aria-controls` with this one's `id`.
 -->
 <script lang="ts">
-import { semanticPart, settleCollapse } from "@weiui/core";
-import { onRise, useSync } from "../../binding/page.svelte.ts";
+import { afterExit, semanticPart, settleCollapse } from "@weiui/core";
+import { onRise, useSync, whileOn } from "../../binding/page.svelte.ts";
 import { type CollapseProps } from "./types.ts";
 
 let {
   open = false,
+  discard = false,
   maxAnimated = 240,
   children,
   class: className,
@@ -18,6 +19,7 @@ let {
 }: CollapseProps = $props();
 let elementElement: HTMLElement | null = $state(null);
 let localOpened = $state(open);
+let localDrawn = $state(false);
 useSync(
   () => open,
   () => settleCollapse(elementElement, maxAnimated),
@@ -28,18 +30,32 @@ onRise(
     localOpened = true;
   },
 );
+whileOn(
+  () => true,
+  () => (localDrawn = true),
+);
+whileOn(
+  () => discard && localOpened && !open,
+  () =>
+    afterExit(elementElement, () => {
+      localOpened = false;
+    }),
+);
 </script>
 
-<div
-  {...semanticPart("collapse", "root", { state: open ? "open" : "closed" })}
-  {...rest}
-  inert={!open}
-  bind:this={elementElement}
-  class={["wui-collapse", className]}
->
-  <div class="wui-collapse__content">
-    {#if open || localOpened}
-      {@render children?.()}
-    {/if}
+{#if (!discard) || open || localOpened}
+  <div
+    {...semanticPart("collapse", "root", { state: open ? "open" : "closed" })}
+    {...rest}
+    inert={!open}
+    data-drawn={localDrawn ? "" : undefined}
+    bind:this={elementElement}
+    class={["wui-collapse", className]}
+  >
+    <div class="wui-collapse__content">
+      {#if open || localOpened}
+        {@render children?.()}
+      {/if}
+    </div>
   </div>
-</div>
+{/if}

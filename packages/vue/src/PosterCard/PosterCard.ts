@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/poster-card.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0f5ec70d8ccebe97
+// @generated a3508452e19c14f9
 import {
   createFeedCardController,
   type FeedCardController,
@@ -96,7 +96,6 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
               props.current && "wui-list-item--current",
               props.titleAt === "on" && "wui-poster-card--on",
               slots.picture !== undefined && "wui-poster-card--pictured",
-              slots.action !== undefined && "wui-poster-card--acting",
               attrs.class,
             ],
           },
@@ -116,10 +115,7 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
                 [
                   h(
                     "span",
-                    addStyle(
-                      { class: ["wui-poster-card__words", "wui-lines"] },
-                      { "--wui-lines": props.titleLines },
-                    ),
+                    addStyle({ class: "wui-lines" }, { "--wui-lines": props.titleLines }),
                     slots.title?.() ?? props.title,
                   ),
                   props.selected
@@ -145,10 +141,7 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
                       [
                         h(
                           "span",
-                          addStyle(
-                            { class: ["wui-poster-card__words", "wui-lines"] },
-                            { "--wui-lines": props.titleLines },
-                          ),
+                          addStyle({ class: "wui-lines" }, { "--wui-lines": props.titleLines }),
                           slots.title?.() ?? props.title,
                         ),
                         props.selected
@@ -166,10 +159,7 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
                   : h("div", { class: ["wui-list-item__name", "wui-poster-card__title"] }, [
                       h(
                         "span",
-                        addStyle(
-                          { class: ["wui-poster-card__words", "wui-lines"] },
-                          { "--wui-lines": props.titleLines },
-                        ),
+                        addStyle({ class: "wui-lines" }, { "--wui-lines": props.titleLines }),
                         slots.title?.() ?? props.title,
                       ),
                       props.selected

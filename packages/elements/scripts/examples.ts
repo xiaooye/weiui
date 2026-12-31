@@ -458,6 +458,25 @@ export const examples: Readonly<Record<string, Child>> = {
       $host: { id: "comments" },
     }),
   ),
+  PagedText: family("PagedText", {
+    chapters: [
+      {
+        id: "1",
+        title: "Fog",
+        blocks: [
+          { id: "1-1", text: "It froze in one night, and in the morning the harbour was still." },
+          { id: "1-2", text: "Nobody had seen that since 1963." },
+        ],
+      },
+    ],
+    label: "Harbour lights",
+    $host: { id: "book" },
+  }),
+  ReaderProgress: family("ReaderProgress", {
+    value: 0.42,
+    chapter: "Chapter 12",
+    remaining: "8 minutes left",
+  }),
   PosterCard: family("PosterCard", {
     href: "#harbour",
     title: "Harbour lights",
@@ -775,6 +794,26 @@ export const examples: Readonly<Record<string, Child>> = {
   AspectRatio: family("AspectRatio", { ratio: 16 / 9 }, "Chart area"),
   Badge: family("Badge", { variant: "soft" }, "New"),
   Code: family("Code", {}, "npm install"),
+  Lyrics: family("Lyrics", {
+    lines: [
+      { text: "Low water", at: 0 },
+      { text: "Only the lamps move", at: 4 },
+    ],
+    position: 0,
+    $host: { id: "lyrics" },
+  }),
+  MediaBar: family("MediaBar", {
+    "media-title": "Low water",
+    description: "The Lamps",
+    position: 30,
+    duration: 180,
+  }),
+  PlayingMark: family("PlayingMark", {}),
+  Sparkline: family("Sparkline", {
+    values: [12, 11, 13, 9, 10],
+    label: "Price",
+    $host: { id: "price" },
+  }),
   Collapse: family("Collapse", { open: true }, "What it shows while it is open."),
   Container: family("Container", { maxWidth: "40rem" }, "Content"),
   Divider: family("Divider"),

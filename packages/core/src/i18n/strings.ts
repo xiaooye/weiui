@@ -269,6 +269,8 @@ export interface FeedCardStrings {
   /** The button that shows all of a folded text, and the one that folds it. */
   readonly more: string;
   readonly less: string;
+  /** What a press does on an entry without a title. */
+  readonly open: string;
   /** Read after the title of an entry that was opened before. */
   readonly read: string;
   /** The name of the line that shows how far the reader came. */
@@ -295,6 +297,19 @@ export interface CommentThreadStrings {
   readonly all: string;
 }
 
+export interface PagedTextStrings {
+  readonly label: string;
+  /** Stands in the place of a chapter that is not there yet. */
+  readonly loading: string;
+  /** Asks again for one that could not be had. */
+  readonly retry: string;
+}
+
+export interface ReaderProgressStrings {
+  /** The name of the line that is all of the text. */
+  readonly label: string;
+}
+
 export interface MediaViewerStrings {
   readonly label: string;
   /** What it is, read after its name. */
@@ -305,20 +320,44 @@ export interface MediaViewerStrings {
   readonly play: string;
   readonly pause: string;
   readonly retry: string;
+  /** The grid of all pictures, and the button that opens it. */
+  readonly pages: string;
   /** The name of the line that goes along all pictures. */
   readonly scrub: string;
   readonly picture: (at: number, format: WeiFormat) => string;
   readonly count: (at: number, count: number, format: WeiFormat) => string;
 }
 
+export interface ListStrings {
+  /** Said once a key has moved an item. */
+  readonly moved: (position: number, count: number) => string;
+}
+export interface LyricsStrings {
+  readonly label: string;
+  /** Back to the line that is sung. */
+  readonly resume: string;
+}
+export interface MediaBarStrings {
+  /** The line that shows how far it is. */
+  readonly progress: string;
+}
+export interface SparklineStrings {
+  /** The value that is waited for. */
+  readonly target: string;
+  readonly summary: (first: string, last: string, lowest: string) => string;
+}
 export interface MenuStrings {
   /** The step that holds what a long list of `actions` leaves out. */
   readonly more: string;
+  /** A step whose actions are still coming. */
+  readonly loading: string;
 }
 
 export interface ListItemStrings {
   /** Read after the title of the item that is open beside the list. */
   readonly selected: string;
+  /** The handle an item is moved by. */
+  readonly move: string;
 }
 
 export interface MultiSelectStrings {
@@ -470,8 +509,14 @@ export interface WeiStrings {
   readonly commentThread: CommentThreadStrings;
   readonly feedCard: FeedCardStrings;
   readonly mediaViewer: MediaViewerStrings;
+  readonly pagedText: PagedTextStrings;
+  readonly readerProgress: ReaderProgressStrings;
   readonly listItem: ListItemStrings;
   readonly menu: MenuStrings;
+  readonly list: ListStrings;
+  readonly lyrics: LyricsStrings;
+  readonly mediaBar: MediaBarStrings;
+  readonly sparkline: SparklineStrings;
   readonly multiSelect: MultiSelectStrings;
   readonly pagination: PaginationStrings;
   readonly popover: PopoverStrings;
@@ -745,6 +790,7 @@ export const kbdStrings: KbdStrings = {
 export const feedCardStrings: FeedCardStrings = {
   more: "Show more",
   less: "Show less",
+  open: "Open",
   read: "Read",
   progress: "Progress",
 };
@@ -768,6 +814,14 @@ export const commentThreadStrings: CommentThreadStrings = {
   all: "All comments",
 };
 
+export const pagedTextStrings: PagedTextStrings = {
+  label: "Text",
+  loading: "Loading…",
+  retry: "Load this chapter again",
+};
+
+export const readerProgressStrings: ReaderProgressStrings = { label: "How far in the text" };
+
 export const mediaViewerStrings: MediaViewerStrings = {
   label: "Pictures",
   viewer: "picture viewer",
@@ -777,13 +831,23 @@ export const mediaViewerStrings: MediaViewerStrings = {
   play: "Start the slideshow",
   pause: "Stop the slideshow",
   retry: "Try again",
+  pages: "All pictures",
   scrub: "Go to a picture",
   picture: (at, format) => `Picture ${format.number(at)}`,
   count: (at, count, format) => `${format.number(at)} / ${format.number(count)}`,
 };
 
-export const menuStrings: MenuStrings = { more: "More" };
-export const listItemStrings: ListItemStrings = { selected: "Open now" };
+export const listStrings: ListStrings = {
+  moved: (position, count) => `Moved to ${position} of ${count}`,
+};
+export const lyricsStrings: LyricsStrings = { label: "Lyrics", resume: "Back to now" };
+export const mediaBarStrings: MediaBarStrings = { progress: "Progress" };
+export const sparklineStrings: SparklineStrings = {
+  target: "Target",
+  summary: (first, last, lowest) => `From ${first} to ${last}, lowest ${lowest}`,
+};
+export const menuStrings: MenuStrings = { more: "More", loading: "Loading…" };
+export const listItemStrings: ListItemStrings = { selected: "Open now", move: "Move" };
 
 export const multiSelectStrings: MultiSelectStrings = {
   placeholder: "Select…",
@@ -915,8 +979,14 @@ export const coreStrings: WeiCoreStrings = {
   commentThread: commentThreadStrings,
   feedCard: feedCardStrings,
   mediaViewer: mediaViewerStrings,
+  pagedText: pagedTextStrings,
+  readerProgress: readerProgressStrings,
   listItem: listItemStrings,
   menu: menuStrings,
+  list: listStrings,
+  lyrics: lyricsStrings,
+  mediaBar: mediaBarStrings,
+  sparkline: sparklineStrings,
   multiSelect: multiSelectStrings,
   pagination: paginationStrings,
   popover: popoverStrings,

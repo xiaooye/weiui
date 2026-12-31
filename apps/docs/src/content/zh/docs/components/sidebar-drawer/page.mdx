@@ -256,6 +256,8 @@ const [step, setStep] = useState("list");
 
 `wide="anchor"` 让它像浮层一样靠着触发按钮；由别处打开时居中。有 `onBack` 时，Escape 和手机的返回手势先退一步，到第一步才关闭；`backOnDismiss={false}` 可关掉这个行为。有未保存的输入时设 `dirty`（布尔值，或当时询问的函数）：点外面、下滑和 Escape 都不会关闭，而是调用 `onDismissBlocked`，由你询问读者。
 
+由菜单、按键或别的按钮打开时，用 `anchor`（元素、元素的 ID 或返回元素的函数）说明靠着谁，`anchorSide` 和 `anchorAlign` 定在哪一侧、怎样对齐。`DrawerContent` 的 `size="xs"` 宽 13.5rem，适合短列表；`titleLines` 让标题占多行；`discard` 在关闭后卸下内容。页面自己管理历史记录时，在 `onDismissBlocked` 里把刚退掉的那一步补回去。
+
 ### 嵌套抽屉
 
 嵌套的抽屉会叠起来——里层打开时，外层仍然可见，并稍微后退（CSS 的露边效果）。关闭会向外冒泡：

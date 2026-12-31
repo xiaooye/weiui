@@ -3,6 +3,7 @@ import {
   type MediaViewerController,
   type MediaViewerItem,
   type MediaViewerLayout,
+  type MediaViewerPanes,
 } from "@weiui/core";
 import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
@@ -22,6 +23,18 @@ export interface UseMediaViewerOptions {
   coverAlone?: boolean;
   /** How many pictures or spreads on either side are loaded ahead; 0 for none. @default 1 */
   preload?: number;
+  /** Has `single` pages read in parts, in the order of reading. */
+  panes?: MediaViewerPanes;
+  defaultScale?: number;
+  /** How wide a strip is against its column, 0.5 to 4. */
+  scale?: number;
+  onScaleChange?: (scale: number) => void;
+  /** How far a press at a side scrolls a strip, as a share of the view. @default 0.85 */
+  stripStep?: number;
+  defaultOverview?: boolean;
+  /** Whether the grid of all pictures shows. */
+  overview?: boolean;
+  onOverviewChange?: (overview: boolean) => void;
   defaultPlaying?: boolean;
   playing?: boolean;
   onPlayingChange?: (playing: boolean) => void;
@@ -50,6 +63,8 @@ export function useMediaViewer(options: UseMediaViewerOptions): MediaViewerContr
   useOwnerHeldDiagnostics("MediaViewer", options, [
     ["at", "onAtChange"],
     ["playing", "onPlayingChange"],
+    ["scale", "onScaleChange"],
+    ["overview", "onOverviewChange"],
   ]);
   const text = useLocalizedOptions("mediaViewer");
   const [controller] = useCoreController(() =>
@@ -63,6 +78,14 @@ export function useMediaViewer(options: UseMediaViewerOptions): MediaViewerContr
       rtl: () => latest.current.rtl,
       coverAlone: () => latest.current.coverAlone,
       preload: () => latest.current.preload,
+      panes: () => latest.current.panes,
+      defaultScale: options.defaultScale,
+      scale: () => latest.current.scale,
+      onScaleChange: (scale) => latest.current.onScaleChange?.(scale),
+      stripStep: () => latest.current.stripStep,
+      defaultOverview: options.defaultOverview,
+      overview: () => latest.current.overview,
+      onOverviewChange: (overview) => latest.current.onOverviewChange?.(overview),
       defaultPlaying: options.defaultPlaying,
       playing: () => latest.current.playing,
       onPlayingChange: (playing) => latest.current.onPlayingChange?.(playing),

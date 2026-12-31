@@ -16,6 +16,7 @@ WuiVirtualListElement.rowGap	rowGap: number | undefined
 WuiVirtualListElement.scrollToKey	scrollToKey(...given: Parameters<VirtualListController["scrollToKey"]>): void
 WuiVirtualListEventMap	interface WuiVirtualListEventMap extends HTMLElementEventMap
 WuiVirtualListEventMap.reachEnd	reachEnd: CustomEvent<unknown>
+WuiVirtualListEventMap.reorder	reorder: CustomEvent<unknown>
 defineVirtualList	function defineVirtualList(): void
 internal:Family	as in elements/index.sig.txt
 internal:RowKey	as in core/index.sig.txt

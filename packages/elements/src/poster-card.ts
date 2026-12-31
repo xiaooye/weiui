@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/poster-card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 65a85f5bbd5aecef
+// @generated b3016ae88d36274e
 import { feedCardStrings, listItemStrings, nameHueOf, readDirection } from "@weiui/core";
 import { createFeedCardController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
@@ -42,7 +42,6 @@ const family: Family = {
               x.p("current") ? "wui-list-item--current" : undefined,
               (x.p("titleAt") as unknown) === "on" ? "wui-poster-card--on" : undefined,
               slotted(x, "picture") ? "wui-poster-card--pictured" : undefined,
-              slotted(x, "action") ? "wui-poster-card--acting" : undefined,
             ],
             {
               s: {
@@ -69,7 +68,7 @@ const family: Family = {
                   "4",
                   { m: ["span"], sl: ["title"] },
                   (node: Element) => {
-                    w(x, node, undefined, ["wui-poster-card__words", "wui-lines"], {
+                    w(x, node, undefined, ["wui-lines"], {
                       s: { "--wui-lines": x.p("titleLines") },
                     });
                   },
@@ -118,7 +117,7 @@ const family: Family = {
                     "13",
                     { m: ["span"], sl: ["title"] },
                     (node: Element) => {
-                      w(x, node, undefined, ["wui-poster-card__words", "wui-lines"], {
+                      w(x, node, undefined, ["wui-lines"], {
                         s: { "--wui-lines": x.p("titleLines") },
                       });
                     },
@@ -162,7 +161,7 @@ const family: Family = {
                     "21",
                     { m: ["span"], sl: ["title"] },
                     (node: Element) => {
-                      w(x, node, undefined, ["wui-poster-card__words", "wui-lines"], {
+                      w(x, node, undefined, ["wui-lines"], {
                         s: { "--wui-lines": x.p("titleLines") },
                       });
                     },

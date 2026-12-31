@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/scroll-area.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 5b38d430d0605bb6
+// @generated 94acc3cff2e2a507
 import {
   cssLength,
   type ScrollAxis,
@@ -142,6 +142,11 @@ const family: Family = {
               (x.p("gap") !== undefined || x.p("itemWidth") !== undefined)
                 ? "wui-scroll-area--lane"
                 : undefined,
+              (x.p("axis") as unknown) === "x" &&
+              (x.p("gap") !== undefined || x.p("itemWidth") !== undefined) &&
+              x.p("itemHeight") !== undefined
+                ? "wui-scroll-area--sparing"
+                : undefined,
               x.p("fade") ? "wui-scroll-area--fade" : undefined,
               x.p("gutter") ? "wui-scroll-area--gutter" : undefined,
               x.p("snap") === undefined || x.p("snap") === null
@@ -155,6 +160,8 @@ const family: Family = {
                 "max-block-size": cssLength(x.p("maxHeight") as never),
                 "--wui-scroll-area-gap": spacingInset(x.p("gap") as never),
                 "--wui-scroll-area-item": cssLength(x.p("itemWidth") as never),
+                "--wui-scroll-area-item-height": cssLength(x.p("itemHeight") as never),
+                "--wui-scroll-area-inset-block": spacingInset(x.p("insetBlock") as never),
               },
               hn: 1,
             },
@@ -263,6 +270,8 @@ const family: Family = {
       label: [2],
       inset: [12],
       gap: [4],
+      insetBlock: [12],
+      itemHeight: [6],
       itemWidth: [6],
       maxHeight: [6],
       fade: [1, false],
@@ -382,8 +391,7 @@ export class WuiScrollAreaElement extends WuiElement<WuiScrollAreaEventMap> {
 
   /**
    * With `axis="x"`, a lane: its children stand side by side, this far apart (a step of the
-   * spacing scale), those out of sight cost nothing to draw, and the arrow keys go from one to
-   * the next.
+   * spacing scale), and the arrow keys go from one to the next.
    */
   declare gap:
     | 0
@@ -404,6 +412,19 @@ export class WuiScrollAreaElement extends WuiElement<WuiScrollAreaEventMap> {
     | 20
     | 24
     | undefined;
+
+  /**
+   * The room over and under the items of a lane, a step of the spacing scale or two: for their
+   * shadows and focus rings, which are cut at its edge.
+   */
+  declare insetBlock: SpacingInset | undefined;
+
+  /**
+   * About how tall the items of a lane are, pixels or a CSS length: those out of sight are then
+   * left undrawn and keep that room, so that a long lane costs what a short one does and its
+   * height is steady.
+   */
+  declare itemHeight: string | number | undefined;
 
   /**
    * How wide each item of a lane is: pixels, or a CSS length (`80cqi` is 80% of the area,

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/feed-card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 12b25cdecd40eba2
+// @generated b353d9d9e12a7879
 import type { ListItemAction } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -39,6 +39,7 @@ export interface FeedCardProps
     | "mediaLabel"
     | "progress"
     | "facts"
+    | "padding"
     | "read"
     | "tint"
     | "density"
@@ -124,6 +125,11 @@ export interface FeedCardProps
    * text.
    */
   facts?: string | Snippet;
+  /**
+   * The room between its edges and what it holds, on every side: a step of the spacing scale
+   * (`--wui-spacing-<step>`). Unset: its own.
+   */
+  padding?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
   /** Whether it was opened before: its title is fainter. */
   read?: boolean;
   /** A color that shines over it from its corner: its site's. */

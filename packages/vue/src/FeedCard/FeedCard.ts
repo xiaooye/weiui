@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/feed-card.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5943f858cbaeedeb
+// @generated d7586f0dcc871b37
 import {
   createFeedCardController,
   cssLength,
@@ -7,6 +7,7 @@ import {
   feedCardStrings,
   type ListItemAction,
   readDirection,
+  spacingInset,
 } from "@weiui/core";
 import {
   defineComponent,
@@ -110,6 +111,15 @@ export const FeedCard = /* @__PURE__ */ defineComponent({
     progress: Number,
     /** Small text at its foot; the `facts` slot can stand in for it. */
     facts: String,
+    /**
+     * The room between its edges and what it holds, on every side: a step of the spacing scale
+     * (`--wui-spacing-<step>`). Unset: its own.
+     */
+    padding: {
+      type: Number as PropType<
+        0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
+      >,
+    },
     /** Whether it was opened before: its title is fainter. */
     read: Boolean,
     /** A color that shines over it from its corner: its site's. */
@@ -207,6 +217,7 @@ export const FeedCard = /* @__PURE__ */ defineComponent({
             "--wui-feed-card-media": cssLength(props.mediaWidth),
             "--wui-feed-card-title-room": props.titleRoom,
             "--wui-feed-card-tint": props.tint,
+            "--wui-feed-card-pad": spacingInset(props.padding),
           },
         ),
         [
@@ -245,41 +256,8 @@ export const FeedCard = /* @__PURE__ */ defineComponent({
                   class: ["wui-list-item__link", "wui-feed-card__title"],
                 },
                 [
-                  h(
-                    "span",
-                    addStyle(
-                      {
-                        ...partProps(controller.getTitleProps(props.headingLevel)),
-                        class: [
-                          "wui-feed-card__words",
-                          props.titleLines !== undefined && "wui-lines",
-                        ],
-                      },
-                      { "--wui-lines": props.titleLines },
-                    ),
-                    slots.title?.() ?? props.title,
-                  ),
-                  props.read
+                  slots.title !== undefined || props.title !== undefined
                     ? [
-                        " ",
-                        h(
-                          "span",
-                          { class: "wui-sr-only" },
-                          stringsOf(env, "feedCard", feedCardStrings).read,
-                        ),
-                      ]
-                    : null,
-                ],
-              )
-            : [
-                controller.getElement() === "button"
-                  ? h(
-                      "button",
-                      {
-                        ...partProps(controller.getLinkProps()),
-                        class: ["wui-list-item__link", "wui-feed-card__title"],
-                      },
-                      [
                         h(
                           "span",
                           addStyle(
@@ -304,34 +282,87 @@ export const FeedCard = /* @__PURE__ */ defineComponent({
                               ),
                             ]
                           : null,
-                      ],
-                    )
-                  : h("div", { class: ["wui-list-item__name", "wui-feed-card__title"] }, [
-                      h(
+                      ]
+                    : h(
                         "span",
-                        addStyle(
-                          {
-                            ...partProps(controller.getTitleProps(props.headingLevel)),
-                            class: [
-                              "wui-feed-card__words",
-                              props.titleLines !== undefined && "wui-lines",
-                            ],
-                          },
-                          { "--wui-lines": props.titleLines },
-                        ),
-                        slots.title?.() ?? props.title,
+                        { class: "wui-sr-only" },
+                        stringsOf(env, "feedCard", feedCardStrings).open,
                       ),
-                      props.read
-                        ? [
-                            " ",
-                            h(
+                ],
+              )
+            : [
+                controller.getElement() === "button"
+                  ? h(
+                      "button",
+                      {
+                        ...partProps(controller.getLinkProps()),
+                        class: ["wui-list-item__link", "wui-feed-card__title"],
+                      },
+                      [
+                        slots.title !== undefined || props.title !== undefined
+                          ? [
+                              h(
+                                "span",
+                                addStyle(
+                                  {
+                                    ...partProps(controller.getTitleProps(props.headingLevel)),
+                                    class: [
+                                      "wui-feed-card__words",
+                                      props.titleLines !== undefined && "wui-lines",
+                                    ],
+                                  },
+                                  { "--wui-lines": props.titleLines },
+                                ),
+                                slots.title?.() ?? props.title,
+                              ),
+                              props.read
+                                ? [
+                                    " ",
+                                    h(
+                                      "span",
+                                      { class: "wui-sr-only" },
+                                      stringsOf(env, "feedCard", feedCardStrings).read,
+                                    ),
+                                  ]
+                                : null,
+                            ]
+                          : h(
                               "span",
                               { class: "wui-sr-only" },
-                              stringsOf(env, "feedCard", feedCardStrings).read,
+                              stringsOf(env, "feedCard", feedCardStrings).open,
                             ),
-                          ]
+                      ],
+                    )
+                  : [
+                      slots.title !== undefined || props.title !== undefined
+                        ? h("div", { class: ["wui-list-item__name", "wui-feed-card__title"] }, [
+                            h(
+                              "span",
+                              addStyle(
+                                {
+                                  ...partProps(controller.getTitleProps(props.headingLevel)),
+                                  class: [
+                                    "wui-feed-card__words",
+                                    props.titleLines !== undefined && "wui-lines",
+                                  ],
+                                },
+                                { "--wui-lines": props.titleLines },
+                              ),
+                              slots.title?.() ?? props.title,
+                            ),
+                            props.read
+                              ? [
+                                  " ",
+                                  h(
+                                    "span",
+                                    { class: "wui-sr-only" },
+                                    stringsOf(env, "feedCard", feedCardStrings).read,
+                                  ),
+                                ]
+                              : null,
+                          ])
                         : null,
-                    ]),
+                    ],
               ],
           slots.avatar !== undefined
             ? h("div", { class: "wui-feed-card__avatar" }, slots.avatar?.())

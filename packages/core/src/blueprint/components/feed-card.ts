@@ -33,6 +33,7 @@ import {
   text,
   when,
 } from "../format";
+import { roomProp } from "./shared";
 
 const words = el("span", {
   class: ["wui-feed-card__words", { class: "wui-lines", when: defined(prop("titleLines")) }],
@@ -48,11 +49,17 @@ const title: readonly Node[] = [
     el("span", { class: ["wui-sr-only"], children: [text(string("feedCard", "read"))] }),
   ]),
 ];
+const titled = or(slotted("title"), defined(prop("title")));
 const link = (tag: string) =>
   el(tag, {
     part: "link",
     class: ["wui-list-item__link", "wui-feed-card__title"],
-    children: title,
+    // Without a title a press on it still says what it does.
+    children: [
+      when(titled, title, [
+        el("span", { class: ["wui-sr-only"], children: [text(string("feedCard", "open"))] }),
+      ]),
+    ],
   });
 
 const strip = (side: "start" | "end") => {
@@ -130,6 +137,7 @@ export const feedCard = blueprint({
         "--wui-feed-card-media": core("cssLength", prop("mediaWidth")),
         "--wui-feed-card-title-room": prop("titleRoom"),
         "--wui-feed-card-tint": prop("tint"),
+        "--wui-feed-card-pad": core("spacingInset", prop("padding")),
       },
       variants: {
         density: {
@@ -202,6 +210,7 @@ export const feedCard = blueprint({
           type: "string",
           description: "Small text at its foot; the `facts` slot can stand in for it.",
         },
+        ...roomProp,
         read: {
           type: "boolean",
           description: "Whether it was opened before: its title is fainter.",
@@ -231,10 +240,12 @@ export const feedCard = blueprint({
               eq(call("getElement"), "button"),
               [link("button")],
               [
-                el("div", {
-                  class: ["wui-list-item__name", "wui-feed-card__title"],
-                  children: title,
-                }),
+                when(titled, [
+                  el("div", {
+                    class: ["wui-list-item__name", "wui-feed-card__title"],
+                    children: title,
+                  }),
+                ]),
               ],
             ),
           ],

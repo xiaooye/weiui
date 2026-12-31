@@ -1,16 +1,20 @@
 // Generated from packages/core/src/blueprint/components/virtual-list.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2d347771fdc40951
+// @generated 9b08c3b7d27fd641
 import {
   createVirtualListController,
+  holdOrder,
+  lastMove,
+  listStrings,
   type RowKey,
   readDirection,
   type VirtualItem,
   type VirtualListController,
 } from "@weiui/core";
 import { defineComponent, Fragment, h, type PropType, ref, type SlotsType, type VNode } from "vue";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync } from "../binding/page";
-import { partProps, without } from "../binding/part-props";
+import { partProps, useListens, without } from "../binding/part-props";
 import { SlotContent } from "../binding/slots";
 import { type BindingOf, bindController, type WithMethods } from "../binding/use-core-controller";
 import { whileOn } from "../binding/when";
@@ -63,7 +67,7 @@ const VirtualListComponent = /* @__PURE__ */ defineComponent({
     /** What the rows are, for a screen reader. */
     label: String,
   },
-  emits: { reachEnd: () => true },
+  emits: { reachEnd: () => true, reorder: (_detail: ReturnType<typeof lastMove>) => true },
   slots: Object as SlotsType<{
     default?: (scope: {
       index: NonNullable<
@@ -78,6 +82,8 @@ const VirtualListComponent = /* @__PURE__ */ defineComponent({
     }) => VNode[];
   }>,
   setup(props, { attrs, emit, slots, expose }) {
+    const listens = useListens();
+    const env = useConfig();
     const scrollArea = ScrollAreaContext.optional();
     const element = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
@@ -116,6 +122,15 @@ const VirtualListComponent = /* @__PURE__ */ defineComponent({
       () => binding.read().getRevision(),
       () => binding.read().rendered(),
     );
+    whileOn(
+      () => listens("reorder"),
+      () =>
+        holdOrder(
+          element.value,
+          () => emit("reorder", lastMove(element.value)),
+          stringsOf(env, "list", listStrings).moved,
+        ),
+    );
     expose({ scrollToKey: binding.controller.scrollToKey });
     return () => {
       const controller = binding.read();
@@ -148,7 +163,8 @@ const VirtualListComponent = /* @__PURE__ */ defineComponent({
 
 /**
  * A list of hundreds or thousands of rows, of which only those near the view are on the page. It
- * stands in a ScrollArea.
+ * stands in a ScrollArea. Listened to, `reorder` lets a row be dragged by the `handle` of its
+ * ListItem.
  */
 export const VirtualList = VirtualListComponent as unknown as WithMethods<
   typeof VirtualListComponent,

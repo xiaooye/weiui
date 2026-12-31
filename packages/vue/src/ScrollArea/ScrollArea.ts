@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/scroll-area.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 51ca0b502d8e319c
+// @generated 9e0e1afd1285e700
 import {
   createScrollAreaController,
   cssLength,
@@ -70,14 +70,24 @@ export const ScrollArea = /* @__PURE__ */ defineComponent({
     inset: { type: [Array, Number] as PropType<SpacingInset> },
     /**
      * With `axis="x"`, a lane: its children stand side by side, this far apart (a step of the
-     * spacing scale), those out of sight cost nothing to draw, and the arrow keys go from one to
-     * the next.
+     * spacing scale), and the arrow keys go from one to the next.
      */
     gap: {
       type: Number as PropType<
         0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
       >,
     },
+    /**
+     * The room over and under the items of a lane, a step of the spacing scale or two: for their
+     * shadows and focus rings, which are cut at its edge.
+     */
+    insetBlock: { type: [Array, Number] as PropType<SpacingInset> },
+    /**
+     * About how tall the items of a lane are, pixels or a CSS length: those out of sight are then
+     * left undrawn and keep that room, so that a long lane costs what a short one does and its
+     * height is steady.
+     */
+    itemHeight: { type: [Number, String] as PropType<string | number> },
     /**
      * How wide each item of a lane is: pixels, or a CSS length (`80cqi` is 80% of the area,
      * `min(80cqi, 18rem)` at most 18rem). Default: each as wide as it is.
@@ -166,6 +176,10 @@ export const ScrollArea = /* @__PURE__ */ defineComponent({
               props.axis === "x" &&
                 (props.gap !== undefined || props.itemWidth !== undefined) &&
                 "wui-scroll-area--lane",
+              props.axis === "x" &&
+                (props.gap !== undefined || props.itemWidth !== undefined) &&
+                props.itemHeight !== undefined &&
+                "wui-scroll-area--sparing",
               props.fade && "wui-scroll-area--fade",
               props.gutter && "wui-scroll-area--gutter",
               props.snap !== undefined && `wui-scroll-area--snap-${props.snap}`,
@@ -178,6 +192,8 @@ export const ScrollArea = /* @__PURE__ */ defineComponent({
             "max-block-size": cssLength(props.maxHeight),
             "--wui-scroll-area-gap": spacingInset(props.gap),
             "--wui-scroll-area-item": cssLength(props.itemWidth),
+            "--wui-scroll-area-item-height": cssLength(props.itemHeight),
+            "--wui-scroll-area-inset-block": spacingInset(props.insetBlock),
           },
         ),
         [

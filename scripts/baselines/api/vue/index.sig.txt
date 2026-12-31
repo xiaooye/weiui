@@ -304,6 +304,7 @@ Code	const Code: Vue component
 Code.$props.inline	inline?: boolean
 Code.$slots.default	default?: () => VNode[]
 Collapse	const Collapse: Vue component
+Collapse.$props.discard	discard?: boolean
 Collapse.$props.maxAnimated	maxAnimated?: number
 Collapse.$props.open	open?: boolean
 Collapse.$slots.default	default?: () => VNode[]
@@ -456,6 +457,9 @@ DialogTrigger.$slots.default	default?: () => VNode[]
 Divider	const Divider: Vue component
 Divider.$props.orientation	orientation?: "horizontal" | "vertical"
 Drawer	const Drawer: Vue component
+Drawer.$props.anchor	anchor?: () => Element | null | undefined | Element | string
+Drawer.$props.anchorAlign	anchorAlign?: "center" | "end" | "start"
+Drawer.$props.anchorSide	anchorSide?: "bottom" | "end" | "start" | "top"
 Drawer.$props.backOnDismiss	backOnDismiss?: boolean
 Drawer.$props.defaultOpen	defaultOpen?: boolean
 Drawer.$props.dirty	dirty?: () => boolean | boolean
@@ -480,13 +484,15 @@ DrawerClose.$props.asChild	asChild?: boolean
 DrawerClose.$slots.default	default?: () => VNode[]
 DrawerContent	const DrawerContent: Vue component
 DrawerContent.$props.asChild	asChild?: boolean
+DrawerContent.$props.discard	discard?: boolean
 DrawerContent.$props.inline	inline?: boolean
 DrawerContent.$props.onBack	onBack?: () => any
 DrawerContent.$props.onEscapeKeyDown	onEscapeKeyDown?: (event: KeyboardEvent) => void
 DrawerContent.$props.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
-DrawerContent.$props.size	size?: "lg" | "md" | "sm"
+DrawerContent.$props.size	size?: "lg" | "md" | "sm" | "xs"
 DrawerContent.$props.step	step?: string
 DrawerContent.$props.title	title?: string
+DrawerContent.$props.titleLines	titleLines?: number
 DrawerContent.$props.to	to?: string
 DrawerContent.$slots.default	default?: () => VNode[]
 DrawerFooter	const DrawerFooter: Vue component
@@ -524,6 +530,7 @@ FeedCard.$props.mediaRatio	mediaRatio?: number | string
 FeedCard.$props.mediaWidth	mediaWidth?: number | string
 FeedCard.$props.onSelect	onSelect?: () => any
 FeedCard.$props.onUpdate:textOpen	onUpdate:textOpen?: (_value: boolean) => any
+FeedCard.$props.padding	padding?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8
 FeedCard.$props.plain	plain?: boolean
 FeedCard.$props.progress	progress?: number
 FeedCard.$props.read	read?: boolean
@@ -763,6 +770,7 @@ List	const List: Vue component
 List.$props.asChild	asChild?: boolean
 List.$props.density	density?: "comfortable" | "dense" | "relaxed"
 List.$props.label	label?: string
+List.$props.onReorder	onReorder?: (_detail: import("../../core/index.js").ReorderMove) => any
 List.$slots.default	default?: () => VNode[]
 ListGroup	const ListGroup: Vue component
 ListGroup.$props.arrived	arrived?: boolean
@@ -785,6 +793,7 @@ ListItem.$props.descriptionLines	descriptionLines?: number
 ListItem.$props.disabled	disabled?: boolean
 ListItem.$props.expanded	expanded?: boolean
 ListItem.$props.external	external?: boolean
+ListItem.$props.handle	handle?: boolean
 ListItem.$props.href	href?: string
 ListItem.$props.metaWidth	metaWidth?: number | string
 ListItem.$props.onCheckedChange	onCheckedChange?: (_checked: boolean) => any
@@ -809,6 +818,39 @@ ListItem.$slots.leading	leading?: () => VNode[]
 ListItem.$slots.meta	meta?: () => VNode[]
 ListItem.$slots.title	title?: () => VNode[]
 ListItem.$slots.trailing	trailing?: () => VNode[]
+Lyrics	const Lyrics: Vue component
+Lyrics.$props.eye	eye?: number
+Lyrics.$props.label	label?: string
+Lyrics.$props.large	large?: boolean
+Lyrics.$props.lines	lines: ReadonlyArray<LyricsLine>
+Lyrics.$props.offset	offset?: number
+Lyrics.$props.onFollowChange	onFollowChange?: (_following: boolean) => any
+Lyrics.$props.onSeek	onSeek?: (_position: number) => any
+Lyrics.$props.position	position?: number
+Lyrics.$props.rate	rate?: number
+Lyrics.$slots.default	default?: () => VNode[]
+LyricsLine	interface LyricsLine
+LyricsLine.at	at?: number
+LyricsLine.id	id?: string
+LyricsLine.text	text: string
+LyricsLine.translation	translation?: string
+LyricsLine.words	words?: readonly LyricsWord[]
+MediaBar	const MediaBar: Vue component
+MediaBar.$props.description	description?: string
+MediaBar.$props.duration	duration?: number
+MediaBar.$props.onNext	onNext?: () => any
+MediaBar.$props.onOpen	onOpen?: () => any
+MediaBar.$props.onPrevious	onPrevious?: () => any
+MediaBar.$props.onSeek	onSeek?: (_seconds: number) => any
+MediaBar.$props.openLabel	openLabel?: string
+MediaBar.$props.position	position?: number
+MediaBar.$props.rate	rate?: number
+MediaBar.$props.showTime	showTime?: boolean
+MediaBar.$props.title	title?: string
+MediaBar.$slots.cover	cover?: () => VNode[]
+MediaBar.$slots.default	default?: () => VNode[]
+MediaBar.$slots.description	description?: () => VNode[]
+MediaBar.$slots.title	title?: () => VNode[]
 MediaViewer	const MediaViewer: WithMethods<typeof MediaViewerComponent, Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close">>
 Menu	const Menu: Vue component
 Menu.$props.actions	actions?: ReadonlyArray<MenuAction<VNodeChild>>
@@ -818,9 +860,11 @@ Menu.$props.id	id?: string
 Menu.$props.moreAfter	moreAfter?: number
 Menu.$props.offset	offset?: number
 Menu.$props.onAction	onAction?: (_action: MenuAction<any>) => any
+Menu.$props.onStepChange	onStepChange?: (_step: readonly string[]) => any
 Menu.$props.onUpdate:open	onUpdate:open?: (_value: boolean) => any
 Menu.$props.open	open?: boolean
 Menu.$props.side	side?: "bottom" | "end" | "left" | "right" | "start" | "top"
+Menu.$props.step	step?: ReadonlyArray<string>
 Menu.$slots.default	default?: (scope: { open: boolean; }) => VNode[]
 MenuCheckboxItem	const MenuCheckboxItem: Vue component
 MenuCheckboxItem.$props.checked	checked?: boolean
@@ -838,6 +882,7 @@ MenuContent.$props.narrow	narrow?: "popover" | "sheet"
 MenuContent.$props.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
 MenuContent.$props.title	title?: string
 MenuContent.$props.to	to?: string
+MenuContent.$props.wholeTitle	wholeTitle?: boolean
 MenuContent.$slots.default	default?: () => VNode[]
 MenuContextTrigger	const MenuContextTrigger: Vue component
 MenuContextTrigger.$props.asChild	asChild?: boolean
@@ -891,6 +936,7 @@ MultiSelect.$props.placeholder	placeholder?: string
 MultiSelect.$props.required	required?: boolean
 MultiSelect.$props.selectAll	selectAll?: boolean
 MultiSelectList	const MultiSelectList: Vue component
+PagedText	const PagedText: WithMethods<typeof PagedTextComponent, Pick<PagedTextController, "turn" | "goTo" | "goToShare" | "getPlace" | "getProgress" | "clearSelection">>
 Pagination	const Pagination: Vue component
 Pagination.$props.defaultPage	defaultPage?: number
 Pagination.$props.defaultPageSize	defaultPageSize?: number
@@ -907,6 +953,8 @@ Pagination.$props.siblingCount	siblingCount?: number
 Pagination.$props.size	size?: "lg" | "md" | "sm"
 Pagination.$props.total	total?: number
 Pagination.$props.totalPages	totalPages?: number
+PlayingMark	const PlayingMark: Vue component
+PlayingMark.$props.paused	paused?: boolean
 Popover	const Popover: Vue component
 Popover.$props.align	align?: "center" | "end" | "start"
 Popover.$props.collisionPadding	collisionPadding?: number
@@ -1023,6 +1071,16 @@ Rating.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: number) => any
 Rating.$props.readOnly	readOnly?: boolean
 Rating.$props.required	required?: boolean
 Rating.$slots.icon	icon?: (scope: { star: NonNullable<readonly number[]> extends readonly (infer Each)[] ? Each : unknown; filled: NonNullable<RatingItemState> extends infer Each ? Each extends unknown ? "filled" extends keyof Each ? Each["filled"] : undefined : never : never; half: NonNullable<RatingItemState> extends infer Each ? Each extends unknown ? "half" extends keyof Each ? Each["half"] : undefined : never : never; hovered: NonNullable<RatingItemState> extends infer Each ? Each extends unknown ? "hovered" extends keyof Each ? Each["hovered"] : undefined : never : never; }) => VNode[]
+ReaderProgress	const ReaderProgress: Vue component
+ReaderProgress.$props.chapter	chapter?: string
+ReaderProgress.$props.formatValue	formatValue?: (value: number) => string
+ReaderProgress.$props.onSeek	onSeek?: (value: number) => void
+ReaderProgress.$props.quiet	quiet?: boolean
+ReaderProgress.$props.remaining	remaining?: string
+ReaderProgress.$props.value	value: number
+ReorderMove	interface ReorderMove
+ReorderMove.from	from: number
+ReorderMove.to	to: number
 RoomSize	type RoomSize = keyof typeof ROOM_SIZES
 ScrollArea	const ScrollArea: Vue component
 ScrollArea.$props.anchor	anchor?: ScrollPlace
@@ -1034,6 +1092,8 @@ ScrollArea.$props.follow	follow?: ScrollFollow
 ScrollArea.$props.gap	gap?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8
 ScrollArea.$props.gutter	gutter?: boolean
 ScrollArea.$props.inset	inset?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8 | readonly [start: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 0.5 | 1.5 | 2.5 | 3.5 | 10 | 12 | 16 | 20 | 24, end: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 0.5 | 1.5 | 2.5 | 3.5 | 10 | 12 | 16 | 20 | 24]
+ScrollArea.$props.insetBlock	insetBlock?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8 | readonly [start: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 0.5 | 1.5 | 2.5 | 3.5 | 10 | 12 | 16 | 20 | 24, end: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 0.5 | 1.5 | 2.5 | 3.5 | 10 | 12 | 16 | 20 | 24]
+ScrollArea.$props.itemHeight	itemHeight?: number | string
 ScrollArea.$props.itemWidth	itemWidth?: number | string
 ScrollArea.$props.label	label?: string
 ScrollArea.$props.maxHeight	maxHeight?: number | string
@@ -1157,6 +1217,19 @@ SliderMark.$props.value	value: number
 SliderMark.$slots.default	default?: () => VNode[]
 Spacer	const Spacer: Vue component
 SpacingInset	type SpacingInset = SpacingStep | readonly [ start: SpacingStep, end: SpacingStep ]
+Sparkline	const Sparkline: Vue component
+Sparkline.$props.color	color?: "default" | "destructive" | "primary" | "success" | "warning"
+Sparkline.$props.filled	filled?: boolean
+Sparkline.$props.formatValue	formatValue?: (value: number) => string
+Sparkline.$props.height	height?: number
+Sparkline.$props.interactive	interactive?: boolean
+Sparkline.$props.label	label?: string
+Sparkline.$props.labels	labels?: ReadonlyArray<string>
+Sparkline.$props.onTargetChange	onTargetChange?: (_target: number) => any
+Sparkline.$props.shape	shape?: "line" | "step"
+Sparkline.$props.target	target?: number
+Sparkline.$props.targetStep	targetStep?: number
+Sparkline.$props.values	values: ReadonlyArray<number>
 SpeedDial	const SpeedDial: Vue component
 SpeedDial.$props.closeDelay	closeDelay?: number
 SpeedDial.$props.defaultOpen	defaultOpen?: boolean
@@ -1457,6 +1530,7 @@ WeiUIProvider.$props.strings	strings?: WeiStringsOverride
 WeiUIProvider.$slots.default	default?: () => VNode[]
 appShellPart	function appShellPart(name: AppShellPartName, root?: ParentNode): HTMLElement | null
 appShellParts	function appShellParts(name: AppShellPartName, root?: ParentNode): HTMLElement[]
+formatClock	function formatClock(seconds: number | null | undefined): string
 imagePart	function imagePart(node: Element, part: "frame" | "picture"): HTMLElement | null
 partProps	function partProps(dom: WeiDOMProps, own?: Readonly<Record<string, unknown>>): Record<string, unknown>
 scrollViewportOf	function scrollViewportOf(node: Element): HTMLElement | null
@@ -1480,6 +1554,7 @@ internal:CommentThreadComponent.$props.estimateSize	estimateSize?: (comment: Thr
 internal:CommentThreadComponent.$props.firstReply	firstReply?: boolean
 internal:CommentThreadComponent.$props.folds	folds?: Readonly<Record<string, boolean>>
 internal:CommentThreadComponent.$props.hideHeader	hideHeader?: boolean
+internal:CommentThreadComponent.$props.hideNext	hideNext?: boolean
 internal:CommentThreadComponent.$props.label	label?: string
 internal:CommentThreadComponent.$props.onAuthor	onAuthor?: (comment: ThreadComment) => void
 internal:CommentThreadComponent.$props.onLoadMore	onLoadMore?: (id: string) => void
@@ -1501,11 +1576,14 @@ internal:Controller	as in core/index.sig.txt
 internal:Distribution	as in core/index.sig.txt
 internal:FlexPosition	as in core/index.sig.txt
 internal:GapAndPadding	as in core/index.sig.txt
+internal:LyricsWord	as in core/index.sig.txt
 internal:MediaViewerComponent	const internal:MediaViewerComponent: Vue component
 internal:MediaViewerComponent.$props.at	at?: number
 internal:MediaViewerComponent.$props.coverAlone	coverAlone?: boolean
 internal:MediaViewerComponent.$props.defaultAt	defaultAt?: number
+internal:MediaViewerComponent.$props.defaultOverview	defaultOverview?: boolean
 internal:MediaViewerComponent.$props.defaultPlaying	defaultPlaying?: boolean
+internal:MediaViewerComponent.$props.defaultScale	defaultScale?: number
 internal:MediaViewerComponent.$props.interval	interval?: number
 internal:MediaViewerComponent.$props.items	items: ReadonlyArray<MediaViewerItem>
 internal:MediaViewerComponent.$props.label	label?: string
@@ -1514,20 +1592,54 @@ internal:MediaViewerComponent.$props.onClose	onClose?: () => any
 internal:MediaViewerComponent.$props.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 internal:MediaViewerComponent.$props.onTap	onTap?: (x: number, y: number) => boolean
 internal:MediaViewerComponent.$props.onUpdate:at	onUpdate:at?: (_value: number) => any
+internal:MediaViewerComponent.$props.onUpdate:overview	onUpdate:overview?: (_value: boolean) => any
 internal:MediaViewerComponent.$props.onUpdate:playing	onUpdate:playing?: (_value: boolean) => any
+internal:MediaViewerComponent.$props.onUpdate:scale	onUpdate:scale?: (_value: number) => any
 internal:MediaViewerComponent.$props.origin	origin?: (item: MediaViewerItem, index: number) => unknown
+internal:MediaViewerComponent.$props.overview	overview?: boolean
+internal:MediaViewerComponent.$props.pages	pages?: boolean
+internal:MediaViewerComponent.$props.panes	panes?: "halves" | "quarters" | "rows"
 internal:MediaViewerComponent.$props.playing	playing?: boolean
 internal:MediaViewerComponent.$props.preload	preload?: number
 internal:MediaViewerComponent.$props.rail	rail?: boolean
 internal:MediaViewerComponent.$props.rtl	rtl?: boolean
+internal:MediaViewerComponent.$props.scale	scale?: number
 internal:MediaViewerComponent.$props.scrubber	scrubber?: boolean
 internal:MediaViewerComponent.$props.slideshow	slideshow?: boolean
+internal:MediaViewerComponent.$props.stripStep	stripStep?: number
 internal:MediaViewerComponent.$props.tapSides	tapSides?: boolean
 internal:MediaViewerComponent.$slots.actions	actions?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
 internal:MediaViewerComponent.$slots.caption	caption?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
+internal:MediaViewerComponent.$slots.cell	cell?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
 internal:MediaViewerComponent.$slots.default	default?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
 internal:MediaViewerComponent.$slots.overlay	overlay?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
 internal:MediaViewerController	as in core/index.sig.txt
+internal:PagedTextComponent	const internal:PagedTextComponent: Vue component
+internal:PagedTextComponent.$props.chapters	chapters: ReadonlyArray<TextChapter>
+internal:PagedTextComponent.$props.defaultPlace	defaultPlace?: TextPlace
+internal:PagedTextComponent.$props.fontFamily	fontFamily?: string
+internal:PagedTextComponent.$props.fontSize	fontSize?: number
+internal:PagedTextComponent.$props.hit	hit?: number
+internal:PagedTextComponent.$props.hits	hits?: ReadonlyArray<TextSpan>
+internal:PagedTextComponent.$props.indent	indent?: "auto" | "in" | "none"
+internal:PagedTextComponent.$props.label	label?: string
+internal:PagedTextComponent.$props.layout	layout?: "page" | "scroll" | "spread"
+internal:PagedTextComponent.$props.lineHeight	lineHeight?: number
+internal:PagedTextComponent.$props.margin	margin?: number
+internal:PagedTextComponent.$props.marks	marks?: ReadonlyArray<TextMark>
+internal:PagedTextComponent.$props.measure	measure?: number
+internal:PagedTextComponent.$props.onMarkPress	onMarkPress?: (id: string) => void
+internal:PagedTextComponent.$props.onMiddle	onMiddle?: () => any
+internal:PagedTextComponent.$props.onNeed	onNeed?: (chapter: string) => void
+internal:PagedTextComponent.$props.onPastEnd	onPastEnd?: (way: 1 | -1) => void
+internal:PagedTextComponent.$props.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
+internal:PagedTextComponent.$props.onProgress	onProgress?: (progress: TextProgress) => void
+internal:PagedTextComponent.$props.spoken	spoken?: TextSpan
+internal:PagedTextComponent.$props.tapZones	tapZones?: "forward" | "off" | "sides"
+internal:PagedTextComponent.$slots.default	default?: (scope: { block: NonNullable<NonNullable<NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; }) => VNode[]
+internal:PagedTextComponent.$slots.picture	picture?: (scope: { block: NonNullable<NonNullable<NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; }) => VNode[]
+internal:PagedTextComponent.$slots.selection	selection?: (scope: { selection: NonNullable<readonly TextSelection[]> extends readonly (infer Each)[] ? Each : unknown; }) => VNode[]
+internal:PagedTextController	as in core/index.sig.txt
 internal:Position	as in core/index.sig.txt
 internal:Provided	interface Provided
 internal:Provided.announce	announce(): AnnounceMode
@@ -1542,6 +1654,7 @@ internal:Provided.strings	strings<Group extends keyof WeiStrings>(group: Group):
 internal:RowKey	as in core/index.sig.txt
 internal:SHELL_PARTS	as in core/index.sig.txt
 internal:ShelfComponent	const internal:ShelfComponent: Vue component
+internal:ShelfComponent.$props.current	current?: string
 internal:ShelfComponent.$props.defaultFolds	defaultFolds?: Readonly<Record<string, boolean>>
 internal:ShelfComponent.$props.estimateSize	estimateSize?: (width: number) => number
 internal:ShelfComponent.$props.folds	folds?: Readonly<Record<string, boolean>>
@@ -1555,7 +1668,7 @@ internal:ShelfComponent.$props.onReachEnd	onReachEnd?: () => any
 internal:ShelfComponent.$props.onUpdate:folds	onUpdate:folds?: (_value: Readonly<Record<string, boolean>>) => any
 internal:ShelfComponent.$props.overscan	overscan?: number
 internal:ShelfComponent.$props.sections	sections: ReadonlyArray<ShelfSection>
-internal:ShelfComponent.$slots.default	default?: (scope: { id: NonNullable<NonNullable<readonly ShelfRow[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "id" extends keyof Each ? Each["id"] : undefined : never : never; }) => VNode[]
+internal:ShelfComponent.$slots.default	default?: (scope: { id: string; }) => VNode[]
 internal:ShelfController	as in core/index.sig.txt
 internal:ShowToast	as in core/index.sig.txt
 internal:SpacingStep	as in core/index.sig.txt
@@ -1573,6 +1686,7 @@ internal:VirtualListComponent.$props.lanes	lanes?: number
 internal:VirtualListComponent.$props.maxLanes	maxLanes?: number
 internal:VirtualListComponent.$props.minLaneWidth	minLaneWidth?: number
 internal:VirtualListComponent.$props.onReachEnd	onReachEnd?: () => any
+internal:VirtualListComponent.$props.onReorder	onReorder?: (_detail: import("../../core/index.js").ReorderMove) => any
 internal:VirtualListComponent.$props.overscan	overscan?: number
 internal:VirtualListComponent.$props.rowGap	rowGap?: number
 internal:VirtualListComponent.$slots.default	default?: (scope: { index: NonNullable<NonNullable<readonly VirtualItem[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]

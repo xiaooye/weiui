@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/poster-card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 8e8a29977cc7ad84 -->
+<!-- @generated d59dfcbac75b6386 -->
 <!--
 @component
 An upright cover that fills its frame, or one drawn from its title, with the title on or below it. A press anywhere on it is that of its title; one on the cover can be the `action`'s.
@@ -71,7 +71,6 @@ whileOn(
     current && "wui-list-item--current",
     (titleAt === "on") && "wui-poster-card--on",
     picture !== undefined && "wui-poster-card--pictured",
-    action !== undefined && "wui-poster-card--acting",
     className,
   ]}
   style:--wui-poster-card-ratio={ratio}
@@ -82,7 +81,7 @@ whileOn(
       {...partProps(binding.controller.getLinkProps())}
       class={["wui-list-item__link", "wui-poster-card__title"]}
     >
-      <span class={["wui-poster-card__words", "wui-lines"]} style:--wui-lines={titleLines}>
+      <span class="wui-lines" style:--wui-lines={titleLines}>
         {#if typeof title === "function"}
           {@render title()}
         {:else}
@@ -100,7 +99,7 @@ whileOn(
         {...partProps(binding.controller.getLinkProps())}
         class={["wui-list-item__link", "wui-poster-card__title"]}
       >
-        <span class={["wui-poster-card__words", "wui-lines"]} style:--wui-lines={titleLines}>
+        <span class="wui-lines" style:--wui-lines={titleLines}>
           {#if typeof title === "function"}
             {@render title()}
           {:else}
@@ -114,7 +113,7 @@ whileOn(
       </button>
     {:else}
       <div class={["wui-list-item__name", "wui-poster-card__title"]}>
-        <span class={["wui-poster-card__words", "wui-lines"]} style:--wui-lines={titleLines}>
+        <span class="wui-lines" style:--wui-lines={titleLines}>
           {#if typeof title === "function"}
             {@render title()}
           {:else}

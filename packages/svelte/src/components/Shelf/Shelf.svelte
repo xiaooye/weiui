@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/shelf.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5c26289d5a14b0c3 -->
+<!-- @generated 6ac4beec9cd12d6f -->
 <!--
 @component
 Covers in as many columns as fit, in sections that fold: hundreds or thousands of them, of which only those near the view are on the page. It stands in a ScrollArea.
@@ -23,6 +23,7 @@ let {
   gap = 16,
   estimateSize,
   overscan,
+  current,
   label,
   headingLevel = 2,
   onFoldsChange,
@@ -55,6 +56,7 @@ const binding = bindController(() =>
       return estimateSize;
     },
     overscan: () => overscan,
+    current: () => current,
     label: () => label,
     onReachEnd: () => onReachEnd?.(),
     area: () => scrollAreaContext?.controller,
@@ -76,7 +78,7 @@ export const scrollToKey = binding.controller.scrollToKey;
 <div
   {...partProps(binding.controller.getRootProps(), rest)}
   bind:this={elementElement}
-  class={["wui-virtual-list", "wui-shelf", className]}
+  class={["wui-virtual-list", className]}
 >
   {#each binding.controller.getRows() as row (row?.key)}
     <div {...partProps(binding.controller.getItemProps(row))} class="wui-virtual-list__item">

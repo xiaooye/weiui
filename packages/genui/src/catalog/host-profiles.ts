@@ -88,6 +88,20 @@ const own: Readonly<Record<string, ComponentProfile>> = {
     children: "none",
     events: ["change", "dismiss"],
   },
+  PagedText: {
+    kind: "content",
+    description:
+      "A long text to read, as pages or one scroll: `chapters` bound to the data. `press`: a press in the middle.",
+    children: "none",
+    events: ["press"],
+  },
+  ReaderProgress: {
+    kind: "control",
+    description:
+      "How far in a long text the reader is. `change`: the line was pulled to another share.",
+    children: "none",
+    events: ["change"],
+  },
   HeroCard: {
     kind: "layout",
     description:
@@ -162,6 +176,29 @@ const own: Readonly<Record<string, ComponentProfile>> = {
     children: "nodes",
     accepts: flow,
     events: ["press"],
+  },
+  Lyrics: {
+    kind: "content",
+    description:
+      "The words of a song, the line that is sung kept in place. `change`: a line was pressed.",
+    children: "nodes",
+    accepts: flow,
+  },
+  MediaBar: {
+    kind: "content",
+    description: "What plays, in one bar: cover, name, progress and a few buttons.",
+    children: "nodes",
+    accepts: flow,
+  },
+  PlayingMark: {
+    kind: "inline",
+    description: "Three bars that move while something plays.",
+    children: "none",
+  },
+  Sparkline: {
+    kind: "content",
+    description: "One series over time as a small line.",
+    children: "none",
   },
   Collapse: {
     kind: "layout",

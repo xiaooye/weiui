@@ -1,7 +1,12 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated fcc8b8ddbfa56399
+// @generated 0f1d37647f229379
 "use client";
-import type { MediaViewerController, MediaViewerItem, MediaViewerLayout } from "@weiui/core";
+import type {
+  MediaViewerController,
+  MediaViewerItem,
+  MediaViewerLayout,
+  MediaViewerPanes,
+} from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
@@ -34,27 +39,37 @@ export interface MediaViewerProps
     | "actions"
     | "at"
     | "caption"
+    | "cell"
     | "children"
     | "coverAlone"
     | "defaultAt"
+    | "defaultOverview"
     | "defaultPlaying"
+    | "defaultScale"
     | "interval"
     | "items"
     | "label"
     | "layout"
     | "onAtChange"
     | "onClose"
+    | "onOverviewChange"
     | "onPastEnd"
     | "onPlayingChange"
+    | "onScaleChange"
     | "onTap"
     | "origin"
     | "overlay"
+    | "overview"
+    | "pages"
+    | "panes"
     | "playing"
     | "preload"
     | "rail"
     | "rtl"
+    | "scale"
     | "scrubber"
     | "slideshow"
+    | "stripStep"
     | "tapSides"
   > {
   items: readonly MediaViewerItem[];
@@ -70,6 +85,27 @@ export interface MediaViewerProps
   rtl?: boolean;
   /** In a spread, whether the first picture stands alone, as a cover does. */
   coverAlone?: boolean;
+  /** Has `single` pages read in parts, in the order of reading, each as large as fits. */
+  panes?: MediaViewerPanes;
+  /**
+   * The owner's scale, while it holds one: shown as given, and changes are only reported. With
+   * `onScaleChange`, the owner holds it.
+   */
+  scale?: number;
+  /** How wide a strip is against its column, 0.5 to 4. */
+  defaultScale?: number;
+  /**
+   * How far a press at a side scrolls a strip, as a share of the view: 0.5 for half a screen. Where
+   * it is given, Page Up, Page Down and Space go as far.
+   */
+  stripStep?: number;
+  /**
+   * The owner's overview, while it holds one: shown as given, and changes are only reported. With
+   * `onOverviewChange`, the owner holds it.
+   */
+  overview?: boolean;
+  /** Whether the grid of all pictures shows. */
+  defaultOverview?: boolean;
   /** How many pictures or spreads on either side are loaded ahead; 0 for none. */
   preload?: number;
   /**
@@ -98,10 +134,16 @@ export interface MediaViewerProps
   rail?: boolean;
   /** Shows a line to go along all pictures on, for more than a few. */
   scrubber?: boolean;
+  /** Shows the button that opens the grid of all pictures. */
+  pages?: boolean;
   /** Shows the button that has it go on by itself. */
   slideshow?: boolean;
   /** Called with the at an interaction asks for. */
   onAtChange?: (at: number) => void;
+  /** Called with the scale an interaction asks for. */
+  onScaleChange?: (scale: number) => void;
+  /** Called with the overview an interaction asks for. */
+  onOverviewChange?: (overview: boolean) => void;
   /** Called with the playing an interaction asks for. */
   onPlayingChange?: (playing: boolean) => void;
   /** It was pulled away, closed by its button or by Escape, and is back where it came from. */
@@ -195,6 +237,33 @@ export interface MediaViewerProps
             : never
           : never;
       }) => ReactNode);
+  /** The content of its `cell` slot, or a function of what it gives that content. */
+  cell?:
+    | ReactNode
+    | ((scope: {
+        item: NonNullable<
+          NonNullable<ReturnType<MediaViewerController["getCells"]>> extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "item" extends keyof Each
+              ? Each["item"]
+              : undefined
+            : never
+          : never;
+        index: NonNullable<
+          NonNullable<ReturnType<MediaViewerController["getCells"]>> extends readonly (infer Each)[]
+            ? Each
+            : unknown
+        > extends infer Each
+          ? Each extends unknown
+            ? "index" extends keyof Each
+              ? Each["index"]
+              : undefined
+            : never
+          : never;
+      }) => ReactNode);
   /**
    * What stands in the place of one picture, for its `item` and `index`: a picture of your own, a
    * film. Without it, the item's `src`.
@@ -244,6 +313,12 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
       layout = "single",
       rtl = false,
       coverAlone = false,
+      panes,
+      scale,
+      defaultScale = 1,
+      stripStep = 0.85,
+      overview,
+      defaultOverview = false,
       preload = 1,
       playing,
       defaultPlaying = false,
@@ -255,13 +330,17 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
       label,
       rail = false,
       scrubber = false,
+      pages = false,
       slideshow = false,
       onAtChange,
+      onScaleChange,
+      onOverviewChange,
       onPlayingChange,
       onClose,
       overlay,
       actions,
       caption,
+      cell,
       children,
       className,
       ...rest
@@ -269,6 +348,7 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
     ref,
   ) {
     const elementRef = useRef<HTMLDivElement>(null);
+    const overviewRef = useRef<HTMLDivElement>(null);
     const controller = useMediaViewer({
       items,
       at,
@@ -277,6 +357,14 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
       layout,
       rtl,
       coverAlone,
+      panes,
+      scale,
+      defaultScale,
+      onScaleChange,
+      stripStep,
+      overview,
+      defaultOverview,
+      onOverviewChange,
       preload,
       playing,
       defaultPlaying,
@@ -295,6 +383,12 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
     }, [controller]);
     const effect1 = controller.getRevision();
     useFollowingBeforePaint(effect1, () => controller.rendered());
+    const effect2 = controller.isOverview();
+    useLayoutEffect(() => {
+      if (!effect2) return undefined;
+      const release: unknown = controller.observeOverview(overviewRef.current);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [controller, effect2]);
     const handleRef = useMemo(
       () =>
         refWith<HTMLDivElement, Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close">>(
@@ -325,7 +419,10 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
             className="wui-media-viewer__stage"
           >
             {controller.isStrip() ? (
-              <>
+              <div
+                {...domProps<ComponentPropsWithoutRef<"div">>(controller.getColumnProps())}
+                className="wui-media-viewer__column"
+              >
                 <div
                   {...domProps<ComponentPropsWithoutRef<"div">>(controller.getSpaceProps("before"))}
                   className="wui-media-viewer__space"
@@ -377,7 +474,7 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
                   {...domProps<ComponentPropsWithoutRef<"div">>(controller.getSpaceProps("after"))}
                   className="wui-media-viewer__space"
                 />
-              </>
+              </div>
             ) : (
               <div
                 {...domProps<ComponentPropsWithoutRef<"div">>(controller.getTrackProps())}
@@ -464,6 +561,14 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
                   </Fragment>
                 ))
               : null}
+            {pages ? (
+              <button
+                {...domProps<ComponentPropsWithoutRef<"button">>(controller.getPagesProps())}
+                className="wui-media-viewer__button"
+              >
+                {"▦"}
+              </button>
+            ) : null}
             {slideshow ? (
               <button
                 {...domProps<ComponentPropsWithoutRef<"button">>(controller.getPlayProps())}
@@ -587,6 +692,42 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
               />
             ) : null}
           </div>
+          {controller.isOverview() ? (
+            <div
+              ref={overviewRef}
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getOverviewProps())}
+              className="wui-media-viewer__overview"
+            >
+              <div
+                {...domProps<ComponentPropsWithoutRef<"div">>(controller.getCellsProps())}
+                className="wui-media-viewer__cells"
+              >
+                {controller.getCells().map((place) => (
+                  <Fragment key={place.key}>
+                    <button
+                      {...domProps<ComponentPropsWithoutRef<"button">>(
+                        controller.getCellProps(place),
+                      )}
+                      className="wui-media-viewer__cell"
+                    >
+                      {cell != null ? (
+                        typeof cell === "function" ? (
+                          cell({ item: place.item, index: place.index })
+                        ) : (
+                          cell
+                        )
+                      ) : place.item?.thumbnail != null ? (
+                        <img src={place.item?.thumbnail} alt="" decoding="async" />
+                      ) : null}
+                      <span className="wui-media-viewer__number">
+                        {controller.getCellNumber(place)}
+                      </span>
+                    </button>
+                  </Fragment>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
       </MediaViewerContext.Provider>
     );

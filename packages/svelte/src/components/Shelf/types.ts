@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/shelf.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 849f094ee2b6d18a
+// @generated 82a19e426ff6c0a4
 import type { ShelfSection } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -21,6 +21,7 @@ export interface ShelfProps
     | "gap"
     | "estimateSize"
     | "overscan"
+    | "current"
     | "label"
     | "headingLevel"
     | "onFoldsChange"
@@ -45,6 +46,11 @@ export interface ShelfProps
   /** How tall an entry is at a width, until one has been on the page. */
   estimateSize?: (width: number) => number;
   overscan?: number;
+  /**
+   * The entry the reader is at, by its ID: its section is open, and the shelf opens with it in
+   * the middle of the view.
+   */
+  current?: string;
   label?: string;
   /** The level of the sections' headings in the page's outline. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;

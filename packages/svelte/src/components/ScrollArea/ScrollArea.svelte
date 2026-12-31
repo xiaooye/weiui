@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/scroll-area.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7bda1f7b36bef6d5 -->
+<!-- @generated cf0deb03c082fdb2 -->
 <!--
 @component
 A part of the page that scrolls by itself. It fills the height it is given, and remembers which item its reader was at.
@@ -31,6 +31,8 @@ let {
   label,
   inset,
   gap,
+  insetBlock,
+  itemHeight,
   itemWidth,
   maxHeight,
   fade = false,
@@ -89,6 +91,7 @@ useSync(
     (maxHeight !== undefined) && "wui-scroll-area--bounded",
     (controls && (axis === "x")) && "wui-scroll-area--controls",
     ((axis === "x") && ((gap !== undefined) || (itemWidth !== undefined))) && "wui-scroll-area--lane",
+    (((axis === "x") && ((gap !== undefined) || (itemWidth !== undefined))) && (itemHeight !== undefined)) && "wui-scroll-area--sparing",
     fade && "wui-scroll-area--fade",
     gutter && "wui-scroll-area--gutter",
     snap !== undefined && `wui-scroll-area--snap-${snap}`,
@@ -99,6 +102,8 @@ useSync(
   style:max-block-size={cssLength(maxHeight)}
   style:--wui-scroll-area-gap={spacingInset(gap)}
   style:--wui-scroll-area-item={cssLength(itemWidth)}
+  style:--wui-scroll-area-item-height={cssLength(itemHeight)}
+  style:--wui-scroll-area-inset-block={spacingInset(insetBlock)}
 >
   <div
     {...partProps(binding.controller.getViewportProps(), rest)}

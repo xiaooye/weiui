@@ -22,7 +22,7 @@
     color-scheme: dark;
   }
   .wui-hero-card--lg.wui-hero-card--pictured {
-    min-block-size: clamp(20rem, 48svh, 56rem);
+    min-block-size: clamp(min(20rem, 84svh), 48svh, 56rem);
   }
   .wui-hero-card--plain {
     border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);

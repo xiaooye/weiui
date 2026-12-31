@@ -5,11 +5,13 @@
  * keeps its state, out of reach of the keyboard and a screen reader.
  */
 import {
+  and,
   blueprint,
   core,
   el,
   element,
   ifElse,
+  none,
   not,
   or,
   own,
@@ -30,6 +32,11 @@ export const collapse = blueprint({
       class: ["wui-collapse"],
       props: {
         open: { type: "boolean", description: "Whether what it holds shows." },
+        discard: {
+          type: "boolean",
+          description:
+            "Takes it off the page once it has closed, itself and what it holds: a Stack keeps no gap for it then. Default: it stays, with its state.",
+        },
         maxAnimated: {
           type: "number",
           default: 240,
@@ -38,8 +45,11 @@ export const collapse = blueprint({
         },
       },
       data: { state: ifElse(prop("open"), "open", "closed") },
-      attrs: { inert: not(prop("open")) },
-      own: { opened: prop("open") },
+      // One put on the page to open comes in; the page's first drawing moves nothing.
+      attrs: { inert: not(prop("open")), "data-drawn": ifElse(own("drawn"), "", none) },
+      // Discarded, it is off the page while closed, but for its way out.
+      when: or(not(prop("discard")), prop("open"), own("opened")),
+      own: { opened: prop("open"), drawn: false },
       effects: [
         {
           follows: prop("open"),
@@ -47,6 +57,11 @@ export const collapse = blueprint({
           run: core("settleCollapse", element("self"), prop("maxAnimated")),
         },
         { rises: prop("open"), run: setOwn("opened", true) },
+        { while: true, run: setOwn("drawn", true) },
+        {
+          while: and(prop("discard"), own("opened"), not(prop("open"))),
+          run: core("afterExit", element("self"), setOwn("opened", false)),
+        },
       ],
       children: [
         el("div", {

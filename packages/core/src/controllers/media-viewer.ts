@@ -43,6 +43,11 @@ export interface MediaViewerItem {
 }
 /** `single`: one after the other. `spread`: two side by side. `strip`: one below the other. */
 export type MediaViewerLayout = "single" | "spread" | "strip";
+/**
+ * How a page is read in parts: a wide one in its two `halves`, any in its upper and lower one
+ * (`rows`), or in `quarters`.
+ */
+export type MediaViewerPanes = "halves" | "rows" | "quarters";
 
 /** A picture that is on the page. */
 export interface ViewerPage {
@@ -70,6 +75,13 @@ export interface MediaViewerState {
   large: boolean;
   /** The picture the scrubber stands at while it is moved. */
   scrub: number | undefined;
+  /** The part of the page that is read, of one read in `panes`. */
+  pane: number;
+  /** How wide a strip is against its column. */
+  scale: number;
+  /** Whether the grid of all pictures shows, and the pictures of it that are on the page. */
+  overview: boolean;
+  cells: { readonly from: number; readonly to: number; readonly columns: number };
   /** Another number each time the shape of a picture was learnt, or one failed. */
   known: number;
 }
@@ -86,6 +98,21 @@ export interface MediaViewerOptions extends LocalizedOptions<MediaViewerStrings>
   rtl?: Live<boolean | undefined>;
   /** In a spread, whether the first picture stands alone, as a cover does. @default false */
   coverAlone?: Live<boolean | undefined>;
+  /** Has `single` pages read in parts, in the order of reading, each as large as fits. */
+  panes?: Live<MediaViewerPanes | undefined>;
+  /** How wide a strip is against its column, 0.5 to 4. @default 1 */
+  defaultScale?: number;
+  scale?: () => number | undefined;
+  onScaleChange?: (scale: number) => void;
+  /**
+   * How far a press at a side scrolls a strip, as a share of the view: 0.5 for half a screen. Where
+   * it is given, Page Up, Page Down and Space go as far. @default 0.85
+   */
+  stripStep?: Live<number | undefined>;
+  /** Whether the grid of all pictures shows. */
+  defaultOverview?: boolean;
+  overview?: () => boolean | undefined;
+  onOverviewChange?: (overview: boolean) => void;
   /** How many pictures or spreads on either side are loaded ahead; 0 for none. @default 1 */
   preload?: Live<number | undefined>;
   /** Whether it goes on by itself. */
@@ -136,6 +163,21 @@ export interface MediaViewerController extends Controller<MediaViewerState> {
   /** The picture looked at, alone in a list: none of an empty viewer. */
   getCurrent(): readonly ViewerPage[];
   isFailed(page: ViewerPage): boolean;
+  isOverview(): boolean;
+  setOverview(overview: boolean): void;
+  /** For a runtime to call with the grid of all pictures while that shows. */
+  observeOverview(grid: unknown): () => void;
+  /** The pictures of the grid near its view. */
+  getCells(): readonly ViewerPage[];
+  /** What the button of a cell says. */
+  getCellNumber(page: ViewerPage): string;
+  /** The button that shows the grid. */
+  getPagesProps(): WeiDOMProps;
+  getOverviewProps(): WeiDOMProps;
+  getCellsProps(): WeiDOMProps;
+  getCellProps(page: ViewerPage): WeiDOMProps;
+  /** What a strip widens. */
+  getColumnProps(): WeiDOMProps;
   getCountText(): string;
   /** Whether there is one that way. */
   canTurn(by: 1 | -1): boolean;
@@ -180,6 +222,12 @@ const STRIP = 24;
 const STEP = 12;
 /** The share of a strip's height the picture that is read stands at. */
 const LINE = 0.3;
+/** The least a cell of the grid is wide, and how tall its row is, in pixels. */
+const CELL = 112;
+const ROW = 176;
+/** How wide a strip gets at a double tap, and at most. */
+const STRIP_TWICE = 2;
+const STRIP_MOST = 4;
 /** What is pressed itself, in or over the pictures. */
 const OWN =
   "button, a[href], input, select, textarea, video[controls], audio[controls], [contenteditable], [role=button], [role=menu], [role=slider], [data-wui-layer]";
@@ -203,6 +251,10 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     bars: true,
     large: false,
     scrub: undefined,
+    pane: 0,
+    scale: options.defaultScale ?? 1,
+    overview: options.defaultOverview ?? false,
+    cells: { from: 0, to: 24, columns: 4 },
     known: 0,
   });
   const getItems = () => live(options.items) ?? [];
@@ -284,12 +336,63 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       height: Math.max(0, ...frames.map((frame) => frame.offsetHeight)) || stage.height,
     };
   };
-  const looked = () =>
-    root?.querySelector<HTMLElement>(`${part("slide")}[data-current] ${part("zoom")}`) ?? undefined;
+  const zoomOf = (sheet: number) =>
+    root?.querySelector<HTMLElement>(`${part("slide")}[data-sheet="${sheet}"] ${part("zoom")}`) ??
+    undefined;
+  const looked = () => zoomOf(sheetOf(getAt()));
+  /** How the picture stands at rest: all of it, or the part of it that is read. */
+  let base = { size: 1, x: 0, y: 0 };
+  const isLarge = () => size > base.size * 1.01;
   const ends = (at: number): Point => ({
-    x: Math.max(0, (picture.width * at - stage.width) / 2),
-    y: Math.max(0, (picture.height * at - stage.height) / 2),
+    x: Math.max(0, (picture.width * at - stage.width) / 2, Math.abs(base.x)),
+    y: Math.max(0, (picture.height * at - stage.height) / 2, Math.abs(base.y)),
   });
+
+  /* A page read in parts: each of them is the same picture, larger and moved. */
+  const paneCount = (index: number) => {
+    const panes = getLayout() === "single" ? live(options.panes) : undefined;
+    const item = getItems()[index];
+    if (!panes || !item) return 1;
+    if (panes === "halves") return ratioOf(item) > 1 ? 2 : 1;
+    return panes === "rows" ? 2 : 4;
+  };
+  const fitOf = (index: number, pane: number) => {
+    const item = getItems()[index];
+    const count = paneCount(index);
+    if (!item || count === 1 || stage.width === 0) return { size: 1, x: 0, y: 0 };
+    const columns = live(options.panes) === "rows" ? 1 : 2;
+    const rows = count / columns;
+    const ratio = ratioOf(item);
+    const width = Math.min(stage.width, stage.height * ratio);
+    const height = width / ratio;
+    const by = Math.min((stage.width * columns) / width, (stage.height * rows) / height);
+    const across = pane % columns;
+    const column = isRtl() ? columns - 1 - across : across;
+    const row = Math.floor(pane / columns);
+    return {
+      size: by,
+      x: -((column + 0.5) / columns - 0.5) * width * by,
+      y: -((row + 0.5) / rows - 0.5) * height * by,
+    };
+  };
+  /** The part that is read, and of which page: another page begins with its first. */
+  let read = { at: -1, pane: 0 };
+  const getPane = () => (read.at === getAt() ? Math.min(read.pane, paneCount(getAt()) - 1) : 0);
+  const placed = (to: { size: number; x: number; y: number }) =>
+    to.size === 1 && to.x === 0 && to.y === 0
+      ? ""
+      : `translate3d(${round(to.x)}px, ${round(to.y)}px, 0) scale(${to.size})`;
+  /** The neighbours stand at the part a turn to them shows. */
+  const dress = () => {
+    if (getLayout() !== "single") return;
+    const at = getAt();
+    for (const index of [at - 1, at + 1]) {
+      const zoom = zoomOf(index);
+      if (!zoom) continue;
+      glides(zoom, false);
+      zoom.style.transform = placed(fitOf(index, index < at ? paneCount(index) - 1 : 0));
+    }
+  };
   const glides = (element: HTMLElement, glide: boolean) => {
     if (glide) element.setAttribute("data-glide", "");
     else element.removeAttribute("data-glide");
@@ -307,19 +410,24 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     if (zoom) {
       glides(zoom, glide);
       const by = size * (1 - Math.min(0.3, down / 1400));
-      zoom.style.transform =
-        by === 1 && x === 0 && y + down === 0
-          ? ""
-          : `translate3d(${round(x)}px, ${round(y + down)}px, 0) scale(${by})`;
+      zoom.style.transform = placed({ size: by, x, y: y + down });
     }
     const backdrop = find("backdrop");
     if (backdrop) backdrop.style.opacity = down > 0 ? `${Math.max(0, 1 - down / 420)}` : "";
-    const large = size > 1.01;
+    const large = isLarge();
     if (large !== store.getState().large) updateStore(store, { large });
   };
+  /** The slide that was last brought to rest. */
+  let settled = -1;
   const rest = () => {
-    size = 1;
-    x = y = along = down = 0;
+    settled = sheetOf(getAt());
+    base = fitOf(getAt(), getPane());
+    ({ size, x, y } = base);
+    along = down = 0;
+  };
+  const toRest = () => {
+    rest();
+    draw(true);
   };
   /** To a size, about a point of the window that stays where it is. */
   const grow = (to: number, point: Point, glide: boolean) => {
@@ -342,8 +450,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
   let timer: ReturnType<typeof setTimeout> | undefined;
   const wind = () => {
     clearTimeout(timer);
-    if (!root || !isPlaying() || root.ownerDocument.hidden || size > 1.01 || fingers.size > 0)
-      return;
+    if (!root || !isPlaying() || root.ownerDocument.hidden || isLarge() || fingers.size > 0) return;
     timer = setTimeout(
       () => {
         if (canTurn(1)) turn(1);
@@ -362,27 +469,35 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
   /* Turning. */
   /** Whether the strip is to be scrolled to its picture: it was not a scroll that led there. */
   let sent = true;
-  const goTo = (to: number, scrolled = false) => {
+  const goTo = (to: number, scrolled = false, to_ = 0) => {
     const at = clamp(Math.round(to), 0, Math.max(0, getItems().length - 1));
     if (at === getAt()) {
-      along = 0;
-      draw(true);
+      read = { at, pane: to_ };
+      if (isStrip()) {
+        toPicture(false);
+        return;
+      }
+      toRest();
+      updateStore(store, { pane: getPane() });
       return;
     }
     if (!scrolled) sent = true;
     const before = sheetOf(getAt());
     const next = sheetOf(at);
-    if (next !== before) {
-      // The one that is left is at rest when it is seen again.
-      const zoom = looked();
+    const left = getAt();
+    read = { at, pane: to_ };
+    if (options.at?.() === undefined) updateStore(store, { at });
+    options.onAtChange?.(at);
+    if (next !== before && getAt() !== left) {
+      // The one that is left stands at the part a turn back shows.
+      const zoom = zoomOf(before);
       if (zoom) {
         glides(zoom, true);
-        zoom.style.transform = "";
+        zoom.style.transform = placed(fitOf(left, at > left ? paneCount(left) - 1 : 0));
       }
       rest();
     }
-    if (options.at?.() === undefined) updateStore(store, { at });
-    options.onAtChange?.(at);
+    updateStore(store, { pane: getPane() });
     near = Math.abs(next - before) <= 1;
     draw(near);
     wind();
@@ -390,12 +505,21 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
   /** Whether the last turn was to a neighbour: the row glides there, and does not fly past others. */
   let near = false;
   const canTurn = (by: 1 | -1) => {
+    const pane = getPane() + by;
+    if (pane >= 0 && pane < paneCount(getAt())) return true;
     const to = sheetOf(getAt()) + by;
     return to >= 0 && to < sheetCount();
   };
   const turn = (by: 1 | -1) => {
     if (canTurn(by)) {
-      goTo(pagesOf(sheetOf(getAt()) + by)[0] ?? 0);
+      const pane = getPane() + by;
+      if (pane >= 0 && pane < paneCount(getAt())) {
+        goTo(getAt(), false, pane);
+        wind();
+        return;
+      }
+      const to = pagesOf(sheetOf(getAt()) + by)[0] ?? 0;
+      goTo(to, false, by === 1 ? 0 : paneCount(to) - 1);
       return;
     }
     along = 0;
@@ -561,6 +685,12 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     if (event.button !== 0 || isOwn(event.target) || fingers.size > 1 || leaving) return;
     if (isStrip()) {
       last = { x: event.clientX, y: event.clientY, at: event.timeStamp };
+      fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (fingers.size === 2) {
+        const now = both();
+        from = { x: now.x, y: now.y, left: 0, top: 0, along: 0, size: getScale(), far: now.far };
+        does = "pinch";
+      } else does = undefined;
       return;
     }
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
@@ -576,13 +706,22 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     if (!fingers.has(event.pointerId)) return;
     const finger = { x: event.clientX, y: event.clientY };
     fingers.set(event.pointerId, finger);
+    if (isStrip()) {
+      if (does !== "pinch" || fingers.size < 2) return;
+      const now = both();
+      wideTo = clamp((from.size * now.far) / from.far, 0.5, STRIP_MOST);
+      stretch(from, now, wideTo / from.size);
+      return;
+    }
     if (does === "pinch") {
       if (fingers.size < 2) return;
       const now = both();
+      const least = base.size;
+      const most = least * MOST;
       const wanted = (from.size * now.far) / from.far;
       size = wanted;
-      if (wanted < 1) size = 1 - (1 - wanted) / 2;
-      else if (wanted > MOST) size = MOST + (wanted - MOST) / 4;
+      if (wanted < least) size = least - (least - wanted) / 2;
+      else if (wanted > most) size = most + (wanted - most) / 4;
       const center = middle();
       const by = size / from.size;
       x = now.x - center.x - (from.x - center.x - from.left) * by;
@@ -600,7 +739,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     last = { ...finger, at: event.timeStamp };
     if (does === undefined) {
       if (Math.hypot(across, over) < START) return;
-      if (size > 1.01) does = "move";
+      if (isLarge()) does = "move";
       else if (Math.abs(across) > Math.abs(over)) does = "along";
       else does = over > 0 && options.onClose ? "down" : "none";
     }
@@ -613,9 +752,21 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       along = from.along + (canTurn(by) ? across : across / 3);
     } else if (does === "down") {
       down = Math.max(0, over);
-      x = across / 2;
+      x = base.x + across / 2;
     } else return;
     draw();
+  };
+  /** One press, or the second of two. */
+  const press = (event: PointerEvent, twice: (point: Point) => void) => {
+    clearTimeout(wait);
+    const point = { x: event.clientX, y: event.clientY };
+    if (event.timeStamp - pressed < SECOND) {
+      pressed = Number.NEGATIVE_INFINITY;
+      twice(point);
+    } else {
+      pressed = event.timeStamp;
+      wait = setTimeout(() => tap(point), SECOND);
+    }
   };
   const tap = (point: Point) => {
     const at = {
@@ -623,39 +774,61 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       y: stage.height > 0 ? (point.y - stage.top) / stage.height : 0.5,
     };
     if (options.onTap?.(at.x, at.y) === true) return;
-    if (live(options.tapSides) && size <= 1.01 && (at.x < 0.28 || at.x > 0.72)) {
+    if (live(options.tapSides) && !isLarge() && (at.x < 0.28 || at.x > 0.72)) {
       const by = (at.x > 0.5 ? way() : -way()) as 1 | -1;
-      if (isStrip()) {
-        const strip = find("stage");
-        strip?.scrollBy({
-          top: (at.x > 0.5 ? 0.85 : -0.85) * strip.clientHeight,
-          behavior: isCalm() ? "auto" : "smooth",
-        });
-      } else turn(by);
+      if (isStrip()) stepStrip(by);
+      else turn(by);
       return;
     }
     updateStore(store, { bars: !store.getState().bars });
   };
+  /** Goes on in a strip by a share of the view. */
+  const stepStrip = (by: 1 | -1) => {
+    const strip = find("stage");
+    if (!strip) return;
+    const { scrollTop, scrollHeight, clientHeight } = strip;
+    if (by > 0 ? scrollTop + clientHeight >= scrollHeight - 2 : scrollTop <= 1) {
+      options.onPastEnd?.(by);
+      return;
+    }
+    strip.scrollBy({
+      top: by * (live(options.stripStep) ?? 0.85) * clientHeight,
+      behavior: isCalm() ? "auto" : "smooth",
+    });
+  };
+  const isStep = ({ key, target }: WeiUIEvent) =>
+    key === "PageDown" ||
+    key === "PageUp" ||
+    (key === " " && !(target as Element | null)?.closest?.("button, a[href]"));
   const onUp = (event: PointerEvent) => {
     const cancelled = event.type === "pointercancel";
     if (isStrip()) {
+      if (!fingers.has(event.pointerId)) return;
+      const now = both();
+      fingers.delete(event.pointerId);
+      if (does === "pinch") {
+        if (fingers.size === 1) widen(wideTo, from, now, false);
+        return;
+      }
       const still = Math.hypot(event.clientX - last.x, event.clientY - last.y) < START;
       if (cancelled || !still || event.button !== 0 || isOwn(event.target)) return;
       measure();
-      tap({ x: event.clientX, y: event.clientY });
+      press(event, (point) => widen(getScale() > 1.01 ? 1 : STRIP_TWICE, point, point, true));
       return;
     }
     if (!fingers.delete(event.pointerId)) return;
     if (does === "pinch") {
-      size = clamp(size, 1, MOST);
-      const end = ends(size);
-      x = limit(x, end.x);
-      y = limit(y, end.y);
-      draw(true);
+      if (isLarge()) {
+        size = Math.min(size, base.size * MOST);
+        const end = ends(size);
+        x = limit(x, end.x);
+        y = limit(y, end.y);
+        draw(true);
+      } else toRest();
       // The finger that is left goes on by moving it.
       if (fingers.size > 0) {
         begin(event.timeStamp);
-        does = size > 1.01 ? "move" : "none";
+        does = isLarge() ? "move" : "none";
       }
     } else if (does === "move") {
       const end = ends(size);
@@ -672,32 +845,126 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       }
     } else if (does === "down") {
       if (!cancelled && (down > 130 || speed.y > 0.6)) close();
-      else {
-        down = x = 0;
-        draw(true);
-      }
+      else toRest();
     } else if (does === undefined && !cancelled) {
-      clearTimeout(wait);
-      const point = { x: event.clientX, y: event.clientY };
-      if (event.timeStamp - pressed < SECOND) {
-        pressed = Number.NEGATIVE_INFINITY;
-        grow(size > 1.01 ? 1 : TWICE, point, true);
-      } else {
-        pressed = event.timeStamp;
-        wait = setTimeout(() => tap(point), SECOND);
-      }
+      press(event, (point) => {
+        if (isLarge()) toRest();
+        else grow(base.size * TWICE, point, true);
+      });
     }
     wind();
   };
   const onWheel = (event: WheelEvent) => {
-    if (isStrip() || isOwn(event.target)) return;
+    // A strip scrolls by the wheel: with Ctrl, or two fingers on a touch pad, it widens.
+    if (isOwn(event.target) || (isStrip() && !event.ctrlKey)) return;
     event.preventDefault();
     if (fingers.size > 0) return;
-    if (stage.width === 0 || size <= 1.01) measure();
+    if (isStrip()) {
+      const point = { x: event.clientX, y: event.clientY };
+      widen(getScale() * Math.exp(-event.deltaY * 0.012), point, point, false);
+      return;
+    }
+    if (stage.width === 0 || !isLarge()) measure();
     // Two fingers on a touch pad come as small steps with Ctrl.
     const by = Math.exp(-event.deltaY * (event.ctrlKey ? 0.012 : 0.0022));
-    grow(clamp(size * by, 1, MOST), { x: event.clientX, y: event.clientY }, false);
+    const to = size * by;
+    if (to <= base.size * 1.01) {
+      rest();
+      draw();
+    } else grow(Math.min(to, base.size * MOST), { x: event.clientX, y: event.clientY }, false);
     wind();
+  };
+
+  /* How wide a strip is. Two fingers stretch what is there, and the pages are laid out anew as they
+     are gone: the point between them is still between them. */
+  const getScale = () => clamp(options.scale?.() ?? store.getState().scale, 0.5, STRIP_MOST);
+  let wideTo = 1;
+  const stretch = (at: Point, now: Point, by: number) => {
+    const column = find("column");
+    if (!column) return;
+    if (!column.style.transform) {
+      const box = column.getBoundingClientRect();
+      column.style.transformOrigin = `${at.x - box.left}px ${at.y - box.top}px`;
+    }
+    column.style.transform = `translate3d(${round(now.x - at.x)}px, ${round(now.y - at.y)}px, 0) scale(${by})`;
+  };
+  /** To a width: what stood at `at` stands at `now`. */
+  const widen = (wanted: number, at: Point, now: Point, glide: boolean) => {
+    const strip = find("stage");
+    const column = find("column");
+    if (!strip || !column) return;
+    column.style.transform = "";
+    const scale = clamp(round(wanted * 100) / 100, 0.5, STRIP_MOST);
+    const old = column.getBoundingClientRect();
+    if (scale !== getScale()) {
+      if (options.scale?.() === undefined) updateStore(store, { scale });
+      options.onScaleChange?.(scale);
+    }
+    column.style.setProperty("--wui-media-viewer-scale", `${getScale()}`);
+    const box = column.getBoundingClientRect();
+    const by = old.width > 0 ? box.width / old.width : 1;
+    strip.scrollTop += box.top + (at.y - old.top) * by - now.y;
+    strip.scrollLeft += box.left + (at.x - old.left) * by - now.x;
+    sent = false;
+    if (!glide || by === 1 || isCalm() || !column.animate) return;
+    column.style.transformOrigin = `${(at.x - old.left) * by}px ${(at.y - old.top) * by}px`;
+    column.animate([{ transform: `scale(${1 / by})` }, { transform: "none" }], {
+      duration: 240,
+      easing: EASE,
+    });
+  };
+
+  /* The grid of all pictures: rows of one height, of which only those near its view are there. */
+  let grid: HTMLElement | undefined;
+  /** The cell the arrow keys are at. */
+  let cell: number | undefined;
+  const isOverview = () => options.overview?.() ?? store.getState().overview;
+  const setOverview = (overview: boolean) => {
+    if (overview === isOverview()) return;
+    cell = undefined;
+    if (options.overview?.() === undefined) updateStore(store, { overview });
+    options.onOverviewChange?.(overview);
+    if (!overview) root?.focus({ preventScroll: true });
+  };
+  const lookAtCells = () => {
+    if (!grid) return;
+    const { columns } = store.getState().cells;
+    const first = Math.max(0, Math.floor(grid.scrollTop / ROW) - 1);
+    const rows = Math.ceil((grid.clientHeight || 800) / ROW) + 3;
+    const from = first * columns;
+    const to = Math.min(getItems().length, from + rows * columns);
+    const { cells } = store.getState();
+    if (cells.from !== from || cells.to !== to)
+      updateStore(store, { cells: { from, to, columns } });
+  };
+  const showCell = (index: number) => {
+    if (!grid) return;
+    const top = Math.floor(index / store.getState().cells.columns) * ROW;
+    if (top < grid.scrollTop || top + ROW > grid.scrollTop + grid.clientHeight)
+      grid.scrollTop = top - Math.max(0, (grid.clientHeight - ROW) / 2);
+    lookAtCells();
+  };
+  const onCellKey = (event: WeiUIEvent) => {
+    const { columns } = store.getState().cells;
+    const moves: Partial<Record<string, number>> = {
+      ArrowRight: way(),
+      ArrowLeft: -way(),
+      ArrowDown: columns,
+      ArrowUp: -columns,
+    };
+    const by = moves[event.key ?? ""];
+    if (by === undefined && event.key !== "Home" && event.key !== "End") return;
+    prevent(event);
+    const end = getItems().length - 1;
+    if (by === undefined) cell = event.key === "Home" ? 0 : end;
+    else cell = clamp((cell ?? getAt()) + by, 0, end);
+    showCell(cell);
+    const view = grid?.ownerDocument.defaultView;
+    view?.requestAnimationFrame(() =>
+      grid
+        ?.querySelector<HTMLElement>(`${part("cell")}[data-index="${cell}"]`)
+        ?.focus({ preventScroll: true }),
+    );
   };
 
   /* A strip: it scrolls as the browser has it, and an observer says which picture is at its line. */
@@ -748,13 +1015,20 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     const target = event.target as Element | null;
     if (isShortcut(event) || isComposingKey(event) || target?.closest?.(TYPED)) return;
     const { key } = event;
+    if (isOverview()) {
+      if (key === "Escape") {
+        prevent(event);
+        setOverview(false);
+      } else onCellKey(event);
+      return;
+    }
     const by = (key === "ArrowRight" ? way() : -way()) as 1 | -1;
     if (key === "Escape") {
       if (!options.onClose) return;
       prevent(event);
-      if (size > 1.01) zoomTo(1);
+      if (isLarge()) toRest();
       else close();
-    } else if (size > 1.01 && key?.startsWith("Arrow")) {
+    } else if (isLarge() && key?.startsWith("Arrow")) {
       const end = ends(size);
       if (key === "ArrowLeft" || key === "ArrowRight")
         x = limit(x + (key === "ArrowLeft" ? 80 : -80), end.x);
@@ -770,14 +1044,20 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     } else if (key === "Home" || key === "End") {
       prevent(event);
       goTo(key === "Home" ? 0 : getItems().length - 1);
-    } else if (!isStrip() && (key === "+" || key === "=" || key === "-" || key === "0")) {
+    } else if (isStrip() && live(options.stripStep) && isStep(event)) {
       prevent(event);
-      zoomTo(key === "0" ? 1 : size * (key === "-" ? 1 / 1.4 : 1.4));
+      stepStrip(key === "PageUp" || (event as { shiftKey?: boolean }).shiftKey ? -1 : 1);
+    } else if (key === "+" || key === "=" || key === "-" || key === "0") {
+      prevent(event);
+      const now = isStrip() ? getScale() : size / base.size;
+      zoomTo(key === "0" ? 1 : now * (key === "-" ? 1 / 1.4 : 1.4));
     }
   };
   const zoomTo = (to: number) => {
     measure();
-    grow(clamp(to, 1, MOST), middle(), true);
+    if (isStrip()) widen(to, middle(), middle(), true);
+    else if (to <= 1.01) toRest();
+    else grow(base.size * Math.min(to, MOST), middle(), true);
     wind();
   };
 
@@ -835,6 +1115,14 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       pictures?.addEventListener("pointercancel", onUp, { signal });
       pictures?.addEventListener("wheel", onWheel, { signal, passive: false });
       pictures?.addEventListener("scroll", onScroll, { signal, passive: true });
+      // The second finger on a strip widens it: said as it lands, or the browser scrolls with both.
+      pictures?.addEventListener(
+        "touchstart",
+        (event) => {
+          if (isStrip() && event.touches.length > 1 && event.cancelable) event.preventDefault();
+        },
+        { signal, passive: false },
+      );
       held.ownerDocument.addEventListener("visibilitychange", wind, { signal });
       const sizes = view.ResizeObserver
         ? new view.ResizeObserver(() => {
@@ -843,15 +1131,21 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
               return;
             }
             measure();
-            const end = ends(size);
-            x = limit(x, end.x);
-            y = limit(y, end.y);
+            if (isLarge()) {
+              const end = ends(size);
+              x = limit(x, end.x);
+              y = limit(y, end.y);
+            } else rest();
             draw();
+            dress();
           })
         : undefined;
       if (pictures) sizes?.observe(pictures);
       if (!held.contains(held.ownerDocument.activeElement)) held.focus({ preventScroll: true });
+      measure();
+      rest();
       draw();
+      dress();
       arrive();
       wind();
       return () => {
@@ -864,7 +1158,16 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       };
     },
     getRevision: () =>
-      [getAt(), getLayout(), isRtl(), sheetCount(), stripFrom(), store.getState().known].join(),
+      [
+        getAt(),
+        getPane(),
+        live(options.panes),
+        getLayout(),
+        isRtl(),
+        sheetCount(),
+        stripFrom(),
+        store.getState().known,
+      ].join(),
     rendered: () => {
       if (!root) return;
       // Pictures that came before anything listened: the page was drawn on a server.
@@ -879,7 +1182,10 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
         watchStrip();
       } else {
         lines?.disconnect();
+        if (stage.width === 0) measure();
+        if (settled !== sheetOf(getAt()) || !isLarge()) rest();
         draw(near);
+        dress();
       }
       wind();
     },
@@ -925,6 +1231,86 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       return page ? [page] : [];
     },
     isFailed: ({ item }) => failed.has(item.id),
+    isOverview,
+    setOverview,
+    observeOverview: (element) => {
+      const held = element as HTMLElement | null | undefined;
+      const view = held?.ownerDocument?.defaultView;
+      if (!held || !view) return () => {};
+      grid = held;
+      const life = new view.AbortController();
+      const fit = () => {
+        const columns = Math.max(2, Math.floor((held.clientWidth - 8) / (CELL + 8)));
+        const { cells } = store.getState();
+        const changed = columns !== cells.columns;
+        if (changed) updateStore(store, { cells: { ...cells, columns } });
+        const row = Math.floor((cell ?? getAt()) / columns) * ROW;
+        if (changed || held.scrollTop === 0)
+          held.scrollTop = row - Math.max(0, (held.clientHeight - ROW) / 2);
+        lookAtCells();
+      };
+      const sizes = view.ResizeObserver ? new view.ResizeObserver(fit) : undefined;
+      sizes?.observe(held);
+      held.addEventListener("scroll", lookAtCells, { signal: life.signal, passive: true });
+      fit();
+      held.focus({ preventScroll: true });
+      return () => {
+        life.abort();
+        sizes?.disconnect();
+        grid = undefined;
+      };
+    },
+    getCells: () => {
+      const { from: first, to } = store.getState().cells;
+      const cells: ViewerPage[] = [];
+      for (let index = first; index < Math.min(to, getItems().length); index += 1) {
+        const page = pageAt(index, true);
+        if (page) cells.push(page);
+      }
+      return cells;
+    },
+    getCellNumber: ({ index }) => text.format().number(index + 1),
+    getPagesProps: () =>
+      button("pages", text.strings().pages, () => setOverview(!isOverview()), {
+        "aria-expanded": isOverview(),
+      }),
+    getOverviewProps: () => ({
+      attributes: {
+        ...semanticPart(COMPONENT, "overview"),
+        role: "group",
+        "aria-label": text.strings().pages,
+        tabIndex: 0,
+      },
+    }),
+    getCellsProps: () => {
+      const { from: first, columns } = store.getState().cells;
+      return {
+        attributes: semanticPart(COMPONENT, "cells"),
+        style: {
+          "--wui-media-viewer-columns": columns,
+          "block-size": `${Math.ceil(getItems().length / columns) * ROW}px`,
+          "padding-block-start": `${(first / columns) * ROW}px`,
+        },
+      };
+    },
+    getCellProps: ({ index }) =>
+      button(
+        "cell",
+        text.strings().picture(index + 1, text.format()),
+        () => {
+          goTo(index);
+          setOverview(false);
+        },
+        {
+          "data-index": index,
+          tabIndex: index === (cell ?? getAt()) ? 0 : -1,
+          "aria-current": index === getAt() ? "true" : undefined,
+        },
+      ),
+    getColumnProps: () => ({
+      attributes: semanticPart(COMPONENT, "column"),
+      style: { "--wui-media-viewer-scale": getScale() },
+    }),
     getCountText: () =>
       text
         .strings()
@@ -963,6 +1349,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     getSlideProps: ({ index, current }) => ({
       attributes: {
         ...semanticPart(COMPONENT, "slide"),
+        "data-sheet": index,
         "data-current": current ? "" : undefined,
         "aria-hidden": current ? undefined : true,
         inert: current ? undefined : true,

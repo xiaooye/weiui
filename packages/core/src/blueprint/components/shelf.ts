@@ -45,6 +45,7 @@ export const shelf = blueprint({
     gap: asProp(),
     estimateSize: asProp(),
     overscan: asProp(),
+    current: asProp(),
     label: asProp(),
     locale: omit("the runtime's provider says it"),
     onReachEnd: from(emit("reachEnd")),
@@ -58,7 +59,7 @@ export const shelf = blueprint({
         "Covers in as many columns as fit, in sections that fold: hundreds or thousands of them, of which only those near the view are on the page. It stands in a ScrollArea.",
       tag: "div",
       part: "root",
-      class: ["wui-virtual-list", "wui-shelf"],
+      class: ["wui-virtual-list"],
       events: ["reachEnd"],
       props: {
         headingLevel: {

@@ -1,6 +1,7 @@
 import {
   createDrawerController,
   createSwipeDismissController,
+  type DrawerAnchor,
   type DrawerController,
   type DrawerDragFrom,
   type DrawerPlace,
@@ -32,6 +33,12 @@ export interface UseDrawerOptions {
    */
   /** Where it stands instead while the window is wide: at a side, or in the middle as a dialog. */
   wide?: DrawerPlace;
+  /** What it stands by with `wide="anchor"`, whatever opened it: an element, its ID, a function. */
+  anchor?: DrawerAnchor | null;
+  /** The side of it the drawer is on. @default "bottom" */
+  anchorSide?: "top" | "bottom" | "start" | "end";
+  /** Where it lines up along that side. @default "end" */
+  anchorAlign?: "start" | "center" | "end";
   /** Whether Escape and the phone's way back go one step back first. @default true */
   backOnDismiss?: boolean;
   /** Whether something in it would be lost: it then stays open, and tells `onDismissBlocked`. */
@@ -77,6 +84,9 @@ export function useDrawer(options: UseDrawerOptions): DrawerController {
       onOpenChange: (next) => latest.current.onOpenChange?.(next),
       side: () => latest.current.side ?? "right",
       wide: () => latest.current.wide,
+      anchor: () => latest.current.anchor,
+      anchorSide: () => latest.current.anchorSide,
+      anchorAlign: () => latest.current.anchorAlign,
       backOnDismiss: () => latest.current.backOnDismiss ?? true,
       dirty: () => latest.current.dirty,
       onDismissBlocked: () => latest.current.onDismissBlocked?.(),

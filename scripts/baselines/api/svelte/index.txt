@@ -204,6 +204,11 @@ ListGroupProps	type
 ListItem	value
 ListItemProps	type
 ListProps	type
+Lyrics	value
+LyricsLine	type
+LyricsProps	type
+MediaBar	value
+MediaBarProps	type
 MediaViewer	value
 MediaViewerProps	type
 Menu	value
@@ -230,8 +235,12 @@ MultiSelect	value
 MultiSelectList	value
 MultiSelectListProps	type
 MultiSelectProps	type
+PagedText	value
+PagedTextProps	type
 Pagination	value
 PaginationProps	type
+PlayingMark	value
+PlayingMarkProps	type
 Popover	value
 PopoverArrow	value
 PopoverArrowProps	type
@@ -257,6 +266,9 @@ RadioGroupItemProps	type
 RadioGroupProps	type
 Rating	value
 RatingProps	type
+ReaderProgress	value
+ReaderProgressProps	type
+ReorderMove	type
 RoomSize	type
 ScrollArea	value
 ScrollAreaProps	type
@@ -302,6 +314,8 @@ SliderProps	type
 Spacer	value
 SpacerProps	type
 SpacingInset	type
+Sparkline	value
+SparklineProps	type
 SpeedDial	value
 SpeedDialAction	value
 SpeedDialActionProps	type
@@ -381,6 +395,7 @@ WeiUIProvider	value
 appShellPart	value
 appShellParts	value
 bindController	value
+formatClock	value
 imagePart	value
 partProps	value
 scrollViewportOf	value

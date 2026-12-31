@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/feed-card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 22c93515c7e2e893 -->
+<!-- @generated 48cc7431447bda57 -->
 <!--
 @component
 One entry of a feed: who wrote it, its title, a text that folds, its pictures or its clip, small facts and what can be done with it. A press anywhere on it is that of its title; the controls in its slots keep theirs.
@@ -11,6 +11,7 @@ import {
   feedCardStrings as feedCardDefaults,
   type ListItemAction,
   readDirection,
+  spacingInset,
 } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
@@ -45,6 +46,7 @@ let {
   mediaLabel,
   progress,
   facts,
+  padding,
   read = false,
   tint,
   density: explicitDensity,
@@ -132,6 +134,7 @@ const variants = {
   style:--wui-feed-card-media={cssLength(mediaWidth)}
   style:--wui-feed-card-title-room={titleRoom}
   style:--wui-feed-card-tint={tint}
+  style:--wui-feed-card-pad={spacingInset(padding)}
 >
   {#if binding.controller.getAction("start") !== undefined}
     <div
@@ -157,19 +160,25 @@ const variants = {
       {...partProps(binding.controller.getLinkProps())}
       class={["wui-list-item__link", "wui-feed-card__title"]}
     >
-      <span
-        {...partProps(binding.controller.getTitleProps(headingLevel))}
-        class={["wui-feed-card__words", (titleLines !== undefined) && "wui-lines"]}
-        style:--wui-lines={titleLines}
-      >
-        {#if typeof title === "function"}
-          {@render title()}
-        {:else}
-          {(typeof title === "function" ? undefined : title)}
+      {#if typeof title === "function" || ((typeof title === "function" ? undefined : title) !== undefined)}
+        <span
+          {...partProps(binding.controller.getTitleProps(headingLevel))}
+          class={["wui-feed-card__words", (titleLines !== undefined) && "wui-lines"]}
+          style:--wui-lines={titleLines}
+        >
+          {#if typeof title === "function"}
+            {@render title()}
+          {:else}
+            {(typeof title === "function" ? undefined : title)}
+          {/if}
+        </span>{#if read}
+          {" "}<span class="wui-sr-only">
+            {stringsOf(env, "feedCard", feedCardDefaults).read}
+          </span>
         {/if}
-      </span>{#if read}
-        {" "}<span class="wui-sr-only">
-          {stringsOf(env, "feedCard", feedCardDefaults).read}
+      {:else}
+        <span class="wui-sr-only">
+          {stringsOf(env, "feedCard", feedCardDefaults).open}
         </span>
       {/if}
     </a>
@@ -179,40 +188,48 @@ const variants = {
         {...partProps(binding.controller.getLinkProps())}
         class={["wui-list-item__link", "wui-feed-card__title"]}
       >
-        <span
-          {...partProps(binding.controller.getTitleProps(headingLevel))}
-          class={["wui-feed-card__words", (titleLines !== undefined) && "wui-lines"]}
-          style:--wui-lines={titleLines}
-        >
-          {#if typeof title === "function"}
-            {@render title()}
-          {:else}
-            {(typeof title === "function" ? undefined : title)}
+        {#if typeof title === "function" || ((typeof title === "function" ? undefined : title) !== undefined)}
+          <span
+            {...partProps(binding.controller.getTitleProps(headingLevel))}
+            class={["wui-feed-card__words", (titleLines !== undefined) && "wui-lines"]}
+            style:--wui-lines={titleLines}
+          >
+            {#if typeof title === "function"}
+              {@render title()}
+            {:else}
+              {(typeof title === "function" ? undefined : title)}
+            {/if}
+          </span>{#if read}
+            {" "}<span class="wui-sr-only">
+              {stringsOf(env, "feedCard", feedCardDefaults).read}
+            </span>
           {/if}
-        </span>{#if read}
-          {" "}<span class="wui-sr-only">
-            {stringsOf(env, "feedCard", feedCardDefaults).read}
+        {:else}
+          <span class="wui-sr-only">
+            {stringsOf(env, "feedCard", feedCardDefaults).open}
           </span>
         {/if}
       </button>
     {:else}
-      <div class={["wui-list-item__name", "wui-feed-card__title"]}>
-        <span
-          {...partProps(binding.controller.getTitleProps(headingLevel))}
-          class={["wui-feed-card__words", (titleLines !== undefined) && "wui-lines"]}
-          style:--wui-lines={titleLines}
-        >
-          {#if typeof title === "function"}
-            {@render title()}
-          {:else}
-            {(typeof title === "function" ? undefined : title)}
+      {#if typeof title === "function" || ((typeof title === "function" ? undefined : title) !== undefined)}
+        <div class={["wui-list-item__name", "wui-feed-card__title"]}>
+          <span
+            {...partProps(binding.controller.getTitleProps(headingLevel))}
+            class={["wui-feed-card__words", (titleLines !== undefined) && "wui-lines"]}
+            style:--wui-lines={titleLines}
+          >
+            {#if typeof title === "function"}
+              {@render title()}
+            {:else}
+              {(typeof title === "function" ? undefined : title)}
+            {/if}
+          </span>{#if read}
+            {" "}<span class="wui-sr-only">
+              {stringsOf(env, "feedCard", feedCardDefaults).read}
+            </span>
           {/if}
-        </span>{#if read}
-          {" "}<span class="wui-sr-only">
-            {stringsOf(env, "feedCard", feedCardDefaults).read}
-          </span>
-        {/if}
-      </div>
+        </div>
+      {/if}
     {/if}
   {/if}{#if avatar !== undefined}
     <div class="wui-feed-card__avatar">

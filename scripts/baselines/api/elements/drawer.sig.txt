@@ -1,4 +1,7 @@
 WuiDrawerElement	class WuiDrawerElement extends WuiElement<WuiDrawerEventMap>
+WuiDrawerElement.anchor	anchor: DrawerAnchor | null | undefined
+WuiDrawerElement.anchorAlign	anchorAlign: "start" | "center" | "end"
+WuiDrawerElement.anchorSide	anchorSide: "top" | "bottom" | "start" | "end"
 WuiDrawerElement.backOnDismiss	backOnDismiss: boolean
 WuiDrawerElement.dirty	dirty: boolean | (() => boolean)
 WuiDrawerElement.dragFrom	dragFrom: DrawerDragFrom
@@ -18,6 +21,7 @@ WuiDrawerEventMap."snap-change"	"snap-change": CustomEvent<DrawerSnap>
 WuiDrawerEventMap.back	back: CustomEvent<unknown>
 WuiDrawerEventMap.dismissBlocked	dismissBlocked: CustomEvent<unknown>
 defineDrawer	function defineDrawer(): void
+internal:DrawerAnchor	as in core/index.sig.txt
 internal:DrawerDragFrom	as in core/index.sig.txt
 internal:DrawerPlace	as in core/index.sig.txt
 internal:DrawerSide	as in core/index.sig.txt

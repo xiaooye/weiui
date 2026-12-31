@@ -128,13 +128,22 @@
     overflow: hidden auto;
     touch-action: auto;
   }
+  .wui-drawer--xs {
+    --wui-drawer-inline-size: 13.5rem;
+  }
+  .wui-drawer--center.wui-drawer--xs {
+    max-inline-size: 20rem;
+  }
+  .wui-drawer__title.wui-lines {
+    white-space: normal;
+  }
   .wui-drawer--sm {
     --wui-drawer-inline-size: 20rem;
   }
   .wui-drawer--lg {
     --wui-drawer-inline-size: 32rem;
   }
-  .wui-drawer:is(.wui-drawer--sm, .wui-drawer--lg):not(
+  .wui-drawer:is(.wui-drawer--xs, .wui-drawer--sm, .wui-drawer--lg):not(
     .wui-drawer--top,
     .wui-drawer--bottom,
     .wui-drawer--center

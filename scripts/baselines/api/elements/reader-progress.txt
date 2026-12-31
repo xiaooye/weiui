@@ -1,0 +1,3 @@
+WuiReaderProgressElement	value
+WuiReaderProgressEventMap	type
+defineReaderProgress	value

@@ -84,6 +84,10 @@ export const scrollArea = blueprint({
           when: and(prop("controls"), eq(prop("axis"), "x")),
         },
         { class: "wui-scroll-area--lane", when: lane },
+        {
+          class: "wui-scroll-area--sparing",
+          when: and(lane, defined(prop("itemHeight"))),
+        },
         { class: "wui-scroll-area--fade", when: prop("fade") },
         { class: "wui-scroll-area--gutter", when: prop("gutter") },
         "wui-scroll-area--snap-{snap}",
@@ -102,7 +106,17 @@ export const scrollArea = blueprint({
         gap: {
           type: { oneOf: [...spacingSteps] },
           description:
-            'With `axis="x"`, a lane: its children stand side by side, this far apart (a step of the spacing scale), those out of sight cost nothing to draw, and the arrow keys go from one to the next.',
+            'With `axis="x"`, a lane: its children stand side by side, this far apart (a step of the spacing scale), and the arrow keys go from one to the next.',
+        },
+        insetBlock: {
+          type: { core: "SpacingInset" },
+          description:
+            "The room over and under the items of a lane, a step of the spacing scale or two: for their shadows and focus rings, which are cut at its edge.",
+        },
+        itemHeight: {
+          type: "string | number",
+          description:
+            "About how tall the items of a lane are, pixels or a CSS length: those out of sight are then left undrawn and keep that room, so that a long lane costs what a short one does and its height is steady.",
         },
         itemWidth: {
           type: "string | number",
@@ -148,6 +162,8 @@ export const scrollArea = blueprint({
         "max-block-size": core("cssLength", prop("maxHeight")),
         "--wui-scroll-area-gap": core("spacingInset", prop("gap")),
         "--wui-scroll-area-item": core("cssLength", prop("itemWidth")),
+        "--wui-scroll-area-item-height": core("cssLength", prop("itemHeight")),
+        "--wui-scroll-area-inset-block": core("spacingInset", prop("insetBlock")),
       },
       effects: [
         {

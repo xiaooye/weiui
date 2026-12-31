@@ -1414,6 +1414,10 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
  * a registry component that is in neither list: a new component is a decision.
  */
 export const notExposed: Readonly<Record<string, string>> = {
+  Lyrics: "it follows a player the application runs",
+  MediaBar: "it follows a player the application runs",
+  PlayingMark: "it says what the application's player plays",
+  Sparkline: "use a Chart, whose data a document gives in rows",
   Collapse: "it opens by the application's own button: use an Accordion, whose headers open it",
   Prose:
     "it sets plain HTML (paragraphs, headings, lists), which a document does not give: use Heading and Text in a Stack",
@@ -1437,6 +1441,9 @@ export const notExposed: Readonly<Record<string, string>> = {
     "a press anywhere on it, and its swipes, run the host's own handlers: use a Card that holds a Heading, a Text and Buttons, each of which says what its press does",
   CommentThread:
     "it draws the host's own comments, thousands of them, and asks it for more: a document is as long as what it says",
+  PagedText:
+    "it reads the host's own book, chapter by chapter: a document is as long as what it says",
+  ReaderProgress: "it is the foot of the host's own reader: use a ProgressBar",
   PosterCard:
     "a press anywhere on it runs the host's own handler: use a Card that holds a Heading and a Button, which says what its press does",
   Shelf:

@@ -10,6 +10,7 @@ import {
   asProp,
   blueprint,
   call,
+  core,
   defined,
   el,
   element,
@@ -23,6 +24,7 @@ import {
   listens,
   method,
   none,
+  not,
   omit,
   or,
   own,
@@ -49,6 +51,9 @@ export const drawer = blueprint({
     side: asProp(),
     wide: asProp(),
     wideFrom: asProp(),
+    anchor: asProp(),
+    anchorSide: asProp(),
+    anchorAlign: asProp(),
     backOnDismiss: asProp({ default: true }),
     dirty: asProp(),
     onDismissBlocked: from(emit("dismissBlocked")),
@@ -99,6 +104,16 @@ export const drawer = blueprint({
           description: "What it is about: it names the drawer, and shows in a bar at its top.",
           hostName: "drawer-content-title",
         },
+        titleLines: {
+          type: "number",
+          description:
+            "The most lines its `title` takes, the rest cut with an ellipsis. Default: 1.",
+        },
+        discard: {
+          type: "boolean",
+          description:
+            "Takes what it holds off the page once it has closed, so that nothing in it goes on. Default: it stays, with its state, for the next time.",
+        },
         step: {
           type: "string",
           description:
@@ -106,11 +121,11 @@ export const drawer = blueprint({
         },
       },
       variants: {
-        size: { sm: "wui-drawer--sm", md: "", lg: "wui-drawer--lg" },
+        size: { xs: "wui-drawer--xs", sm: "wui-drawer--sm", md: "", lg: "wui-drawer--lg" },
       },
       defaultVariants: { size: "md" },
       variantDescriptions: {
-        size: "How wide it is at a side or in the middle: 20, 24 and 32rem at a side, 24, 32 and 48rem in the middle.",
+        size: "How wide it is where it does not cover the window: 13.5, 20, 24 and 32rem at a side or by its trigger, 20, 24, 32 and 48rem in the middle.",
       },
       events: ["back"],
       args: [
@@ -142,6 +157,10 @@ export const drawer = blueprint({
         },
         { rises: call("isOpen"), run: setOwn("opened", true) },
         {
+          while: and(prop("discard"), own("opened"), not(call("isOpen"))),
+          run: core("afterExit", element("self"), setOwn("opened", false)),
+        },
+        {
           while: and(call("isOpen"), eq(call("getSide"), "bottom")),
           run: call("holdSheet", element("self")),
         },
@@ -154,9 +173,11 @@ export const drawer = blueprint({
         modal: call("isModal"),
         lockScroll: call("isModal"),
         dismiss: method("dismiss"),
-        anchor: ifElse(call("isAnchored"), element("trigger"), none),
+        anchor: ifElse(call("isAnchored"), call("getAnchor", element("trigger")), none),
         side: "bottom",
         align: "end",
+        sideFrom: call("getAnchorSide"),
+        alignFrom: call("getAnchorAlign"),
         offset: 8,
         backdrop: "overlay",
         backdropClass: "wui-drawer-overlay",
@@ -194,7 +215,11 @@ export const drawer = blueprint({
               when(defined(prop("title")), [
                 el("h2", {
                   part: "title",
-                  class: ["wui-drawer__title"],
+                  class: [
+                    "wui-drawer__title",
+                    { class: "wui-lines", when: defined(prop("titleLines")) },
+                  ],
+                  style: { "--wui-lines": prop("titleLines") },
                   children: [text(prop("title"))],
                 }),
               ]),

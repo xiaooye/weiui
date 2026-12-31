@@ -119,8 +119,11 @@ export interface VirtualListOptions {
 
 /** How a row is brought into view. */
 export interface ScrollToRowOptions {
-  /** `nearest`: by the least scrolling that shows it. `start`: to the top. @default "nearest" */
-  align?: "nearest" | "start";
+  /**
+   * `nearest`: by the least scrolling that shows it. `start`: to the top. `center`: to the middle.
+   * @default "nearest"
+   */
+  align?: "nearest" | "start" | "center";
   /** Whether what the row holds takes the focus. @default false */
   focus?: boolean;
 }
@@ -255,7 +258,7 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
   /** The row that holds the focus: it stays on the page, with its neighbours for the Tab key. */
   let focused: RowKey | undefined;
   /** The row the reader is taken to, until it is in view and its size is known. */
-  let wanted: { key: RowKey; focus: boolean; start?: boolean } | undefined;
+  let wanted: { key: RowKey; focus: boolean; align?: ScrollToRowOptions["align"] } | undefined;
 
   let shown: Stand = {
     revision: 0,
@@ -361,6 +364,12 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
     });
   };
 
+  /** What has to show for a row to stand where it is wanted: taller than the view, it is its top. */
+  const aligned = (top: number, tall: number, height: number) => {
+    if (wanted?.align === "start") return { top, size: Math.max(tall, height + 1) };
+    if (wanted?.align !== "center" || tall >= height) return { top, size: tall };
+    return { top: Math.max(0, top - (height - tall) / 2), size: height + 1 };
+  };
   /**
    * Whether the lanes are to start level again: they were moved apart to hold the rows in view, and
    * the top of the list is near.
@@ -420,8 +429,9 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
     const goal = wanted && places.get(wanted.key);
     if (goal !== undefined) {
       const { top, size: tall } = viewOf(layout, goal);
-      const height = wanted?.start ? Math.max(tall, size + 1) : tall;
-      at = revealFrom(at + before, size - before - after, top, top + height) - before;
+      const place = aligned(top, tall, size - before - after);
+      const height = place.size;
+      at = revealFrom(at + before, size - before - after, place.top, place.top + height) - before;
     }
     const from = at - reach;
     const to = at + size + reach;
@@ -479,10 +489,9 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
     const index = wanted && shown.given.places.get(wanted.key);
     const element = wanted && elementOf(wanted.key);
     if (wanted === undefined || index === undefined || !element || !box) return;
-    const { top, size: tall } = viewOf(shown.layout, index);
+    const row = viewOf(shown.layout, index);
     const { size: height = 0, before = 0, after = 0 } = area()?.getView() ?? {};
-    // Taller than the view, a place is shown from its top.
-    const size = wanted.start ? Math.max(tall, height + 1) : tall;
+    const { top, size } = aligned(row.top, row.size, height - before - after);
     const end = box.top + top + size;
     const { key, focus } = wanted;
     if (sizes.has(key)) wanted = undefined;
@@ -494,8 +503,8 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
   };
   /** The count `onReachEnd` was last called for. */
   let reached = 0;
-  const go = (key: RowKey, focus: boolean, start = false) => {
-    wanted = { key, focus, start };
+  const go = (key: RowKey, focus: boolean, align?: ScrollToRowOptions["align"]) => {
+    wanted = { key, focus, align };
     // On the page already, it is gone to at once.
     if (elementOf(key)) arrive();
     else refresh();
@@ -697,7 +706,7 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
       reached = length;
       options.onReachEnd?.();
     },
-    scrollToKey: (key, { align, focus = false } = {}) => go(key, focus, align === "start"),
+    scrollToKey: (key, { align, focus = false } = {}) => go(key, focus, align),
     getItems: () => work().items,
     getRootProps: () => {
       const { given, layout } = work();

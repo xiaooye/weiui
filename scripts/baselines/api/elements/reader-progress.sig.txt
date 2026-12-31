@@ -1,0 +1,13 @@
+WuiReaderProgressElement	class WuiReaderProgressElement extends WuiElement<WuiReaderProgressEventMap>
+WuiReaderProgressElement.chapter	chapter: string | undefined
+WuiReaderProgressElement.family	static readonly family: Family
+WuiReaderProgressElement.formatValue	formatValue: ((value: number) => string) | undefined
+WuiReaderProgressElement.onSeek	onSeek: ((value: number) => void) | undefined
+WuiReaderProgressElement.quiet	quiet: boolean
+WuiReaderProgressElement.remaining	remaining: string | undefined
+WuiReaderProgressElement.value	value: number
+WuiReaderProgressEventMap	interface WuiReaderProgressEventMap extends HTMLElementEventMap
+WuiReaderProgressEventMap."seek-share"	"seek-share": CustomEvent<{ value: number; }>
+defineReaderProgress	function defineReaderProgress(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

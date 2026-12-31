@@ -442,7 +442,9 @@ const [following, setFollowing] = useState(true);
 
 ### 横向一排
 
-`axis="x"` 加上 `gap` 或 `itemWidth`，滚动区域会自己把子项排成一行。看不见的子项不排版也不绘制，再长的一排也不费资源。左右方向键逐项移动，Home 和 End 到首项和末项。
+`axis="x"` 加上 `gap` 或 `itemWidth`，滚动区域会自己把子项排成一行。左右方向键逐项移动，Home 和 End 到首项和末项。
+
+`insetBlock` 在上下留出阴影和焦点环的位置。给出 `itemHeight`（大致高度）后，看不见的子项才不绘制，并按这个高度占位，整排高度不会跳动。
 
 <Preview label="横向一排">
   <LaneDemo />
@@ -450,7 +452,7 @@ const [following, setFollowing] = useState(true);
 ```tsx
 import { Card, ScrollArea } from "@weiui/react";
 
-<ScrollArea axis="x" label="Forty cards" gap={4} itemWidth="min(70cqi, 14rem)" snap="start" fade controls>
+<ScrollArea axis="x" label="Forty cards" gap={4} itemWidth="min(70cqi, 14rem)" itemHeight={120} snap="start" fade controls>
   {Array.from({ length: 40 }, (_, index) => (
     <Card key={index}>{`Card ${index + 1}`}</Card>
   ))}

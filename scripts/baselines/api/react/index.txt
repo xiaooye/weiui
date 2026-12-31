@@ -202,6 +202,11 @@ LoadStateAction	type
 LoadStateProps	type
 LocalTheme	value
 LocalThemeProps	type
+Lyrics	value
+LyricsLine	type
+LyricsProps	type
+MediaBar	value
+MediaBarProps	type
 MediaFrame	type
 MediaItem	value
 MediaItemProps	type
@@ -230,8 +235,13 @@ MenuTrigger	value
 MenuTriggerProps	type
 MultiSelect	value
 MultiSelectProps	type
+PagedText	value
+PagedTextHandle	type
+PagedTextProps	type
 Pagination	value
 PaginationProps	type
+PlayingMark	value
+PlayingMarkProps	type
 Popover	value
 PopoverArrow	value
 PopoverArrowProps	type
@@ -257,6 +267,9 @@ RadioGroupItemProps	type
 RadioGroupProps	type
 Rating	value
 RatingProps	type
+ReaderProgress	value
+ReaderProgressProps	type
+ReorderMove	type
 RoomSize	type
 ScrollArea	value
 ScrollAreaProps	type
@@ -299,6 +312,8 @@ SliderMarkProps	type
 SliderProps	type
 Spacer	value
 SpacingInset	type
+Sparkline	value
+SparklineProps	type
 SpeedDial	value
 SpeedDialAction	value
 SpeedDialActionProps	type
@@ -385,6 +400,7 @@ appShellParts	value
 buttonVariants	value
 cn	value
 configureDiagnostics	value
+formatClock	value
 getToasts	value
 imagePart	value
 removeToast	value

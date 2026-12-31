@@ -15,6 +15,8 @@ export type {
   At,
   GridAt,
   GridItemAt,
+  LyricsLine,
+  ReorderMove,
   RoomSize,
   ScrollPlace,
   SpacingInset,
@@ -25,6 +27,7 @@ export type {
 export {
   appShellPart,
   appShellParts,
+  formatClock,
   imagePart,
   ROOM_SIZES,
   scrollViewportOf,
@@ -174,6 +177,8 @@ export { Link, type LinkProps } from "./components/Link";
 export { List, type ListProps } from "./components/List";
 export { ListGroup, type ListGroupProps } from "./components/ListGroup";
 export { ListItem, type ListItemProps } from "./components/ListItem";
+export { Lyrics, type LyricsProps } from "./components/Lyrics";
+export { MediaBar, type MediaBarProps } from "./components/MediaBar";
 export {
   MediaViewer,
   type MediaViewerHandle,
@@ -202,6 +207,8 @@ export {
   type MenuTriggerProps,
 } from "./components/Menu";
 export { MultiSelect, type MultiSelectProps } from "./components/MultiSelect";
+export { PagedText, type PagedTextHandle, type PagedTextProps } from "./components/PagedText";
+export { PlayingMark, type PlayingMarkProps } from "./components/PlayingMark";
 export {
   Popover,
   PopoverArrow,
@@ -225,6 +232,7 @@ export {
   type RadioGroupProps,
 } from "./components/RadioGroup";
 export { Rating, type RatingProps } from "./components/Rating";
+export { ReaderProgress, type ReaderProgressProps } from "./components/ReaderProgress";
 export { ScrollArea, type ScrollAreaProps } from "./components/ScrollArea";
 export { SearchInput, type SearchInputProps } from "./components/SearchInput";
 export { Shelf, type ShelfHandle, type ShelfProps } from "./components/Shelf";
@@ -249,6 +257,7 @@ export { Skeleton, type SkeletonProps } from "./components/Skeleton";
 // Advanced input components
 export { Slider, SliderMark, type SliderMarkProps, type SliderProps } from "./components/Slider";
 export { Spacer } from "./components/Spacer";
+export { Sparkline, type SparklineProps } from "./components/Sparkline";
 export { Spinner, type SpinnerProps } from "./components/Spinner";
 export { Stack, type StackProps } from "./components/Stack";
 export { StackItem, type StackItemProps } from "./components/StackItem";

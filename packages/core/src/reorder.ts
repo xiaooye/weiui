@@ -5,6 +5,7 @@
  * where an item went, and puts its data in that order.
  */
 import { partSelector } from "./dom";
+import { announceOnPage } from "./live";
 import { allowsMotion } from "./motion-preference";
 import { scrollViewportOf } from "./parts";
 
@@ -100,7 +101,8 @@ export function watchReorder(list: HTMLElement, options: ReorderOptions): () => 
     drag.to = to;
     for (const { element, index } of rows) {
       if (index === held.index) continue;
-      const over = index > held.index && index <= to ? -1 : index < held.index && index >= to ? 1 : 0;
+      const over =
+        index > held.index && index <= to ? -1 : index < held.index && index >= to ? 1 : 0;
       element.style.translate = over === 0 ? "" : `0 ${over * held.height}px`;
     }
   };
@@ -119,7 +121,10 @@ export function watchReorder(list: HTMLElement, options: ReorderOptions): () => 
     const known = new Set(drag.rows.map(({ index }) => index));
     const rows = read(area);
     if (rows.some(({ index }) => !known.has(index)))
-      drag.rows = [...drag.rows.filter(({ index }) => !rows.some((row) => row.index === index)), ...rows];
+      drag.rows = [
+        ...drag.rows.filter(({ index }) => !rows.some((row) => row.index === index)),
+        ...rows,
+      ];
     draw();
     drag.frame = view.requestAnimationFrame(roll);
   };
@@ -232,4 +237,29 @@ export function watchReorder(list: HTMLElement, options: ReorderOptions): () => 
     stop();
     for (const [type, hear] of heard) list.removeEventListener(type, hear as EventListener);
   };
+}
+
+const moves = new WeakMap<object, ReorderMove>();
+/** The last move in `list`: what its owner is told. */
+export const lastMove = (list: unknown): ReorderMove =>
+  moves.get(list as object) ?? { from: 0, to: 0 };
+
+/**
+ * `watchReorder` for a runtime to call with a list on the page: `moved` is called with each move in
+ * `lastMove`, and what `said` gives for a key's is announced. Returns what stops it.
+ */
+export function holdOrder(
+  list: unknown,
+  moved: () => void,
+  said: (position: number, count: number) => string,
+): () => void {
+  const element = list as HTMLElement | null | undefined;
+  if (typeof element?.addEventListener !== "function") return () => {};
+  return watchReorder(element, {
+    onReorder: (move) => {
+      moves.set(element, move);
+      moved();
+    },
+    onMoved: (position, count) => announceOnPage(element.ownerDocument, said(position, count)),
+  });
 }

@@ -1,0 +1,45 @@
+WuiPagedTextElement	class WuiPagedTextElement extends WuiElement<WuiPagedTextEventMap>
+WuiPagedTextElement.chapters	chapters: readonly TextChapter[]
+WuiPagedTextElement.clearSelection	clearSelection(...given: Parameters<PagedTextController["clearSelection"]>): void
+WuiPagedTextElement.content	content: ((scope: { block: NonNullable<NonNullable<NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; }) => Node | string | null | undefined) | undefined
+WuiPagedTextElement.family	static readonly family: Family
+WuiPagedTextElement.fontFamily	fontFamily: string | undefined
+WuiPagedTextElement.fontSize	fontSize: number | undefined
+WuiPagedTextElement.getPlace	getPlace(...given: Parameters<PagedTextController["getPlace"]>): void
+WuiPagedTextElement.getProgress	getProgress(...given: Parameters<PagedTextController["getProgress"]>): void
+WuiPagedTextElement.goTo	goTo(...given: Parameters<PagedTextController["goTo"]>): void
+WuiPagedTextElement.goToShare	goToShare(...given: Parameters<PagedTextController["goToShare"]>): void
+WuiPagedTextElement.hit	hit: number | undefined
+WuiPagedTextElement.hits	hits: readonly TextSpan[] | undefined
+WuiPagedTextElement.indent	indent: "auto" | "in" | "none"
+WuiPagedTextElement.label	label: string | undefined
+WuiPagedTextElement.layout	layout: PagedTextLayout
+WuiPagedTextElement.lineHeight	lineHeight: number
+WuiPagedTextElement.margin	margin: number | undefined
+WuiPagedTextElement.marks	marks: readonly TextMark[] | undefined
+WuiPagedTextElement.measure	measure: number
+WuiPagedTextElement.onMarkPress	onMarkPress: ((id: string) => void) | undefined
+WuiPagedTextElement.onNeed	onNeed: ((chapter: string) => void) | undefined
+WuiPagedTextElement.onPastEnd	onPastEnd: ((way: 1 | -1) => void) | undefined
+WuiPagedTextElement.onPlaceChange	onPlaceChange: ((place: TextPlace) => void) | undefined
+WuiPagedTextElement.onProgress	onProgress: ((progress: TextProgress) => void) | undefined
+WuiPagedTextElement.spoken	spoken: TextSpan | undefined
+WuiPagedTextElement.tapZones	tapZones: "sides" | "forward" | "off"
+WuiPagedTextElement.turn	turn(...given: Parameters<PagedTextController["turn"]>): void
+WuiPagedTextEventMap	interface WuiPagedTextEventMap extends HTMLElementEventMap
+WuiPagedTextEventMap."mark-press"	"mark-press": CustomEvent<{ id: string; }>
+WuiPagedTextEventMap."need-chapter"	"need-chapter": CustomEvent<{ chapter: string; }>
+WuiPagedTextEventMap."past-end"	"past-end": CustomEvent<{ way: 1 | -1; }>
+WuiPagedTextEventMap."place-change"	"place-change": CustomEvent<{ place: TextPlace; }>
+WuiPagedTextEventMap."reading-progress"	"reading-progress": CustomEvent<{ progress: TextProgress; }>
+WuiPagedTextEventMap.middle	middle: CustomEvent<unknown>
+definePagedText	function definePagedText(): void
+internal:Family	as in elements/index.sig.txt
+internal:PagedTextController	as in core/index.sig.txt
+internal:PagedTextLayout	as in core/index.sig.txt
+internal:TextChapter	as in core/index.sig.txt
+internal:TextMark	as in core/index.sig.txt
+internal:TextPlace	as in core/index.sig.txt
+internal:TextProgress	as in core/index.sig.txt
+internal:TextSpan	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

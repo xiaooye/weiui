@@ -8,6 +8,7 @@ WuiCommentThreadElement.family	static readonly family: Family
 WuiCommentThreadElement.firstReply	firstReply: boolean
 WuiCommentThreadElement.folds	folds: Readonly<Record<string, boolean>>
 WuiCommentThreadElement.hideHeader	hideHeader: boolean
+WuiCommentThreadElement.hideNext	hideNext: boolean
 WuiCommentThreadElement.jump	jump(...given: Parameters<CommentThreadController["jump"]>): void
 WuiCommentThreadElement.label	label: string | undefined
 WuiCommentThreadElement.onAuthor	onAuthor: ((comment: ThreadComment) => void) | undefined

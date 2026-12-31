@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 629cb2f1483f26ef
+// @generated 488f83708cf18b60
 import {
   arriveAt,
   createListItemController,
@@ -92,6 +92,11 @@ export const ListItem = /* @__PURE__ */ defineComponent({
      * in for it, for `checked` and for `chevron`.
      */
     value: String,
+    /**
+     * A handle at its end that moves it, in a List with `onReorder`: held by a finger or a mouse,
+     * or with the arrow keys on it.
+     */
+    handle: Boolean,
     /**
      * The reader came for it, from a link or a search: it is scrolled into view and marked for a
      * moment, each time this turns true.
@@ -224,6 +229,7 @@ export const ListItem = /* @__PURE__ */ defineComponent({
               (slots.description !== undefined || props.description !== undefined) &&
                 "wui-list-item--described",
               slots.trailing !== undefined && !slots.meta !== undefined && "wui-list-item--control",
+              props.handle && "wui-list-item--handled",
               props.read && "wui-list-item--read",
               props.current && "wui-list-item--current",
               props.unlined && "wui-list-item--unlined",
@@ -407,7 +413,10 @@ export const ListItem = /* @__PURE__ */ defineComponent({
                   class: [
                     "wui-list-item__trailing",
                     "wui-list-item__choice",
-                    controller.isChoiceShort() && "wui-list-item__choice--short",
+                    controller.isChoiceShort() &&
+                      !controller.isChoiceTiny() &&
+                      "wui-list-item__choice--short",
+                    controller.isChoiceTiny() && "wui-list-item__choice--tiny",
                   ],
                 },
                 [
@@ -460,6 +469,14 @@ export const ListItem = /* @__PURE__ */ defineComponent({
                   ]),
                 ],
               )
+            : null,
+          props.handle
+            ? h("button", {
+                ...partProps(controller.getHandleProps(), {
+                  "aria-label": stringsOf(env, "listItem", listItemStrings).move,
+                }),
+                class: "wui-list-item__handle",
+              })
             : null,
           slots.default !== undefined
             ? h(

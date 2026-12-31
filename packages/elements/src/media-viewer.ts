@@ -1,9 +1,10 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c0ef34679dbd0da9
+// @generated c3e5f5b7fcccd4bc
 import {
   type MediaViewerController,
   type MediaViewerItem,
   type MediaViewerLayout,
+  type MediaViewerPanes,
   mediaViewerStrings,
   type ViewerPage,
 } from "@weiui/core";
@@ -32,6 +33,10 @@ import { advance, el, hide, list, lit, make, slotted, text } from "./runtime/ren
 export interface WuiMediaViewerEventMap extends Omit<HTMLElementEventMap, "close"> {
   /** The at a user asked for. Cancelable: preventing it keeps the at as it was. */
   "at-change": CustomEvent<number>;
+  /** The scale a user asked for. Cancelable: preventing it keeps the scale as it was. */
+  "scale-change": CustomEvent<number>;
+  /** The overview a user asked for. Cancelable: preventing it keeps the overview as it was. */
+  "overview-change": CustomEvent<boolean>;
   /** The playing a user asked for. Cancelable: preventing it keeps the playing as it was. */
   "playing-change": CustomEvent<boolean>;
   /**
@@ -75,101 +80,112 @@ const family: Family = {
             },
             (pl: Place) => {
               if (x.c.isStrip?.()) {
-                el(x, pl, "5", { m: ["div", "space"] }, (node: Element) => {
-                  w(x, node, x.c.getSpaceProps?.("before"), ["wui-media-viewer__space"]);
-                });
-                const each1 = (x: X, pl: Place, k: string, of: unknown): void =>
-                  entries(
-                    x,
-                    pl,
-                    k,
-                    list(of).map((v) => {
-                      const x1 = x.at(new Map<string, unknown>([...(x.i ?? []), ["page", v]]));
-                      const k1 = JSON.stringify((it(x1, "page") as unknown as Dyn)?.key);
-                      return [
-                        k1,
-                        () => {
-                          el(
-                            x1,
-                            pl,
-                            `${k}.${k1}.7`,
-                            { m: ["div", "frame"], g: 1 },
-                            (node: Element) => {
-                              w(x1, node, x1.c.getFrameProps?.(it(x1, "page")), [
-                                "wui-media-viewer__frame",
-                              ]);
-                            },
-                            (pl: Place) => {
-                              if ((it(x1, "page") as unknown as Dyn)?.near) {
-                                if (slotted(x1, "default")) {
-                                  fill(x1, pl, {
-                                    item: (it(x1, "page") as unknown as Dyn)?.item,
-                                    index: (it(x1, "page") as unknown as Dyn)?.index,
-                                  });
-                                  hide(x1, [
-                                    ["button", "retry"],
-                                    ["img", "picture"],
+                el(
+                  x,
+                  pl,
+                  "5",
+                  { m: ["div", "column"], g: 1 },
+                  (node: Element) => {
+                    w(x, node, x.c.getColumnProps?.(), ["wui-media-viewer__column"]);
+                  },
+                  (pl: Place) => {
+                    el(x, pl, "6", { m: ["div", "space"] }, (node: Element) => {
+                      w(x, node, x.c.getSpaceProps?.("before"), ["wui-media-viewer__space"]);
+                    });
+                    const each1 = (x: X, pl: Place, k: string, of: unknown): void =>
+                      entries(
+                        x,
+                        pl,
+                        k,
+                        list(of).map((v) => {
+                          const x1 = x.at(new Map<string, unknown>([...(x.i ?? []), ["page", v]]));
+                          const k1 = JSON.stringify((it(x1, "page") as unknown as Dyn)?.key);
+                          return [
+                            k1,
+                            () => {
+                              el(
+                                x1,
+                                pl,
+                                `${k}.${k1}.8`,
+                                { m: ["div", "frame"], g: 1 },
+                                (node: Element) => {
+                                  w(x1, node, x1.c.getFrameProps?.(it(x1, "page")), [
+                                    "wui-media-viewer__frame",
                                   ]);
-                                } else {
-                                  if (x1.c.isFailed?.(it(x1, "page"))) {
-                                    el(
-                                      x1,
-                                      pl,
-                                      `${k}.${k1}.12`,
-                                      { m: ["button", "retry"] },
-                                      (node: Element) => {
-                                        w(x1, node, x1.c.getRetryProps?.(it(x1, "page")), [
-                                          "wui-media-viewer__retry",
-                                        ]);
-                                      },
-                                      (pl: Place) => {
-                                        lit(x1, pl, `${k}.${k1}.13`, "↻");
-                                      },
-                                    );
-                                    hide(x1, [["img", "picture"]]);
+                                },
+                                (pl: Place) => {
+                                  if ((it(x1, "page") as unknown as Dyn)?.near) {
+                                    if (slotted(x1, "default")) {
+                                      fill(x1, pl, {
+                                        item: (it(x1, "page") as unknown as Dyn)?.item,
+                                        index: (it(x1, "page") as unknown as Dyn)?.index,
+                                      });
+                                      hide(x1, [
+                                        ["button", "retry"],
+                                        ["img", "picture"],
+                                      ]);
+                                    } else {
+                                      if (x1.c.isFailed?.(it(x1, "page"))) {
+                                        el(
+                                          x1,
+                                          pl,
+                                          `${k}.${k1}.13`,
+                                          { m: ["button", "retry"] },
+                                          (node: Element) => {
+                                            w(x1, node, x1.c.getRetryProps?.(it(x1, "page")), [
+                                              "wui-media-viewer__retry",
+                                            ]);
+                                          },
+                                          (pl: Place) => {
+                                            lit(x1, pl, `${k}.${k1}.14`, "↻");
+                                          },
+                                        );
+                                        hide(x1, [["img", "picture"]]);
+                                      } else {
+                                        el(
+                                          x1,
+                                          pl,
+                                          `${k}.${k1}.15`,
+                                          { m: ["img", "picture"] },
+                                          (node: Element) => {
+                                            w(x1, node, x1.c.getPictureProps?.(it(x1, "page")), [
+                                              "wui-media-viewer__picture",
+                                            ]);
+                                          },
+                                        );
+                                        hide(x1, [["button", "retry"]]);
+                                      }
+                                    }
+                                    if (slotted(x1, "overlay")) {
+                                      el(
+                                        x1,
+                                        pl,
+                                        `${k}.${k1}.17`,
+                                        { m: ["div"], sl: ["overlay"] },
+                                        (node: Element) => {
+                                          w(x1, node, undefined, ["wui-media-viewer__overlay"]);
+                                        },
+                                      );
+                                    } else {
+                                    }
                                   } else {
-                                    el(
-                                      x1,
-                                      pl,
-                                      `${k}.${k1}.14`,
-                                      { m: ["img", "picture"] },
-                                      (node: Element) => {
-                                        w(x1, node, x1.c.getPictureProps?.(it(x1, "page")), [
-                                          "wui-media-viewer__picture",
-                                        ]);
-                                      },
-                                    );
-                                    hide(x1, [["button", "retry"]]);
+                                    hide(x1, [
+                                      ["button", "retry"],
+                                      ["img", "picture"],
+                                    ]);
                                   }
-                                }
-                                if (slotted(x1, "overlay")) {
-                                  el(
-                                    x1,
-                                    pl,
-                                    `${k}.${k1}.16`,
-                                    { m: ["div"], sl: ["overlay"] },
-                                    (node: Element) => {
-                                      w(x1, node, undefined, ["wui-media-viewer__overlay"]);
-                                    },
-                                  );
-                                } else {
-                                }
-                              } else {
-                                hide(x1, [
-                                  ["button", "retry"],
-                                  ["img", "picture"],
-                                ]);
-                              }
+                                },
+                              );
                             },
-                          );
-                        },
-                      ];
-                    }),
-                  );
-                each1(x, pl, "6", x.c.getPages?.());
-                el(x, pl, "18", { m: ["div", "space"] }, (node: Element) => {
-                  w(x, node, x.c.getSpaceProps?.("after"), ["wui-media-viewer__space"]);
-                });
+                          ];
+                        }),
+                      );
+                    each1(x, pl, "7", x.c.getPages?.());
+                    el(x, pl, "19", { m: ["div", "space"] }, (node: Element) => {
+                      w(x, node, x.c.getSpaceProps?.("after"), ["wui-media-viewer__space"]);
+                    });
+                  },
+                );
                 hide(x, [
                   ["div", "track"],
                   ["div", "slide"],
@@ -182,7 +198,7 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "19",
+                  "20",
                   { m: ["div", "track"], g: 1 },
                   (node: Element) => {
                     w(x, node, x.c.getTrackProps?.(), ["wui-media-viewer__track"]);
@@ -195,7 +211,7 @@ const family: Family = {
                         el(
                           x2,
                           pl,
-                          `${k}.${k2}.21`,
+                          `${k}.${k2}.22`,
                           { m: ["div", "slide"], g: 1 },
                           (node: Element) => {
                             w(x2, node, x2.c.getSlideProps?.(it(x2, "sheet")), [
@@ -206,7 +222,7 @@ const family: Family = {
                             el(
                               x2,
                               pl,
-                              `${k}.${k2}.22`,
+                              `${k}.${k2}.23`,
                               { m: ["div", "zoom"], g: 1 },
                               (node: Element) => {
                                 w(x2, node, x2.c.getZoomProps?.(it(x2, "sheet")), [
@@ -232,7 +248,7 @@ const family: Family = {
                                           el(
                                             x3,
                                             pl,
-                                            `${k}.${k3}.24`,
+                                            `${k}.${k3}.25`,
                                             { m: ["div", "frame"], g: 1 },
                                             (node: Element) => {
                                               w(x3, node, x3.c.getFrameProps?.(it(x3, "page")), [
@@ -256,7 +272,7 @@ const family: Family = {
                                                     el(
                                                       x3,
                                                       pl,
-                                                      `${k}.${k3}.29`,
+                                                      `${k}.${k3}.30`,
                                                       { m: ["button", "retry"] },
                                                       (node: Element) => {
                                                         w(
@@ -267,7 +283,7 @@ const family: Family = {
                                                         );
                                                       },
                                                       (pl: Place) => {
-                                                        lit(x3, pl, `${k}.${k3}.30`, "↻");
+                                                        lit(x3, pl, `${k}.${k3}.31`, "↻");
                                                       },
                                                     );
                                                     hide(x3, [["img", "picture"]]);
@@ -275,7 +291,7 @@ const family: Family = {
                                                     el(
                                                       x3,
                                                       pl,
-                                                      `${k}.${k3}.31`,
+                                                      `${k}.${k3}.32`,
                                                       { m: ["img", "picture"] },
                                                       (node: Element) => {
                                                         w(
@@ -293,7 +309,7 @@ const family: Family = {
                                                   el(
                                                     x3,
                                                     pl,
-                                                    `${k}.${k3}.33`,
+                                                    `${k}.${k3}.34`,
                                                     { m: ["div"], sl: ["overlay"] },
                                                     (node: Element) => {
                                                       w(x3, node, undefined, [
@@ -318,7 +334,7 @@ const family: Family = {
                                 each3(
                                   x2,
                                   pl,
-                                  `${k}.${k2}.23`,
+                                  `${k}.${k2}.24`,
                                   (it(x2, "sheet") as unknown as Dyn)?.pages,
                                 );
                               },
@@ -327,10 +343,11 @@ const family: Family = {
                         );
                       }
                     };
-                    each2(x, pl, "20", x.c.getSheets?.());
+                    each2(x, pl, "21", x.c.getSheets?.());
                   },
                 );
                 hide(x, [
+                  ["div", "column"],
                   ["div", "space"],
                   ["div", "frame"],
                   ["button", "retry"],
@@ -343,10 +360,11 @@ const family: Family = {
           el(
             x,
             pl,
-            "35",
+            "36",
             {
               m: ["div"],
               q: [
+                ["button", "pages"],
                 ["button", "play"],
                 ["button", "close"],
               ],
@@ -359,7 +377,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "36",
+                "37",
                 { m: ["span"] },
                 (node: Element) => {
                   w(x, node, undefined, ["wui-media-viewer__count"], {
@@ -367,7 +385,7 @@ const family: Family = {
                   });
                 },
                 (pl: Place) => {
-                  text(x, pl, "37", x.c.getCountText?.());
+                  text(x, pl, "38", x.c.getCountText?.());
                 },
               );
               if (slotted(x, "actions")) {
@@ -377,7 +395,7 @@ const family: Family = {
                     el(
                       x4,
                       pl,
-                      `${k}.${i4}.40`,
+                      `${k}.${i4}.41`,
                       { m: ["div"], sl: ["actions"] },
                       (node: Element) => {
                         w(x4, node, undefined, ["wui-media-viewer__actions"]);
@@ -385,23 +403,39 @@ const family: Family = {
                     );
                   }
                 };
-                each4(x, pl, "39", x.c.getCurrent?.());
+                each4(x, pl, "40", x.c.getCurrent?.());
               } else {
+              }
+              if (x.p("pages")) {
+                el(
+                  x,
+                  pl,
+                  "44",
+                  { m: ["button", "pages"] },
+                  (node: Element) => {
+                    w(x, node, x.c.getPagesProps?.(), ["wui-media-viewer__button"]);
+                  },
+                  (pl: Place) => {
+                    lit(x, pl, "45", "▦");
+                  },
+                );
+              } else {
+                hide(x, [["button", "pages"]]);
               }
               if (x.p("slideshow")) {
                 el(
                   x,
                   pl,
-                  "43",
+                  "47",
                   { m: ["button", "play"] },
                   (node: Element) => {
                     w(x, node, x.c.getPlayProps?.(), ["wui-media-viewer__button"]);
                   },
                   (pl: Place) => {
                     if (x.c.isPlaying?.()) {
-                      lit(x, pl, "45", "❚❚");
+                      lit(x, pl, "49", "❚❚");
                     } else {
-                      lit(x, pl, "46", "▶");
+                      lit(x, pl, "50", "▶");
                     }
                   },
                 );
@@ -412,7 +446,7 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "48",
+                  "52",
                   { m: ["button", "close"] },
                   (node: Element) => {
                     w(x, node, x.c.getCloseProps?.(), ["wui-media-viewer__button"]);
@@ -420,7 +454,7 @@ const family: Family = {
                   (pl: Place) => {
                     advance(
                       pl,
-                      make(x, pl, "49", () => closeIcon(x.s.h.ownerDocument)),
+                      make(x, pl, "53", () => closeIcon(x.s.h.ownerDocument)),
                     );
                   },
                 );
@@ -433,7 +467,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "51",
+              "55",
               { m: ["button", "previous"] },
               (node: Element) => {
                 w(x, node, x.c.getPreviousProps?.(), [
@@ -444,14 +478,14 @@ const family: Family = {
               (pl: Place) => {
                 advance(
                   pl,
-                  make(x, pl, "52", () => chevronLeftIcon(x.s.h.ownerDocument)),
+                  make(x, pl, "56", () => chevronLeftIcon(x.s.h.ownerDocument)),
                 );
               },
             );
             el(
               x,
               pl,
-              "53",
+              "57",
               { m: ["button", "next"] },
               (node: Element) => {
                 w(x, node, x.c.getNextProps?.(), [
@@ -463,7 +497,7 @@ const family: Family = {
               (pl: Place) => {
                 advance(
                   pl,
-                  make(x, pl, "54", () => chevronLeftIcon(x.s.h.ownerDocument)),
+                  make(x, pl, "58", () => chevronLeftIcon(x.s.h.ownerDocument)),
                 );
               },
             );
@@ -476,7 +510,7 @@ const family: Family = {
           el(
             x,
             pl,
-            "55",
+            "59",
             {
               m: ["div"],
               q: [
@@ -500,7 +534,7 @@ const family: Family = {
                     el(
                       x5,
                       pl,
-                      `${k}.${i5}.58`,
+                      `${k}.${i5}.62`,
                       { m: ["div"], sl: ["caption"] },
                       (node: Element) => {
                         w(x5, node, undefined, ["wui-media-viewer__caption"]);
@@ -511,7 +545,7 @@ const family: Family = {
                           text(
                             x5,
                             pl,
-                            `${k}.${i5}.61`,
+                            `${k}.${i5}.65`,
                             ((it(x5, "current") as unknown as Dyn)?.item as unknown as Dyn)
                               ?.caption,
                           );
@@ -522,12 +556,12 @@ const family: Family = {
                   }
                 }
               };
-              each5(x, pl, "56", x.c.getCurrent?.());
+              each5(x, pl, "60", x.c.getCurrent?.());
               if (x.p("rail")) {
                 el(
                   x,
                   pl,
-                  "63",
+                  "67",
                   { m: ["div"], q: [["button", "thumb"]] },
                   (node: Element) => {
                     w(x, node, undefined, ["wui-media-viewer__rail"]);
@@ -540,7 +574,7 @@ const family: Family = {
                         el(
                           x6,
                           pl,
-                          `${k}.${k6}.65`,
+                          `${k}.${k6}.69`,
                           { m: ["button", "thumb"] },
                           (node: Element) => {
                             w(x6, node, x6.c.getThumbProps?.(it(x6, "thumb")), [
@@ -552,7 +586,7 @@ const family: Family = {
                               ((it(x6, "thumb") as unknown as Dyn)?.item as unknown as Dyn)
                                 ?.thumbnail !== undefined
                             ) {
-                              el(x6, pl, `${k}.${k6}.67`, { m: ["img"] }, (node: Element) => {
+                              el(x6, pl, `${k}.${k6}.71`, { m: ["img"] }, (node: Element) => {
                                 w(x6, node, undefined, [], {
                                   a: {
                                     src: (
@@ -567,7 +601,7 @@ const family: Family = {
                               text(
                                 x6,
                                 pl,
-                                `${k}.${k6}.68`,
+                                `${k}.${k6}.72`,
                                 math("+", (it(x6, "thumb") as unknown as Dyn)?.index, 1),
                               );
                             }
@@ -575,14 +609,14 @@ const family: Family = {
                         );
                       }
                     };
-                    each6(x, pl, "64", x.c.getThumbs?.());
+                    each6(x, pl, "68", x.c.getThumbs?.());
                   },
                 );
               } else {
                 hide(x, [["button", "thumb"]]);
               }
               if (x.p("scrubber")) {
-                el(x, pl, "70", { m: ["input", "scrub"] }, (node: Element) => {
+                el(x, pl, "74", { m: ["input", "scrub"] }, (node: Element) => {
                   w(x, node, x.c.getScrubProps?.(), ["wui-media-viewer__scrub"]);
                 });
               } else {
@@ -590,6 +624,101 @@ const family: Family = {
               }
             },
           );
+          if (x.c.isOverview?.()) {
+            el(
+              x,
+              pl,
+              "76",
+              {
+                m: ["div", "overview"],
+                q: [
+                  ["div", "cells"],
+                  ["button", "cell"],
+                ],
+                sl: ["cell"],
+                r: "overview",
+              },
+              (node: Element) => {
+                w(x, node, x.c.getOverviewProps?.(), ["wui-media-viewer__overview"]);
+              },
+              (pl: Place) => {
+                el(
+                  x,
+                  pl,
+                  "77",
+                  { m: ["div", "cells"], q: [["button", "cell"]], sl: ["cell"] },
+                  (node: Element) => {
+                    w(x, node, x.c.getCellsProps?.(), ["wui-media-viewer__cells"]);
+                  },
+                  (pl: Place) => {
+                    const each7 = (x: X, pl: Place, k: string, of: unknown): void => {
+                      for (const v of list(of)) {
+                        const x7 = x.at(new Map<string, unknown>([...(x.i ?? []), ["place", v]]));
+                        const k7 = JSON.stringify((it(x7, "place") as unknown as Dyn)?.key);
+                        el(
+                          x7,
+                          pl,
+                          `${k}.${k7}.79`,
+                          { m: ["button", "cell"], sl: ["cell"] },
+                          (node: Element) => {
+                            w(x7, node, x7.c.getCellProps?.(it(x7, "place")), [
+                              "wui-media-viewer__cell",
+                            ]);
+                          },
+                          (pl: Place) => {
+                            if (slotted(x7, "cell")) {
+                            } else {
+                              if (
+                                ((it(x7, "place") as unknown as Dyn)?.item as unknown as Dyn)
+                                  ?.thumbnail !== undefined
+                              ) {
+                                el(x7, pl, `${k}.${k7}.83`, { m: ["img"] }, (node: Element) => {
+                                  w(x7, node, undefined, [], {
+                                    a: {
+                                      src: (
+                                        (it(x7, "place") as unknown as Dyn)?.item as unknown as Dyn
+                                      )?.thumbnail,
+                                      alt: "",
+                                      decoding: "async",
+                                    },
+                                  });
+                                });
+                              } else {
+                              }
+                            }
+                            el(
+                              x7,
+                              pl,
+                              `${k}.${k7}.84`,
+                              { m: ["span"] },
+                              (node: Element) => {
+                                w(x7, node, undefined, ["wui-media-viewer__number"]);
+                              },
+                              (pl: Place) => {
+                                text(
+                                  x7,
+                                  pl,
+                                  `${k}.${k7}.85`,
+                                  x7.c.getCellNumber?.(it(x7, "place")),
+                                );
+                              },
+                            );
+                          },
+                        );
+                      }
+                    };
+                    each7(x, pl, "78", x.c.getCells?.());
+                  },
+                );
+              },
+            );
+          } else {
+            hide(x, [
+              ["div", "overview"],
+              ["div", "cells"],
+              ["button", "cell"],
+            ]);
+          }
         },
       );
     },
@@ -599,6 +728,10 @@ const family: Family = {
       layout: [2, "single"],
       rtl: [1, false],
       coverAlone: [1, false],
+      panes: [2],
+      defaultScale: [4, 1, undefined, "scale"],
+      stripStep: [4, 0.85],
+      defaultOverview: [1, false, undefined, "overview"],
       preload: [4, 1],
       defaultPlaying: [1, false, undefined, "playing"],
       interval: [4, 5000],
@@ -609,36 +742,53 @@ const family: Family = {
       label: [2],
       rail: [1, false],
       scrubber: [1, false],
+      pages: [1, false],
       slideshow: [1, false],
       content: [16],
     },
-    rf: [["element", 0]],
+    rf: [
+      ["element", 0],
+      ["overview", ["div", "overview"]],
+    ],
     b: [
       [
         effects,
         [
           { w: () => true, run: (x: X) => x.c.observe?.(x.n.o) },
           { f: (x: X) => x.c.getRevision?.(), run: (x: X) => x.c.rendered?.() },
+          {
+            w: (x: X) => x.c.isOverview?.(),
+            run: (x: X) => x.c.observeOverview?.(x.ref("overview")),
+          },
         ],
       ],
     ],
     sl: {
       default: [
         ["div", "frame"],
+        ["div", "column"],
         ["div", "stage"],
         ["div", "root", 1],
       ],
       overlay: [
         ["div", "frame"],
+        ["div", "column"],
         ["div", "stage"],
         ["div", "root", 1],
       ],
       actions: [["div", "root", 1]],
       caption: [["div", "root", 1]],
+      cell: [
+        ["button", "cell"],
+        ["div", "cells"],
+        ["div", "overview"],
+        ["div", "root", 1],
+      ],
     },
     pe: [
       ["div", "backdrop"],
       ["div", "stage"],
+      ["div", "column"],
       ["div", "space"],
       ["div", "frame"],
       ["button", "retry"],
@@ -650,19 +800,28 @@ const family: Family = {
       ["div", "frame"],
       ["button", "retry"],
       ["img", "picture"],
+      ["button", "pages"],
       ["button", "play"],
       ["button", "close"],
       ["button", "previous"],
       ["button", "next"],
       ["button", "thumb"],
       ["input", "scrub"],
+      ["div", "overview"],
+      ["div", "cells"],
+      ["button", "cell"],
     ],
   },
   k: [
     "backdrop",
+    "cell",
+    "cells",
     "close",
+    "column",
     "frame",
     "next",
+    "overview",
+    "pages",
     "picture",
     "play",
     "previous",
@@ -678,6 +837,8 @@ const family: Family = {
   ],
   models: {
     at: [4, "at-change", (x: X) => x.c.getAt?.(), "defaultAt"],
+    scale: [4, "scale-change", (x: X) => x.c.getState?.().scale, "defaultScale"],
+    overview: [1, "overview-change", (x: X) => x.c.isOverview?.(), "defaultOverview"],
     playing: [1, "playing-change", (x: X) => x.c.isPlaying?.(), "defaultPlaying"],
   },
   ctl: (x: X) =>
@@ -689,6 +850,14 @@ const family: Family = {
       layout: () => x.p("layout"),
       rtl: () => x.p("rtl"),
       coverAlone: () => x.p("coverAlone"),
+      panes: () => x.p("panes"),
+      scale: () => ov(x.s, "scale"),
+      defaultScale: x.p("defaultScale"),
+      onScaleChange: (v: unknown) => ch(x.s, undefined, "scale", v),
+      stripStep: () => x.p("stripStep"),
+      overview: () => ov(x.s, "overview"),
+      defaultOverview: x.p("defaultOverview"),
+      onOverviewChange: (v: unknown) => ch(x.s, undefined, "overview", v),
       preload: () => x.p("preload"),
       playing: () => ov(x.s, "playing"),
       defaultPlaying: x.p("defaultPlaying"),
@@ -736,6 +905,15 @@ export class WuiMediaViewerElement extends WuiElement<WuiMediaViewerEventMap> {
   /** In a spread, whether the first picture stands alone, as a cover does. */
   declare coverAlone: boolean;
 
+  /** Has `single` pages read in parts, in the order of reading, each as large as fits. */
+  declare panes: MediaViewerPanes | undefined;
+
+  /**
+   * How far a press at a side scrolls a strip, as a share of the view: 0.5 for half a screen.
+   * Where it is given, Page Up, Page Down and Space go as far.
+   */
+  declare stripStep: number;
+
   /** How many pictures or spreads on either side are loaded ahead; 0 for none. */
   declare preload: number;
 
@@ -765,6 +943,9 @@ export class WuiMediaViewerElement extends WuiElement<WuiMediaViewerEventMap> {
 
   /** Shows a line to go along all pictures on, for more than a few. */
   declare scrubber: boolean;
+
+  /** Shows the button that opens the grid of all pictures. */
+  declare pages: boolean;
 
   /** Shows the button that has it go on by itself. */
   declare slideshow: boolean;
@@ -801,6 +982,18 @@ export class WuiMediaViewerElement extends WuiElement<WuiMediaViewerEventMap> {
    * (the picture shown at first, by its place).
    */
   declare at: number;
+
+  /**
+   * The scale now: setting it changes it without an event. Its attribute `scale` is where it
+   * starts (how wide a strip is against its column, 0.5 to 4).
+   */
+  declare scale: number;
+
+  /**
+   * The overview now: setting it changes it without an event. Its attribute `overview` is where
+   * it starts (whether the grid of all pictures shows).
+   */
+  declare overview: boolean;
 
   /**
    * The playing now: setting it changes it without an event. Its attribute `playing` is where it

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated c468a3a626c983ad -->
+<!-- @generated 70dfc3ee4322d35c -->
 <script lang="ts">
 import { createMenuController, type MenuAction } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -11,6 +11,7 @@ let {
   id,
   moreAfter,
   actions,
+  step,
   open = $bindable(),
   defaultOpen = false,
   side = "bottom",
@@ -18,6 +19,7 @@ let {
   offset = 4,
   onOpenChange,
   onAction,
+  onStepChange,
   children,
 }: MenuProps = $props();
 const env = useConfig();
@@ -35,6 +37,8 @@ const binding = bindController(
       moreAfter: () => moreAfter,
       actions: () => actions,
       onAction: (action: MenuAction) => onAction?.(action),
+      step: () => step,
+      onStepChange: (step: readonly string[]) => onStepChange?.(step),
       open: () => openModel.current,
       defaultOpen: defaultOpen,
       onOpenChange: (next) => {

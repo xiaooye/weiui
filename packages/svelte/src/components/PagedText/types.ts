@@ -1,0 +1,132 @@
+// Generated from packages/core/src/blueprint/components/paged-text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
+// @generated eb343d2530333452
+import type {
+  PagedTextLayout,
+  TextChapter,
+  TextMark,
+  TextPlace,
+  TextProgress,
+  TextSelection,
+  TextSpan,
+} from "@weiui/core";
+import type { Snippet } from "svelte";
+import type { SvelteHTMLElements } from "svelte/elements";
+
+/**
+ * A long text to read, a chapter at a time, as pages, as two side by side or as one scroll. The
+ * place of the reader is kept through every change of its letters or its size.
+ */
+export interface PagedTextProps
+  extends Omit<
+    SvelteHTMLElements["div"],
+    | "children"
+    | "chapters"
+    | "defaultPlace"
+    | "onPlaceChange"
+    | "onProgress"
+    | "onNeed"
+    | "onPastEnd"
+    | "layout"
+    | "fontSize"
+    | "lineHeight"
+    | "fontFamily"
+    | "measure"
+    | "margin"
+    | "indent"
+    | "tapZones"
+    | "marks"
+    | "onMarkPress"
+    | "hits"
+    | "hit"
+    | "spoken"
+    | "label"
+    | "onMiddle"
+    | "picture"
+    | "selection"
+  > {
+  /** All chapters, in their order. */
+  chapters: readonly TextChapter[];
+  /** Where the reader begins. */
+  defaultPlace?: TextPlace;
+  /** Called with the place as the reader comes to rest at another. */
+  onPlaceChange?: (place: TextPlace) => void;
+  /** Called along with it: how far that is. */
+  onProgress?: (progress: TextProgress) => void;
+  /** Called for a chapter that is near and has no `blocks` yet, once until it has. */
+  onNeed?: (chapter: string) => void;
+  /** A turn past the last page (1), or before the first (-1). */
+  onPastEnd?: (way: 1 | -1) => void;
+  layout?: PagedTextLayout;
+  /** The size of its letters, in pixels. */
+  fontSize?: number;
+  lineHeight?: number;
+  fontFamily?: string;
+  /** The most a line is long, in the width of a letter as wide as it is tall. */
+  measure?: number;
+  /** The least room beside a page, in pixels. */
+  margin?: number;
+  /** Whether a paragraph begins two letters in. `auto`: where it is Chinese. */
+  indent?: "auto" | "in" | "none";
+  /** What a press at a side does: turn that way, or forward at both. */
+  tapZones?: "sides" | "forward" | "off";
+  marks?: readonly TextMark[];
+  /** A press on what is marked, with the mark's ID. */
+  onMarkPress?: (id: string) => void;
+  /** What a search found, and which of it the reader is at. */
+  hits?: readonly TextSpan[];
+  hit?: number;
+  /** What is read aloud now: the pages follow it, but for a while after the reader turned. */
+  spoken?: TextSpan;
+  label?: string;
+  onMiddle?: () => void;
+  /** The content. */
+  children?: Snippet<
+    [
+      {
+        block: NonNullable<
+          NonNullable<
+            NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown
+          > extends infer Each
+            ? Each extends unknown
+              ? "blocks" extends keyof Each
+                ? Each["blocks"]
+                : undefined
+              : never
+            : never
+        > extends readonly (infer Each)[]
+          ? Each
+          : unknown;
+      },
+    ]
+  >;
+  /** The content of its picture slot. */
+  picture?: Snippet<
+    [
+      {
+        block: NonNullable<
+          NonNullable<
+            NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown
+          > extends infer Each
+            ? Each extends unknown
+              ? "blocks" extends keyof Each
+                ? Each["blocks"]
+                : undefined
+              : never
+            : never
+        > extends readonly (infer Each)[]
+          ? Each
+          : unknown;
+      },
+    ]
+  >;
+  /** The content of its selection slot. */
+  selection?: Snippet<
+    [
+      {
+        selection: NonNullable<readonly TextSelection[]> extends readonly (infer Each)[]
+          ? Each
+          : unknown;
+      },
+    ]
+  >;
+}

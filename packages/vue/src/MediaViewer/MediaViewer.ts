@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7f04539b9350448d
+// @generated 33aa60f0aed185bd
 import {
   createMediaViewerController,
   type MediaViewerController,
   type MediaViewerItem,
   type MediaViewerLayout,
+  type MediaViewerPanes,
   type ViewerPage,
 } from "@weiui/core";
 import { defineComponent, Fragment, h, type PropType, ref, type SlotsType, type VNode } from "vue";
@@ -37,6 +38,27 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
     rtl: { type: Boolean, default: false },
     /** In a spread, whether the first picture stands alone, as a cover does. */
     coverAlone: { type: Boolean, default: false },
+    /** Has `single` pages read in parts, in the order of reading, each as large as fits. */
+    panes: { type: String as PropType<MediaViewerPanes> },
+    /**
+     * The owner's scale, while it holds one: shown as given, and changes are only reported.
+     * `v-model:scale`.
+     */
+    scale: Number,
+    /** How wide a strip is against its column, 0.5 to 4. */
+    defaultScale: { type: Number, default: 1 },
+    /**
+     * How far a press at a side scrolls a strip, as a share of the view: 0.5 for half a screen.
+     * Where it is given, Page Up, Page Down and Space go as far.
+     */
+    stripStep: { type: Number, default: 0.85 },
+    /**
+     * The owner's overview, while it holds one: shown as given, and changes are only reported.
+     * `v-model:overview`.
+     */
+    overview: { type: Boolean, default: undefined },
+    /** Whether the grid of all pictures shows. */
+    defaultOverview: Boolean,
     /** How many pictures or spreads on either side are loaded ahead; 0 for none. */
     preload: { type: Number, default: 1 },
     /**
@@ -65,11 +87,15 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
     rail: Boolean,
     /** Shows a line to go along all pictures on, for more than a few. */
     scrubber: Boolean,
+    /** Shows the button that opens the grid of all pictures. */
+    pages: Boolean,
     /** Shows the button that has it go on by itself. */
     slideshow: Boolean,
   },
   emits: {
     "update:at": (_value: number) => true,
+    "update:scale": (_value: number) => true,
+    "update:overview": (_value: boolean) => true,
     "update:playing": (_value: boolean) => true,
     close: () => true,
   },
@@ -154,11 +180,32 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
           : never
         : never;
     }) => VNode[];
+    cell?: (scope: {
+      item: NonNullable<
+        NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "item" extends keyof Each
+            ? Each["item"]
+            : undefined
+          : never
+        : never;
+      index: NonNullable<
+        NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown
+      > extends infer Each
+        ? Each extends unknown
+          ? "index" extends keyof Each
+            ? Each["index"]
+            : undefined
+          : never
+        : never;
+    }) => VNode[];
   }>,
   setup(props, { attrs, emit, slots, expose }) {
     const listens = useListens();
     const env = useConfig();
     const element = ref<HTMLElement | null>(null);
+    const overview = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
       createMediaViewerController({
         items: () => props.items,
@@ -168,6 +215,14 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
         layout: () => props.layout,
         rtl: () => props.rtl,
         coverAlone: () => props.coverAlone,
+        panes: () => props.panes,
+        scale: () => props.scale,
+        defaultScale: props.defaultScale,
+        onScaleChange: (value) => emit("update:scale", value),
+        stripStep: () => props.stripStep,
+        overview: () => props.overview,
+        defaultOverview: props.defaultOverview,
+        onOverviewChange: (value) => emit("update:overview", value),
         preload: () => props.preload,
         playing: () => props.playing,
         defaultPlaying: props.defaultPlaying,
@@ -198,6 +253,10 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
       () => binding.read().getRevision(),
       () => binding.read().rendered(),
     );
+    whileOn(
+      () => binding.read().isOverview(),
+      () => binding.read().observeOverview(overview.value),
+    );
     expose({
       goTo: binding.controller.goTo,
       turn: binding.controller.turn,
@@ -220,61 +279,65 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
           }),
           h("div", { ...partProps(controller.getStageProps()), class: "wui-media-viewer__stage" }, [
             controller.isStrip()
-              ? [
-                  h("div", {
-                    ...partProps(controller.getSpaceProps("before")),
-                    class: "wui-media-viewer__space",
-                  }),
-                  controller.getPages().map((page) =>
-                    h(Fragment, { key: page?.key }, [
-                      h(
-                        "div",
-                        {
-                          ...partProps(controller.getFrameProps(page)),
-                          class: "wui-media-viewer__frame",
-                        },
-                        [
-                          page?.near
-                            ? [
-                                slots.default !== undefined
-                                  ? h(SlotContent, {
-                                      render: slots.default,
-                                      item: page?.item,
-                                      index: page?.index,
-                                    })
-                                  : [
-                                      controller.isFailed(page)
-                                        ? h(
-                                            "button",
-                                            {
-                                              ...partProps(controller.getRetryProps(page)),
-                                              class: "wui-media-viewer__retry",
-                                            },
-                                            "↻",
-                                          )
-                                        : h("img", {
-                                            ...partProps(controller.getPictureProps(page)),
-                                            class: "wui-media-viewer__picture",
-                                          }),
-                                    ],
-                                slots.overlay !== undefined
-                                  ? h(
-                                      "div",
-                                      { class: "wui-media-viewer__overlay" },
-                                      slots.overlay?.({ item: page?.item, index: page?.index }),
-                                    )
-                                  : null,
-                              ]
-                            : null,
-                        ],
-                      ),
-                    ]),
-                  ),
-                  h("div", {
-                    ...partProps(controller.getSpaceProps("after")),
-                    class: "wui-media-viewer__space",
-                  }),
-                ]
+              ? h(
+                  "div",
+                  { ...partProps(controller.getColumnProps()), class: "wui-media-viewer__column" },
+                  [
+                    h("div", {
+                      ...partProps(controller.getSpaceProps("before")),
+                      class: "wui-media-viewer__space",
+                    }),
+                    controller.getPages().map((page) =>
+                      h(Fragment, { key: page?.key }, [
+                        h(
+                          "div",
+                          {
+                            ...partProps(controller.getFrameProps(page)),
+                            class: "wui-media-viewer__frame",
+                          },
+                          [
+                            page?.near
+                              ? [
+                                  slots.default !== undefined
+                                    ? h(SlotContent, {
+                                        render: slots.default,
+                                        item: page?.item,
+                                        index: page?.index,
+                                      })
+                                    : [
+                                        controller.isFailed(page)
+                                          ? h(
+                                              "button",
+                                              {
+                                                ...partProps(controller.getRetryProps(page)),
+                                                class: "wui-media-viewer__retry",
+                                              },
+                                              "↻",
+                                            )
+                                          : h("img", {
+                                              ...partProps(controller.getPictureProps(page)),
+                                              class: "wui-media-viewer__picture",
+                                            }),
+                                      ],
+                                  slots.overlay !== undefined
+                                    ? h(
+                                        "div",
+                                        { class: "wui-media-viewer__overlay" },
+                                        slots.overlay?.({ item: page?.item, index: page?.index }),
+                                      )
+                                    : null,
+                                ]
+                              : null,
+                          ],
+                        ),
+                      ]),
+                    ),
+                    h("div", {
+                      ...partProps(controller.getSpaceProps("after")),
+                      class: "wui-media-viewer__space",
+                    }),
+                  ],
+                )
               : h(
                   "div",
                   { ...partProps(controller.getTrackProps()), class: "wui-media-viewer__track" },
@@ -365,6 +428,13 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
                     ]),
                   )
               : null,
+            props.pages
+              ? h(
+                  "button",
+                  { ...partProps(controller.getPagesProps()), class: "wui-media-viewer__button" },
+                  "▦",
+                )
+              : null,
             props.slideshow
               ? h(
                   "button",
@@ -451,6 +521,49 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
                 })
               : null,
           ]),
+          controller.isOverview()
+            ? h(
+                "div",
+                {
+                  ...partProps(controller.getOverviewProps()),
+                  ref: overview,
+                  class: "wui-media-viewer__overview",
+                },
+                h(
+                  "div",
+                  { ...partProps(controller.getCellsProps()), class: "wui-media-viewer__cells" },
+                  controller.getCells().map((place) =>
+                    h(Fragment, { key: place?.key }, [
+                      h(
+                        "button",
+                        {
+                          ...partProps(controller.getCellProps(place)),
+                          class: "wui-media-viewer__cell",
+                        },
+                        [
+                          slots.cell !== undefined
+                            ? slots.cell?.({ item: place?.item, index: place?.index })
+                            : [
+                                place?.item?.thumbnail !== undefined
+                                  ? h("img", {
+                                      src: place?.item?.thumbnail,
+                                      alt: "",
+                                      decoding: "async",
+                                    })
+                                  : null,
+                              ],
+                          h(
+                            "span",
+                            { class: "wui-media-viewer__number" },
+                            controller.getCellNumber(place),
+                          ),
+                        ],
+                      ),
+                    ]),
+                  ),
+                ),
+              )
+            : null,
         ],
       );
     };

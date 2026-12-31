@@ -124,11 +124,15 @@
   }
   .wui-scroll-area--lane > .wui-scroll-area__viewport > .wui-scroll-area__content {
     column-gap: var(--wui-scroll-area-gap, 0px);
+    padding-block: var(--wui-scroll-area-inset-block, 0px);
   }
   .wui-scroll-area--lane > .wui-scroll-area__viewport > .wui-scroll-area__content > * {
     inline-size: var(--wui-scroll-area-item, auto);
+  }
+  .wui-scroll-area--sparing > .wui-scroll-area__viewport > .wui-scroll-area__content > * {
     content-visibility: auto;
-    contain-intrinsic-size: auto var(--wui-scroll-area-item, 12rem) auto 0px;
+    contain-intrinsic-size: auto var(--wui-scroll-area-item, 12rem) auto
+      var(--wui-scroll-area-item-height);
     overflow-clip-margin: 2rem;
   }
 
@@ -206,7 +210,7 @@
   .wui-scroll-area--snap-start
     > .wui-scroll-area__viewport
     > .wui-scroll-area__content
-    > .wui-stack
+    > :is(.wui-stack, .wui-grid)
     > * {
     scroll-snap-align: start;
   }

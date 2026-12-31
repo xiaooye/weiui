@@ -55,6 +55,11 @@ export interface ShelfOptions {
   /** How tall an entry is at a width, until one has been on the page. @default a cover of 2 by 3 and two lines */
   estimateSize?: (width: number) => number;
   overscan?: Live<number | undefined>;
+  /**
+   * The entry the reader is at, by its ID: its section is open, and the shelf opens with it in the
+   * middle of the view.
+   */
+  current?: Live<string | undefined>;
   label?: Live<string | undefined>;
   /** The language its numbers are written in. */
   locale?: Live<string | undefined>;
@@ -88,12 +93,17 @@ const coverSize = (width: number) => width * 1.5 + 60;
 export function createShelfController(options: ShelfOptions): ShelfController {
   const store = createStore<ShelfState>({ revision: 0, folds: options.defaultFolds ?? {} });
   const getFolds = () => options.folds?.() ?? store.getState().folds;
-  const isFolded = ({ id, folded, collapsible }: ShelfSection) =>
-    collapsible === true && (getFolds()[id] ?? folded ?? false);
+  const isCurrent = ({ items }: ShelfSection) => {
+    const current = live(options.current);
+    return current !== undefined && items.includes(current);
+  };
+  const isFolded = (section: ShelfSection) =>
+    section.collapsible === true &&
+    (getFolds()[section.id] ?? (section.folded === true && !isCurrent(section)));
   let made: { of: readonly unknown[]; rows: readonly Row[] } | undefined;
   const work = () => {
     const sections = live(options.sections) ?? [];
-    const of = [sections, getFolds()];
+    const of = [sections, getFolds(), live(options.current)];
     if (made?.of.every((each, at) => each === of[at])) return made.rows;
     const rows: Row[] = [];
     for (const section of sections) {
@@ -135,7 +145,13 @@ export function createShelfController(options: ShelfOptions): ShelfController {
   });
   return {
     ...baseController(store),
-    observe: list.observe,
+    observe: (element) => {
+      const leave = list.observe(element);
+      const current = live(options.current);
+      if (current !== undefined && work().some(({ id }) => id === current))
+        list.scrollToKey(current, { align: "center" });
+      return leave;
+    },
     getRevision: list.getRevision,
     rendered: list.rendered,
     getRows: () =>
