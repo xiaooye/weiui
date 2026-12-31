@@ -130,7 +130,8 @@ export function visualTests(
         );
         if (given === undefined) continue;
         const raw = given.attributes[attribute] as string;
-        host[name] = raw === "" ? true : raw;
+        // An object is JSON in the attribute, and itself as the property.
+        host[name] = raw === "" ? true : raw.startsWith("{") ? JSON.parse(raw) : raw;
         expect(host.getAttribute(attribute)).toBe(raw);
         carries(root, given.written, all);
         host[name] = undefined;

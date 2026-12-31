@@ -49,7 +49,11 @@
       }
     },
     {
-      "includes": ["packages/css/src/a11y/motion.css", "packages/css/src/runtime-contract.css"],
+      "includes": [
+        "packages/css/src/a11y/motion.css",
+        "packages/css/src/runtime-contract.css",
+        "packages/css/src/utilities/rooms.css"
+      ],
       "linter": { "rules": { "complexity": { "noImportantStyles": "off" } } }
     },
     {

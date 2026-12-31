@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-bar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2fa000ffb67746c5
+// @generated b58db239a51a25f4
 import { mediaBarStrings, readDirection } from "@weiui/core";
 import { createMediaBarController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
@@ -364,7 +364,7 @@ const family: Family = {
     },
   },
   k: ["actions", "root"],
-  al: { title: "mediaTitle" },
+  al: { title: "mediaBarTitle" },
   ctl: (x: X) =>
     createMediaBarController({
       position: () => x.p("position"),
@@ -415,7 +415,7 @@ export class WuiMediaBarElement extends WuiElement<WuiMediaBarEventMap> {
   declare formatValueText: ((seconds: number) => string) | undefined;
 
   /** What plays. */
-  declare mediaTitle: string | undefined;
+  declare mediaBarTitle: string | undefined;
 
   /** Whose it is: a fainter line under it. */
   declare description: string | undefined;

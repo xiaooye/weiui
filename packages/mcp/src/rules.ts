@@ -397,6 +397,13 @@ const controlledWithoutHandler = {
         );
       for (const attr of element.attributes) {
         if (readOnly && attr.name === "value") continue;
+        // A line that goes on by itself is told where it is, and tells where a reader let it go.
+        if (
+          resolved.component === "Slider" &&
+          attribute(element, "rate") &&
+          attribute(element, "onValueCommit")
+        )
+          continue;
         const suffix = attr.name.charAt(0).toUpperCase() + attr.name.slice(1);
         const handler = `on${suffix}Change`;
         if (!valid.has(handler) || attribute(element, handler)) continue;

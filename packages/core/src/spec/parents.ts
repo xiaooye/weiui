@@ -19,8 +19,9 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
     indexList: "index",
     indexExpand: "index",
     indexEnd: "index",
-    indexGroup: "indexList",
-    indexItem: "indexList",
+    // As `navItem`: the list they stand in is `index`'s own, which nobody writes.
+    indexGroup: "index",
+    indexItem: "index",
     indexButton: "indexItem",
     indexAction: "indexItem",
     paneBar: "pane",

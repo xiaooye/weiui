@@ -4,7 +4,7 @@ WuiMediaBarElement.description	description: string | undefined
 WuiMediaBarElement.duration	duration: number | undefined
 WuiMediaBarElement.family	static readonly family: Family
 WuiMediaBarElement.formatValueText	formatValueText: ((seconds: number) => string) | undefined
-WuiMediaBarElement.mediaTitle	mediaTitle: string | undefined
+WuiMediaBarElement.mediaBarTitle	mediaBarTitle: string | undefined
 WuiMediaBarElement.openLabel	openLabel: string | undefined
 WuiMediaBarElement.position	position: number | undefined
 WuiMediaBarElement.rate	rate: number

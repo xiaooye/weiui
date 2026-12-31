@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 6e1733fd6ba4ad04 -->
+<!-- @generated cd450153abd9ad81 -->
 <!--
 @component
 Pictures as large as the window: fingers, wheel and keys make one larger, move it, turn to the next and pull it away. It stands in a Dialog of `size="screen"`.
@@ -312,7 +312,7 @@ export const setChrome = binding.controller.setChrome;
     {/if}
   </div><div class={["wui-media-viewer__bar", "wui-media-viewer__bar--top"]}>
     {#if top !== undefined}
-      {#each binding.controller.getCurrent() as current}
+      {#each binding.controller.getCurrent() as current ("current")}
         <div class="wui-media-viewer__own">
           {@render top?.({ item: current?.item, index: current?.index, pane: binding.controller.getPane(), panes: binding.controller.getPanes() })}
         </div>
@@ -320,7 +320,7 @@ export const setChrome = binding.controller.setChrome;
     {:else}
       <span aria-live="polite" class="wui-media-viewer__count">
         {#if count !== undefined}
-          {#each binding.controller.getCurrent() as current}
+          {#each binding.controller.getCurrent() as current ("current")}
             <div class="wui-media-viewer__own">
               {@render count?.({ item: current?.item, index: current?.index, pane: binding.controller.getPane(), panes: binding.controller.getPanes() })}
             </div>
@@ -331,7 +331,7 @@ export const setChrome = binding.controller.setChrome;
           {/if}
         {/if}
       </span>{#if actions !== undefined}
-        {#each binding.controller.getCurrent() as current}
+        {#each binding.controller.getCurrent() as current ("current")}
           <div class="wui-media-viewer__actions">
             {@render actions?.({ item: current?.item, index: current?.index })}
           </div>
@@ -381,13 +381,13 @@ export const setChrome = binding.controller.setChrome;
     </button>
   {/if}<div class={["wui-media-viewer__bar", "wui-media-viewer__bar--bottom"]}>
     {#if bottom !== undefined}
-      {#each binding.controller.getCurrent() as current}
+      {#each binding.controller.getCurrent() as current ("current")}
         <div class="wui-media-viewer__own">
           {@render bottom?.({ item: current?.item, index: current?.index, pane: binding.controller.getPane(), panes: binding.controller.getPanes() })}
         </div>
       {/each}
     {:else}
-      {#each binding.controller.getCurrent() as current}
+      {#each binding.controller.getCurrent() as current ("current")}
         {#if caption !== undefined || (current?.item?.caption !== undefined)}
           <div class="wui-media-viewer__caption">
             {#if caption !== undefined}

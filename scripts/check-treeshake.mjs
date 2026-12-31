@@ -170,11 +170,11 @@ export function retainedModules(output) {
  */
 export const NOTES = {
   "vue: Button":
-    "floor: the loading announcement (core/live, 1.7 kB, and core/toast-host, 1.0 kB, for one in an open modal), asChild and the Spinner it renders",
+    "floor: the loading announcement (core/live, 1.7 kB, and core/toast-host, 1.0 kB, for one in an open modal), asChild, the Spinner it renders, and core/rooms (0.8 kB) for a size by the room it stands in",
   "react: Dialog + parts":
     "floor: core/layer without placement (6.2 kB), core/overlay (5.1 kB), core/press for one a finger pulls away (2.6 kB), core/app-shell-dock for one that leaves the player in reach (2.4 kB), core/toast-host (1.1 kB), the headless prop merging (2.2 kB)",
   "elements/button: defineButton":
-    "floor: the shared element runtime (element, render, patch: 14.4 kB, a recorded decision), core/live and core/toast-host (2.6 kB)",
+    "floor: the shared element runtime (element, render, patch: 14.4 kB, a recorded decision), core/live and core/toast-host (2.7 kB), and core/rooms (0.8 kB) for a size by the room it stands in",
 };
 
 /** The budget file as text: a `label<TAB>bytes` line per budget, each note above its own. */

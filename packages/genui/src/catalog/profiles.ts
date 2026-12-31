@@ -1414,8 +1414,8 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
  * a registry component that is in neither list: a new component is a decision.
  */
 export const notExposed: Readonly<Record<string, string>> = {
-  Lyrics: "it follows a player the application runs",
-  MediaBar: "it follows a player the application runs",
+  Lyrics: "it follows a player the application runs, which a document cannot name",
+  MediaBar: "it follows a player the application runs, which a document cannot name",
   PlayingMark: "it says what the application's player plays",
   Sparkline: "use a Chart, whose data a document gives in rows",
   Collapse: "it opens by the application's own button: use an Accordion, whose headers open it",

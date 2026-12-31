@@ -69,7 +69,7 @@ export const mediaBar = blueprint({
       class: ["wui-media-bar", { class: "wui-media-bar--middle", when: slotted("middle") }],
       style: { "--wui-media-bar-cover": prop("coverSize") },
       props: {
-        title: { type: "string", description: "What plays.", hostName: "media-title" },
+        title: { type: "string", description: "What plays.", hostName: "media-bar-title" },
         description: { type: "string", description: "Whose it is: a fainter line under it." },
         openLabel: {
           type: "string",

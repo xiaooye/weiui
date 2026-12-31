@@ -1067,6 +1067,7 @@ LyricsState	interface LyricsState
 LyricsState.following	following: boolean
 LyricsWord	interface LyricsWord
 LyricsWord.at	at: number
+LyricsWord.id	id?: string
 LyricsWord.text	text: string
 LyricsWord.until	until?: number
 MediaBarController	interface MediaBarController

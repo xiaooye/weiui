@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/collapse.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9ff05b05e321bb0b
+// @generated bc8609ffcd20494e
 import { afterExit, semanticPart, settleCollapse } from "@weiui/core";
 import { defineComponent, h, ref, type SlotsType, type VNode } from "vue";
 import { useSync } from "../binding/page";
@@ -59,7 +59,7 @@ export const Collapse = /* @__PURE__ */ defineComponent({
         {
           ...semanticPart("collapse", "root", { state: props.open ? "open" : "closed" }),
           ...attrs,
-          inert: !props.open,
+          inert: props.open ? undefined : true,
           "data-drawn": localDrawn.value ? "" : undefined,
           ref: element,
           class: ["wui-collapse", attrs.class],

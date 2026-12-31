@@ -479,7 +479,7 @@ const songs = ["Low water", "Morning boat", "Lamps"];
 
 - 用 `label` 给列表命名，屏幕阅读器会读出名称和条目数。
 - 没有条目时，请改用 [EmptyState](/docs/components/feedback#emptystate)，不要留一个空列表。
-- 有几百行时，把同样的 `ListItem` 放进 [VirtualList](#virtuallist)。它的各行不共用列宽，请给每行相同的 `metaWidth` 和 `trailingWidth`。`metaWidth` 是文字本身的宽度，`4ch` 正好放下四个数字。
+- 有几百行时，把同样的 `ListItem` 放进 [VirtualList](/docs/components/data-display#virtuallist)。它的各行不共用列宽，请给每行相同的 `metaWidth` 和 `trailingWidth`。`metaWidth` 是文字本身的宽度，`4ch` 正好放下四个数字。
 
 ## 列表项（ListItem）
 
@@ -685,7 +685,7 @@ const episodes = Array.from({ length: 1200 }, (_, at) => ({
 
 ### 多列
 
-`lanes={3}` 固定排成三列。设置 `minLaneWidth` 时，放得下几列就排几列，最多 `maxLanes` 列。`gap` 是两列之间的距离，`rowGap` 是两行之间的距离，单位均为像素。新的一行放进最短的一列，之后不再换列。窗口变化使列数改变时，读者看到的那一行仍在顶部。在 AppShell 里，列表会报出每一列的边缘，盖在上面的窗格因此不会把一列切成两半。高度不一的卡片这样排就是瀑布流，例子见[信息流卡片](#feedcard)。晚量到高度的行不会移动正在看的内容；回到顶部附近时，各列重新对齐。`isWide` 指定的行占满所有列，并随其他行一起滚动，适合墙顶的大卡片。
+`lanes={3}` 固定排成三列。设置 `minLaneWidth` 时，放得下几列就排几列，最多 `maxLanes` 列。`gap` 是两列之间的距离，`rowGap` 是两行之间的距离，单位均为像素。新的一行放进最短的一列，之后不再换列。窗口变化使列数改变时，读者看到的那一行仍在顶部。在 AppShell 里，列表会报出每一列的边缘，盖在上面的窗格因此不会把一列切成两半。高度不一的卡片这样排就是瀑布流，例子见[信息流卡片](/docs/components/data-display#feedcard)。晚量到高度的行不会移动正在看的内容；回到顶部附近时，各列重新对齐。`isWide` 指定的行占满所有列，并随其他行一起滚动，适合墙顶的大卡片。
 
 ### 标题行
 
@@ -729,7 +729,7 @@ const list = useRef<VirtualListHandle>(null);
 
 <RuntimeTabs component="FeedCard" />
 
-信息流里的一条内容：作者、标题、可折叠的正文、图片或视频、补充信息和操作。按卡片任意处等于按标题，与 [ListItem](#listitem) 相同；插槽里的控件各自响应，左右滑动的用法也一样。
+信息流里的一条内容：作者、标题、可折叠的正文、图片或视频、补充信息和操作。按卡片任意处等于按标题，与 [ListItem](/docs/components/data-display#listitem) 相同；插槽里的控件各自响应，左右滑动的用法也一样。
 
 <Preview label="四百条内容排成的瀑布流">
   <FeedCardDemo />
@@ -879,7 +879,7 @@ import { Button, Image, PosterCard } from "@weiui/react";
   title="The last boat in"
   aside="8.1"
   picture={<Image src="/film.webp" alt="" fit="cover" />}
-  stills={stills.map((src) => <Image key={src} src={src} alt="" fit="cover" />)}
+  stills={["/film-1.webp", "/film-2.webp"].map((src) => <Image key={src} src={src} alt="" fit="cover" />)}
   controls={<><Button size="sm">Stills</Button><Button size="sm">Play</Button></>}
 />
 
@@ -967,7 +967,7 @@ import { ListItem, ScrollArea, Shelf } from "@weiui/react";
 ```tsx
 import { Dialog, DialogContent, MediaViewer } from "@weiui/react";
 
-<Dialog open>
+<Dialog defaultOpen>
   <DialogContent size="screen" swipeable={false} aria-label="Pictures">
     <MediaViewer
       items={[
@@ -985,7 +985,7 @@ import { Dialog, DialogContent, MediaViewer } from "@weiui/react";
 
 ### 排法
 
-`single` 逐张翻看；`spread` 两页并排，横图单独占一屏，加 `coverAlone` 后封面也单独显示；`strip` 上下相连，直接滚动。`rtl` 从右往左翻。长条的宽度用 `--wui-media-viewer-column` 设置，图间距用 `--wui-media-viewer-row-gap`。`stripSpeed` 让长条每秒移动若干像素，暂停规则与 [PagedText](#pagedtext) 的自动阅读相同，`paused` 也会暂停幻灯片。
+`single` 逐张翻看；`spread` 两页并排，横图单独占一屏，加 `coverAlone` 后封面也单独显示；`strip` 上下相连，直接滚动。`rtl` 从右往左翻。长条的宽度用 `--wui-media-viewer-column` 设置，图间距用 `--wui-media-viewer-row-gap`。`stripSpeed` 让长条每秒移动若干像素，暂停规则与 [PagedText](/docs/components/data-display#pagedtext) 的自动阅读相同，`paused` 也会暂停幻灯片。
 
 `panes` 把 `single` 的一页分成几格按阅读顺序看：`halves` 只分横图的左右两半，`rows` 分上下，`quarters` 分四格。长条可以双指、双击或 Ctrl 加滚轮放宽，手指下的位置不动，宽度倍数是 `scale`。`stripStep={0.5}` 让两侧单击和 Page Down 每次滚半屏。`pages` 显示打开全部图片网格的按钮，网格是否打开由 `overview` 决定。
 

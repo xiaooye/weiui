@@ -23,17 +23,21 @@ const families = Object.keys(exported)
   .filter((path) => path !== "." && path !== "./ai" && !path.endsWith(".json"))
   .map((path) => path.slice(2));
 const ai = await import("../dist/ai/index.js");
-// Each family's subpath exports its one `define…()`; its entry (the main one, or `ai` for
+// Each family's subpath exports its one `define…()`, `motion` one for each of its two elements; its entry (the main one, or `ai` for
 // `ai/…`) carries it too.
 const defines = new Map();
 for (const family of families) {
   const own = Object.keys(await import(`../dist/${family}.js`)).filter((name) =>
     name.startsWith("define"),
   );
-  if (own.length !== 1) problems.push(`./${family} exports ${own.length} define functions`);
-  else defines.set(family, own[0]);
+  const expected = family === "motion" ? 2 : 1;
+  if (own.length !== expected)
+    problems.push(`./${family} exports ${own.length} define functions, not ${expected}`);
+  else defines.set(family, own);
 }
-for (const [family, name] of defines) {
+for (const [family, name] of [...defines].flatMap(([path, names]) =>
+  names.map((each) => [path, each]),
+)) {
   const entry = family.startsWith("ai/") ? ai : all;
   if (typeof entry[name] !== "function") problems.push(`its entry does not carry ${name}`);
 }

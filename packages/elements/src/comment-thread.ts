@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/comment-thread.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 3dde3aa87b4aac66
+// @generated 48acdab21f45015c
 import {
   type CommentThreadController,
   commentThreadStrings,
@@ -23,6 +23,7 @@ import {
 } from "./runtime/element.js";
 import { entries, fill } from "./runtime/filled.js";
 import { it } from "./runtime/item.js";
+import { hear, ls } from "./runtime/listens.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { locale } from "./runtime/provided.js";
 import { el, hide, list, slotted, text } from "./runtime/render.js";
@@ -762,6 +763,7 @@ const family: Family = {
       firstReply: () => x.p("firstReply"),
       get onAuthor() {
         const given = x.p("onAuthor") as ((...args: unknown[]) => unknown) | undefined;
+        if (given === undefined && !ls(x, "author-press")) return undefined;
         return (comment: unknown) => {
           x.emit("author-press", { comment });
           return given?.(comment);
@@ -795,6 +797,7 @@ const family: Family = {
       strings: () => commentThreadStrings,
     } as never),
   cb: binding,
+  h: hear,
 };
 
 /**

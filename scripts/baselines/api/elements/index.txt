@@ -71,7 +71,6 @@ WuiFormEventMap	type
 WuiGridElement	value
 WuiGridItemElement	value
 WuiHeadingElement	value
-WuiHeadingEventMap	type
 WuiHeroCardElement	value
 WuiHeroCardEventMap	type
 WuiIconTileElement	value

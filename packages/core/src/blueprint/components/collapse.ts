@@ -46,7 +46,10 @@ export const collapse = blueprint({
       },
       data: { state: ifElse(prop("open"), "open", "closed") },
       // One put on the page to open comes in; the page's first drawing moves nothing.
-      attrs: { inert: not(prop("open")), "data-drawn": ifElse(own("drawn"), "", none) },
+      attrs: {
+        inert: ifElse(prop("open"), none, true),
+        "data-drawn": ifElse(own("drawn"), "", none),
+      },
       // Discarded, it is off the page while closed, but for its way out.
       when: or(not(prop("discard")), prop("open"), own("opened")),
       own: { opened: prop("open"), drawn: false },

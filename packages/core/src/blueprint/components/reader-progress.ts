@@ -10,7 +10,7 @@ export const readerProgress = blueprint({
   options: {
     value: asProp({ required: true }),
     formatValue: asProp(),
-    onSeek: asProp({ event: "seek-share" }),
+    onSeek: asProp({ event: "seek-share", offeredIfHeard: true }),
     onPull: asProp({ event: "pull-share" }),
     step: asProp(),
   },

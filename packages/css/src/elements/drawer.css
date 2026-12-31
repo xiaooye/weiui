@@ -134,7 +134,11 @@
   .wui-drawer--center.wui-drawer--xs {
     max-inline-size: 20rem;
   }
-  .wui-drawer__title.wui-lines {
+  .wui-drawer__title--lines {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--wui-lines);
+    line-clamp: var(--wui-lines);
     white-space: normal;
   }
   .wui-drawer--sm {

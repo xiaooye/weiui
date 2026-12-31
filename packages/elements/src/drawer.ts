@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 8bc5ac79f1a3ae22
+// @generated 3532ebac47e1316a
 import {
   afterExit,
   type DrawerAnchor,
@@ -208,7 +208,9 @@ const family: Family = {
                           x.c.getTitleProps?.(),
                           [
                             "wui-drawer__title",
-                            x.p("titleLines") !== undefined ? "wui-lines" : undefined,
+                            x.p("titleLines") !== undefined
+                              ? "wui-drawer__title--lines"
+                              : undefined,
                           ],
                           { s: { "--wui-lines": x.p("titleLines") } },
                         );

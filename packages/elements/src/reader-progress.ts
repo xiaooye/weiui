@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/reader-progress.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 15a189086542cc08
+// @generated 85eec83afbac405d
 import { readerProgressStrings } from "@weiui/core";
 import { createReaderProgressController } from "@weiui/core/controllers";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
+import { hear, ls } from "./runtime/listens.js";
 import { binding } from "./runtime/models.js";
 import { locale } from "./runtime/provided.js";
 import { el, hide, text } from "./runtime/render.js";
@@ -132,6 +133,7 @@ const family: Family = {
       },
       get onSeek() {
         const given = x.p("onSeek") as ((...args: unknown[]) => unknown) | undefined;
+        if (given === undefined && !ls(x, "seek-share")) return undefined;
         return (value: unknown) => {
           x.emit("seek-share", { value });
           return given?.(value);
@@ -149,6 +151,7 @@ const family: Family = {
       strings: () => readerProgressStrings,
     } as never),
   cb: binding,
+  h: hear,
 };
 
 /**

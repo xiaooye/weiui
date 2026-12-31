@@ -631,6 +631,60 @@ const behaviorFacts: Readonly<Record<string, ComponentFacts>> = {
   ...conversationFacts,
   ...promptFacts,
   ...activityFacts,
+  AppShell: {
+    scenarios: ["navigation-says-where", "skip-link-comes-first"],
+  },
+  AppShellNotice: {
+    scenarios: ["undo-in-tab-order"],
+  },
+  CommentThread: {
+    scenarios: ["folds-its-replies"],
+  },
+  FeedCard: {
+    scenarios: ["one-link-named-by-its-title"],
+  },
+  Image: {
+    scenarios: ["named-by-its-text"],
+  },
+  ListGroup: {
+    scenarios: ["a-list-named-by-its-label"],
+  },
+  ListItem: {
+    scenarios: ["one-tab-stop-each"],
+  },
+  Lyrics: {
+    scenarios: ["marks-the-line-that-is-sung"],
+  },
+  MediaBar: {
+    scenarios: ["says-its-place-as-a-time"],
+  },
+  MediaViewer: {
+    scenarios: ["next-shows-the-next-picture"],
+  },
+  PagedText: {
+    scenarios: ["holds-its-chapter"],
+  },
+  Prose: {
+    scenarios: ["keeps-its-headings"],
+  },
+  ReaderProgress: {
+    scenarios: ["says-how-far"],
+  },
+  ScrollArea: {
+    scenarios: ["a-named-region"],
+  },
+  Shelf: {
+    scenarios: ["a-section-folds"],
+  },
+  Sparkline: {
+    scenarios: ["an-image-that-says-its-values"],
+  },
+  TimePicker: {
+    scenarios: ["clears-its-time"],
+  },
+  VirtualList: {
+    scenarios: ["says-how-many-rows"],
+  },
 };
 
 export const componentFacts: Readonly<Record<string, ComponentFacts>> = {

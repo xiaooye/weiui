@@ -629,14 +629,22 @@ export type OptionBinding =
        * native event bubbling out of the component's own elements has (`submit`).
        */
       readonly event?: string;
+      /**
+       * With `event`: the controller offers something for the callback being there (a button on a
+       * name). The element then hands one over only while the page listens for the event on it, or
+       * has set the callback.
+       */
+      readonly offeredIfHeard?: true;
     }
   /**
    * Owner-held state: the option `name`, `default<Name>` and `on<Name>Change` together are one
    * model (`v-model`, `bind:`, attribute and event). `current` reads its value while the owner
    * holds none. @default `state(name)`. A controller with no `on<Name>Change` has the blueprint
-   * report changes itself, with `update(name, value)` in a listener.
+   * report changes itself, with `update(name, value)` in a listener. Core starts it again each time
+   * `renewedBy` becomes true (a search, as its palette opens): a runtime that holds what a user set
+   * lets go of it then.
    */
-  | { readonly $: "model"; readonly current?: Expr }
+  | { readonly $: "model"; readonly current?: Expr; readonly renewedBy?: Expr }
   /** Always this value, in every runtime, for the reason given. */
   | { readonly $: "fixed"; readonly value: Expr; readonly reason: string }
   /** Computed from something else the runtime knows (a context, the consumer's content). */
@@ -982,9 +990,10 @@ export const asProp = (
     type?: string;
     hostName?: string;
     event?: string;
+    offeredIfHeard?: true;
   } = {},
 ): OptionBinding => ({ $: "prop", ...options });
-export const asModel = (options: { current?: Expr } = {}): OptionBinding => ({
+export const asModel = (options: { current?: Expr; renewedBy?: Expr } = {}): OptionBinding => ({
   $: "model",
   ...options,
 });

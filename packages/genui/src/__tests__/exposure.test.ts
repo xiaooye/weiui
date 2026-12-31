@@ -38,7 +38,7 @@ const dialog: GenNodeInput[] = [
 describe("the default catalog", () => {
   it("offers the same components as before the opt-in ones were mapped", () => {
     expect(DEFAULT_COMPONENTS).toEqual(
-      "Stack Grid Container Card Divider Heading Text Code Kbd Link Badge Chip Alert ProgressBar Spinner Skeleton EmptyState Avatar Button ButtonGroup Field Input Textarea Checkbox Switch RadioGroup Select Slider InputNumber ToggleGroup Tabs Accordion Combobox AutoComplete MultiSelect Transfer TreeView ColorPicker Rating Calendar DatePicker Pagination Stepper Timeline Splitter".split(
+      "Stack Grid Container Card Divider Heading Text Code Kbd Link Badge Chip Alert ProgressBar Spinner Skeleton EmptyState Avatar Button ButtonGroup Field Input Textarea Checkbox Switch RadioGroup Select Slider InputNumber ToggleGroup Tabs Accordion Combobox AutoComplete MultiSelect Transfer TreeView ColorPicker Rating Calendar DatePicker TimePicker Pagination Stepper Timeline Splitter".split(
         " ",
       ),
     );
@@ -51,6 +51,8 @@ describe("the default catalog", () => {
   // thing (start/end, no flex-start/flex-end, normal, self-* or first/last baseline), and Grid's
   // free CSS strings still left out. How a container places its children is these props now, no
   // longer its layout's alignItems/justify.
+  // And on purpose (2026-12-31): documents are 1.2, TimePicker is offered beside DatePicker, and Text,
+  // Button, Grid and others have the props they gained since.
   it("describes itself to a model byte for byte as before", () => {
     const before = readFileSync(new URL("./fixtures/default-prompt.txt", import.meta.url), "utf8");
     expect(describeCatalog(createCatalog())).toBe(before);
@@ -61,11 +63,12 @@ describe("the default catalog", () => {
       $defs: Record<string, { properties: Record<string, unknown> }>;
     };
     // EmptyState's `action` slot is filled by a child it lists: a change on purpose. The hash
-    // changed on purpose too (2026-12-19), with Stack's and Grid's props as the prompt above says.
+    // changed on purpose too (2026-12-19), with Stack's and Grid's props as the prompt above says,
+    // and once more (2026-12-31) with what it says of that day.
     expect(schema.$defs.EmptyState?.properties.children).toEqual({ $ref: "#/$defs/children" });
     delete schema.$defs.EmptyState?.properties.children;
     expect(createHash("sha256").update(JSON.stringify(schema)).digest("hex")).toBe(
-      "3bdb93536a9c94e9766912cb321511f25575fa96ac5c358cedfaddcbbc7219ce",
+      "64d2231cd10c3b033e4c6a1d3cd1623600654dca1a9eeb9fef8ece5d06014d57",
     );
   });
 

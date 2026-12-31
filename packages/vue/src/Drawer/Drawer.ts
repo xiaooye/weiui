@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3e23563216712ff3
+// @generated d04cc86ee853b745
 import {
   afterExit,
   createDrawerController,
@@ -370,7 +370,8 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
                                         ...partProps(controller.getTitleProps()),
                                         class: [
                                           "wui-drawer__title",
-                                          props.titleLines !== undefined && "wui-lines",
+                                          props.titleLines !== undefined &&
+                                            "wui-drawer__title--lines",
                                         ],
                                       },
                                       { "--wui-lines": props.titleLines },

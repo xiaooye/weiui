@@ -48,12 +48,16 @@ export type Match = readonly [tag: string, part?: string, own?: 1];
  */
 export type PropSpec = readonly [kinds: number, absent?: unknown, text?: Match, model?: string];
 
-/** A model of the root: its kinds, its change event, Core's value of it, the prop it starts from. */
+/**
+ * A model of the root: its kinds, its change event, Core's value of it, the prop it starts from,
+ * and what starts it again in Core as it becomes true.
+ */
 export type Model = readonly [
   kinds: number,
   event: string,
   current: (x: X) => unknown,
   from?: string,
+  renewed?: (x: X) => unknown,
 ];
 
 /** A page behavior, made once per part instance with its spec. */

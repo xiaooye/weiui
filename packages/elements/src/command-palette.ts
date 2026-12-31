@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ed955e0b0ff08bd2
+// @generated e1860f8ce98902ed
 import {
   type CommandPaletteFilter,
   type CommandPaletteItem,
@@ -656,7 +656,13 @@ const family: Family = {
   ],
   models: {
     open: [1, "open-change", (x: X) => x.c.isOpen?.()],
-    query: [2, "query-change", (x: X) => x.c.getQuery?.(), "defaultQuery"],
+    query: [
+      2,
+      "query-change",
+      (x: X) => x.c.getQuery?.(),
+      "defaultQuery",
+      (x: X) => x.c.isOpen?.(),
+    ],
   },
   ctl: (x: X) =>
     createCommandPaletteController({

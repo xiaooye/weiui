@@ -1373,7 +1373,17 @@ function focusChain(element: Element | null, region: Element): string[] {
 }
 
 /** What a person does on a page: in a contained interface, what lands outside it is the host's. */
-const HOST_EVENTS = ["pointerdown", "mousedown", "click", "keydown", "focusin", "scroll"] as const;
+const HOST_EVENTS = [
+  "pointerdown",
+  "mousedown",
+  // An overlay may close as the press is let go, not as it begins.
+  "pointerup",
+  "mouseup",
+  "click",
+  "keydown",
+  "focusin",
+  "scroll",
+] as const;
 
 /** A contained interface's layer draws no box of its own: what it holds is laid out in its place. */
 const LAYER = { display: "contents" } as const;
@@ -1582,7 +1592,12 @@ export function Renderer(props: GenUIProps & { readonly view?: ViewHost }) {
     const page = element.ownerDocument.defaultView;
     if (page === null) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let heard: Event | undefined;
     const note = (event: Event) => {
+      // One sent on while another is still being handled (an Escape pressed with the focus on
+      // nothing, which Core hands to the overlay on top) is that other one, wherever it lands.
+      if (heard !== undefined && heard !== event && heard.eventPhase !== 0) return;
+      heard = event;
       const target = event.target;
       host.current = !(target instanceof Node && element.contains(target));
       clearTimeout(timer);

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/shelf.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 6ac4beec9cd12d6f -->
+<!-- @generated 72f2cfe02a1d57ba -->
 <!--
 @component
 Covers in as many columns as fit, in sections that fold: hundreds or thousands of them, of which only those near the view are on the page. It stands in a ScrollArea.
@@ -92,12 +92,14 @@ export const scrollToKey = binding.controller.scrollToKey;
                 {...partProps(binding.controller.getTriggerProps(row?.section))}
                 class="wui-shelf__trigger"
               >
-                {row?.section?.title}<span class="wui-shelf__count">
+                {row?.section?.title}{" "}<span class="wui-shelf__count">
                   {binding.controller.getCount(row?.section)}
-                </span><Glyph name="chevron-down" />
+                </span><span aria-hidden="true" class="wui-shelf__icon">
+                  <Glyph name="chevron-down" />
+                </span>
               </button>
             {:else}
-              {row?.section?.title}<span class="wui-shelf__count">
+              {row?.section?.title}{" "}<span class="wui-shelf__count">
                 {binding.controller.getCount(row?.section)}
               </span>
             {/if}

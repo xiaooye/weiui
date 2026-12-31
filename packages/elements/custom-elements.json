@@ -9355,7 +9355,7 @@
         {
           "kind": "class",
           "name": "WuiHeadingElement",
-          "description": "Heading, upgraded in place.",
+          "description": "Heading: classes and attributes only, written on the HTML a consumer writes.",
           "tagName": "wui-heading",
           "customElement": true,
           "superclass": {
@@ -9375,15 +9375,23 @@
             {
               "name": "size",
               "type": {
-                "text": "2 | 3 | 4 | 5 | \"display\" | undefined"
+                "text": "2 | 3 | 4 | 5 | \"display\""
               },
               "description": "The level it looks like, where its place in the outline asks for another size. Default: its `level`. `display` is larger than any of them, for the first words of a page.",
               "fieldName": "size"
             },
             {
+              "name": "at",
+              "type": {
+                "text": "HeadingAt"
+              },
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set `size`.",
+              "fieldName": "at"
+            },
+            {
               "name": "lines",
               "type": {
-                "text": "number | undefined"
+                "text": "number"
               },
               "description": "The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of the page and a copy still have all of it.",
               "fieldName": "lines"
@@ -9391,7 +9399,7 @@
             {
               "name": "wrap",
               "type": {
-                "text": "\"anywhere\" | \"pre-wrap\" | undefined"
+                "text": "\"anywhere\" | \"pre-wrap\""
               },
               "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
               "fieldName": "wrap"
@@ -9399,7 +9407,7 @@
             {
               "name": "align",
               "type": {
-                "text": "\"start\" | \"center\" | \"end\" | undefined"
+                "text": "\"start\" | \"center\" | \"end\""
               },
               "description": "The side its lines are set on, in the direction of the text.",
               "fieldName": "align"
@@ -9420,7 +9428,7 @@
               "kind": "field",
               "name": "size",
               "type": {
-                "text": "2 | 3 | 4 | 5 | \"display\" | undefined"
+                "text": "2 | 3 | 4 | 5 | \"display\""
               },
               "description": "The level it looks like, where its place in the outline asks for another size. Default: its `level`. `display` is larger than any of them, for the first words of a page.",
               "attribute": "size"
@@ -9429,15 +9437,16 @@
               "kind": "field",
               "name": "at",
               "type": {
-                "text": "HeadingAt | undefined"
+                "text": "HeadingAt"
               },
-              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set `size`."
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set `size`.",
+              "attribute": "at"
             },
             {
               "kind": "field",
               "name": "lines",
               "type": {
-                "text": "number | undefined"
+                "text": "number"
               },
               "description": "The most lines it shows. What does not fit ends in an ellipsis; a screen reader, a search of the page and a copy still have all of it.",
               "attribute": "lines"
@@ -9446,7 +9455,7 @@
               "kind": "field",
               "name": "wrap",
               "type": {
-                "text": "\"anywhere\" | \"pre-wrap\" | undefined"
+                "text": "\"anywhere\" | \"pre-wrap\""
               },
               "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
               "attribute": "wrap"
@@ -9455,7 +9464,7 @@
               "kind": "field",
               "name": "align",
               "type": {
-                "text": "\"start\" | \"center\" | \"end\" | undefined"
+                "text": "\"start\" | \"center\" | \"end\""
               },
               "description": "The side its lines are set on, in the direction of the text.",
               "attribute": "align"
@@ -12147,12 +12156,12 @@
               "fieldName": "trackKey"
             },
             {
-              "name": "media-title",
+              "name": "media-bar-title",
               "type": {
                 "text": "string | undefined"
               },
               "description": "What plays.",
-              "fieldName": "mediaTitle"
+              "fieldName": "mediaBarTitle"
             },
             {
               "name": "description",
@@ -12236,12 +12245,12 @@
             },
             {
               "kind": "field",
-              "name": "mediaTitle",
+              "name": "mediaBarTitle",
               "type": {
                 "text": "string | undefined"
               },
               "description": "What plays.",
-              "attribute": "media-title"
+              "attribute": "media-bar-title"
             },
             {
               "kind": "field",

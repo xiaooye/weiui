@@ -1383,6 +1383,7 @@ LyricsStrings.label	readonly label: string
 LyricsStrings.resume	readonly resume: string
 LyricsWord	interface LyricsWord
 LyricsWord.at	at: number
+LyricsWord.id	id?: string
 LyricsWord.text	text: string
 LyricsWord.until	until?: number
 MediaBarController	interface MediaBarController

@@ -19,7 +19,7 @@ import { nodeOf } from "../model";
 
 /** A root holding a row (a button, an input) and a button after it; children listed out of order. */
 const DOC: Document = {
-  version: "1.1",
+  version: "1.2",
   locale: "en",
   root: "root",
   nodes: [

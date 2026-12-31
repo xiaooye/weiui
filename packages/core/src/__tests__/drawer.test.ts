@@ -161,8 +161,18 @@ describe("drawer: drag to dismiss", () => {
     content().listeners?.pointermove?.(at(130));
     expect(target.setPointerCapture).toHaveBeenCalledWith(7);
     expect(content().style).toEqual({ transform: "translateY(30px)" });
-    expect(controller.getState()).toEqual({ open: true, dragOffset: 30 });
-    expect(listener).toHaveBeenLastCalledWith({ open: true, dragOffset: 30 });
+    expect(controller.getState()).toEqual({
+      open: true,
+      dragOffset: 30,
+      snap: undefined,
+      wide: false,
+    });
+    expect(listener).toHaveBeenLastCalledWith({
+      open: true,
+      dragOffset: 30,
+      snap: undefined,
+      wide: false,
+    });
 
     content().listeners?.pointermove?.(at(60));
     expect(controller.getState().dragOffset).toBe(0);
@@ -193,7 +203,12 @@ describe("drawer: drag to dismiss", () => {
     expect(controller.getState()).toBe(first);
     controller.close();
     expect(controller.getState()).not.toBe(first);
-    expect(controller.getState()).toEqual({ open: false, dragOffset: 0 });
+    expect(controller.getState()).toEqual({
+      open: false,
+      dragOffset: 0,
+      snap: undefined,
+      wide: false,
+    });
   });
 
   it("does not start while closed, while not swipeable, or with a mouse's other buttons", () => {

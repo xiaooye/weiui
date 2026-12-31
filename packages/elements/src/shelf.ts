@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/shelf.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d58ef8c361c1a087
+// @generated 8fa1554249c78ee2
 import { readDirection, type ShelfController, type ShelfSection } from "@weiui/core";
 import { createShelfController } from "@weiui/core/controllers";
 import { ctx } from "./runtime/context.js";
@@ -18,7 +18,7 @@ import { entries, fill } from "./runtime/filled.js";
 import { chevronDownIcon } from "./runtime/glyphs.js";
 import { it } from "./runtime/item.js";
 import { binding, ch, ov } from "./runtime/models.js";
-import { advance, el, hide, list, make, text } from "./runtime/render.js";
+import { advance, el, hide, list, lit, make, text } from "./runtime/render.js";
 
 /** The events `<wui-shelf>` and its parts dispatch. */
 export interface WuiShelfEventMap extends HTMLElementEventMap {
@@ -121,10 +121,11 @@ const family: Family = {
                                               ?.section as unknown as Dyn
                                           )?.title,
                                         );
+                                        lit(x1, pl, `${k}.${k1}.11`, " ");
                                         el(
                                           x1,
                                           pl,
-                                          `${k}.${k1}.11`,
+                                          `${k}.${k1}.12`,
                                           { m: ["span"] },
                                           (node: Element) => {
                                             w(x1, node, undefined, ["wui-shelf__count"]);
@@ -133,18 +134,31 @@ const family: Family = {
                                             text(
                                               x1,
                                               pl,
-                                              `${k}.${k1}.12`,
+                                              `${k}.${k1}.13`,
                                               x1.c.getCount?.(
                                                 (it(x1, "row") as unknown as Dyn)?.section,
                                               ),
                                             );
                                           },
                                         );
-                                        advance(
+                                        el(
+                                          x1,
                                           pl,
-                                          make(x1, pl, `${k}.${k1}.13`, () =>
-                                            chevronDownIcon(x1.s.h.ownerDocument),
-                                          ),
+                                          `${k}.${k1}.14`,
+                                          { m: ["span"] },
+                                          (node: Element) => {
+                                            w(x1, node, undefined, ["wui-shelf__icon"], {
+                                              a: { "aria-hidden": "true" },
+                                            });
+                                          },
+                                          (pl: Place) => {
+                                            advance(
+                                              pl,
+                                              make(x1, pl, `${k}.${k1}.15`, () =>
+                                                chevronDownIcon(x1.s.h.ownerDocument),
+                                              ),
+                                            );
+                                          },
                                         );
                                       },
                                     );
@@ -152,14 +166,15 @@ const family: Family = {
                                     text(
                                       x1,
                                       pl,
-                                      `${k}.${k1}.14`,
+                                      `${k}.${k1}.16`,
                                       ((it(x1, "row") as unknown as Dyn)?.section as unknown as Dyn)
                                         ?.title,
                                     );
+                                    lit(x1, pl, `${k}.${k1}.17`, " ");
                                     el(
                                       x1,
                                       pl,
-                                      `${k}.${k1}.15`,
+                                      `${k}.${k1}.18`,
                                       { m: ["span"] },
                                       (node: Element) => {
                                         w(x1, node, undefined, ["wui-shelf__count"]);
@@ -168,7 +183,7 @@ const family: Family = {
                                         text(
                                           x1,
                                           pl,
-                                          `${k}.${k1}.16`,
+                                          `${k}.${k1}.19`,
                                           x1.c.getCount?.(
                                             (it(x1, "row") as unknown as Dyn)?.section,
                                           ),

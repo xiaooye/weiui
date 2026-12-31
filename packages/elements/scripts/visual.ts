@@ -19,7 +19,16 @@ import {
   type PropPlan,
 } from "../../core/src/blueprint/index";
 import { cssLength, cssValue, gridLine, gridTracks } from "../../core/src/dom";
-import { atGap, atInset, atLine, atNumber, atSizes, atTracks, atValue } from "../../core/src/rooms";
+import {
+  atGap,
+  atInset,
+  atLine,
+  atNumber,
+  atSize,
+  atSizes,
+  atTracks,
+  atValue,
+} from "../../core/src/rooms";
 import { spacingInset } from "../../core/src/spacing";
 import type { Anatomy, PartAnatomy } from "./markup";
 
@@ -57,6 +66,7 @@ const CORE: Readonly<Record<string, (...args: never[]) => unknown>> = {
   atInset,
   atLine,
   atNumber,
+  atSize,
   atSizes,
   atTracks,
   atValue,

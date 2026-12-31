@@ -19,7 +19,15 @@ open pane is narrow on a wide screen.
 
 ```ts
 /** @weiui/core: the inline size, in CSS pixels, from which a size applies. */
-export const ROOM_SIZES = { xs: 400, sm: 640, md: 768, lg: 1024, xl: 1280, "2xl": 1536, "3xl": 2048 } as const;
+export const ROOM_SIZES = {
+  xs: 400,
+  sm: 640,
+  md: 768,
+  lg: 1024,
+  xl: 1280,
+  "2xl": 1536,
+  "3xl": 2048,
+} as const;
 export type RoomSize = keyof typeof ROOM_SIZES;
 ```
 
@@ -39,14 +47,14 @@ export type RoomSize = keyof typeof ROOM_SIZES;
 <StackItem at={{ lg: { basis: "20rem", grow: 0 } }} />
 ```
 
-| Component | What `at` may set |
-| --- | --- |
-| Grid | `columns`, `templateColumns`, `templateRows`, `gap`, `rowGap`, `columnGap`, `paddingInline`, `paddingBlock`, `justifyItems`, `alignItems`, `justifyContent` |
-| GridItem | `column`, `row`, `columnSpan`, `rowSpan`, `justifySelf`, `alignSelf` |
-| Stack | `direction`, `wrap`, `gap`, `rowGap`, `columnGap`, `paddingInline`, `paddingBlock`, `alignItems`, `justifyContent` |
-| StackItem | `grow`, `shrink`, `basis`, `alignSelf` |
-| Button, Heading | `size` |
-| FilterBar (React) | `size`, `gap` |
+| Component         | What `at` may set                                                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grid              | `columns`, `templateColumns`, `templateRows`, `gap`, `rowGap`, `columnGap`, `paddingInline`, `paddingBlock`, `justifyItems`, `alignItems`, `justifyContent` |
+| GridItem          | `column`, `row`, `columnSpan`, `rowSpan`, `justifySelf`, `alignSelf`                                                                                        |
+| Stack             | `direction`, `wrap`, `gap`, `rowGap`, `columnGap`, `paddingInline`, `paddingBlock`, `alignItems`, `justifyContent`                                          |
+| StackItem         | `grow`, `shrink`, `basis`, `alignSelf`                                                                                                                      |
+| Button, Heading   | `size`                                                                                                                                                      |
+| FilterBar (React) | `size`, `gap`                                                                                                                                               |
 
 Any element is shown only in some rooms with `data-wui-show-from="<size>"` and
 `data-wui-show-until="<size>"` (from that size up; below that size). What is not shown is
@@ -155,7 +163,11 @@ interface CompileOptions {
   /** @default "react" */
   target?: "react" | "vue" | "svelte" | "elements";
 }
-interface CompiledView { code: string; issues: readonly Issue[]; components: readonly string[] }
+interface CompiledView {
+  code: string;
+  issues: readonly Issue[];
+  components: readonly string[];
+}
 ```
 
 It prints what a person would write:

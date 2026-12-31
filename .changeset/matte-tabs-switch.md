@@ -2,4 +2,4 @@
 "@wx-dev/ui": patch
 ---
 
-哑光主题下，纯文字标签随字号留出间距，用短下划线标示选中项，切换时保持文字宽度。关闭的开关使用与轨道有明显对比的滑块，开关操作区至少为 44 × 44 像素。
+`createTheme({ depth: "matte" })`: tabs of words alone keep room that grows with their letters, mark the chosen one with a short underline, and keep the width of their words as it changes. A switch that is off has a thumb that stands out from its track, and every switch is pressed in an area of at least 44 by 44 pixels.

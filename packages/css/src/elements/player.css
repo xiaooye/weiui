@@ -277,10 +277,6 @@
     outline: 3px solid var(--wui-color-ring);
     outline-offset: 2px;
   }
-  .wui-lyrics__resume > svg {
-    inline-size: 1rem;
-    block-size: 1rem;
-  }
   @media (prefers-reduced-motion: no-preference) {
     .wui-lyrics--timed .wui-lyrics__line {
       transition:

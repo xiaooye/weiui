@@ -1489,6 +1489,165 @@ const written = {
   // A toast a page writes itself, where a toaster would make it.
   "toast-written": fixture(example("Toast")),
   /* Display: the components with no behavior of their own. */
+  "scroll-area": fixture(
+    family(
+      "ScrollArea",
+      { axis: "x", label: "Seasons" },
+      tag("a", { href: "#spring" }, "Spring"),
+      tag("a", { href: "#summer" }, "Summer"),
+    ),
+  ),
+  "app-shell": fixture(
+    family(
+      "AppShell",
+      {},
+      part(
+        "nav",
+        {},
+        part("navItem", { label: "Home", href: "#home", current: true }),
+        part("navItem", { label: "Music", href: "#music" }),
+      ),
+      part("bar", {}, tag("strong", {}, "Harbour Radio")),
+      part("main", {}, tag("p", {}, "Low water is at ten.")),
+    ),
+  ),
+  "app-shell-notice": fixture([button("Before"), example("AppShellNotice")]),
+  collapse: fixture([
+    family("Collapse", { open: true }, button("Shown")),
+    family("Collapse", {}, button("Hidden")),
+    button("After"),
+  ]),
+  "comment-thread": fixture(
+    family(
+      "ScrollArea",
+      { label: "Comments", maxHeight: "20rem" },
+      family("CommentThread", {
+        comments: [
+          {
+            id: "1",
+            author: "Mara",
+            text: "It froze in one night.",
+            replies: [{ id: "2", author: "Jon", text: "As it did in 1963." }],
+          },
+          { id: "3", author: "Ines", text: "Is the ferry running?" },
+        ],
+        $host: { id: "comments" },
+      }),
+    ),
+  ),
+  "feed-card": fixture([
+    family("FeedCard", {
+      href: "#harbour",
+      title: "The harbour freezes over",
+      author: "Mara Holt",
+      time: "2 hours ago",
+      text: "The first boats are stuck.",
+      facts: "128 points",
+    }),
+    button("After"),
+  ]),
+  "hero-card": fixture(
+    family("HeroCard", {
+      title: "Harbour lights",
+      description: "The harbour master finds a map.",
+      progress: 0.4,
+      progressLabel: "12 minutes left",
+      tint: "teal",
+    }),
+  ),
+  "icon-tile": fixture([example("IconTile"), button("After")]),
+  image: fixture(
+    family("Image", {
+      src: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+      alt: "A lake at dusk",
+      ratio: "16 / 9",
+    }),
+  ),
+  list: fixture([
+    family(
+      "List",
+      { label: "Recent" },
+      family("ListItem", { href: "#lights", title: "Harbour lights" }),
+      family("ListItem", { href: "#tides", title: "Tide tables", current: true }),
+      family("ListItem", { href: "#charts", title: "Sea charts" }),
+    ),
+    button("After"),
+  ]),
+  "list-group": fixture(
+    family(
+      "ListGroup",
+      { label: "Playback" },
+      family("ListItem", { href: "#quality", title: "Quality" }),
+      family("ListItem", { href: "#speed", title: "Speed" }),
+    ),
+  ),
+  lyrics: fixture(
+    family("Lyrics", {
+      lines: [
+        { text: "Low water", at: 0 },
+        { text: "Only the lamps move", at: 4 },
+      ],
+      position: 5,
+      $host: { id: "lyrics" },
+    }),
+  ),
+  "media-bar": fixture(
+    family(
+      "MediaBar",
+      { title: "Low water", description: "The Lamps", position: 30, duration: 180 },
+      button("Play"),
+    ),
+  ),
+  "media-viewer": fixture(
+    family("MediaViewer", {
+      items: [
+        {
+          id: "1",
+          src: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+          alt: "The harbour at dawn",
+          ratio: 1.5,
+        },
+        {
+          id: "2",
+          src: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+          alt: "Boats in the ice",
+          ratio: 0.8,
+        },
+      ],
+      $host: { id: "pictures" },
+    }),
+  ),
+  "paged-text": fixture(
+    family("PagedText", {
+      label: "Harbour lights",
+      chapters: [
+        {
+          id: "1",
+          title: "Fog",
+          blocks: [
+            { id: "1-1", text: "It froze in one night." },
+            { id: "1-2", text: "Nobody had seen that since 1963." },
+          ],
+        },
+      ],
+      $host: { id: "book" },
+    }),
+  ),
+  "playing-mark": fixture([example("PlayingMark"), button("After")]),
+  "poster-card": fixture([example("PosterCard"), button("After")]),
+  prose: fixture(
+    family(
+      "Prose",
+      { size: "lg" },
+      tag("h2", {}, "Low water"),
+      tag("p", {}, "By ten the last boat is in."),
+    ),
+  ),
+  "reader-progress": fixture(example("ReaderProgress")),
+  shelf: fixture(example("Shelf")),
+  sparkline: fixture(example("Sparkline")),
+  "time-picker": fixture([example("TimePicker"), button("After")]),
+  "virtual-list": fixture(example("VirtualList")),
   card: fixture([example("Card"), button("After")]),
   // Elements' card is its own element, never a link: the card's classes go on the page's own link.
   "card-link": fixture([

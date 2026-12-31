@@ -350,10 +350,13 @@ describe("the render plan's style", () => {
 describe("the exported code", () => {
   const filled = () => run(withGrid(), layout("save", { width: "fill", maxWidth: 100 }));
 
-  it("writes React's style object", () => {
-    const code = exportCode(renderPlan(filled().doc), "react");
-    expect(code).toContain(
-      '<Button style={{ alignSelf: "stretch", maxInlineSize: "calc(var(--wui-spacing-1) * 100)" }}>',
+  it("writes React's layout as components' props, and refuses what none of them says", () => {
+    const state = run(withGrid(), layout("save", { width: "fill" }));
+    const code = exportCode(renderPlan(state.doc), "react");
+    expect(code).not.toContain("style=");
+    expect(code).toMatch(/<StackItem asChild alignSelf="stretch">\n\s*<Button>/);
+    expect(() => exportCode(renderPlan(filled().doc), "react")).toThrow(
+      /layout\.maxWidth has no component prop/,
     );
   });
 
@@ -381,9 +384,7 @@ describe("the exported code", () => {
     const dialog = childrenOf(get(state.doc, "root"))[0] ?? "";
     state = run(state, layout(dialog, { align: "center" }));
     const plan = renderPlan(state.doc);
-    expect(exportCode(plan, "react")).toMatch(
-      /<div style=\{\{ alignSelf: "center" \}\}>\n\s*<Dialog>/,
-    );
+    expect(exportCode(plan, "react")).toMatch(/<StackItem alignSelf="center">\n\s*<Dialog>/);
     expect(exportCode(plan, "vue")).toMatch(/<div style="align-self: center">\n\s*<Dialog>/);
     expect(exportCode(plan, "svelte")).toMatch(/<div style="align-self: center">\n\s*<Dialog>/);
     expect(exportCode(plan, "elements")).toMatch(/<div style="align-self: center">\s*<wui-dialog>/);
@@ -392,12 +393,8 @@ describe("the exported code", () => {
     const button = childrenOf(get(state.doc, trigger))[0] ?? "";
     state = run(state, layout(trigger, { width: 40 }), layout(button, { minWidth: 10 }));
     const parts = renderPlan(state.doc);
-    const width = "calc(var(--wui-spacing-1) * 40)";
-    expect(exportCode(parts, "react")).toMatch(
-      new RegExp(
-        `<div style=\\{\\{ inlineSize: "${width.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}" \\}\\}>\\n\\s*<DialogTrigger asChild>\\n\\s*<Button style=`,
-      ),
-    );
+    // React says a layout by props, and none says this width.
+    expect(() => exportCode(parts, "react")).toThrow(/layout\.width has no component prop/);
     expect(exportCode(parts, "svelte")).toMatch(/<Button \{\.\.\.props\} style="min-inline-size:/);
     expect(exportCode(parts, "elements")).toMatch(
       /<div style="inline-size: [^"]+">\s*<button data-part="trigger" type="button" style="min-inline-size: [^"]+">/,
@@ -412,7 +409,9 @@ describe("the exported code", () => {
       children: [],
       style: { width: '1px" onload="x' },
     };
-    for (const target of ["react", "vue", "svelte", "elements"] as const)
+    // React's code has no style: what a node's layout says there are props.
+    expect(exportCode(plan, "react")).not.toContain("onload");
+    for (const target of ["vue", "svelte", "elements"] as const)
       expect(() => exportCode(plan, target)).toThrow(/Invalid style/);
   });
 });
@@ -422,7 +421,13 @@ describe("the sign-in template", () => {
     for (const locale of ["en", "zh"] as const) {
       const doc = templateDocument("login", locale);
       const card = doc.nodes.find((node) => node.component === "Card");
-      expect(card?.layout).toEqual({ width: "100%", maxWidth: 100, align: "center" });
+      const around = doc.nodes.find(
+        ({ children }) => Array.isArray(children) && children.includes(card?.id ?? ""),
+      );
+      expect(around).toMatchObject({
+        component: "Container",
+        props: { maxWidth: "400px", padding: "none" },
+      });
       expect(checkDocument(doc).issues).toEqual([]);
     }
   });

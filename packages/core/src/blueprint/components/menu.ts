@@ -225,7 +225,7 @@ export const menu = blueprint({
           type: "string",
           description:
             "What it is about, the entry it belongs to: it names the menu, and shows at the top of the sheet.",
-          hostName: "menu-content-title",
+          hostName: "menu-title",
         },
         wholeTitle: {
           type: "boolean",

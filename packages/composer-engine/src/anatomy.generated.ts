@@ -1385,11 +1385,12 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     attributes: {
       level: "level",
       size: "size",
+      at: "at",
       lines: "lines",
       wrap: "wrap",
       align: "align",
     },
-    properties: ["at"],
+    properties: [],
     own: {
       tag: "h{level}",
       forward: true,
@@ -1398,6 +1399,9 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
           slot: "default",
         },
       ],
+    },
+    tagged: {
+      level: 2,
     },
     parts: {},
   },

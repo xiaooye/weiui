@@ -102,7 +102,7 @@ export const drawer = blueprint({
         title: {
           type: "string",
           description: "What it is about: it names the drawer, and shows in a bar at its top.",
-          hostName: "drawer-content-title",
+          hostName: "drawer-title",
         },
         titleLines: {
           type: "number",
@@ -217,7 +217,7 @@ export const drawer = blueprint({
                   part: "title",
                   class: [
                     "wui-drawer__title",
-                    { class: "wui-lines", when: defined(prop("titleLines")) },
+                    { class: "wui-drawer__title--lines", when: defined(prop("titleLines")) },
                   ],
                   style: { "--wui-lines": prop("titleLines") },
                   children: [text(prop("title"))],

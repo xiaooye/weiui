@@ -4,7 +4,7 @@ import { gridItem } from "../blueprint/components/grid-item";
 import { spacingSteps } from "../blueprint/components/shared";
 import { stack } from "../blueprint/components/stack";
 import { stackItem } from "../blueprint/components/stack-item";
-import { core, prop } from "../blueprint/format";
+import { core, eq, prop } from "../blueprint/format";
 
 /*
  * The layout components' props are CSS's own properties, each written as a `data-*` attribute that
@@ -70,6 +70,13 @@ describe("layout props", () => {
     for (const [name, declared] of Object.entries(spec.props ?? {})) {
       const type = declared.type;
       if (typeof type !== "object" || !("oneOf" in type)) continue;
+      if (name === "tone") {
+        it(`${part}'s tone is the theme of what it holds, a class of its own`, () => {
+          expect(type.oneOf).toEqual(["dark"]);
+          expect(spec.class).toContainEqual({ class: "dark", when: eq(prop("tone"), "dark") });
+        });
+        continue;
+      }
       const [property, write = String] = PROPERTIES[name] ?? [];
       it(`${part}'s ${name} is CSS ${property}, written as data-${kebab(name)}`, () => {
         expect(property, `the CSS property of ${part}'s ${name}`).toBeDefined();
@@ -91,17 +98,50 @@ describe("layout props", () => {
 
   it("Grid writes what CSS writes freely, and its padding, as an inline style of that one property, through Core", () => {
     expect(grid.parts.Grid?.style).toEqual({
-      "grid-template-columns": core("gridTracks", prop("templateColumns"), prop("columns")),
-      "grid-template-rows": core("gridTracks", prop("templateRows"), prop("rows")),
+      "grid-template-columns": core(
+        "atTracks",
+        prop("at"),
+        "columns",
+        prop("templateColumns"),
+        prop("columns"),
+      ),
+      "grid-template-rows": core(
+        "atTracks",
+        prop("at"),
+        "rows",
+        prop("templateRows"),
+        prop("rows"),
+      ),
       "grid-template-areas": core("cssValue", prop("templateAreas")),
       "grid-auto-columns": core("cssValue", prop("autoColumns")),
       "grid-auto-rows": core("cssValue", prop("autoRows")),
-      "padding-inline": core("spacingInset", prop("paddingInline")),
-      "padding-block": core("spacingInset", prop("paddingBlock")),
+      // What `at` may give for one size of its room goes through Core, which weighs both.
+      "padding-inline": core("atInset", prop("at"), "paddingInline", prop("paddingInline")),
+      "padding-block": core("atInset", prop("at"), "paddingBlock", prop("paddingBlock")),
+      "row-gap": core("atGap", prop("at"), "rowGap", prop("rowGap"), prop("gap")),
+      "column-gap": core("atGap", prop("at"), "columnGap", prop("columnGap"), prop("gap")),
+      "justify-items": core("atValue", prop("at"), "justifyItems", prop("justifyItems"), "normal"),
+      "align-items": core("atValue", prop("at"), "alignItems", prop("alignItems"), "normal"),
+      "justify-content": core(
+        "atValue",
+        prop("at"),
+        "justifyContent",
+        prop("justifyContent"),
+        "normal",
+      ),
     });
     expect(gridItem.parts.GridItem?.style).toEqual({
-      "grid-column": core("gridLine", prop("column"), prop("columnSpan"), prop("area")),
-      "grid-row": core("gridLine", prop("row"), prop("rowSpan"), prop("area")),
+      "grid-column": core(
+        "atLine",
+        prop("at"),
+        "column",
+        prop("column"),
+        prop("columnSpan"),
+        prop("area"),
+      ),
+      "grid-row": core("atLine", prop("at"), "row", prop("row"), prop("rowSpan"), prop("area")),
+      "justify-self": core("atValue", prop("at"), "justifySelf", prop("justifySelf"), "auto"),
+      "align-self": core("atValue", prop("at"), "alignSelf", prop("alignSelf"), "auto"),
     });
     // Each prop's description names the CSS property it is.
     for (const [name, property] of Object.entries({

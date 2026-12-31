@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/prose.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 01d40e55ee1359df
+// @generated 3ff77ed5a2e3fdfa
 import {
   cssLength,
   type ProsePhrase,
@@ -11,6 +11,7 @@ import { createProseController } from "@weiui/core/controllers";
 import { dispose } from "./runtime/dispose.js";
 import { effects } from "./runtime/effects.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
+import { hear, ls } from "./runtime/listens.js";
 import { binding } from "./runtime/models.js";
 import { locale } from "./runtime/provided.js";
 import { el, hide, slot, slotted, unslot } from "./runtime/render.js";
@@ -128,6 +129,7 @@ const family: Family = {
       phrases: () => x.p("phrases"),
       get onPhrase() {
         const given = x.p("onPhrase") as ((...args: unknown[]) => unknown) | undefined;
+        if (given === undefined && !ls(x, "phrase-press")) return undefined;
         return (index: unknown, phrase: unknown) => {
           x.emit("phrase-press", { index, ...(phrase as object) });
           return given?.(index, phrase);
@@ -137,6 +139,7 @@ const family: Family = {
       strings: () => proseStrings,
     } as never),
   cb: binding,
+  h: hear,
 };
 
 /**

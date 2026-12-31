@@ -57,7 +57,7 @@ export const pagedText = blueprint({
     onPress: asProp(),
     onMiddle: asProp({ event: "middle-press" }),
     marks: asProp(),
-    onMarkPress: asProp({ event: "mark-press" }),
+    onMarkPress: asProp({ event: "mark-press", offeredIfHeard: true }),
     hits: asProp(),
     hit: asProp(),
     pace: asProp(),
@@ -238,14 +238,19 @@ export const pagedText = blueprint({
           ],
         }),
         when(slotted("selection"), [
-          each(call("getSelection"), "selected", [
-            el("div", {
-              part: "selection",
-              args: [selection],
-              class: ["wui-paged-text__selection"],
-              children: [slot({ name: "selection", scope: { selection } })],
-            }),
-          ]),
+          each(
+            call("getSelection"),
+            "selected",
+            [
+              el("div", {
+                part: "selection",
+                args: [selection],
+                class: ["wui-paged-text__selection"],
+                children: [slot({ name: "selection", scope: { selection } })],
+              }),
+            ],
+            "selection",
+          ),
         ]),
       ],
     },

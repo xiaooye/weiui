@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e6c5722570f3da63
+// @generated 5bf8d54368204647
 import {
   cssLength,
   type MediaViewerController,
@@ -457,9 +457,10 @@ const family: Family = {
             (pl: Place) => {
               if (slotted(x, "top")) {
                 const each5 = (x: X, pl: Place, k: string, of: unknown): void => {
-                  for (const [i5, v] of list(of).entries()) {
+                  for (const v of list(of)) {
                     const x5 = x.at(new Map<string, unknown>([...(x.i ?? []), ["current", v]]));
-                    el(x5, pl, `${k}.${i5}.45`, { m: ["div"], sl: ["top"] }, (node: Element) => {
+                    const k5 = JSON.stringify("current");
+                    el(x5, pl, `${k}.${k5}.45`, { m: ["div"], sl: ["top"] }, (node: Element) => {
                       w(x5, node, undefined, ["wui-media-viewer__own"]);
                     });
                   }
@@ -484,14 +485,15 @@ const family: Family = {
                   (pl: Place) => {
                     if (slotted(x, "count")) {
                       const each6 = (x: X, pl: Place, k: string, of: unknown): void => {
-                        for (const [i6, v] of list(of).entries()) {
+                        for (const v of list(of)) {
                           const x6 = x.at(
                             new Map<string, unknown>([...(x.i ?? []), ["current", v]]),
                           );
+                          const k6 = JSON.stringify("current");
                           el(
                             x6,
                             pl,
-                            `${k}.${i6}.50`,
+                            `${k}.${k6}.50`,
                             { m: ["div"], sl: ["count"] },
                             (node: Element) => {
                               w(x6, node, undefined, ["wui-media-viewer__own"]);
@@ -510,12 +512,13 @@ const family: Family = {
                 );
                 if (slotted(x, "actions")) {
                   const each7 = (x: X, pl: Place, k: string, of: unknown): void => {
-                    for (const [i7, v] of list(of).entries()) {
+                    for (const v of list(of)) {
                       const x7 = x.at(new Map<string, unknown>([...(x.i ?? []), ["current", v]]));
+                      const k7 = JSON.stringify("current");
                       el(
                         x7,
                         pl,
-                        `${k}.${i7}.56`,
+                        `${k}.${k7}.56`,
                         { m: ["div"], sl: ["actions"] },
                         (node: Element) => {
                           w(x7, node, undefined, ["wui-media-viewer__actions"]);
@@ -647,9 +650,10 @@ const family: Family = {
             (pl: Place) => {
               if (slotted(x, "bottom")) {
                 const each8 = (x: X, pl: Place, k: string, of: unknown): void => {
-                  for (const [i8, v] of list(of).entries()) {
+                  for (const v of list(of)) {
                     const x8 = x.at(new Map<string, unknown>([...(x.i ?? []), ["current", v]]));
-                    el(x8, pl, `${k}.${i8}.77`, { m: ["div"], sl: ["bottom"] }, (node: Element) => {
+                    const k8 = JSON.stringify("current");
+                    el(x8, pl, `${k}.${k8}.77`, { m: ["div"], sl: ["bottom"] }, (node: Element) => {
                       w(x8, node, undefined, ["wui-media-viewer__own"]);
                     });
                   }
@@ -662,8 +666,9 @@ const family: Family = {
                 ]);
               } else {
                 const each9 = (x: X, pl: Place, k: string, of: unknown): void => {
-                  for (const [i9, v] of list(of).entries()) {
+                  for (const v of list(of)) {
                     const x9 = x.at(new Map<string, unknown>([...(x.i ?? []), ["current", v]]));
+                    const k9 = JSON.stringify("current");
                     if (
                       slotted(x9, "caption") ||
                       ((it(x9, "current") as unknown as Dyn)?.item as unknown as Dyn)?.caption !==
@@ -672,7 +677,7 @@ const family: Family = {
                       el(
                         x9,
                         pl,
-                        `${k}.${i9}.81`,
+                        `${k}.${k9}.81`,
                         { m: ["div"], sl: ["caption"] },
                         (node: Element) => {
                           w(x9, node, undefined, ["wui-media-viewer__caption"]);
@@ -683,7 +688,7 @@ const family: Family = {
                             text(
                               x9,
                               pl,
-                              `${k}.${i9}.84`,
+                              `${k}.${k9}.84`,
                               ((it(x9, "current") as unknown as Dyn)?.item as unknown as Dyn)
                                 ?.caption,
                             );
@@ -1093,6 +1098,7 @@ const family: Family = {
       },
       get onPastEnd() {
         const given = x.p("onPastEnd") as ((...args: unknown[]) => unknown) | undefined;
+        if (given === undefined && !ls(x, "past-end")) return undefined;
         return (way: unknown) => {
           x.emit("past-end", { way });
           return given?.(way);

@@ -29,6 +29,7 @@ const row = item("row");
 const section = get(row, "section");
 const words: readonly Node[] = [
   text(get(section, "title")),
+  " ",
   el("span", { class: ["wui-shelf__count"], children: [text(call("getCount", section))] }),
 ];
 
@@ -100,7 +101,14 @@ export const shelf = blueprint({
                                   part: "trigger",
                                   args: [section],
                                   class: ["wui-shelf__trigger"],
-                                  children: [...words, icon("chevron-down")],
+                                  children: [
+                                    ...words,
+                                    el("span", {
+                                      class: ["wui-shelf__icon"],
+                                      attrs: { "aria-hidden": "true" },
+                                      children: [icon("chevron-down")],
+                                    }),
+                                  ],
                                 }),
                               ],
                               [...words],

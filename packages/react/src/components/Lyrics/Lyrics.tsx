@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/lyrics.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 878d131663580e67
+// @generated 77129c1ea37ae5e5
 "use client";
 import {
   type LyricsController,
@@ -165,7 +165,7 @@ export const Lyrics = /* @__PURE__ */ Object.assign(
           >
             {children}
             {lines.map((line, place) => (
-              <Fragment key={place}>
+              <Fragment key={line.id ?? place}>
                 {controller.canSeek(line) ? (
                   <button
                     {...domProps<ComponentPropsWithoutRef<"button">>(controller.getLineProps(line))}
@@ -174,7 +174,7 @@ export const Lyrics = /* @__PURE__ */ Object.assign(
                     <span className="wui-lyrics__text">
                       {line.words != null
                         ? line.words.map((word, nth) => (
-                            <Fragment key={nth}>
+                            <Fragment key={word.id ?? nth}>
                               <span
                                 {...domProps<ComponentPropsWithoutRef<"span">>(
                                   controller.getWordProps(),
@@ -205,7 +205,7 @@ export const Lyrics = /* @__PURE__ */ Object.assign(
                     <span className="wui-lyrics__text">
                       {line.words != null
                         ? line.words.map((word, nth) => (
-                            <Fragment key={nth}>
+                            <Fragment key={word.id ?? nth}>
                               <span
                                 {...domProps<ComponentPropsWithoutRef<"span">>(
                                   controller.getWordProps(),
@@ -237,7 +237,7 @@ export const Lyrics = /* @__PURE__ */ Object.assign(
               {...domProps<ComponentPropsWithoutRef<"button">>(controller.getResumeProps())}
               className="wui-lyrics__resume"
             >
-              {"▾"}
+              <span aria-hidden="true">{"▾"}</span>
               <span>{lyricsStrings.resume}</span>
             </button>
           ) : null}

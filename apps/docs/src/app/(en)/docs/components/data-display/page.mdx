@@ -479,7 +479,7 @@ const songs = ["Low water", "Morning boat", "Lamps"];
 
 - Name the list with `label`. A screen reader then says the name and how many items there are.
 - With nothing to show, render an [EmptyState](/docs/components/feedback#emptystate) instead of an empty list.
-- For hundreds of rows, put the same `ListItem` in a [VirtualList](#virtuallist). Its rows share no columns: give each the same `metaWidth` and `trailingWidth`. `metaWidth` is that of the text: `4ch` has room for four digits.
+- For hundreds of rows, put the same `ListItem` in a [VirtualList](/docs/components/data-display#virtuallist). Its rows share no columns: give each the same `metaWidth` and `trailingWidth`. `metaWidth` is that of the text: `4ch` has room for four digits.
 
 ## ListItem
 
@@ -685,7 +685,7 @@ const episodes = Array.from({ length: 1200 }, (_, at) => ({
 
 ### Columns
 
-`lanes={3}` makes three columns. With `minLaneWidth` there are as many as fit, `maxLanes` at most. `gap` is the room between two columns, in pixels, and `rowGap` that between two rows. Each new row goes to the shortest column, and stays in it: with cards of unequal height this is a masonry wall, and [FeedCard](#feedcard) shows one. Rows that are measured late never move what is being read; the columns start level again as the reader comes back to the top. When the window changes how many columns there are, the row the reader was at is still at the top. In an AppShell the list tells where its columns end, so that a pane that opens over them leaves whole ones. A row that `isWide` names takes all columns and goes with the others: a large first card.
+`lanes={3}` makes three columns. With `minLaneWidth` there are as many as fit, `maxLanes` at most. `gap` is the room between two columns, in pixels, and `rowGap` that between two rows. Each new row goes to the shortest column, and stays in it: with cards of unequal height this is a masonry wall, and [FeedCard](/docs/components/data-display#feedcard) shows one. Rows that are measured late never move what is being read; the columns start level again as the reader comes back to the top. When the window changes how many columns there are, the row the reader was at is still at the top. In an AppShell the list tells where its columns end, so that a pane that opens over them leaves whole ones. A row that `isWide` names takes all columns and goes with the others: a large first card.
 
 ### Headings
 
@@ -729,7 +729,7 @@ It is on the component's `ref` in React and Vue, on its instance in Svelte (`bin
 
 <RuntimeTabs component="FeedCard" />
 
-One entry of a feed: who wrote it, its title, a text that folds, its pictures or its clip, small facts and what can be done with it. A press anywhere on it is that of its title, as in a [ListItem](#listitem); the controls in its slots keep theirs, and it swipes the same way.
+One entry of a feed: who wrote it, its title, a text that folds, its pictures or its clip, small facts and what can be done with it. A press anywhere on it is that of its title, as in a [ListItem](/docs/components/data-display#listitem); the controls in its slots keep theirs, and it swipes the same way.
 
 <Preview label="A wall of four hundred entries">
   <FeedCardDemo />
@@ -879,7 +879,7 @@ A touch screen has no pointer to hover: `showAction` has the action always seen.
   title="The last boat in"
   aside="8.1"
   picture={<Image src="/film.webp" alt="" fit="cover" />}
-  stills={stills.map((src) => <Image key={src} src={src} alt="" fit="cover" />)}
+  stills={["/film-1.webp", "/film-2.webp"].map((src) => <Image key={src} src={src} alt="" fit="cover" />)}
   controls={<><Button size="sm">Stills</Button><Button size="sm">Play</Button></>}
 />
 
@@ -967,7 +967,7 @@ Pictures as large as the window. It stands in a [Dialog](/docs/components/overla
 ```tsx
 import { Dialog, DialogContent, MediaViewer } from "@weiui/react";
 
-<Dialog open>
+<Dialog defaultOpen>
   <DialogContent size="screen" swipeable={false} aria-label="Pictures">
     <MediaViewer
       items={[
@@ -985,7 +985,7 @@ Two fingers, a double tap or the wheel make a picture larger about the point the
 
 ### Layouts
 
-`single` shows one after the other, `spread` two side by side (a wide one alone, and the first with `coverAlone`), and `strip` one below the other, which scrolls. `rtl` has the next one at the left. Set `--wui-media-viewer-column` for the width of a strip and `--wui-media-viewer-row-gap` for the room between its pictures. `stripSpeed` has a strip go on by so many pixels a second, and wait as the text of a [PagedText](#pagedtext) does; `paused` holds the slideshow as well.
+`single` shows one after the other, `spread` two side by side (a wide one alone, and the first with `coverAlone`), and `strip` one below the other, which scrolls. `rtl` has the next one at the left. Set `--wui-media-viewer-column` for the width of a strip and `--wui-media-viewer-row-gap` for the room between its pictures. `stripSpeed` has a strip go on by so many pixels a second, and wait as the text of a [PagedText](/docs/components/data-display#pagedtext) does; `paused` holds the slideshow as well.
 
 `panes` has a `single` page read in parts, in the order of reading: `halves` divides a wide one only, `rows` any in two, and `quarters` in four. Two fingers, a double tap or the wheel with Ctrl widen a strip, and what is under the finger stays there; `scale` is how wide it is. With `stripStep={0.5}` a press at a side and Page Down go half a screen. `pages` shows the button that opens the grid of all pictures, and `overview` says whether that is open.
 

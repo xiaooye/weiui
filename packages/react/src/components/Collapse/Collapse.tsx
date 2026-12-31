@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/collapse.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 12d808bf2ad4397f
+// @generated 2dd2e493931af3e2
 "use client";
 import { afterExit, semanticPart, settleCollapse } from "@weiui/core";
 import {
@@ -78,7 +78,7 @@ export const Collapse = /* @__PURE__ */ Object.assign(
         ref={setRef}
         {...semanticPart("collapse", "root", { state: stateValue })}
         {...rest}
-        inert={!open}
+        inert={open ? undefined : true}
         data-drawn={localDrawn ? "" : undefined}
         className={cn("wui-collapse", className)}
       >

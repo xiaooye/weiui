@@ -12,6 +12,8 @@ import { baseController, type Controller, type Live, live, updateStore } from ".
 
 /** A word, or a sign, of a line, and when it is sung. */
 export interface LyricsWord {
+  /** Unique among the words of its line. @default its place */
+  id?: string;
   text: string;
   /** In seconds. */
   at: number;
@@ -113,7 +115,7 @@ export function createLyricsController(options: LyricsOptions): LyricsController
   const show = (line: HTMLElement | undefined, instantly = false) => {
     if (!viewport || !line) return;
     const eye = live(options.eye) ?? 0.4;
-    viewport.scrollTo({
+    viewport.scrollTo?.({
       top: line.offsetTop + line.offsetHeight / 2 - viewport.clientHeight * eye,
       behavior: instantly || !allowsMotion(viewport) ? "instant" : "smooth",
     });

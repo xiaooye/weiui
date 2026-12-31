@@ -2032,7 +2032,7 @@ class Compiler {
         `models: { ${root.models
           .map((model) => {
             const from = root.props.find((prop) => prop.name === `default${cap(model.name)}`);
-            return `${q(model.name)}: [${propBits(model.type)}, ${q(eventOf(model.name))}, ${this.read(model.current, c)}${from === undefined ? "" : `, ${q(from.name)}`}]`;
+            return `${q(model.name)}: [${propBits(model.type)}, ${q(eventOf(model.name))}, ${this.read(model.current, c)}${from === undefined ? (model.renewedBy === undefined ? "" : ", undefined") : `, ${q(from.name)}`}${model.renewedBy === undefined ? "" : `, ${this.read(model.renewedBy, c)}`}]`;
           })
           .join(", ")} }`,
       );
@@ -2056,7 +2056,7 @@ class Compiler {
               first === undefined
                 ? ""
                 : `, { ${first}${second === undefined ? "" : `, ...(${second} as object)`} }`;
-            return `get ${q(option.name)}() { const given = ${value} as ((...args: unknown[]) => unknown) | undefined; return (${names.map((name) => `${name}: unknown`).join(", ")}) => { x.emit(${q(option.event)}${detail}); return given?.(${names.join(", ")}); }; }`;
+            return `get ${q(option.name)}() { const given = ${value} as ((...args: unknown[]) => unknown) | undefined; ${option.offeredIfHeard ? `if (given === undefined && !${this.rt("listens", "ls")}(x, ${q(option.event)})) return undefined; ` : ""}return (${names.map((name) => `${name}: unknown`).join(", ")}) => { x.emit(${q(option.event)}${detail}); return given?.(${names.join(", ")}); }; }`;
           }
           if (option.getter === true) return `get ${q(option.name)}() { return ${value}; }`;
           // A callback offered while the page listens (`listens`): the page may start listening

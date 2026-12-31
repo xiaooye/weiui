@@ -42,13 +42,31 @@ function classify(relative) {
   throw new Error(`unclassified CSS fragment in src/index.css: ${relative}`);
 }
 
-function inferElementDependencies(source, ownId) {
+/** The element fragment a class belongs to, by its name. */
+const elementOf = (className) =>
+  elementIds.find((id) => className === id || className.startsWith(`${id}-`));
+
+/**
+ * What a fragment needs beside it: what its component renders, and what it styles inside its own
+ * (a group its buttons). A place it adjusts itself to (`.wui-dialog__content > .wui-scroll-area`)
+ * and one of several things it may hold (`:is(img, .wui-image)`) are chosen by whoever uses them.
+ */
+function inferElementDependencies(css, ownId) {
   const refs = new Set(rendered[ownId]?.elements);
-  for (const match of source.matchAll(/\.wui-([a-z0-9-]+)/g)) {
-    const className = match[1];
-    const target = elementIds.find((id) => className === id || className.startsWith(`${id}-`));
-    if (target && target !== ownId) refs.add(target);
-  }
+  postcss.parse(css).walkRules((rule) => {
+    for (const each of rule.selectors) {
+      let selector = each;
+      for (let before = ""; before !== selector; ) {
+        before = selector;
+        selector = selector.replace(/:[\w-]+\([^()]*\)/g, "");
+      }
+      const targets = Array.from(selector.matchAll(/\.wui-([a-z0-9-]+)/g), (match) =>
+        elementOf(match[1]),
+      );
+      for (const target of targets.slice(targets.indexOf(ownId) + 1))
+        if (target && target !== ownId) refs.add(target);
+    }
+  });
   return [...refs].sort((a, b) => a.localeCompare(b));
 }
 
@@ -61,7 +79,7 @@ async function compile(sourcePath, outputPath) {
   });
   await mkdir(path.dirname(outputPath), { recursive: true });
   await writeFile(outputPath, result.css, "utf8");
-  return source;
+  return result.css;
 }
 
 await rm(DIST, { recursive: true, force: true });
@@ -76,7 +94,7 @@ for (let order = 0; order < imports.length; order += 1) {
   const relative = imports[order];
   const sourcePath = path.join(SRC, relative);
   const outputPath = path.join(DIST, relative);
-  const source = await compile(sourcePath, outputPath);
+  const css = await compile(sourcePath, outputPath);
   const category = classify(relative);
   const id = path.basename(relative, ".css");
   fragments.push({
@@ -84,7 +102,7 @@ for (let order = 0; order < imports.length; order += 1) {
     category,
     path: relative,
     order,
-    requires: category === "elements" ? inferElementDependencies(source, id) : [],
+    requires: category === "elements" ? inferElementDependencies(css, id) : [],
     requires_a11y: category === "elements" ? (rendered[id]?.a11y ?? []) : [],
   });
 }

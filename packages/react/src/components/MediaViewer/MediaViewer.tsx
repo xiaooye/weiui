@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 71ed7e5699d48ed5
+// @generated 2ceb324dc1cbcc8f
 "use client";
 import {
   cssLength,
@@ -886,8 +886,8 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
           </div>
           <div className={cn("wui-media-viewer__bar", "wui-media-viewer__bar--top")}>
             {top != null ? (
-              controller.getCurrent().map((current, currentIndex) => (
-                <Fragment key={currentIndex}>
+              controller.getCurrent().map((current) => (
+                <Fragment key={"current"}>
                   <div className="wui-media-viewer__own">
                     {typeof top === "function"
                       ? top({
@@ -904,8 +904,8 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
               <>
                 <span aria-live="polite" className="wui-media-viewer__count">
                   {count != null
-                    ? controller.getCurrent().map((current, currentIndex) => (
-                        <Fragment key={currentIndex}>
+                    ? controller.getCurrent().map((current) => (
+                        <Fragment key={"current"}>
                           <div className="wui-media-viewer__own">
                             {typeof count === "function"
                               ? count({
@@ -923,8 +923,8 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
                       : null}
                 </span>
                 {actions != null
-                  ? controller.getCurrent().map((current, currentIndex) => (
-                      <Fragment key={currentIndex}>
+                  ? controller.getCurrent().map((current) => (
+                      <Fragment key={"current"}>
                         <div className="wui-media-viewer__actions">
                           {typeof actions === "function"
                             ? actions({ item: current.item, index: current.index })
@@ -1027,8 +1027,8 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
           ) : null}
           <div className={cn("wui-media-viewer__bar", "wui-media-viewer__bar--bottom")}>
             {bottom != null ? (
-              controller.getCurrent().map((current, currentIndex) => (
-                <Fragment key={currentIndex}>
+              controller.getCurrent().map((current) => (
+                <Fragment key={"current"}>
                   <div className="wui-media-viewer__own">
                     {typeof bottom === "function"
                       ? bottom({
@@ -1043,8 +1043,8 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
               ))
             ) : (
               <>
-                {controller.getCurrent().map((current, currentIndex) => (
-                  <Fragment key={currentIndex}>
+                {controller.getCurrent().map((current) => (
+                  <Fragment key={"current"}>
                     {caption != null || current.item?.caption != null ? (
                       <div className="wui-media-viewer__caption">
                         {caption != null

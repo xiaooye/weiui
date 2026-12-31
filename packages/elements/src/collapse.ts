@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/collapse.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated a623a050506799d7
+// @generated 349caaa42a366231
 import { afterExit, semanticPart, settleCollapse } from "@weiui/core";
 import { effects } from "./runtime/effects.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
@@ -31,7 +31,7 @@ const family: Family = {
             ["wui-collapse"],
             {
               a: {
-                inert: !x.p("open"),
+                inert: x.p("open") ? undefined : true,
                 "data-drawn": (x.n.v.has("drawn") ? x.n.v.get("drawn") : false) ? "" : undefined,
               },
             },

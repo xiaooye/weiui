@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/shelf.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated fc7f3a189e23deb9
+// @generated 3064383e9e0ea092
 "use client";
 import type { ShelfController, ShelfSection } from "@weiui/core";
 import {
@@ -175,15 +175,17 @@ export const Shelf = /* @__PURE__ */ Object.assign(
                           )}
                           className="wui-shelf__trigger"
                         >
-                          {row.section?.title}
+                          {row.section?.title}{" "}
                           <span className="wui-shelf__count">
                             {controller.getCount(row.section)}
                           </span>
-                          {"▾"}
+                          <span aria-hidden="true" className="wui-shelf__icon">
+                            {"▾"}
+                          </span>
                         </button>
                       ) : (
                         <>
-                          {row.section?.title}
+                          {row.section?.title}{" "}
                           <span className="wui-shelf__count">
                             {controller.getCount(row.section)}
                           </span>

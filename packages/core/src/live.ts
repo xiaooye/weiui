@@ -159,6 +159,12 @@ function pageRegion(document: Document, priority: LivePriority): LiveText {
   // A region already on the page (another copy of WeiUI made it) has been there since before.
   let region = existing;
   if (region === null) {
+    // A page that was emptied took the host off with what it held: put back, it has the region still.
+    const host = toastHost(document);
+    region = host.querySelector?.<HTMLElement>(`#${id}`) ?? null;
+    known?.dispose();
+  }
+  if (region === null) {
     region = document.createElement("div");
     region.id = id;
     region.setAttribute("role", priority === "assertive" ? "alert" : "status");

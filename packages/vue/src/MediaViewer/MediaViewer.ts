@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e2edb108b0253011
+// @generated db2c4b57c9925299
 import {
   createMediaViewerController,
   cssLength,
@@ -638,7 +638,7 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
           h("div", { class: ["wui-media-viewer__bar", "wui-media-viewer__bar--top"] }, [
             slots.top !== undefined
               ? controller.getCurrent().map((current) =>
-                  h(Fragment, {}, [
+                  h(Fragment, { key: "current" }, [
                     h(
                       "div",
                       { class: "wui-media-viewer__own" },
@@ -655,7 +655,7 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
                   h("span", { "aria-live": "polite", class: "wui-media-viewer__count" }, [
                     slots.count !== undefined
                       ? controller.getCurrent().map((current) =>
-                          h(Fragment, {}, [
+                          h(Fragment, { key: "current" }, [
                             h(
                               "div",
                               { class: "wui-media-viewer__own" },
@@ -674,7 +674,7 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
                     ? controller
                         .getCurrent()
                         .map((current) =>
-                          h(Fragment, {}, [
+                          h(Fragment, { key: "current" }, [
                             h(
                               "div",
                               { class: "wui-media-viewer__actions" },
@@ -742,7 +742,7 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
           h("div", { class: ["wui-media-viewer__bar", "wui-media-viewer__bar--bottom"] }, [
             slots.bottom !== undefined
               ? controller.getCurrent().map((current) =>
-                  h(Fragment, {}, [
+                  h(Fragment, { key: "current" }, [
                     h(
                       "div",
                       { class: "wui-media-viewer__own" },
@@ -759,7 +759,7 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
                   controller
                     .getCurrent()
                     .map((current) =>
-                      h(Fragment, {}, [
+                      h(Fragment, { key: "current" }, [
                         slots.caption !== undefined || current?.item?.caption !== undefined
                           ? h("div", { class: "wui-media-viewer__caption" }, [
                               slots.caption !== undefined

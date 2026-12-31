@@ -1292,9 +1292,10 @@ export const excluded = {
     "registry status stable: GenUI does not map it: its items are ListItems, which a document does not give: use a Card with a Heading in its header",
   ListItem:
     "registry status stable: GenUI does not map it: a press anywhere on it, and its swipes, run the host's own handlers: use a Card that holds a Link or a Button, which says what its press does",
-  Lyrics: "registry status stable: GenUI does not map it: it follows a player the application runs",
+  Lyrics:
+    "registry status stable: GenUI does not map it: it follows a player the application runs, which a document cannot name",
   MediaBar:
-    "registry status stable: GenUI does not map it: it follows a player the application runs",
+    "registry status stable: GenUI does not map it: it follows a player the application runs, which a document cannot name",
   MediaViewer:
     "registry status stable: GenUI does not map it: it covers the window with the host's own pictures: a document shows its one picture in an Avatar",
   PagedText:

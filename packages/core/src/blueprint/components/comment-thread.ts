@@ -47,7 +47,7 @@ export const commentThread = blueprint({
     label: asProp(),
     openLevels: asProp(),
     firstReply: asProp(),
-    onAuthor: asProp({ event: "author-press" }),
+    onAuthor: asProp({ event: "author-press", offeredIfHeard: true }),
     folds: asModel(),
     sorts: asProp(),
     sort: asModel({ current: call("getSort") }),

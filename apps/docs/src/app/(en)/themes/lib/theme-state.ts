@@ -10,6 +10,7 @@ import {
   createTheme,
   DEFAULT_THEME_INPUT,
   type Density,
+  type Depth,
   type Scheme,
   type Theme,
   type ThemeInput,
@@ -25,6 +26,8 @@ export const THEME_FIELDS = [
   "neutral",
   "radius",
   "density",
+  "depth",
+  "oled",
   "sans",
   "mono",
   "display",
@@ -35,6 +38,7 @@ export type ThemeField = (typeof THEME_FIELDS)[number];
 export type ThemeValues = Readonly<Record<ThemeField, string>>;
 
 export const DENSITIES: readonly Density[] = ["compact", "comfortable", "spacious"];
+export const DEPTHS: readonly Depth[] = ["flat", "lit", "matte"];
 export const SCHEMES: readonly Scheme[] = ["light", "dark"];
 export const CONTRAST_KINDS: readonly ContrastKind[] = ["text", "ui-text", "non-text"];
 
@@ -44,6 +48,8 @@ export const DEFAULT_VALUES: ThemeValues = {
   neutral: DEFAULT_THEME_INPUT.neutral,
   radius: String(DEFAULT_THEME_INPUT.radius),
   density: DEFAULT_THEME_INPUT.density,
+  depth: DEFAULT_THEME_INPUT.depth,
+  oled: String(DEFAULT_THEME_INPUT.oled),
   sans: DEFAULT_THEME_INPUT.fonts.sans,
   mono: DEFAULT_THEME_INPUT.fonts.mono,
   display: DEFAULT_THEME_INPUT.fonts.display,
@@ -58,6 +64,9 @@ export function toThemeInput(values: ThemeValues): ThemeInput {
     // Not a number (empty, or text from a URL): `createTheme` rejects it and says why.
     radius: radius === "" ? Number.NaN : Number(radius),
     density: values.density as Density,
+    depth: values.depth as Depth,
+    // Any other text (from a URL) goes on as it is: `createTheme` rejects it and says why.
+    oled: values.oled === "true" || (values.oled === "false" ? false : (values.oled as never)),
     fonts: { sans: values.sans, mono: values.mono, display: values.display },
   };
 }
@@ -100,7 +109,7 @@ export function sameValues(a: ThemeValues, b: ThemeValues): boolean {
 export type Evaluation =
   { ok: true; theme: Theme } | { ok: false; field: ThemeField; message: string };
 
-const ERROR_FIELD = /"(brand|neutral|radius|density|fonts\.(sans|mono|display))"/;
+const ERROR_FIELD = /"(brand|neutral|radius|density|depth|oled|fonts\.(sans|mono|display))"/;
 
 /** The field a `ThemeInputError` names (`"brand" must be…`, `"fonts.mono" must be…`). */
 export function fieldOfError(message: string): ThemeField | undefined {

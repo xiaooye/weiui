@@ -159,8 +159,9 @@
   }
 
   /*
-   * Shown only from a size up, or only below it; whatever else says how it is displayed. The window
-   * is asked only for what is in no room.
+   * Shown only from a size up, or only below it; whatever else says how it is displayed: hence
+   * `!important`, over an element's own `style` too. The window is asked only for what is in no
+   * room.
    */
   @media (width < 25rem) {
     [data-wui-show-from="xs"]:not(

@@ -1,3 +1,2 @@
 WuiHeadingElement	value
-WuiHeadingEventMap	type
 defineHeading	value

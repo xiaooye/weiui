@@ -58,7 +58,6 @@ AppShell	methods	resize
 AppShell	methods	showDock
 AppShell	methods	watchFacts
 AppShell	options	keyboard="avoid"
-AppShell	options	keyboard="cover"
 AppShell	options	solo=false
 AppShell	options	solo=true
 AppShell	states	actions: hidden="true"
@@ -110,7 +109,6 @@ AppShellNotice	methods	isOpen
 AppShellNotice	methods	release
 AppShellNotice	methods	update
 AppShellNotice	options	open=false
-AppShellNotice	options	open=true
 AppShellNotice	options	urgent=false
 AppShellNotice	options	urgent=true
 AppShellNotice	states	root: data-state="closed"
@@ -180,6 +178,7 @@ Calendar	keyboard	day: keydown (no key table)
 Calendar	methods	applyFocus
 Calendar	methods	focusDay
 Calendar	methods	followValue
+Calendar	methods	getDayLabel
 Calendar	methods	getDayState
 Calendar	methods	getMonthLabel
 Calendar	methods	getMonthOptions
@@ -196,6 +195,8 @@ Calendar	methods	showPreviousMonth
 Calendar	options	autoFocus=false
 Calendar	options	autoFocus=true
 Calendar	options	disabled=false
+Calendar	options	granularity="month"
+Calendar	options	openEnded=true
 Calendar	options	value: controlled
 Calendar	states	day: data-disabled=""
 Calendar	states	day: data-in-range=""
@@ -412,14 +413,21 @@ Combobox	states	root: data-state="closed"
 Combobox	states	root: data-state="open"
 Combobox	states	trigger: data-state="closed"
 Combobox	states	trigger: data-state="open"
+CommandPalette	a11y	close: named (aria-label)
 CommandPalette	a11y	overlay: role presentation
+CommandPalette	callbacks	onQueryChange
 CommandPalette	callbacks	onSelect
 CommandPalette	keyboard	input: keydown (no key table)
 CommandPalette	methods	close
+CommandPalette	methods	getDisabledReason
 CommandPalette	methods	getGroups
 CommandPalette	methods	getItems
+CommandPalette	methods	getQuery
+CommandPalette	methods	getShortcut
+CommandPalette	methods	getStatusText
 CommandPalette	methods	highlight
 CommandPalette	methods	interactOutside
+CommandPalette	methods	isEmbedded
 CommandPalette	methods	isModal
 CommandPalette	methods	isOpen
 CommandPalette	methods	open
@@ -429,10 +437,14 @@ CommandPalette	methods	setOpen
 CommandPalette	methods	setQuery
 CommandPalette	methods	shortcutKeydown
 CommandPalette	methods	toggle
+CommandPalette	options	embedded=true
 CommandPalette	options	loading=false
+CommandPalette	options	loop=true
+CommandPalette	options	numbered=true
 CommandPalette	options	open=false
 CommandPalette	options	open=true
 CommandPalette	options	outsideInteraction="reported"
+CommandPalette	options	query: controlled
 CommandPalette	states	input: aria-expanded="false"
 CommandPalette	states	item: aria-selected="false"
 CommandPalette	states	item: aria-selected="true"
@@ -441,6 +453,56 @@ CommandPalette	states	overlay: data-state="closed"
 CommandPalette	states	overlay: data-state="open"
 CommandPalette	states	root: data-state="closed"
 CommandPalette	states	root: data-state="open"
+CommentThread	a11y	branch: named (aria-label)
+CommentThread	a11y	list: named (aria-label)
+CommentThread	a11y	list: role list
+CommentThread	a11y	root: named (aria-label)
+CommentThread	a11y	sorts: named (aria-label)
+CommentThread	a11y	sorts: role group
+CommentThread	callbacks	onAuthor
+CommentThread	callbacks	onBranchChange
+CommentThread	callbacks	onFoldsChange
+CommentThread	callbacks	onLoadMore
+CommentThread	callbacks	onSortChange
+CommentThread	keyboard	list: keydown (no key table)
+CommentThread	keyboard	root: keydown (no key table)
+CommentThread	methods	canJump
+CommentThread	methods	getBranch
+CommentThread	methods	getCountText
+CommentThread	methods	getDepth
+CommentThread	methods	getDrawn
+CommentThread	methods	getFoldLabel
+CommentThread	methods	getLines
+CommentThread	methods	getMoreLabel
+CommentThread	methods	getParent
+CommentThread	methods	getReplyText
+CommentThread	methods	getRevision
+CommentThread	methods	getRows
+CommentThread	methods	getSort
+CommentThread	methods	getSorts
+CommentThread	methods	hasAuthorPress
+CommentThread	methods	hasReplies
+CommentThread	methods	isOpen
+CommentThread	methods	jump
+CommentThread	methods	observe
+CommentThread	methods	rendered
+CommentThread	methods	scrollToComment
+CommentThread	methods	setBranch
+CommentThread	methods	setFolded
+CommentThread	methods	setSort
+CommentThread	options	branch: controlled
+CommentThread	options	firstReply=false
+CommentThread	options	firstReply=true
+CommentThread	options	folds: controlled
+CommentThread	options	sort: controlled
+CommentThread	states	fold: aria-expanded="false"
+CommentThread	states	fold: aria-expanded="true"
+CommentThread	states	line: aria-hidden="true"
+CommentThread	states	more: aria-busy="true"
+CommentThread	states	row: data-kind="comment"
+CommentThread	states	row: data-kind="more"
+CommentThread	states	sort: aria-pressed="false"
+CommentThread	states	sort: aria-pressed="true"
 Confirmation	keyboard	approve: Enter
 Confirmation	keyboard	approve: Space
 Confirmation	keyboard	deny: Enter
@@ -510,6 +572,8 @@ DatePicker	methods	clear
 DatePicker	methods	close
 DatePicker	methods	commitText
 DatePicker	methods	format
+DatePicker	methods	getOpenDay
+DatePicker	methods	getOpenEndLabel
 DatePicker	methods	getPlaceholder
 DatePicker	methods	getRange
 DatePicker	methods	getText
@@ -523,7 +587,11 @@ DatePicker	methods	setOpen
 DatePicker	methods	syncOpen
 DatePicker	methods	toggle
 DatePicker	options	disabled=false
+DatePicker	options	granularity="month"
 DatePicker	options	mode="range"
+DatePicker	options	openEnded=true
+DatePicker	options	readOnly=false
+DatePicker	options	readOnly=true
 DatePicker	options	value: controlled
 DatePicker	states	content: data-state="closed"
 DatePicker	states	content: data-state="open"
@@ -599,19 +667,35 @@ Drawer	callbacks	onSnapChange
 Drawer	keyboard	content: keydown (no key table)
 Drawer	methods	canExpand
 Drawer	methods	close
+Drawer	methods	dismiss
+Drawer	methods	getAnchor
+Drawer	methods	getAnchorAlign
+Drawer	methods	getAnchorSide
 Drawer	methods	getShares
 Drawer	methods	getSide
 Drawer	methods	getSnap
 Drawer	methods	holdSheet
+Drawer	methods	holdSteps
 Drawer	methods	interactOutside
+Drawer	methods	isAnchored
 Drawer	methods	isModal
 Drawer	methods	isOpen
+Drawer	methods	isWide
 Drawer	methods	open
 Drawer	methods	setOpen
+Drawer	methods	showStep
 Drawer	methods	syncOpen
 Drawer	methods	toggle
+Drawer	methods	watchWide
+Drawer	options	anchorAlign="center"
+Drawer	options	anchorAlign="start"
+Drawer	options	anchorSide="end"
+Drawer	options	anchorSide="start"
+Drawer	options	anchorSide="top"
+Drawer	options	backOnDismiss=false
 Drawer	options	closedContent="inert"
 Drawer	options	closedContent="unmounted"
+Drawer	options	dirty=true
 Drawer	options	dragFrom="handle"
 Drawer	options	ignoreHandledEscape=false
 Drawer	options	ignoreHandledEscape=true
@@ -624,6 +708,14 @@ Drawer	options	side="start"
 Drawer	options	side="top"
 Drawer	options	swipeable=false
 Drawer	options	swipeable=true
+Drawer	options	wide="anchor"
+Drawer	options	wide="bottom"
+Drawer	options	wide="center"
+Drawer	options	wide="end"
+Drawer	options	wide="left"
+Drawer	options	wide="right"
+Drawer	options	wide="start"
+Drawer	options	wide="top"
 Drawer	states	content: data-side="bottom"
 Drawer	states	content: data-side="right"
 Drawer	states	content: data-state="closed"
@@ -639,6 +731,40 @@ Drawer	states	trigger: aria-expanded="false"
 Drawer	states	trigger: aria-expanded="true"
 Drawer	states	trigger: data-state="closed"
 Drawer	states	trigger: data-state="open"
+FeedCard	a11y	title: role heading
+FeedCard	callbacks	onTextOpenChange
+FeedCard	methods	getAction
+FeedCard	methods	getElement
+FeedCard	methods	getMoreLabel
+FeedCard	methods	hasFold
+FeedCard	methods	isSwipeable
+FeedCard	methods	isTextOpen
+FeedCard	methods	markSelected
+FeedCard	methods	observeText
+FeedCard	options	current=false
+FeedCard	options	current=true
+FeedCard	options	disabled=false
+FeedCard	options	disabled=true
+FeedCard	options	expanded=false
+FeedCard	options	expanded=true
+FeedCard	options	external=false
+FeedCard	options	external=true
+FeedCard	options	selected=false
+FeedCard	options	selected=true
+FeedCard	options	textOpen: controlled
+FeedCard	states	action: aria-hidden="true"
+FeedCard	states	action: data-on=""
+FeedCard	states	action: data-side="end"
+FeedCard	states	action: data-side="start"
+FeedCard	states	link: aria-current="true"
+FeedCard	states	link: aria-disabled="true"
+FeedCard	states	link: data-disabled=""
+FeedCard	states	link: disabled="false"
+FeedCard	states	more: aria-expanded="false"
+FeedCard	states	more: aria-expanded="true"
+FeedCard	states	root: data-disabled=""
+FeedCard	states	root: data-ready=""
+FeedCard	states	root: data-selected=""
 Field	a11y	control: described (aria-describedby)
 Field	a11y	error: role alert
 Field	methods	connect
@@ -702,8 +828,6 @@ FormValidation	options	nativeConstraints=false
 FormValidation	options	nativeConstraints=true
 FormValidation	states	root: novalidate="true"
 FormValidation	states	status: aria-atomic="true"
-Image	a11y	fallback: named (aria-label)
-Image	a11y	fallback: role img
 Image	methods	appear
 Image	methods	getFit
 Image	methods	isFailed
@@ -711,11 +835,9 @@ Image	methods	isRetryable
 Image	methods	isShown
 Image	methods	reset
 Image	methods	retry
-Image	options	fit="auto"
 Image	options	fit="contain"
 Image	options	fit="cover"
 Image	options	loading="eager"
-Image	options	loading="lazy"
 Image	options	priority=false
 Image	options	priority=true
 Image	states	fallback: aria-hidden="true"
@@ -732,6 +854,8 @@ Image	states	root: data-state="loaded"
 Image	states	root: data-state="loading"
 Input	a11y	clear: named (aria-label)
 Input	a11y	reveal: named (aria-label)
+Input	callbacks	onEnter
+Input	callbacks	onEscape
 Input	methods	clear
 Input	methods	getCountText
 Input	methods	getType
@@ -803,15 +927,25 @@ InputOTP	states	root: data-disabled=""
 InputOTP	states	separator: aria-hidden="true"
 ListGroup	a11y	items: named (aria-labelledby)
 ListGroup	a11y	items: role list
+ListGroup	options	described=false
+ListGroup	options	described=true
 ListGroup	options	labelled=false
 ListGroup	options	labelled=true
-ListItem	a11y	link: role link
+ListItem	a11y	choice: role radio
+ListItem	a11y	choices: role radiogroup
+ListItem	callbacks	onCheckedChange
+ListItem	callbacks	onChoiceChange
+ListItem	keyboard	choice: keydown (no key table)
 ListItem	methods	getAction
+ListItem	methods	getChoiceLabel
 ListItem	methods	getElement
+ListItem	methods	isChoiceShort
+ListItem	methods	isChoiceTiny
 ListItem	methods	isSwipeable
 ListItem	methods	markSelected
+ListItem	options	checked=false
+ListItem	options	checked=true
 ListItem	options	current=false
-ListItem	options	current=true
 ListItem	options	disabled=false
 ListItem	options	disabled=true
 ListItem	options	expanded=false
@@ -824,7 +958,11 @@ ListItem	states	action: aria-hidden="true"
 ListItem	states	action: data-on=""
 ListItem	states	action: data-side="end"
 ListItem	states	action: data-side="start"
-ListItem	states	link: aria-current="true"
+ListItem	states	choice: aria-checked="false"
+ListItem	states	choice: data-disabled=""
+ListItem	states	choice: disabled="false"
+ListItem	states	choice: disabled="true"
+ListItem	states	handle: disabled="true"
 ListItem	states	link: aria-disabled="true"
 ListItem	states	link: aria-expanded="false"
 ListItem	states	link: data-disabled=""
@@ -835,17 +973,139 @@ ListItem	states	root: data-ready=""
 ListItem	states	root: data-selected=""
 ListItem	states	root: data-swiping="end"
 ListItem	states	root: data-swiping="start"
+ListItem	states	select: disabled="true"
+Lyrics	a11y	viewport: named (aria-label)
+Lyrics	a11y	viewport: role region
+Lyrics	callbacks	onEyeLineChange
+Lyrics	callbacks	onFollowChange
+Lyrics	callbacks	onSeek
+Lyrics	methods	canSeek
+Lyrics	methods	getRules
+Lyrics	methods	isTimed
+Lyrics	methods	resume
+Lyrics	methods	showFound
+Lyrics	methods	sync
+Lyrics	methods	watch
+Lyrics	states	root: data-timed=""
+MediaBar	a11y	root: role group
+MediaBar	callbacks	onSeek
+MediaBar	methods	formatTime
+MediaBar	methods	formatValueText
+MediaBar	methods	getDurationText
+MediaBar	methods	getProgressLabel
+MediaBar	methods	getRules
+MediaBar	methods	holdSwipe
+MediaBar	methods	holdTime
+MediaBar	methods	seek
+MediaViewer	a11y	cell: named (aria-label)
+MediaViewer	a11y	close: named (aria-label)
+MediaViewer	a11y	next: named (aria-label)
+MediaViewer	a11y	overview: named (aria-label)
+MediaViewer	a11y	overview: role group
+MediaViewer	a11y	pages: named (aria-label)
+MediaViewer	a11y	play: named (aria-label)
+MediaViewer	a11y	previous: named (aria-label)
+MediaViewer	a11y	retry: named (aria-label)
+MediaViewer	a11y	root: named (aria-label)
+MediaViewer	a11y	root: role group
+MediaViewer	a11y	scrub: named (aria-label)
+MediaViewer	a11y	thumb: named (aria-label)
+MediaViewer	callbacks	onAtChange
+MediaViewer	callbacks	onChromeChange
+MediaViewer	callbacks	onLargeChange
+MediaViewer	callbacks	onOverviewChange
+MediaViewer	callbacks	onPastEnd
+MediaViewer	callbacks	onPlaceChange
+MediaViewer	callbacks	onPlayingChange
+MediaViewer	callbacks	onScaleChange
+MediaViewer	callbacks	onTap
+MediaViewer	keyboard	root: keydown (no key table)
+MediaViewer	methods	canTurn
+MediaViewer	methods	close
+MediaViewer	methods	getAt
+MediaViewer	methods	getCellNumber
+MediaViewer	methods	getCells
+MediaViewer	methods	getCountText
+MediaViewer	methods	getCurrent
+MediaViewer	methods	getGrounds
+MediaViewer	methods	getPacing
+MediaViewer	methods	getPages
+MediaViewer	methods	getPane
+MediaViewer	methods	getPanes
+MediaViewer	methods	getPlace
+MediaViewer	methods	getRevision
+MediaViewer	methods	getScroller
+MediaViewer	methods	getSheets
+MediaViewer	methods	getThumbs
+MediaViewer	methods	goTo
+MediaViewer	methods	hasCount
+MediaViewer	methods	isChrome
+MediaViewer	methods	isFailed
+MediaViewer	methods	isOverview
+MediaViewer	methods	isPlaying
+MediaViewer	methods	isStrip
+MediaViewer	methods	observe
+MediaViewer	methods	observeOverview
+MediaViewer	methods	rendered
+MediaViewer	methods	setChrome
+MediaViewer	methods	setOverview
+MediaViewer	methods	setPacing
+MediaViewer	methods	setPlaying
+MediaViewer	methods	turn
+MediaViewer	methods	zoomTo
+MediaViewer	options	at: controlled
+MediaViewer	options	chrome: controlled
+MediaViewer	options	coverAlone=true
+MediaViewer	options	layout="spread"
+MediaViewer	options	layout="strip"
+MediaViewer	options	overview: controlled
+MediaViewer	options	panes="halves"
+MediaViewer	options	panes="quarters"
+MediaViewer	options	panes="rows"
+MediaViewer	options	paused=false
+MediaViewer	options	paused=true
+MediaViewer	options	playing: controlled
+MediaViewer	options	quickTap=false
+MediaViewer	options	quickTap=true
+MediaViewer	options	rtl=true
+MediaViewer	options	scale: controlled
+MediaViewer	options	tapSides=false
+MediaViewer	options	tapSides=true
+MediaViewer	states	backdrop: aria-hidden="true"
+MediaViewer	states	cell: aria-current="true"
+MediaViewer	states	ground: aria-hidden="true"
+MediaViewer	states	ground: data-current=""
+MediaViewer	states	next: disabled="false"
+MediaViewer	states	next: disabled="true"
+MediaViewer	states	pages: aria-expanded="false"
+MediaViewer	states	picture: draggable="false"
+MediaViewer	states	previous: disabled="false"
+MediaViewer	states	previous: disabled="true"
+MediaViewer	states	root: data-bars=""
+MediaViewer	states	root: data-layout="single"
+MediaViewer	states	root: data-layout="strip"
+MediaViewer	states	root: data-rtl=""
+MediaViewer	states	slide: aria-hidden="true"
+MediaViewer	states	slide: data-current=""
+MediaViewer	states	slide: inert="true"
+MediaViewer	states	space: aria-hidden="true"
+MediaViewer	states	thumb: aria-current="true"
 Menu	a11y	group: named (aria-labelledby)
 Menu	a11y	group: role group
 Menu	a11y	item: role menuitemradio
 Menu	a11y	separator: role separator
+Menu	callbacks	onAction
 Menu	callbacks	onOpenChange
+Menu	callbacks	onStepChange
 Menu	keyboard	content: keydown (no key table)
 Menu	keyboard	contextTrigger: keydown (no key table)
 Menu	keyboard	item: keydown (no key table)
 Menu	keyboard	trigger: keydown (no key table)
 Menu	methods	cancelPending
 Menu	methods	close
+Menu	methods	enterStep
+Menu	methods	getActionRows
+Menu	methods	getStepKey
 Menu	methods	highlight
 Menu	methods	holdSheet
 Menu	methods	interactOutside
@@ -855,6 +1115,7 @@ Menu	methods	open
 Menu	methods	openedFromContext
 Menu	methods	setItems
 Menu	methods	setOpen
+Menu	methods	startOver
 Menu	methods	syncOpen
 Menu	methods	toggle
 Menu	options	closedContent="inert"
@@ -1025,6 +1286,52 @@ MultiSelect	states	loading: aria-atomic="true"
 MultiSelect	states	root: data-disabled=""
 MultiSelect	states	root: data-state="closed"
 MultiSelect	states	root: data-state="open"
+PagedText	a11y	root: named (aria-label)
+PagedText	a11y	root: role group
+PagedText	callbacks	onMarkPress
+PagedText	callbacks	onMiddle
+PagedText	callbacks	onNeed
+PagedText	callbacks	onPastEnd
+PagedText	callbacks	onPlaceChange
+PagedText	callbacks	onPress
+PagedText	callbacks	onProgress
+PagedText	keyboard	root: keydown (no key table)
+PagedText	methods	clearSelection
+PagedText	methods	getChapters
+PagedText	methods	getDrawn
+PagedText	methods	getLoadingText
+PagedText	methods	getPacing
+PagedText	methods	getPainted
+PagedText	methods	getPlace
+PagedText	methods	getProgress
+PagedText	methods	getRevision
+PagedText	methods	getSelection
+PagedText	methods	goTo
+PagedText	methods	goToShare
+PagedText	methods	isScroll
+PagedText	methods	isTitled
+PagedText	methods	observe
+PagedText	methods	paint
+PagedText	methods	rendered
+PagedText	methods	setPacing
+PagedText	methods	turn
+PagedText	options	indent="in"
+PagedText	options	indent="none"
+PagedText	options	layout="scroll"
+PagedText	options	layout="spread"
+PagedText	options	paused=false
+PagedText	options	paused=true
+PagedText	options	tapZones="forward"
+PagedText	options	tapZones="off"
+PagedText	states	block: data-block="a"
+PagedText	states	block: data-block="b"
+PagedText	states	block: data-kind="picture"
+PagedText	states	block: data-kind="text"
+PagedText	states	chapter: aria-hidden="true"
+PagedText	states	layer: aria-hidden="true"
+PagedText	states	root: data-layout="page"
+PagedText	states	root: data-layout="scroll"
+PagedText	states	selection: data-below=""
 Pagination	a11y	first: named (aria-label)
 Pagination	a11y	item: named (aria-label)
 Pagination	a11y	jumpInput: named (aria-label)
@@ -1248,6 +1555,13 @@ Rating	states	item: data-state="unchecked"
 Rating	states	item: disabled="false"
 Rating	states	root: data-disabled=""
 Rating	states	root: data-readonly=""
+ReaderProgress	a11y	line: named (aria-label)
+ReaderProgress	callbacks	onPull
+ReaderProgress	callbacks	onSeek
+ReaderProgress	methods	canSeek
+ReaderProgress	methods	getPulledText
+ReaderProgress	methods	getText
+ReaderProgress	states	root: data-pulled=""
 Reasoning	callbacks	onOpenChange
 Reasoning	keyboard	content: keydown (no key table)
 Reasoning	methods	close
@@ -1314,8 +1628,6 @@ ResponseError	states	retry: data-state="idle"
 ResponseError	states	retry: data-state="retrying"
 ResponseError	states	root: data-state="idle"
 ResponseError	states	root: data-state="retrying"
-ScrollArea	a11y	viewport: named (aria-label, aria-labelledby)
-ScrollArea	a11y	viewport: role region
 ScrollArea	callbacks	onAnchor
 ScrollArea	callbacks	onFollowChange
 ScrollArea	callbacks	onPull
@@ -1335,8 +1647,8 @@ ScrollArea	methods	sync
 ScrollArea	methods	topOf
 ScrollArea	methods	unwatch
 ScrollArea	methods	watch
-ScrollArea	options	axis="x"
 ScrollArea	options	axis="y"
+ScrollArea	options	lane=true
 ScrollArea	options	pull="dismiss"
 ScrollArea	options	pull="refresh"
 ScrollArea	states	next: hidden="false"
@@ -1379,6 +1691,21 @@ Select	states	content: data-state="open"
 Select	states	hiddenInput: aria-hidden="true"
 Select	states	root: data-state="closed"
 Select	states	root: data-state="open"
+Shelf	a11y	item: role listitem
+Shelf	a11y	root: named (aria-label)
+Shelf	a11y	root: role list
+Shelf	callbacks	onFoldsChange
+Shelf	keyboard	root: keydown (no key table)
+Shelf	methods	getCount
+Shelf	methods	getId
+Shelf	methods	getRevision
+Shelf	methods	getRows
+Shelf	methods	isFolded
+Shelf	methods	observe
+Shelf	methods	rendered
+Shelf	methods	scrollToKey
+Shelf	options	folds: controlled
+Shelf	states	item: data-heading=""
 Sidebar	callbacks	onCollapsedChange
 Sidebar	methods	isCollapsed
 Sidebar	methods	setCollapsed
@@ -1418,6 +1745,7 @@ Slider	callbacks	onValueCommit
 Slider	keyboard	thumb: keydown (no key table)
 Slider	methods	dragTo
 Slider	methods	endDrag
+Slider	methods	formatHint
 Slider	methods	formatValue
 Slider	methods	getHintValue
 Slider	methods	getPace
@@ -1482,6 +1810,22 @@ SourceCard	states	root: data-kind="file"
 SourceCard	states	root: data-kind="web"
 SourceCard	states	root: data-variant="a"
 SourceCard	states	root: data-variant="button"
+Sparkline	a11y	plot: role slider
+Sparkline	a11y	target: role slider
+Sparkline	callbacks	onTargetChange
+Sparkline	keyboard	plot: keydown (no key table)
+Sparkline	keyboard	target: keydown (no key table)
+Sparkline	methods	getReadout
+Sparkline	methods	getTargetText
+Sparkline	methods	hasTarget
+Sparkline	options	bare=false
+Sparkline	options	bare=true
+Sparkline	options	interactive=true
+Sparkline	options	shape="step"
+Sparkline	states	lowest: aria-hidden="true"
+Sparkline	states	mark: aria-hidden="true"
+Sparkline	states	plot: aria-readonly="true"
+Sparkline	states	readout: aria-hidden="true"
 SpeedDial	a11y	trigger: named (aria-label)
 SpeedDial	callbacks	onOpenChange
 SpeedDial	keyboard	action: keydown (no key table)
@@ -1653,6 +1997,8 @@ TaskList	states	itemStatus: data-status="in-progress"
 TaskList	states	root: data-state="finished"
 TaskList	states	root: data-state="in-progress"
 TaskList	states	root: data-state="planning"
+Textarea	callbacks	onEnter
+Textarea	callbacks	onEscape
 Textarea	methods	fit
 Textarea	methods	getCountText
 Textarea	methods	getValue
@@ -1667,6 +2013,61 @@ Textarea	options	invalid=false
 Textarea	options	invalid=true
 Textarea	states	textarea: aria-invalid="true"
 Textarea	states	textarea: data-invalid=""
+TimePicker	a11y	clear: named (aria-label)
+TimePicker	a11y	content: named (aria-label)
+TimePicker	a11y	content: role dialog
+TimePicker	a11y	list: named (aria-label)
+TimePicker	a11y	list: role listbox
+TimePicker	a11y	option: role option
+TimePicker	a11y	trigger: named (aria-label)
+TimePicker	callbacks	onValueChange
+TimePicker	keyboard	content: keydown (no key table)
+TimePicker	keyboard	input: keydown (no key table)
+TimePicker	keyboard	option: keydown (no key table)
+TimePicker	methods	applyFocus
+TimePicker	methods	canClear
+TimePicker	methods	choose
+TimePicker	methods	clear
+TimePicker	methods	close
+TimePicker	methods	commitText
+TimePicker	methods	getChoices
+TimePicker	methods	getPlaceholder
+TimePicker	methods	getText
+TimePicker	methods	getValue
+TimePicker	methods	input
+TimePicker	methods	interactOutside
+TimePicker	methods	isOpen
+TimePicker	methods	open
+TimePicker	methods	reset
+TimePicker	methods	setOpen
+TimePicker	methods	syncOpen
+TimePicker	methods	toggle
+TimePicker	options	clearable=false
+TimePicker	options	disabled=false
+TimePicker	options	disabled=true
+TimePicker	options	readOnly=false
+TimePicker	options	readOnly=true
+TimePicker	options	value: controlled
+TimePicker	states	content: data-state="closed"
+TimePicker	states	content: data-state="open"
+TimePicker	states	hiddenInput: disabled="true"
+TimePicker	states	hiddenInput: readonly="true"
+TimePicker	states	input: data-disabled=""
+TimePicker	states	input: disabled="false"
+TimePicker	states	input: disabled="true"
+TimePicker	states	input: readonly="true"
+TimePicker	states	option: aria-selected="false"
+TimePicker	states	option: aria-selected="true"
+TimePicker	states	option: data-selected=""
+TimePicker	states	root: data-disabled=""
+TimePicker	states	root: data-state="closed"
+TimePicker	states	root: data-state="open"
+TimePicker	states	trigger: aria-expanded="false"
+TimePicker	states	trigger: aria-expanded="true"
+TimePicker	states	trigger: data-state="closed"
+TimePicker	states	trigger: data-state="open"
+TimePicker	states	trigger: disabled="false"
+TimePicker	states	trigger: disabled="true"
 Toast	a11y	close: named (aria-label)
 Toast	methods	pause
 Toast	methods	resume
@@ -1888,7 +2289,6 @@ UsageMeter	states	root: data-level="critical"
 UsageMeter	states	root: data-level="ok"
 UsageMeter	states	root: data-level="warn"
 UsageMeter	states	track: aria-hidden="true"
-VirtualList	a11y	item: role listitem
 VirtualList	a11y	root: named (aria-label)
 VirtualList	a11y	root: role list
 VirtualList	keyboard	root: keydown (no key table)

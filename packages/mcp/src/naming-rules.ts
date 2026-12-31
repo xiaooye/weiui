@@ -362,6 +362,9 @@ export const overlayWithoutTitle = {
       if (!(role || (overlay && !attribute(element, "role")) || key === "Confirmation" || palette))
         return [];
       if (explicit(element, input)) return [];
+      // A drawer names itself by the `title` of its content, which it shows at its top.
+      if (key === "DrawerContent" && attribute(element, "title") && attr(element, "title") !== "")
+        return [];
       const resolved = input.resolve(element.tag);
       if (resolved && ["Dialog", "Drawer"].includes(resolved.component)) {
         // A nested overlay owns its own title.

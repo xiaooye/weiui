@@ -112,6 +112,8 @@ export interface ModelPlan {
   readonly type: TypeInfo;
   /** Its value while the owner holds none. */
   readonly current: Expr;
+  /** What starts it again in Core as it becomes true. */
+  readonly renewedBy?: Expr;
   /** The controller's change callback for it (`onValueChange`), when it has one. */
   readonly change?: string;
   /** Held by the part itself rather than the controller (a menu's checkbox item). */
@@ -160,6 +162,8 @@ export interface OptionPlan {
    * is then its type, whose parameters the event's detail carries. (Added 2026-12-19.)
    */
   readonly event?: string;
+  /** The element hands the callback over only while the page listens, or has set it. */
+  readonly offeredIfHeard?: true;
 }
 
 /** An element node, as a plan has it: where the consumer's `class`/`style` and other attributes go. */
@@ -702,7 +706,13 @@ function planOptions(context: Context) {
             ? { getter: true }
             : {}),
           // A callback a custom element reports as an event too (added 2026-12-19).
-          ...(binding.event === undefined ? {} : { event: binding.event, callback: option.type }),
+          ...(binding.event === undefined
+            ? {}
+            : {
+                event: binding.event,
+                callback: option.type,
+                ...(binding.offeredIfHeard ? { offeredIfHeard: true as const } : {}),
+              }),
         });
         if (binding.event !== undefined && !shape.callback)
           problems.push(
@@ -751,6 +761,7 @@ function planOptions(context: Context) {
           name: option.name,
           type,
           current: binding.current ?? { $: "state", name: option.name },
+          ...(binding.renewedBy === undefined ? {} : { renewedBy: binding.renewedBy }),
           ...(change === undefined ? {} : { change }),
           local: false,
           ...typed,

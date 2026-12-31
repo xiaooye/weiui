@@ -1,5 +1,9 @@
 # @wx-dev/ui
 
+## 0.6.0 to 0.10.11
+
+Private builds, never published: their changes are part of the next version.
+
 ## 0.5.4
 
 ### Patch Changes

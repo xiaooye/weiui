@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/lyrics.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2f21931cca31a425
+// @generated e98c1e8c93a489da
 import {
   createLyricsController,
   type LyricsController,
@@ -113,7 +113,7 @@ const LyricsComponent = /* @__PURE__ */ defineComponent({
             [
               slots.default?.(),
               props.lines.map((line, place) =>
-                h(Fragment, { key: place }, [
+                h(Fragment, { key: line?.id ?? place }, [
                   controller.canSeek(line)
                     ? h(
                         "button",
@@ -122,7 +122,7 @@ const LyricsComponent = /* @__PURE__ */ defineComponent({
                           h("span", { class: "wui-lyrics__text" }, [
                             line?.words !== undefined
                               ? (line?.words ?? []).map((word, nth) =>
-                                  h(Fragment, { key: nth }, [
+                                  h(Fragment, { key: word?.id ?? nth }, [
                                     h(
                                       "span",
                                       { ...partProps(controller.getWordProps()) },
@@ -151,7 +151,7 @@ const LyricsComponent = /* @__PURE__ */ defineComponent({
                           h("span", { class: "wui-lyrics__text" }, [
                             line?.words !== undefined
                               ? (line?.words ?? []).map((word, nth) =>
-                                  h(Fragment, { key: nth }, [
+                                  h(Fragment, { key: word?.id ?? nth }, [
                                     h(
                                       "span",
                                       { ...partProps(controller.getWordProps()) },
@@ -182,7 +182,7 @@ const LyricsComponent = /* @__PURE__ */ defineComponent({
                 "button",
                 { ...partProps(controller.getResumeProps()), class: "wui-lyrics__resume" },
                 [
-                  glyph("chevron-down"),
+                  h("span", { "aria-hidden": "true" }, glyph("chevron-down")),
                   h("span", null, stringsOf(env, "lyrics", lyricsStrings).resume),
                 ],
               )

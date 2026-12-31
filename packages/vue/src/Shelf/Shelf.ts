@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/shelf.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1c13d959106f63a7
+// @generated 9518bbd0f89e63c7
 import {
   createShelfController,
   readDirection,
@@ -116,16 +116,22 @@ const ShelfComponent = /* @__PURE__ */ defineComponent({
                             },
                             [
                               row?.section?.title,
+                              " ",
                               h(
                                 "span",
                                 { class: "wui-shelf__count" },
                                 controller.getCount(row?.section),
                               ),
-                              glyph("chevron-down"),
+                              h(
+                                "span",
+                                { "aria-hidden": "true", class: "wui-shelf__icon" },
+                                glyph("chevron-down"),
+                              ),
                             ],
                           )
                         : [
                             row?.section?.title,
+                            " ",
                             h(
                               "span",
                               { class: "wui-shelf__count" },

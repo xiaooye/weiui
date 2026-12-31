@@ -427,7 +427,7 @@ export function createMenuController<Action extends MenuAction = MenuAction>(
     const rows = items();
     ahead = undefined;
     const found = rows.findIndex((row, index) => index >= to && !row.disabled);
-    highlight(found < 0 ? 0 : found);
+    highlight(Math.max(found, 0));
   };
   const goInto = (action: Action) => goTo([...getStep(), action.id], 1);
   const goBack = () => {

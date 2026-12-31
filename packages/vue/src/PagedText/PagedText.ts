@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a4d66fd21ab46812
+// @generated 98e4b8fb8d27cdff
 import {
   createPagedTextController,
   type PagedTextController,
@@ -394,7 +394,7 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
           ]),
           slots.selection !== undefined
             ? controller.getSelection().map((selected) =>
-                h(Fragment, {}, [
+                h(Fragment, { key: "selection" }, [
                   h(
                     "div",
                     {

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/lyrics.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated c0037fe1ca83db36 -->
+<!-- @generated ea146863b6152ba1 -->
 <!--
 @component
 The words of a song in the height it is given: the line that is sung stays where the eye is until the reader scrolls. It goes on by itself from `position` at `rate`: give it a new position only as the song starts, stops or jumps, and another `trackKey` for another song.
@@ -82,12 +82,12 @@ export const resume = binding.controller.resume;
     bind:this={viewportElement}
     class="wui-lyrics__viewport"
   >
-    {@render children?.()}{#each lines as line, place (place)}
+    {@render children?.()}{#each lines as line, place (line?.id ?? place)}
       {#if binding.controller.canSeek(line)}
         <button {...partProps(binding.controller.getLineProps(line))} class="wui-lyrics__line">
           <span class="wui-lyrics__text">
             {#if line?.words !== undefined}
-              {#each line?.words ?? [] as word, nth (nth)}
+              {#each line?.words ?? [] as word, nth (word?.id ?? nth)}
                 <span {...partProps(binding.controller.getWordProps())}>
                   {word?.text}
                 </span>
@@ -108,7 +108,7 @@ export const resume = binding.controller.resume;
         <div {...partProps(binding.controller.getLineProps(line))} class="wui-lyrics__line">
           <span class="wui-lyrics__text">
             {#if line?.words !== undefined}
-              {#each line?.words ?? [] as word, nth (nth)}
+              {#each line?.words ?? [] as word, nth (word?.id ?? nth)}
                 <span {...partProps(binding.controller.getWordProps())}>
                   {word?.text}
                 </span>
@@ -129,7 +129,9 @@ export const resume = binding.controller.resume;
     {/each}
   </div>{#if binding.controller.isTimed() && (!binding.state.following)}
     <button {...partProps(binding.controller.getResumeProps())} class="wui-lyrics__resume">
-      <Glyph name="chevron-down" /><span>
+      <span aria-hidden="true">
+        <Glyph name="chevron-down" />
+      </span><span>
         {stringsOf(env, "lyrics", lyricsDefaults).resume}
       </span>
     </button>

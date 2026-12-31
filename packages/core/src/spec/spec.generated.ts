@@ -509,7 +509,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "indexGroup",
-        parent: "indexList",
+        parent: "index",
         methods: ["getIndexGroupProps"],
         roles: ["group"],
         attributes: [{ name: "aria-label" }],
@@ -518,7 +518,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "indexItem",
-        parent: "indexList",
+        parent: "index",
         via: ["indexGroup"],
         methods: ["getIndexItemProps"],
         roles: [],
@@ -616,7 +616,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["navigation-says-where", "skip-link-comes-first"] },
   },
   {
     name: "AppShellNotice",
@@ -718,7 +718,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["undo-in-tab-order"] },
   },
   {
     name: "Autocomplete",
@@ -3444,7 +3444,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["folds-its-replies"] },
   },
   {
     name: "Confirmation",
@@ -4931,7 +4931,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["one-link-named-by-its-title"] },
   },
   {
     name: "Field",
@@ -5787,7 +5787,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["named-by-its-text"] },
   },
   {
     name: "Input",
@@ -6459,7 +6459,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["a-list-named-by-its-label"] },
   },
   {
     name: "ListItem",
@@ -6698,7 +6698,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["one-tab-stop-each"] },
   },
   {
     name: "Lyrics",
@@ -6867,7 +6867,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["marks-the-line-that-is-sung"] },
   },
   {
     name: "MediaBar",
@@ -6980,7 +6980,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["says-its-place-as-a-time"] },
   },
   {
     name: "MediaViewer",
@@ -7513,7 +7513,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["next-shows-the-next-picture"] },
   },
   {
     name: "Menu",
@@ -9091,7 +9091,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: ["--wui-paged-text-x", "--wui-paged-text-y"],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["holds-its-chapter"] },
   },
   {
     name: "Pagination",
@@ -10394,7 +10394,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: ["left", "top", "translate"],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["keeps-its-headings"] },
   },
   {
     name: "RadioGroup",
@@ -10778,7 +10778,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["says-how-far"] },
   },
   {
     name: "Reasoning",
@@ -11365,7 +11365,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["a-named-region"] },
   },
   {
     name: "Select",
@@ -11676,7 +11676,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["a-section-folds"] },
   },
   {
     name: "Sidebar",
@@ -12654,7 +12654,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: ["top"],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["an-image-that-says-its-values"] },
   },
   {
     name: "SpeedDial",
@@ -14299,7 +14299,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["clears-its-time"] },
   },
   {
     name: "Toast",
@@ -16016,7 +16016,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: { scenarios: ["says-how-many-rows"] },
   },
   {
     name: "WorkingStatus",

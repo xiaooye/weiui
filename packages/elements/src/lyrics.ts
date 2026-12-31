@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/lyrics.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 8192352cc51bb7f3
+// @generated 13613b6279c0def9
 import { type LyricsController, type LyricsLine, lyricsStrings } from "@weiui/core";
 import { createLyricsController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
@@ -85,7 +85,9 @@ const family: Family = {
                   const x1 = x.at(
                     new Map<string, unknown>([...(x.i ?? []), ["line", v], ["place", i1]]),
                   );
-                  const k1 = JSON.stringify(it(x1, "place"));
+                  const k1 = JSON.stringify(
+                    (it(x1, "line") as unknown as Dyn)?.id ?? it(x1, "place"),
+                  );
                   if (x1.c.canSeek?.(it(x1, "line"))) {
                     el(
                       x1,
@@ -121,7 +123,9 @@ const family: Family = {
                                       ["nth", i2],
                                     ]),
                                   );
-                                  const k2 = JSON.stringify(it(x2, "nth"));
+                                  const k2 = JSON.stringify(
+                                    (it(x2, "word") as unknown as Dyn)?.id ?? it(x2, "nth"),
+                                  );
                                   el(
                                     x2,
                                     pl,
@@ -223,7 +227,9 @@ const family: Family = {
                                       ["nth", i3],
                                     ]),
                                   );
-                                  const k3 = JSON.stringify(it(x3, "nth"));
+                                  const k3 = JSON.stringify(
+                                    (it(x3, "word") as unknown as Dyn)?.id ?? it(x3, "nth"),
+                                  );
                                   el(
                                     x3,
                                     pl,
@@ -306,12 +312,23 @@ const family: Family = {
                 w(x, node, x.c.getResumeProps?.(), ["wui-lyrics__resume"]);
               },
               (pl: Place) => {
-                advance(
+                el(
+                  x,
                   pl,
-                  make(x, pl, "28", () => chevronDownIcon(x.s.h.ownerDocument)),
+                  "28",
+                  { m: ["span"] },
+                  (node: Element) => {
+                    w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
+                  },
+                  (pl: Place) => {
+                    advance(
+                      pl,
+                      make(x, pl, "29", () => chevronDownIcon(x.s.h.ownerDocument)),
+                    );
+                  },
                 );
-                el(x, pl, "29", { m: ["span"] }, undefined, (pl: Place) => {
-                  text(x, pl, "30", lyricsStrings.resume);
+                el(x, pl, "30", { m: ["span"] }, undefined, (pl: Place) => {
+                  text(x, pl, "31", lyricsStrings.resume);
                 });
               },
             );

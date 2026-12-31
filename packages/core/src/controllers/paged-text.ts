@@ -275,11 +275,14 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
   /* The page, once it is there. */
   let root: HTMLElement | undefined;
   const find = (name: string) => root?.querySelector<HTMLElement>(part(name)) ?? undefined;
+  /** An ID inside the quotes of an attribute selector. */
+  const quoted = (id: string) =>
+    id.replace(/["\\\n]/g, (sign) => `\\${sign.charCodeAt(0).toString(16)} `);
   const elementOf = (index: number) => {
     const chapter = getAll()[index];
     return chapter
       ? (root?.querySelector<HTMLElement>(
-          `${part("chapter")}[data-chapter="${CSS.escape(chapter.id)}"]`,
+          `${part("chapter")}[data-chapter="${quoted(chapter.id)}"]`,
         ) ?? undefined)
       : undefined;
   };
@@ -287,8 +290,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     elementOf(index)?.querySelector<HTMLElement>(part("content")) ?? undefined;
   const blocksOf = (content: Element) => [...content.querySelectorAll<HTMLElement>(part("block"))];
   const blockIn = (content: Element, id: string) =>
-    content.querySelector<HTMLElement>(`${part("block")}[data-block="${CSS.escape(id)}"]`) ??
-    undefined;
+    content.querySelector<HTMLElement>(`${part("block")}[data-block="${quoted(id)}"]`) ?? undefined;
   const isCalm = () => !root || !allowsMotion(root);
 
   /** The node and the place in it that `offset` signs into a block are at. */

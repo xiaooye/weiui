@@ -22,6 +22,8 @@ const CUSTOM: ThemeValues = {
   neutral: "oklch(0.55 0.02 30)",
   radius: "2.5",
   density: "spacious",
+  depth: "lit",
+  oled: "true",
   sans: "'Source Sans 3', system-ui, sans-serif",
   mono: "'Fira Code', monospace",
   display: "Georgia, serif",
@@ -59,7 +61,7 @@ describe("the address and the inputs", () => {
 
   it("the defaults are DEFAULT_THEME_INPUT, every option given", () => {
     expect(toThemeInput(DEFAULT_VALUES)).toEqual(DEFAULT_THEME_INPUT);
-    expect(THEME_FIELDS).toHaveLength(7);
+    expect(THEME_FIELDS).toHaveLength(9);
   });
 });
 

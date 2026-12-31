@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 1085473ec5fbf8fa -->
+<!-- @generated 461c56edcd87ab43 -->
 <!--
 @component
 The drawer itself: name it with its `title`, or with `aria-label` or `aria-labelledby`. Its `back` event is that of the button at the start of its bar, which is there where someone listens: for a drawer that shows a next step in place of what it held.
@@ -169,7 +169,10 @@ contentElement = null;
         {/if}{#if title !== undefined}
           <h2
             {...partProps(root.controller.getTitleProps())}
-            class={["wui-drawer__title", (titleLines !== undefined) && "wui-lines"]}
+            class={[
+              "wui-drawer__title",
+              (titleLines !== undefined) && "wui-drawer__title--lines",
+            ]}
             style:--wui-lines={titleLines}
           >
             {title}

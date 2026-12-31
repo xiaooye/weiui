@@ -26,7 +26,7 @@ export const prose = blueprint({
   options: {
     mark: asProp(),
     phrases: asProp(),
-    onPhrase: asProp({ event: "phrase-press" }),
+    onPhrase: asProp({ event: "phrase-press", offeredIfHeard: true }),
   },
   parts: {
     Prose: {

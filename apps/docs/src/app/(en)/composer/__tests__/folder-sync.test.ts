@@ -25,7 +25,7 @@ import {
 /* Every decision of folder sync, from text and designs alone: no file, no timer. */
 
 const DOC = {
-  version: "1.1",
+  version: "1.2",
   locale: "en",
   root: "root",
   nodes: [

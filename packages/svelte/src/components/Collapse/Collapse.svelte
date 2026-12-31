@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/collapse.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 2e23700245f4a34d -->
+<!-- @generated 9a878f34297e18a6 -->
 <!--
 @component
 Opens and closes a part of the page in its place, what stands below moving along. The button that opens it is yours: give that `aria-expanded`, and `aria-controls` with this one's `id`.
@@ -47,7 +47,7 @@ whileOn(
   <div
     {...semanticPart("collapse", "root", { state: open ? "open" : "closed" })}
     {...rest}
-    inert={!open}
+    inert={open ? undefined : true}
     data-drawn={localDrawn ? "" : undefined}
     bind:this={elementElement}
     class={["wui-collapse", className]}

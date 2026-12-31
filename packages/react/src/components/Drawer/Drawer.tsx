@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0fefc45ff0c2917d
+// @generated 8ed323144b5bf0fc
 "use client";
 import {
   afterExit,
@@ -484,7 +484,10 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
                         ...(titleLines === undefined ? {} : { "--wui-lines": titleLines }),
                       } as CSSProperties,
                     })}
-                    className={cn("wui-drawer__title", titleLines != null && "wui-lines")}
+                    className={cn(
+                      "wui-drawer__title",
+                      titleLines != null && "wui-drawer__title--lines",
+                    )}
                   >
                     {title}
                   </h2>

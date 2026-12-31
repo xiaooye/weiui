@@ -320,14 +320,16 @@
     color: inherit;
     cursor: pointer;
   }
-  .wui-shelf__trigger > svg {
+  .wui-shelf__icon {
+    display: grid;
+    place-items: center;
     inline-size: 1.125rem;
     block-size: 1.125rem;
   }
-  .wui-shelf__trigger[aria-expanded="false"] > svg {
+  .wui-shelf__trigger[aria-expanded="false"] > .wui-shelf__icon {
     rotate: -90deg;
   }
-  .wui-shelf__trigger[aria-expanded="false"]:dir(rtl) > svg {
+  .wui-shelf__trigger[aria-expanded="false"]:dir(rtl) > .wui-shelf__icon {
     rotate: 90deg;
   }
   .wui-shelf__trigger:focus-visible {

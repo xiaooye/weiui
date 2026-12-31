@@ -327,7 +327,9 @@ for (const blueprint of blueprints) {
     if (!written.classes.has(name)) written.classes.set(name, where);
   for (const [name, { values, where }] of facts.attributes) addAttribute(name, values, where);
   written.elements.push(...facts.elements);
-  const hooks = [...facts.classes.keys()];
+  // `dark` is the theme's class, not a component's: another sheet that adjusts itself to it is no
+  // sheet this component needs.
+  const hooks = [...facts.classes.keys()].filter((name) => name !== "dark");
   if (Object.values(blueprint.parts).some((part) => part.layer)) hooks.push("[data-wui-layer]");
   writers.push({ name: blueprint.name, hooks, renders: rendersOf.get(blueprint.name) });
   // A component without a controller is named by Core's `semanticPart` too.

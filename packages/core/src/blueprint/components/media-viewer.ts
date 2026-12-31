@@ -113,7 +113,7 @@ export const mediaViewer = blueprint({
     onLargeChange: asProp({ event: "large-change" }),
     // Only a viewer whose owner listens can be pulled away.
     onClose: from(ifElse(listens("close"), emit("close"), none)),
-    onPastEnd: asProp({ event: "past-end" }),
+    onPastEnd: asProp({ event: "past-end", offeredIfHeard: true }),
     origin: asProp(),
     label: asProp(),
   },
@@ -296,12 +296,17 @@ export const mediaViewer = blueprint({
             when(
               slotted("top"),
               [
-                each(call("getCurrent"), "current", [
-                  el("div", {
-                    class: ["wui-media-viewer__own"],
-                    children: [slot({ name: "top", scope: placeScope })],
-                  }),
-                ]),
+                each(
+                  call("getCurrent"),
+                  "current",
+                  [
+                    el("div", {
+                      class: ["wui-media-viewer__own"],
+                      children: [slot({ name: "top", scope: placeScope })],
+                    }),
+                  ],
+                  "current",
+                ),
               ],
               [
                 el("span", {
@@ -311,24 +316,34 @@ export const mediaViewer = blueprint({
                     when(
                       slotted("count"),
                       [
-                        each(call("getCurrent"), "current", [
-                          el("div", {
-                            class: ["wui-media-viewer__own"],
-                            children: [slot({ name: "count", scope: placeScope })],
-                          }),
-                        ]),
+                        each(
+                          call("getCurrent"),
+                          "current",
+                          [
+                            el("div", {
+                              class: ["wui-media-viewer__own"],
+                              children: [slot({ name: "count", scope: placeScope })],
+                            }),
+                          ],
+                          "current",
+                        ),
                       ],
                       [when(call("hasCount"), [text(call("getCountText"))])],
                     ),
                   ],
                 }),
                 when(slotted("actions"), [
-                  each(call("getCurrent"), "current", [
-                    el("div", {
-                      class: ["wui-media-viewer__actions"],
-                      children: [slot({ name: "actions", scope })],
-                    }),
-                  ]),
+                  each(
+                    call("getCurrent"),
+                    "current",
+                    [
+                      el("div", {
+                        class: ["wui-media-viewer__actions"],
+                        children: [slot({ name: "actions", scope })],
+                      }),
+                    ],
+                    "current",
+                  ),
                 ]),
                 when(prop("pages"), [
                   el("button", {
@@ -377,28 +392,38 @@ export const mediaViewer = blueprint({
             when(
               slotted("bottom"),
               [
-                each(call("getCurrent"), "current", [
-                  el("div", {
-                    class: ["wui-media-viewer__own"],
-                    children: [slot({ name: "bottom", scope: placeScope })],
-                  }),
-                ]),
+                each(
+                  call("getCurrent"),
+                  "current",
+                  [
+                    el("div", {
+                      class: ["wui-media-viewer__own"],
+                      children: [slot({ name: "bottom", scope: placeScope })],
+                    }),
+                  ],
+                  "current",
+                ),
               ],
               [
-                each(call("getCurrent"), "current", [
-                  when(or(slotted("caption"), defined(get(get(current, "item"), "caption"))), [
-                    el("div", {
-                      class: ["wui-media-viewer__caption"],
-                      children: [
-                        when(
-                          slotted("caption"),
-                          [slot({ name: "caption", scope })],
-                          [text(get(get(current, "item"), "caption"))],
-                        ),
-                      ],
-                    }),
-                  ]),
-                ]),
+                each(
+                  call("getCurrent"),
+                  "current",
+                  [
+                    when(or(slotted("caption"), defined(get(get(current, "item"), "caption"))), [
+                      el("div", {
+                        class: ["wui-media-viewer__caption"],
+                        children: [
+                          when(
+                            slotted("caption"),
+                            [slot({ name: "caption", scope })],
+                            [text(get(get(current, "item"), "caption"))],
+                          ),
+                        ],
+                      }),
+                    ]),
+                  ],
+                  "current",
+                ),
                 when(prop("rail"), [
                   el("div", {
                     part: "rail",

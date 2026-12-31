@@ -1136,19 +1136,6 @@ walks.
 </wui-form>
 ```
 
-### `<wui-heading>` — Heading
-
-`import { defineHeading } from "@weiui/elements/heading";` Class `WuiHeadingElement`.
-
-- The element holds Heading's own `<h{level}>`, which the consumer writes inside it.
-- Attributes: `level`, `size`, `lines`, `wrap`, `align`.
-
-```html
-<wui-heading level="2">
-  <h{level}>Dashboard</h{level}>
-</wui-heading>
-```
-
 ### `<wui-hero-card>` — HeroCard
 
 `import { defineHeroCard } from "@weiui/elements/hero-card";` Class `WuiHeroCardElement`.
@@ -1379,7 +1366,7 @@ walks.
 
 - The element is MediaBar's root (`div` in other runtimes).
 - Written by the element as needed: `<span class="wui-sr-only">`, `<div class="wui-media-bar__time">`, `<span>`, `<div class="wui-media-bar__line">`.
-- Attributes: `position`, `duration`, `rate`, `track-key`, `media-title`, `description`, `open-label`, `cover-size`, `show-time`.
+- Attributes: `position`, `duration`, `rate`, `track-key`, `media-bar-title`, `description`, `open-label`, `cover-size`, `show-time`.
 - Events: `open`, `previous`, `next`, `seek`.
 
 ```html
@@ -2257,6 +2244,19 @@ These components have no behavior: each element writes its component's classes a
   <wui-grid-item column-span="2">Spans two columns</wui-grid-item>
   <wui-grid-item justify-self="end">At the end of its column</wui-grid-item>
 </wui-grid>
+```
+
+#### `<wui-heading>` — Heading
+
+`import { defineHeading } from "@weiui/elements/heading";` Class `WuiHeadingElement`.
+
+- The element holds Heading's own `<h1>`, `<h2>`, `<h3>`, `<h4>`, `<h5>`, `<h6>`, which the consumer writes inside it.
+- Attributes: `level`, `size`, `at`, `lines`, `wrap`, `align`.
+
+```html
+<wui-heading>
+  <h2>Dashboard</h2>
+</wui-heading>
 ```
 
 #### `<wui-icon-tile>` — IconTile

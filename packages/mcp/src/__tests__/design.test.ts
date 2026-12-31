@@ -113,6 +113,7 @@ describe("design tools with files", () => {
     expect(answer.ok).toBe(true);
     expect(Object.keys(answer.components ?? {})).toContain("Alert");
     expect(Object.keys(answer.commands ?? {}).sort()).toEqual([
+      "field",
       "graft",
       "insert",
       "layout",
@@ -465,7 +466,7 @@ describe("design tools with files", () => {
     },
   );
 
-  it("edit_design sets a node's layout, and export_design writes it as each runtime's style", async () => {
+  it("edit_design sets a node's layout, and export_design writes it as the runtime says it", async () => {
     const { path, revision } = seed();
     const described = await call(client, "describe_design", { components: ["Stack"] });
     expect(described.answer.commands?.layout).toMatch(/spacing units/);
@@ -489,10 +490,10 @@ describe("design tools with files", () => {
       ok: true,
       changes: [{ type: "layout", id: "save", after: { maxWidth: 100 } }],
     });
+    // React says it by its components' props: none says a greatest width.
     const react = await call(client, "export_design", { file: path, target: "react" });
-    expect(react.answer.code).toContain(
-      'style={{ maxInlineSize: "calc(var(--wui-spacing-1) * 100)" }}',
-    );
+    expect(react.answer.ok).toBe(false);
+    expect(JSON.stringify(react.answer)).toMatch(/maxWidth has no component prop/);
     const vue = await call(client, "export_design", { file: path, target: "vue" });
     expect(vue.answer.code).toContain('style="max-inline-size: calc(var(--wui-spacing-1) * 100)"');
   });

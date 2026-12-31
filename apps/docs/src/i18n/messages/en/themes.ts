@@ -20,6 +20,13 @@ export const themes = {
   compact: "Compact",
   comfortable: "Comfortable",
   spacious: "Spacious",
+  depth: "Depth",
+  depthHelp:
+    "How surfaces are told apart: flat with borders and shadows, lit with a soft light over them, matte with neither.",
+  flat: "Flat",
+  lit: "Lit",
+  matte: "Matte",
+  oled: "Pure black in the dark scheme",
   fontSans: "Body font",
   fontSansHelp: "A CSS font-family list for body text.",
   fontMono: "Code font",

@@ -345,8 +345,10 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
         view: View<Item>;
       }
     | undefined;
+  const none: readonly Item[] = [];
   const view = (): View<Item> => {
-    const items = live(options.items);
+    // A page may hand its commands over a moment after the element is there.
+    const items = live(options.items) ?? none;
     const { recent } = store.getState();
     const query = getQuery();
     const filter = options.filter?.();

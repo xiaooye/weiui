@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 7b23fce1c19f5a6f
+// @generated d6e34a35d69f4c51
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -675,6 +675,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       indexGroup: {
         name: "AppShellIndexGroup",
         tag: "div",
+        parent: "index",
         props: { label: "data-label" },
         inner: [{ slot: "default" }],
       },
@@ -1356,15 +1357,6 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
-  Heading: {
-    name: "Heading",
-    tag: "wui-heading",
-    file: "heading",
-    attributes: { level: "level", size: "size", lines: "lines", wrap: "wrap", align: "align" },
-    properties: ["at"],
-    own: { tag: "h{level}", forward: true, children: [{ slot: "default" }] },
-    parts: {},
-  },
   HeroCard: {
     name: "HeroCard",
     tag: "wui-hero-card",
@@ -1625,7 +1617,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       duration: "duration",
       rate: "rate",
       trackKey: "track-key",
-      title: "media-title",
+      title: "media-bar-title",
       description: "description",
       openLabel: "open-label",
       coverSize: "cover-size",
@@ -2860,6 +2852,23 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       at: "at",
     },
     properties: [],
+    parts: {},
+  },
+  Heading: {
+    name: "Heading",
+    tag: "wui-heading",
+    file: "heading",
+    attributes: {
+      level: "level",
+      size: "size",
+      at: "at",
+      lines: "lines",
+      wrap: "wrap",
+      align: "align",
+    },
+    properties: [],
+    own: { tag: "h{level}", forward: true, children: [{ slot: "default" }] },
+    tagged: { level: 2 },
     parts: {},
   },
   IconTile: {

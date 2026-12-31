@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/paged-text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated afbe494f822d0cd1 -->
+<!-- @generated e5c6e2f77932eea1 -->
 <!--
 @component
 A long text to read, a chapter at a time, as pages, as two side by side or as one scroll. The place of the reader is kept through every change of its letters or its size.
@@ -243,7 +243,7 @@ export const clearSelection = binding.controller.clearSelection;
       {/each}
     </div>
   </div>{#if selection !== undefined}
-    {#each binding.controller.getSelection() as selected}
+    {#each binding.controller.getSelection() as selected ("selection")}
       <div
         {...partProps(binding.controller.getSelectionProps(selected))}
         class="wui-paged-text__selection"

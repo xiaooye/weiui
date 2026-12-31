@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 6f62701243a7f4fa
+// @generated b11c2432b595ecba
 import {
   type PagedTextController,
   type PagedTextLayout,
@@ -26,6 +26,7 @@ import {
 } from "./runtime/element.js";
 import { entries, fill } from "./runtime/filled.js";
 import { it } from "./runtime/item.js";
+import { hear, ls } from "./runtime/listens.js";
 import { binding } from "./runtime/models.js";
 import { locale } from "./runtime/provided.js";
 import { el, hide, list, lit, slotted, text } from "./runtime/render.js";
@@ -503,12 +504,13 @@ const family: Family = {
           );
           if (slotted(x, "selection")) {
             const each3 = (x: X, pl: Place, k: string, of: unknown): void => {
-              for (const [i3, v] of list(of).entries()) {
+              for (const v of list(of)) {
                 const x3 = x.at(new Map<string, unknown>([...(x.i ?? []), ["selected", v]]));
+                const k3 = JSON.stringify("selection");
                 el(
                   x3,
                   pl,
-                  `${k}.${i3}.51`,
+                  `${k}.${k3}.51`,
                   { m: ["div", "selection"], sl: ["selection"] },
                   (node: Element) => {
                     w(x3, node, x3.c.getSelectionProps?.(it(x3, "selected")), [
@@ -672,6 +674,7 @@ const family: Family = {
       marks: () => x.p("marks"),
       get onMarkPress() {
         const given = x.p("onMarkPress") as ((...args: unknown[]) => unknown) | undefined;
+        if (given === undefined && !ls(x, "mark-press")) return undefined;
         return (id: unknown) => {
           x.emit("mark-press", { id });
           return given?.(id);
@@ -688,6 +691,7 @@ const family: Family = {
       strings: () => pagedTextStrings,
     } as never),
   cb: binding,
+  h: hear,
 };
 
 /**

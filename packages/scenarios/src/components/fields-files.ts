@@ -14,7 +14,8 @@ const SCAN = file("scan.pdf", "application/pdf");
 const MEMO = file("memo.txt", "text/plain");
 const HUGE = file("huge.png", "image/png", 2 * 1024 * 1024);
 
-const zone = (t: Driver) => t.getByRole("button", { name: "Attachments" });
+/** Named by its label, and by its hint where it has one. */
+const zone = (t: Driver) => t.getByRole("button", { name: /^Attachments\b/ });
 const removeButton = (t: Driver, name: string) => t.getByRole("button", { name: `Remove ${name}` });
 const heard = (t: Driver, part: string) => t.spoken().some((text) => text.includes(part));
 
@@ -26,7 +27,8 @@ async function choose(t: Driver, files: readonly File[]) {
 export const fileUploadScenarios = defineScenarios("FileUpload", [
   {
     id: "drop-zone-is-a-button",
-    title: "The drop zone is a button named by its label, in the tab order, with no files listed",
+    title:
+      "The drop zone is a button named by its label and its hint, in the tab order, with no files listed",
     fixture: "file-upload",
     async run(t) {
       await t.mount("file-upload");

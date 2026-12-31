@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 58f0d079a72df5e0
+// @generated cd3e13f2c8672717
 "use client";
 import {
   type PagedTextController,
@@ -446,8 +446,8 @@ export const PagedText = /* @__PURE__ */ Object.assign(
             </div>
           </div>
           {selection != null
-            ? controller.getSelection().map((selected, selectedIndex) => (
-                <Fragment key={selectedIndex}>
+            ? controller.getSelection().map((selected) => (
+                <Fragment key={"selection"}>
                   <div
                     {...domProps<ComponentPropsWithoutRef<"div">>(
                       controller.getSelectionProps(selected),

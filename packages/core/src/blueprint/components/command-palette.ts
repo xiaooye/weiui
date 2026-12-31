@@ -48,7 +48,7 @@ export const commandPalette = blueprint({
   typeArguments: { Item: "CommandPaletteItem<Content>" },
   options: {
     open: asModel({ current: call("isOpen") }),
-    query: asModel({ current: call("getQuery") }),
+    query: asModel({ current: call("getQuery"), renewedBy: call("isOpen") }),
     embedded: asProp(),
     hotkey: asProp(),
     numbered: asProp(),

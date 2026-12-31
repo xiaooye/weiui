@@ -58,7 +58,7 @@ function page(
     focus: vi.fn(),
     closest: () => owner,
     querySelectorAll: (selector: string) =>
-      mark !== undefined && selector === partSelector("menu", "itemIndicator")
+      mark !== undefined && selector.split(", ").includes(partSelector("menu", "itemIndicator"))
         ? [{ textContent: mark }]
         : [],
   });
@@ -80,7 +80,7 @@ describe("menu: opening", () => {
     const controller = menu({ onOpenChange });
     const click = () => controller.getTriggerProps().listeners?.click?.({});
     click();
-    expect(controller.getState()).toEqual({ open: true, highlightedIndex: -1 });
+    expect(controller.getState()).toEqual({ open: true, highlightedIndex: -1, step: [] });
     click();
     expect(controller.isOpen()).toBe(false);
     expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
@@ -104,7 +104,7 @@ describe("menu: opening", () => {
       { value: "a", label: "A", disabled: true },
       { value: "b", label: "B" },
     ]);
-    expect(open.getState()).toEqual({ open: true, highlightedIndex: 1 });
+    expect(open.getState()).toEqual({ open: true, highlightedIndex: 1, step: [] });
     // Once: items handed over again later (one added) move nothing.
     open.highlight(0);
     open.setItems([
@@ -129,11 +129,11 @@ describe("menu: opening", () => {
     const pressed = key("ArrowDown");
     down.getTriggerProps().listeners?.keydown?.(pressed);
     expect(pressed.preventDefault).toHaveBeenCalled();
-    expect(down.getState()).toEqual({ open: true, highlightedIndex: 0 });
+    expect(down.getState()).toEqual({ open: true, highlightedIndex: 0, step: [] });
 
     const up = menu({ highlightOnOpen: "first" });
     up.getTriggerProps().listeners?.keydown?.(key("ArrowUp"));
-    expect(up.getState()).toEqual({ open: true, highlightedIndex: 4 });
+    expect(up.getState()).toEqual({ open: true, highlightedIndex: 4, step: [] });
     // Once open, the trigger's arrows walk the items.
     up.getTriggerProps().listeners?.keydown?.(key("ArrowDown"));
     expect(up.getState().highlightedIndex).toBe(0);
@@ -186,14 +186,14 @@ describe("menu: keyboard in the content", () => {
     const event = key("Tab");
     controller.getContentProps().listeners?.keydown?.(event);
     expect(event.preventDefault).not.toHaveBeenCalled();
-    expect(controller.getState()).toEqual({ open: false, highlightedIndex: -1 });
+    expect(controller.getState()).toEqual({ open: false, highlightedIndex: -1, step: [] });
   });
 
   it("closes on Escape", () => {
     const controller = menu({ highlightOnOpen: "first" });
     controller.open();
     press(controller, "Escape");
-    expect(controller.getState()).toEqual({ open: false, highlightedIndex: -1 });
+    expect(controller.getState()).toEqual({ open: false, highlightedIndex: -1, step: [] });
   });
 });
 

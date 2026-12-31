@@ -10,6 +10,7 @@ import {
   RadioGroup,
   RadioGroupItem,
   Slider,
+  Switch,
   Tabs,
   TabsContent,
   TabsList,
@@ -27,6 +28,7 @@ import {
   createThemeCode,
   DEFAULT_VALUES,
   DENSITIES,
+  DEPTHS,
   evaluate,
   exportCss,
   exportDtcg,
@@ -216,6 +218,27 @@ export function ThemeBuilder({ locale }: { locale: Locale }) {
             </RadioGroup>
             <FieldDescription>{t.densityHelp}</FieldDescription>
           </Field>
+          <Field error={errorOf("depth")}>
+            <FieldLabel>{t.depth}</FieldLabel>
+            <RadioGroup
+              name="depth"
+              value={state.values.depth}
+              onValueChange={(value) => commit({ ...state.values, depth: value }, "depth")}
+            >
+              {DEPTHS.map((depth) => (
+                <RadioGroupItem key={depth} value={depth} label={t[depth]} />
+              ))}
+            </RadioGroup>
+            <FieldDescription>{t.depthHelp}</FieldDescription>
+          </Field>
+          <Switch
+            name="oled"
+            label={t.oled}
+            checked={state.values.oled === "true"}
+            onChange={(event) =>
+              commit({ ...state.values, oled: String(event.target.checked) }, "oled")
+            }
+          />
           {FONT_FIELDS.map(([field, label, help]) => textField(field, t[label], t[help]))}
           <div className="wui-themes__actions">
             <Button
