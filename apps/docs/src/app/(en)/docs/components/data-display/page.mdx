@@ -867,6 +867,8 @@ import { Button, Image, PosterCard } from "@weiui/react";
 
 A press anywhere is that of the title. With an `action`, a press on the cover is the action's: it shows itself under a pointer or with the focus. `trailing` holds the button of a menu, `titleAt="on"` puts the title on the cover, and `ratio` gives it another shape. If a picture fails, leave `picture` out.
 
+A touch screen has no pointer to hover: `showAction` has the action always seen. `controls` holds buttons that stay at the cover's lower end, `aside` a score or a mark at the end of the title's line, and the children are quiet lines below, one each: an author, when it is on, how far. `stills` holds pictures a finger swipes through and a mouse shows one after the other; a press on them is still that of the cover. `titleRoom` keeps lines for the title, so that a row ends level.
+
 ### PosterCard props
 
 <ApiReference component="PosterCard" />
@@ -963,7 +965,7 @@ Two fingers, a double tap or the wheel make a picture larger about the point the
 
 ### Layouts
 
-`single` shows one after the other, `spread` two side by side (a wide one alone, and the first with `coverAlone`), and `strip` one below the other, which scrolls. `rtl` has the next one at the left. Set `--wui-media-viewer-column` for the width of a strip and `--wui-media-viewer-row-gap` for the room between its pictures.
+`single` shows one after the other, `spread` two side by side (a wide one alone, and the first with `coverAlone`), and `strip` one below the other, which scrolls. `rtl` has the next one at the left. Set `--wui-media-viewer-column` for the width of a strip and `--wui-media-viewer-row-gap` for the room between its pictures. `stripSpeed` has a strip go on by so many pixels a second, and wait as the text of a [PagedText](#pagedtext) does; `paused` holds the slideshow as well.
 
 `panes` has a `single` page read in parts, in the order of reading: `halves` divides a wide one only, `rows` any in two, and `quarters` in four. Two fingers, a double tap or the wheel with Ctrl widen a strip, and what is under the finger stays there; `scale` is how wide it is. With `stripStep={0.5}` a press at a side and Page Down go half a screen. `pages` shows the button that opens the grid of all pictures, and `overview` says whether that is open.
 
@@ -1026,6 +1028,10 @@ The browser sets each chapter in columns as tall as the view, so the pages are r
 ### The place of the reader
 
 A place is a chapter, a block and how many signs into it, so it holds whatever the letters are. `onPlaceChange` gives it as the reader comes to rest; keep it, and give it back as `defaultPlace`. `onProgress` says the page, the share of the chapter and the signs that are left. On the reference are `goTo(place)`, `goToShare(chapter, share)` and `turn(1)`.
+
+### Going on by itself
+
+`pace`, in signs a minute, has the text go on: a scroll moves evenly, and pages turn after as long as their signs take. `speed` is the same in pixels a second. It waits while a finger is down, words are selected, a menu is open or the page is hidden, and for 1.2 seconds after the reader scrolled or pressed a key. `paused` has it wait for as long as you say. It goes on into the next chapter, and at the end it stops and calls `onPastEnd(1)`. With reduced motion it goes on by whole views.
 
 ### Marks, search and voice
 

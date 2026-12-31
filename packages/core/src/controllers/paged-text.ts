@@ -7,6 +7,7 @@
  * that. Whatever changes the pages, that place is on the one shown after it.
  */
 import { partSelector, semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import { createDrift } from "../drift";
 import {
   type LocalizedOptions,
   localizedStrings,
@@ -136,6 +137,15 @@ export interface PagedTextOptions extends LocalizedOptions<PagedTextStrings> {
   /** What a search found, and which of it the reader is at. */
   hits?: Live<readonly TextSpan[] | undefined>;
   hit?: Live<number | undefined>;
+  /**
+   * Has the text go on by itself, at so many signs a minute: a scroll moves evenly, pages turn. It
+   * waits while the reader touches it, selects words or has a menu open, and stops at the end.
+   */
+  pace?: Live<number | undefined>;
+  /** The same in pixels a second, whatever the letters. */
+  speed?: Live<number | undefined>;
+  /** Has it wait for as long: while the reader's own settings are open. */
+  paused?: Live<boolean | undefined>;
   /** What is read aloud now: the pages follow it, but for a while after the reader turned. */
   spoken?: Live<TextSpan | undefined>;
   label?: Live<string | undefined>;
@@ -148,6 +158,9 @@ export interface PagedTextController extends Controller<PagedTextState> {
   getRevision(): string;
   /** For a runtime to call then, before the paint. */
   rendered(): void;
+  /** Another value each time it is to go on by itself otherwise. */
+  getPacing(): string;
+  setPacing(): void;
   /** Another value each time something else is marked, found or spoken. */
   getPainted(): string;
   paint(): void;
@@ -361,7 +374,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     return low;
   };
   /** The first sign that is read from the edge of the view on: a few looks at the page. */
-  const placeNow = (): TextPlace | undefined => {
+  const placeNow = (page_ = page): TextPlace | undefined => {
     const chapter = getAll()[at];
     const content = contentOf(at);
     if (!chapter || !content) return undefined;
@@ -369,7 +382,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     if (blocks.length === 0) return { chapter: chapter.id };
     const edge = isScroll()
       ? (find("stage")?.getBoundingClientRect().top ?? 0) + 2
-      : content.getBoundingClientRect().left + page * view.width - 1;
+      : content.getBoundingClientRect().left + page_ * view.width - 1;
     const reaches = (box: DOMRect | undefined) =>
       box !== undefined && (isScroll() ? box.bottom > edge : box.left >= edge);
     const index = firstWhere(blocks.length, (each) => {
@@ -385,7 +398,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
         ? 0
         : firstWhere(length, (each) => reaches(boxAt(block, each)));
     // At the very start of a chapter its name is seen as well.
-    const first = page === 0 && index === 0 && offset === 0 && !isScroll();
+    const first = page_ === 0 && index === 0 && offset === 0 && !isScroll();
     return first
       ? { chapter: chapter.id }
       : { chapter: chapter.id, block: id, offset: Math.min(offset, Math.max(0, length - 1)) };
@@ -441,11 +454,22 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
 
   /* Coming to rest. */
   let resting: ReturnType<typeof setTimeout> | undefined;
+  /** In a scroll: how far the line of the place is cut off at the top of the view, in pixels. */
+  let lead = 0;
+  const stand = () => {
+    place = placeNow() ?? place;
+    lead = 0;
+    if (!isScroll() || !place) return;
+    const content = contentOf(at);
+    const block = place.block === undefined ? undefined : content && blockIn(content, place.block);
+    const from = block ? boxAt(block, place.offset ?? 0) : elementOf(at)?.getBoundingClientRect();
+    if (from) lead = (find("stage")?.getBoundingClientRect().top ?? 0) - from.top;
+  };
   const settle = () => {
     clearTimeout(resting);
     resting = undefined;
     if (!root) return;
-    place = placeNow() ?? place;
+    stand();
     tell();
     // Only now the chapter after the next one is rendered: not while a page turns.
     if (store.getState().chapter !== at) updateStore(store, { chapter: at });
@@ -472,7 +496,8 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
       else
         box.scrollTop +=
           (block ? boxAt(block, place?.offset ?? 0).top : element.getBoundingClientRect().top) -
-          edge;
+          edge +
+          lead;
       return;
     }
     if (sent === "end") page = pagesOf(at) - 1;
@@ -484,11 +509,24 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     if (!root) return;
     const first = getAll()[at];
     if (!place && first) place = { chapter: first.id };
-    if (!isScroll()) {
+    if (isScroll()) {
+      // Left from its pages.
+      const track = find("track");
+      if (track?.style.transform) track.style.transform = "";
+      for (const index of [at - 1, at, at + 1]) {
+        const element = elementOf(index);
+        if (element?.style.transform) element.style.transform = "";
+      }
+    } else {
       fit();
       line();
     }
+    // A scroll that moves by itself is taken up where it was.
+    const far = drift.take();
     put();
+    const box = far > 0 && isScroll() ? find("stage") : undefined;
+    if (box) box.scrollTop += far;
+    drift.update();
     const chapter = getAll()[at];
     if (sent === "end" && chapter?.blocks) place = placeNow() ?? place;
     if (chapter?.blocks) sent = undefined;
@@ -498,6 +536,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
   let byHand = Number.NEGATIVE_INFINITY;
   const enter = (index: number, where: "place" | "end") => {
     clearTimeout(resting);
+    lead = 0;
     at = index;
     page = 0;
     sent = where;
@@ -509,6 +548,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     const index = indexOf(to.chapter);
     if (index < 0) return;
     place = to;
+    lead = 0;
     // Near: the row of pages goes there. Another chapter is rendered first.
     if (index === at && root && store.getState().chapter === at && getAll()[at]?.blocks) {
       if (isScroll()) put();
@@ -687,9 +727,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
   };
 
   /* A scroll: the chapter at its top is the one that is read. */
-  const onScroll = () => {
-    clearTimeout(resting);
-    resting = setTimeout(settle, 140);
+  const cross = () => {
     const box = find("stage");
     const element = elementOf(at);
     if (!box || !element || sent) return;
@@ -698,10 +736,80 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     const by = top < from - 1 ? -1 : top >= from + element.offsetHeight ? 1 : 0;
     if (by === 0 || !elementOf(at + by)) return;
     at += by;
-    place = placeNow() ?? place;
+    stand();
     updateStore(store, { chapter: at });
     need();
   };
+  const onScroll = () => {
+    if (drift.isMoving()) return;
+    clearTimeout(resting);
+    resting = setTimeout(settle, 140);
+    cross();
+  };
+
+  /* Going on by itself. */
+  const signsUpTo = (to: TextPlace | undefined) => {
+    let sum = 0;
+    for (const block of getAll()[at]?.blocks ?? []) {
+      if (block.id === to?.block) return sum + (to?.offset ?? 0);
+      sum += signsOf(block);
+    }
+    return to?.block === undefined ? 0 : sum;
+  };
+  /** Pixels a second: as fast as the letters of this chapter are read, whatever their size. */
+  const getSpeed = () => {
+    const speed = live(options.speed);
+    if (speed) return Math.max(1, speed);
+    const pace = live(options.pace);
+    const signs = (getAll()[at]?.blocks ?? []).reduce((sum, block) => sum + signsOf(block), 0);
+    if (!pace || !isScroll()) return undefined;
+    const tall = elementOf(at)?.offsetHeight ?? 0;
+    const height = find("stage")?.clientHeight ?? 0;
+    if (tall === 0 || height === 0) return undefined;
+    // A chapter of pictures says nothing of it.
+    return clamp(((pace / 60) * tall) / Math.max(1, signs), 3, Math.max(3, height / 6));
+  };
+  const drift = createDrift({
+    root: () => root,
+    box: () => find("stage"),
+    moved: () => find("track"),
+    isPaused: () => live(options.paused) ?? false,
+    getSpeed: () => (isScroll() && !isCalm() ? getSpeed() : undefined),
+    getDelay: () => {
+      const pace = live(options.pace);
+      const speed = live(options.speed);
+      if ((!pace && !speed) || (isScroll() && !isCalm())) return undefined;
+      if (isScroll()) {
+        const by = getSpeed();
+        return by && ((find("stage")?.clientHeight ?? 600) * 0.9 * 1000) / by;
+      }
+      if (speed) return Math.max(2000, ((view.height * view.columns) / speed) * 1000);
+      const end =
+        page + 1 < pagesOf(at)
+          ? signsUpTo(placeNow(page + 1))
+          : signsUpTo({ chapter: "", block: "" });
+      return Math.max(
+        2000,
+        (Math.max(0, end - signsUpTo(placeNow())) / Math.max(1, pace ?? 1)) * 60_000,
+      );
+    },
+    step: () => {
+      // One that is still on its way is not turned past.
+      if (getAll()[at]?.blocks) turn(1);
+    },
+    begins: () => {
+      cross();
+      stand();
+      tell();
+    },
+    isComing: () => {
+      if (getAll()[at + 1]) return true;
+      if (!isScroll()) return page + 1 < pagesOf(at);
+      const box = find("stage");
+      return isCalm() && !!box && box.scrollTop + box.clientHeight < box.scrollHeight - 2;
+    },
+    ended: () => options.onPastEnd?.(1),
+  });
 
   /* What is selected. */
   const clearSelection = () => {
@@ -937,6 +1045,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
         { signal },
       );
       held.ownerDocument.addEventListener("selectionchange", onSelection, { signal });
+      drift.listen(signal);
       // Another size of the view, or of the letters (the probe), from wherever that was set.
       const again = () => {
         relayout();
@@ -950,6 +1059,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
       relayout();
       need();
       return () => {
+        drift.stop();
         settle();
         erase();
         life.abort();
@@ -980,6 +1090,9 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
       relayout();
       need();
     },
+    getPacing: () =>
+      [live(options.pace), live(options.speed), live(options.paused), live(options.layout)].join(),
+    setPacing: () => drift.update(),
     getPainted: () =>
       [
         nameOf(live(options.marks)),

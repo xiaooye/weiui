@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated eb343d2530333452
+// @generated 410822d3ac0a8ff2
 import type {
   PagedTextLayout,
   TextChapter,
@@ -38,6 +38,9 @@ export interface PagedTextProps
     | "onMarkPress"
     | "hits"
     | "hit"
+    | "pace"
+    | "speed"
+    | "paused"
     | "spoken"
     | "label"
     | "onMiddle"
@@ -75,6 +78,15 @@ export interface PagedTextProps
   /** What a search found, and which of it the reader is at. */
   hits?: readonly TextSpan[];
   hit?: number;
+  /**
+   * Has the text go on by itself, at so many signs a minute: a scroll moves evenly, pages turn.
+   * It waits while the reader touches it, selects words or has a menu open, and stops at the end.
+   */
+  pace?: number;
+  /** The same in pixels a second, whatever the letters. */
+  speed?: number;
+  /** Has it wait for as long: while the reader's own settings are open. */
+  paused?: boolean;
   /** What is read aloud now: the pages follow it, but for a while after the reader turned. */
   spoken?: TextSpan;
   label?: string;

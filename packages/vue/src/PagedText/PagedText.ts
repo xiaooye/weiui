@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a1ed35f0cd728f2a
+// @generated a6f99dc573d5cd06
 import {
   createPagedTextController,
   type PagedTextController,
@@ -59,6 +59,16 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
     /** What a search found, and which of it the reader is at. */
     hits: { type: Array as PropType<readonly TextSpan[]> },
     hit: Number,
+    /**
+     * Has the text go on by itself, at so many signs a minute: a scroll moves evenly, pages turn.
+     * It waits while the reader touches it, selects words or has a menu open, and stops at the
+     * end.
+     */
+    pace: Number,
+    /** The same in pixels a second, whatever the letters. */
+    speed: Number,
+    /** Has it wait for as long: while the reader's own settings are open. */
+    paused: Boolean,
     /** What is read aloud now: the pages follow it, but for a while after the reader turned. */
     spoken: { type: Object as PropType<TextSpan> },
     label: String,
@@ -135,6 +145,9 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
         },
         hits: () => props.hits,
         hit: () => props.hit,
+        pace: () => props.pace,
+        speed: () => props.speed,
+        paused: () => props.paused,
         spoken: () => props.spoken,
         label: () => props.label,
         locale: () => env().locale,
@@ -149,6 +162,10 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
     useSync(
       () => binding.read().getRevision(),
       () => binding.read().rendered(),
+    );
+    useSync(
+      () => binding.read().getPacing(),
+      () => binding.read().setPacing(),
     );
     useSync(
       () => binding.read().getPainted(),

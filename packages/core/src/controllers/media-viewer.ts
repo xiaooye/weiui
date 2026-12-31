@@ -7,6 +7,7 @@
  * to, and never for a move. Where the picture rests, CSS brings it there (`data-glide`).
  */
 import { partSelector, semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import { createDrift } from "../drift";
 import {
   type LocalizedOptions,
   localized,
@@ -109,6 +110,13 @@ export interface MediaViewerOptions extends LocalizedOptions<MediaViewerStrings>
    * it is given, Page Up, Page Down and Space go as far. @default 0.85
    */
   stripStep?: Live<number | undefined>;
+  /**
+   * Has a strip go on by itself, at so many pixels a second. It waits while the reader touches it,
+   * has a menu or the grid open, and stops at the end.
+   */
+  stripSpeed?: Live<number | undefined>;
+  /** Has the strip and the slideshow wait for as long. */
+  paused?: Live<boolean | undefined>;
   /** Whether the grid of all pictures shows. */
   defaultOverview?: boolean;
   overview?: () => boolean | undefined;
@@ -163,6 +171,9 @@ export interface MediaViewerController extends Controller<MediaViewerState> {
   /** The picture looked at, alone in a list: none of an empty viewer. */
   getCurrent(): readonly ViewerPage[];
   isFailed(page: ViewerPage): boolean;
+  /** Another value each time it is to go on by itself otherwise. */
+  getPacing(): string;
+  setPacing(): void;
   isOverview(): boolean;
   setOverview(overview: boolean): void;
   /** For a runtime to call with the grid of all pictures while that shows. */
@@ -450,7 +461,15 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
   let timer: ReturnType<typeof setTimeout> | undefined;
   const wind = () => {
     clearTimeout(timer);
-    if (!root || !isPlaying() || root.ownerDocument.hidden || isLarge() || fingers.size > 0) return;
+    if (
+      !root ||
+      !isPlaying() ||
+      root.ownerDocument.hidden ||
+      live(options.paused) ||
+      isLarge() ||
+      fingers.size > 0
+    )
+      return;
     timer = setTimeout(
       () => {
         if (canTurn(1)) turn(1);
@@ -893,6 +912,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     const strip = find("stage");
     const column = find("column");
     if (!strip || !column) return;
+    drift.stop();
     column.style.transform = "";
     const scale = clamp(round(wanted * 100) / 100, 0.5, STRIP_MOST);
     const old = column.getBoundingClientRect();
@@ -913,6 +933,27 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       easing: EASE,
     });
   };
+
+  const drift = createDrift({
+    root: () => root,
+    box: () => find("stage"),
+    moved: () => find("column"),
+    isPaused: () => (live(options.paused) ?? false) || isOverview() || leaving,
+    getSpeed: () => (isStrip() && !isCalm() ? live(options.stripSpeed) || undefined : undefined),
+    getDelay: () => {
+      const speed = isStrip() && isCalm() ? live(options.stripSpeed) : undefined;
+      return speed
+        ? ((stage.height || 800) * (live(options.stripStep) ?? 0.85) * 1000) / speed
+        : undefined;
+    },
+    step: () => stepStrip(1),
+    begins: () => {},
+    isComing: () => {
+      const strip = find("stage");
+      return isCalm() && !!strip && strip.scrollTop + strip.clientHeight < strip.scrollHeight - 2;
+    },
+    ended: () => options.onPastEnd?.(1),
+  });
 
   /* The grid of all pictures: rows of one height, of which only those near its view are there. */
   let grid: HTMLElement | undefined;
@@ -1127,7 +1168,9 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       const sizes = view.ResizeObserver
         ? new view.ResizeObserver(() => {
             if (isStrip()) {
+              drift.stop();
               toPicture(true);
+              drift.update();
               return;
             }
             measure();
@@ -1141,6 +1184,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
           })
         : undefined;
       if (pictures) sizes?.observe(pictures);
+      drift.listen(signal);
       if (!held.contains(held.ownerDocument.activeElement)) held.focus({ preventScroll: true });
       measure();
       rest();
@@ -1149,6 +1193,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       arrive();
       wind();
       return () => {
+        drift.stop();
         life.abort();
         sizes?.disconnect();
         lines?.disconnect();
@@ -1177,9 +1222,13 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       }
       if (isStrip()) {
         rest();
-        if (sent) toPicture(false);
+        if (sent) {
+          drift.stop();
+          toPicture(false);
+        }
         sent = false;
         watchStrip();
+        drift.update();
       } else {
         lines?.disconnect();
         if (stage.width === 0) measure();
@@ -1231,6 +1280,12 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       return page ? [page] : [];
     },
     isFailed: ({ item }) => failed.has(item.id),
+    getPacing: () =>
+      [live(options.stripSpeed), live(options.paused), getLayout(), isOverview()].join(),
+    setPacing: () => {
+      drift.update();
+      wind();
+    },
     isOverview,
     setOverview,
     observeOverview: (element) => {

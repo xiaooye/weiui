@@ -12301,6 +12301,22 @@
               "fieldName": "stripStep"
             },
             {
+              "name": "strip-speed",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Has a strip go on by itself, at so many pixels a second. It waits while the reader touches it, has a menu or the grid open, and stops at the end.",
+              "fieldName": "stripSpeed"
+            },
+            {
+              "name": "paused",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Has the strip and the slideshow wait for as long.",
+              "fieldName": "paused"
+            },
+            {
               "name": "preload",
               "type": {
                 "text": "number"
@@ -12454,6 +12470,24 @@
               "description": "How far a press at a side scrolls a strip, as a share of the view: 0.5 for half a screen. Where it is given, Page Up, Page Down and Space go as far.",
               "default": "0.85",
               "attribute": "strip-step"
+            },
+            {
+              "kind": "field",
+              "name": "stripSpeed",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Has a strip go on by itself, at so many pixels a second. It waits while the reader touches it, has a menu or the grid open, and stops at the end.",
+              "attribute": "strip-speed"
+            },
+            {
+              "kind": "field",
+              "name": "paused",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Has the strip and the slideshow wait for as long.",
+              "attribute": "paused"
             },
             {
               "kind": "field",
@@ -13267,6 +13301,30 @@
               "fieldName": "hit"
             },
             {
+              "name": "pace",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Has the text go on by itself, at so many signs a minute: a scroll moves evenly, pages turn. It waits while the reader touches it, selects words or has a menu open, and stops at the end.",
+              "fieldName": "pace"
+            },
+            {
+              "name": "speed",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The same in pixels a second, whatever the letters.",
+              "fieldName": "speed"
+            },
+            {
+              "name": "paused",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Has it wait for as long: while the reader's own settings are open.",
+              "fieldName": "paused"
+            },
+            {
               "name": "label",
               "type": {
                 "text": "string | undefined"
@@ -13419,6 +13477,33 @@
                 "text": "number | undefined"
               },
               "attribute": "hit"
+            },
+            {
+              "kind": "field",
+              "name": "pace",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Has the text go on by itself, at so many signs a minute: a scroll moves evenly, pages turn. It waits while the reader touches it, selects words or has a menu open, and stops at the end.",
+              "attribute": "pace"
+            },
+            {
+              "kind": "field",
+              "name": "speed",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The same in pixels a second, whatever the letters.",
+              "attribute": "speed"
+            },
+            {
+              "kind": "field",
+              "name": "paused",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Has it wait for as long: while the reader's own settings are open.",
+              "attribute": "paused"
             },
             {
               "kind": "field",

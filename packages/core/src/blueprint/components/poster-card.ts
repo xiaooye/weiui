@@ -76,6 +76,8 @@ export const posterCard = blueprint({
   },
   parts: {
     PosterCard: {
+      childrenDescription:
+        "Quiet lines under the title, each child one of them: an author, when it is on, what is left to see.",
       description:
         "An upright cover that fills its frame, or one drawn from its title, with the title on or below it. A press anywhere on it is that of its title; one on the cover can be the `action`'s.",
       tag: "div",
@@ -90,9 +92,12 @@ export const posterCard = blueprint({
         { class: "wui-list-item--current", when: prop("current") },
         { class: "wui-poster-card--on", when: eq(prop("titleAt"), "on") },
         { class: "wui-poster-card--pictured", when: slotted("picture") },
+        { class: "wui-poster-card--stills", when: slotted("stills") },
+        { class: "wui-poster-card--acting", when: prop("showAction") },
       ],
       style: {
         "--wui-poster-card-ratio": prop("ratio"),
+        "--wui-poster-card-title-room": prop("titleRoom"),
         "--wui-poster-card-hue": core("nameHueOf", fallback(prop("title"), "")),
       },
       props: {
@@ -103,6 +108,16 @@ export const posterCard = blueprint({
           hostName: "poster-card-title",
         },
         titleLines: { type: "number", default: 2, description: "The most lines the title takes." },
+        titleRoom: {
+          type: "number",
+          description:
+            "The lines kept for the title, whether it takes them: covers beside each other end level.",
+        },
+        showAction: {
+          type: "boolean",
+          description:
+            "Its `action` is always seen, not only under a pointer or with the focus: a touch screen then says what a press on the cover does.",
+        },
         titleAt: {
           type: { oneOf: ["below", "on"] },
           default: "below",
@@ -118,6 +133,10 @@ export const posterCard = blueprint({
       },
       events: ["select"],
       effects: [
+        {
+          while: slotted("stills"),
+          run: core("watchStills", element("stills"), element("self")),
+        },
         { while: prop("selected"), beforePaint: true, run: call("markSelected", element("self")) },
       ],
       children: [
@@ -145,6 +164,15 @@ export const posterCard = blueprint({
         when(slotted("picture"), [
           el("div", { class: ["wui-poster-card__picture"], children: [slot({ name: "picture" })] }),
         ]),
+        // Swiped through by a finger, and shown one after the other as a mouse goes across.
+        when(slotted("stills"), [
+          el("div", {
+            ref: "stills",
+            class: ["wui-poster-card__stills"],
+            attrs: { tabIndex: -1 },
+            children: [slot({ name: "stills" })],
+          }),
+        ]),
         when(or(slotted("badge"), defined(prop("badge"))), [
           el("div", {
             class: ["wui-poster-card__badge"],
@@ -166,6 +194,17 @@ export const posterCard = blueprint({
         when(slotted("action"), [
           el("div", { class: ["wui-poster-card__action"], children: [slot({ name: "action" })] }),
         ]),
+        // Buttons at the cover's lower end that are always seen: stills, a trailer.
+        when(slotted("controls"), [
+          el("div", {
+            class: ["wui-poster-card__controls"],
+            children: [slot({ name: "controls" })],
+          }),
+        ]),
+        when(slotted("aside"), [
+          el("div", { class: ["wui-poster-card__aside"], children: [slot({ name: "aside" })] }),
+        ]),
+        when(slotted(), [el("div", { class: ["wui-poster-card__lines"], children: [slot()] })]),
         when(defined(prop("description")), [
           el("div", {
             class: ["wui-poster-card__description"],

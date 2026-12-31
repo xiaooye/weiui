@@ -867,6 +867,8 @@ import { Button, Image, PosterCard } from "@weiui/react";
 
 按任意处等于按标题。给了 `action` 后，按封面触发这个操作；按钮在鼠标悬停或获得焦点时才显示。`trailing` 放菜单按钮，`titleAt="on"` 把标题放在封面上，`ratio` 改变形状。图片加载失败时不要传 `picture`。
 
+触屏没有悬停，加 `showAction` 让操作按钮一直显示。`controls` 放封面右下角常驻的按钮，`aside` 放在标题行末尾（评分、新标记），子内容是标题下的小字，每个子元素占一行（作者、播出时间、进度）。`stills` 放几张剧照：手指左右滑动，鼠标横移时逐张切换，按下时仍触发封面的操作。`titleRoom` 给标题预留行数，让同一排等高。
+
 ### PosterCard 属性
 
 <ApiReference component="PosterCard" />
@@ -963,7 +965,7 @@ import { Dialog, DialogContent, MediaViewer } from "@weiui/react";
 
 ### 排法
 
-`single` 逐张翻看；`spread` 两页并排，横图单独占一屏，加 `coverAlone` 后封面也单独显示；`strip` 上下相连，直接滚动。`rtl` 从右往左翻。长条的宽度用 `--wui-media-viewer-column` 设置，图间距用 `--wui-media-viewer-row-gap`。
+`single` 逐张翻看；`spread` 两页并排，横图单独占一屏，加 `coverAlone` 后封面也单独显示；`strip` 上下相连，直接滚动。`rtl` 从右往左翻。长条的宽度用 `--wui-media-viewer-column` 设置，图间距用 `--wui-media-viewer-row-gap`。`stripSpeed` 让长条每秒移动若干像素，暂停规则与 [PagedText](#pagedtext) 的自动阅读相同，`paused` 也会暂停幻灯片。
 
 `panes` 把 `single` 的一页分成几格按阅读顺序看：`halves` 只分横图的左右两半，`rows` 分上下，`quarters` 分四格。长条可以双指、双击或 Ctrl 加滚轮放宽，手指下的位置不动，宽度倍数是 `scale`。`stripStep={0.5}` 让两侧单击和 Page Down 每次滚半屏。`pages` 显示打开全部图片网格的按钮，网格是否打开由 `overview` 决定。
 
@@ -1026,6 +1028,10 @@ import { PagedText } from "@weiui/react";
 ### 阅读位置
 
 位置由章节、段落和段内第几个字组成，与字号无关。读者停下时 `onPlaceChange` 给出位置，保存后下次用 `defaultPlace` 传回即可。`onProgress` 给出页码、本章读到的比例和剩余字数。ref 上有 `goTo(place)`、`goToShare(chapter, share)` 和 `turn(1)`。
+
+### 自动阅读
+
+`pace`（每分钟字数）让正文自己往下走：滚动时匀速移动，分页时按每页字数翻页。`speed` 改用每秒像素。手指按住、选中文字、打开菜单或切到后台时会暂停，结束后继续；自己滚动或按键后等 1.2 秒再走。`paused` 由应用控制暂停。它会跨章，到全书末尾停下并调用 `onPastEnd(1)`。系统设为减少动态效果时改为按屏翻动。
 
 ### 划线、搜索与朗读
 

@@ -136,6 +136,10 @@ const placementExceptions = new Map([
   ["react/headless:UseLyricsOptions.position", "a time, in seconds"],
   ["react/headless:UseMediaBarOptions.position", "a time, in seconds"],
   ["react:DrawerProps.anchor", "the element it stands by, not where"],
+  ["react/headless:UseDrawerOptions.anchor", "the element it stands by, not where"],
+  ["core:Drawer.anchor", "the element it stands by, not where"],
+  ["core:MediaBar.position", "a time, in seconds"],
+  ["core:Lyrics.position", "a time, in seconds"],
   // Where the toasts stack: a corner or edge of the viewport, not a side of an anchor.
   ["core:Toaster.position", "a viewport corner"],
   ["react:ToasterProps.position", "a viewport corner"],

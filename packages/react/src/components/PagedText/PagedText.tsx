@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 37c5f5b009708d88
+// @generated 268256089812c08b
 "use client";
 import {
   type PagedTextController,
@@ -22,7 +22,7 @@ import {
   useRef,
 } from "react";
 import { usePagedText } from "../../headless/components/PagedText/use-paged-text";
-import { useFollowingBeforePaint } from "../../headless/hooks/use-page";
+import { useFollowing, useFollowingBeforePaint } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs, refWith } from "../../headless/utils/merge-refs";
 import { SlotContent } from "../../headless/utils/slot-content";
@@ -61,8 +61,11 @@ export interface PagedTextProps
     | "onPastEnd"
     | "onPlaceChange"
     | "onProgress"
+    | "pace"
+    | "paused"
     | "picture"
     | "selection"
+    | "speed"
     | "spoken"
     | "tapZones"
   > {
@@ -97,6 +100,15 @@ export interface PagedTextProps
   /** What a search found, and which of it the reader is at. */
   hits?: readonly TextSpan[];
   hit?: number;
+  /**
+   * Has the text go on by itself, at so many signs a minute: a scroll moves evenly, pages turn. It
+   * waits while the reader touches it, selects words or has a menu open, and stops at the end.
+   */
+  pace?: number;
+  /** The same in pixels a second, whatever the letters. */
+  speed?: number;
+  /** Has it wait for as long: while the reader's own settings are open. */
+  paused?: boolean;
   /** What is read aloud now: the pages follow it, but for a while after the reader turned. */
   spoken?: TextSpan;
   label?: string;
@@ -193,6 +205,9 @@ export const PagedText = /* @__PURE__ */ Object.assign(
       onMarkPress,
       hits,
       hit,
+      pace,
+      speed,
+      paused = false,
       spoken,
       label,
       onMiddle,
@@ -226,6 +241,9 @@ export const PagedText = /* @__PURE__ */ Object.assign(
       onMarkPress,
       hits,
       hit,
+      pace,
+      speed,
+      paused,
       spoken,
       label,
     });
@@ -235,8 +253,10 @@ export const PagedText = /* @__PURE__ */ Object.assign(
     }, [controller]);
     const effect1 = controller.getRevision();
     useFollowingBeforePaint(effect1, () => controller.rendered());
-    const effect2 = controller.getPainted();
-    useFollowingBeforePaint(effect2, () => controller.paint());
+    const effect2 = controller.getPacing();
+    useFollowing(effect2, () => controller.setPacing());
+    const effect3 = controller.getPainted();
+    useFollowingBeforePaint(effect3, () => controller.paint());
     const handleRef = useMemo(
       () =>
         refWith<

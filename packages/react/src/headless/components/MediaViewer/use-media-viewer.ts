@@ -31,6 +31,10 @@ export interface UseMediaViewerOptions {
   onScaleChange?: (scale: number) => void;
   /** How far a press at a side scrolls a strip, as a share of the view. @default 0.85 */
   stripStep?: number;
+  /** Has a strip go on by itself, at so many pixels a second. */
+  stripSpeed?: number;
+  /** Has the strip and the slideshow wait for as long. */
+  paused?: boolean;
   defaultOverview?: boolean;
   /** Whether the grid of all pictures shows. */
   overview?: boolean;
@@ -83,6 +87,8 @@ export function useMediaViewer(options: UseMediaViewerOptions): MediaViewerContr
       scale: () => latest.current.scale,
       onScaleChange: (scale) => latest.current.onScaleChange?.(scale),
       stripStep: () => latest.current.stripStep,
+      stripSpeed: () => latest.current.stripSpeed,
+      paused: () => latest.current.paused,
       defaultOverview: options.defaultOverview,
       overview: () => latest.current.overview,
       onOverviewChange: (overview) => latest.current.onOverviewChange?.(overview),

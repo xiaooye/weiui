@@ -93,6 +93,8 @@ export const mediaViewer = blueprint({
     panes: asProp(),
     scale: asModel(),
     stripStep: asProp(),
+    stripSpeed: asProp(),
+    paused: asProp(),
     overview: asModel({ current: call("isOverview") }),
     playing: asModel({ current: call("isPlaying") }),
     interval: asProp(),
@@ -135,6 +137,7 @@ export const mediaViewer = blueprint({
       effects: [
         { while: true, beforePaint: true, run: call("observe", element("self")) },
         { follows: call("getRevision"), beforePaint: true, run: call("rendered") },
+        { follows: call("getPacing"), run: call("setPacing") },
         {
           while: call("isOverview"),
           beforePaint: true,

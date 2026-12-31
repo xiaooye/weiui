@@ -199,11 +199,6 @@ export const EXCEPTIONS = [
     evidence: "packages/core/src/blueprint/components/form.ts",
   },
   {
-    class: "wui-menu__content",
-    reason: HOOK,
-    evidence: "packages/core/src/blueprint/components/menu.ts",
-  },
-  {
     class: "wui-menu__trigger",
     reason: HOOK,
     evidence: "packages/core/src/blueprint/components/menu.ts",

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0f1d37647f229379
+// @generated d431594c283e32af
 "use client";
 import type {
   MediaViewerController,
@@ -18,7 +18,7 @@ import {
   useRef,
 } from "react";
 import { useMediaViewer } from "../../headless/components/MediaViewer/use-media-viewer";
-import { useFollowingBeforePaint } from "../../headless/hooks/use-page";
+import { useFollowing, useFollowingBeforePaint } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs, refWith } from "../../headless/utils/merge-refs";
 import { SlotContent } from "../../headless/utils/slot-content";
@@ -62,6 +62,7 @@ export interface MediaViewerProps
     | "overview"
     | "pages"
     | "panes"
+    | "paused"
     | "playing"
     | "preload"
     | "rail"
@@ -69,6 +70,7 @@ export interface MediaViewerProps
     | "scale"
     | "scrubber"
     | "slideshow"
+    | "stripSpeed"
     | "stripStep"
     | "tapSides"
   > {
@@ -99,6 +101,13 @@ export interface MediaViewerProps
    * it is given, Page Up, Page Down and Space go as far.
    */
   stripStep?: number;
+  /**
+   * Has a strip go on by itself, at so many pixels a second. It waits while the reader touches it,
+   * has a menu or the grid open, and stops at the end.
+   */
+  stripSpeed?: number;
+  /** Has the strip and the slideshow wait for as long. */
+  paused?: boolean;
   /**
    * The owner's overview, while it holds one: shown as given, and changes are only reported. With
    * `onOverviewChange`, the owner holds it.
@@ -317,6 +326,8 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
       scale,
       defaultScale = 1,
       stripStep = 0.85,
+      stripSpeed,
+      paused = false,
       overview,
       defaultOverview = false,
       preload = 1,
@@ -362,6 +373,8 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
       defaultScale,
       onScaleChange,
       stripStep,
+      stripSpeed,
+      paused,
       overview,
       defaultOverview,
       onOverviewChange,
@@ -383,12 +396,14 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
     }, [controller]);
     const effect1 = controller.getRevision();
     useFollowingBeforePaint(effect1, () => controller.rendered());
-    const effect2 = controller.isOverview();
+    const effect2 = controller.getPacing();
+    useFollowing(effect2, () => controller.setPacing());
+    const effect3 = controller.isOverview();
     useLayoutEffect(() => {
-      if (!effect2) return undefined;
+      if (!effect3) return undefined;
       const release: unknown = controller.observeOverview(overviewRef.current);
       return typeof release === "function" ? (release as () => void) : undefined;
-    }, [controller, effect2]);
+    }, [controller, effect3]);
     const handleRef = useMemo(
       () =>
         refWith<HTMLDivElement, Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close">>(

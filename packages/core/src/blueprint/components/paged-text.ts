@@ -55,6 +55,9 @@ export const pagedText = blueprint({
     onMarkPress: asProp({ event: "mark-press" }),
     hits: asProp(),
     hit: asProp(),
+    pace: asProp(),
+    speed: asProp(),
+    paused: asProp(),
     spoken: asProp(),
     label: asProp(),
   },
@@ -71,6 +74,7 @@ export const pagedText = blueprint({
       effects: [
         { while: true, beforePaint: true, run: call("observe", element("self")) },
         { follows: call("getRevision"), beforePaint: true, run: call("rendered") },
+        { follows: call("getPacing"), run: call("setPacing") },
         { follows: call("getPainted"), beforePaint: true, run: call("paint") },
       ],
       children: [

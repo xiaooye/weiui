@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/paged-text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 80ef921d82a44f3b -->
+<!-- @generated ebd858341999da40 -->
 <!--
 @component
 A long text to read, a chapter at a time, as pages, as two side by side or as one scroll. The place of the reader is kept through every change of its letters or its size.
@@ -31,6 +31,9 @@ let {
   onMarkPress,
   hits,
   hit,
+  pace,
+  speed,
+  paused = false,
   spoken,
   label,
   onMiddle,
@@ -73,6 +76,9 @@ const binding = bindController(() =>
     },
     hits: () => hits,
     hit: () => hit,
+    pace: () => pace,
+    speed: () => speed,
+    paused: () => paused,
     spoken: () => spoken,
     label: () => label,
     locale: () => env().locale,
@@ -87,6 +93,10 @@ whileOn(
 useSync(
   () => binding.controller.getRevision(),
   () => binding.controller.rendered(),
+);
+useSync(
+  () => binding.controller.getPacing(),
+  () => binding.controller.setPacing(),
 );
 useSync(
   () => binding.controller.getPainted(),

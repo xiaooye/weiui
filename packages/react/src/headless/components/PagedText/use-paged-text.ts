@@ -43,6 +43,12 @@ export interface UsePagedTextOptions {
   hits?: readonly TextSpan[];
   /** Which of `hits` the reader is at. */
   hit?: number;
+  /** Has the text go on by itself, at so many signs a minute. */
+  pace?: number;
+  /** The same in pixels a second. */
+  speed?: number;
+  /** Has it wait for as long. */
+  paused?: boolean;
   /** What is read aloud now. */
   spoken?: TextSpan;
   label?: string;
@@ -81,6 +87,9 @@ export function usePagedText(options: UsePagedTextOptions): PagedTextController 
       },
       hits: () => latest.current.hits,
       hit: () => latest.current.hit,
+      pace: () => latest.current.pace,
+      speed: () => latest.current.speed,
+      paused: () => latest.current.paused,
       spoken: () => latest.current.spoken,
       label: () => latest.current.label,
     }),

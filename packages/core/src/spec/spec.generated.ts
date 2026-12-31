@@ -7001,6 +7001,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
           "How far a press at a side scrolls a strip, as a share of the view: 0.5 for half a screen. Where it is given, Page Up, Page Down and Space go as far.",
       },
       {
+        name: "stripSpeed",
+        type: "Live<number | undefined>",
+        optional: true,
+        description:
+          "Has a strip go on by itself, at so many pixels a second. It waits while the reader touches it, has a menu or the grid open, and stops at the end.",
+      },
+      {
+        name: "paused",
+        type: "Live<boolean | undefined>",
+        optional: true,
+        description: "Has the strip and the slideshow wait for as long.",
+      },
+      {
         name: "defaultOverview",
         type: "boolean",
         optional: true,
@@ -7114,6 +7127,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "The picture looked at, alone in a list: none of an empty viewer.",
       },
       { name: "isFailed" },
+      {
+        name: "getPacing",
+        description: "Another value each time it is to go on by itself otherwise.",
+      },
+      { name: "setPacing" },
       { name: "isOverview" },
       { name: "setOverview" },
       {
@@ -8756,6 +8774,25 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       { name: "hit", type: "Live<number | undefined>", optional: true },
       {
+        name: "pace",
+        type: "Live<number | undefined>",
+        optional: true,
+        description:
+          "Has the text go on by itself, at so many signs a minute: a scroll moves evenly, pages turn. It waits while the reader touches it, selects words or has a menu open, and stops at the end.",
+      },
+      {
+        name: "speed",
+        type: "Live<number | undefined>",
+        optional: true,
+        description: "The same in pixels a second, whatever the letters.",
+      },
+      {
+        name: "paused",
+        type: "Live<boolean | undefined>",
+        optional: true,
+        description: "Has it wait for as long: while the reader's own settings are open.",
+      },
+      {
         name: "spoken",
         type: "Live<TextSpan | undefined>",
         optional: true,
@@ -8788,6 +8825,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "Another value each time the text on the page, or how it is set, is another.",
       },
       { name: "rendered", description: "For a runtime to call then, before the paint." },
+      {
+        name: "getPacing",
+        description: "Another value each time it is to go on by itself otherwise.",
+      },
+      { name: "setPacing" },
       {
         name: "getPainted",
         description: "Another value each time something else is marked, found or spoken.",

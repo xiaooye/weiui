@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 31724571e4f9c1da
+// @generated bc571d2bb71f60e5
 import type { MediaViewerItem, MediaViewerLayout, MediaViewerPanes, ViewerPage } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -22,6 +22,8 @@ export interface MediaViewerProps
     | "scale"
     | "defaultScale"
     | "stripStep"
+    | "stripSpeed"
+    | "paused"
     | "overview"
     | "defaultOverview"
     | "preload"
@@ -73,6 +75,13 @@ export interface MediaViewerProps
    * Where it is given, Page Up, Page Down and Space go as far.
    */
   stripStep?: number;
+  /**
+   * Has a strip go on by itself, at so many pixels a second. It waits while the reader touches
+   * it, has a menu or the grid open, and stops at the end.
+   */
+  stripSpeed?: number;
+  /** Has the strip and the slideshow wait for as long. */
+  paused?: boolean;
   /**
    * The owner's overview, while it holds one: shown as given, and changes are only reported.
    * `bind:overview`.

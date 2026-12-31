@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 60a29e3c2967871e -->
+<!-- @generated 3e7ddbac38f970f8 -->
 <!--
 @component
 Pictures as large as the window: fingers, wheel and keys make one larger, move it, turn to the next and pull it away. It stands in a Dialog of `size="screen"`.
@@ -24,6 +24,8 @@ let {
   scale = $bindable(),
   defaultScale = 1,
   stripStep = 0.85,
+  stripSpeed,
+  paused = false,
   overview = $bindable(),
   defaultOverview = false,
   preload = 1,
@@ -93,6 +95,8 @@ const binding = bindController(() =>
       onScaleChange?.(value);
     },
     stripStep: () => stripStep,
+    stripSpeed: () => stripSpeed,
+    paused: () => paused,
     overview: () => overviewModel.current,
     defaultOverview: defaultOverview,
     onOverviewChange: (next) => {
@@ -133,6 +137,10 @@ whileOn(
 useSync(
   () => binding.controller.getRevision(),
   () => binding.controller.rendered(),
+);
+useSync(
+  () => binding.controller.getPacing(),
+  () => binding.controller.setPacing(),
 );
 whileOn(
   () => binding.controller.isOverview(),

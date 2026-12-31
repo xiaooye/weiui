@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 33aa60f0aed185bd
+// @generated c346fdf550faf0a9
 import {
   createMediaViewerController,
   type MediaViewerController,
@@ -52,6 +52,13 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
      * Where it is given, Page Up, Page Down and Space go as far.
      */
     stripStep: { type: Number, default: 0.85 },
+    /**
+     * Has a strip go on by itself, at so many pixels a second. It waits while the reader touches
+     * it, has a menu or the grid open, and stops at the end.
+     */
+    stripSpeed: Number,
+    /** Has the strip and the slideshow wait for as long. */
+    paused: Boolean,
     /**
      * The owner's overview, while it holds one: shown as given, and changes are only reported.
      * `v-model:overview`.
@@ -220,6 +227,8 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
         defaultScale: props.defaultScale,
         onScaleChange: (value) => emit("update:scale", value),
         stripStep: () => props.stripStep,
+        stripSpeed: () => props.stripSpeed,
+        paused: () => props.paused,
         overview: () => props.overview,
         defaultOverview: props.defaultOverview,
         onOverviewChange: (value) => emit("update:overview", value),
@@ -252,6 +261,10 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
     useSync(
       () => binding.read().getRevision(),
       () => binding.read().rendered(),
+    );
+    useSync(
+      () => binding.read().getPacing(),
+      () => binding.read().setPacing(),
     );
     whileOn(
       () => binding.read().isOverview(),

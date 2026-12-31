@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 279fe6d896ebb44e
+// @generated aa29eb6163e7d3c3
 import {
   type PagedTextController,
   type PagedTextLayout,
@@ -495,6 +495,9 @@ const family: Family = {
       onMarkPress: [16],
       hits: [24],
       hit: [4],
+      pace: [4],
+      speed: [4],
+      paused: [1, false],
       spoken: [16],
       label: [2],
       content: [16],
@@ -506,6 +509,7 @@ const family: Family = {
         [
           { w: () => true, run: (x: X) => x.c.observe?.(x.n.o) },
           { f: (x: X) => x.c.getRevision?.(), run: (x: X) => x.c.rendered?.() },
+          { f: (x: X) => x.c.getPacing?.(), run: (x: X) => x.c.setPacing?.() },
           { f: (x: X) => x.c.getPainted?.(), run: (x: X) => x.c.paint?.() },
         ],
       ],
@@ -612,6 +616,9 @@ const family: Family = {
       },
       hits: () => x.p("hits"),
       hit: () => x.p("hit"),
+      pace: () => x.p("pace"),
+      speed: () => x.p("speed"),
+      paused: () => x.p("paused"),
       spoken: () => x.p("spoken"),
       label: () => x.p("label"),
       locale: () => locale(x.s.h),
@@ -672,6 +679,18 @@ export class WuiPagedTextElement extends WuiElement<WuiPagedTextEventMap> {
   declare hits: readonly TextSpan[] | undefined;
 
   declare hit: number | undefined;
+
+  /**
+   * Has the text go on by itself, at so many signs a minute: a scroll moves evenly, pages turn.
+   * It waits while the reader touches it, selects words or has a menu open, and stops at the end.
+   */
+  declare pace: number | undefined;
+
+  /** The same in pixels a second, whatever the letters. */
+  declare speed: number | undefined;
+
+  /** Has it wait for as long: while the reader's own settings are open. */
+  declare paused: boolean;
 
   /** What is read aloud now: the pages follow it, but for a while after the reader turned. */
   declare spoken: TextSpan | undefined;

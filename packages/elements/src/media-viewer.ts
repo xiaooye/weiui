@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c3e5f5b7fcccd4bc
+// @generated 38dd488d54757712
 import {
   type MediaViewerController,
   type MediaViewerItem,
@@ -731,6 +731,8 @@ const family: Family = {
       panes: [2],
       defaultScale: [4, 1, undefined, "scale"],
       stripStep: [4, 0.85],
+      stripSpeed: [4],
+      paused: [1, false],
       defaultOverview: [1, false, undefined, "overview"],
       preload: [4, 1],
       defaultPlaying: [1, false, undefined, "playing"],
@@ -756,6 +758,7 @@ const family: Family = {
         [
           { w: () => true, run: (x: X) => x.c.observe?.(x.n.o) },
           { f: (x: X) => x.c.getRevision?.(), run: (x: X) => x.c.rendered?.() },
+          { f: (x: X) => x.c.getPacing?.(), run: (x: X) => x.c.setPacing?.() },
           {
             w: (x: X) => x.c.isOverview?.(),
             run: (x: X) => x.c.observeOverview?.(x.ref("overview")),
@@ -855,6 +858,8 @@ const family: Family = {
       defaultScale: x.p("defaultScale"),
       onScaleChange: (v: unknown) => ch(x.s, undefined, "scale", v),
       stripStep: () => x.p("stripStep"),
+      stripSpeed: () => x.p("stripSpeed"),
+      paused: () => x.p("paused"),
       overview: () => ov(x.s, "overview"),
       defaultOverview: x.p("defaultOverview"),
       onOverviewChange: (v: unknown) => ch(x.s, undefined, "overview", v),
@@ -913,6 +918,15 @@ export class WuiMediaViewerElement extends WuiElement<WuiMediaViewerEventMap> {
    * Where it is given, Page Up, Page Down and Space go as far.
    */
   declare stripStep: number;
+
+  /**
+   * Has a strip go on by itself, at so many pixels a second. It waits while the reader touches
+   * it, has a menu or the grid open, and stops at the end.
+   */
+  declare stripSpeed: number | undefined;
+
+  /** Has the strip and the slideshow wait for as long. */
+  declare paused: boolean;
 
   /** How many pictures or spreads on either side are loaded ahead; 0 for none. */
   declare preload: number;

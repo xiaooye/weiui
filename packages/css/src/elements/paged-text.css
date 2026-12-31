@@ -174,13 +174,11 @@
   }
   .wui-paged-text[data-layout="scroll"] .wui-paged-text__track {
     position: static;
-    transform: none !important;
     will-change: auto;
   }
   .wui-paged-text[data-layout="scroll"] .wui-paged-text__chapter {
     position: relative;
     inset: auto;
-    transform: none !important;
     padding: 2rem var(--wui-spacing-5);
   }
   .wui-paged-text[data-layout="scroll"] .wui-paged-text__content {

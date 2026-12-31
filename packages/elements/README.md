@@ -1391,7 +1391,7 @@ walks.
 
 - The element is MediaViewer's root (`div` in other runtimes).
 - Written by the element as needed: `<div data-part="backdrop" class="wui-media-viewer__backdrop">`, `<div data-part="space" class="wui-media-viewer__space">`, `<span class="wui-media-viewer__count">`, `<button data-part="pages" class="wui-media-viewer__button">`, `<button data-part="play" class="wui-media-viewer__button">`, `<button data-part="close" class="wui-media-viewer__button">`, `<button data-part="previous" class="wui-media-viewer__button wui-media-viewer__turn">`, `<button data-part="next" class="wui-media-viewer__button wui-media-viewer__turn wui-media-viewer__turn--next">`, `<div class="wui-media-viewer__rail">`, `<input data-part="scrub" class="wui-media-viewer__scrub">`.
-- Attributes: `layout`, `rtl`, `cover-alone`, `panes`, `strip-step`, `preload`, `interval`, `tap-sides`, `label`, `rail`, `scrubber`, `pages`, `slideshow`, `at`, `scale`, `overview`, `playing`.
+- Attributes: `layout`, `rtl`, `cover-alone`, `panes`, `strip-step`, `strip-speed`, `paused`, `preload`, `interval`, `tap-sides`, `label`, `rail`, `scrubber`, `pages`, `slideshow`, `at`, `scale`, `overview`, `playing`.
 - What an entry holds is its `content` property: a function of what the entry is.
 - Methods: `goTo`, `turn`, `zoomTo`, `close`.
 - Events: `at-change`, `scale-change`, `overview-change`, `playing-change`, `past-end`, `close`.
@@ -1459,7 +1459,7 @@ walks.
 
 - The element is PagedText's root (`div` in other runtimes).
 - Written by the element as needed: `<span class="wui-paged-text__probe">`.
-- Attributes: `layout`, `font-size`, `line-height`, `font-family`, `measure`, `margin`, `indent`, `tap-zones`, `hit`, `label`.
+- Attributes: `layout`, `font-size`, `line-height`, `font-family`, `measure`, `margin`, `indent`, `tap-zones`, `hit`, `pace`, `speed`, `paused`, `label`.
 - What an entry holds is its `content` property: a function of what the entry is.
 - Methods: `turn`, `goTo`, `goToShare`, `getPlace`, `getProgress`, `clearSelection`.
 - Events: `place-change`, `reading-progress`, `need-chapter`, `past-end`, `mark-press`, `middle`.

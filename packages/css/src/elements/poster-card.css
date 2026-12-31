@@ -82,6 +82,35 @@
     font-weight: var(--wui-font-weight-medium);
     line-height: var(--wui-font-lineHeight-tight);
   }
+  .wui-poster-card > .wui-poster-card__title > .wui-lines {
+    min-block-size: calc(var(--wui-poster-card-title-room, 0) * 1lh);
+  }
+  /* A mark, a score: at the end of the title's first line. */
+  .wui-poster-card:has(> :is(.wui-poster-card__aside, [slot="aside"])) > .wui-poster-card__title {
+    grid-column-end: 2;
+  }
+  .wui-poster-card > :where(.wui-poster-card__aside, [slot="aside"]) {
+    grid-area: 2 / 2 / 3 / 3;
+    align-self: start;
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    margin-block-start: var(--wui-spacing-2);
+    margin-inline-start: var(--wui-spacing-2);
+    font-size: var(--wui-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: calc(var(--wui-font-size-sm) * var(--wui-font-lineHeight-tight));
+  }
+  .wui-poster-card__lines {
+    grid-area: 4 / 1 / 5 / -1;
+    display: grid;
+    gap: 2px;
+    margin-block-start: 2px;
+    font-size: var(--wui-font-size-xs);
+    line-height: var(--wui-font-lineHeight-normal);
+    font-variant-numeric: tabular-nums;
+    color: var(--wui-color-muted-foreground);
+  }
   .wui-poster-card__description {
     grid-area: 3 / 1 / 4 / 2;
     align-self: center;
@@ -103,6 +132,55 @@
   .wui-poster-card
     > :where(.wui-poster-card__trailing, [slot="trailing"])
     :is(button, a[href], [role="button"]) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+
+  .wui-poster-card > :where(.wui-poster-card__stills, [slot="stills"]) {
+    grid-area: 1 / 1 / 2 / -1;
+    aspect-ratio: var(--wui-poster-card-ratio, 2 / 3);
+    border-radius: var(--wui-shape-radius-md);
+    display: flex;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+  /* They are swiped themselves; the press on them is handed to the card. */
+  .wui-poster-card.wui-poster-card--stills > :is(.wui-poster-card__stills, [slot="stills"]) {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .wui-poster-card > :is(.wui-poster-card__stills, [slot="stills"]) > * {
+    flex: none;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    scroll-snap-align: start;
+  }
+  .wui-poster-card--stills
+    > :is(
+      .wui-poster-card__action,
+      .wui-poster-card__controls,
+      .wui-poster-card__badge,
+      .wui-poster-card__progress
+    ) {
+    z-index: 2;
+  }
+  .wui-poster-card--stills > .wui-poster-card__action {
+    pointer-events: none;
+  }
+  .wui-poster-card > .wui-poster-card__controls {
+    grid-area: 1 / 1 / 2 / -1;
+    place-self: end;
+    z-index: 2;
+    display: flex;
+    gap: var(--wui-spacing-1);
+    margin: var(--wui-spacing-1\.5);
+  }
+  .wui-poster-card__controls > :is(button, a[href]) {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
@@ -129,6 +207,11 @@
   .wui-poster-card__action > * {
     opacity: 0;
   }
+  .wui-poster-card--stills > .wui-poster-card__action > :is(button, a[href])::before {
+    content: none;
+  }
+  .wui-poster-card--acting > .wui-poster-card__action > *,
+  .wui-poster-card--stills:hover > .wui-poster-card__action > *,
   .wui-poster-card__action > :focus-visible {
     opacity: 1;
   }

@@ -24,4 +24,5 @@ export * from "./reorder";
 export * from "./rooms";
 export * from "./spacing";
 export * from "./standard-schema";
+export * from "./stills";
 export * from "./store";
