@@ -15,7 +15,7 @@ import {
   type ThemeValues,
   toThemeInput,
 } from "../themes/lib/theme-state";
-import { Choice } from "./Inspector";
+import { Choice } from "./Choice";
 import { themeValuesOf } from "./model";
 
 /**

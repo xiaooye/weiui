@@ -22,6 +22,7 @@ import {
   edit,
   exportCode,
   exportIssues,
+  HOST_COMPONENTS,
   holdsText,
   type Issue,
   isComponent,
@@ -41,6 +42,7 @@ import {
   takes,
   type Value,
 } from "@weiui/composer-engine";
+import type { GenDocumentInput } from "@weiui/genui";
 import { DEFAULT_VALUES, type ThemeValues } from "../themes/lib/theme-state";
 
 export const nodeOf = (doc: Document, id: string): DesignNode | undefined =>
@@ -102,13 +104,19 @@ export function neighbour(doc: Document, id: string): string | undefined {
 }
 
 /** Catalog names a person adds from the palette, grouped by kind in catalog order. */
-export function paletteGroups(): [string, Component[]][] {
+export function paletteGroups(host = false): [string, Component[]][] {
   const groups = new Map<string, Component[]>();
   for (const name of components) {
     const { kind } = catalog[name];
     if (kind === "part") continue;
     groups.set(kind, [...(groups.get(kind) ?? []), name]);
   }
+  // What only an application's own screen holds, in a group of its own.
+  if (host)
+    groups.set(
+      "host",
+      HOST_COMPONENTS.filter((name) => catalog[name].kind !== "part"),
+    );
   return [...groups];
 }
 
@@ -157,11 +165,11 @@ export function startWith(
   locale: Language,
   history = true,
 ): Editor | undefined {
-  const blank = openEditor(createDocument(locale, "blank"));
+  const blank = openEditor(createDocument(locale, "blank"), { host: true });
   const commands = starter(blank.doc, component, { parent: blank.doc.root, index: 0 }, locale);
   const result = apply(blank, commands);
   if (!result.ok) return undefined;
-  const editor = history ? result.editor : openEditor(result.editor.doc);
+  const editor = history ? result.editor : openEditor(result.editor.doc, { host: true });
   const id = firstAdded(commands);
   return id ? edit(editor, { type: "select", id }) : editor;
 }
@@ -183,7 +191,7 @@ export function contextual(
   const node = nodeOf(doc, selected);
   for (const host of node ? [node, ...ancestry(doc, selected)] : []) {
     const entry = catalog[host.component];
-    const items: { component: Component; slot?: string }[] = components
+    const items: { component: Component; slot?: string }[] = [...components, ...HOST_COMPONENTS]
       .filter(
         (name) =>
           (catalog[name].kind === "part" || catalog[name].parent !== undefined) &&
@@ -588,7 +596,7 @@ export function afterRemoval(doc: Document, ids: readonly string[]): string | un
 
 /** Moving the selection to `at`, as one batch: the top nodes in document order, side by side. */
 export function moveAll(doc: Document, ids: readonly string[], at: Destination): Command[] {
-  let scratch = openEditor(doc);
+  let scratch = openEditor(doc, { host: true });
   let previous: string | undefined;
   const out: Command[] = [];
   for (const id of topmost(doc, ids)) {
@@ -815,6 +823,23 @@ export function codeFor(
 ): { code: string; issues?: undefined } | { code?: undefined; issues: Issue[] } {
   const issues = exportIssues(plan, runtime);
   return issues.length ? { issues } : { code: exportCode(plan, runtime) };
+}
+
+/** The code of a view, as GenUI's compiler prints it; the compiler comes when it is asked for. */
+export async function viewCodeFor(
+  doc: Document,
+  name: string,
+  runtime: Runtime,
+): Promise<{ code?: string; issues?: Issue[] }> {
+  const { compileView } = await import("@weiui/genui/compile");
+  const words = name.match(/[A-Za-z][A-Za-z0-9]*/g) ?? [];
+  const component = words.map((word) => `${word[0]?.toUpperCase()}${word.slice(1)}`).join("");
+  const made = compileView(doc as unknown as GenDocumentInput, {
+    name: component || "View",
+    target: runtime,
+  });
+  const issues = made.issues.filter((issue) => issue.severity === "error") as Issue[];
+  return issues.length ? { issues } : { code: made.code };
 }
 
 /** An ecosystem integration the canvas loads only for a design that holds its component. */
@@ -1058,7 +1083,7 @@ function besideFits(
 ): boolean {
   const { wrap, at } = besideWrap(doc, node, layout, side);
   if (refuse(doc, wrap)) return false;
-  const after = edit(openEditor(doc), wrap).doc;
+  const after = edit(openEditor(doc, { host: true }), wrap).doc;
   return canPlace(after, at, source.moving, source.adding);
 }
 
@@ -1179,7 +1204,7 @@ export function dropCommands(
   if (placement.kind === "beside") {
     const made = besideWrap(doc, placement.node, placement.layout, placement.side);
     out.push(made.wrap);
-    base = edit(openEditor(doc), made.wrap).doc;
+    base = edit(openEditor(doc, { host: true }), made.wrap).doc;
     at = made.at;
   } else at = placement.at;
   if (source.moving) {

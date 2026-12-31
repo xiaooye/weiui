@@ -11,9 +11,11 @@ import {
   catalog,
   components,
   type Entry,
+  fieldsOf,
   holdsText,
   isComponent,
   isContainer,
+  isHostComponent,
   slotFor,
   takes,
   type Value,
@@ -23,9 +25,11 @@ import {
   type Document,
   flowIn,
   type Issue,
+  isView,
   type Language,
   makeNode,
   makeNodes,
+  type ReadOptions,
   readDocument,
 } from "./document.js";
 
@@ -34,6 +38,11 @@ interface Snapshot {
   selected: string;
 }
 export interface Editor extends Snapshot {
+  /**
+   * It edits views too: the host's components may be added, and a document that has one, or reads
+   * data, is held to the catalog of a view.
+   */
+  host?: boolean;
   past: Snapshot[];
   future: Snapshot[];
 }
@@ -94,9 +103,17 @@ export type Command =
   | { type: "prop"; id: string; key: string; value?: Value }
   /** Sets each key `layout` gives and removes each `null` one; `null` for all of it removes it. */
   | { type: "layout"; id: string; layout: LayoutPatch | null }
+  /** Sets a node's `at`, `show` or `motion` whole; `null` removes it. */
+  | { type: "field"; id: string; field: NodeField; value: Readonly<Record<string, unknown>> | null }
+  /** The sample data a view is drawn with, whole; `null` removes it. */
+  | { type: "data"; value: Readonly<Record<string, unknown>> | null }
   | { type: "load"; doc: Document }
   | { type: "undo" }
   | { type: "redo" };
+
+/** What a node says of rooms and of motion, beside its layout. */
+export const NODE_FIELDS = ["at", "show", "motion"] as const;
+export type NodeField = (typeof NODE_FIELDS)[number];
 
 /** What a `layout` command writes over a node's layout: a key's value, or `null` to remove it. */
 export type LayoutPatch = { readonly [Key in keyof GenLayout]?: GenLayout[Key] | null };
@@ -212,8 +229,14 @@ const wrapper = (layout: Layout, count: number, columns?: number): DesignNode =>
   children: [],
 });
 
-export function openEditor(doc: Document): Editor {
-  return { doc: readDocument(doc), selected: doc.root, past: [], future: [] };
+export function openEditor(doc: Document, options: ReadOptions = {}): Editor {
+  return {
+    doc: readDocument(doc, options),
+    selected: doc.root,
+    past: [],
+    future: [],
+    ...(options.host ? { host: true } : {}),
+  };
 }
 export const childrenOf = (node: DesignNode): string[] =>
   Array.isArray(node.children) ? node.children : [];
@@ -342,7 +365,7 @@ function needed(doc: Document, node: DesignNode): Issue | undefined {
 }
 
 /** Why a subtree given to `graft` is not one: every node once, all under `root`. */
-function malformed(nodes: readonly DesignNode[], root: string): Issue | undefined {
+function malformed(nodes: readonly DesignNode[], root: string, host: boolean): Issue | undefined {
   const given = new Map<string, DesignNode>();
   for (const [index, node] of nodes.entries()) {
     if (!isValidId(node.id))
@@ -353,7 +376,7 @@ function malformed(nodes: readonly DesignNode[], root: string): Issue | undefine
       );
     if (given.has(node.id))
       return problem(`nodes.${index}.id`, `"${node.id}" is listed twice.`, "List each node once.");
-    if (!isComponent(node.component))
+    if (!isComponent(node.component) && !(host && isHostComponent(node.component)))
       return problem(
         `nodes.${index}.component`,
         `"${node.component}" is not in the design catalog.`,
@@ -621,10 +644,19 @@ function replacing(
 
 /** Why `edit` leaves the document as it is for this command; nothing when it applies or
  * changes nothing. `path` is relative to the command. Values are checked when it is applied. */
-export function refuse(doc: Document, command: Command): Issue | undefined {
+export function refuse(
+  doc: Document,
+  command: Command,
+  options: ReadOptions = {},
+): Issue | undefined {
   if (command.type === "undo" || command.type === "redo" || command.type === "load") return;
+  const host = options.host === true;
+  if (command.type === "data")
+    return host
+      ? undefined
+      : problem("type", "A design holds no data.", "Open it where views are edited.");
   if (command.type === "graft") {
-    const issue = malformed(command.nodes, command.root);
+    const issue = malformed(command.nodes, command.root, host);
     if (issue) return issue;
     const top = command.nodes.find((node) => node.id === command.root);
     const at = placement(doc, command.at, undefined, top?.component);
@@ -632,7 +664,7 @@ export function refuse(doc: Document, command: Command): Issue | undefined {
   }
   if (command.type === "insert") {
     const { component, id, text } = command;
-    if (!isComponent(component))
+    if (!isComponent(component) && !(host && isHostComponent(component)))
       return problem(
         "component",
         `"${component}" is not in the design catalog.`,
@@ -688,7 +720,7 @@ export function refuse(doc: Document, command: Command): Issue | undefined {
       );
   }
   if (command.type === "prop") {
-    const keys = catalog[node.component].fields.map((field) => field.key);
+    const keys = fieldsOf(node.component, host && isView(doc)).map((field) => field.key);
     if (!keys.includes(command.key))
       return problem(
         "key",
@@ -901,6 +933,7 @@ function replacedNode(
 export function edit(state: Editor, command: Command): Editor {
   const { doc, selected, past, future } = state;
   const current = { doc, selected };
+  const reading: ReadOptions = state.host ? { host: true } : {};
   if (command.type === "select")
     return doc.nodes.some((node) => node.id === command.id)
       ? { ...state, selected: command.id }
@@ -911,17 +944,30 @@ export function edit(state: Editor, command: Command): Editor {
     return target
       ? {
           ...target,
+          ...reading,
           past: undo ? past.slice(0, -1) : [...past, current],
           future: undo ? [...future, current] : future.slice(0, -1),
         }
       : state;
   }
   const commit = (next: Document, id: string): Editor => {
-    const validated = readDocument(next);
-    return { doc: validated, selected: id, past: [...past.slice(-79), current], future: [] };
+    const validated = readDocument(next, reading);
+    return {
+      doc: validated,
+      selected: id,
+      past: [...past.slice(-79), current],
+      future: [],
+      ...reading,
+    };
   };
   if (command.type === "load") return commit(command.doc, command.doc.root);
-  if (refuse(doc, command)) return state;
+  if (refuse(doc, command, reading)) return state;
+  if (command.type === "data") {
+    const { data, ...rest } = doc;
+    if (canonicalJson(command.value) === canonicalJson(data ?? null)) return state;
+    const next = command.value === null ? rest : { ...rest, data: command.value as typeof data };
+    return commit(next as Document, selected);
+  }
   const nodes = new Map(doc.nodes.map((node) => [node.id, node]));
   const result = (id: string) => commit(settle({ ...doc, nodes: [...nodes.values()] }), id);
   const place = (id: string, at: Destination) => {
@@ -1054,6 +1100,12 @@ export function edit(state: Editor, command: Command): Editor {
     const layout = patchLayout(node.layout, command.layout);
     if (canonicalJson(layout ?? null) === canonicalJson(node.layout ?? null)) return state;
     nodes.set(node.id, withLayout(node, layout));
+  } else if (command.type === "field") {
+    const { field, value } = command;
+    if (canonicalJson(value) === canonicalJson(node[field] ?? null)) return state;
+    const { [field]: _, ...rest } = node;
+    // Checked with the document it makes: the catalog refuses what the component does not take.
+    nodes.set(node.id, value === null ? rest : ({ ...rest, [field]: value } as DesignNode));
   } else return state;
   return result(node.id);
 }

@@ -64,7 +64,7 @@ function write(storage: StorageLike, key: string, text: string): Stored {
 
 /** Reads one record. A record that does not read is kept as its text, with the reasons. */
 export function readEntry(id: string, text: string): Entry {
-  const { design, issues } = parseDesign(text);
+  const { design, issues } = parseDesign(text, { host: true });
   return design ? { id, name: design.name, design, text } : { id, broken: issues, text };
 }
 
@@ -172,7 +172,7 @@ export function outsideChange(
   | { kind: "unreadable" }
   | { kind: "changed"; design: Design } {
   if (newValue === null) return { kind: "removed" };
-  const { design } = parseDesign(newValue);
+  const { design } = parseDesign(newValue, { host: true });
   if (!design) return { kind: "unreadable" };
   if (sameDesign(design, current) || (saved && sameDesign(design, saved))) return { kind: "same" };
   return { kind: "changed", design };

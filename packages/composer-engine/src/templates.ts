@@ -46,10 +46,11 @@ const card = (title: Words, children: readonly Spec[], footer?: readonly Spec[])
   ],
 });
 
-/** As wide as its column up to 400px (100 spacing units), centred in it: a form standing alone. */
+/** As wide as its column up to 400px, centred in it: a form standing alone. */
 const narrow = (spec: Spec): Spec => ({
-  ...spec,
-  layout: { width: "100%", maxWidth: 100, align: "center" },
+  component: "Container",
+  props: { maxWidth: "400px", padding: "none" },
+  children: [spec],
 });
 
 const TEMPLATES = {

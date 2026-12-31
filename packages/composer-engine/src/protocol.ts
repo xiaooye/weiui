@@ -1,4 +1,4 @@
-import { canonicalJson } from "@weiui/genui";
+import { AT_PROPS, canonicalJson, MOTION_WORDS, ROOM_SIZE_NAMES } from "@weiui/genui";
 import {
   boxlessReason,
   type GenLayout,
@@ -21,7 +21,9 @@ import {
   DocumentError,
   type Issue,
   isValue,
+  isView,
   type Language,
+  LIVE_FIELDS,
   revisionOf,
 } from "./document.js";
 import {
@@ -31,6 +33,8 @@ import {
   edit,
   LAYOUTS,
   type Layout,
+  NODE_FIELDS,
+  type NodeField,
   parentOf,
   refuse,
 } from "./editor.js";
@@ -71,7 +75,9 @@ export type Change =
    * layout no longer holds (a `span` out of a Grid) removes that part: it shows here too.
    */
   | { type: "layout"; id: string; before?: GenLayout; after?: GenLayout }
-  | { type: "document"; key: "locale" | "root"; before?: string; after?: string };
+  /** Its `at`, `show` or `motion`, either way absent when it has none. */
+  | { type: "field"; id: string; field: NodeField; before?: unknown; after?: unknown }
+  | { type: "document"; key: "locale" | "root" | "data"; before?: string; after?: string };
 export interface Applied {
   readonly ok: true;
   readonly editor: Editor;
@@ -187,7 +193,7 @@ function refusedValue(raw: Readonly<Record<string, unknown>>): Issue {
     found,
   };
 }
-const NODE_KEYS = ["id", "component", "props", "children", "slot", "layout"];
+const NODE_KEYS = ["id", "component", "props", "children", "slot", "layout", ...NODE_FIELDS];
 const TYPES = [
   "insert",
   "graft",
@@ -199,6 +205,8 @@ const TYPES = [
   "text",
   "prop",
   "layout",
+  "field",
+  "data",
   "select",
   "load",
   "undo",
@@ -220,11 +228,30 @@ export const COMMANDS = {
   text: '{ "type": "text", "id", "value" }',
   prop: '{ "type": "prop", "id", "key", "value"? }: value is JSON of the field\'s type; without value the field goes back to its default',
   layout: `{ "type": "layout", "id", "layout": { …keys to set } | null }: the node's box; each key given is set, a key set to null is removed, layout null removes them all. width/height: "hug" (its content's size), "fill" (the space its parent gives that way) or L; minWidth, maxWidth, minHeight, maxHeight: L; align: start | center | end | stretch, itself across its parent's axis; span: { columns?, rows? }, 1-${LAYOUT_MAX_SPAN} cells of its Grid parent; position: "absolute", out of flow, with inset { top?, bottom?, start?, end? } of L and layer 0-${LAYOUT_MAX_LAYER}; on a Stack or Grid only, padding (L or { top?, bottom?, start?, end? }). How a Stack or Grid places its children is not its layout but its props, set with prop commands: { "type": "prop", "id": "row", "key": "alignItems", "value": "center" }, { "type": "prop", "id": "row", "key": "justifyContent", "value": "space-between" } (a Grid places each child in its cell with justifyItems and alignItems); describe gives each prop's values. A length L is written two ways only: a whole number of spacing units, 0-${LAYOUT_MAX_UNITS} (one unit is --wui-spacing-1, 4px by default: 100 is 400px), or a whole percentage of the parent, "0%"-"100%"; never px, rem or CSS`,
+  field: `{ "type": "field", "id", "field": "at" | "show" | "motion", "value": { … } | null }: sets the field whole, null removes it. Layout follows the width of the room a node stands in, by size: ${ROOM_SIZE_NAMES.join(", ")} (from 400, 640, 768, 1024, 1280, 1536, 2048px up). at, on a Stack or Grid: { "md": { "direction": "row" }, … }, props from a size up, over the node's own (${Object.entries(
+    AT_PROPS,
+  )
+    .filter(([name]) => isComponent(name))
+    .map(([name, props]) => `${name}: ${props.join(", ")}`)
+    .join(
+      "; ",
+    )}). show: { "from"?: size, "until"?: size }, shown only from, or only below, a size. motion: { ${Object.entries(
+    MOTION_WORDS,
+  )
+    .map(([key, words]) => `"${key}"?: ${words.join(" | ")}`)
+    .join(
+      ", ",
+    )}, "appear"?: true, "shift"?: true (on a Stack or Grid: children glide when reordered) }`,
   load: '{ "type": "load", "doc" }: replaces the whole document',
 } as const;
 
-/** A command as written by anyone: its shape is checked here, its meaning by `refuse` and `edit`. */
-function readCommand(raw: unknown): Command | Issue {
+/**
+ * A command as written by anyone: its shape is checked here, its meaning by `refuse` and `edit`. In
+ * a `view` a prop holds any JSON its component takes, and a node its data and actions.
+ */
+function readCommand(raw: unknown, view: boolean): Command | Issue {
+  const holds = (value: unknown) => view || isValue(value);
+  const nodeKeys = view ? [...NODE_KEYS, ...LIVE_FIELDS] : NODE_KEYS;
   if (!isRecord(raw) || typeof raw.type !== "string" || !TYPES.includes(raw.type))
     return failure("type", "Not a command.", "Write { type, … }.", { allowed: TYPES });
   const { type, id, at } = raw;
@@ -242,6 +269,12 @@ function readCommand(raw: unknown): Command | Issue {
       : failure("at", "at is { parent, index }.", "Give the parent's id and the slot, from 0.");
   let issue: Issue | undefined;
   if (type === "undo" || type === "redo") issue = known([]);
+  else if (type === "data")
+    issue =
+      known(["value"]) ??
+      (raw.value === null || isRecord(raw.value)
+        ? undefined
+        : failure("value", "value is an object, or null.", "Give the data whole, or null."));
   else if (type === "select" || type === "remove") issue = known(["id"]) ?? needId();
   else if (type === "unwrap") issue = known(["id"]) ?? needId();
   else if (type === "replace")
@@ -253,7 +286,7 @@ function readCommand(raw: unknown): Command | Issue {
         : failure("component", "component is a name.", "Give a component of the catalog.", {
             allowed: components,
           })) ??
-      (raw.props === undefined || (isRecord(raw.props) && Object.values(raw.props).every(isValue))
+      (raw.props === undefined || (isRecord(raw.props) && Object.values(raw.props).every(holds))
         ? undefined
         : failure(
             "props",
@@ -307,7 +340,19 @@ function readCommand(raw: unknown): Command | Issue {
       (typeof raw.key === "string"
         ? undefined
         : failure("key", "key is a field's name.", "Give one of the component's fields.")) ??
-      (raw.value === undefined || isValue(raw.value) ? undefined : refusedValue(raw));
+      (raw.value === undefined || holds(raw.value) ? undefined : refusedValue(raw));
+  else if (type === "field")
+    issue =
+      known(["id", "field", "value"]) ??
+      needId() ??
+      ((NODE_FIELDS as readonly unknown[]).includes(raw.field)
+        ? undefined
+        : failure("field", "field is at, show or motion.", "Name one of the three.", {
+            allowed: NODE_FIELDS,
+          })) ??
+      (raw.value === null || isRecord(raw.value)
+        ? undefined
+        : failure("value", "value is an object, or null.", "Give the field whole, or null."));
   else if (type === "graft") {
     const { nodes } = raw;
     const bad = Array.isArray(nodes)
@@ -316,10 +361,10 @@ function readCommand(raw: unknown): Command | Issue {
             !isRecord(node) ||
             typeof node.id !== "string" ||
             typeof node.component !== "string" ||
-            Object.keys(node).some((key) => !NODE_KEYS.includes(key)) ||
+            Object.keys(node).some((key) => !nodeKeys.includes(key)) ||
             !(
               node.props === undefined ||
-              (isRecord(node.props) && Object.values(node.props).every(isValue))
+              (isRecord(node.props) && Object.values(node.props).every(holds))
             ) ||
             !(
               node.children === undefined ||
@@ -327,7 +372,8 @@ function readCommand(raw: unknown): Command | Issue {
               (Array.isArray(node.children) && node.children.every((id) => typeof id === "string"))
             ) ||
             !(node.slot === undefined || typeof node.slot === "string") ||
-            !(node.layout === undefined || isRecord(node.layout)),
+            !(node.layout === undefined || isRecord(node.layout)) ||
+            NODE_FIELDS.some((field) => !(node[field] === undefined || isRecord(node[field]))),
         )
       : -1;
     issue =
@@ -343,9 +389,9 @@ function readCommand(raw: unknown): Command | Issue {
         ? undefined
         : failure(
             `nodes.${bad}`,
-            "A node is { id, component, props?, children?, slot?, layout? }.",
+            "A node is { id, component, props?, children?, slot?, layout?, at?, show?, motion? }.",
             "Write it as a document's node.",
-            { allowed: NODE_KEYS },
+            { allowed: nodeKeys },
           ));
   } else {
     const { props, text, locale } = raw;
@@ -366,7 +412,7 @@ function readCommand(raw: unknown): Command | Issue {
         : failure("locale", "locale names the placeholder's language.", "Leave it out.", {
             allowed: ["en", "zh"],
           })) ??
-      (props === undefined || (isRecord(props) && Object.values(props).every(isValue))
+      (props === undefined || (isRecord(props) && Object.values(props).every(holds))
         ? undefined
         : failure("props", `props holds ${VALUES}.`, "Leave the rest out."));
   }
@@ -385,6 +431,7 @@ export function apply(
 ): Applied | Refused {
   const revision = revisionOf(state.doc);
   const refused = (issues: readonly Issue[]): Refused => ({ ok: false, revision, issues });
+  const reading = state.host ? { host: true } : {};
   if (base !== undefined && base !== revision)
     return refused([
       {
@@ -403,7 +450,7 @@ export function apply(
       path: `commands.${index}.${issue.path}`,
       command: index,
     });
-    const command = readCommand(raw);
+    const command = readCommand(raw, state.host === true && isView(next.doc));
     // A value of no shape a prop holds is the prop's issue: its path is the document's own.
     if ("code" in command)
       return refused([
@@ -413,7 +460,7 @@ export function apply(
       return refused([
         at(failure("type", `${command.type} is not part of a batch.`, "Send it alone.")),
       ]);
-    const issue = refuse(next.doc, command);
+    const issue = refuse(next.doc, command, reading);
     if (issue) return refused([at(issue)]);
     try {
       next = edit(next, command);
@@ -441,6 +488,7 @@ export function apply(
     selected: keep ?? next.doc.root,
     past: [...state.past.slice(-79), { doc: state.doc, selected: state.selected }],
     future: [],
+    ...reading,
   });
 }
 
@@ -471,6 +519,18 @@ export function diff(before: Document, after: Document): Change[] {
   for (const key of ["locale", "root"] as const) {
     if (before[key] !== after[key])
       changes.push({ type: "document", key, before: before[key], after: after[key] });
+  }
+  if (canonicalJson(before.data ?? null) !== canonicalJson(after.data ?? null)) {
+    // Only how it begins: data may be long, and is read in the document itself.
+    const shown = (data: Document["data"]) =>
+      data === undefined ? {} : { text: canonicalJson(data).slice(0, 60) };
+    const [was, is] = [shown(before.data).text, shown(after.data).text];
+    changes.push({
+      type: "document",
+      key: "data",
+      ...(was === undefined ? {} : { before: was }),
+      ...(is === undefined ? {} : { after: is }),
+    });
   }
   const old = new Map(before.nodes.map((node) => [node.id, node]));
   const now = new Map(after.nodes.map((node) => [node.id, node]));
@@ -545,6 +605,16 @@ export function diff(before: Document, after: Document): Change[] {
         ...(previous.layout ? { before: previous.layout } : {}),
         ...(node.layout ? { after: node.layout } : {}),
       });
+    for (const field of NODE_FIELDS) {
+      if (canonicalJson(previous[field] ?? null) !== canonicalJson(node[field] ?? null))
+        changes.push({
+          type: "field",
+          id: node.id,
+          field,
+          ...(previous[field] ? { before: previous[field] } : {}),
+          ...(node[field] ? { after: node[field] } : {}),
+        });
+    }
     if (typeof previous.children === "string" || typeof node.children === "string") {
       const was = typeof previous.children === "string" ? previous.children : "";
       const is = typeof node.children === "string" ? node.children : "";

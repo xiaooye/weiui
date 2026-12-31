@@ -16,6 +16,7 @@ import {
   type Point,
   stepLayer,
 } from "@weiui/composer-engine";
+import { ROOM_SIZES, type RoomSize } from "@weiui/core";
 import { Button, Input } from "@weiui/react";
 import {
   type KeyboardEvent,
@@ -61,6 +62,8 @@ import {
   zoomStep,
 } from "./model";
 import { Palette } from "./Palette";
+import { BASE_WIDTH, SizeSwitch } from "./RoomFields";
+import { SampleData } from "./SampleData";
 
 export interface CommitOptions {
   /** What the status line says happened; nothing for a field change. */
@@ -571,6 +574,14 @@ export function Workbench({
       { width },
       width === "fit" ? t.widthFits : format(t.widthIs, { value: Math.round(width) }),
     );
+  /** The size edits count from: the canvas is a room of that size. A width of another kind ends it. */
+  const [chosenSize, setChosenSize] = useState<RoomSize>();
+  const size = chosenSize && view.width === ROOM_SIZES[chosenSize] ? chosenSize : undefined;
+  const changeSize = (next: RoomSize | undefined) => {
+    setChosenSize(next);
+    const width = next ? ROOM_SIZES[next] : BASE_WIDTH;
+    onView({ width }, next ? format(t.rooms.sizeFrom, { size: next, width }) : t.rooms.baseLong);
+  };
   const percent = Math.round(view.zoom * 100);
   const bar: ReactNode = (
     <section className="wc-viewbar" aria-label={t.surface}>
@@ -661,6 +672,12 @@ export function Workbench({
           />
         </div>
       </fieldset>
+      <SizeSwitch
+        size={size}
+        node={nodes.length === 1 ? nodes[0] : undefined}
+        t={t}
+        onSize={changeSize}
+      />
       <Choices
         legend={t.theme}
         value={view.theme}
@@ -715,6 +732,13 @@ export function Workbench({
       )}
       <div className="wc-board-area">
         {bar}
+        {!solo && (
+          <SampleData
+            doc={doc}
+            t={t}
+            commit={(commands, verb) => commit(commands, { select: selected, verb })}
+          />
+        )}
         {nodes.length > 0 && (
           <LayoutBar
             key={selection.join(" ")}
@@ -790,6 +814,7 @@ export function Workbench({
             locale={locale}
             dir={view.dir}
             hidden={hidden}
+            {...(size ? { size } : {})}
             diagnostics={
               nodes.length === 1
                 ? diagnosed?.diagnostics.filter((each) => each.nodeId === selected)

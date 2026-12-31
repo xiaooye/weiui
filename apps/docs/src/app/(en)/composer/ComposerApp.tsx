@@ -21,6 +21,7 @@ import {
   type Issue,
   importJson,
   isComponent,
+  isView,
   type Language,
   type Layout,
   openEditor,
@@ -123,6 +124,7 @@ import {
   startWith,
   themeValuesOf,
   type View,
+  viewCodeFor,
   wrapCommand,
   zoomStep,
 } from "./model";
@@ -148,7 +150,9 @@ type Conflict =
   | { kind: "file"; design: Design; file: string };
 const AUTOSAVE_MS = 500;
 const random = () => Math.random().toString(36).slice(2, 8);
-const addable = paletteGroups().flatMap(([, names]) => names);
+const addable = paletteGroups(true).flatMap(([, names]) => names);
+/** Everything is read as an application's screen may be written: its data and components are kept. */
+const HOST = { host: true } as const;
 /** A pop-up whose own keys apply: a list being chosen from, a menu, a dialog. */
 const POPUP = '[role="listbox"],[role="option"],[role="menu"],[role="menuitem"],dialog';
 
@@ -210,7 +214,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   const [picked, setPicked] = useState<Component>(choice.component);
   const onMoved = useRef<() => void>(() => undefined);
   const [state, setState] = useState<Editor>(() => {
-    const blank = openEditor(createDocument(locale, "blank"));
+    const blank = openEditor(createDocument(locale, "blank"), HOST);
     if (solo) return startWith(choice.component, locale, false) ?? blank;
     const add = search?.get("add");
     if (!add || !isComponent(add)) return blank;
@@ -293,7 +297,9 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     () => [selected, ...extra.filter((id) => id !== selected && nodeOf(doc, id))],
     [doc, selected, extra],
   );
-  const plan = useMemo(() => renderPlan(doc), [doc]);
+  const live = useMemo(() => isView(doc), [doc]);
+  // A view has no plan of a still design: GenUI draws it, and its compiler writes its code.
+  const plan = useMemo(() => (live ? undefined : renderPlan(doc)), [doc, live]);
   const revision = useMemo(() => revisionOf(doc), [doc]);
   const diagnostics = useDiagnostics(revision, doc);
   const design = useMemo<Design>(
@@ -327,6 +333,15 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     const result = evaluate(values);
     return result.ok ? { values, theme: result.theme, css: previewCss(result.theme) } : undefined;
   }, [theme]);
+  const [viewCode, setViewCode] = useState<{ code?: string; issues?: readonly Issue[] }>({});
+  useEffect(() => {
+    if (!live || mode !== "code") return;
+    let current = true;
+    viewCodeFor(doc, name, runtime).then((next) => current && setViewCode(next));
+    return () => {
+      current = false;
+    };
+  }, [live, mode, doc, name, runtime]);
   const made = useMemo<{ code?: string; issues?: readonly Issue[] }>(() => {
     if (mode !== "code") return { code: "" };
     if (themeCode && themed)
@@ -337,8 +352,9 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
             : createThemeCode(themed.values),
       };
     // The playground's code is the component's own, without the design's root around it.
+    if (!plan) return viewCode;
     return codeFor(solo ? ownPlan(plan) : plan, runtime);
-  }, [mode, plan, runtime, themeCode, themed, solo]);
+  }, [mode, plan, runtime, themeCode, themed, solo, viewCode]);
   const code = made.code ?? "";
   const unexportable = made.issues ?? [];
 
@@ -357,7 +373,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     flush();
     endSync("switched");
     pending.current = undefined;
-    setState(openEditor(next.document));
+    setState(openEditor(next.document, HOST));
     setExtra([]);
     setLoaded(undefined);
     setName(next.name);
@@ -483,6 +499,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     }
     const read = parseDesign(text, {
       name: file.name.replace(/\.json$/i, "") || f.untitled,
+      ...HOST,
     });
     if (!read.design) {
       setFileIssues(read.issues);
@@ -591,7 +608,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   /** Opens the design a share link carries as an unsaved copy; says why when it cannot. */
   async function openLink(hash: string): Promise<boolean> {
     const decoded = await decodeShare(hash);
-    const read = decoded.ok ? parseDesign(decoded.text) : undefined;
+    const read = decoded.ok ? parseDesign(decoded.text, HOST) : undefined;
     if (read?.design) {
       show(read.design, undefined, "link");
       notify(f.linkOpened);
@@ -976,7 +993,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   }
   function importDraft() {
     try {
-      const imported = importJson(draft);
+      const imported = importJson(draft, HOST);
       setRefused([]);
       const before = doc;
       if (commit([{ type: "load", doc: imported }], { verb: t.loaded }) === undefined) {
@@ -1689,7 +1706,12 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
               />
             </>
           )}
-          {mode === "preview" && (
+          {mode === "preview" && !plan && (
+            <p className="wc-notice" role="note">
+              {t.data.preview}
+            </p>
+          )}
+          {mode === "preview" && plan && (
             <RuntimePreview
               lang={locale}
               plan={plan}

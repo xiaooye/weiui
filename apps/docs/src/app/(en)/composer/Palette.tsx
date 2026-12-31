@@ -21,7 +21,7 @@ interface Props {
   dragged(): boolean;
 }
 
-const groups = paletteGroups();
+const groups = paletteGroups(true);
 
 let summaries: Promise<Readonly<Record<string, string>>> | undefined;
 /** The Chinese summary of each component, derived when the site is built from its translated
@@ -162,6 +162,7 @@ export function Palette({ doc, selected, locale, onAdd, onPress, dragged }: Prop
       {shown.map(([kind, names]) => (
         <section key={kind} aria-labelledby={`wc-group-${kind}`} className="wc-group">
           <h3 id={`wc-group-${kind}`}>{kinds[kind] ?? kind}</h3>
+          {kind === "host" && <p className="wc-help">{t.data.hostHint}</p>}
           <ul>
             {names.map((name) => (
               <Entry

@@ -132,6 +132,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     tag: "wui-app-bar",
     file: "app-bar",
     attributes: {
+      padding: "padding",
       position: "position",
       color: "color",
     },
@@ -341,6 +342,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         tag: "li",
         props: {
           active: "data-active",
+          lines: "data-lines",
         },
         inner: [
           {
@@ -370,6 +372,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     tag: "wui-button",
     file: "button",
     attributes: {
+      lines: "lines",
       size: "size",
       disabled: "disabled",
       dim: "dim",
@@ -381,7 +384,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       shape: "shape",
       fullWidth: "full-width",
     },
-    properties: [],
+    properties: ["at"],
     own: {
       tag: "button",
       attrs: {
@@ -426,6 +429,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     file: "calendar",
     attributes: {
       mode: "mode",
+      granularity: "granularity",
+      openEnded: "open-ended",
       min: "min",
       max: "max",
       disabled: "disabled",
@@ -486,6 +491,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       indeterminate: "indeterminate",
       disabled: "disabled",
       label: "label",
+      wrap: "wrap",
       invalid: "invalid",
       description: "description",
       error: "error",
@@ -775,15 +781,24 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     tag: "wui-command-palette",
     file: "command-palette",
     attributes: {
+      embedded: "embedded",
+      hotkey: "hotkey",
+      numbered: "numbered",
+      loop: "loop",
       loading: "loading",
       label: "label",
       modal: "modal",
       placeholder: "placeholder",
       emptyText: "empty-text",
+      autoFocus: "auto-focus",
+      closable: "closable",
+      showStatus: "show-status",
       loadingLabel: "loading-label",
       to: "to",
       inline: "inline",
       open: "open",
+      query: "query",
+      defaultQuery: "query",
     },
     properties: ["items", "onSelect", "filter", "recent"],
     own: {
@@ -937,6 +952,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     tag: "wui-container",
     file: "container",
     attributes: {
+      padding: "padding",
       maxWidth: "max-width",
     },
     properties: [],
@@ -948,7 +964,10 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     file: "date-picker",
     attributes: {
       mode: "mode",
+      granularity: "granularity",
+      openEnded: "open-ended",
       disabled: "disabled",
+      readOnly: "read-only",
       placeholder: "placeholder",
       clearable: "clearable",
       min: "min",
@@ -1010,6 +1029,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         name: "DialogContent",
         tag: "dialog",
         props: {
+          padding: "data-padding",
           tone: "data-tone",
           keepDock: "data-keep-dock",
           swipeable: "data-swipeable",
@@ -1357,7 +1377,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       wrap: "wrap",
       align: "align",
     },
-    properties: [],
+    properties: ["at"],
     own: {
       tag: "h{level}",
       forward: true,
@@ -1366,9 +1386,6 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
           slot: "default",
         },
       ],
-    },
-    tagged: {
-      level: 2,
     },
     parts: {},
   },
@@ -2290,6 +2307,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         props: {
           value: "data-value",
           label: "data-label",
+          wrap: "data-wrap",
           description: "data-description",
           disabled: "data-disabled",
         },
@@ -3038,6 +3056,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       disabled: "disabled",
       invalid: "invalid",
       label: "label",
+      wrap: "wrap",
       size: "size",
       checked: "checked",
       defaultChecked: "checked",
@@ -3114,6 +3133,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         tag: "button",
         parent: "list",
         props: {
+          padding: "data-padding",
           value: "data-value",
           disabled: "data-disabled",
         },
@@ -3130,6 +3150,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         name: "TabsContent",
         tag: "div",
         props: {
+          padding: "data-padding",
           value: "data-value",
         },
         inner: [
@@ -3181,6 +3202,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       weight: "weight",
       leading: "leading",
       numeric: "numeric",
+      strike: "strike",
+      padding: "padding",
       lines: "lines",
       wrap: "wrap",
       align: "align",
@@ -3227,6 +3250,35 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     ],
     parts: {},
+  },
+  TimePicker: {
+    name: "TimePicker",
+    tag: "wui-time-picker",
+    file: "time-picker",
+    attributes: {
+      min: "min",
+      max: "max",
+      step: "step",
+      clearable: "clearable",
+      disabled: "disabled",
+      readOnly: "read-only",
+      placeholder: "placeholder",
+      label: "label",
+      required: "required",
+      name: "name",
+      form: "form",
+      locale: "locale",
+      value: "value",
+      defaultValue: "value",
+    },
+    properties: [],
+    parts: {
+      content: {
+        name: "TimePickerContent",
+        tag: "div",
+        props: {},
+      },
+    },
   },
   Timeline: {
     name: "Timeline",

@@ -564,6 +564,16 @@ export const render = {
     },
     wrapper: true,
   },
+  TimePicker: {
+    family: "TimePicker",
+    export: "TimePicker",
+    to: {
+      value: {
+        as: "defaultValue",
+      },
+    },
+    wrapper: true,
+  },
   Pagination: {
     family: "Pagination",
     export: "Pagination",

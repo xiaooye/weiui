@@ -1,10 +1,39 @@
 import type { WeiFramework } from "@weiui/core/registry";
 import { type ComponentKind, createCatalog, type PropType } from "@weiui/genui";
 import { extendedCatalog } from "@weiui/genui/extended";
+import { createViewCatalog } from "@weiui/genui/host";
 import type { FlowKind } from "@weiui/genui/layout";
 import { excluded, render } from "./catalog.generated.js";
 
-export type Component = keyof typeof render;
+/**
+ * What only a view holds, a screen an application writes as a document (`createViewCatalog`): a
+ * document with one of these is a view (`isView`), read where the caller asks for them (`host`).
+ */
+export const HOST_COMPONENTS = [
+  "List",
+  "ListGroup",
+  "ListItem",
+  "MediaItem",
+  "LoadState",
+  "FilterBar",
+  "Image",
+  "Prose",
+  "IconTile",
+  "ScrollArea",
+  "VirtualList",
+  "StackItem",
+  "GridItem",
+  "CollapsingHeader",
+  "LocalTheme",
+  "AppShellNotice",
+  "AppShellPane",
+  "AppShellIndex",
+  "AppShellIndex.group",
+  "AppShellIndex.item",
+  "Block",
+] as const;
+export type HostComponent = (typeof HOST_COMPONENTS)[number];
+export type Component = keyof typeof render | HostComponent;
 export type Scalar = boolean | string | number;
 /** A flat record of a list (a table's row, a chart's datum): GenUI's `record` parameter form. */
 export type Row = Readonly<Record<string, Scalar | null>>;
@@ -116,9 +145,15 @@ export const rules = createCatalog({
   extend: extendedCatalog,
   preview: true,
   layout: true,
+  motion: true,
   components: components.filter((name) => !name.includes(".")),
 });
 export const isComponent = (name: string): name is Component => Object.hasOwn(render, name);
+/** The catalog of a view: every component, each prop as the component declares it, and Blocks. */
+export const viewRules = createViewCatalog();
+const hostNames: ReadonlySet<string> = new Set(HOST_COMPONENTS);
+export const isHostComponent = (name: string): name is HostComponent => hostNames.has(name);
+const isKnown = (name: string): name is Component => isComponent(name) || isHostComponent(name);
 /** Registry components a design cannot hold, each with the reason. */
 export const notInCatalog: Readonly<Record<string, string>> = excluded;
 
@@ -130,9 +165,12 @@ const risks = new Map(
 );
 
 export const catalog = Object.fromEntries(
-  components.map((name) => {
-    const entry = rules.components.get(name);
-    const made = rendering[name];
+  [...components, ...HOST_COMPONENTS].map((name) => {
+    const host = isHostComponent(name);
+    const entry = (host ? viewRules : rules).components.get(name);
+    // No code of a design's is written for a host's component: a view is compiled by GenUI.
+    const made: Rendering | undefined = host ? { family: "", export: name } : rendering[name];
+    const isTaken = host ? isKnown : isComponent;
     if (!entry || !made) throw new Error(`Composer: ${name} is not in GenUI's catalog`);
     const fields = Object.entries(entry.props).map(
       ([key, prop]): Field => ({
@@ -151,10 +189,10 @@ export const catalog = Object.fromEntries(
       status: entry.status,
       description: entry.description,
       children: entry.children,
-      accepts: [...entry.accepts].filter(isComponent),
-      ...(entry.parent && isComponent(entry.parent) ? { parent: entry.parent } : {}),
+      accepts: [...entry.accepts].filter(isTaken),
+      ...(entry.parent && isTaken(entry.parent) ? { parent: entry.parent } : {}),
       slots: Object.fromEntries(
-        Object.entries(entry.slots).map(([slot, names]) => [slot, [...names].filter(isComponent)]),
+        Object.entries(entry.slots).map(([slot, names]) => [slot, [...names].filter(isTaken)]),
       ),
       fields,
       ...(entry.state ? { state: entry.state } : {}),
@@ -176,6 +214,39 @@ export const catalog = Object.fromEntries(
   }),
 ) as Readonly<Record<Component, Entry>>;
 
+/**
+ * The fields a node may have: in a view also those a design is refused (a Grid's templates), as
+ * the component declares them.
+ */
+export function fieldsOf(component: Component, view = false): readonly Field[] {
+  const { fields } = catalog[component];
+  if (!view || isHostComponent(component)) return fields;
+  const known = new Set(fields.map((field) => field.key));
+  const more = Object.entries(viewRules.components.get(component)?.props ?? {}).flatMap(
+    ([key, prop]): Field[] =>
+      known.has(key)
+        ? []
+        : [
+            {
+              key,
+              type: prop.type,
+              ...(prop.description ? { description: prop.description } : {}),
+              ...(prop.required ? { required: true } : {}),
+            },
+          ],
+  );
+  return more.length ? [...fields, ...more] : fields;
+}
+
+/** What a component of a design takes of the host's: in a view only. */
+const viewTakes = (parent: Component, child: Component): string | true | undefined => {
+  if (!isHostComponent(child)) return undefined;
+  const entry = viewRules.components.get(parent);
+  if (!entry) return undefined;
+  if ([...entry.accepts].includes(child)) return true;
+  return Object.keys(entry.slots).find((slot) => [...(entry.slots[slot] ?? [])].includes(child));
+};
+
 /** Whether the component can hold child nodes (a Text does, unless it holds text). */
 export const isContainer = (component: Component) => {
   const { children } = catalog[component];
@@ -190,8 +261,13 @@ export const holdsText = (component: Component) => {
 export function slotFor(parent: Component, child: Component): string | undefined {
   const entry = catalog[parent];
   if (entry.accepts.includes(child)) return undefined;
-  return Object.keys(entry.slots).find((slot) => entry.slots[slot]?.includes(child));
+  const own = Object.keys(entry.slots).find((slot) => entry.slots[slot]?.includes(child));
+  if (own !== undefined) return own;
+  const slot = viewTakes(parent, child);
+  return typeof slot === "string" ? slot : undefined;
 }
 /** Whether `parent` takes `child`, as a child or in a slot. */
 export const takes = (parent: Component, child: Component) =>
-  catalog[parent].accepts.includes(child) || slotFor(parent, child) !== undefined;
+  catalog[parent].accepts.includes(child) ||
+  slotFor(parent, child) !== undefined ||
+  viewTakes(parent, child) !== undefined;

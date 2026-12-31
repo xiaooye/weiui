@@ -17,7 +17,7 @@ import { Button, Kbd, Popover, PopoverContent, PopoverTrigger, SelectItem } from
 import { type ReactNode, useState } from "react";
 import { composerMessages } from "../../../i18n/composer";
 import { format } from "../../../i18n/format";
-import { Choice } from "./Inspector";
+import { Choice } from "./Choice";
 import {
   AlignPad,
   type LayoutMessages,

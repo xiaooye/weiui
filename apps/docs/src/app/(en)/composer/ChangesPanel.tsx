@@ -34,6 +34,13 @@ export function describeChange(change: Change, t: ComposerMessages): string {
       return format(kinds.text, { id: change.id, before: change.before, after: change.after });
     case "layout":
       return format(kinds.layout, { id: change.id });
+    case "field":
+      return format(kinds.prop, {
+        id: change.id,
+        key: change.field,
+        before: change.before === undefined ? show(undefined) : JSON.stringify(change.before),
+        after: change.after === undefined ? show(undefined) : JSON.stringify(change.after),
+      });
     case "replaced":
       return format(kinds.replaced, {
         id: change.id,
