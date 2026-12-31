@@ -659,6 +659,7 @@ WuiMediaViewerElement.origin	origin: ((item: MediaViewerItem, index: number) => 
 WuiMediaViewerElement.overview	overview: boolean
 WuiMediaViewerElement.pages	pages: boolean
 WuiMediaViewerElement.panes	panes: MediaViewerPanes | undefined
+WuiMediaViewerElement.paused	paused: boolean
 WuiMediaViewerElement.playing	playing: boolean
 WuiMediaViewerElement.preload	preload: number
 WuiMediaViewerElement.rail	rail: boolean
@@ -666,6 +667,7 @@ WuiMediaViewerElement.rtl	rtl: boolean
 WuiMediaViewerElement.scale	scale: number
 WuiMediaViewerElement.scrubber	scrubber: boolean
 WuiMediaViewerElement.slideshow	slideshow: boolean
+WuiMediaViewerElement.stripSpeed	stripSpeed: number | undefined
 WuiMediaViewerElement.stripStep	stripStep: number
 WuiMediaViewerElement.tapSides	tapSides: boolean
 WuiMediaViewerElement.turn	turn(...given: Parameters<MediaViewerController["turn"]>): void
@@ -738,6 +740,9 @@ WuiPagedTextElement.onNeed	onNeed: ((chapter: string) => void) | undefined
 WuiPagedTextElement.onPastEnd	onPastEnd: ((way: 1 | -1) => void) | undefined
 WuiPagedTextElement.onPlaceChange	onPlaceChange: ((place: TextPlace) => void) | undefined
 WuiPagedTextElement.onProgress	onProgress: ((progress: TextProgress) => void) | undefined
+WuiPagedTextElement.pace	pace: number | undefined
+WuiPagedTextElement.paused	paused: boolean
+WuiPagedTextElement.speed	speed: number | undefined
 WuiPagedTextElement.spoken	spoken: TextSpan | undefined
 WuiPagedTextElement.tapZones	tapZones: "sides" | "forward" | "off"
 WuiPagedTextElement.turn	turn(...given: Parameters<PagedTextController["turn"]>): void
@@ -805,8 +810,10 @@ WuiPosterCardElement.posterCardTitle	posterCardTitle: string | undefined
 WuiPosterCardElement.progress	progress: number | undefined
 WuiPosterCardElement.ratio	ratio: string | number | undefined
 WuiPosterCardElement.selected	selected: boolean
+WuiPosterCardElement.showAction	showAction: boolean
 WuiPosterCardElement.titleAt	titleAt: "below" | "on"
 WuiPosterCardElement.titleLines	titleLines: number
+WuiPosterCardElement.titleRoom	titleRoom: number | undefined
 WuiPosterCardEventMap	interface WuiPosterCardEventMap extends Omit<HTMLElementEventMap, "select">
 WuiPosterCardEventMap.select	select: CustomEvent<unknown>
 WuiProgressBarElement	class WuiProgressBarElement extends WuiElement<WuiProgressBarEventMap>

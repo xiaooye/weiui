@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/poster-card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b75b5ba8556effbf
+// @generated 57d386099ef4ecb2
 "use client";
 import {
   type FeedCardController,
@@ -7,6 +7,7 @@ import {
   type ListItemAction,
   listItemStrings as listItemDefaults,
   nameHueOf,
+  watchStills,
 } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
@@ -14,6 +15,7 @@ import {
   createContext,
   forwardRef,
   type ReactNode,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -37,8 +39,10 @@ export interface PosterCardProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
     | "action"
+    | "aside"
     | "badge"
     | "children"
+    | "controls"
     | "current"
     | "description"
     | "disabled"
@@ -49,9 +53,12 @@ export interface PosterCardProps
     | "progress"
     | "ratio"
     | "selected"
+    | "showAction"
+    | "stills"
     | "title"
     | "titleAt"
     | "titleLines"
+    | "titleRoom"
     | "trailing"
   > {
   /** Out of reach: it cannot be chosen, nor swiped. */
@@ -68,6 +75,13 @@ export interface PosterCardProps
   title?: string | ReactNode;
   /** The most lines the title takes. */
   titleLines?: number;
+  /** The lines kept for the title, whether it takes them: covers beside each other end level. */
+  titleRoom?: number;
+  /**
+   * Its `action` is always seen, not only under a pointer or with the focus: a touch screen then
+   * says what a press on the cover does.
+   */
+  showAction?: boolean;
   /** Where the title stands: below the cover, or on its lower end. */
   titleAt?: "below" | "on";
   /** One line of small text under the title. */
@@ -85,11 +99,20 @@ export interface PosterCardProps
   onSelect?: () => void;
   /** The content of its `picture` slot. */
   picture?: ReactNode;
+  /** The content of its `stills` slot. */
+  stills?: ReactNode;
   /** The content of its `action` slot. */
   action?: ReactNode;
+  /** The content of its `controls` slot. */
+  controls?: ReactNode;
+  /** The content of its `aside` slot. */
+  aside?: ReactNode;
   /** The content of its `trailing` slot. */
   trailing?: ReactNode;
-  /** This part has no default content slot; children are not rendered. */
+  /**
+   * Quiet lines under the title, each child one of them: an author, when it is on, what is left to
+   * see.
+   */
   children?: ReactNode;
 }
 
@@ -107,6 +130,8 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
       current = false,
       title,
       titleLines = 2,
+      titleRoom,
+      showAction = false,
       titleAt = "below",
       description,
       ratio,
@@ -114,7 +139,10 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
       progress,
       onSelect,
       picture,
+      stills,
       action,
+      controls,
+      aside,
       trailing,
       children,
       className,
@@ -126,6 +154,7 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
     const listItemStrings = useGroupStrings("listItem", listItemDefaults);
     const feedCardStrings = useGroupStrings("feedCard", feedCardDefaults);
     const elementRef = useRef<HTMLDivElement>(null);
+    const stillsRef = useRef<HTMLDivElement>(null);
     const controller = useFeedCard({
       disabled,
       href,
@@ -134,12 +163,18 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
       selected,
       current,
     });
-    const effect0 = selected;
-    useLayoutEffect(() => {
+    const effect0 = stills != null;
+    useEffect(() => {
       if (!effect0) return undefined;
+      const release: unknown = watchStills(stillsRef.current, elementRef.current);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect0]);
+    const effect1 = selected;
+    useLayoutEffect(() => {
+      if (!effect1) return undefined;
       const release: unknown = controller.markSelected(elementRef.current);
       return typeof release === "function" ? (release as () => void) : undefined;
-    }, [controller, effect0]);
+    }, [controller, effect1]);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
     const wuiPosterCardHueStyle = nameHueOf(title ?? "");
     return (
@@ -151,6 +186,7 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
             style: {
               ...style,
               ...(ratio === undefined ? {} : { "--wui-poster-card-ratio": ratio }),
+              ...(titleRoom === undefined ? {} : { "--wui-poster-card-title-room": titleRoom }),
               ...(wuiPosterCardHueStyle === undefined
                 ? {}
                 : { "--wui-poster-card-hue": wuiPosterCardHueStyle }),
@@ -163,6 +199,8 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
             current && "wui-list-item--current",
             titleAt === "on" && "wui-poster-card--on",
             picture != null && "wui-poster-card--pictured",
+            stills != null && "wui-poster-card--stills",
+            showAction && "wui-poster-card--acting",
             className,
           )}
         >
@@ -234,6 +272,11 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
             {title}
           </div>
           {picture != null ? <div className="wui-poster-card__picture">{picture}</div> : null}
+          {stills != null ? (
+            <div ref={stillsRef} tabIndex={-1} className="wui-poster-card__stills">
+              {stills}
+            </div>
+          ) : null}
           {badge != null || badge != null ? (
             <div className="wui-poster-card__badge">{badge ?? badge}</div>
           ) : null}
@@ -260,6 +303,9 @@ export const PosterCard = /* @__PURE__ */ Object.assign(
             />
           ) : null}
           {action != null ? <div className="wui-poster-card__action">{action}</div> : null}
+          {controls != null ? <div className="wui-poster-card__controls">{controls}</div> : null}
+          {aside != null ? <div className="wui-poster-card__aside">{aside}</div> : null}
+          {children != null ? <div className="wui-poster-card__lines">{children}</div> : null}
           {description != null ? (
             <div className="wui-poster-card__description">{description}</div>
           ) : null}

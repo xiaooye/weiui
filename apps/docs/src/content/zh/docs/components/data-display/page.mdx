@@ -16,6 +16,7 @@ import { VirtualListDemo } from "../../../../../components/demos/VirtualListDemo
 import { FeedCardDemo } from "../../../../../components/demos/FeedCardDemo";
 import { CommentThreadDemo } from "../../../../../components/demos/CommentThreadDemo";
 import { HeroCardDemo } from "../../../../../components/demos/HeroCardDemo";
+import { PosterDemo } from "../../../../../components/demos/PosterDemo";
 import { ShelfDemo } from "../../../../../components/demos/ShelfDemo";
 import { MediaViewerDemo } from "../../../../../components/demos/MediaViewerDemo";
 import { PagedTextDemo } from "../../../../../components/demos/PagedTextDemo";
@@ -868,6 +869,25 @@ import { Button, Image, PosterCard } from "@weiui/react";
 按任意处等于按标题。给了 `action` 后，按封面触发这个操作；按钮在鼠标悬停或获得焦点时才显示。`trailing` 放菜单按钮，`titleAt="on"` 把标题放在封面上，`ratio` 改变形状。图片加载失败时不要传 `picture`。
 
 触屏没有悬停，加 `showAction` 让操作按钮一直显示。`controls` 放封面右下角常驻的按钮，`aside` 放在标题行末尾（评分、新标记），子内容是标题下的小字，每个子元素占一行（作者、播出时间、进度）。`stills` 放几张剧照：手指左右滑动，鼠标横移时逐张切换，按下时仍触发封面的操作。`titleRoom` 给标题预留行数，让同一排等高。
+
+<Preview label="A film, a series and a book">
+  <PosterDemo />
+</Preview>
+
+```tsx
+<PosterCard
+  title="The last boat in"
+  aside="8.1"
+  picture={<Image src="/film.webp" alt="" fit="cover" />}
+  stills={stills.map((src) => <Image key={src} src={src} alt="" fit="cover" />)}
+  controls={<><Button size="sm">Stills</Button><Button size="sm">Play</Button></>}
+/>
+
+<PosterCard title="A dry rope" titleRoom={2} progress={0.4}>
+  <span>Mara Holt</span>
+  <span>40% read</span>
+</PosterCard>
+```
 
 ### PosterCard 属性
 

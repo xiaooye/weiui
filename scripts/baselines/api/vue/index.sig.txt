@@ -1000,12 +1000,18 @@ PosterCard.$props.onSelect	onSelect?: () => any
 PosterCard.$props.progress	progress?: number
 PosterCard.$props.ratio	ratio?: number | string
 PosterCard.$props.selected	selected?: boolean
+PosterCard.$props.showAction	showAction?: boolean
 PosterCard.$props.title	title?: string
 PosterCard.$props.titleAt	titleAt?: "below" | "on"
 PosterCard.$props.titleLines	titleLines?: number
+PosterCard.$props.titleRoom	titleRoom?: number
 PosterCard.$slots.action	action?: () => VNode[]
+PosterCard.$slots.aside	aside?: () => VNode[]
 PosterCard.$slots.badge	badge?: () => VNode[]
+PosterCard.$slots.controls	controls?: () => VNode[]
+PosterCard.$slots.default	default?: () => VNode[]
 PosterCard.$slots.picture	picture?: () => VNode[]
+PosterCard.$slots.stills	stills?: () => VNode[]
 PosterCard.$slots.title	title?: () => VNode[]
 PosterCard.$slots.trailing	trailing?: () => VNode[]
 ProgressBar	const ProgressBar: Vue component
@@ -1599,6 +1605,7 @@ internal:MediaViewerComponent.$props.origin	origin?: (item: MediaViewerItem, ind
 internal:MediaViewerComponent.$props.overview	overview?: boolean
 internal:MediaViewerComponent.$props.pages	pages?: boolean
 internal:MediaViewerComponent.$props.panes	panes?: "halves" | "quarters" | "rows"
+internal:MediaViewerComponent.$props.paused	paused?: boolean
 internal:MediaViewerComponent.$props.playing	playing?: boolean
 internal:MediaViewerComponent.$props.preload	preload?: number
 internal:MediaViewerComponent.$props.rail	rail?: boolean
@@ -1606,6 +1613,7 @@ internal:MediaViewerComponent.$props.rtl	rtl?: boolean
 internal:MediaViewerComponent.$props.scale	scale?: number
 internal:MediaViewerComponent.$props.scrubber	scrubber?: boolean
 internal:MediaViewerComponent.$props.slideshow	slideshow?: boolean
+internal:MediaViewerComponent.$props.stripSpeed	stripSpeed?: number
 internal:MediaViewerComponent.$props.stripStep	stripStep?: number
 internal:MediaViewerComponent.$props.tapSides	tapSides?: boolean
 internal:MediaViewerComponent.$slots.actions	actions?: (scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => VNode[]
@@ -1634,6 +1642,9 @@ internal:PagedTextComponent.$props.onNeed	onNeed?: (chapter: string) => void
 internal:PagedTextComponent.$props.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 internal:PagedTextComponent.$props.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
 internal:PagedTextComponent.$props.onProgress	onProgress?: (progress: TextProgress) => void
+internal:PagedTextComponent.$props.pace	pace?: number
+internal:PagedTextComponent.$props.paused	paused?: boolean
+internal:PagedTextComponent.$props.speed	speed?: number
 internal:PagedTextComponent.$props.spoken	spoken?: TextSpan
 internal:PagedTextComponent.$props.tapZones	tapZones?: "forward" | "off" | "sides"
 internal:PagedTextComponent.$slots.default	default?: (scope: { block: NonNullable<NonNullable<NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; }) => VNode[]

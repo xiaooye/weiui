@@ -784,3 +784,4 @@ watchFormReset	value
 watchOutsidePress	value
 watchReorder	value
 watchSheetDrag	value
+watchStills	value

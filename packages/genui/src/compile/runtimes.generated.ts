@@ -140,7 +140,10 @@ export const SLOTS: Readonly<Record<string, readonly string[]>> = {
   ],
   "PosterCard": [
     "picture",
+    "stills",
     "action",
+    "controls",
+    "aside",
     "trailing"
   ],
   "SidebarItem": [

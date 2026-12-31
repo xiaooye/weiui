@@ -238,6 +238,21 @@
     background: linear-gradient(to top, oklch(0 0 0 / 0.82), transparent);
     z-index: 2;
   }
+  .wui-poster-card.wui-poster-card--on:has(> :is(.wui-poster-card__aside, [slot="aside"]))
+    > .wui-poster-card__title {
+    grid-column-end: -1;
+  }
+  /* What stands at the end of its title goes to the cover's upper corner, across from the badge. */
+  .wui-poster-card--on > :is(.wui-poster-card__aside, [slot="aside"]) {
+    grid-area: 1 / 1 / 2 / -1;
+    place-self: start end;
+    z-index: 2;
+    margin: var(--wui-spacing-1\.5);
+    padding: 0 var(--wui-spacing-1\.5);
+    border-radius: var(--wui-shape-radius-sm);
+    color: oklch(1 0 0);
+    background-color: oklch(0 0 0 / 0.68);
+  }
   .wui-poster-card--on:not(.wui-poster-card--pictured) > .wui-poster-card__drawn {
     color: transparent;
   }

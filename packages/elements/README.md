@@ -1525,7 +1525,7 @@ walks.
 
 - The element is PosterCard's root (`div` in other runtimes).
 - Written by the element as needed: `<span class="wui-sr-only">`, `<div class="wui-poster-card__drawn">`, `<div class="wui-poster-card__progress">`, `<div class="wui-poster-card__description">`.
-- Attributes: `disabled`, `href`, `external`, `selected`, `current`, `poster-card-title`, `title-lines`, `title-at`, `description`, `ratio`, `badge`, `progress`.
+- Attributes: `disabled`, `href`, `external`, `selected`, `current`, `poster-card-title`, `title-lines`, `title-room`, `show-action`, `title-at`, `description`, `ratio`, `badge`, `progress`.
 - Events: `select`.
 
 ```html

@@ -1071,7 +1071,7 @@ MediaBarProps.showTime	showTime?: boolean
 MediaBarProps.title	title?: string | Snippet
 MediaViewer	from svelte
 MediaViewer#2	from svelte
-MediaViewerProps	interface MediaViewerProps extends Omit<SvelteHTMLElements["div"], "children" | "items" | "at" | "defaultAt" | "layout" | "rtl" | "coverAlone" | "panes" | "scale" | "defaultScale" | "stripStep" | "overview" | "defaultOverview" | "preload" | "playing" | "defaultPlaying" | "interval" | "tapSides" | "onTap" | "onPastEnd" | "origin" | "label" | "rail" | "scrubber" | "pages" | "slideshow" | "onAtChange" | "onScaleChange" | "onOverviewChange" | "onPlayingChange" | "onClose" | "overlay" | "actions" | "caption" | "cell">
+MediaViewerProps	interface MediaViewerProps extends Omit<SvelteHTMLElements["div"], "children" | "items" | "at" | "defaultAt" | "layout" | "rtl" | "coverAlone" | "panes" | "scale" | "defaultScale" | "stripStep" | "stripSpeed" | "paused" | "overview" | "defaultOverview" | "preload" | "playing" | "defaultPlaying" | "interval" | "tapSides" | "onTap" | "onPastEnd" | "origin" | "label" | "rail" | "scrubber" | "pages" | "slideshow" | "onAtChange" | "onScaleChange" | "onOverviewChange" | "onPlayingChange" | "onClose" | "overlay" | "actions" | "caption" | "cell">
 MediaViewerProps.actions	actions?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
 MediaViewerProps.at	at?: number
 MediaViewerProps.caption	caption?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
@@ -1098,6 +1098,7 @@ MediaViewerProps.overlay	overlay?: Snippet<[ { item: NonNullable<NonNullable<rea
 MediaViewerProps.overview	overview?: boolean
 MediaViewerProps.pages	pages?: boolean
 MediaViewerProps.panes	panes?: MediaViewerPanes
+MediaViewerProps.paused	paused?: boolean
 MediaViewerProps.playing	playing?: boolean
 MediaViewerProps.preload	preload?: number
 MediaViewerProps.rail	rail?: boolean
@@ -1105,6 +1106,7 @@ MediaViewerProps.rtl	rtl?: boolean
 MediaViewerProps.scale	scale?: number
 MediaViewerProps.scrubber	scrubber?: boolean
 MediaViewerProps.slideshow	slideshow?: boolean
+MediaViewerProps.stripSpeed	stripSpeed?: number
 MediaViewerProps.stripStep	stripStep?: number
 MediaViewerProps.tapSides	tapSides?: boolean
 Menu	from svelte
@@ -1217,7 +1219,7 @@ MultiSelectProps.selectAll	selectAll?: boolean
 MultiSelectProps.value	value?: readonly string[]
 PagedText	from svelte
 PagedText#2	from svelte
-PagedTextProps	interface PagedTextProps extends Omit<SvelteHTMLElements["div"], "children" | "chapters" | "defaultPlace" | "onPlaceChange" | "onProgress" | "onNeed" | "onPastEnd" | "layout" | "fontSize" | "lineHeight" | "fontFamily" | "measure" | "margin" | "indent" | "tapZones" | "marks" | "onMarkPress" | "hits" | "hit" | "spoken" | "label" | "onMiddle" | "picture" | "selection">
+PagedTextProps	interface PagedTextProps extends Omit<SvelteHTMLElements["div"], "children" | "chapters" | "defaultPlace" | "onPlaceChange" | "onProgress" | "onNeed" | "onPastEnd" | "layout" | "fontSize" | "lineHeight" | "fontFamily" | "measure" | "margin" | "indent" | "tapZones" | "marks" | "onMarkPress" | "hits" | "hit" | "pace" | "speed" | "paused" | "spoken" | "label" | "onMiddle" | "picture" | "selection">
 PagedTextProps.chapters	chapters: readonly TextChapter[]
 PagedTextProps.children	children?: Snippet<[ { block: NonNullable<NonNullable<NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; } ]>
 PagedTextProps.defaultPlace	defaultPlace?: TextPlace
@@ -1238,8 +1240,11 @@ PagedTextProps.onNeed	onNeed?: (chapter: string) => void
 PagedTextProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 PagedTextProps.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
 PagedTextProps.onProgress	onProgress?: (progress: TextProgress) => void
+PagedTextProps.pace	pace?: number
+PagedTextProps.paused	paused?: boolean
 PagedTextProps.picture	picture?: Snippet<[ { block: NonNullable<NonNullable<NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; } ]>
 PagedTextProps.selection	selection?: Snippet<[ { selection: NonNullable<readonly TextSelection[]> extends readonly (infer Each)[] ? Each : unknown; } ]>
+PagedTextProps.speed	speed?: number
 PagedTextProps.spoken	spoken?: TextSpan
 PagedTextProps.tapZones	tapZones?: "sides" | "forward" | "off"
 Pagination	from svelte
@@ -1305,9 +1310,12 @@ Portal	from svelte
 Portal#2	from svelte
 PosterCard	from svelte
 PosterCard#2	from svelte
-PosterCardProps	interface PosterCardProps extends Omit<SvelteHTMLElements["div"], "children" | "disabled" | "href" | "external" | "selected" | "current" | "title" | "titleLines" | "titleAt" | "description" | "ratio" | "badge" | "progress" | "onSelect" | "picture" | "action" | "trailing">
+PosterCardProps	interface PosterCardProps extends Omit<SvelteHTMLElements["div"], "children" | "disabled" | "href" | "external" | "selected" | "current" | "title" | "titleLines" | "titleRoom" | "showAction" | "titleAt" | "description" | "ratio" | "badge" | "progress" | "onSelect" | "picture" | "stills" | "action" | "controls" | "aside" | "trailing">
 PosterCardProps.action	action?: Snippet
+PosterCardProps.aside	aside?: Snippet
 PosterCardProps.badge	badge?: string | Snippet
+PosterCardProps.children	children?: Snippet
+PosterCardProps.controls	controls?: Snippet
 PosterCardProps.current	current?: boolean
 PosterCardProps.description	description?: string
 PosterCardProps.disabled	disabled?: boolean
@@ -1318,9 +1326,12 @@ PosterCardProps.picture	picture?: Snippet
 PosterCardProps.progress	progress?: number
 PosterCardProps.ratio	ratio?: string | number
 PosterCardProps.selected	selected?: boolean
+PosterCardProps.showAction	showAction?: boolean
+PosterCardProps.stills	stills?: Snippet
 PosterCardProps.title	title?: string | Snippet
 PosterCardProps.titleAt	titleAt?: "below" | "on"
 PosterCardProps.titleLines	titleLines?: number
+PosterCardProps.titleRoom	titleRoom?: number
 PosterCardProps.trailing	trailing?: Snippet
 ProgressBar	from svelte
 ProgressBar#2	from svelte

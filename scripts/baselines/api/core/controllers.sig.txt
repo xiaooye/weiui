@@ -1097,6 +1097,7 @@ MediaViewerController.getCurrent	getCurrent(): readonly ViewerPage[]
 MediaViewerController.getFrameProps	getFrameProps(page: ViewerPage): WeiDOMProps
 MediaViewerController.getNextProps	getNextProps(): WeiDOMProps
 MediaViewerController.getOverviewProps	getOverviewProps(): WeiDOMProps
+MediaViewerController.getPacing	getPacing(): string
 MediaViewerController.getPages	getPages(): readonly ViewerPage[]
 MediaViewerController.getPagesProps	getPagesProps(): WeiDOMProps
 MediaViewerController.getPictureProps	getPictureProps(page: ViewerPage): WeiDOMProps
@@ -1123,6 +1124,7 @@ MediaViewerController.observe	observe(root: unknown): () => void
 MediaViewerController.observeOverview	observeOverview(grid: unknown): () => void
 MediaViewerController.rendered	rendered(): void
 MediaViewerController.setOverview	setOverview(overview: boolean): void
+MediaViewerController.setPacing	setPacing(): void
 MediaViewerController.setPlaying	setPlaying(playing: boolean): void
 MediaViewerController.turn	turn(by: 1 | -1): void
 MediaViewerController.zoomTo	zoomTo(size: number): void
@@ -1156,10 +1158,12 @@ MediaViewerOptions.onTap	onTap?: (x: number, y: number) => boolean | undefined
 MediaViewerOptions.origin	origin?: (item: MediaViewerItem, index: number) => unknown
 MediaViewerOptions.overview	overview?: () => boolean | undefined
 MediaViewerOptions.panes	panes?: Live<MediaViewerPanes | undefined>
+MediaViewerOptions.paused	paused?: Live<boolean | undefined>
 MediaViewerOptions.playing	playing?: () => boolean | undefined
 MediaViewerOptions.preload	preload?: Live<number | undefined>
 MediaViewerOptions.rtl	rtl?: Live<boolean | undefined>
 MediaViewerOptions.scale	scale?: () => number | undefined
+MediaViewerOptions.stripSpeed	stripSpeed?: Live<number | undefined>
 MediaViewerOptions.stripStep	stripStep?: Live<number | undefined>
 MediaViewerOptions.tapSides	tapSides?: Live<boolean | undefined>
 MediaViewerPanes	type MediaViewerPanes = "halves" | "rows" | "quarters"
@@ -1335,6 +1339,7 @@ PagedTextController.getContentProps	getContentProps(chapter: TextChapter): WeiDO
 PagedTextController.getDrawn	getDrawn(chapter: TextChapter): string
 PagedTextController.getLayerProps	getLayerProps(): WeiDOMProps
 PagedTextController.getLoadingText	getLoadingText(): string
+PagedTextController.getPacing	getPacing(): string
 PagedTextController.getPainted	getPainted(): string
 PagedTextController.getPictureProps	getPictureProps(block: TextBlock): WeiDOMProps
 PagedTextController.getPlace	getPlace(): TextPlace | undefined
@@ -1352,6 +1357,7 @@ PagedTextController.isScroll	isScroll(): boolean
 PagedTextController.observe	observe(root: unknown): () => void
 PagedTextController.paint	paint(): void
 PagedTextController.rendered	rendered(): void
+PagedTextController.setPacing	setPacing(): void
 PagedTextController.turn	turn(by: 1 | -1): void
 PagedTextLayout	type PagedTextLayout = "page" | "spread" | "scroll"
 PagedTextOptions	interface PagedTextOptions extends LocalizedOptions<PagedTextStrings>
@@ -1374,6 +1380,9 @@ PagedTextOptions.onNeed	onNeed?: (chapter: string) => void
 PagedTextOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 PagedTextOptions.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
 PagedTextOptions.onProgress	onProgress?: (progress: TextProgress) => void
+PagedTextOptions.pace	pace?: Live<number | undefined>
+PagedTextOptions.paused	paused?: Live<boolean | undefined>
+PagedTextOptions.speed	speed?: Live<number | undefined>
 PagedTextOptions.spoken	spoken?: Live<TextSpan | undefined>
 PagedTextOptions.tapZones	tapZones?: Live<"sides" | "forward" | "off" | undefined>
 PagedTextState	interface PagedTextState

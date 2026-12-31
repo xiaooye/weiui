@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated edc289d983b2fb5b
+// @generated 38370cba8a1baeae
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -1935,6 +1935,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       current: "current",
       title: "poster-card-title",
       titleLines: "title-lines",
+      titleRoom: "title-room",
+      showAction: "show-action",
       titleAt: "title-at",
       description: "description",
       ratio: "ratio",
@@ -1947,8 +1949,12 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       { tag: "button", part: "link", attrs: { type: "button" }, children: [{ slot: "title" }] },
       { slot: "title" },
       { slot: "picture" },
+      { slot: "stills" },
       { slot: "badge" },
       { slot: "action" },
+      { slot: "controls" },
+      { slot: "aside" },
+      { slot: "default" },
       { slot: "trailing" },
     ],
     parts: {},

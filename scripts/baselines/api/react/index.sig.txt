@@ -1108,7 +1108,7 @@ MediaItemProps.width	width?: ImageProps["width"]
 MediaViewer	const MediaViewer: import("react").ForwardRefExoticComponent<MediaViewerProps & import("react").RefAttributes<MediaViewerHandle>> & {…}
 MediaViewer.displayName	displayName: string
 MediaViewerHandle	type MediaViewerHandle = HTMLDivElement & Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close">
-MediaViewerProps	interface MediaViewerProps extends Omit<ComponentPropsWithoutRef<"div">, "actions" | "at" | "caption" | "cell" | "children" | "coverAlone" | "defaultAt" | "defaultOverview" | "defaultPlaying" | "defaultScale" | "interval" | "items" | "label" | "layout" | "onAtChange" | "onClose" | "onOverviewChange" | "onPastEnd" | "onPlayingChange" | "onScaleChange" | "onTap" | "origin" | "overlay" | "overview" | "pages" | "panes" | "playing" | "preload" | "rail" | "rtl" | "scale" | "scrubber" | "slideshow" | "stripStep" | "tapSides">
+MediaViewerProps	interface MediaViewerProps extends Omit<ComponentPropsWithoutRef<"div">, "actions" | "at" | "caption" | "cell" | "children" | "coverAlone" | "defaultAt" | "defaultOverview" | "defaultPlaying" | "defaultScale" | "interval" | "items" | "label" | "layout" | "onAtChange" | "onClose" | "onOverviewChange" | "onPastEnd" | "onPlayingChange" | "onScaleChange" | "onTap" | "origin" | "overlay" | "overview" | "pages" | "panes" | "paused" | "playing" | "preload" | "rail" | "rtl" | "scale" | "scrubber" | "slideshow" | "stripSpeed" | "stripStep" | "tapSides">
 MediaViewerProps.actions	actions?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
 MediaViewerProps.at	at?: number
 MediaViewerProps.caption	caption?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
@@ -1135,6 +1135,7 @@ MediaViewerProps.overlay	overlay?: ReactNode | ((scope: { item: NonNullable<NonN
 MediaViewerProps.overview	overview?: boolean
 MediaViewerProps.pages	pages?: boolean
 MediaViewerProps.panes	panes?: MediaViewerPanes
+MediaViewerProps.paused	paused?: boolean
 MediaViewerProps.playing	playing?: boolean
 MediaViewerProps.preload	preload?: number
 MediaViewerProps.rail	rail?: boolean
@@ -1142,6 +1143,7 @@ MediaViewerProps.rtl	rtl?: boolean
 MediaViewerProps.scale	scale?: number
 MediaViewerProps.scrubber	scrubber?: boolean
 MediaViewerProps.slideshow	slideshow?: boolean
+MediaViewerProps.stripSpeed	stripSpeed?: number
 MediaViewerProps.stripStep	stripStep?: number
 MediaViewerProps.tapSides	tapSides?: boolean
 Menu	const Menu: (({ moreAfter, actions, step, open, defaultOpen, side, align, offset, onOpenChange, onAction, onStepChange, children, ...rest }: MenuProps) => import("react").JSX.Element) & {…}
@@ -1253,7 +1255,7 @@ MultiSelectProps.value	value?: readonly string[]
 PagedText	const PagedText: import("react").ForwardRefExoticComponent<PagedTextProps & import("react").RefAttributes<PagedTextHandle>> & {…}
 PagedText.displayName	displayName: string
 PagedTextHandle	type PagedTextHandle = HTMLDivElement & Pick<PagedTextController, "turn" | "goTo" | "goToShare" | "getPlace" | "getProgress" | "clearSelection">
-PagedTextProps	interface PagedTextProps extends Omit<ComponentPropsWithoutRef<"div">, "chapters" | "children" | "defaultPlace" | "fontFamily" | "fontSize" | "hit" | "hits" | "indent" | "label" | "layout" | "lineHeight" | "margin" | "marks" | "measure" | "onMarkPress" | "onMiddle" | "onNeed" | "onPastEnd" | "onPlaceChange" | "onProgress" | "picture" | "selection" | "spoken" | "tapZones">
+PagedTextProps	interface PagedTextProps extends Omit<ComponentPropsWithoutRef<"div">, "chapters" | "children" | "defaultPlace" | "fontFamily" | "fontSize" | "hit" | "hits" | "indent" | "label" | "layout" | "lineHeight" | "margin" | "marks" | "measure" | "onMarkPress" | "onMiddle" | "onNeed" | "onPastEnd" | "onPlaceChange" | "onProgress" | "pace" | "paused" | "picture" | "selection" | "speed" | "spoken" | "tapZones">
 PagedTextProps.chapters	chapters: readonly TextChapter[]
 PagedTextProps.children	children?: ReactNode | ((scope: { block: NonNullable<NonNullable<NonNullable<ReturnType<PagedTextController["getChapters"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; }) => ReactNode)
 PagedTextProps.defaultPlace	defaultPlace?: TextPlace
@@ -1274,8 +1276,11 @@ PagedTextProps.onNeed	onNeed?: (chapter: string) => void
 PagedTextProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 PagedTextProps.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
 PagedTextProps.onProgress	onProgress?: (progress: TextProgress) => void
+PagedTextProps.pace	pace?: number
+PagedTextProps.paused	paused?: boolean
 PagedTextProps.picture	picture?: ReactNode | ((scope: { block: NonNullable<NonNullable<NonNullable<ReturnType<PagedTextController["getChapters"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; }) => ReactNode)
 PagedTextProps.selection	selection?: ReactNode | ((scope: { selection: NonNullable<ReturnType<PagedTextController["getSelection"]>> extends readonly (infer Each)[] ? Each : unknown; }) => ReactNode)
+PagedTextProps.speed	speed?: number
 PagedTextProps.spoken	spoken?: TextSpan
 PagedTextProps.tapZones	tapZones?: "sides" | "forward" | "off"
 Pagination	const Pagination: import("react").ForwardRefExoticComponent<PaginationProps & import("react").RefAttributes<HTMLElement>> & {…}
@@ -1347,10 +1352,12 @@ PortalProps.container	container?: Element | null
 PortalProps.disabled	disabled?: boolean
 PosterCard	const PosterCard: import("react").ForwardRefExoticComponent<PosterCardProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 PosterCard.displayName	displayName: string
-PosterCardProps	interface PosterCardProps extends Omit<ComponentPropsWithoutRef<"div">, "action" | "badge" | "children" | "current" | "description" | "disabled" | "external" | "href" | "onSelect" | "picture" | "progress" | "ratio" | "selected" | "title" | "titleAt" | "titleLines" | "trailing">
+PosterCardProps	interface PosterCardProps extends Omit<ComponentPropsWithoutRef<"div">, "action" | "aside" | "badge" | "children" | "controls" | "current" | "description" | "disabled" | "external" | "href" | "onSelect" | "picture" | "progress" | "ratio" | "selected" | "showAction" | "stills" | "title" | "titleAt" | "titleLines" | "titleRoom" | "trailing">
 PosterCardProps.action	action?: ReactNode
+PosterCardProps.aside	aside?: ReactNode
 PosterCardProps.badge	badge?: string | ReactNode
 PosterCardProps.children	children?: ReactNode
+PosterCardProps.controls	controls?: ReactNode
 PosterCardProps.current	current?: boolean
 PosterCardProps.description	description?: string
 PosterCardProps.disabled	disabled?: boolean
@@ -1361,9 +1368,12 @@ PosterCardProps.picture	picture?: ReactNode
 PosterCardProps.progress	progress?: number
 PosterCardProps.ratio	ratio?: string | number
 PosterCardProps.selected	selected?: boolean
+PosterCardProps.showAction	showAction?: boolean
+PosterCardProps.stills	stills?: ReactNode
 PosterCardProps.title	title?: string | ReactNode
 PosterCardProps.titleAt	titleAt?: "below" | "on"
 PosterCardProps.titleLines	titleLines?: number
+PosterCardProps.titleRoom	titleRoom?: number
 PosterCardProps.trailing	trailing?: ReactNode
 ProgressBar	const ProgressBar: import("react").ForwardRefExoticComponent<ProgressBarProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 ProgressBar.displayName	displayName: string

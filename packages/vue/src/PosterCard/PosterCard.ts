@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/poster-card.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a3508452e19c14f9
+// @generated 63eac825278e0c24
 import {
   createFeedCardController,
   type FeedCardController,
@@ -7,6 +7,7 @@ import {
   listItemStrings,
   nameHueOf,
   readDirection,
+  watchStills,
 } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { stringsOf, useConfig } from "../binding/config";
@@ -40,6 +41,13 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
     title: String,
     /** The most lines the title takes. */
     titleLines: { type: Number, default: 2 },
+    /** The lines kept for the title, whether it takes them: covers beside each other end level. */
+    titleRoom: Number,
+    /**
+     * Its `action` is always seen, not only under a pointer or with the focus: a touch screen
+     * then says what a press on the cover does.
+     */
+    showAction: Boolean,
     /** Where the title stands: below the cover, or on its lower end. */
     titleAt: { type: String as PropType<"below" | "on">, default: "below" },
     /** One line of small text under the title. */
@@ -55,14 +63,19 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
   slots: Object as SlotsType<{
     title?: () => VNode[];
     picture?: () => VNode[];
+    stills?: () => VNode[];
     badge?: () => VNode[];
     action?: () => VNode[];
+    controls?: () => VNode[];
+    aside?: () => VNode[];
+    default?: () => VNode[];
     trailing?: () => VNode[];
   }>,
   setup(props, { attrs, emit, slots }) {
     const listens = useListens();
     const env = useConfig();
     const element = ref<HTMLElement | null>(null);
+    const stills = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
       createFeedCardController({
         disabled: () => props.disabled,
@@ -77,6 +90,10 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
       }),
     );
     PosterCardContext.provide(binding);
+    whileOn(
+      () => slots.stills !== undefined,
+      () => watchStills(stills.value, element.value),
+    );
     whileOn(
       () => props.selected,
       () => binding.read().markSelected(element.value),
@@ -96,11 +113,14 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
               props.current && "wui-list-item--current",
               props.titleAt === "on" && "wui-poster-card--on",
               slots.picture !== undefined && "wui-poster-card--pictured",
+              slots.stills !== undefined && "wui-poster-card--stills",
+              props.showAction && "wui-poster-card--acting",
               attrs.class,
             ],
           },
           {
             "--wui-poster-card-ratio": props.ratio,
+            "--wui-poster-card-title-room": props.titleRoom,
             "--wui-poster-card-hue": nameHueOf(props.title ?? ""),
           },
         ),
@@ -178,6 +198,13 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
           slots.picture !== undefined
             ? h("div", { class: "wui-poster-card__picture" }, slots.picture?.())
             : null,
+          slots.stills !== undefined
+            ? h(
+                "div",
+                { tabIndex: -1, ref: stills, class: "wui-poster-card__stills" },
+                slots.stills?.(),
+              )
+            : null,
           slots.badge !== undefined || props.badge !== undefined
             ? h("div", { class: "wui-poster-card__badge" }, slots.badge?.() ?? props.badge)
             : null,
@@ -202,6 +229,15 @@ export const PosterCard = /* @__PURE__ */ defineComponent({
             : null,
           slots.action !== undefined
             ? h("div", { class: "wui-poster-card__action" }, slots.action?.())
+            : null,
+          slots.controls !== undefined
+            ? h("div", { class: "wui-poster-card__controls" }, slots.controls?.())
+            : null,
+          slots.aside !== undefined
+            ? h("div", { class: "wui-poster-card__aside" }, slots.aside?.())
+            : null,
+          slots.default !== undefined
+            ? h("div", { class: "wui-poster-card__lines" }, slots.default?.())
             : null,
           props.description !== undefined
             ? h("div", { class: "wui-poster-card__description" }, props.description)

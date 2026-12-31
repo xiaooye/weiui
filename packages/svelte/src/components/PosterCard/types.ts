@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/poster-card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8bfa28f7ceacd233
+// @generated 7cc5c144be229cf1
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -18,6 +18,8 @@ export interface PosterCardProps
     | "current"
     | "title"
     | "titleLines"
+    | "titleRoom"
+    | "showAction"
     | "titleAt"
     | "description"
     | "ratio"
@@ -25,7 +27,10 @@ export interface PosterCardProps
     | "progress"
     | "onSelect"
     | "picture"
+    | "stills"
     | "action"
+    | "controls"
+    | "aside"
     | "trailing"
   > {
   /** Out of reach: it cannot be chosen, nor swiped. */
@@ -45,6 +50,13 @@ export interface PosterCardProps
   title?: string | Snippet;
   /** The most lines the title takes. */
   titleLines?: number;
+  /** The lines kept for the title, whether it takes them: covers beside each other end level. */
+  titleRoom?: number;
+  /**
+   * Its `action` is always seen, not only under a pointer or with the focus: a touch screen then
+   * says what a press on the cover does.
+   */
+  showAction?: boolean;
   /** Where the title stands: below the cover, or on its lower end. */
   titleAt?: "below" | "on";
   /** One line of small text under the title. */
@@ -58,8 +70,16 @@ export interface PosterCardProps
   onSelect?: () => void;
   /** The content of its picture slot. */
   picture?: Snippet;
+  /** The content of its stills slot. */
+  stills?: Snippet;
   /** The content of its action slot. */
   action?: Snippet;
+  /** The content of its controls slot. */
+  controls?: Snippet;
+  /** The content of its aside slot. */
+  aside?: Snippet;
+  /** The content. */
+  children?: Snippet;
   /** The content of its trailing slot. */
   trailing?: Snippet;
 }

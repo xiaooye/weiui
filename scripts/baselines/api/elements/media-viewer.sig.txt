@@ -15,6 +15,7 @@ WuiMediaViewerElement.origin	origin: ((item: MediaViewerItem, index: number) => 
 WuiMediaViewerElement.overview	overview: boolean
 WuiMediaViewerElement.pages	pages: boolean
 WuiMediaViewerElement.panes	panes: MediaViewerPanes | undefined
+WuiMediaViewerElement.paused	paused: boolean
 WuiMediaViewerElement.playing	playing: boolean
 WuiMediaViewerElement.preload	preload: number
 WuiMediaViewerElement.rail	rail: boolean
@@ -22,6 +23,7 @@ WuiMediaViewerElement.rtl	rtl: boolean
 WuiMediaViewerElement.scale	scale: number
 WuiMediaViewerElement.scrubber	scrubber: boolean
 WuiMediaViewerElement.slideshow	slideshow: boolean
+WuiMediaViewerElement.stripSpeed	stripSpeed: number | undefined
 WuiMediaViewerElement.stripStep	stripStep: number
 WuiMediaViewerElement.tapSides	tapSides: boolean
 WuiMediaViewerElement.turn	turn(...given: Parameters<MediaViewerController["turn"]>): void

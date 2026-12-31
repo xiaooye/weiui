@@ -11407,6 +11407,20 @@ export const hostCatalogData: CatalogData = {
      "description": "The most lines the title takes.",
      "source": "runtime"
     },
+    "titleRoom": {
+     "type": {
+      "type": "number"
+     },
+     "description": "The lines kept for the title, whether it takes them: covers beside each other end level.",
+     "source": "runtime"
+    },
+    "showAction": {
+     "type": {
+      "type": "boolean"
+     },
+     "description": "Its `action` is always seen, not only under a pointer or with the focus: a touch screen then says what a press on the cover does.",
+     "source": "runtime"
+    },
     "titleAt": {
      "type": {
       "type": "string",
@@ -11461,11 +11475,32 @@ export const hostCatalogData: CatalogData = {
      "description": "The content of its `picture` slot.",
      "source": "runtime"
     },
+    "stills": {
+     "type": {
+      "type": "string"
+     },
+     "description": "The content of its `stills` slot.",
+     "source": "runtime"
+    },
     "action": {
      "type": {
       "type": "string"
      },
      "description": "The content of its `action` slot.",
+     "source": "runtime"
+    },
+    "controls": {
+     "type": {
+      "type": "string"
+     },
+     "description": "The content of its `controls` slot.",
+     "source": "runtime"
+    },
+    "aside": {
+     "type": {
+      "type": "string"
+     },
+     "description": "The content of its `aside` slot.",
      "source": "runtime"
     },
     "trailing": {
@@ -11495,7 +11530,16 @@ export const hostCatalogData: CatalogData = {
     "picture": [
      "@flow"
     ],
+    "stills": [
+     "@flow"
+    ],
     "action": [
+     "@flow"
+    ],
+    "controls": [
+     "@flow"
+    ],
+    "aside": [
      "@flow"
     ],
     "trailing": [
@@ -11673,6 +11717,20 @@ export const hostCatalogData: CatalogData = {
       "type": "number"
      },
      "description": "How far a press at a side scrolls a strip, as a share of the view: 0.5 for half a screen.",
+     "source": "runtime"
+    },
+    "stripSpeed": {
+     "type": {
+      "type": "number"
+     },
+     "description": "Has a strip go on by itself, at so many pixels a second.",
+     "source": "runtime"
+    },
+    "paused": {
+     "type": {
+      "type": "boolean"
+     },
+     "description": "Has the strip and the slideshow wait for as long.",
      "source": "runtime"
     },
     "overview": {
@@ -11883,6 +11941,27 @@ export const hostCatalogData: CatalogData = {
      "type": {
       "type": "number"
      },
+     "source": "runtime"
+    },
+    "pace": {
+     "type": {
+      "type": "number"
+     },
+     "description": "Has the text go on by itself, at so many signs a minute: a scroll moves evenly, pages turn.",
+     "source": "runtime"
+    },
+    "speed": {
+     "type": {
+      "type": "number"
+     },
+     "description": "The same in pixels a second, whatever the letters.",
+     "source": "runtime"
+    },
+    "paused": {
+     "type": {
+      "type": "boolean"
+     },
+     "description": "Has it wait for as long: while the reader's own settings are open.",
      "source": "runtime"
     },
     "spoken": {

@@ -16,6 +16,7 @@ import { VirtualListDemo } from "../../../../../components/demos/VirtualListDemo
 import { FeedCardDemo } from "../../../../../components/demos/FeedCardDemo";
 import { CommentThreadDemo } from "../../../../../components/demos/CommentThreadDemo";
 import { HeroCardDemo } from "../../../../../components/demos/HeroCardDemo";
+import { PosterDemo } from "../../../../../components/demos/PosterDemo";
 import { ShelfDemo } from "../../../../../components/demos/ShelfDemo";
 import { MediaViewerDemo } from "../../../../../components/demos/MediaViewerDemo";
 import { PagedTextDemo } from "../../../../../components/demos/PagedTextDemo";
@@ -868,6 +869,25 @@ import { Button, Image, PosterCard } from "@weiui/react";
 A press anywhere is that of the title. With an `action`, a press on the cover is the action's: it shows itself under a pointer or with the focus. `trailing` holds the button of a menu, `titleAt="on"` puts the title on the cover, and `ratio` gives it another shape. If a picture fails, leave `picture` out.
 
 A touch screen has no pointer to hover: `showAction` has the action always seen. `controls` holds buttons that stay at the cover's lower end, `aside` a score or a mark at the end of the title's line, and the children are quiet lines below, one each: an author, when it is on, how far. `stills` holds pictures a finger swipes through and a mouse shows one after the other; a press on them is still that of the cover. `titleRoom` keeps lines for the title, so that a row ends level.
+
+<Preview label="A film, a series and a book">
+  <PosterDemo />
+</Preview>
+
+```tsx
+<PosterCard
+  title="The last boat in"
+  aside="8.1"
+  picture={<Image src="/film.webp" alt="" fit="cover" />}
+  stills={stills.map((src) => <Image key={src} src={src} alt="" fit="cover" />)}
+  controls={<><Button size="sm">Stills</Button><Button size="sm">Play</Button></>}
+/>
+
+<PosterCard title="A dry rope" titleRoom={2} progress={0.4}>
+  <span>Mara Holt</span>
+  <span>40% read</span>
+</PosterCard>
+```
 
 ### PosterCard props
 

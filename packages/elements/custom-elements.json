@@ -14274,6 +14274,22 @@
               "fieldName": "titleLines"
             },
             {
+              "name": "title-room",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The lines kept for the title, whether it takes them: covers beside each other end level.",
+              "fieldName": "titleRoom"
+            },
+            {
+              "name": "show-action",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Its `action` is always seen, not only under a pointer or with the focus: a touch screen then says what a press on the cover does.",
+              "fieldName": "showAction"
+            },
+            {
               "name": "title-at",
               "type": {
                 "text": "\"below\" | \"on\""
@@ -14379,6 +14395,24 @@
               "description": "The most lines the title takes.",
               "default": "2",
               "attribute": "title-lines"
+            },
+            {
+              "kind": "field",
+              "name": "titleRoom",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The lines kept for the title, whether it takes them: covers beside each other end level.",
+              "attribute": "title-room"
+            },
+            {
+              "kind": "field",
+              "name": "showAction",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Its `action` is always seen, not only under a pointer or with the focus: a touch screen then says what a press on the cover does.",
+              "attribute": "show-action"
             },
             {
               "kind": "field",

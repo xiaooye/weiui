@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/poster-card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated d59dfcbac75b6386 -->
+<!-- @generated 6586b5682c2a9f95 -->
 <!--
 @component
 An upright cover that fills its frame, or one drawn from its title, with the title on or below it. A press anywhere on it is that of its title; one on the cover can be the `action`'s.
@@ -12,6 +12,7 @@ import {
   listItemStrings as listItemDefaults,
   nameHueOf,
   readDirection,
+  watchStills,
 } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
@@ -27,6 +28,8 @@ let {
   current = false,
   title,
   titleLines = 2,
+  titleRoom,
+  showAction = false,
   titleAt = "below",
   description,
   ratio,
@@ -34,13 +37,18 @@ let {
   progress,
   onSelect,
   picture,
+  stills,
   action,
+  controls,
+  aside,
+  children,
   trailing,
   class: className,
   ...rest
 }: PosterCardProps = $props();
 const env = useConfig();
 let elementElement: HTMLElement | null = $state(null);
+let stillsElement: HTMLElement | null = $state(null);
 const binding = bindController(() =>
   createFeedCardController<ListItemAction<string>>({
     disabled: () => disabled,
@@ -55,6 +63,10 @@ const binding = bindController(() =>
   }),
 );
 PosterCardContext.set(binding);
+whileOn(
+  () => stills !== undefined,
+  () => watchStills(stillsElement, elementElement),
+);
 whileOn(
   () => selected,
   () => binding.controller.markSelected(elementElement),
@@ -71,9 +83,12 @@ whileOn(
     current && "wui-list-item--current",
     (titleAt === "on") && "wui-poster-card--on",
     picture !== undefined && "wui-poster-card--pictured",
+    stills !== undefined && "wui-poster-card--stills",
+    showAction && "wui-poster-card--acting",
     className,
   ]}
   style:--wui-poster-card-ratio={ratio}
+  style:--wui-poster-card-title-room={titleRoom}
   style:--wui-poster-card-hue={nameHueOf((typeof title === "function" ? undefined : title) ?? "")}
 >
   {#if binding.controller.getElement() === "a"}
@@ -132,6 +147,10 @@ whileOn(
     <div class="wui-poster-card__picture">
       {@render picture?.()}
     </div>
+  {/if}{#if stills !== undefined}
+    <div tabIndex={-1} bind:this={stillsElement} class="wui-poster-card__stills">
+      {@render stills?.()}
+    </div>
   {/if}{#if typeof badge === "function" || ((typeof badge === "function" ? undefined : badge) !== undefined)}
     <div class="wui-poster-card__badge">
       {#if typeof badge === "function"}
@@ -151,6 +170,18 @@ whileOn(
   {/if}{#if action !== undefined}
     <div class="wui-poster-card__action">
       {@render action?.()}
+    </div>
+  {/if}{#if controls !== undefined}
+    <div class="wui-poster-card__controls">
+      {@render controls?.()}
+    </div>
+  {/if}{#if aside !== undefined}
+    <div class="wui-poster-card__aside">
+      {@render aside?.()}
+    </div>
+  {/if}{#if children !== undefined}
+    <div class="wui-poster-card__lines">
+      {@render children?.()}
     </div>
   {/if}{#if description !== undefined}
     <div class="wui-poster-card__description">

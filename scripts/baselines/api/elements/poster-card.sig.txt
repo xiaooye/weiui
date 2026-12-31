@@ -10,8 +10,10 @@ WuiPosterCardElement.posterCardTitle	posterCardTitle: string | undefined
 WuiPosterCardElement.progress	progress: number | undefined
 WuiPosterCardElement.ratio	ratio: string | number | undefined
 WuiPosterCardElement.selected	selected: boolean
+WuiPosterCardElement.showAction	showAction: boolean
 WuiPosterCardElement.titleAt	titleAt: "below" | "on"
 WuiPosterCardElement.titleLines	titleLines: number
+WuiPosterCardElement.titleRoom	titleRoom: number | undefined
 WuiPosterCardEventMap	interface WuiPosterCardEventMap extends Omit<HTMLElementEventMap, "select">
 WuiPosterCardEventMap.select	select: CustomEvent<unknown>
 definePosterCard	function definePosterCard(): void

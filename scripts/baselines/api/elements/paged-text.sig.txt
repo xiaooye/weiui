@@ -23,6 +23,9 @@ WuiPagedTextElement.onNeed	onNeed: ((chapter: string) => void) | undefined
 WuiPagedTextElement.onPastEnd	onPastEnd: ((way: 1 | -1) => void) | undefined
 WuiPagedTextElement.onPlaceChange	onPlaceChange: ((place: TextPlace) => void) | undefined
 WuiPagedTextElement.onProgress	onProgress: ((progress: TextProgress) => void) | undefined
+WuiPagedTextElement.pace	pace: number | undefined
+WuiPagedTextElement.paused	paused: boolean
+WuiPagedTextElement.speed	speed: number | undefined
 WuiPagedTextElement.spoken	spoken: TextSpan | undefined
 WuiPagedTextElement.tapZones	tapZones: "sides" | "forward" | "off"
 WuiPagedTextElement.turn	turn(...given: Parameters<PagedTextController["turn"]>): void

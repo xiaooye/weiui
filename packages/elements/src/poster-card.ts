@@ -1,6 +1,12 @@
 // Generated from packages/core/src/blueprint/components/poster-card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated b3016ae88d36274e
-import { feedCardStrings, listItemStrings, nameHueOf, readDirection } from "@weiui/core";
+// @generated 8e0ea2059faa71d6
+import {
+  feedCardStrings,
+  listItemStrings,
+  nameHueOf,
+  readDirection,
+  watchStills,
+} from "@weiui/core";
 import { createFeedCardController } from "@weiui/core/controllers";
 import { effects } from "./runtime/effects.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
@@ -42,10 +48,13 @@ const family: Family = {
               x.p("current") ? "wui-list-item--current" : undefined,
               (x.p("titleAt") as unknown) === "on" ? "wui-poster-card--on" : undefined,
               slotted(x, "picture") ? "wui-poster-card--pictured" : undefined,
+              slotted(x, "stills") ? "wui-poster-card--stills" : undefined,
+              x.p("showAction") ? "wui-poster-card--acting" : undefined,
             ],
             {
               s: {
                 "--wui-poster-card-ratio": x.p("ratio"),
+                "--wui-poster-card-title-room": x.p("titleRoom"),
                 "--wui-poster-card-hue": nameHueOf((x.p("title") ?? "") as never),
               },
             },
@@ -220,25 +229,40 @@ const family: Family = {
             );
           } else {
           }
-          if (slotted(x, "badge") || x.p("badge") !== undefined) {
+          if (slotted(x, "stills")) {
             el(
               x,
               pl,
               "34",
+              { m: ["div"], sl: ["stills"], r: "stills" },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-poster-card__stills"], { a: { tabIndex: -1 } });
+              },
+              (pl: Place) => {
+                slot(x, pl, "stills");
+              },
+            );
+          } else {
+          }
+          if (slotted(x, "badge") || x.p("badge") !== undefined) {
+            el(
+              x,
+              pl,
+              "37",
               { m: ["div"], sl: ["badge"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__badge"]);
               },
               (pl: Place) => {
                 slot(x, pl, "badge", (pl: Place) => {
-                  text(x, pl, "36", x.p("badge"));
+                  text(x, pl, "39", x.p("badge"));
                 });
               },
             );
           } else {
           }
           if (x.p("progress") !== undefined) {
-            el(x, pl, "38", { m: ["div"] }, (node: Element) => {
+            el(x, pl, "41", { m: ["div"] }, (node: Element) => {
               w(x, node, undefined, ["wui-poster-card__progress"], {
                 a: {
                   role: "progressbar",
@@ -262,7 +286,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "40",
+              "43",
               { m: ["div"], sl: ["action"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__action"]);
@@ -273,17 +297,62 @@ const family: Family = {
             );
           } else {
           }
+          if (slotted(x, "controls")) {
+            el(
+              x,
+              pl,
+              "46",
+              { m: ["div"], sl: ["controls"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-poster-card__controls"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "controls");
+              },
+            );
+          } else {
+          }
+          if (slotted(x, "aside")) {
+            el(
+              x,
+              pl,
+              "49",
+              { m: ["div"], sl: ["aside"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-poster-card__aside"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "aside");
+              },
+            );
+          } else {
+          }
+          if (slotted(x, "default")) {
+            el(
+              x,
+              pl,
+              "52",
+              { m: ["div"], sl: ["default"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-poster-card__lines"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "default", undefined, 1);
+              },
+            );
+          } else {
+          }
           if (x.p("description") !== undefined) {
             el(
               x,
               pl,
-              "43",
+              "55",
               { m: ["div"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__description"]);
               },
               (pl: Place) => {
-                text(x, pl, "44", x.p("description"));
+                text(x, pl, "56", x.p("description"));
               },
             );
           } else {
@@ -292,7 +361,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "46",
+              "58",
               { m: ["div"], sl: ["trailing"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-poster-card__trailing"]);
@@ -314,22 +383,42 @@ const family: Family = {
       current: [1, false],
       title: [2],
       titleLines: [4, 2],
+      titleRoom: [4],
+      showAction: [1, false],
       titleAt: [2, "below"],
       description: [2],
       ratio: [6],
       badge: [2],
       progress: [4],
     },
-    rf: [["element", 0]],
-    b: [[effects, [{ w: (x: X) => x.p("selected"), run: (x: X) => x.c.markSelected?.(x.n.o) }]]],
+    rf: [
+      ["element", 0],
+      ["stills", ["div"]],
+    ],
+    b: [
+      [
+        effects,
+        [
+          {
+            w: (x: X) => slotted(x, "stills"),
+            run: (x: X) => watchStills(x.ref("stills") as never, x.n.o as never),
+          },
+          { w: (x: X) => x.p("selected"), run: (x: X) => x.c.markSelected?.(x.n.o) },
+        ],
+      ],
+    ],
     sl: {
       title: [
         ["a", "link"],
         ["div", "root", 1],
       ],
       picture: [["div", "root", 1]],
+      stills: [["div", "root", 1]],
       badge: [["div", "root", 1]],
       action: [["div", "root", 1]],
+      controls: [["div", "root", 1]],
+      aside: [["div", "root", 1]],
+      default: [["div", "root", 1]],
       trailing: [["div", "root", 1]],
     },
     pe: [
@@ -384,6 +473,15 @@ export class WuiPosterCardElement extends WuiElement<WuiPosterCardEventMap> {
 
   /** The most lines the title takes. */
   declare titleLines: number;
+
+  /** The lines kept for the title, whether it takes them: covers beside each other end level. */
+  declare titleRoom: number | undefined;
+
+  /**
+   * Its `action` is always seen, not only under a pointer or with the focus: a touch screen then
+   * says what a press on the cover does.
+   */
+  declare showAction: boolean;
 
   /** Where the title stands: below the cover, or on its lower end. */
   declare titleAt: "below" | "on";

@@ -567,10 +567,12 @@ UseMediaViewerOptions.onTap	onTap?: (x: number, y: number) => boolean | undefine
 UseMediaViewerOptions.origin	origin?: (item: MediaViewerItem, index: number) => unknown
 UseMediaViewerOptions.overview	overview?: boolean
 UseMediaViewerOptions.panes	panes?: MediaViewerPanes
+UseMediaViewerOptions.paused	paused?: boolean
 UseMediaViewerOptions.playing	playing?: boolean
 UseMediaViewerOptions.preload	preload?: number
 UseMediaViewerOptions.rtl	rtl?: boolean
 UseMediaViewerOptions.scale	scale?: number
+UseMediaViewerOptions.stripSpeed	stripSpeed?: number
 UseMediaViewerOptions.stripStep	stripStep?: number
 UseMediaViewerOptions.tapSides	tapSides?: boolean
 UseMenuOptions	interface UseMenuOptions<Action extends MenuAction = MenuAction>
@@ -618,6 +620,9 @@ UsePagedTextOptions.onNeed	onNeed?: (chapter: string) => void
 UsePagedTextOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 UsePagedTextOptions.onPlaceChange	onPlaceChange?: (place: TextPlace) => void
 UsePagedTextOptions.onProgress	onProgress?: (progress: TextProgress) => void
+UsePagedTextOptions.pace	pace?: number
+UsePagedTextOptions.paused	paused?: boolean
+UsePagedTextOptions.speed	speed?: number
 UsePagedTextOptions.spoken	spoken?: TextSpan
 UsePagedTextOptions.tapZones	tapZones?: "sides" | "forward" | "off"
 UsePaginationOptions	interface UsePaginationOptions
