@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 75af7ba8d8239343
+// @generated e6c5722570f3da63
 import {
   cssLength,
   type MediaViewerController,
@@ -84,7 +84,12 @@ const family: Family = {
             x,
             node,
             x.c.getRootProps?.(),
-            ["wui-media-viewer", "dark", x.p("framed") ? "wui-media-viewer--framed" : undefined],
+            [
+              "wui-media-viewer",
+              "wui-fills",
+              "dark",
+              x.p("framed") ? "wui-media-viewer--framed" : undefined,
+            ],
             {
               s: {
                 "--wui-media-viewer-row-gap": cssLength(x.p("stripGap") as never),

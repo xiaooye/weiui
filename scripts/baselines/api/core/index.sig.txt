@@ -1525,6 +1525,7 @@ MediaViewerState.playing	playing: boolean
 MediaViewerState.rail	rail: { readonly from: number; readonly to: number; } | undefined
 MediaViewerState.scale	scale: number
 MediaViewerState.scrub	scrub: number | undefined
+MediaViewerState.shown	shown: readonly number[]
 MediaViewerStrings	interface MediaViewerStrings
 MediaViewerStrings.close	readonly close: string
 MediaViewerStrings.count	readonly count: (at: number, count: number, format: WeiFormat) => string

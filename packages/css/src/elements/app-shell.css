@@ -816,7 +816,7 @@
   .wui-app-shell
     :is(.wui-app-shell__main, .wui-app-shell__pane-body):where(
       :has(
-        .wui-scroll-area--fill:not(
+        :is(.wui-scroll-area--fill, .wui-fills):not(
           [hidden],
           [hidden] *,
           :is(.wui-app-shell__main, .wui-app-shell__pane-body)
@@ -901,6 +901,113 @@
     padding-block-end: var(--wui-app-shell-end);
   }
 
+  /* The same for a text or a viewer that fills it, in as many Stacks and Grids as there are: what
+     stands below any of them is a row that stays. */
+  .wui-app-shell
+    .wui-fills:where(
+      :not(
+        .wui-app-shell :is(dialog, [popover], .wui-drawer) *,
+        .wui-scroll-area__content *,
+        :is([data-direction^="row"], [direction^="row"], .wui-grid--columns:not(.wui-grid--rows))
+          > *,
+        :nth-last-child(
+          1 of :not(
+            [hidden],
+            :empty,
+            dialog,
+            wui-dialog,
+            wui-drawer,
+            [popover],
+            [data-part="content"],
+            .wui-sr-only
+          )
+        )
+      )
+    ),
+  .wui-app-shell
+    :is(.wui-app-shell__main, .wui-app-shell__pane-body)
+    :is(.wui-stack, .wui-grid):where(
+      :not(
+        .wui-app-shell :is(dialog, [popover], .wui-drawer) *,
+        .wui-scroll-area__content *,
+        :is([data-direction^="row"], [direction^="row"], .wui-grid--columns:not(.wui-grid--rows))
+          > *,
+        :nth-last-child(
+          1 of :not(
+            [hidden],
+            :empty,
+            dialog,
+            wui-dialog,
+            wui-drawer,
+            [popover],
+            [data-part="content"],
+            .wui-sr-only
+          )
+        )
+      )
+    )
+    .wui-fills {
+    --wui-scroll-inset-end: 0px;
+  }
+  .wui-app-shell
+    :is(.wui-app-shell__main, .wui-app-shell__pane-body):where(
+      :has(
+        .wui-fills:where(
+          :not(
+            .wui-app-shell :is(dialog, [popover], .wui-drawer) *,
+            .wui-scroll-area__content *,
+            :is(
+                [data-direction^="row"],
+                [direction^="row"],
+                .wui-grid--columns:not(.wui-grid--rows)
+              )
+              > *,
+            :nth-last-child(
+              1 of :not(
+                [hidden],
+                :empty,
+                dialog,
+                wui-dialog,
+                wui-drawer,
+                [popover],
+                [data-part="content"],
+                .wui-sr-only
+              )
+            )
+          )
+        )
+      ),
+      :has(
+        :is(.wui-stack, .wui-grid):where(
+            :not(
+              .wui-app-shell :is(dialog, [popover], .wui-drawer) *,
+              .wui-scroll-area__content *,
+              :is(
+                  [data-direction^="row"],
+                  [direction^="row"],
+                  .wui-grid--columns:not(.wui-grid--rows)
+                )
+                > *,
+              :nth-last-child(
+                1 of :not(
+                  [hidden],
+                  :empty,
+                  dialog,
+                  wui-dialog,
+                  wui-drawer,
+                  [popover],
+                  [data-part="content"],
+                  .wui-sr-only
+                )
+              )
+            )
+          )
+          .wui-fills
+      )
+    ) {
+    padding-block-end: var(--wui-app-shell-end);
+  }
+
   /*
    * With no ScrollArea, plain Tabs reach the end of them, and so does what is last in them or in
    * the Tabs: a Stack, or a Grid that says what its rows are. More than there is room for scrolls.
@@ -909,7 +1016,7 @@
     :is(.wui-app-shell__main, .wui-app-shell__pane-body, .wui-tabs__content--plain):where(
       :has(
         > .wui-tabs--plain,
-        > .wui-scroll-area--fill,
+        > :is(.wui-scroll-area--fill, .wui-fills),
         > .wui-stack:not([data-direction^="row"]),
         > wui-stack:not([direction^="row"]),
         > .wui-grid--rows
@@ -968,6 +1075,7 @@
   }
   /* What is no control and has all of the content needs no ring: nobody can miss where he is. */
   .wui-app-shell :is(.wui-app-shell__main, .wui-app-shell__pane):focus-visible,
+  .wui-app-shell__pane[data-cover] .wui-paged-text:focus-visible,
   .wui-app-shell__pane[data-cover]
     .wui-scroll-area--fill
     > .wui-scroll-area__viewport:focus-visible {

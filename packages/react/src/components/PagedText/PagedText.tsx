@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 866a04018f450f29
+// @generated 58f0d079a72df5e0
 "use client";
 import {
   type PagedTextController,
@@ -293,7 +293,7 @@ export const PagedText = /* @__PURE__ */ Object.assign(
         <div
           ref={setRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
-          className={cn("wui-paged-text", className)}
+          className={cn("wui-paged-text", "wui-fills", className)}
         >
           <div
             {...domProps<ComponentPropsWithoutRef<"div">>(controller.getStageProps())}

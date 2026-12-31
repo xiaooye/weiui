@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 43978450288ae3f0
+// @generated e2edb108b0253011
 import {
   createMediaViewerController,
   cssLength,
@@ -462,6 +462,7 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
             ref: element,
             class: [
               "wui-media-viewer",
+              "wui-fills",
               "dark",
               props.framed && "wui-media-viewer--framed",
               attrs.class,

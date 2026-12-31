@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated df5dbb338369565a
+// @generated 71ed7e5699d48ed5
 "use client";
 import {
   cssLength,
@@ -715,6 +715,7 @@ export const MediaViewer = /* @__PURE__ */ Object.assign(
           })}
           className={cn(
             "wui-media-viewer",
+            "wui-fills",
             "dark",
             framed && "wui-media-viewer--framed",
             className,

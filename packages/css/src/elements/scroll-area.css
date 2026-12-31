@@ -34,11 +34,158 @@
     flex: 0 1 auto;
     block-size: auto;
   }
+  /*
+   * What fills its place and scrolls, or turns, by itself (`wui-fills`: a text of pages, a viewer) has
+   * the height it is given, and never that of what it holds.
+   */
+  .wui-fills {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: 0;
+    block-size: 100%;
+  }
   /* A Stack or a Grid it stands in, under something else, hands on the height it is given. */
-  :is(.wui-stack, .wui-grid):has(> .wui-scroll-area--fill) {
+  :is(.wui-stack, .wui-grid):has(> :is(.wui-scroll-area--fill, .wui-fills)) {
     flex: 1 1 auto;
     min-block-size: 0;
     block-size: 100%;
+  }
+  /* So does each of them between it and a part of the shell, a dialog as large as the window or the
+     body of a drawer, however many there are. */
+  :is(.wui-app-shell__main, .wui-app-shell__pane-body)
+    :is(.wui-stack, .wui-grid):where(
+      :has(
+        :is(.wui-scroll-area--fill, .wui-fills):not(
+          [hidden],
+          [hidden] *,
+          :is(.wui-app-shell__main, .wui-app-shell__pane-body)
+            :not(
+              .wui-stack,
+              .wui-grid,
+              .wui-tabs--plain,
+              .wui-tabs__content--plain,
+              wui-stack,
+              wui-grid,
+              wui-tabs,
+              wui-scroll-area
+            )
+            *
+        )
+      )
+    ),
+  .wui-dialog__content--screen
+    :is(.wui-stack, .wui-grid):where(
+      :has(
+        :is(.wui-scroll-area--fill, .wui-fills):not(
+          [hidden],
+          [hidden] *,
+          .wui-dialog__content--screen
+            :not(
+              .wui-stack,
+              .wui-grid,
+              .wui-tabs--plain,
+              .wui-tabs__content--plain,
+              wui-stack,
+              wui-grid,
+              wui-tabs,
+              wui-scroll-area
+            )
+            *
+        )
+      )
+    ),
+  .wui-drawer__body
+    :is(.wui-stack, .wui-grid):where(
+      :has(
+        :is(.wui-scroll-area--fill, .wui-fills):not(
+          [hidden],
+          [hidden] *,
+          .wui-drawer__body
+            :not(
+              .wui-stack,
+              .wui-grid,
+              .wui-tabs--plain,
+              .wui-tabs__content--plain,
+              wui-stack,
+              wui-grid,
+              wui-tabs,
+              wui-scroll-area
+            )
+            *
+        )
+      )
+    ) {
+    min-block-size: 0;
+    block-size: 100%;
+  }
+  /* What shares a line keeps its width. */
+  :is(.wui-app-shell__main, .wui-app-shell__pane-body)
+    :is(.wui-stack, .wui-grid):where(
+      :not(:is([data-direction^="row"], [direction^="row"]) > *)
+        :has(
+          :is(.wui-scroll-area--fill, .wui-fills):not(
+            [hidden],
+            [hidden] *,
+            :is(.wui-app-shell__main, .wui-app-shell__pane-body)
+              :not(
+                .wui-stack,
+                .wui-grid,
+                .wui-tabs--plain,
+                .wui-tabs__content--plain,
+                wui-stack,
+                wui-grid,
+                wui-tabs,
+                wui-scroll-area
+              )
+              *
+          )
+        )
+    ),
+  .wui-dialog__content--screen
+    :is(.wui-stack, .wui-grid):where(
+      :not(:is([data-direction^="row"], [direction^="row"]) > *)
+        :has(
+          :is(.wui-scroll-area--fill, .wui-fills):not(
+            [hidden],
+            [hidden] *,
+            .wui-dialog__content--screen
+              :not(
+                .wui-stack,
+                .wui-grid,
+                .wui-tabs--plain,
+                .wui-tabs__content--plain,
+                wui-stack,
+                wui-grid,
+                wui-tabs,
+                wui-scroll-area
+              )
+              *
+          )
+        )
+    ),
+  .wui-drawer__body
+    :is(.wui-stack, .wui-grid):where(
+      :not(:is([data-direction^="row"], [direction^="row"]) > *)
+        :has(
+          :is(.wui-scroll-area--fill, .wui-fills):not(
+            [hidden],
+            [hidden] *,
+            .wui-drawer__body
+              :not(
+                .wui-stack,
+                .wui-grid,
+                .wui-tabs--plain,
+                .wui-tabs__content--plain,
+                wui-stack,
+                wui-grid,
+                wui-tabs,
+                wui-scroll-area
+              )
+              *
+          )
+        )
+    ) {
+    flex: 1 1 auto;
   }
   .wui-scroll-area__viewport {
     --wui-scroll-area-top: 0px;

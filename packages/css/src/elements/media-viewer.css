@@ -10,9 +10,9 @@
     position: relative;
     isolation: isolate;
     display: grid;
+    /* As large as its place, and never as its strip. */
+    contain: size;
     inline-size: 100%;
-    block-size: 100%;
-    min-block-size: 0;
     overflow: clip;
     color: oklch(1 0 0);
     color-scheme: dark;

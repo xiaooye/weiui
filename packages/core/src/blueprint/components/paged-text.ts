@@ -74,7 +74,7 @@ export const pagedText = blueprint({
         "A long text to read, a chapter at a time, as pages, as two side by side or as one scroll. The place of the reader is kept through every change of its letters or its size.",
       tag: "div",
       part: "root",
-      class: ["wui-paged-text"],
+      class: ["wui-paged-text", "wui-fills"],
       effects: [
         { while: true, beforePaint: true, run: call("observe", element("self")) },
         { follows: call("getRevision"), beforePaint: true, run: call("rendered") },

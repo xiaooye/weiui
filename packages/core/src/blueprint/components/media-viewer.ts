@@ -127,6 +127,7 @@ export const mediaViewer = blueprint({
       part: "root",
       class: [
         "wui-media-viewer",
+        "wui-fills",
         "dark",
         { class: "wui-media-viewer--framed", when: prop("framed") },
       ],

@@ -103,6 +103,8 @@ export interface MediaViewerState {
   cells: { readonly from: number; readonly to: number; readonly columns: number };
   /** The places of the rail that are on the page, once it was scrolled. */
   rail: { readonly from: number; readonly to: number } | undefined;
+  /** Of a strip that loads nothing ahead: the pictures that were seen, near the one that is read. */
+  shown: readonly number[];
   /** Another number each time the shape of a picture was learnt, or one failed. */
   known: number;
 }
@@ -337,6 +339,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     overview: options.defaultOverview ?? false,
     cells: { from: 0, to: 24, columns: 4 },
     rail: undefined,
+    shown: [],
     known: 0,
   });
   const getItems = () => live(options.items) ?? [];
@@ -1339,9 +1342,34 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       : frame.offsetTop - start;
     putAt = strip.scrollTop;
   };
+  /** Which pictures of a strip are in view: asked only where nothing is loaded ahead. */
+  let shows: IntersectionObserver | undefined;
+  const inView = new Set<number>();
+  const watchShown = (strip: HTMLElement, Observer: typeof IntersectionObserver) => {
+    if (getPreload() > 0) return;
+    shows = new Observer(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          const index = Number((target as HTMLElement).dataset.index);
+          if (isIntersecting) inView.add(index);
+          else inView.delete(index);
+        }
+        const before = store.getState().shown;
+        // One that is just out of view keeps its picture: it is not asked for twice.
+        const kept = before.filter((index) => Math.abs(index - getAt()) <= 4);
+        const shown = [...new Set([...kept, ...inView])].sort((a, b) => a - b);
+        if (shown.join() !== before.join()) updateStore(store, { shown });
+      },
+      { root: strip },
+    );
+    for (const frame of strip.querySelectorAll(part("frame"))) shows.observe(frame);
+  };
   const watchStrip = () => {
     lines?.disconnect();
     lines = undefined;
+    shows?.disconnect();
+    shows = undefined;
+    inView.clear();
     const strip = find("stage");
     const Observer = root?.ownerDocument.defaultView?.IntersectionObserver;
     if (!isStrip() || !strip || !Observer) return;
@@ -1351,6 +1379,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       },
       { root: strip, rootMargin: `-${LINE * 100}% 0px -${99 - LINE * 100}% 0px` },
     );
+    watchShown(strip, Observer);
     // The room of the others as well: a scroll bar goes there at once.
     for (const place of strip.querySelectorAll(`${part("frame")}, ${part("space")}`))
       lines.observe(place);
@@ -1490,17 +1519,27 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       held.ownerDocument.addEventListener("visibilitychange", wind, { signal });
       const sizes = view.ResizeObserver
         ? new view.ResizeObserver(() => {
+            const strip = isStrip() ? find("stage") : undefined;
+            const frame = strip && !sent ? frameAt(getAt()) : undefined;
+            const before = frame?.getBoundingClientRect().top;
             fitBars();
             lookAtRail();
-            if (isStrip()) {
-              measure();
-              stripWidth = find("column")?.offsetWidth ?? 0;
+            measure();
+            if (strip) {
+              const width = find("column")?.offsetWidth ?? 0;
+              if (width === stripWidth) {
+                // Only a bar, or the height of the view: what the reader looks at stays there.
+                const by =
+                  frame && before !== undefined ? frame.getBoundingClientRect().top - before : 0;
+                if (by !== 0 && strip.scrollTop > 1) strip.scrollTop += by;
+                return;
+              }
+              stripWidth = width;
               drift.stop();
               toPicture(true);
               drift.update();
               return;
             }
-            measure();
             if (isLarge()) {
               const end = ends(size);
               x = limit(x, end.x);
@@ -1560,6 +1599,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
         life.abort();
         sizes?.disconnect();
         lines?.disconnect();
+        shows?.disconnect();
         for (const each of [timer, wait, resting, scrubbed, hiding]) clearTimeout(each);
         fingers.clear();
         root = undefined;
@@ -1571,6 +1611,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
         getPane(),
         live(options.panes),
         live(options.apart)?.join(" "),
+        getPreload() === 0,
         // The shapes the owner says, as they come: of a strip, those near.
         isStrip()
           ? getItems()
@@ -1653,7 +1694,12 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       const room = preload * view;
       const column = stripWidth || 700;
       const close = new Set([at]);
-      for (const way of [-1, 1]) {
+      // Until the page has told, the one that is read alone.
+      const asks =
+        preload === 0 &&
+        (!root || root.ownerDocument.defaultView?.IntersectionObserver !== undefined);
+      if (asks) for (const index of store.getState().shown) close.add(index);
+      for (const way of asks ? [] : [-1, 1]) {
         let far = -(way < 0 ? LINE : 1 - LINE) * view;
         for (let index = at + way; index >= stripFrom() && index < stripTo(); index += way) {
           const item = getItems()[index];

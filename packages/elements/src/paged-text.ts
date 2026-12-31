@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 75913a3277365c7c
+// @generated 6f62701243a7f4fa
 import {
   type PagedTextController,
   type PagedTextLayout,
@@ -82,7 +82,7 @@ const family: Family = {
         "1",
         { m: ["div", "root", 1] },
         (node: Element) => {
-          w(x, node, x.c.getRootProps?.(), ["wui-paged-text"]);
+          w(x, node, x.c.getRootProps?.(), ["wui-paged-text", "wui-fills"]);
         },
         (pl: Place) => {
           el(

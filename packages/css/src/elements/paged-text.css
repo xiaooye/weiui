@@ -8,9 +8,9 @@
     position: relative;
     isolation: isolate;
     display: grid;
+    /* A place without a height shows as one: never a page as tall as the book. */
+    contain: size;
     inline-size: 100%;
-    block-size: 100%;
-    min-block-size: 0;
     font-family: var(--wui-paged-text-font, inherit);
     font-size: var(--wui-paged-text-size, 1.125rem);
     line-height: var(--wui-paged-text-leading, 1.75);
@@ -54,7 +54,15 @@
   }
   .wui-paged-text__content {
     position: absolute;
-    inset-block: var(--wui-paged-text-inset, clamp(1.25rem, 5cqb, 3.5rem));
+    /* Clear of what lies over the ends of it: the shell around it says how much. */
+    inset-block: max(
+        var(--wui-paged-text-inset, clamp(1.25rem, 5cqb, 3.5rem)),
+        var(--wui-scroll-inset-start, 0px)
+      )
+      max(
+        var(--wui-paged-text-inset, clamp(1.25rem, 5cqb, 3.5rem)),
+        var(--wui-scroll-inset-end, 0px)
+      );
     left: calc(var(--wui-paged-text-gap, 2rem) / 2);
     inline-size: calc(var(--wui-paged-text-view, 100%) - var(--wui-paged-text-gap, 2rem));
     column-width: var(--wui-paged-text-column, auto);
@@ -174,6 +182,7 @@
   }
   .wui-paged-text[data-layout="scroll"] .wui-paged-text__track {
     position: static;
+    padding-block: var(--wui-scroll-inset-start, 0px) var(--wui-scroll-inset-end, 0px);
     will-change: auto;
   }
   .wui-paged-text[data-layout="scroll"] .wui-paged-text__chapter {

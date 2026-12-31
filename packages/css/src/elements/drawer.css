@@ -247,13 +247,17 @@
     display: block;
     block-size: var(--wui-scroll-inset-end, 0px);
   }
-  .wui-drawer__body:has(.wui-scroll-area--fill) {
+  .wui-drawer__body:has(:is(.wui-scroll-area--fill, .wui-fills)) {
     display: flex;
     flex-direction: column;
     overflow: clip;
   }
-  .wui-drawer__body:has(.wui-scroll-area--fill)::after {
+  .wui-drawer__body:has(:is(.wui-scroll-area--fill, .wui-fills))::after {
     content: none;
+  }
+  /* A sheet is as tall as what it holds: that is all the room there is. */
+  .wui-drawer__body .wui-fills {
+    contain-intrinsic-block-size: 100dvh;
   }
 
   /* A finger pulls only a bottom drawer by it. */

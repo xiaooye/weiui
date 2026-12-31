@@ -408,11 +408,20 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     }
     return low;
   };
+  /** What of the view of a scroll lies free, between what covers its ends. */
+  const freeOf = () => {
+    const box = find("stage");
+    const track = find("track");
+    const face = track && root?.ownerDocument.defaultView?.getComputedStyle(track);
+    const start = Number.parseFloat(face?.paddingTop ?? "") || 0;
+    const end = Number.parseFloat(face?.paddingBottom ?? "") || 0;
+    const top = (box?.getBoundingClientRect().top ?? 0) + start;
+    return { top, height: Math.max(0, (box?.clientHeight ?? 0) - start - end) };
+  };
   /** Where the line that is read is in a scroll, in the window. */
   const edgeOf = () => {
-    const box = find("stage");
-    const share = clamp(live(options.line) ?? 0, 0, 1);
-    return (box?.getBoundingClientRect().top ?? 0) + share * (box?.clientHeight ?? 0);
+    const { top, height } = freeOf();
+    return top + clamp(live(options.line) ?? 0, 0, 1) * height;
   };
   /** Whether a chapter stands there with its text: asked of the page, which may be behind the data. */
   const hasText = (index: number) => {
@@ -573,7 +582,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     const content = contentOf(at);
     const block = place.block === undefined ? undefined : content && blockIn(content, place.block);
     const from = block ? boxAt(block, place.offset ?? 0) : elementOf(at)?.getBoundingClientRect();
-    const edge = block ? edgeOf() : (find("stage")?.getBoundingClientRect().top ?? 0);
+    const edge = block ? edgeOf() : freeOf().top;
     if (from) lead = edge - from.top;
   };
   const settle = () => {
@@ -602,9 +611,10 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
         sent !== "end" && place?.block !== undefined && content
           ? blockIn(content, place.block)
           : undefined;
-      const edge = block ? edgeOf() : box.getBoundingClientRect().top;
+      const free = freeOf();
+      const edge = block ? edgeOf() : free.top;
       if (sent === "end")
-        box.scrollTop += element.getBoundingClientRect().bottom - edge - box.clientHeight;
+        box.scrollTop += element.getBoundingClientRect().bottom - free.top - free.height;
       else
         box.scrollTop +=
           (block ? boxAt(block, place?.offset ?? 0).top : element.getBoundingClientRect().top) -
@@ -773,7 +783,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
         by > 0 ? box.scrollTop + box.clientHeight >= box.scrollHeight - 2 : box.scrollTop <= 1;
       if (end && !getAll()[at + by]) options.onPastEnd?.(by);
       else
-        box.scrollBy({ top: by * box.clientHeight * 0.9, behavior: isCalm() ? "auto" : "smooth" });
+        box.scrollBy({ top: by * freeOf().height * 0.9, behavior: isCalm() ? "auto" : "smooth" });
       return;
     }
     const to = page + by;
@@ -966,7 +976,8 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
 
   /* A scroll: the chapter at its top is the one that is read. */
   const cross = () => {
-    if (!find("stage") || sent) return;
+    // Pages stand beside each other: only a scroll says by itself which chapter it is at.
+    if (!isScroll() || !find("stage") || sent) return;
     const index = chapterAtLine();
     // One that is still on its way is not read yet.
     if (index === at || !getAll()[index]?.blocks || !elementOf(index)) return;

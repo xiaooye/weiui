@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 1738022498a54b99 -->
+<!-- @generated 6e1733fd6ba4ad04 -->
 <!--
 @component
 Pictures as large as the window: fingers, wheel and keys make one larger, move it, turn to the next and pull it away. It stands in a Dialog of `size="screen"`.
@@ -200,6 +200,7 @@ export const setChrome = binding.controller.setChrome;
   bind:this={elementElement}
   class={[
     "wui-media-viewer",
+    "wui-fills",
     "dark",
     framed && "wui-media-viewer--framed",
     className,

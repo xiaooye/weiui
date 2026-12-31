@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b81b7f93711febae
+// @generated a4d66fd21ab46812
 import {
   createPagedTextController,
   type PagedTextController,
@@ -205,7 +205,7 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
         {
           ...partProps(controller.getRootProps(), attrs),
           ref: element,
-          class: ["wui-paged-text", attrs.class],
+          class: ["wui-paged-text", "wui-fills", attrs.class],
         },
         [
           h("div", { ...partProps(controller.getStageProps()), class: "wui-paged-text__stage" }, [
