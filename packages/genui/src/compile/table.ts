@@ -175,7 +175,11 @@ export const EMITTERS: Readonly<Record<string, Emit>> = {
   ListItem: pressed("onSelect"),
   MediaItem: { on: { press: "onSelect" }, form: "media" },
   LoadState: { form: "load", boxless: true },
-  FilterBar: { state: { change: "onValueChange" } },
+  FilterBar: {
+    state: { change: "onValueChange" },
+    on: { press: "onReselect" },
+    gives: ["press"],
+  },
   Image: pressed("onRetry"),
   ScrollArea: { on: { more: "onReachEnd" } },
   VirtualList: { on: { more: "onReachEnd" }, form: "virtual" },

@@ -9264,6 +9264,14 @@ export const hostCatalogData: CatalogData = {
           description: "`span`: drawn on a <span>, where only words may stand (a title's slot).",
           source: "adapter",
         },
+        asChild: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "It is its one child, not an element around it: a Card so fills the item's cell. The child is one node that is always there.",
+          source: "adapter",
+        },
         grow: {
           type: {
             type: "number",
@@ -9346,6 +9354,14 @@ export const hostCatalogData: CatalogData = {
             enum: ["span"],
           },
           description: "`span`: drawn on a <span>, where only words may stand (a title's slot).",
+          source: "adapter",
+        },
+        asChild: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "It is its one child, not an element around it: a Card so fills the item's cell. The child is one node that is always there.",
           source: "adapter",
         },
         column: {
@@ -10071,7 +10087,8 @@ export const hostCatalogData: CatalogData = {
       component: "FilterBar",
       status: "stable",
       kind: "control",
-      description: "Filters to press, one or (`multiple`) several at once.",
+      description:
+        "Filters to press, one or (`multiple`) several at once. `press`: the one chosen was pressed again.",
       props: {
         label: {
           type: {
@@ -10177,7 +10194,7 @@ export const hostCatalogData: CatalogData = {
         empty: ["@flow"],
         trailing: ["@flow"],
       },
-      events: ["change"],
+      events: ["change", "press"],
     },
     {
       name: "Image",

@@ -106,6 +106,7 @@ application itself:
 - Beside a component's props a node takes the page's attributes: `data-*`, `aria-*`, `role`, `title`,
   `id`, `lang`, `dir`, `tabIndex`, `autoFocus`, `autoComplete`, `enterKeyHint`, `inputMode`; written or
   bound. `props.ref` is a name: the host's `refs[name]` gets the element (React; not in a list).
+- StackItem and GridItem take `asChild`: the item is its one child, so a Card fills its cell.
 - Stack, Grid and their items take `as: "span"`, for a slot where only words may stand.
 
 `Block` stands for a component the application wrote by hand (a drawing, a player, a chart of its
@@ -166,6 +167,11 @@ It prints what a person would write:
 - **No `style` and no class name.** A node's `layout` becomes the props of a `StackItem` or
   `GridItem` around it (`asChild`), `at` and `show` as in section 1, `motion` a `Presence`.
   A design whose layout has no such form is an issue, not a style.
+- A repository runs `node <package>/genui/compile-cli.js views.json [--check]`. A `source` may be a
+  glob; `output`, `name`, `model` and `blocks` then take `{dir}`, `{name}` (`batch-button`) and
+  `{Name}` (`BatchButton`). Top-level `blocks` are for every view, their files relative to the config
+  (`"src/parts/Fan#Fan"`). A block named nowhere is another view of that name, else the export
+  `{Name}` of a file `{Name}`; both, and a `./` model, are looked for beside the output, then upward.
 - Deterministic: the same document gives the same bytes, so a generated file can be checked in and
   a build can tell that it is stale. Its first line says it is generated and from what.
 - The same document compiles for Vue and Svelte (a component file each) and for Elements: a function

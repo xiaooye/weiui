@@ -13,6 +13,10 @@ import {
   prevent,
 } from "./shared";
 
+/** When each field took the focus, on the clock of its events. */
+const focusedAt = new WeakMap<object, number>();
+const timeOf = (event: WeiUIEvent) => Number((event as { timeStamp?: number }).timeStamp ?? 0);
+
 /** The listener of Enter and Escape in a field, where its owner answers either. */
 export function answerKeys(
   options: Pick<InputOptions, "onEnter" | "onEscape">,
@@ -22,6 +26,10 @@ export function answerKeys(
 ): WeiDOMProps["listeners"] {
   if (options.onEnter === undefined && options.onEscape === undefined) return {};
   return {
+    focus: (event: WeiUIEvent) => {
+      if (typeof event.currentTarget === "object" && event.currentTarget !== null)
+        focusedAt.set(event.currentTarget, timeOf(event));
+    },
     keydown: (event: WeiUIEvent) => {
       const { ctrlKey, metaKey } = event as { ctrlKey?: boolean; metaKey?: boolean };
       const answer =
@@ -34,8 +42,12 @@ export function answerKeys(
       prevent(event);
       // The dialog around it hears of Escape by the key too.
       (event as { stopPropagation?: () => void }).stopPropagation?.();
-      // A key that is held answers once.
-      if ((event as { repeat?: boolean }).repeat !== true) answer(getValue());
+      // A key that is held answers once, and one pressed before the field had the focus (what opened
+      // it, still down or pressed twice) not at all.
+      const field = event.currentTarget;
+      const since = typeof field === "object" && field !== null ? focusedAt.get(field) : undefined;
+      const early = since !== undefined && timeOf(event) < since;
+      if (!early && (event as { repeat?: boolean }).repeat !== true) answer(getValue());
     },
   };
 }

@@ -98,14 +98,15 @@ const own: Readonly<Record<string, ComponentProfile>> = {
   },
   FilterBar: {
     kind: "control",
-    description: "Filters to press, one or (`multiple`) several at once.",
+    description:
+      "Filters to press, one or (`multiple`) several at once. `press`: the one chosen was pressed again.",
     state: "value",
     stateType: {
       type: "union",
       of: [text, { type: "number" }, texts, { type: "array", items: { type: "number" } }],
     },
     children: "none",
-    events: ["change"],
+    events: ["change", "press"],
   },
   Image: {
     kind: "content",
@@ -246,6 +247,14 @@ const span = {
     description: "`span`: drawn on a <span>, where only words may stand (a title's slot).",
   },
 };
+/** An item that is its one child: a Card is then as tall as its cell. */
+const itself = {
+  asChild: {
+    type: bool,
+    description:
+      "It is its one child, not an element around it: a Card so fills the item's cell. The child is one node that is always there.",
+  },
+};
 const SPANS: readonly string[] = ["Stack", "Grid", "StackItem", "GridItem"];
 
 export const hostProfiles: Readonly<Record<string, ComponentProfile>> = {
@@ -277,7 +286,10 @@ export const hostProfiles: Readonly<Record<string, ComponentProfile>> = {
 for (const name of SPANS) {
   const profile = hostProfiles[name];
   if (profile !== undefined)
-    (hostProfiles as Record<string, ComponentProfile>)[name] = { ...profile, adapterProps: span };
+    (hostProfiles as Record<string, ComponentProfile>)[name] = {
+      ...profile,
+      adapterProps: name.endsWith("Item") ? { ...span, ...itself } : span,
+    };
 }
 
 /**

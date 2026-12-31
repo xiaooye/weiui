@@ -1139,7 +1139,10 @@ function InstanceView({
       })),
     };
   };
-  const only = entry.children === "node" ? node.children[0] : undefined;
+  const only =
+    entry.children === "node" || (view !== undefined && props.asChild === true)
+      ? node.children[0]
+      : undefined;
   const Render = adapter.render;
   const rows: Rows | undefined =
     rowNode?.each === undefined

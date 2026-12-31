@@ -888,6 +888,16 @@ export function build(
             : emit.items === undefined && entry.children !== "none"
               ? childrenOf(node, scope, flow)
               : [];
+        if (props.has("asChild")) {
+          const [only] = children;
+          if (children.length !== 1 || only?.kind !== "element")
+            issue(
+              node,
+              "props.asChild",
+              "asChild is its one child, always there.",
+              "Give it one node without when, each, loading, error or motion; put those on this one.",
+            );
+        }
         const as = SPANS.has(node.component) ? props.get("as") : undefined;
         if (as?.kind === "text") {
           props.delete("as");
