@@ -291,7 +291,9 @@
     --wui-slider-below: 8px;
     --wui-slider-above: max(
       0px,
-      max(44px, var(--wui-size-target)) - var(--wui-slider-line) - var(--wui-slider-below)
+      max(44px, var(--wui-size-target)) -
+      var(--wui-slider-line) -
+      var(--wui-slider-below)
     );
   }
   .wui-slider__hint {

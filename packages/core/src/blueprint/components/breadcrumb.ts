@@ -21,6 +21,7 @@ import {
   use,
   when,
 } from "../format";
+import { lineClass, lineProp } from "./shared";
 
 const strings = provided("strings", "breadcrumb");
 const maxItems = get(context("Breadcrumb"), "maxItems");
@@ -53,13 +54,16 @@ export const breadcrumb = blueprint({
       childrenDescription: "Link or label for a location in the navigation trail.",
       description: "A page of the trail: a link to it, or, for the current page, its name.",
       forward: "item",
-      props: { active: { type: "boolean", description: "Whether it is the current page." } },
+      props: {
+        active: { type: "boolean", description: "Whether it is the current page." },
+        ...lineProp,
+      },
       registers: { with: "Breadcrumb", kind: "item" },
       render: [
         when(shows, [
           el("li", {
             ref: "item",
-            class: ["wui-breadcrumb__item"],
+            class: ["wui-breadcrumb__item", lineClass],
             attrs: { "aria-current": ifElse(prop("active"), "page", none) },
             children: [slot()],
           }),

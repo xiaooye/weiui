@@ -1,0 +1,20 @@
+AT_PROPS	const AT_PROPS: Readonly<Record<string, readonly string[]>>
+MOTION_WORDS	const MOTION_WORDS: {…}
+MOTION_WORDS.direction	readonly direction: readonly [ "inline-start", "inline-end", "block-start", "block-end" ]
+MOTION_WORDS.easing	readonly easing: readonly [ "standard", "emphasized", "decelerated", "accelerated" ]
+MOTION_WORDS.preset	readonly preset: readonly [ "fade", "slide", "scale", "collapse" ]
+MOTION_WORDS.speed	readonly speed: readonly [ "instant", "fast", "base", "slow", "entrance" ]
+ROOM_SIZE_NAMES	const ROOM_SIZE_NAMES: readonly [ "xs", "sm", "md", "lg", "xl", "2xl", "3xl" ]
+RoomSize	type RoomSize = (typeof ROOM_SIZE_NAMES)[number]
+VIEW_EVENTS	const VIEW_EVENTS: readonly GenEvent[]
+VIEW_LIMITS	const VIEW_LIMITS: GenLimits
+ViewCatalogOptions	interface ViewCatalogOptions
+ViewCatalogOptions.actions	readonly actions?: Readonly<Record<string, ActionDefinition>>
+ViewCatalogOptions.blocks	readonly blocks?: readonly string[] | Readonly<Record<string, unknown>>
+createViewCatalog	function createViewCatalog(options?: ViewCatalogOptions): Catalog
+viewCatalogData	const viewCatalogData: readonly CatalogComponentData[]
+internal:ActionDefinition	as in genui/index.sig.txt
+internal:Catalog	as in genui/index.sig.txt
+internal:CatalogComponentData	as in genui/index.sig.txt
+internal:GenEvent	as in genui/index.sig.txt
+internal:GenLimits	as in genui/index.sig.txt

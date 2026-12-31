@@ -61,6 +61,51 @@
     display: flex;
     flex-direction: column;
   }
+  /* Where it is written: as wide as what is around it, on its ground. */
+  .wui-command[data-embedded] {
+    position: static;
+    margin: 0;
+    min-block-size: 0;
+    max-inline-size: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .wui-command[data-embedded] > .wui-command__list {
+    flex: 0 1 auto;
+    max-block-size: none;
+  }
+  .wui-command__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    margin-inline-end: calc(-1 * var(--wui-spacing-2));
+    border: 0;
+    border-radius: var(--wui-shape-radius-md);
+    background: none;
+    color: var(--wui-color-muted-foreground);
+    cursor: pointer;
+  }
+  .wui-command__close > svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  .wui-command__close:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  .wui-command__status {
+    flex: none;
+    padding-block: var(--wui-spacing-2);
+    padding-inline: var(--wui-spacing-4);
+    border-block-start: 1px solid var(--wui-color-border);
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+  }
   .wui-command__input-wrapper {
     display: flex;
     align-items: center;
@@ -134,6 +179,16 @@
   .wui-command__item[data-disabled] {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+  /* One that says why can be read: it is muted, not faded. */
+  .wui-command__item[data-disabled]:has(> .wui-command__item-reason) {
+    opacity: 1;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-command__item-reason {
+    flex: 0 1 auto;
+    font-size: var(--wui-font-size-xs);
+    text-align: end;
   }
   .wui-command__item-icon {
     display: inline-flex;

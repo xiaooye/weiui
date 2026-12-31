@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 05d9fb6d6149e471
+// @generated 380581181a5469f1
 import { defineCard } from "../../card";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
@@ -53,7 +53,91 @@ visualTests("Card", defineCard, {
     {
       attributes: { padding: "none" },
       written: {
-        classes: ["wui-card", "wui-p-0"],
+        classes: ["wui-card", "wui-p-none"],
+        attributes: {
+          "data-wui-component": "card",
+          "data-part": "root",
+          "data-variant": "elevated",
+        },
+        style: {},
+      },
+    },
+    {
+      attributes: { padding: "1" },
+      written: {
+        classes: ["wui-card", "wui-p-1"],
+        attributes: {
+          "data-wui-component": "card",
+          "data-part": "root",
+          "data-variant": "elevated",
+        },
+        style: {},
+      },
+    },
+    {
+      attributes: { padding: "2" },
+      written: {
+        classes: ["wui-card", "wui-p-2"],
+        attributes: {
+          "data-wui-component": "card",
+          "data-part": "root",
+          "data-variant": "elevated",
+        },
+        style: {},
+      },
+    },
+    {
+      attributes: { padding: "3" },
+      written: {
+        classes: ["wui-card", "wui-p-3"],
+        attributes: {
+          "data-wui-component": "card",
+          "data-part": "root",
+          "data-variant": "elevated",
+        },
+        style: {},
+      },
+    },
+    {
+      attributes: { padding: "4" },
+      written: {
+        classes: ["wui-card", "wui-p-4"],
+        attributes: {
+          "data-wui-component": "card",
+          "data-part": "root",
+          "data-variant": "elevated",
+        },
+        style: {},
+      },
+    },
+    {
+      attributes: { padding: "5" },
+      written: {
+        classes: ["wui-card", "wui-p-5"],
+        attributes: {
+          "data-wui-component": "card",
+          "data-part": "root",
+          "data-variant": "elevated",
+        },
+        style: {},
+      },
+    },
+    {
+      attributes: { padding: "6" },
+      written: {
+        classes: ["wui-card", "wui-p-6"],
+        attributes: {
+          "data-wui-component": "card",
+          "data-part": "root",
+          "data-variant": "elevated",
+        },
+        style: {},
+      },
+    },
+    {
+      attributes: { padding: "8" },
+      written: {
+        classes: ["wui-card", "wui-p-8"],
         attributes: {
           "data-wui-component": "card",
           "data-part": "root",

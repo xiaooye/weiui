@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/breadcrumb.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated a01d0549945348f1
+// @generated 53a1b2061929f2cc
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -11,9 +11,12 @@ export interface BreadcrumbProps extends Omit<SvelteHTMLElements["nav"], "childr
 }
 
 /** A page of the trail: a link to it, or, for the current page, its name. */
-export interface BreadcrumbItemProps extends Omit<SvelteHTMLElements["li"], "children" | "active"> {
+export interface BreadcrumbItemProps
+  extends Omit<SvelteHTMLElements["li"], "children" | "active" | "lines"> {
   /** Whether it is the current page. */
   active?: boolean;
+  /** `1`: its label stays on one line, and ends in an ellipsis where there is no room for it. */
+  lines?: 1;
   /** The content. */
   children?: Snippet;
 }

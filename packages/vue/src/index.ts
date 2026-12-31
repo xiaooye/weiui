@@ -165,6 +165,7 @@ export { Tabs, TabsContent, TabsList, TabsTrigger } from "./Tabs";
 export { Text } from "./Text";
 export { Textarea } from "./Textarea";
 export { Timeline, TimelineItem } from "./Timeline";
+export { TimePicker } from "./TimePicker";
 export { Toast } from "./Toast";
 export { Toaster } from "./Toaster";
 export { ToggleGroup, ToggleGroupItem } from "./ToggleGroup";

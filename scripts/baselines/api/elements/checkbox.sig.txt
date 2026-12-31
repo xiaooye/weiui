@@ -9,6 +9,7 @@ WuiCheckboxElement.indeterminate	indeterminate: boolean | undefined
 WuiCheckboxElement.invalid	invalid: boolean | undefined
 WuiCheckboxElement.label	label: string | undefined
 WuiCheckboxElement.size	size: "sm" | "md" | "lg"
+WuiCheckboxElement.wrap	wrap: "anywhere" | "pre-wrap" | undefined
 WuiCheckboxEventMap	interface WuiCheckboxEventMap extends HTMLElementEventMap
 WuiCheckboxEventMap."checked-change"	"checked-change": CustomEvent<boolean>
 defineCheckbox	function defineCheckbox(): void

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/breadcrumb.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ab58b86e4df73c77
+// @generated 25d416afe796eccd
 import { breadcrumbStrings, semanticPart, trailEllipsisAfter, trailShows } from "@weiui/core";
 import { ctx } from "./runtime/context.js";
 import {
@@ -114,9 +114,13 @@ const family: Family = {
             "5",
             { m: ["li", undefined, 1] },
             (node: Element) => {
-              w(x, node, undefined, ["wui-breadcrumb__item"], {
-                a: { "aria-current": x.p("active") ? "page" : undefined },
-              });
+              w(
+                x,
+                node,
+                undefined,
+                ["wui-breadcrumb__item", x.p("lines") !== undefined ? "wui-truncate" : undefined],
+                { a: { "aria-current": x.p("active") ? "page" : undefined } },
+              );
             },
             (pl: Place) => {
               slot(x, pl, "default");
@@ -144,7 +148,7 @@ const family: Family = {
         }
       },
       fr: 1,
-      p: { active: [1, false] },
+      p: { active: [1, false], lines: [4] },
       rf: [["item", 0]],
       sl: { default: [["li", undefined, 1]] },
     },

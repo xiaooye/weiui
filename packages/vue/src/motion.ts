@@ -29,6 +29,7 @@ import {
 
 export * from "@weiui/core/motion";
 export * from "@weiui/core/motion-dom";
+export * from "./presence-group";
 
 /** The effective mounted preference as a Vue ref. */
 export function useMotionPreference(

@@ -747,7 +747,7 @@ walks.
 `import { defineBreadcrumb } from "@weiui/elements/breadcrumb";` Class `WuiBreadcrumbElement`.
 
 - The element is Breadcrumb's root (`nav` in other runtimes).
-- BreadcrumbItem: `data-part="item"` on a `<li>`; active `data-active`.
+- BreadcrumbItem: `data-part="item"` on a `<li>`; active `data-active`, lines `data-lines`.
 - BreadcrumbSeparator: `data-part="separator"` on a `<span>`.
 - BreadcrumbEllipsis: `data-part="ellipsis"` on a `<li>`.
 - Written by the element as needed: `<span>`.
@@ -779,7 +779,7 @@ walks.
 
 - The element holds Button's own `<button>`, which the consumer writes inside it.
 - Written by the element as needed: `<span class="wui-button-icon">`.
-- Attributes: `size`, `disabled`, `dim`, `loading`, `icon-only`, `dot`, `variant`, `color`, `shape`, `full-width`.
+- Attributes: `lines`, `size`, `disabled`, `dim`, `loading`, `icon-only`, `dot`, `variant`, `color`, `shape`, `full-width`.
 
 ```html
 <wui-button>
@@ -805,7 +805,7 @@ walks.
 
 - The element is Calendar's root (`div` in other runtimes).
 - Written by the element as needed: `<div data-part="header" class="wui-calendar__header">`, `<button data-part="previousTrigger" class="wui-calendar__nav">`, `<div class="wui-calendar__dropdowns">`, `<select data-part="monthSelect" class="wui-calendar__select">`, `<select data-part="yearSelect" class="wui-calendar__select">`, `<span data-part="title" class="wui-calendar__title">`, `<button data-part="nextTrigger" class="wui-calendar__nav">`, `<thead>`, `<tr>`.
-- Attributes: `mode`, `min`, `max`, `disabled`, `first-day-of-week`, `label`, `month-choice`, `auto-focus`, `locale`, `value`.
+- Attributes: `mode`, `granularity`, `open-ended`, `min`, `max`, `disabled`, `first-day-of-week`, `label`, `month-choice`, `auto-focus`, `locale`, `value`.
 - Events: `value-change`.
 
 ```html
@@ -821,7 +821,7 @@ walks.
 
 - The element is Checkbox's root (`div` in other runtimes).
 - Written by the element as needed: `<p data-part="error" class="wui-checkbox__error">`.
-- Attributes: `indeterminate`, `disabled`, `label`, `invalid`, `description`, `error`, `size`, `color`, `checked`.
+- Attributes: `indeterminate`, `disabled`, `label`, `wrap`, `invalid`, `description`, `error`, `size`, `color`, `checked`.
 - Events: `checked-change`.
 
 ```html
@@ -918,9 +918,9 @@ walks.
 `import { defineCommandPalette } from "@weiui/elements/command-palette";` Class `WuiCommandPaletteElement`.
 
 - The element holds CommandPalette's own `<dialog>`, which the consumer writes inside it.
-- Written by the element as needed: `<div class="wui-command__input-wrapper">`, `<span class="wui-command__icon">`, `<input data-part="input" class="wui-command__input">`, `<div data-part="list" class="wui-command__list">`, `<div class="wui-command-palette__loading">`, `<span>`, `<span class="wui-command-palette__loading-label">`.
-- Attributes: `loading`, `label`, `modal`, `placeholder`, `empty-text`, `loading-label`, `to`, `inline`, `open`.
-- Events: `open-change`, `interact-outside`.
+- Written by the element as needed: `<div class="wui-command__input-wrapper">`, `<span class="wui-command__icon">`, `<input data-part="input" class="wui-command__input">`, `<button data-part="close" class="wui-command__close">`, `<div data-part="list" class="wui-command__list">`, `<div data-part="status" class="wui-command__status">`, `<div class="wui-command-palette__loading">`, `<span>`, `<span class="wui-command-palette__loading-label">`.
+- Attributes: `embedded`, `hotkey`, `numbered`, `loading`, `label`, `modal`, `placeholder`, `empty-text`, `closable`, `show-status`, `loading-label`, `to`, `inline`, `open`, `query`.
+- Events: `open-change`, `query-change`, `interact-outside`.
 
 ```html
 <wui-command-palette id="commands" label="Commands">
@@ -937,8 +937,8 @@ walks.
 
 - The element is DatePicker's root (`div` in other runtimes).
 - DatePickerContent: `data-part="content"` on a `<div>`.
-- Written by the element as needed: `<input data-part="input" class="wui-date-picker__input">`, `<button data-part="clear" class="wui-date-picker__clear">`, `<div class="wui-date-picker__trigger-row">`, `<span class="wui-date-picker__placeholder">`, `<input data-part="hiddenInput">`, `<div data-part="presets" class="wui-date-picker__presets">`.
-- Attributes: `mode`, `disabled`, `placeholder`, `clearable`, `min`, `max`, `variant`, `label`, `first-day-of-week`, `month-choice`, `name`, `form`, `locale`, `value`.
+- Written by the element as needed: `<input data-part="input" class="wui-date-picker__input">`, `<button data-part="clear" class="wui-date-picker__clear">`, `<div class="wui-date-picker__trigger-row">`, `<span class="wui-date-picker__placeholder">`, `<input data-part="hiddenInput">`, `<div data-part="presets" class="wui-date-picker__presets">`, `<div class="wui-date-picker__presets">`, `<button data-part="openEnd" class="wui-date-picker__preset">`.
+- Attributes: `mode`, `granularity`, `open-ended`, `disabled`, `read-only`, `placeholder`, `clearable`, `min`, `max`, `variant`, `label`, `first-day-of-week`, `month-choice`, `name`, `form`, `locale`, `value`.
 - Events: `value-change`, `interact-outside`.
 
 ```html
@@ -954,7 +954,7 @@ walks.
 
 - Dialog renders no element of its own: the element holds its parts.
 - DialogTrigger: `data-part="trigger"` on a `<button>`.
-- DialogContent: `data-part="content"` on a `<dialog>`; tone `data-tone`, keepDock `data-keep-dock`, swipeable `data-swipeable`, size `data-size`, placement `data-placement`, to `data-to`, inline `data-inline`.
+- DialogContent: `data-part="content"` on a `<dialog>`; padding `data-padding`, tone `data-tone`, keepDock `data-keep-dock`, swipeable `data-swipeable`, size `data-size`, placement `data-placement`, to `data-to`, inline `data-inline`.
 - DialogOverlay: `data-part="overlay"` on a `<div>`.
 - DialogTitle: `data-part="title"` on a `<h2>`.
 - DialogDescription: `data-part="description"` on a `<p>`.
@@ -1364,7 +1364,7 @@ walks.
 `import { defineProse } from "@weiui/elements/prose";` Class `WuiProseElement`.
 
 - The element is Prose's root (`div` in other runtimes).
-- Attributes: `font-family`, `leading`, `size`, `measure`, `indent`.
+- Attributes: `wrap`, `font-family`, `leading`, `size`, `measure`, `indent`.
 - Events: `phrase-press`.
 
 ```html
@@ -1379,7 +1379,7 @@ walks.
 `import { defineRadioGroup } from "@weiui/elements/radio-group";` Class `WuiRadioGroupElement`.
 
 - The element is RadioGroup's root (`div` in other runtimes).
-- RadioGroupItem: `data-part="item"` on a `<div>`; value `data-value`, label `data-label`, description `data-description`, disabled `data-disabled`.
+- RadioGroupItem: `data-part="item"` on a `<div>`; value `data-value`, label `data-label`, wrap `data-wrap`, description `data-description`, disabled `data-disabled`.
 - Attributes: `name`, `orientation`, `disabled`, `required`, `invalid`, `size`, `value`.
 - Events: `value-change`.
 
@@ -1638,7 +1638,7 @@ walks.
 `import { defineSwitch } from "@weiui/elements/switch";` Class `WuiSwitchElement`.
 
 - The element is Switch's root (`div` in other runtimes).
-- Attributes: `disabled`, `invalid`, `label`, `size`, `checked`.
+- Attributes: `disabled`, `invalid`, `label`, `wrap`, `size`, `checked`.
 - Events: `checked-change`.
 
 ```html
@@ -1658,8 +1658,8 @@ walks.
 
 - The element is Tabs's root (`div` in other runtimes).
 - TabsList: `data-part="list"` on a `<div>`; overflow `data-overflow`.
-- TabsTrigger: `data-part="trigger"` on a `<button>`; value `data-value`, disabled `data-disabled`.
-- TabsContent: `data-part="content"` on a `<div>`; value `data-value`.
+- TabsTrigger: `data-part="trigger"` on a `<button>`; padding `data-padding`, value `data-value`, disabled `data-disabled`.
+- TabsContent: `data-part="content"` on a `<div>`; padding `data-padding`, value `data-value`.
 - Attributes: `orientation`, `loop`, `activation-mode`, `detached`, `variant`, `value`.
 - Events: `value-change`.
 
@@ -1692,6 +1692,20 @@ walks.
 <wui-textarea show-count>
   <textarea id="comment" name="comment" maxlength="140"></textarea>
 </wui-textarea>
+```
+
+### `<wui-time-picker>` — TimePicker
+
+`import { defineTimePicker } from "@weiui/elements/time-picker";` Class `WuiTimePickerElement`. A form control (`ElementInternals`): its value is submitted under `name`.
+
+- The element is TimePicker's root (`div` in other runtimes).
+- TimePickerContent: `data-part="content"` on a `<div>`.
+- Written by the element as needed: `<input data-part="input" class="wui-time-picker__input">`, `<button data-part="clear" class="wui-time-picker__button">`, `<button data-part="trigger" class="wui-time-picker__button">`, `<input data-part="hiddenInput">`, `<div data-part="list" class="wui-time-picker__list">`.
+- Attributes: `min`, `max`, `step`, `clearable`, `disabled`, `read-only`, `placeholder`, `label`, `required`, `name`, `form`, `locale`, `value`.
+- Events: `value-change`.
+
+```html
+<wui-time-picker id="start" label="Starts at" name="start" clearable value="14:30"></wui-time-picker>
 ```
 
 ### `<wui-timeline>` — Timeline
@@ -1859,7 +1873,7 @@ These components have no behavior: each element writes its component's classes a
 - AppBarNav: `data-part="nav"` on a `<nav>`.
 - AppBarLink: `data-part="link"` on a `<button>`; active `data-active`.
 - AppBarActions: `data-part="actions"` on a `<div>`.
-- Attributes: `position`, `color`.
+- Attributes: `padding`, `position`, `color`.
 
 ```html
 <wui-app-bar>
@@ -1945,7 +1959,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineContainer } from "@weiui/elements/container";` Class `WuiContainerElement`.
 
 - The element is Container's root.
-- Attributes: `max-width`.
+- Attributes: `padding`, `max-width`.
 
 ```html
 <wui-container max-width="40rem">Content</wui-container>

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated ff1560f67ca19e6e
+// @generated 113ac68e82237a46
 import {
   announceFormValue,
   createRadioGroupController,
@@ -149,6 +149,11 @@ export const RadioGroupItem = /* @__PURE__ */ defineComponent({
     /** The visible label; the default slot can stand in for it. */
     label: String,
     /**
+     * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+     * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+     */
+    wrap: { type: String as PropType<"anywhere" | "pre-wrap"> },
+    /**
      * Text under the label that describes the radio; the `description` slot can stand in for it.
      */
     description: String,
@@ -195,7 +200,11 @@ export const RadioGroupItem = /* @__PURE__ */ defineComponent({
                       describedBy: attrs["aria-describedby"] as string | undefined,
                     }),
                   ),
-                  class: "wui-radio__label",
+                  class: [
+                    "wui-radio__label",
+                    props.wrap === "anywhere" && "wui-wrap-anywhere",
+                    props.wrap === "pre-wrap" && "wui-wrap-pre",
+                  ],
                 },
                 slots.default?.() ?? props.label,
               )

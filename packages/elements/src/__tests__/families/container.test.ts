@@ -1,17 +1,25 @@
 // Generated from packages/core/src/blueprint/components/container.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c405b6859a3e6c77
+// @generated 3e2a38d32737b9ba
 import { defineContainer } from "../../container";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
 
 familyTests("Container");
 visualTests("Container", defineContainer, {
-  props: { maxWidth: ["max-width", null] },
+  props: { padding: ["padding", null], maxWidth: ["max-width", null] },
   cases: [
     {
       attributes: {},
       written: {
         classes: ["wui-container"],
+        attributes: { "data-wui-component": "container", "data-part": "root" },
+        style: {},
+      },
+    },
+    {
+      attributes: { padding: "none" },
+      written: {
+        classes: ["wui-container", "wui-p-0"],
         attributes: { "data-wui-component": "container", "data-part": "root" },
         style: {},
       },

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 96eed9105cd8c2af
+// @generated 928a9d4187d73fa0
 import { atGap, atInset, atSizes, atValue, type SpacingInset, type StackAt } from "@weiui/core";
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
@@ -216,11 +216,11 @@ export class WuiStackElement extends WuiVisualElement {
 
   /**
    * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
-   * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
-   * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
-   * comes from the next smaller one, then from the component's own props. It may set `direction`,
-   * `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`. The `at` attribute, as
-   * JSON.
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+   * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+   * leaves unset comes from the next smaller one, then from the component's own props. It may set
+   * `direction`, `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`. The `at`
+   * attribute, as JSON.
    */
   declare at: StackAt | undefined;
 

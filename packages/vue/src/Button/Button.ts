@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7164ac33bc2e8078
+// @generated 72118d7d0c164660
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroup";
@@ -34,6 +34,8 @@ export const Button = /* @__PURE__ */ defineComponent({
   name: "WuiButton",
   inheritAttrs: false,
   props: {
+    /** `1`: its label stays on one line, and ends in an ellipsis where there is no room for it. */
+    lines: { type: Number as PropType<1> },
     /**
      * Its size. Default: its ButtonGroup's, else `md`. `xs` is drawn 32 pixels tall and takes a
      * press over the full target.
@@ -165,6 +167,7 @@ export const Button = /* @__PURE__ */ defineComponent({
               sizeUsed === "icon" && "wui-button--icon",
               props.iconOnly && "wui-button--icon-only",
               props.dot && "wui-button--dotted",
+              props.lines !== undefined && "wui-truncate",
               buttonVariants.variant[props.variant],
               buttonVariants.color[props.color],
               buttonVariants.shape[props.shape],

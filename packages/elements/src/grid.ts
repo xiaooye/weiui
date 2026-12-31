@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 338a3b0ef12ecad3
+// @generated b062c18f51d89090
 import {
   atGap,
   atInset,
@@ -303,11 +303,11 @@ export class WuiGridElement extends WuiVisualElement {
 
   /**
    * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
-   * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
-   * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
-   * comes from the next smaller one, then from the component's own props. It may set the columns
-   * and their template, `templateRows`, the gaps, the paddings, `justifyItems`, `alignItems` and
-   * `justifyContent`. The `at` attribute, as JSON.
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+   * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+   * leaves unset comes from the next smaller one, then from the component's own props. It may set
+   * the columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`,
+   * `alignItems` and `justifyContent`. The `at` attribute, as JSON.
    */
   declare at: GridAt | undefined;
 

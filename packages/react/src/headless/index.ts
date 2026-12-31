@@ -174,6 +174,7 @@ export {
 } from "./components/Tabs";
 export { type UseTabsOptions, useTabs } from "./components/Tabs/use-tabs";
 export { type UseTextareaOptions, useTextarea } from "./components/Textarea/use-textarea";
+export { type UseTimePickerOptions, useTimePicker } from "./components/TimePicker/use-time-picker";
 export { type UseToastOptions, useToast } from "./components/Toast/use-toast";
 export {
   type UseToggleGroupOptions,

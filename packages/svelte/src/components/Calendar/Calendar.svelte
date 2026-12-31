@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/calendar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated bb257501e0d4332d -->
+<!-- @generated ccb88cbcfc6707e0 -->
 <script lang="ts">
 import { createCalendarController, readDirection } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -11,10 +11,12 @@ import { type CalendarProps } from "./types.ts";
 let {
   id,
   mode = "single",
+  granularity = "day",
   value = $bindable(),
   defaultValue,
   range,
   onRangeChange,
+  openEnded = false,
   min,
   max,
   isDateDisabled,
@@ -41,6 +43,7 @@ const binding = bindController(() =>
   createCalendarController({
     id: id ?? generatedId,
     mode: () => mode,
+    granularity: () => granularity,
     value: () => valueModel.current,
     defaultValue: defaultValue,
     onValueChange: (next) => {
@@ -52,6 +55,7 @@ const binding = bindController(() =>
     get onRangeChange() {
       return onRangeChange;
     },
+    openEnded: () => openEnded,
     min: () => min,
     max: () => max,
     get isDateDisabled() {
@@ -93,16 +97,18 @@ useFocusApply(
       ‹
     </button>{#if monthChoice}
       <div class="wui-calendar__dropdowns">
-        <select
-          {...partProps(binding.controller.getMonthSelectProps())}
-          class="wui-calendar__select"
-        >
-          {#each binding.controller.getMonthOptions() as option (option?.month)}
-            <option value={option?.month}>
-              {option?.label}
-            </option>
-          {/each}
-        </select><select
+        {#if !(granularity === "month")}
+          <select
+            {...partProps(binding.controller.getMonthSelectProps())}
+            class="wui-calendar__select"
+          >
+            {#each binding.controller.getMonthOptions() as option (option?.month)}
+              <option value={option?.month}>
+                {option?.label}
+              </option>
+            {/each}
+          </select>
+        {/if}<select
           {...partProps(binding.controller.getYearSelectProps())}
           class="wui-calendar__select"
         >
@@ -121,18 +127,20 @@ useFocusApply(
       ›
     </button>
   </div><table {...partProps(binding.controller.getGridProps())} class="wui-calendar__grid">
-    <thead>
-      <tr>
-        {#each binding.controller.getWeekdays() as weekday (weekday?.day)}
-          <th
-            {...partProps(binding.controller.getWeekdayProps(weekday))}
-            class="wui-calendar__weekday"
-          >
-            {weekday?.label}
-          </th>
-        {/each}
-      </tr>
-    </thead><tbody>
+    {#if !(granularity === "month")}
+      <thead>
+        <tr>
+          {#each binding.controller.getWeekdays() as weekday (weekday?.day)}
+            <th
+              {...partProps(binding.controller.getWeekdayProps(weekday))}
+              class="wui-calendar__weekday"
+            >
+              {weekday?.label}
+            </th>
+          {/each}
+        </tr>
+      </thead>
+    {/if}<tbody>
       {#each binding.controller.getWeeks() as week (week?.key)}
         <tr>
           {#each week?.days ?? [] as date (date?.toISOString())}
@@ -144,7 +152,7 @@ useFocusApply(
                 {#if day}
                   {@render day({ date: date, state: binding.controller.getDayState(date) })}
                 {:else}
-                  {date?.getDate()}
+                  {binding.controller.getDayLabel(date)}
                 {/if}
               </button>
             </td>

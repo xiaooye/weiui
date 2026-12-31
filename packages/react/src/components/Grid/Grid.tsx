@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a88dd71810893580
+// @generated 9233310eeb07d83a
 "use client";
 import {
   atGap,
@@ -171,10 +171,10 @@ export interface GridProps
     | "space-evenly";
   /**
    * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
-   * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
-   * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes
-   * from the next smaller one, then from the component's own props. It may set the columns and
-   * their template, `templateRows`, the gaps, the paddings, `justifyItems`, `alignItems` and
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg`
+   * 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+   * comes from the next smaller one, then from the component's own props. It may set the columns
+   * and their template, `templateRows`, the gaps, the paddings, `justifyItems`, `alignItems` and
    * `justifyContent`.
    */
   at?: GridAt;

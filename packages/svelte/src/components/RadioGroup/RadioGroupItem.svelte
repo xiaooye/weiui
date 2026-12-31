@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/radio-group.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 8ef172cec0a35729 -->
+<!-- @generated 440229ac8fbed05a -->
 <script lang="ts">
 import { partProps } from "../../binding/core.svelte.ts";
 import { diagnosed, uniqueValue } from "../../binding/diagnostics.svelte.ts";
@@ -10,6 +10,7 @@ import { type RadioGroupItemProps } from "./types.ts";
 let {
   value,
   label,
+  wrap,
   description,
   disabled,
   children,
@@ -38,7 +39,11 @@ useDomProperties(
     />{#if children !== undefined || (label !== undefined)}
       <label
         {...partProps(root.controller.getLabelProps(value, { id: (idAttribute ?? undefined), disabled: disabled, description: typeof description === "function" || ((typeof description === "function" ? undefined : description) !== undefined), describedBy: (ariaDescribedbyAttribute ?? undefined) }))}
-        class="wui-radio__label"
+        class={[
+          "wui-radio__label",
+          (wrap === "anywhere") && "wui-wrap-anywhere",
+          (wrap === "pre-wrap") && "wui-wrap-pre",
+        ]}
       >
         {#if children}
           {@render children()}

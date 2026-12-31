@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/grid-item.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated f675fcf583e9cd0c
+// @generated 46b1992a14b1d565
 import { atLine, atSizes, atValue, type GridItemAt, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
@@ -80,10 +80,10 @@ export const GridItem = /* @__PURE__ */ defineComponent({
     },
     /**
      * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
-     * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
-     * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
-     * comes from the next smaller one, then from the component's own props. It may set all of its
-     * props but `area`.
+     * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+     * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+     * leaves unset comes from the next smaller one, then from the component's own props. It may
+     * set all of its props but `area`.
      */
     at: { type: Object as PropType<GridItemAt> },
     /**

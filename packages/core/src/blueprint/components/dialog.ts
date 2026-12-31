@@ -17,7 +17,7 @@ import {
   setOwn,
   slot,
 } from "../format";
-import { closeButton, openScope } from "./shared";
+import { closeButton, openScope, paddingClass, paddingProp } from "./shared";
 
 /** What keeps a dock in reach is no modal: Core puts the rest of the page out of reach itself. */
 const isModal = and(call("isModal"), not(prop("keepDock")));
@@ -56,6 +56,7 @@ export const dialog = blueprint({
           "Where the panel stands: in the middle of the window, or at its `top`, where it grows downwards as it comes to hold more (a search).",
       },
       props: {
+        ...paddingProp,
         tone: {
           type: { oneOf: ["dark"] },
           description: "`dark` has what it holds in the dark theme, whatever the page's: a film.",
@@ -77,7 +78,11 @@ export const dialog = blueprint({
         "Contents of the dialog, including its title, description and close control.",
       tag: "dialog",
       part: "content",
-      class: ["wui-dialog__content", { class: "dark", when: eq(prop("tone"), "dark") }],
+      class: [
+        "wui-dialog__content",
+        { class: "dark", when: eq(prop("tone"), "dark") },
+        paddingClass,
+      ],
       // Focusable itself, for when nothing inside is: Escape reaches it.
       defaults: { tabindex: "-1" },
       variants: {

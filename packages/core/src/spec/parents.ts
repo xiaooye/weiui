@@ -48,11 +48,13 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
     group: "list",
     groupLabel: "group",
     item: "list",
+    reason: "item",
     // Beside the listbox, not in it: a listbox holds options only.
     empty: "root",
     loading: "root",
   },
   "date-picker": { preset: "presets" },
+  "time-picker": { list: "content", option: "list" },
   dialog: { title: "content", description: "content", close: "content" },
   drawer: {
     bar: "content",

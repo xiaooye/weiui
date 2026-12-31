@@ -2,9 +2,9 @@
 // a consumer's bundler does: esbuild resolves `@wx-dev/ui/...` through the package's `exports`,
 // compiles `.vue` and `.svelte` files with the framework's own compiler, and drops CSS imports for
 // the server (a framework's server build does the same).
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 /** The consumer's own copies of esbuild and the framework compilers. */
@@ -78,12 +78,18 @@ export async function bundle(project, entry, { server, outfile, external = [] })
     minify: !server,
     jsx: "automatic",
     metafile: true,
+    // Written below, by Node: Windows may let this process write a folder and not esbuild's own.
+    write: false,
     logLevel: "silent",
     absWorkingDir: project.dir,
     loader: { ".css": "empty" },
     external,
     plugins: [frameworkCompilers(load, { server })],
   });
+  for (const { path, contents } of result.outputFiles) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, contents);
+  }
   return { outfile, metafile: result.metafile };
 }
 

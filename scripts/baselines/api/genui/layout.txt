@@ -10,6 +10,7 @@ LayoutContext	type
 LayoutFlow	type
 LayoutLength	type
 LayoutProblem	type
+LayoutProps	type
 LayoutSides	type
 LayoutSize	type
 LayoutStyle	type
@@ -20,6 +21,7 @@ boxlessReason	value
 flowOf	value
 isMovedLayoutKey	value
 layoutLength	value
+layoutProps	value
 layoutStyle	value
 movedProblem	value
 validateLayout	value

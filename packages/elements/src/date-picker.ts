@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 7c41c8431dad788f
+// @generated 305453c604757d81
 import {
   announceFormValue,
+  type CalendarGranularity,
   type CalendarMode,
   type CalendarRange,
   type CalendarWeekday,
@@ -266,10 +267,13 @@ const family: Family = {
     p: {
       id: [2],
       mode: [2, "single"],
+      granularity: [2, "day"],
       defaultValue: [32, undefined, undefined, "value"],
       range: [24],
       onRangeChange: [16],
+      openEnded: [1, false],
       disabled: [1, false],
+      readOnly: [1, false],
       placeholder: [2],
       clearable: [1, false],
       min: [32],
@@ -398,6 +402,8 @@ const family: Family = {
                 value: x.c.getValue?.(),
                 range: x.c.getRange?.(),
                 mode: x.s.p(x.s.r, "mode"),
+                granularity: x.s.p(x.s.r, "granularity"),
+                openEnded: x.s.p(x.s.r, "openEnded"),
                 locale: x.s.p(x.s.r, "locale"),
                 autoFocus: !((x.s.p(x.s.r, "variant") as unknown) === "input"),
                 min: x.s.p(x.s.r, "min"),
@@ -421,6 +427,54 @@ const family: Family = {
                   )?.(v),
               },
             );
+            if (!((x.c.getOpenDay?.() as unknown) === null)) {
+              el(
+                x,
+                pl,
+                "33",
+                {
+                  m: ["div"],
+                  q: [
+                    ["button", "openEnd"],
+                    ["button", "openEnd"],
+                  ],
+                },
+                (node: Element) => {
+                  w(x, node, undefined, ["wui-date-picker__presets"]);
+                },
+                (pl: Place) => {
+                  el(
+                    x,
+                    pl,
+                    "34",
+                    { m: ["button", "openEnd"] },
+                    (node: Element) => {
+                      w(x, node, x.c.getOpenEndProps?.("start"), ["wui-date-picker__preset"]);
+                    },
+                    (pl: Place) => {
+                      text(x, pl, "35", x.c.getOpenEndLabel?.("start"));
+                    },
+                  );
+                  el(
+                    x,
+                    pl,
+                    "36",
+                    { m: ["button", "openEnd"] },
+                    (node: Element) => {
+                      w(x, node, x.c.getOpenEndProps?.("end"), ["wui-date-picker__preset"]);
+                    },
+                    (pl: Place) => {
+                      text(x, pl, "37", x.c.getOpenEndLabel?.("end"));
+                    },
+                  );
+                },
+              );
+            } else {
+              hide(x, [
+                ["button", "openEnd"],
+                ["button", "openEnd"],
+              ]);
+            }
           },
         );
       },
@@ -447,15 +501,28 @@ const family: Family = {
       pe: [
         ["div", "presets"],
         ["button", "preset"],
+        ["button", "openEnd"],
+        ["button", "openEnd"],
       ],
     },
   },
-  k: ["clear", "content", "hiddenInput", "input", "preset", "presets", "root", "trigger"],
+  k: [
+    "clear",
+    "content",
+    "hiddenInput",
+    "input",
+    "openEnd",
+    "preset",
+    "presets",
+    "root",
+    "trigger",
+  ],
   models: { value: [32, "value-change", (x: X) => x.c.getValue?.(), "defaultValue"] },
   ctl: (x: X) =>
     createDatePickerController({
       id: x.s.id(),
       mode: () => x.p("mode"),
+      granularity: () => x.p("granularity"),
       value: () => ov(x.s, "value"),
       defaultValue: x.p("defaultValue"),
       onValueChange: (v: unknown) => ch(x.s, undefined, "value", v),
@@ -463,7 +530,9 @@ const family: Family = {
       get onRangeChange() {
         return x.p("onRangeChange");
       },
+      openEnded: () => x.p("openEnded"),
       disabled: () => x.p("disabled"),
+      readOnly: () => x.p("readOnly"),
       label: () => x.p("label") ?? attr(x, "aria-label"),
       labelledBy: () => attr(x, "aria-labelledby"),
       describedBy: () => attr(x, "aria-describedby"),
@@ -493,13 +562,27 @@ export class WuiDatePickerElement extends WuiFormElement<WuiDatePickerEventMap> 
 
   declare mode: CalendarMode;
 
+  declare granularity: CalendarGranularity;
+
   /** The owner's span, in range mode, for an owner that holds it itself. */
   declare range: CalendarRange | undefined;
 
-  /** Called with a span once both of its ends are chosen, first to last: the consumer's to keep. */
-  declare onRangeChange: ((range: [Date, Date]) => void) | undefined;
+  /**
+   * Called with a span once both of its ends are chosen, first to last: the consumer's to keep.
+   * With `openEnded`, also with a span of one end, and cleared with none: the others are `null`.
+   */
+  declare onRangeChange: ((range: CalendarRange) => void) | undefined;
+
+  /**
+   * A span may have one end only: after the first day the popup offers it as the start or as the
+   * end of a span with no other.
+   */
+  declare openEnded: boolean;
 
   declare disabled: boolean;
+
+  /** The date can be read and submitted, not changed. */
+  declare readOnly: boolean;
 
   /** What the trigger, or the field, reads with no date. */
   declare placeholder: string | undefined;
@@ -534,7 +617,7 @@ export class WuiDatePickerElement extends WuiFormElement<WuiDatePickerEventMap> 
   /** The calendar offers the month and the year as two choices. */
   declare monthChoice: boolean;
 
-  /** The name the date is submitted under with a form, as `YYYY-MM-DD`. */
+  /** The name the date is submitted under with a form, as `YYYY-MM-DD`; a month as `YYYY-MM`. */
   declare name: string | undefined;
 
   /** The BCP 47 locale its date and calendar follow. Default: the provider's. */

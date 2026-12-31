@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/button.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5a9d362579fe6754 -->
+<!-- @generated afeef75b6d5f961a -->
 <script lang="ts">
 import {
   announceOnPage,
@@ -16,6 +16,7 @@ import Spinner from "../Spinner/Spinner.svelte";
 import { type ButtonProps } from "./types.ts";
 
 let {
+  lines,
   size,
   disabled = false,
   dim = false,
@@ -91,6 +92,7 @@ const variants = {
     ((size ?? buttonGroupContext?.size ?? "md") === "icon") && "wui-button--icon",
     iconOnly && "wui-button--icon-only",
     dot && "wui-button--dotted",
+    (lines !== undefined) && "wui-truncate",
     variants.variant[variant],
     variants.color[color],
     variants.shape[shape],
@@ -117,6 +119,7 @@ const variants = {
       ((size ?? buttonGroupContext?.size ?? "md") === "icon") && "wui-button--icon",
       iconOnly && "wui-button--icon-only",
       dot && "wui-button--dotted",
+      (lines !== undefined) && "wui-truncate",
       variants.variant[variant],
       variants.color[color],
       variants.shape[shape],

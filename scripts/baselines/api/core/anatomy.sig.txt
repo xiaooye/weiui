@@ -6,14 +6,14 @@ anatomy."app-shell"	"app-shell": ComponentAnatomy<"app-shell", "root" | "skip" |
 anatomy."app-shell-notice"	"app-shell-notice": ComponentAnatomy<"app-shell-notice", "root" | "body" | "action" | "words">
 anatomy."code-block"	"code-block": ComponentAnatomy<"code-block", "root" | "header" | "language" | "copy" | "wrap" | "code" | "line">
 anatomy."color-picker"	"color-picker": ComponentAnatomy<"color-picker", "root" | "input" | "preview" | "area" | "areaThumb" | "slider" | "formatGroup" | "format" | "liveRegion" | "swatchGroup" | "swatch">
-anatomy."command-palette"	"command-palette": ComponentAnatomy<"command-palette", "root" | "item" | "input" | "empty" | "loading" | "overlay" | "list" | "group" | "groupLabel">
-anatomy."date-picker"	"date-picker": ComponentAnatomy<"date-picker", "root" | "trigger" | "content" | "input" | "hiddenInput" | "clear" | "presets" | "preset">
+anatomy."command-palette"	"command-palette": ComponentAnatomy<"command-palette", "root" | "item" | "close" | "input" | "empty" | "loading" | "reason" | "overlay" | "status" | "list" | "group" | "groupLabel">
+anatomy."date-picker"	"date-picker": ComponentAnatomy<"date-picker", "root" | "trigger" | "content" | "input" | "hiddenInput" | "clear" | "openEnd" | "presets" | "preset">
 anatomy."file-upload"	"file-upload": ComponentAnatomy<"file-upload", "root" | "item" | "input" | "list" | "dropzone" | "remove" | "progress" | "progress-bar" | "errors">
 anatomy."input-number"	"input-number": ComponentAnatomy<"input-number", "root" | "input" | "incrementTrigger" | "decrementTrigger">
 anatomy."input-otp"	"input-otp": ComponentAnatomy<"input-otp", "root" | "separator" | "slot">
 anatomy."list-group"	"list-group": ComponentAnatomy<"list-group", "root" | "label" | "items">
 anatomy."list-item"	"list-item": ComponentAnatomy<"list-item", "root" | "content" | "action" | "link">
-anatomy."message-feedback"	"message-feedback": ComponentAnatomy<"message-feedback", "root" | "up" | "down" | "form" | "reasonLabel" | "reasons" | "reason" | "comment" | "submit" | "thanks">
+anatomy."message-feedback"	"message-feedback": ComponentAnatomy<"message-feedback", "root" | "reason" | "up" | "down" | "form" | "reasonLabel" | "reasons" | "comment" | "submit" | "thanks">
 anatomy."message-list"	"message-list": ComponentAnatomy<"message-list", "root" | "content" | "scroller" | "historyStatus" | "jumpToLatest">
 anatomy."multi-select"	"multi-select": ComponentAnatomy<"multi-select", "root" | "item" | "trigger" | "content" | "input" | "loading" | "groupLabel" | "selectAll" | "create" | "value" | "valueRemove">
 anatomy."prompt-attachments"	"prompt-attachments": ComponentAnatomy<"prompt-attachments", "item" | "input" | "list" | "pick" | "itemName" | "itemProgress" | "itemError" | "itemRetry" | "itemRemove" | "dropOverlay" | "rejections">
@@ -27,8 +27,9 @@ anatomy."source-card"	"source-card": ComponentAnatomy<"source-card", "root" | "i
 anatomy."speed-dial"	"speed-dial": ComponentAnatomy<"speed-dial", "root" | "trigger" | "action" | "menu">
 anatomy."streaming-text"	"streaming-text": ComponentAnatomy<"streaming-text", "root" | "newTab" | "link" | "host" | "block" | "image" | "caret">
 anatomy."task-list"	"task-list": ComponentAnatomy<"task-list", "root" | "item" | "header" | "list" | "progress" | "itemIcon" | "heading" | "itemStatus" | "itemTitle" | "itemDetail" | "sublist">
+anatomy."time-picker"	"time-picker": ComponentAnatomy<"time-picker", "root" | "trigger" | "content" | "input" | "hiddenInput" | "list" | "clear" | "option">
 anatomy."toggle-group"	"toggle-group": ComponentAnatomy<"toggle-group", "root" | "item">
-anatomy."tool-call"	"tool-call": ComponentAnatomy<"tool-call", "root" | "trigger" | "content" | "input" | "summary" | "status" | "name" | "statusIcon" | "inputLabel" | "inputValue" | "output" | "outputLabel" | "outputValue" | "truncated" | "showAll" | "approval">
+anatomy."tool-call"	"tool-call": ComponentAnatomy<"tool-call", "root" | "trigger" | "content" | "input" | "status" | "summary" | "name" | "statusIcon" | "inputLabel" | "inputValue" | "output" | "outputLabel" | "outputValue" | "truncated" | "showAll" | "approval">
 anatomy."tree-view"	"tree-view": ComponentAnatomy<"tree-view", "root" | "item" | "trigger" | "indicator" | "checkbox" | "branch">
 anatomy."usage-meter"	"usage-meter": ComponentAnatomy<"usage-meter", "root" | "bar" | "label" | "value" | "track" | "level">
 anatomy."virtual-list"	"virtual-list": ComponentAnatomy<"virtual-list", "root" | "item" | "row">
@@ -46,7 +47,7 @@ anatomy.dialog	dialog: ComponentAnatomy<"dialog", "root" | "trigger" | "content"
 anatomy.disclosure	disclosure: ComponentAnatomy<"disclosure", "root" | "trigger" | "content">
 anatomy.drawer	drawer: ComponentAnatomy<"drawer", "root" | "trigger" | "content" | "body" | "close" | "bar" | "title" | "overlay" | "back" | "handle">
 anatomy.field	field: ComponentAnatomy<"field", "root" | "control" | "label" | "description" | "error" | "required" | "success" | "validating">
-anatomy.form	form: ComponentAnatomy<"form", "root" | "summary" | "summaryTitle" | "summaryLink" | "status">
+anatomy.form	form: ComponentAnatomy<"form", "root" | "status" | "summary" | "summaryTitle" | "summaryLink">
 anatomy.image	image: ComponentAnatomy<"image", "root" | "picture" | "fallback" | "retry" | "layer" | "badge">
 anatomy.input	input: ComponentAnatomy<"input", "input" | "group" | "clear" | "reveal" | "count">
 anatomy.menu	menu: ComponentAnatomy<"menu", "root" | "item" | "trigger" | "content" | "title" | "label" | "group" | "separator" | "contextTrigger" | "sheet" | "itemIndicator" | "itemIcon">

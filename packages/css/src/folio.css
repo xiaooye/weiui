@@ -207,7 +207,13 @@
     animation: none;
     mask-image: none;
   }
-  .wui-card--flat:not(.wui-card--flush, .wui-card--pictured, .wui-stack, .wui-grid) {
+  .wui-card--flat:not(
+    .wui-card--flush,
+    .wui-card--pictured,
+    .wui-stack,
+    .wui-grid,
+    [class*="wui-p-"]
+  ) {
     padding: 12px var(--wui-spacing-5);
     border-radius: var(--wui-shape-radius-lg);
     @media (max-width: 540px) {

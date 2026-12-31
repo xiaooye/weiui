@@ -12,6 +12,8 @@ export interface UseDatePickerOptions {
   id?: string;
   /** "single" for a date, "range" for a span. @default "single" */
   mode?: "single" | "range";
+  /** "month" for a whole month, as its first day. @default "day" */
+  granularity?: "day" | "month";
   /** The chosen date at first, when the picker holds it itself. */
   defaultValue?: Date | null;
   /** The chosen date, when the owner holds it. */
@@ -21,8 +23,12 @@ export interface UseDatePickerOptions {
   /** The chosen span, when the owner holds it, in range mode. */
   range?: CalendarRange;
   /** Called with a span once both of its ends are chosen. */
-  onRangeChange?: (range: [Date, Date]) => void;
+  onRangeChange?: (range: CalendarRange) => void;
+  /** A span may have one end only, the other `null`. */
+  openEnded?: boolean;
   disabled?: boolean;
+  /** The date can be read and submitted, not changed. */
+  readOnly?: boolean;
   /** Names the trigger, or the field. */
   label?: string;
   /** The IDs of the elements that name the trigger, or the field, over `label`. */
@@ -57,11 +63,14 @@ export function useDatePicker(options: UseDatePickerOptions): DatePickerControll
       id: options.id ?? generatedId,
       defaultValue: options.defaultValue,
       mode: () => latest.current.mode ?? "single",
+      granularity: () => latest.current.granularity ?? "day",
       // A `null` from an owner who meant no value has always left the picker to itself.
       value: () => latest.current.value ?? undefined,
       onValueChange: (next) => latest.current.onValueChange?.(next),
       range: () => latest.current.range,
-      onRangeChange: ([start, end]) => latest.current.onRangeChange?.([start, end]),
+      onRangeChange: (range) => latest.current.onRangeChange?.(range),
+      openEnded: () => latest.current.openEnded ?? false,
+      readOnly: () => latest.current.readOnly ?? false,
       disabled: () => latest.current.disabled ?? false,
       label: () => latest.current.label,
       labelledBy: () => latest.current.labelledBy,

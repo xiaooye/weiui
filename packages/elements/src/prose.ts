@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/prose.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 214caf70496402b8
+// @generated 01d40e55ee1359df
 import {
   cssLength,
   type ProsePhrase,
@@ -46,6 +46,8 @@ const family: Family = {
               (x.p("size") as unknown) === "base" ? "wui-prose--base" : undefined,
               (x.p("size") as unknown) === "xl" ? "wui-prose--xl" : undefined,
               x.p("indent") ? "wui-prose--indent" : undefined,
+              (x.p("wrap") as unknown) === "anywhere" ? "wui-wrap-anywhere" : undefined,
+              (x.p("wrap") as unknown) === "pre-wrap" ? "wui-wrap-pre" : undefined,
               x.p("measure") !== undefined ? "wui-prose--measure" : undefined,
               x.p("fontFamily") !== undefined
                 ? x.p("fontFamily") === undefined || x.p("fontFamily") === null
@@ -92,6 +94,7 @@ const family: Family = {
       mark: [16],
       phrases: [24],
       onPhrase: [16],
+      wrap: [2],
       fontFamily: [2],
       leading: [2],
       size: [6, "base"],
@@ -161,6 +164,12 @@ export class WuiProseElement extends WuiElement<WuiProseEventMap> {
    * no part in it: give those who use one a button that does the same.
    */
   declare onPhrase: ((index: number, phrase: ProsePhrase) => void) | undefined;
+
+  /**
+   * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+   * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+   */
+  declare wrap: "anywhere" | "pre-wrap" | undefined;
 
   /** Font family for the article. Unset: inherit the surrounding typeface. */
   declare fontFamily: "sans" | "serif" | "mono" | "display" | undefined;

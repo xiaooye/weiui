@@ -110,7 +110,7 @@ export const choiceLabel = (component: string, scope: Readonly<Record<string, Ex
   when(or(slotted(), defined(prop("label"))), [
     el("label", {
       part: "label",
-      class: [`wui-${component}__label`],
+      class: [`wui-${component}__label`, ...wrapClasses],
       children: [slot({ scope, fallback: [text(prop("label"))] })],
     }),
   ]);
@@ -346,7 +346,7 @@ export const atProp = (type: string, sets: string) =>
   ({
     at: {
       type: { core: type },
-      description: `Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or \`data-wui-room\`; the window outside them): \`sm\` from 640px, \`md\` 768, \`lg\` 1024, \`xl\` 1280, \`2xl\` 1536, \`3xl\` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set ${sets}.`,
+      description: `Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or \`data-wui-room\`; the window outside them): \`xs\` from 400px, \`sm\` 640, \`md\` 768, \`lg\` 1024, \`xl\` 1280, \`2xl\` 1536, \`3xl\` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set ${sets}.`,
     },
   }) as const;
 
@@ -363,6 +363,25 @@ export const linesProp = {
 export const linesClass = { class: "wui-lines", when: defined(prop("lines")) };
 export const linesStyle = { "--wui-lines": prop("lines") };
 
+/** No padding of its own, for content that brings its own or reaches the edges. */
+export const paddingProp = {
+  padding: {
+    type: { oneOf: ["none"] },
+    description: "`none`: it has no padding of its own, for content that brings its own.",
+  },
+} as const;
+export const paddingClass = { class: "wui-p-0", when: eq(prop("padding"), "none") };
+
+/** A label kept to one line (Button, BreadcrumbItem), as a Text's `lines`. */
+export const lineProp = {
+  lines: {
+    type: { oneOf: [1] },
+    description:
+      "`1`: its label stays on one line, and ends in an ellipsis where there is no room for it.",
+  },
+} as const;
+export const lineClass = { class: "wui-truncate", when: defined(prop("lines")) };
+
 /** How a text (Text, Heading) breaks its lines, and the side they are set on. */
 export const settingProps = {
   wrap: {
@@ -375,9 +394,12 @@ export const settingProps = {
     description: "The side its lines are set on, in the direction of the text.",
   },
 } as const;
-export const settingClasses = [
+export const wrapClasses = [
   { class: "wui-wrap-anywhere", when: eq(prop("wrap"), "anywhere") },
   { class: "wui-wrap-pre", when: eq(prop("wrap"), "pre-wrap") },
+];
+export const settingClasses = [
+  ...wrapClasses,
   { class: "wui-text-start", when: eq(prop("align"), "start") },
   { class: "wui-text-center", when: eq(prop("align"), "center") },
   { class: "wui-text-end", when: eq(prop("align"), "end") },

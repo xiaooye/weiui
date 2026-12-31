@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 69aa528515b4a84b
+// @generated b22f89b404e32ddf
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -14,6 +14,7 @@ export interface CheckboxProps
     | "indeterminate"
     | "disabled"
     | "label"
+    | "wrap"
     | "invalid"
     | "description"
     | "error"
@@ -42,6 +43,11 @@ export interface CheckboxProps
   disabled?: boolean;
   /** The visible label; the default slot can stand in for it. */
   label?: string;
+  /**
+   * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+   * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+   */
+  wrap?: "anywhere" | "pre-wrap";
   /** Marks the checkbox invalid. Without it, its Field's error state, else its own `error`. */
   invalid?: boolean;
   /**

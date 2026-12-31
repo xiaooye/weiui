@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated d7b73d837526a80d
+// @generated eb0eae6582f0bebc
 import {
   afterExit,
   createDialogController,
@@ -129,6 +129,8 @@ export const DialogContent = /* @__PURE__ */ defineComponent({
   name: "WuiDialogContent",
   inheritAttrs: false,
   props: {
+    /** `none`: it has no padding of its own, for content that brings its own. */
+    padding: { type: String as PropType<"none"> },
     /** `dark` has what it holds in the dark theme, whatever the page's: a film. */
     tone: { type: String as PropType<"dark"> },
     /**
@@ -271,6 +273,7 @@ export const DialogContent = /* @__PURE__ */ defineComponent({
                 class: [
                   "wui-dialog__content",
                   props.tone === "dark" && "dark",
+                  props.padding === "none" && "wui-p-0",
                   dialogContentVariants.size[props.size],
                   dialogContentVariants.placement[props.placement],
                   attrs.class,

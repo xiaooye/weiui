@@ -25,6 +25,7 @@ import {
   use,
   when,
 } from "../format";
+import { lineClass, lineProp } from "./shared";
 
 /** The sizes of a button, and of a group's buttons. */
 export const buttonSizes = { oneOf: ["xs", "sm", "md", "lg", "xl", "2xl", "icon"] } as const;
@@ -57,6 +58,7 @@ export const button = blueprint({
         { class: "wui-button--icon", when: eq(size, "icon") },
         { class: "wui-button--icon-only", when: prop("iconOnly") },
         { class: "wui-button--dotted", when: prop("dot") },
+        lineClass,
       ],
       variants: {
         variant: {
@@ -79,6 +81,7 @@ export const button = blueprint({
       },
       defaultVariants: { variant: "solid", color: "primary", shape: "box", fullWidth: false },
       props: {
+        ...lineProp,
         size: {
           type: buttonSizes,
           description:

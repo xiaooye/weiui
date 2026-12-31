@@ -92,6 +92,11 @@ export const EXCEPTIONS = [
     evidence: "packages/core/src/rooms.ts",
   },
   {
+    attribute: "data-wui-room-end",
+    reason: "Written by the application, on any element of its own.",
+    evidence: "packages/core/src/rooms.ts",
+  },
+  {
     attribute: "data-wui-show-from",
     reason: "Written by the application, on any element of its own.",
     evidence: "packages/core/src/rooms.ts",
@@ -209,11 +214,6 @@ export const EXCEPTIONS = [
     evidence: "packages/core/src/blueprint/components/menu.ts",
   },
   { class: "wui-popover__close", reason: HOOK, evidence: `${REACT}/Popover/Popover.tsx` },
-  {
-    class: "wui-popover__content",
-    reason: HOOK,
-    evidence: "packages/core/src/blueprint/components/popover.ts",
-  },
   {
     class: "wui-popover__trigger",
     reason: HOOK,

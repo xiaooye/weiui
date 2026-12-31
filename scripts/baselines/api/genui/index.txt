@@ -1,4 +1,5 @@
 ALL_COMPONENTS	value
+AT_PROPS	value
 ActionContext	type
 ActionDefinition	type
 ActionDispatcher	type
@@ -34,6 +35,7 @@ GENUI_VERSION	value
 GEN_EVENTS	value
 GEN_FIELDS	value
 GEN_OPS	value
+GenAt	type
 GenBinding	type
 GenDocumentInput	type
 GenError	type
@@ -44,11 +46,13 @@ GenField	type
 GenHandler	type
 GenLimits	type
 GenLive	type
+GenMotion	type
 GenNode	type
 GenNodeInput	type
 GenOp	type
 GenPatchStream	type
 GenRepeat	type
+GenShow	type
 GenSource	type
 GenStream	type
 GenTree	type
@@ -58,6 +62,7 @@ Instance	type
 InvalidControl	type
 JsonObject	type
 JsonValue	type
+MOTION_WORDS	value
 NestedNode	type
 ParamsSchema	type
 PatchStreamOptions	type
@@ -65,12 +70,15 @@ PlainTextOptions	type
 PropDef	type
 PropType	type
 REF_PATTERN	value
+ROOM_SIZE_NAMES	value
 RenderEnv	type
 RepeatList	type
 Resolved	type
 ResolvedNode	type
+RoomSize	type
 SchemaOptions	type
 Scope	type
+VIEW_EVENTS	value
 ValidateOptions	type
 ValidationResult	type
 anchorsOf	value

@@ -18,6 +18,7 @@ import {
   slotted,
   when,
 } from "../format";
+import { settingProps, wrapClasses } from "./shared";
 
 export const prose = blueprint({
   name: "Prose",
@@ -38,6 +39,7 @@ export const prose = blueprint({
         { class: "wui-prose--base", when: eq(prop("size"), "base") },
         { class: "wui-prose--xl", when: eq(prop("size"), "xl") },
         { class: "wui-prose--indent", when: prop("indent") },
+        ...wrapClasses,
         { class: "wui-prose--measure", when: defined(prop("measure")) },
         { class: "wui-prose--font-{fontFamily}", when: defined(prop("fontFamily")) },
         { class: "wui-prose--leading-{leading}", when: defined(prop("leading")) },
@@ -47,6 +49,7 @@ export const prose = blueprint({
         "--wui-prose-measure": core("cssLength", prop("measure")),
       },
       props: {
+        wrap: settingProps.wrap,
         fontFamily: {
           type: { oneOf: ["sans", "serif", "mono", "display"] },
           description: "Font family for the article. Unset: inherit the surrounding typeface.",

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated c316cc736c837732
+// @generated 7c9fff53237f233e
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -13,6 +13,7 @@ export interface SwitchProps
     | "disabled"
     | "invalid"
     | "label"
+    | "wrap"
     | "size"
     | "onCheckedChange"
     | "onLabel"
@@ -33,6 +34,11 @@ export interface SwitchProps
   invalid?: boolean;
   /** The visible label; the default slot can stand in for it. */
   label?: string;
+  /**
+   * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+   * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+   */
+  wrap?: "anywhere" | "pre-wrap";
   /** @remarks Size of the switch track and thumb. */
   size?: "sm" | "md" | "lg";
   /** Called with the checked an interaction asks for. */

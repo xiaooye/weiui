@@ -30,6 +30,10 @@ LayoutProblem	interface LayoutProblem
 LayoutProblem.hint	readonly hint: string
 LayoutProblem.message	readonly message: string
 LayoutProblem.path	readonly path: string
+LayoutProps	interface LayoutProps
+LayoutProps.item	readonly item?: { readonly component: "StackItem" | "GridItem"; readonly props: Readonly<Record<string, string | number>>; }
+LayoutProps.own	readonly own: Readonly<Record<string, number | readonly [ number, number ]>>
+LayoutProps.problems	readonly problems: readonly LayoutProblem[]
 LayoutSides	interface LayoutSides
 LayoutSides.bottom	readonly bottom?: LayoutLength
 LayoutSides.end	readonly end?: LayoutLength
@@ -48,6 +52,7 @@ boxlessReason	function boxlessReason(component: string): string | undefined
 flowOf	function flowOf(kind: FlowKind | undefined, props: Readonly<Record<string, unknown>>): NodeFlow
 isMovedLayoutKey	function isMovedLayoutKey(key: string): key is MovedLayoutKey
 layoutLength	function layoutLength(value: LayoutLength): string
+layoutProps	function layoutProps(layout: GenLayout | undefined, parent: NodeFlow): LayoutProps
 layoutStyle	function layoutStyle(layout: GenLayout | undefined, parent: LayoutFlow, context?: LayoutContext): LayoutStyle
 movedProblem	function movedProblem(key: MovedLayoutKey, container: FlowKind | undefined, component?: string): LayoutProblem
 validateLayout	function validateLayout(raw: unknown, options?: LayoutCheckOptions): { readonly layout: GenLayout | undefined; readonly problems: readonly LayoutProblem[]; }

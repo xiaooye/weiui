@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/tabs.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ad9c27aa292e5786 -->
+<!-- @generated b89655279ce00198 -->
 <script lang="ts">
 import { partProps } from "../../binding/core.svelte.ts";
 import { diagnosed, uniqueValue } from "../../binding/diagnostics.svelte.ts";
@@ -7,6 +7,7 @@ import { TabsContext } from "./context.ts";
 import { type TabsTriggerProps } from "./types.ts";
 
 let {
+  padding,
   value,
   disabled = false,
   children,
@@ -22,6 +23,7 @@ uniqueValue(root, "Tabs", "TabsTrigger", () => value);
   {@render child({ props: { ...partProps(root.controller.getTriggerProps(value, disabled), rest), class: [
     "wui-tabs__trigger",
     (root.variant === "plain") && "wui-tabs__trigger--plain",
+    (padding === "none") && "wui-p-0",
     className,
   ] } })}
 {:else}
@@ -30,6 +32,7 @@ uniqueValue(root, "Tabs", "TabsTrigger", () => value);
     class={[
       "wui-tabs__trigger",
       (root.variant === "plain") && "wui-tabs__trigger--plain",
+      (padding === "none") && "wui-p-0",
       className,
     ]}
     {@attach diagnosed({"name":"TabsTrigger","visible":"TabsTrigger"}, child !== undefined)}

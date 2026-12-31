@@ -1,4 +1,10 @@
-import { semanticPart, type WeiAttributeValue, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import {
+  partSelector,
+  semanticPart,
+  type WeiAttributeValue,
+  type WeiDOMProps,
+  type WeiUIEvent,
+} from "../dom";
 import { formControlName, formControlOf } from "../form";
 import type { FormStrings } from "../i18n";
 import { createIds } from "../ids";
@@ -283,6 +289,18 @@ export function createFieldController(options: FieldOptions): FieldController {
     },
     getLabelProps: () => ({
       attributes: { ...semanticPart("field", "label"), id: ids().label, for: ids().control },
+      listeners: {
+        // A control that is no native field of that ID (a date picker's button) is named by the
+        // label all the same: a press on the label goes to it, as to any other.
+        click: (event) => {
+          const label = event.currentTarget as HTMLElement | null;
+          if (!label?.ownerDocument || label.ownerDocument.getElementById(ids().control)) return;
+          label
+            .closest(partSelector("field", "root"))
+            ?.querySelector<HTMLElement>(`[aria-labelledby~=${JSON.stringify(ids().label)}]`)
+            ?.focus();
+        },
+      },
     }),
     getRequiredMarkProps: () => ({
       attributes: { ...semanticPart("field", "required"), "aria-hidden": true },

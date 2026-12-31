@@ -3059,6 +3059,14 @@
           },
           "attributes": [
             {
+              "name": "padding",
+              "type": {
+                "text": "\"none\""
+              },
+              "description": "`none`: it has no padding of its own, for content that brings its own.",
+              "fieldName": "padding"
+            },
+            {
               "name": "position",
               "type": {
                 "text": "\"static\" | \"sticky\" | \"fixed\""
@@ -3078,6 +3086,15 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "\"none\""
+              },
+              "description": "`none`: it has no padding of its own, for content that brings its own.",
+              "attribute": "padding"
+            },
             {
               "kind": "field",
               "name": "position",
@@ -4294,6 +4311,14 @@
           },
           "attributes": [
             {
+              "name": "lines",
+              "type": {
+                "text": "1 | undefined"
+              },
+              "description": "`1`: its label stays on one line, and ends in an ellipsis where there is no room for it.",
+              "fieldName": "lines"
+            },
+            {
               "name": "size",
               "type": {
                 "text": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"icon\" | undefined"
@@ -4379,6 +4404,15 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "lines",
+              "type": {
+                "text": "1 | undefined"
+              },
+              "description": "`1`: its label stays on one line, and ends in an ellipsis where there is no room for it.",
+              "attribute": "lines"
+            },
             {
               "kind": "field",
               "name": "size",
@@ -4615,6 +4649,23 @@
               "fieldName": "mode"
             },
             {
+              "name": "granularity",
+              "type": {
+                "text": "CalendarGranularity"
+              },
+              "default": "\"day\"",
+              "fieldName": "granularity"
+            },
+            {
+              "name": "open-ended",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A span may have one end only: the first choice is reported at once.",
+              "default": "false",
+              "fieldName": "openEnded"
+            },
+            {
               "name": "min",
               "type": {
                 "text": "Date | undefined"
@@ -4701,6 +4752,15 @@
             },
             {
               "kind": "field",
+              "name": "granularity",
+              "type": {
+                "text": "CalendarGranularity"
+              },
+              "default": "\"day\"",
+              "attribute": "granularity"
+            },
+            {
+              "kind": "field",
               "name": "range",
               "type": {
                 "text": "CalendarRange | undefined"
@@ -4711,9 +4771,19 @@
               "kind": "field",
               "name": "onRangeChange",
               "type": {
-                "text": "((range: [Date, Date]) => void) | undefined"
+                "text": "((range: CalendarRange) => void) | undefined"
               },
-              "description": "Called with a span once both of its ends are chosen, first to last: the consumer's to keep."
+              "description": "Called with a span once both of its ends are chosen, first to last: the consumer's to keep. With `openEnded`, also with a span of one end, the other `null`."
+            },
+            {
+              "kind": "field",
+              "name": "openEnded",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A span may have one end only: the first choice is reported at once.",
+              "default": "false",
+              "attribute": "open-ended"
             },
             {
               "kind": "field",
@@ -4879,9 +4949,9 @@
             {
               "name": "padding",
               "type": {
-                "text": "\"none\""
+                "text": "\"none\" | 1 | 2 | 3 | 4 | 5 | 6 | 8"
               },
-              "description": "`none`: the card has no padding of its own, for content that brings its own. Unlike `flush`, it does not cut what it holds.",
+              "description": "The room between its edges and what it holds: a step of the spacing scale, or `none` for content that brings its own. Unlike `flush`, it does not cut what it holds.",
               "fieldName": "padding"
             },
             {
@@ -4925,9 +4995,9 @@
               "kind": "field",
               "name": "padding",
               "type": {
-                "text": "\"none\""
+                "text": "\"none\" | 1 | 2 | 3 | 4 | 5 | 6 | 8"
               },
-              "description": "`none`: the card has no padding of its own, for content that brings its own. Unlike `flush`, it does not cut what it holds.",
+              "description": "The room between its edges and what it holds: a step of the spacing scale, or `none` for content that brings its own. Unlike `flush`, it does not cut what it holds.",
               "attribute": "padding"
             },
             {
@@ -5012,6 +5082,14 @@
               "fieldName": "label"
             },
             {
+              "name": "wrap",
+              "type": {
+                "text": "\"anywhere\" | \"pre-wrap\" | undefined"
+              },
+              "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
+              "fieldName": "wrap"
+            },
+            {
               "name": "invalid",
               "type": {
                 "text": "boolean | undefined"
@@ -5089,6 +5167,15 @@
               },
               "description": "The visible label; the default slot can stand in for it.",
               "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "wrap",
+              "type": {
+                "text": "\"anywhere\" | \"pre-wrap\" | undefined"
+              },
+              "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
+              "attribute": "wrap"
             },
             {
               "kind": "field",
@@ -5843,6 +5930,32 @@
           },
           "attributes": [
             {
+              "name": "embedded",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "embedded"
+            },
+            {
+              "name": "hotkey",
+              "type": {
+                "text": "string"
+              },
+              "description": "The key that opens and closes it anywhere on the page, as a command's `shortcut` is written; `\"none\"` for none.",
+              "default": "\"mod+k\"",
+              "fieldName": "hotkey"
+            },
+            {
+              "name": "numbered",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key.",
+              "default": "false",
+              "fieldName": "numbered"
+            },
+            {
               "name": "loading",
               "type": {
                 "text": "boolean"
@@ -5884,6 +5997,22 @@
               "fieldName": "emptyText"
             },
             {
+              "name": "closable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A button beside the search field closes it, for a thumb.",
+              "fieldName": "closable"
+            },
+            {
+              "name": "show-status",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A line under the list says what Enter would run, and the keys.",
+              "fieldName": "showStatus"
+            },
+            {
               "name": "loading-label",
               "type": {
                 "text": "string | undefined"
@@ -5915,6 +6044,14 @@
               },
               "description": "The open now: setting it changes it without an event. Its attribute `open` is where it starts.",
               "fieldName": "open"
+            },
+            {
+              "name": "query",
+              "type": {
+                "text": "string"
+              },
+              "description": "The query now: setting it changes it without an event. Its attribute `query` is where it starts (what is searched for as it opens).",
+              "fieldName": "query"
             }
           ],
           "members": [
@@ -5924,6 +6061,35 @@
               "type": {
                 "text": "readonly CommandPaletteItem<string>[]"
               }
+            },
+            {
+              "kind": "field",
+              "name": "embedded",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "embedded"
+            },
+            {
+              "kind": "field",
+              "name": "hotkey",
+              "type": {
+                "text": "string"
+              },
+              "description": "The key that opens and closes it anywhere on the page, as a command's `shortcut` is written; `\"none\"` for none.",
+              "default": "\"mod+k\"",
+              "attribute": "hotkey"
+            },
+            {
+              "kind": "field",
+              "name": "numbered",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key.",
+              "default": "false",
+              "attribute": "numbered"
             },
             {
               "kind": "field",
@@ -5997,6 +6163,24 @@
             },
             {
               "kind": "field",
+              "name": "closable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A button beside the search field closes it, for a thumb.",
+              "attribute": "closable"
+            },
+            {
+              "kind": "field",
+              "name": "showStatus",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A line under the list says what Enter would run, and the keys.",
+              "attribute": "show-status"
+            },
+            {
+              "kind": "field",
               "name": "loadingLabel",
               "type": {
                 "text": "string | undefined"
@@ -6031,6 +6215,15 @@
               },
               "description": "The open now: setting it changes it without an event. Its attribute `open` is where it starts.",
               "attribute": "open"
+            },
+            {
+              "kind": "field",
+              "name": "query",
+              "type": {
+                "text": "string"
+              },
+              "description": "The query now: setting it changes it without an event. Its attribute `query` is where it starts (what is searched for as it opens).",
+              "attribute": "query"
             }
           ],
           "events": [
@@ -6040,6 +6233,13 @@
                 "text": "CustomEvent<boolean>"
               },
               "description": "The open a user asked for. Cancelable: preventing it keeps the open as it was."
+            },
+            {
+              "name": "query-change",
+              "type": {
+                "text": "CustomEvent<string>"
+              },
+              "description": "The query a user asked for. Cancelable: preventing it keeps the query as it was."
             },
             {
               "name": "interact-outside",
@@ -6086,6 +6286,14 @@
           },
           "attributes": [
             {
+              "name": "padding",
+              "type": {
+                "text": "\"none\""
+              },
+              "description": "`none`: it has no padding of its own, for content that brings its own.",
+              "fieldName": "padding"
+            },
+            {
               "name": "max-width",
               "type": {
                 "text": "string"
@@ -6095,6 +6303,15 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "\"none\""
+              },
+              "description": "`none`: it has no padding of its own, for content that brings its own.",
+              "attribute": "padding"
+            },
             {
               "kind": "field",
               "name": "maxWidth",
@@ -6151,11 +6368,36 @@
               "fieldName": "mode"
             },
             {
+              "name": "granularity",
+              "type": {
+                "text": "CalendarGranularity"
+              },
+              "default": "\"day\"",
+              "fieldName": "granularity"
+            },
+            {
+              "name": "open-ended",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A span may have one end only: after the first day the popup offers it as the start or as the end of a span with no other.",
+              "default": "false",
+              "fieldName": "openEnded"
+            },
+            {
               "name": "disabled",
               "type": {
                 "text": "boolean"
               },
               "fieldName": "disabled"
+            },
+            {
+              "name": "read-only",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The date can be read and submitted, not changed.",
+              "fieldName": "readOnly"
             },
             {
               "name": "placeholder",
@@ -6230,7 +6472,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The name the date is submitted under with a form, as `YYYY-MM-DD`.",
+              "description": "The name the date is submitted under with a form, as `YYYY-MM-DD`; a month as `YYYY-MM`.",
               "fieldName": "name"
             },
             {
@@ -6270,6 +6512,15 @@
             },
             {
               "kind": "field",
+              "name": "granularity",
+              "type": {
+                "text": "CalendarGranularity"
+              },
+              "default": "\"day\"",
+              "attribute": "granularity"
+            },
+            {
+              "kind": "field",
               "name": "range",
               "type": {
                 "text": "CalendarRange | undefined"
@@ -6280,9 +6531,19 @@
               "kind": "field",
               "name": "onRangeChange",
               "type": {
-                "text": "((range: [Date, Date]) => void) | undefined"
+                "text": "((range: CalendarRange) => void) | undefined"
               },
-              "description": "Called with a span once both of its ends are chosen, first to last: the consumer's to keep."
+              "description": "Called with a span once both of its ends are chosen, first to last: the consumer's to keep. With `openEnded`, also with a span of one end, and cleared with none: the others are `null`."
+            },
+            {
+              "kind": "field",
+              "name": "openEnded",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A span may have one end only: after the first day the popup offers it as the start or as the end of a span with no other.",
+              "default": "false",
+              "attribute": "open-ended"
             },
             {
               "kind": "field",
@@ -6291,6 +6552,15 @@
                 "text": "boolean"
               },
               "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The date can be read and submitted, not changed.",
+              "attribute": "read-only"
             },
             {
               "kind": "field",
@@ -6390,7 +6660,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The name the date is submitted under with a form, as `YYYY-MM-DD`.",
+              "description": "The name the date is submitted under with a form, as `YYYY-MM-DD`; a month as `YYYY-MM`.",
               "attribute": "name"
             },
             {
@@ -7579,7 +7849,7 @@
               "type": {
                 "text": "GridAt"
               },
-              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set the columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`, `alignItems` and `justifyContent`.",
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set the columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`, `alignItems` and `justifyContent`.",
               "fieldName": "at"
             },
             {
@@ -7751,7 +8021,7 @@
               "type": {
                 "text": "GridAt"
               },
-              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set the columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`, `alignItems` and `justifyContent`.",
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set the columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`, `alignItems` and `justifyContent`.",
               "attribute": "at"
             },
             {
@@ -7862,7 +8132,7 @@
               "type": {
                 "text": "GridItemAt"
               },
-              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props but `area`.",
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props but `area`.",
               "fieldName": "at"
             }
           ],
@@ -7936,7 +8206,7 @@
               "type": {
                 "text": "GridItemAt"
               },
-              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props but `area`.",
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props but `area`.",
               "attribute": "at"
             }
           ],
@@ -11217,6 +11487,14 @@
           },
           "attributes": [
             {
+              "name": "wrap",
+              "type": {
+                "text": "\"anywhere\" | \"pre-wrap\" | undefined"
+              },
+              "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
+              "fieldName": "wrap"
+            },
+            {
               "name": "font-family",
               "type": {
                 "text": "\"sans\" | \"serif\" | \"mono\" | \"display\" | undefined"
@@ -11282,6 +11560,15 @@
                 "text": "((index: number, phrase: ProsePhrase) => void) | undefined"
               },
               "description": "Called when a phrase is pressed, with which it is, from 0, and where: not for a press on a link or a control in it, nor for one that selects words or lets go of them. The keyboard has no part in it: give those who use one a button that does the same."
+            },
+            {
+              "kind": "field",
+              "name": "wrap",
+              "type": {
+                "text": "\"anywhere\" | \"pre-wrap\" | undefined"
+              },
+              "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
+              "attribute": "wrap"
             },
             {
               "kind": "field",
@@ -13601,7 +13888,7 @@
               "type": {
                 "text": "StackAt"
               },
-              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set `direction`, `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`.",
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set `direction`, `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`.",
               "fieldName": "at"
             },
             {
@@ -13720,7 +14007,7 @@
               "type": {
                 "text": "StackAt"
               },
-              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set `direction`, `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`.",
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set `direction`, `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`.",
               "attribute": "at"
             },
             {
@@ -13816,7 +14103,7 @@
               "type": {
                 "text": "StackItemAt"
               },
-              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props, and `basis` to any CSS size (`\"20rem\"`).",
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props, and `basis` to any CSS size (`\"20rem\"`).",
               "fieldName": "at"
             }
           ],
@@ -13863,7 +14150,7 @@
               "type": {
                 "text": "StackItemAt"
               },
-              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props, and `basis` to any CSS size (`\"20rem\"`).",
+              "description": "Its props by the size of the room it stands in (the shell's content or pane, a dialog, a drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes from the next smaller one, then from the component's own props. It may set all of its props, and `basis` to any CSS size (`\"20rem\"`).",
               "attribute": "at"
             }
           ],
@@ -14011,6 +14298,14 @@
               "fieldName": "label"
             },
             {
+              "name": "wrap",
+              "type": {
+                "text": "\"anywhere\" | \"pre-wrap\" | undefined"
+              },
+              "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
+              "fieldName": "wrap"
+            },
+            {
               "name": "size",
               "type": {
                 "text": "\"sm\" | \"md\" | \"lg\""
@@ -14055,6 +14350,15 @@
               },
               "description": "The visible label; the default slot can stand in for it.",
               "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "wrap",
+              "type": {
+                "text": "\"anywhere\" | \"pre-wrap\" | undefined"
+              },
+              "description": "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.",
+              "attribute": "wrap"
             },
             {
               "kind": "field",
@@ -14694,6 +14998,266 @@
           "declaration": {
             "name": "WuiTextareaElement",
             "module": "dist/textarea.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/time-picker.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiTimePickerElement",
+          "description": "TimePicker, upgraded in place. Parts: `data-part=\"content\"` (TimePickerContent).",
+          "tagName": "wui-time-picker",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "min",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The earliest time that can be chosen, `HH:mm`. Later than `max`, the span goes over midnight.",
+              "fieldName": "min"
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The latest time that can be chosen, `HH:mm`.",
+              "fieldName": "max"
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "5",
+              "fieldName": "step"
+            },
+            {
+              "name": "clearable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Offers a button that clears the time.",
+              "default": "false",
+              "fieldName": "clearable"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "disabled"
+            },
+            {
+              "name": "read-only",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The time can be read and submitted, not changed.",
+              "fieldName": "readOnly"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What the field reads with no time.",
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the field. Without it, the `aria-label` written on the picker.",
+              "fieldName": "label"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The form is invalid while no time is chosen.",
+              "fieldName": "required"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The name the time is submitted under with a form, as `HH:mm`.",
+              "fieldName": "name"
+            },
+            {
+              "name": "form",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The ID of the form the time is submitted with, when not the one it is in.",
+              "fieldName": "form"
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The BCP 47 locale it writes a time in, with 12 hours or 24. Default: the provider's.",
+              "fieldName": "locale"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string | null"
+              },
+              "description": "The value now: setting it changes it without an event. Its attribute `value` is where it starts (the chosen time at first (`HH:mm`, 24 hours), when the picker holds it itself).",
+              "fieldName": "value"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The earliest time that can be chosen, `HH:mm`. Later than `max`, the span goes over midnight.",
+              "attribute": "min"
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The latest time that can be chosen, `HH:mm`.",
+              "attribute": "max"
+            },
+            {
+              "kind": "field",
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "5",
+              "attribute": "step"
+            },
+            {
+              "kind": "field",
+              "name": "clearable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Offers a button that clears the time.",
+              "default": "false",
+              "attribute": "clearable"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The time can be read and submitted, not changed.",
+              "attribute": "read-only"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What the field reads with no time.",
+              "attribute": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the field. Without it, the `aria-label` written on the picker.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The form is invalid while no time is chosen.",
+              "attribute": "required"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The name the time is submitted under with a form, as `HH:mm`.",
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The BCP 47 locale it writes a time in, with 12 hours or 24. Default: the provider's.",
+              "attribute": "locale"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string | null"
+              },
+              "description": "The value now: setting it changes it without an event. Its attribute `value` is where it starts (the chosen time at first (`HH:mm`, 24 hours), when the picker holds it itself).",
+              "attribute": "value"
+            }
+          ],
+          "events": [
+            {
+              "name": "value-change",
+              "type": {
+                "text": "CustomEvent<string | null>"
+              },
+              "description": "The value a user asked for. Cancelable: preventing it keeps the value as it was."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiTimePickerElement",
+          "declaration": {
+            "name": "WuiTimePickerElement",
+            "module": "dist/time-picker.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-time-picker",
+          "declaration": {
+            "name": "WuiTimePickerElement",
+            "module": "dist/time-picker.js"
           }
         }
       ]

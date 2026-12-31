@@ -6,6 +6,7 @@ WuiButtonElement.dot	dot: boolean
 WuiButtonElement.family	static readonly family: Family
 WuiButtonElement.fullWidth	fullWidth: boolean
 WuiButtonElement.iconOnly	iconOnly: boolean
+WuiButtonElement.lines	lines: 1 | undefined
 WuiButtonElement.loading	loading: boolean | undefined
 WuiButtonElement.shape	shape: "box" | "round"
 WuiButtonElement.size	size: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon" | undefined

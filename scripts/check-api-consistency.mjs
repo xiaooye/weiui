@@ -120,6 +120,7 @@ const colorExceptions = new Map([
   ["react:ButtonProps.neutral", "neutral text token"],
   // How the thing an item stands for is, in a dot; the item's own intent is its `color`.
   ["react:ListItemProps.status", "the state of what it stands for"],
+  ["react:MediaItemProps.status", "its ListItem's own"],
   // An app bar is painted with a surface, not an intent.
   ["react:AppBarProps.surface", "surface, not intent"],
   ["react:AppBarProps.transparent", "surface, not intent"],

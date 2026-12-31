@@ -10,7 +10,7 @@ import {
   rootProp,
   slot,
 } from "../format";
-import { partNaming } from "./shared";
+import { paddingClass, paddingProp, partNaming } from "./shared";
 
 const value = { type: "string", required: true } as const;
 
@@ -65,9 +65,10 @@ export const tabs = blueprint({
       childrenDescription: "Visible label of this tab.",
       tag: "button",
       part: "trigger",
-      class: ["wui-tabs__trigger", plain("trigger")],
+      class: ["wui-tabs__trigger", plain("trigger"), paddingClass],
       args: [prop("value"), prop("disabled")],
       props: {
+        ...paddingProp,
         value: { ...value, description: "The value of the tab, unique in its tabs." },
         disabled: {
           type: "boolean",
@@ -79,9 +80,12 @@ export const tabs = blueprint({
       childrenDescription: "Panel content associated with the tab.",
       tag: "div",
       part: "content",
-      class: ["wui-tabs__content", plain("content")],
+      class: ["wui-tabs__content", plain("content"), paddingClass],
       args: [prop("value")],
-      props: { value: { ...value, description: "The value of the tab whose panel it is." } },
+      props: {
+        ...paddingProp,
+        value: { ...value, description: "The value of the tab whose panel it is." },
+      },
     },
   },
 });

@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated fc1ac36d038becdf
+// @generated 9f602c645349d5c6
 "use client";
 import {
   announceFormValue,
+  type CalendarGranularity,
   type CalendarMode,
   type CalendarRange,
   type CalendarWeekday,
@@ -53,6 +54,8 @@ const DatePickerContext = /* @__PURE__ */ createContext<{
   readonly inputWrapper: RefObject<HTMLDivElement | null>;
   readonly trigger: RefObject<HTMLButtonElement | null>;
   readonly mode: CalendarMode;
+  readonly granularity: CalendarGranularity;
+  readonly openEnded: boolean;
   readonly min: Date | undefined;
   readonly max: Date | undefined;
   readonly isDateDisabled: ((date: Date) => boolean) | undefined;
@@ -73,6 +76,7 @@ export interface DatePickerProps
     | "disabled"
     | "firstDayOfWeek"
     | "form"
+    | "granularity"
     | "isDateDisabled"
     | "label"
     | "locale"
@@ -84,14 +88,17 @@ export interface DatePickerProps
     | "onInteractOutside"
     | "onRangeChange"
     | "onValueChange"
+    | "openEnded"
     | "placeholder"
     | "presets"
     | "range"
+    | "readOnly"
     | "topSlot"
     | "value"
     | "variant"
   > {
   mode?: CalendarMode;
+  granularity?: CalendarGranularity;
   /**
    * The owner's value, while it holds one: shown as given, and changes are only reported. With
    * `onValueChange`, the owner holds it.
@@ -101,9 +108,19 @@ export interface DatePickerProps
   defaultValue?: Date | null;
   /** The owner's span, in range mode, for an owner that holds it itself. */
   range?: CalendarRange;
-  /** Called with a span once both of its ends are chosen, first to last: the consumer's to keep. */
-  onRangeChange?: (range: [Date, Date]) => void;
+  /**
+   * Called with a span once both of its ends are chosen, first to last: the consumer's to keep.
+   * With `openEnded`, also with a span of one end, and cleared with none: the others are `null`.
+   */
+  onRangeChange?: (range: CalendarRange) => void;
+  /**
+   * A span may have one end only: after the first day the popup offers it as the start or as the
+   * end of a span with no other.
+   */
+  openEnded?: boolean;
   disabled?: boolean;
+  /** The date can be read and submitted, not changed. */
+  readOnly?: boolean;
   /** What the trigger, or the field, reads with no date. */
   placeholder?: string;
   /** Offers a button that clears the date. */
@@ -127,7 +144,7 @@ export interface DatePickerProps
   firstDayOfWeek?: CalendarWeekday;
   /** The calendar offers the month and the year as two choices. */
   monthChoice?: boolean;
-  /** The name the date is submitted under with a form, as `YYYY-MM-DD`. */
+  /** The name the date is submitted under with a form, as `YYYY-MM-DD`; a month as `YYYY-MM`. */
   name?: string;
   /** The ID of the form the date is submitted with, when not the one it is in. */
   form?: string;
@@ -150,11 +167,14 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, DatePickerProps>(function DatePicker(
     {
       mode = "single",
+      granularity = "day",
       value,
       defaultValue,
       range,
       onRangeChange,
+      openEnded = false,
       disabled = false,
+      readOnly = false,
       placeholder,
       clearable = false,
       min,
@@ -193,12 +213,15 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
     const controller = useDatePicker({
       id: rest.id,
       mode,
+      granularity,
       value,
       defaultValue,
       onValueChange,
       range,
       onRangeChange,
+      openEnded,
       disabled,
+      readOnly,
       label: label ?? attrAriaLabel,
       labelledBy: attrAriaLabelledby,
       describedBy: attrAriaDescribedby,
@@ -225,6 +248,8 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
           inputWrapper: inputWrapperRef,
           trigger: triggerRef,
           mode: mode,
+          granularity: granularity,
+          openEnded: openEnded,
           min: min,
           max: max,
           isDateDisabled: isDateDisabled,
@@ -407,6 +432,8 @@ export const DatePickerContent = /* @__PURE__ */ Object.assign(
           value={controller.getValue()}
           range={controller.getRange()}
           mode={root.mode}
+          granularity={root.granularity}
+          openEnded={root.openEnded}
           locale={root.locale}
           autoFocus={!(root.variant === "input")}
           min={root.min}
@@ -417,6 +444,22 @@ export const DatePickerContent = /* @__PURE__ */ Object.assign(
           onValueChange={controller.choose}
           onRangeChange={controller.chooseRange}
         />
+        {!(controller.getOpenDay() === null) ? (
+          <div className="wui-date-picker__presets">
+            <button
+              {...domProps<ComponentPropsWithoutRef<"button">>(controller.getOpenEndProps("start"))}
+              className="wui-date-picker__preset"
+            >
+              {controller.getOpenEndLabel("start")}
+            </button>
+            <button
+              {...domProps<ComponentPropsWithoutRef<"button">>(controller.getOpenEndProps("end"))}
+              className="wui-date-picker__preset"
+            >
+              {controller.getOpenEndLabel("end")}
+            </button>
+          </div>
+        ) : null}
       </div>
     );
   }),

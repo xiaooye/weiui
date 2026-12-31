@@ -266,6 +266,7 @@ export {
   type TimelineItemProps,
   type TimelineProps,
 } from "./components/Timeline";
+export { TimePicker, type TimePickerProps } from "./components/TimePicker";
 export { Toast, type ToastProps } from "./components/Toast";
 export {
   addToast,

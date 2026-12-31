@@ -4,6 +4,10 @@
  * `data-wui-room` on an element to make it one, and `data-wui-show-from="md"` or
  * `data-wui-show-until="md"` on what is shown only from that size up, or only below it.
  *
+ * What lies over the end of a room (the shell's dock and player, the dock over a dialog that covers
+ * the window, a phone's safe area) is as tall as `--wui-room-end`, a public token every room sets.
+ * `data-wui-room-end` on an element keeps that much clear at its end (its `padding-block-end`).
+ *
  * An element with `at` carries `data-at`, and the stylesheet says on it, for every size, whether
  * its room reaches it: `--wui-from-md` is invalid (so that `var()` takes its fallback) from that
  * size up and empty below it, `--wui-below-md` the other way round. The functions here write one
@@ -14,8 +18,12 @@
 import { cssValue, gridLine, gridTracks } from "./dom";
 import { SPACING_STEPS, type SpacingInset, type SpacingStep, spacingInset } from "./spacing";
 
-/** The inline size, in CSS pixels, from which a size applies. */
+/**
+ * The inline size from which a size applies, in CSS pixels at the default text size (16px). The
+ * stylesheet has them in rem (25, 40, 48, 64, 80, 96, 128): with a larger text a room has to be wider.
+ */
 export const ROOM_SIZES = {
+  xs: 400,
   sm: 640,
   md: 768,
   lg: 1024,

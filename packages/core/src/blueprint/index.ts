@@ -75,6 +75,7 @@ import { switchBlueprint } from "./components/switch";
 import { tabs } from "./components/tabs";
 import { textBlueprint } from "./components/text";
 import { textarea } from "./components/textarea";
+import { timePicker } from "./components/time-picker";
 import { timeline } from "./components/timeline";
 import { toast } from "./components/toast";
 import { toaster } from "./components/toaster";
@@ -139,6 +140,7 @@ export const blueprintFiles: Readonly<Record<string, Blueprint>> = {
   combobox,
   "command-palette": commandPalette,
   "date-picker": datePicker,
+  "time-picker": timePicker,
   dialog,
   field,
   input,

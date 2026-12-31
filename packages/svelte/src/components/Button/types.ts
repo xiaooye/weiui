@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5d815e1a2316b1ce
+// @generated 381b1dfa6095cb66
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -7,6 +7,7 @@ export interface ButtonProps
   extends Omit<
     SvelteHTMLElements["button"],
     | "children"
+    | "lines"
     | "size"
     | "disabled"
     | "dim"
@@ -21,6 +22,8 @@ export interface ButtonProps
     | "endIcon"
     | "child"
   > {
+  /** `1`: its label stays on one line, and ends in an ellipsis where there is no room for it. */
+  lines?: 1;
   /**
    * Its size. Default: its ButtonGroup's, else `md`. `xs` is drawn 32 pixels tall and takes a
    * press over the full target.

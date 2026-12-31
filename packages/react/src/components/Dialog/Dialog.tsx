@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9ce97f89c86718f3
+// @generated 4831a576e8855456
 "use client";
 import { afterExit, type DialogController, keepShellDock, watchSheetDrag } from "@weiui/core";
 import {
@@ -142,12 +142,15 @@ export interface DialogContentProps
     | "keepDock"
     | "onEscapeKeyDown"
     | "onInteractOutside"
+    | "padding"
     | "placement"
     | "size"
     | "swipeable"
     | "to"
     | "tone"
   > {
+  /** `none`: it has no padding of its own, for content that brings its own. */
+  padding?: "none";
   /** `dark` has what it holds in the dark theme, whatever the page's: a film. */
   tone?: "dark";
   /**
@@ -200,6 +203,7 @@ export interface DialogContentProps
 export const DialogContent = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDialogElement, DialogContentProps>(function DialogContent(
     {
+      padding,
       tone,
       keepDock = false,
       swipeable = true,
@@ -280,6 +284,7 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
       className: cn(
         "wui-dialog__content",
         tone === "dark" && "dark",
+        padding === "none" && "wui-p-0",
         dialogContentVariants.size[size],
         dialogContentVariants.placement[placement],
         className,

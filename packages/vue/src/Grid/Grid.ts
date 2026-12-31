@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b57b4430ac922b88
+// @generated 65d6e4241cc72921
 import {
   atGap,
   atInset,
@@ -177,10 +177,10 @@ export const Grid = /* @__PURE__ */ defineComponent({
     },
     /**
      * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
-     * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
-     * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
-     * comes from the next smaller one, then from the component's own props. It may set the
-     * columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`,
+     * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+     * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+     * leaves unset comes from the next smaller one, then from the component's own props. It may
+     * set the columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`,
      * `alignItems` and `justifyContent`.
      */
     at: { type: Object as PropType<GridAt> },

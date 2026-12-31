@@ -15,7 +15,7 @@ import {
   slotted,
   when,
 } from "../format";
-import { choiceField, choiceInput, choiceLabel, labelProp } from "./shared";
+import { choiceField, choiceInput, choiceLabel, labelProp, settingProps } from "./shared";
 
 const trackLabels = or(slotted("onLabel"), slotted("offLabel"));
 const trackLabel = (name: "onLabel" | "offLabel", modifier: "on" | "off") =>
@@ -51,7 +51,7 @@ export const switchBlueprint = blueprint({
       variants: { size: { sm: "wui-switch--sm", md: "", lg: "wui-switch--lg" } },
       defaultVariants: { size: "md" },
       forward: "input",
-      props: labelProp,
+      props: { ...labelProp, wrap: settingProps.wrap },
       children: [
         el("span", {
           class: ["wui-switch__control"],

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/prose.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 4c8c12c564d47353 -->
+<!-- @generated 4c896096928a2a73 -->
 <script lang="ts">
 import { createProseController, cssLength, proseFontSize } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -12,6 +12,7 @@ let {
   mark,
   phrases,
   onPhrase,
+  wrap,
   fontFamily,
   leading,
   size = "base",
@@ -56,6 +57,8 @@ whileOn(
     (size === "base") && "wui-prose--base",
     (size === "xl") && "wui-prose--xl",
     indent && "wui-prose--indent",
+    (wrap === "anywhere") && "wui-wrap-anywhere",
+    (wrap === "pre-wrap") && "wui-wrap-pre",
     (measure !== undefined) && "wui-prose--measure",
     (fontFamily !== undefined) && fontFamily !== undefined && `wui-prose--font-${fontFamily}`,
     (leading !== undefined) && leading !== undefined && `wui-prose--leading-${leading}`,

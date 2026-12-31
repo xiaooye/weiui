@@ -1,0 +1,3 @@
+GenView	value
+GenViewProps	type
+viewComponents	value

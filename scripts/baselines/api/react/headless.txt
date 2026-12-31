@@ -122,6 +122,7 @@ UseStepperOptions	type
 UseSwitchOptions	type
 UseTabsOptions	type
 UseTextareaOptions	type
+UseTimePickerOptions	type
 UseToastOptions	type
 UseToggleGroupOptions	type
 UseToggleProps	type
@@ -190,6 +191,7 @@ useStrings	value
 useSwitch	value
 useTabs	value
 useTextarea	value
+useTimePicker	value
 useToast	value
 useToggle	value
 useToggleGroup	value

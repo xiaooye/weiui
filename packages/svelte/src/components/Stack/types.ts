@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated a22ec4bf01036a83
+// @generated 14e07cdc64e9d24e
 import type { SpacingInset, StackAt } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -106,10 +106,10 @@ export interface StackProps
     | "space-evenly";
   /**
    * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
-   * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
-   * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
-   * comes from the next smaller one, then from the component's own props. It may set `direction`,
-   * `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`.
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+   * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+   * leaves unset comes from the next smaller one, then from the component's own props. It may set
+   * `direction`, `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`.
    */
   at?: StackAt;
   /**

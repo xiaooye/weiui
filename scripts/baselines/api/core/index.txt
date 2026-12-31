@@ -21,9 +21,11 @@ AppShellNoticeState	type
 AppShellOptions	type
 AppShellPaneKind	type
 AppShellPaneOptions	type
+AppShellPartName	type
 AppShellState	type
 AppShellStrings	type
 AppShellWidths	type
+At	type
 AutocompleteController	type
 AutocompleteOptions	type
 AvatarStrings	type
@@ -32,6 +34,7 @@ BreadcrumbStrings	type
 COLOR_PICKER_FORMATS	value
 CalendarController	type
 CalendarDayState	type
+CalendarGranularity	type
 CalendarMode	type
 CalendarMonthOption	type
 CalendarOptions	type
@@ -140,6 +143,8 @@ FormValidationOptions	type
 FormValidationState	type
 FormValues	type
 FrameScheduler	type
+GridAt	type
+GridItemAt	type
 HiddenFormControlOptions	type
 HsvColor	type
 INPUT_PURPOSES	value
@@ -231,6 +236,7 @@ ProsePhrase	type
 ProseSize	type
 ProseState	type
 ProseStrings	type
+ROOM_SIZES	value
 RadioGroupController	type
 RadioGroupItemOptions	type
 RadioGroupOptions	type
@@ -243,6 +249,7 @@ RatingRect	type
 RatingState	type
 RatingStrings	type
 RectLike	type
+RoomSize	type
 RowKey	type
 SPACING_STEPS	value
 ScrollAreaController	type
@@ -301,6 +308,8 @@ SplitterPanelConstraints	type
 SplitterPoint	type
 SplitterRect	type
 SplitterState	type
+StackAt	type
+StackItemAt	type
 StandardSchemaV1	type
 StepperController	type
 StepperOptions	type
@@ -327,6 +336,12 @@ TextareaMetrics	type
 TextareaOptions	type
 TextareaState	type
 TextareaStrings	type
+TimePickerChoice	type
+TimePickerController	type
+TimePickerOptions	type
+TimePickerState	type
+TimePickerStrings	type
+TimePickerUnit	type
 ToastAction	type
 ToastController	type
 ToastEntry	type
@@ -403,8 +418,17 @@ anchorAt	value
 announceFormValue	value
 announceOnPage	value
 appShellAround	value
+appShellPart	value
+appShellParts	value
 appShellStrings	value
 ariaKeyShortcuts	value
+atGap	value
+atInset	value
+atLine	value
+atNumber	value
+atSizes	value
+atTracks	value
+atValue	value
 avatarStrings	value
 bottomNavStrings	value
 breadcrumbStrings	value
@@ -478,6 +502,7 @@ createSwipeDismissController	value
 createSwitchController	value
 createTabsController	value
 createTextareaController	value
+createTimePickerController	value
 createToastController	value
 createToastQueue	value
 createToasterController	value
@@ -535,6 +560,7 @@ hexToHsv	value
 hexToRgb	value
 hsvToHex	value
 imageNameOf	value
+imagePart	value
 imageStrings	value
 imageToneOf	value
 inGroupOrder	value
@@ -619,8 +645,10 @@ rgbToHsl	value
 sameCollectionItems	value
 sayInRegion	value
 scrollAreaStrings	value
+scrollViewportOf	value
 selectStrings	value
 semanticPart	value
+sheetDrag	value
 showOverlay	value
 showUnanchoredOverlay	value
 sidebarStrings	value
@@ -635,6 +663,7 @@ tabStopBeside	value
 textContentOf	value
 textValueOf	value
 textareaStrings	value
+timePickerStrings	value
 toast	value
 toastPlace	value
 toastQueue	value

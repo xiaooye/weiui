@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 566636c9685bb2ef
+// @generated f3e0aca2b739cd1d
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -31,10 +31,10 @@ export interface CardProps
   /** `dark`: a card that is dark on a light page as well, for what is shown by its own light. */
   scheme?: "dark";
   /**
-   * `none`: the card has no padding of its own, for content that brings its own. Unlike `flush`, it
-   * does not cut what it holds.
+   * The room between its edges and what it holds: a step of the spacing scale, or `none` for
+   * content that brings its own. Unlike `flush`, it does not cut what it holds.
    */
-  padding?: "none";
+  padding?: "none" | 1 | 2 | 3 | 4 | 5 | 6 | 8;
   /**
    * What it holds reaches its edges and is cut by its corners, such as a map or a frame. The card
    * has no padding then.
@@ -94,7 +94,7 @@ export const Card = /* @__PURE__ */ Object.assign(
         scheme === "dark" && "dark",
         picture != null && "wui-card--pictured",
         flush && "wui-card--flush",
-        padding === "none" && "wui-p-0",
+        padding !== undefined && `wui-p-${padding}`,
         cardVariants.variant[variant],
         className,
       ),

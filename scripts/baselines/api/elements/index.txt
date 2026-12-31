@@ -1,4 +1,12 @@
+AppShellPartName	type
+At	type
+GridAt	type
+GridItemAt	type
 MotionPresenceElement	type
+ROOM_SIZES	value
+RoomSize	type
+StackAt	type
+StackItemAt	type
 WuiAccordionElement	value
 WuiAccordionEventMap	type
 WuiAlertElement	value
@@ -126,6 +134,8 @@ WuiTabsEventMap	type
 WuiTextElement	value
 WuiTextareaElement	value
 WuiTextareaEventMap	type
+WuiTimePickerElement	value
+WuiTimePickerEventMap	type
 WuiTimelineElement	value
 WuiTimelineEventMap	type
 WuiToastElement	value
@@ -145,6 +155,8 @@ WuiTreeViewEventMap	type
 WuiVirtualListElement	value
 WuiVirtualListEventMap	type
 WuiVisuallyHiddenElement	value
+appShellPart	value
+appShellParts	value
 connectDefaults	value
 defineAccordion	value
 defineAlert	value
@@ -194,6 +206,7 @@ defineListGroup	value
 defineListItem	value
 defineMenu	value
 defineMotionPresence	value
+defineMotionShift	value
 defineMultiSelect	value
 definePagination	value
 definePopover	value
@@ -220,6 +233,7 @@ defineSwitch	value
 defineTabs	value
 defineText	value
 defineTextarea	value
+defineTimePicker	value
 defineTimeline	value
 defineToast	value
 defineToaster	value
@@ -231,3 +245,6 @@ defineTreeView	value
 defineVirtualList	value
 defineVisuallyHidden	value
 elementTags	value
+imagePart	value
+scrollViewportOf	value
+sheetDrag	value

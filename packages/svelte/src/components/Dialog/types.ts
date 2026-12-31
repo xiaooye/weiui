@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated b0591cd50c67ee49
+// @generated e9dd6886e237ff1f
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -39,6 +39,7 @@ export interface DialogContentProps
   extends Omit<
     SvelteHTMLElements["dialog"],
     | "children"
+    | "padding"
     | "tone"
     | "keepDock"
     | "swipeable"
@@ -50,6 +51,8 @@ export interface DialogContentProps
     | "inline"
     | "child"
   > {
+  /** `none`: it has no padding of its own, for content that brings its own. */
+  padding?: "none";
   /** `dark` has what it holds in the dark theme, whatever the page's: a film. */
   tone?: "dark";
   /**

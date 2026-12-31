@@ -172,6 +172,7 @@ CalendarController.applyFocus	applyFocus(element: unknown): void
 CalendarController.focusDay	focusDay(date: Date): void
 CalendarController.followValue	followValue(held?: Date | null): void
 CalendarController.getCellProps	getCellProps(date: Date): WeiDOMProps
+CalendarController.getDayLabel	getDayLabel(date: Date): string
 CalendarController.getDayProps	getDayProps(date: Date): WeiDOMProps
 CalendarController.getDayState	getDayState(date: Date): CalendarDayState
 CalendarController.getGridProps	getGridProps(): WeiDOMProps
@@ -204,6 +205,7 @@ CalendarDayState.rangeEnd	rangeEnd: boolean
 CalendarDayState.rangeStart	rangeStart: boolean
 CalendarDayState.selected	selected: boolean
 CalendarDayState.today	today: boolean
+CalendarGranularity	type CalendarGranularity = "day" | "month"
 CalendarMode	type CalendarMode = "single" | "range"
 CalendarMonthOption	interface CalendarMonthOption
 CalendarMonthOption.label	label: string
@@ -214,6 +216,7 @@ CalendarOptions.defaultValue	defaultValue?: Date | null
 CalendarOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
 CalendarOptions.disabled	disabled?: Live<boolean>
 CalendarOptions.firstDayOfWeek	firstDayOfWeek?: Live<CalendarWeekday>
+CalendarOptions.granularity	granularity?: Live<CalendarGranularity>
 CalendarOptions.id	id: string
 CalendarOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
 CalendarOptions.label	label?: Live<string | undefined>
@@ -221,8 +224,9 @@ CalendarOptions.max	max?: Live<Date | undefined>
 CalendarOptions.min	min?: Live<Date | undefined>
 CalendarOptions.mode	mode?: Live<CalendarMode>
 CalendarOptions.monthChoice	monthChoice?: Live<boolean>
-CalendarOptions.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+CalendarOptions.onRangeChange	onRangeChange?: (range: CalendarRange) => void
 CalendarOptions.onValueChange	onValueChange?: (date: Date) => void
+CalendarOptions.openEnded	openEnded?: Live<boolean>
 CalendarOptions.range	range?: () => CalendarRange | undefined
 CalendarOptions.today	today?: () => Date
 CalendarOptions.value	value?: () => Date | null | undefined
@@ -373,7 +377,9 @@ ComboboxState	interface ComboboxState extends SelectState
 ComboboxState.inputValue	inputValue: string
 CommandPaletteController	interface CommandPaletteController<Item extends CommandPaletteItem = CommandPaletteItem> extends Controller<CommandPaletteState>
 CommandPaletteController.close	close(): void
+CommandPaletteController.getCloseProps	getCloseProps(): WeiDOMProps
 CommandPaletteController.getContentProps	getContentProps(): WeiDOMProps
+CommandPaletteController.getDisabledReason	getDisabledReason(index: number): string
 CommandPaletteController.getEmptyProps	getEmptyProps(): WeiDOMProps
 CommandPaletteController.getGroupLabelProps	getGroupLabelProps(group: CommandPaletteGroup<Item>): WeiDOMProps
 CommandPaletteController.getGroupProps	getGroupProps(group: CommandPaletteGroup<Item>): WeiDOMProps
@@ -384,8 +390,14 @@ CommandPaletteController.getItems	getItems(): readonly Item[]
 CommandPaletteController.getListProps	getListProps(): WeiDOMProps
 CommandPaletteController.getLoadingProps	getLoadingProps(): WeiDOMProps
 CommandPaletteController.getOverlayProps	getOverlayProps(): WeiDOMProps
+CommandPaletteController.getQuery	getQuery(): string
+CommandPaletteController.getReasonProps	getReasonProps(index: number): WeiDOMProps
+CommandPaletteController.getShortcut	getShortcut(index: number): string
+CommandPaletteController.getStatusProps	getStatusProps(): WeiDOMProps
+CommandPaletteController.getStatusText	getStatusText(): string
 CommandPaletteController.highlight	highlight(index: number): void
 CommandPaletteController.interactOutside	interactOutside(event?: WeiUIEvent, onInteractOutside?: (event: WeiUIEvent) => void): void
+CommandPaletteController.isEmbedded	isEmbedded(): boolean
 CommandPaletteController.isModal	isModal(): boolean
 CommandPaletteController.isOpen	isOpen(): boolean
 CommandPaletteController.open	open(): void
@@ -403,6 +415,7 @@ CommandPaletteGroup.label	label: string | undefined
 CommandPaletteGroup.recent	recent: boolean
 CommandPaletteItem	interface CommandPaletteItem<Icon = unknown>
 CommandPaletteItem.disabled	disabled?: boolean
+CommandPaletteItem.disabledReason	disabledReason?: string
 CommandPaletteItem.group	group?: string
 CommandPaletteItem.icon	icon?: Icon
 CommandPaletteItem.id	id: string
@@ -410,17 +423,23 @@ CommandPaletteItem.label	label: string
 CommandPaletteItem.onSelect	onSelect?: () => void
 CommandPaletteItem.shortcut	shortcut?: string
 CommandPaletteOptions	interface CommandPaletteOptions<Item extends CommandPaletteItem = CommandPaletteItem> extends LocalizedOptions<CommandPaletteStrings>
+CommandPaletteOptions.defaultQuery	defaultQuery?: string
+CommandPaletteOptions.embedded	embedded?: Live<boolean>
 CommandPaletteOptions.filter	filter?: () => CommandPaletteFilter<Item> | undefined
+CommandPaletteOptions.hotkey	hotkey?: Live<string | undefined>
 CommandPaletteOptions.id	id: string
 CommandPaletteOptions.items	items: Live<readonly Item[]>
 CommandPaletteOptions.label	label?: Live<string | undefined>
 CommandPaletteOptions.loading	loading?: Live<boolean>
 CommandPaletteOptions.modal	modal?: Live<boolean | undefined>
+CommandPaletteOptions.numbered	numbered?: Live<boolean>
 CommandPaletteOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+CommandPaletteOptions.onQueryChange	onQueryChange?: (query: string) => void
 CommandPaletteOptions.onSelect	onSelect?: (item: Item) => void
 CommandPaletteOptions.open	open?: () => boolean | undefined
 CommandPaletteOptions.outsideInteraction	outsideInteraction?: "overlay" | "reported"
 CommandPaletteOptions.platform	platform?: Live<ShortcutPlatform | undefined>
+CommandPaletteOptions.query	query?: () => string | undefined
 CommandPaletteOptions.recent	recent?: Live<CommandPaletteRecent | undefined>
 CommandPaletteRecent	interface CommandPaletteRecent
 CommandPaletteRecent.read	read(): readonly string[]
@@ -438,7 +457,7 @@ DatePickerController.applyFocus	applyFocus(element: unknown): void
 DatePickerController.canClear	canClear(): boolean
 DatePickerController.choose	choose(date: Date | null): void
 DatePickerController.choosePreset	choosePreset(value: DatePickerPresetValue): void
-DatePickerController.chooseRange	chooseRange(range: readonly [ Date, Date ]): void
+DatePickerController.chooseRange	chooseRange(range: CalendarRange): void
 DatePickerController.clear	clear(): void
 DatePickerController.commitText	commitText(): void
 DatePickerController.format	format(date: Date): string
@@ -446,6 +465,9 @@ DatePickerController.getClearProps	getClearProps(): WeiDOMProps
 DatePickerController.getContentProps	getContentProps(options?: DisclosureContentOptions): WeiDOMProps
 DatePickerController.getHiddenInputProps	getHiddenInputProps(name?: string): WeiDOMProps
 DatePickerController.getInputProps	getInputProps(): WeiDOMProps
+DatePickerController.getOpenDay	getOpenDay(): Date | null
+DatePickerController.getOpenEndLabel	getOpenEndLabel(end: "start" | "end"): string
+DatePickerController.getOpenEndProps	getOpenEndProps(end: "start" | "end"): WeiDOMProps
 DatePickerController.getPlaceholder	getPlaceholder(): string
 DatePickerController.getPresetProps	getPresetProps(value: DatePickerPresetValue): WeiDOMProps
 DatePickerController.getPresetsProps	getPresetsProps(): WeiDOMProps
@@ -464,6 +486,7 @@ DatePickerOptions.clearable	clearable?: Live<boolean>
 DatePickerOptions.defaultValue	defaultValue?: Date | null
 DatePickerOptions.describedBy	describedBy?: Live<string | undefined>
 DatePickerOptions.disabled	disabled?: Live<boolean>
+DatePickerOptions.granularity	granularity?: Live<CalendarGranularity>
 DatePickerOptions.id	id: string
 DatePickerOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
 DatePickerOptions.label	label?: Live<string | undefined>
@@ -471,10 +494,12 @@ DatePickerOptions.labelledBy	labelledBy?: Live<string | undefined>
 DatePickerOptions.max	max?: Live<Date | undefined>
 DatePickerOptions.min	min?: Live<Date | undefined>
 DatePickerOptions.mode	mode?: Live<CalendarMode>
-DatePickerOptions.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+DatePickerOptions.onRangeChange	onRangeChange?: (range: CalendarRange) => void
 DatePickerOptions.onValueChange	onValueChange?: (value: Date | null) => void
+DatePickerOptions.openEnded	openEnded?: Live<boolean>
 DatePickerOptions.placeholder	placeholder?: Live<string | undefined>
 DatePickerOptions.range	range?: () => CalendarRange | undefined
+DatePickerOptions.readOnly	readOnly?: Live<boolean>
 DatePickerOptions.value	value?: () => Date | null | undefined
 DatePickerPreset	interface DatePickerPreset
 DatePickerPreset.label	label: string
@@ -484,6 +509,7 @@ DatePickerState	interface DatePickerState extends DisclosureState
 DatePickerState.calendarEntry	calendarEntry: number
 DatePickerState.draft	draft: DatePickerDraft | null
 DatePickerState.focusPending	focusPending: "calendar" | "control" | null
+DatePickerState.invalid	invalid: boolean
 DatePickerState.range	range: CalendarRange
 DatePickerState.value	value: Date | null
 DialogCloseOptions	interface DialogCloseOptions
@@ -1500,6 +1526,53 @@ TextareaOptions.minRows	minRows?: Live<number>
 TextareaOptions.value	value?: () => string | undefined
 TextareaState	interface TextareaState
 TextareaState.value	value: string
+TimePickerChoice	interface TimePickerChoice
+TimePickerChoice.focused	focused: boolean
+TimePickerChoice.label	label: string
+TimePickerChoice.selected	selected: boolean
+TimePickerChoice.unit	unit: TimePickerUnit
+TimePickerChoice.value	value: number
+TimePickerController	interface TimePickerController extends Controller<TimePickerState>, Omit<DisclosureController, keyof Controller<DisclosureState>>
+TimePickerController.applyFocus	applyFocus(element: unknown): void
+TimePickerController.canClear	canClear(): boolean
+TimePickerController.choose	choose(unit: TimePickerUnit, value: number): void
+TimePickerController.clear	clear(): void
+TimePickerController.commitText	commitText(): void
+TimePickerController.getChoices	getChoices(unit: TimePickerUnit): readonly TimePickerChoice[]
+TimePickerController.getClearProps	getClearProps(): WeiDOMProps
+TimePickerController.getContentProps	getContentProps(options?: DisclosureContentOptions): WeiDOMProps
+TimePickerController.getHiddenInputProps	getHiddenInputProps(name?: string): WeiDOMProps
+TimePickerController.getInputProps	getInputProps(): WeiDOMProps
+TimePickerController.getListProps	getListProps(unit: TimePickerUnit): WeiDOMProps
+TimePickerController.getOptionProps	getOptionProps(choice: TimePickerChoice): WeiDOMProps
+TimePickerController.getPlaceholder	getPlaceholder(): string
+TimePickerController.getRootProps	getRootProps(): WeiDOMProps
+TimePickerController.getText	getText(): string
+TimePickerController.getTriggerProps	getTriggerProps(): WeiDOMProps
+TimePickerController.getValue	getValue(): string | null
+TimePickerController.input	input(text: string): void
+TimePickerController.reset	reset(): void
+TimePickerOptions	interface TimePickerOptions extends LocalizedOptions<TimePickerStrings>
+TimePickerOptions.clearable	clearable?: Live<boolean>
+TimePickerOptions.defaultValue	defaultValue?: string | null
+TimePickerOptions.describedBy	describedBy?: Live<string | undefined>
+TimePickerOptions.disabled	disabled?: Live<boolean>
+TimePickerOptions.id	id: string
+TimePickerOptions.label	label?: Live<string | undefined>
+TimePickerOptions.labelledBy	labelledBy?: Live<string | undefined>
+TimePickerOptions.max	max?: Live<string | undefined>
+TimePickerOptions.min	min?: Live<string | undefined>
+TimePickerOptions.now	now?: () => Date
+TimePickerOptions.onValueChange	onValueChange?: (value: string | null) => void
+TimePickerOptions.placeholder	placeholder?: Live<string | undefined>
+TimePickerOptions.readOnly	readOnly?: Live<boolean>
+TimePickerOptions.step	step?: Live<number | undefined>
+TimePickerOptions.value	value?: () => string | null | undefined
+TimePickerState	interface TimePickerState extends DisclosureState
+TimePickerState.draft	draft: string | null
+TimePickerState.focusPending	focusPending: TimePickerUnit | "control" | null
+TimePickerState.value	value: string | null
+TimePickerUnit	type TimePickerUnit = "hour" | "minute"
 ToastAction	interface ToastAction
 ToastAction.label	label: string
 ToastAction.onClick	onClick: () => void
@@ -1750,6 +1823,7 @@ VirtualListOptions.label	label?: Live<string | undefined>
 VirtualListOptions.lanes	lanes?: Live<number | undefined>
 VirtualListOptions.maxLanes	maxLanes?: Live<number | undefined>
 VirtualListOptions.minLaneWidth	minLaneWidth?: Live<number | undefined>
+VirtualListOptions.onReachEnd	onReachEnd?: () => void
 VirtualListOptions.overscan	overscan?: Live<number>
 VirtualListOptions.rowGap	rowGap?: Live<number | undefined>
 VirtualListState	interface VirtualListState
@@ -1802,6 +1876,7 @@ createSwipeDismissController	function createSwipeDismissController(options: Swip
 createSwitchController	function createSwitchController(options: Omit<ChoiceOptions, "component">): ChoiceController
 createTabsController	function createTabsController(options: TabsOptions): TabsController
 createTextareaController	function createTextareaController(options?: TextareaOptions): TextareaController
+createTimePickerController	function createTimePickerController(options: TimePickerOptions): TimePickerController
 createToastController	function createToastController(options: ToastOptions): ToastController
 createToastQueue	function createToastQueue<Toast extends ToastEntry = ToastEntry>(options?: ToastQueueOptions): ToastQueue<Toast>
 createToasterController	function createToasterController<Content = string>(options?: ToasterOptions): ToasterController<Content>
@@ -1892,6 +1967,7 @@ internal:SliderStrings	as in core/index.sig.txt
 internal:SpeedDialStrings	as in core/index.sig.txt
 internal:StandardSchemaV1	as in core/index.sig.txt
 internal:TextareaStrings	as in core/index.sig.txt
+internal:TimePickerStrings	as in core/index.sig.txt
 internal:ToastStrings	as in core/index.sig.txt
 internal:TransferStrings	as in core/index.sig.txt
 internal:TreeViewStrings	as in core/index.sig.txt

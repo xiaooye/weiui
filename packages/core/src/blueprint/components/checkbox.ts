@@ -25,7 +25,7 @@ import {
   text,
   when,
 } from "../format";
-import { choiceField, choiceInput, choiceLabel, labelProp } from "./shared";
+import { choiceField, choiceInput, choiceLabel, labelProp, settingProps } from "./shared";
 
 // `error` is a flag or a message: the message is shown and describes the input.
 const message = core("messageOf", prop("error"));
@@ -74,6 +74,7 @@ export const checkbox = blueprint({
       forward: "input",
       props: {
         ...labelProp,
+        wrap: settingProps.wrap,
         invalid: {
           type: "boolean",
           optional: true,

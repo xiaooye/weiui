@@ -241,6 +241,7 @@ UseCalendarOptions.autoFocus	autoFocus?: boolean
 UseCalendarOptions.defaultValue	defaultValue?: Date | null
 UseCalendarOptions.disabled	disabled?: boolean
 UseCalendarOptions.firstDayOfWeek	firstDayOfWeek?: CalendarWeekday
+UseCalendarOptions.granularity	granularity?: "day" | "month"
 UseCalendarOptions.id	id?: string
 UseCalendarOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
 UseCalendarOptions.label	label?: string
@@ -249,8 +250,9 @@ UseCalendarOptions.max	max?: Date
 UseCalendarOptions.min	min?: Date
 UseCalendarOptions.mode	mode?: "single" | "range"
 UseCalendarOptions.monthChoice	monthChoice?: boolean
-UseCalendarOptions.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+UseCalendarOptions.onRangeChange	onRangeChange?: (range: CalendarRange) => void
 UseCalendarOptions.onValueChange	onValueChange?: (date: Date) => void
+UseCalendarOptions.openEnded	openEnded?: boolean
 UseCalendarOptions.range	range?: CalendarRange
 UseCalendarOptions.value	value?: Date | null
 UseCalendarOptions.yearRange	yearRange?: readonly [ number, number ]
@@ -293,21 +295,28 @@ UseComboboxOptions.open	open?: boolean
 UseComboboxOptions.openOnFocus	openOnFocus?: boolean
 UseComboboxOptions.value	value?: string
 UseCommandPaletteOptions	interface UseCommandPaletteOptions<Item extends CommandPaletteItem>
+UseCommandPaletteOptions.defaultQuery	defaultQuery?: string
+UseCommandPaletteOptions.embedded	embedded?: boolean
 UseCommandPaletteOptions.filter	filter?: CommandPaletteFilter<Item>
+UseCommandPaletteOptions.hotkey	hotkey?: string
 UseCommandPaletteOptions.id	id?: string
 UseCommandPaletteOptions.items	items: readonly Item[]
 UseCommandPaletteOptions.label	label?: string
 UseCommandPaletteOptions.loading	loading?: boolean
 UseCommandPaletteOptions.modal	modal?: boolean
+UseCommandPaletteOptions.numbered	numbered?: boolean
 UseCommandPaletteOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseCommandPaletteOptions.onQueryChange	onQueryChange?: (query: string) => void
 UseCommandPaletteOptions.onSelect	onSelect?: (item: Item) => void
 UseCommandPaletteOptions.open	open?: boolean
+UseCommandPaletteOptions.query	query?: string
 UseCommandPaletteOptions.recent	recent?: CommandPaletteRecent
 UseDatePickerOptions	interface UseDatePickerOptions
 UseDatePickerOptions.clearable	clearable?: boolean
 UseDatePickerOptions.defaultValue	defaultValue?: Date | null
 UseDatePickerOptions.describedBy	describedBy?: string
 UseDatePickerOptions.disabled	disabled?: boolean
+UseDatePickerOptions.granularity	granularity?: "day" | "month"
 UseDatePickerOptions.id	id?: string
 UseDatePickerOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
 UseDatePickerOptions.label	label?: string
@@ -316,10 +325,12 @@ UseDatePickerOptions.locale	locale?: string
 UseDatePickerOptions.max	max?: Date
 UseDatePickerOptions.min	min?: Date
 UseDatePickerOptions.mode	mode?: "single" | "range"
-UseDatePickerOptions.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+UseDatePickerOptions.onRangeChange	onRangeChange?: (range: CalendarRange) => void
 UseDatePickerOptions.onValueChange	onValueChange?: (date: Date | null) => void
+UseDatePickerOptions.openEnded	openEnded?: boolean
 UseDatePickerOptions.placeholder	placeholder?: string
 UseDatePickerOptions.range	range?: CalendarRange
+UseDatePickerOptions.readOnly	readOnly?: boolean
 UseDatePickerOptions.value	value?: Date | null
 UseDialogOptions	interface UseDialogOptions
 UseDialogOptions.defaultOpen	defaultOpen?: boolean
@@ -644,6 +655,22 @@ UseTextareaOptions.maxLength	maxLength?: number
 UseTextareaOptions.maxRows	maxRows?: number
 UseTextareaOptions.minRows	minRows?: number
 UseTextareaOptions.value	value?: string
+UseTimePickerOptions	interface UseTimePickerOptions
+UseTimePickerOptions.clearable	clearable?: boolean
+UseTimePickerOptions.defaultValue	defaultValue?: string | null
+UseTimePickerOptions.describedBy	describedBy?: string
+UseTimePickerOptions.disabled	disabled?: boolean
+UseTimePickerOptions.id	id?: string
+UseTimePickerOptions.label	label?: string
+UseTimePickerOptions.labelledBy	labelledBy?: string
+UseTimePickerOptions.locale	locale?: string
+UseTimePickerOptions.max	max?: string
+UseTimePickerOptions.min	min?: string
+UseTimePickerOptions.onValueChange	onValueChange?: (value: string | null) => void
+UseTimePickerOptions.placeholder	placeholder?: string
+UseTimePickerOptions.readOnly	readOnly?: boolean
+UseTimePickerOptions.step	step?: number
+UseTimePickerOptions.value	value?: string | null
 UseToastOptions	interface UseToastOptions
 UseToastOptions.duration	duration: number
 UseToastOptions.onDismiss	onDismiss: () => void
@@ -708,6 +735,7 @@ UseVirtualListOptions.label	label?: string
 UseVirtualListOptions.lanes	lanes?: number
 UseVirtualListOptions.maxLanes	maxLanes?: number
 UseVirtualListOptions.minLaneWidth	minLaneWidth?: number
+UseVirtualListOptions.onReachEnd	onReachEnd?: () => void
 UseVirtualListOptions.overscan	overscan?: number
 UseVirtualListOptions.rowGap	rowGap?: number
 WeiUIConfig	interface WeiUIConfig
@@ -787,6 +815,7 @@ useStrings	function useStrings<Group extends WeiUIStringGroup>(group: Group): { 
 useSwitch	function useSwitch(options: UseSwitchOptions): ChoiceController
 useTabs	function useTabs(options: UseTabsOptions): TabsController
 useTextarea	function useTextarea(options: UseTextareaOptions): TextareaController
+useTimePicker	function useTimePicker(options: UseTimePickerOptions): TimePickerController
 useToast	function useToast(options: UseToastOptions): ToastController
 useToggle	function useToggle(props?: UseToggleProps): { isPressed: boolean; onToggle: () => void; getToggleProps: () => { "aria-pressed": boolean; role: "switch"; }; }
 useToggleGroup	function useToggleGroup(options: UseToggleGroupOptions): ToggleGroupController
@@ -880,6 +909,7 @@ internal:TabsController	as in core/index.sig.txt
 internal:TabsOrientation	as in core/index.sig.txt
 internal:TextDirection	as in core/index.sig.txt
 internal:TextareaController	as in core/index.sig.txt
+internal:TimePickerController	as in core/index.sig.txt
 internal:ToastController	as in core/index.sig.txt
 internal:ToggleGroupController	as in core/index.sig.txt
 internal:ToggleGroupValue	as in core/index.sig.txt

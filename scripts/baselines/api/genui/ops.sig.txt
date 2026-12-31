@@ -1,0 +1,29 @@
+concat	function concat(...parts: readonly Scalar[]): string
+contains	function contains(whole: string | readonly unknown[] | Missing, part: unknown): boolean
+divide	const divide: (a: number, b: number) => number | undefined
+equals	function equals(a: unknown, b: unknown): boolean
+errorText	const errorText: (value: unknown, fallback?: string) => string
+formatDate	function formatDate(value: string | number | Date | Missing, locale: string, options?: Intl.DateTimeFormatOptions, timeZone?: string): string | undefined
+formatList	function formatList(list: readonly Scalar[] | Missing, locale: string, options?: Intl.ListFormatOptions): string
+formatNumber	function formatNumber(value: number | Missing, locale: string, options?: Intl.NumberFormatOptions): string | undefined
+formatRelative	function formatRelative(value: number | Missing, locale: string, { unit, ...options }: Intl.RelativeTimeFormatOptions & { unit: Intl.RelativeTimeFormatUnit; }): string | undefined
+fromDay	const fromDay: (value: Date | null) => string | null
+fromDays	const fromDays: ([start, end]: readonly [ Date | null, Date | null ]) => { start: string | null; end: string | null; }
+isEmpty	function isEmpty(value: unknown): boolean
+isTrue	function isTrue<T>(value: T): value is Exclude<T, Missing | false | 0 | "">
+join	function join(list: readonly Scalar[] | Missing, separator?: string): string
+least	const least: (list: readonly (number | Missing)[]) => number | undefined
+length	function length(value: string | readonly unknown[] | object | Missing): number
+most	const most: (list: readonly (number | Missing)[]) => number | undefined
+plural	function plural(value: number | Missing, locale: string, forms: { readonly other: string; } & Readonly<Partial<Record<Intl.LDMLPluralRule, string>>>): string | undefined
+remainder	const remainder: (a: number, b: number) => number | undefined
+round	function round(value: number, places?: number): number
+slice	function slice(value: string, start: number, end?: number): string
+slice#2	function slice<T>(value: readonly T[], start: number, end?: number): T[]
+sum	const sum: (list: readonly (number | Missing)[]) => number
+toDay	const toDay: (value: Day) => Date | null
+toDays	const toDays: (value: { readonly start: Day; readonly end: Day; } | Missing) => [ Date | null, Date | null ]
+toNumber	function toNumber(value: string | number | Missing): number | undefined
+internal:Day	type internal:Day = string | Missing
+internal:Missing	type internal:Missing = null | undefined
+internal:Scalar	type internal:Scalar = string | number | boolean | Missing

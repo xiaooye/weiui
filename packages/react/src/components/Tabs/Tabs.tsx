@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated dd0f12591700c675
+// @generated 50a534c91639c3fd
 "use client";
 import {
   keepTabInView,
@@ -226,7 +226,12 @@ export const TabsList = /* @__PURE__ */ Object.assign(
 );
 
 export interface TabsTriggerProps
-  extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children" | "disabled" | "value"> {
+  extends Omit<
+    ComponentPropsWithoutRef<"button">,
+    "asChild" | "children" | "disabled" | "padding" | "value"
+  > {
+  /** `none`: it has no padding of its own, for content that brings its own. */
+  padding?: "none";
   /** The value of the tab, unique in its tabs. */
   value: string;
   /** @remarks Prevents the tab from receiving focus or being activated. */
@@ -242,7 +247,7 @@ export interface TabsTriggerProps
 
 export const TabsTrigger = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLButtonElement, TabsTriggerProps>(function TabsTrigger(
-    { value, disabled = false, asChild = false, children, className, ...rest },
+    { padding, value, disabled = false, asChild = false, children, className, ...rest },
     ref,
   ) {
     const root = requireRoot(useContext(TabsContext), "Tabs", "TabsTrigger");
@@ -257,6 +262,7 @@ export const TabsTrigger = /* @__PURE__ */ Object.assign(
       className: cn(
         "wui-tabs__trigger",
         root.variant === "plain" && "wui-tabs__trigger--plain",
+        padding === "none" && "wui-p-0",
         className,
       ),
     } as const;
@@ -274,7 +280,9 @@ export const TabsTrigger = /* @__PURE__ */ Object.assign(
 );
 
 export interface TabsContentProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "value"> {
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "padding" | "value"> {
+  /** `none`: it has no padding of its own, for content that brings its own. */
+  padding?: "none";
   /** The value of the tab whose panel it is. */
   value: string;
   /** Panel content associated with the tab. */
@@ -288,7 +296,7 @@ export interface TabsContentProps
 
 export const TabsContent = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, TabsContentProps>(function TabsContent(
-    { value, asChild = false, children, className, ...rest },
+    { padding, value, asChild = false, children, className, ...rest },
     ref,
   ) {
     const root = requireRoot(useContext(TabsContext), "Tabs", "TabsContent");
@@ -298,6 +306,7 @@ export const TabsContent = /* @__PURE__ */ Object.assign(
       className: cn(
         "wui-tabs__content",
         root.variant === "plain" && "wui-tabs__content--plain",
+        padding === "none" && "wui-p-0",
         className,
       ),
     } as const;

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/prose.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated dd744ec984e98fb3
+// @generated 47b1da99569e117d
 import type { ProsePhrase, ProseSize } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -11,6 +11,7 @@ export interface ProseProps
     | "mark"
     | "phrases"
     | "onPhrase"
+    | "wrap"
     | "fontFamily"
     | "leading"
     | "size"
@@ -34,6 +35,11 @@ export interface ProseProps
    * no part in it: give those who use one a button that does the same.
    */
   onPhrase?: (index: number, phrase: ProsePhrase) => void;
+  /**
+   * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+   * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+   */
+  wrap?: "anywhere" | "pre-wrap";
   /** Font family for the article. Unset: inherit the surrounding typeface. */
   fontFamily?: "sans" | "serif" | "mono" | "display";
   /** Line height from the type scale. Unset: follow size and indent. */

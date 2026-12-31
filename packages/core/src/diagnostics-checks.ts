@@ -151,6 +151,7 @@ const controls: Record<string, string> = {
   InputNumber: 'input[data-part="input"]',
   FileUpload: '[data-part="dropzone"]',
   DatePicker: '[data-part="input"],[data-part="trigger"]',
+  TimePicker: 'input[data-part="input"]',
   AutoComplete: 'input[data-part="input"]',
   MultiSelect: '[role="combobox"]',
 };

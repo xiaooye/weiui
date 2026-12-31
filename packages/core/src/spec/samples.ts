@@ -47,6 +47,7 @@ import {
   createSwitchController,
   createTabsController,
   createTextareaController,
+  createTimePickerController,
   createToastController,
   createToasterController,
   createToggleGroupController,
@@ -367,6 +368,7 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
       getGroupProps: (c) => c.getGroups().map((group) => [group]),
       getGroupLabelProps: (c) => c.getGroups().map((group) => [group]),
       getItemProps: [[0], [1]],
+      getReasonProps: [[0]],
     },
   }),
   DatePicker: sample({
@@ -375,7 +377,22 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
     variants: {
       range: () => createDatePickerController({ id: "dp", mode: "range", disabled: true }),
     },
-    args: { getPresetProps: [[TODAY], [[day(10), TODAY]]] },
+    args: {
+      getPresetProps: [[TODAY], [[day(10), TODAY]]],
+      getOpenEndProps: [["start"], ["end"]],
+    },
+  }),
+  TimePicker: sample({
+    create: () =>
+      createTimePickerController({ id: "tp", defaultValue: "14:30", clearable: true, step: 30 }),
+    states: { open: (c) => c.open() },
+    variants: {
+      fixed: () => createTimePickerController({ id: "tp", disabled: true, readOnly: true }),
+    },
+    args: {
+      getListProps: [["hour"], ["minute"]],
+      getOptionProps: (c) => c.getChoices("minute").map((each) => [each]),
+    },
   }),
   Dialog: sample({
     create: () => createDialogController({ id: "d" }),

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated caa5caf00f15540c
+// @generated 2baf9039b5d9f1fa
 import { type ChoiceController, createChoiceController, resetChoiceInput } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { useConfig } from "../binding/config";
@@ -36,6 +36,11 @@ export const Switch = /* @__PURE__ */ defineComponent({
     invalid: { type: Boolean, default: undefined },
     /** The visible label; the default slot can stand in for it. */
     label: String,
+    /**
+     * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+     * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+     */
+    wrap: { type: String as PropType<"anywhere" | "pre-wrap"> },
     /** @remarks Size of the switch track and thumb. */
     size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
   },
@@ -145,7 +150,14 @@ export const Switch = /* @__PURE__ */ defineComponent({
           slots.default !== undefined || props.label !== undefined
             ? h(
                 "label",
-                { ...partProps(controller.getLabelProps()), class: "wui-switch__label" },
+                {
+                  ...partProps(controller.getLabelProps()),
+                  class: [
+                    "wui-switch__label",
+                    props.wrap === "anywhere" && "wui-wrap-anywhere",
+                    props.wrap === "pre-wrap" && "wui-wrap-pre",
+                  ],
+                },
                 slots.default?.({ checked: controller.isChecked() }) ?? props.label,
               )
             : null,

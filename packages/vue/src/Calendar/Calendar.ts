@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5d1d1759aa1ebb50
+// @generated fbfba422a65ccb4f
 import {
   type CalendarController,
   type CalendarDayState,
+  type CalendarGranularity,
   type CalendarMode,
   type CalendarRange,
   type CalendarWeek,
@@ -37,6 +38,7 @@ export const Calendar = /* @__PURE__ */ defineComponent({
     /** The ID its parts' IDs are derived from. Generated when absent. */
     id: String,
     mode: { type: String as PropType<CalendarMode>, default: "single" },
+    granularity: { type: String as PropType<CalendarGranularity>, default: "day" },
     /**
      * The owner's value, while it holds one: shown as given, and changes are only reported.
      * `v-model`.
@@ -48,8 +50,11 @@ export const Calendar = /* @__PURE__ */ defineComponent({
     range: { type: Array as unknown as PropType<CalendarRange> },
     /**
      * Called with a span once both of its ends are chosen, first to last: the consumer's to keep.
+     * With `openEnded`, also with a span of one end, the other `null`.
      */
-    onRangeChange: { type: Function as PropType<(range: [Date, Date]) => void> },
+    onRangeChange: { type: Function as PropType<(range: CalendarRange) => void> },
+    /** A span may have one end only: the first choice is reported at once. */
+    openEnded: { type: Boolean, default: false },
     /** The earliest day that can be chosen. Its time of day does not count. */
     min: { type: Object as PropType<Date> },
     /** The latest day that can be chosen. Its time of day does not count. */
@@ -103,6 +108,7 @@ export const Calendar = /* @__PURE__ */ defineComponent({
       createCalendarController({
         id: props.id ?? generatedId,
         mode: () => props.mode,
+        granularity: () => props.granularity,
         value: () => props.modelValue,
         defaultValue: props.defaultValue,
         onValueChange: (value) => emit("update:modelValue", value),
@@ -110,6 +116,7 @@ export const Calendar = /* @__PURE__ */ defineComponent({
         get onRangeChange() {
           return props.onRangeChange;
         },
+        openEnded: () => props.openEnded,
         min: () => props.min,
         max: () => props.max,
         get isDateDisabled() {
@@ -154,20 +161,22 @@ export const Calendar = /* @__PURE__ */ defineComponent({
             ),
             props.monthChoice
               ? h("div", { class: "wui-calendar__dropdowns" }, [
-                  h(
-                    "select",
-                    {
-                      ...partProps(controller.getMonthSelectProps()),
-                      class: "wui-calendar__select",
-                    },
-                    controller
-                      .getMonthOptions()
-                      .map((option) =>
-                        h(Fragment, { key: option?.month }, [
-                          h("option", { value: option?.month }, option?.label),
-                        ]),
-                      ),
-                  ),
+                  !(props.granularity === "month")
+                    ? h(
+                        "select",
+                        {
+                          ...partProps(controller.getMonthSelectProps()),
+                          class: "wui-calendar__select",
+                        },
+                        controller
+                          .getMonthOptions()
+                          .map((option) =>
+                            h(Fragment, { key: option?.month }, [
+                              h("option", { value: option?.month }, option?.label),
+                            ]),
+                          ),
+                      )
+                    : null,
                   h(
                     "select",
                     {
@@ -193,26 +202,28 @@ export const Calendar = /* @__PURE__ */ defineComponent({
             ),
           ]),
           h("table", { ...partProps(controller.getGridProps()), class: "wui-calendar__grid" }, [
-            h(
-              "thead",
-              null,
-              h(
-                "tr",
-                null,
-                controller.getWeekdays().map((weekday) =>
-                  h(Fragment, { key: weekday?.day }, [
-                    h(
-                      "th",
-                      {
-                        ...partProps(controller.getWeekdayProps(weekday)),
-                        class: "wui-calendar__weekday",
-                      },
-                      weekday?.label,
+            !(props.granularity === "month")
+              ? h(
+                  "thead",
+                  null,
+                  h(
+                    "tr",
+                    null,
+                    controller.getWeekdays().map((weekday) =>
+                      h(Fragment, { key: weekday?.day }, [
+                        h(
+                          "th",
+                          {
+                            ...partProps(controller.getWeekdayProps(weekday)),
+                            class: "wui-calendar__weekday",
+                          },
+                          weekday?.label,
+                        ),
+                      ]),
                     ),
-                  ]),
-                ),
-              ),
-            ),
+                  ),
+                )
+              : null,
             h(
               "tbody",
               null,
@@ -236,7 +247,7 @@ export const Calendar = /* @__PURE__ */ defineComponent({
                               class: "wui-calendar__day-btn",
                             },
                             slots.day?.({ date: date, state: controller.getDayState(date) }) ??
-                              date?.getDate(),
+                              controller.getDayLabel(date),
                           ),
                         ),
                       ]),

@@ -97,9 +97,12 @@ export const componentParts = {
     "hiddenInput",
   ],
   "command-palette": [
+    "reason",
     "overlay",
     "root",
     "input",
+    "close",
+    "status",
     "list",
     "group",
     "groupLabel",
@@ -126,6 +129,7 @@ export const componentParts = {
     "content",
     "input",
     "clear",
+    "openEnd",
     "presets",
     "preset",
     "hiddenInput",
@@ -287,6 +291,7 @@ export const componentParts = {
     "sublist",
   ],
   textarea: ["wrapper", "textarea", "count"],
+  "time-picker": ["root", "trigger", "content", "input", "clear", "list", "option", "hiddenInput"],
   toast: ["root", "content", "title", "description", "action", "close", "announcer", "viewport"],
   "toggle-group": ["root", "item"],
   "tool-call": [

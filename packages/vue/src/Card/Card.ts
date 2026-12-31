@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2aa426a1ef9db032
+// @generated 10cb5f88f9a0d735
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
@@ -29,10 +29,10 @@ export const Card = /* @__PURE__ */ defineComponent({
     /** `dark`: a card that is dark on a light page as well, for what is shown by its own light. */
     scheme: { type: String as PropType<"dark"> },
     /**
-     * `none`: the card has no padding of its own, for content that brings its own. Unlike
-     * `flush`, it does not cut what it holds.
+     * The room between its edges and what it holds: a step of the spacing scale, or `none` for
+     * content that brings its own. Unlike `flush`, it does not cut what it holds.
      */
-    padding: { type: String as PropType<"none"> },
+    padding: { type: [Number, String] as PropType<"none" | 1 | 2 | 3 | 4 | 5 | 6 | 8> },
     /**
      * What it holds reaches its edges and is cut by its corners, such as a map or a frame. The
      * card has no padding then.
@@ -87,7 +87,7 @@ export const Card = /* @__PURE__ */ defineComponent({
               props.scheme === "dark" && "dark",
               slots.picture !== undefined && "wui-card--pictured",
               props.flush && "wui-card--flush",
-              props.padding === "none" && "wui-p-0",
+              props.padding !== undefined && `wui-p-${props.padding}`,
               cardVariants.variant[props.variant],
               attrs.class,
             ],

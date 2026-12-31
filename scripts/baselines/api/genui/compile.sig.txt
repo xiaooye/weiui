@@ -1,0 +1,24 @@
+CompileOptions	interface CompileOptions
+CompileOptions.blocks	readonly blocks?: Readonly<Record<string, { readonly from: string; readonly export?: string; }>>
+CompileOptions.catalog	readonly catalog?: Catalog
+CompileOptions.model	readonly model?: { readonly from: string; readonly data?: string; readonly actions?: string; }
+CompileOptions.name	readonly name: string
+CompileOptions.package	readonly package?: string
+CompileOptions.source	readonly source?: string
+CompileOptions.target	readonly target?: Runtime
+CompiledView	interface CompiledView
+CompiledView.code	readonly code: string
+CompiledView.components	readonly components: readonly string[]
+CompiledView.issues	readonly issues: readonly Issue[]
+EXTENSIONS	const EXTENSIONS: Readonly<Record<Runtime, string>>
+Issue	interface Issue
+Issue.code	readonly code: string
+Issue.hint	readonly hint: string
+Issue.message	readonly message: string
+Issue.nodeId	readonly nodeId?: string
+Issue.path	readonly path: string
+Issue.severity	readonly severity: "error" | "warning"
+Runtime	type Runtime = "react" | "vue" | "svelte" | "elements"
+compileView	function compileView(document: GenDocumentInput, options: CompileOptions): CompiledView
+internal:Catalog	as in genui/index.sig.txt
+internal:GenDocumentInput	as in genui/index.sig.txt

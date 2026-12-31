@@ -1029,6 +1029,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     options: [
       { name: "id", type: "string", optional: false },
       { name: "mode", type: "Live<CalendarMode>", optional: true, default: '"single"' },
+      { name: "granularity", type: "Live<CalendarGranularity>", optional: true, default: '"day"' },
       {
         name: "defaultValue",
         type: "Date | null",
@@ -1056,10 +1057,17 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "onRangeChange",
-        type: "(range: [Date, Date]) => void",
+        type: "(range: CalendarRange) => void",
         optional: true,
         description:
-          "Called with a span once both of its ends are chosen, first to last: the consumer's to keep.",
+          "Called with a span once both of its ends are chosen, first to last: the consumer's to keep. With `openEnded`, also with a span of one end, the other `null`.",
+      },
+      {
+        name: "openEnded",
+        type: "Live<boolean>",
+        optional: true,
+        default: "false",
+        description: "A span may have one end only: the first choice is reported at once.",
       },
       {
         name: "min",
@@ -1103,7 +1111,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "yearRange",
         type: "Live<readonly [number, number] | undefined>",
         optional: true,
-        default: "50 years either side of the year on show",
+        default:
+          "those of `min` and `max`, and 50 years from the year on show where there is no such bound",
         description: "The first and the last year the year choice offers.",
       },
       {
@@ -1164,6 +1173,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       { name: "getMonthOptions" },
       { name: "getYearOptions" },
+      {
+        name: "getDayLabel",
+        description: "What a day of the grid shows: its number, or the month's short name.",
+      },
       { name: "getDayState" },
       { name: "isDayDisabled" },
       {
@@ -2780,6 +2793,38 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       { name: "onOpenChange", type: "(open: boolean) => void", optional: true },
       {
+        name: "query",
+        type: "() => string | undefined",
+        optional: true,
+        description:
+          "The owner's search, for an owner that holds it (a search box whose words go on here): while it returns a value, that rules.",
+      },
+      {
+        name: "defaultQuery",
+        type: "string",
+        optional: true,
+        default: "nothing",
+        description: "What is searched for as it opens.",
+      },
+      { name: "onQueryChange", type: "(query: string) => void", optional: true },
+      { name: "embedded", type: "Live<boolean>", optional: true, default: "false" },
+      {
+        name: "hotkey",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"mod+k"',
+        description:
+          'The key that opens and closes it anywhere on the page, as a command\'s `shortcut` is written; `"none"` for none.',
+      },
+      {
+        name: "numbered",
+        type: "Live<boolean>",
+        optional: true,
+        default: "false",
+        description:
+          "Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key.",
+      },
+      {
         name: "onSelect",
         type: "(item: Item) => void",
         optional: true,
@@ -2866,7 +2911,23 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description:
           "The palette has just come up: the search starts blank, the first command is highlighted, and the recent commands are read anew. A runtime calls it as the palette's content appears, which also covers an owner that opened it without a word to the controller.",
       },
+      { name: "getQuery", description: "What is searched for: the owner's while it holds it." },
       { name: "setQuery" },
+      {
+        name: "getShortcut",
+        description:
+          'The key a command shows: of its place (`numbered`), else its own; `""` for none.',
+      },
+      {
+        name: "getDisabledReason",
+        description: 'Why a command cannot be run; `""` for one that can, or that does not say.',
+      },
+      {
+        name: "getStatusText",
+        description:
+          "The line under the list: what Enter runs, and the keys. Nothing while nothing is listed.",
+      },
+      { name: "isEmbedded", description: "Whether it stands where it is written (`embedded`)." },
       { name: "highlight" },
       {
         name: "select",
@@ -2895,6 +2956,15 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
     ],
     parts: [
+      {
+        name: "reason",
+        parent: "item",
+        methods: ["getReasonProps"],
+        roles: [],
+        attributes: [{ name: "id" }],
+        listeners: [],
+        style: [],
+      },
       {
         name: "overlay",
         parent: null,
@@ -2936,6 +3006,24 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "value" },
         ],
         listeners: ["keydown"],
+        style: [],
+      },
+      {
+        name: "close",
+        parent: "root",
+        methods: ["getCloseProps"],
+        roles: [],
+        attributes: [{ name: "aria-label" }, { name: "type", values: ["button"] }],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "status",
+        parent: "root",
+        methods: ["getStatusProps"],
+        roles: [],
+        attributes: [],
+        listeners: [],
         style: [],
       },
       {
@@ -3339,6 +3427,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     options: [
       { name: "id", type: "string", optional: false },
       { name: "mode", type: "Live<CalendarMode>", optional: true, default: '"single"' },
+      { name: "granularity", type: "Live<CalendarGranularity>", optional: true, default: '"day"' },
       {
         name: "defaultValue",
         type: "Date | null",
@@ -3366,12 +3455,26 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "onRangeChange",
-        type: "(range: [Date, Date]) => void",
+        type: "(range: CalendarRange) => void",
         optional: true,
         description:
-          "Called with a span once both of its ends are chosen, first to last: the consumer's to keep.",
+          "Called with a span once both of its ends are chosen, first to last: the consumer's to keep. With `openEnded`, also with a span of one end, and cleared with none: the others are `null`.",
+      },
+      {
+        name: "openEnded",
+        type: "Live<boolean>",
+        optional: true,
+        default: "false",
+        description:
+          "A span may have one end only: after the first day the popup offers it as the start or as the end of a span with no other.",
       },
       { name: "disabled", type: "Live<boolean>", optional: true },
+      {
+        name: "readOnly",
+        type: "Live<boolean>",
+        optional: true,
+        description: "The date can be read and submitted, not changed.",
+      },
       {
         name: "label",
         type: "Live<string | undefined>",
@@ -3467,7 +3570,17 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "chooseRange",
-        description: "A span is picked in the calendar: it becomes the span, and the popup closes.",
+        description:
+          "A span is picked in the calendar: it becomes the span; with both of its ends, the popup closes.",
+      },
+      {
+        name: "getOpenDay",
+        description:
+          "The day a span has as its one end, while the popup offers it as either (`openEnded`).",
+      },
+      {
+        name: "getOpenEndLabel",
+        description: 'What the popup offers it as: "From Jan 10, 2025", "Until Jan 10, 2025".',
       },
       {
         name: "choosePreset",
@@ -3487,7 +3600,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "commitText",
         description:
-          'Typing is over (the field is left, or Enter is pressed): text that reads as a date — `MM/DD/YYYY`, `YYYY-MM-DD`, or the date as the picker shows it in its locale ("Jan 15, 2025"), a day the month has, one that is not ruled out — sets it. Other text is left as typed.',
+          'Typing is over (the field is left, or Enter is pressed): text that reads as a date — `YYYY-MM-DD`, numbers in the locale\'s order (`01/15/2025`, `15.1.2025`), or the date as the picker shows it ("Jan 15, 2025"), a day the month has, one that is not ruled out — sets it; two with a dash between them set a span. Nothing at all clears it. Other text is left as typed, and marked invalid.',
       },
       {
         name: "applyFocus",
@@ -3576,6 +3689,15 @@ export const componentSpecs: readonly ComponentSpec[] = [
         methods: ["getClearProps"],
         roles: [],
         attributes: [{ name: "aria-label" }, { name: "type", values: ["button"] }],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "openEnd",
+        parent: "root",
+        methods: ["getOpenEndProps"],
+        roles: [],
+        attributes: [{ name: "type", values: ["button"] }],
         listeners: ["click"],
         style: [],
       },
@@ -4331,7 +4453,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         methods: ["getLabelProps"],
         roles: [],
         attributes: [{ name: "for" }, { name: "id" }],
-        listeners: [],
+        listeners: ["click"],
         style: [],
       },
       {
@@ -11542,6 +11664,273 @@ export const componentSpecs: readonly ComponentSpec[] = [
         note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
       },
     },
+  },
+  {
+    name: "TimePicker",
+    factory: "createTimePickerController",
+    component: "time-picker",
+    stability: "stable",
+    options: [
+      { name: "id", type: "string", optional: false },
+      {
+        name: "defaultValue",
+        type: "string | null",
+        optional: true,
+        description:
+          "The chosen time at first (`HH:mm`, 24 hours), when the picker holds it itself.",
+      },
+      {
+        name: "value",
+        type: "() => string | null | undefined",
+        optional: true,
+        description:
+          "The owner's time (`HH:mm`, 24 hours), for an owner that holds it itself (`null`: none). While this returns anything but `undefined`, a choice only reports the time it asks for.",
+      },
+      {
+        name: "onValueChange",
+        type: "(value: string | null) => void",
+        optional: true,
+        description:
+          "Called with the time a choice asks for, as `HH:mm`; `null` when it is cleared.",
+      },
+      {
+        name: "min",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "The earliest time that can be chosen, `HH:mm`. Later than `max`, the span goes over midnight.",
+      },
+      {
+        name: "max",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The latest time that can be chosen, `HH:mm`.",
+      },
+      { name: "step", type: "Live<number | undefined>", optional: true, default: "5" },
+      {
+        name: "clearable",
+        type: "Live<boolean>",
+        optional: true,
+        default: "false",
+        description: "Offers a button that clears the time.",
+      },
+      { name: "disabled", type: "Live<boolean>", optional: true },
+      {
+        name: "readOnly",
+        type: "Live<boolean>",
+        optional: true,
+        description: "The time can be read and submitted, not changed.",
+      },
+      {
+        name: "label",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "Names the field.",
+      },
+      {
+        name: "labelledBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The IDs of the elements that name the field, over `label`.",
+      },
+      {
+        name: "describedBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The IDs of the elements that describe the field.",
+      },
+      {
+        name: "placeholder",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: "the strings table's",
+        description: "What the field reads with no time.",
+      },
+      {
+        name: "now",
+        type: "() => Date",
+        optional: true,
+        default: "the clock's",
+        description: "Now, near which the lists open with no time chosen.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
+    ],
+    methods: [
+      {
+        name: "getValue",
+        description: "The chosen time as `HH:mm`: the owner's while it holds it.",
+      },
+      {
+        name: "getText",
+        description:
+          "What the field shows: the text being typed, or the time as the locale writes it.",
+      },
+      { name: "getPlaceholder" },
+      { name: "canClear", description: "Whether the clear button is offered." },
+      {
+        name: "getChoices",
+        description: "What a list offers: the hours, or the minutes of the hour chosen.",
+      },
+      {
+        name: "choose",
+        description:
+          "An hour or a minute is picked. The minute is the last of it: the popup closes.",
+      },
+      { name: "clear" },
+      {
+        name: "reset",
+        description:
+          "Its form was reset: the first time is back, unless the owner holds it, and the popup closes.",
+      },
+      { name: "input", description: "Text typed into the field: read as a time on `commitText`." },
+      {
+        name: "commitText",
+        description:
+          'Typing is over: "14:30", "1430", "2:30 pm" or a time as the locale writes it is taken, nothing at all clears, and anything else, or a time out of bounds, gives way to the time there was.',
+      },
+      {
+        name: "applyFocus",
+        description:
+          "Moves focus where `focusPending` asks; `element` is the picker's root, or any element in it.",
+      },
+      { name: "open" },
+      { name: "close" },
+      { name: "toggle" },
+      { name: "setOpen" },
+      { name: "syncOpen" },
+      {
+        name: "isOpen",
+        description: "Whether the content is open: the owner's value, when it holds one.",
+      },
+      {
+        name: "interactOutside",
+        description:
+          "A press outside the open content, as the runtime detects it (it alone can tell what is outside). `onInteractOutside` is asked first; unless it prevents `event`, the content closes.",
+      },
+    ],
+    parts: [
+      {
+        name: "root",
+        parent: null,
+        methods: ["getRootProps"],
+        roles: [],
+        attributes: [
+          { name: "data-disabled", values: [""] },
+          { name: "data-state", values: ["closed", "open"] },
+        ],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "trigger",
+        parent: "root",
+        methods: ["getTriggerProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-controls" },
+          { name: "aria-expanded", values: ["false", "true"] },
+          { name: "aria-haspopup", values: ["dialog"] },
+          { name: "aria-label" },
+          { name: "data-state", values: ["closed", "open"] },
+          { name: "disabled", values: ["false", "true"] },
+          { name: "id" },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "content",
+        parent: "root",
+        methods: ["getContentProps"],
+        roles: ["dialog"],
+        attributes: [
+          { name: "aria-label" },
+          { name: "data-state", values: ["closed", "open"] },
+          { name: "id" },
+        ],
+        listeners: ["keydown"],
+        style: [],
+      },
+      {
+        name: "input",
+        parent: "root",
+        methods: ["getInputProps"],
+        roles: [],
+        attributes: [
+          { name: "autocomplete", values: ["off"] },
+          { name: "data-disabled", values: [""] },
+          { name: "disabled", values: ["false", "true"] },
+          { name: "id" },
+          { name: "readonly", values: ["true"] },
+          { name: "type", values: ["text"] },
+          { name: "value" },
+        ],
+        listeners: ["blur", "keydown"],
+        style: [],
+      },
+      {
+        name: "clear",
+        parent: "root",
+        methods: ["getClearProps"],
+        roles: [],
+        attributes: [{ name: "aria-label" }, { name: "type", values: ["button"] }],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "list",
+        parent: "content",
+        methods: ["getListProps"],
+        roles: ["listbox"],
+        attributes: [{ name: "aria-label" }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "option",
+        parent: "list",
+        methods: ["getOptionProps"],
+        roles: ["option"],
+        attributes: [
+          { name: "aria-selected", values: ["false", "true"] },
+          { name: "data-selected", values: [""] },
+          { name: "data-unit", values: ["minute"] },
+          { name: "data-value" },
+          { name: "tabindex" },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click", "keydown"],
+        style: [],
+      },
+      {
+        name: "hiddenInput",
+        parent: "root",
+        methods: ["getHiddenInputProps"],
+        roles: [],
+        attributes: [
+          { name: "disabled", values: ["true"] },
+          { name: "readonly", values: ["true"] },
+          { name: "type", values: ["hidden"] },
+          { name: "value" },
+        ],
+        listeners: [],
+        style: [],
+      },
+    ],
+    facts: {},
   },
   {
     name: "Toast",

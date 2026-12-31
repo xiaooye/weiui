@@ -43,6 +43,15 @@ const clearButton: Node = when(call("canClear"), [
   el("button", { part: "clear", class: ["wui-date-picker__clear"], children: ["×"] }),
 ]);
 
+/** The button that has a span begin, or end, with the one day chosen. */
+const openEnd = (end: "start" | "end"): Node =>
+  el("button", {
+    part: "openEnd",
+    args: [end],
+    class: ["wui-date-picker__preset"],
+    children: [text(call("getOpenEndLabel", end))],
+  });
+
 /** The presets offered, none while there are none. */
 const presets = fallback(rootProp("presets"), list());
 
@@ -60,9 +69,12 @@ export const datePicker = blueprint({
   options: {
     value: asModel({ current: call("getValue") }),
     mode: asProp({ default: "single" }),
+    granularity: asProp(),
     range: asProp(),
     onRangeChange: asProp(),
+    openEnded: asProp(),
     disabled: asProp(),
+    readOnly: asProp(),
     // Its `label`, else the `aria-label` written on it; the attributes that name and describe it,
     // written on it: the trigger's, or the field's.
     label: from(fallback(prop("label"), attr("aria-label"))),
@@ -109,7 +121,8 @@ export const datePicker = blueprint({
         },
         name: {
           type: "string",
-          description: "The name the date is submitted under with a form, as `YYYY-MM-DD`.",
+          description:
+            "The name the date is submitted under with a form, as `YYYY-MM-DD`; a month as `YYYY-MM`.",
         },
         form: {
           type: "string",
@@ -257,6 +270,8 @@ export const datePicker = blueprint({
             value: call("getValue"),
             range: call("getRange"),
             mode: rootProp("mode"),
+            granularity: rootProp("granularity"),
+            openEnded: rootProp("openEnded"),
             locale: rootProp("locale"),
             // Opened from the button, focus goes to the chosen day, or today.
             autoFocus: not(eq(rootProp("variant"), "input")),
@@ -268,6 +283,13 @@ export const datePicker = blueprint({
           },
           on: { valueChange: method("choose"), rangeChange: method("chooseRange") },
         }),
+        // A span of one end: the day chosen first, as its start or as its end.
+        when(not(eq(call("getOpenDay"), null)), [
+          el("div", {
+            class: ["wui-date-picker__presets"],
+            children: [openEnd("start"), openEnd("end")],
+          }),
+        ]),
       ],
     },
   },

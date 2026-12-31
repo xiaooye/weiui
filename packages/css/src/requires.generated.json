@@ -23,6 +23,7 @@
   "select": { "elements": ["popover"], "a11y": ["sr-only"] },
   "speed-dial": { "elements": ["popover"], "a11y": [] },
   "spinner": { "elements": [], "a11y": ["sr-only"] },
+  "time-picker": { "elements": ["popover"], "a11y": ["sr-only"] },
   "toast": { "elements": [], "a11y": ["sr-only"] },
   "toggle-group": { "elements": [], "a11y": ["sr-only"] },
   "tooltip": { "elements": ["popover"], "a11y": [] },

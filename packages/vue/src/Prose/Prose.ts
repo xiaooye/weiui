@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/prose.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated fb16fc7bb00f0b9d
+// @generated 9ea575d0622a2f6c
 import {
   createProseController,
   cssLength,
@@ -38,6 +38,11 @@ export const Prose = /* @__PURE__ */ defineComponent({
      * has no part in it: give those who use one a button that does the same.
      */
     onPhrase: { type: Function as PropType<(index: number, phrase: ProsePhrase) => void> },
+    /**
+     * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+     * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+     */
+    wrap: { type: String as PropType<"anywhere" | "pre-wrap"> },
     /** Font family for the article. Unset: inherit the surrounding typeface. */
     fontFamily: { type: String as PropType<"sans" | "serif" | "mono" | "display"> },
     /** Line height from the type scale. Unset: follow size and indent. */
@@ -101,6 +106,8 @@ export const Prose = /* @__PURE__ */ defineComponent({
               props.size === "base" && "wui-prose--base",
               props.size === "xl" && "wui-prose--xl",
               props.indent && "wui-prose--indent",
+              props.wrap === "anywhere" && "wui-wrap-anywhere",
+              props.wrap === "pre-wrap" && "wui-wrap-pre",
               props.measure !== undefined && "wui-prose--measure",
               props.fontFamily !== undefined &&
                 props.fontFamily !== undefined &&

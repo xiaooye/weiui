@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 33cd1506382db4e2
+// @generated b473aa9a3e443c5c
 /*
  * `@weiui/elements`: WeiUI's Core behavior on plain HTML. Importing registers nothing: call the
  * `define…()` of each element a page uses, or `defineAll()`.
@@ -78,6 +78,7 @@ import { defineSwitch } from "./switch.js";
 import { defineTabs } from "./tabs.js";
 import { defineText } from "./text.js";
 import { defineTextarea } from "./textarea.js";
+import { defineTimePicker } from "./time-picker.js";
 import { defineTimeline } from "./timeline.js";
 import { defineToast } from "./toast.js";
 import { defineToaster } from "./toaster.js";
@@ -177,6 +178,7 @@ export * from "./switch.js";
 export * from "./tabs.js";
 export * from "./text.js";
 export * from "./textarea.js";
+export * from "./time-picker.js";
 export * from "./timeline.js";
 export * from "./toast.js";
 export * from "./toaster.js";
@@ -287,6 +289,7 @@ export const elementTags = {
   Tabs: "wui-tabs",
   Text: "wui-text",
   Textarea: "wui-textarea",
+  TimePicker: "wui-time-picker",
   Timeline: "wui-timeline",
   Toast: "wui-toast",
   Toaster: "wui-toaster",
@@ -373,6 +376,7 @@ export function defineAll(): void {
   defineTabs();
   defineText();
   defineTextarea();
+  defineTimePicker();
   defineTimeline();
   defineToast();
   defineToaster();

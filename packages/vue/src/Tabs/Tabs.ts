@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e9c39d85ea8f4081
+// @generated df453f5af4e646e6
 import {
   createTabsController,
   keepTabInView,
@@ -190,6 +190,8 @@ export const TabsTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiTabsTrigger",
   inheritAttrs: false,
   props: {
+    /** `none`: it has no padding of its own, for content that brings its own. */
+    padding: { type: String as PropType<"none"> },
     /** The value of the tab, unique in its tabs. */
     value: { type: String, required: true },
     /** @remarks Prevents the tab from receiving focus or being activated. */
@@ -215,6 +217,7 @@ export const TabsTrigger = /* @__PURE__ */ defineComponent({
         class: [
           "wui-tabs__trigger",
           root.variant() === "plain" && "wui-tabs__trigger--plain",
+          props.padding === "none" && "wui-p-0",
           attrs.class,
         ],
       });
@@ -226,6 +229,8 @@ export const TabsContent = /* @__PURE__ */ defineComponent({
   name: "WuiTabsContent",
   inheritAttrs: false,
   props: {
+    /** `none`: it has no padding of its own, for content that brings its own. */
+    padding: { type: String as PropType<"none"> },
     /** The value of the tab whose panel it is. */
     value: { type: String, required: true },
     /**
@@ -247,6 +252,7 @@ export const TabsContent = /* @__PURE__ */ defineComponent({
         class: [
           "wui-tabs__content",
           root.variant() === "plain" && "wui-tabs__content--plain",
+          props.padding === "none" && "wui-p-0",
           attrs.class,
         ],
       });

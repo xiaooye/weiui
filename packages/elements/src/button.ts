@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 53e2d856ee004d6c
+// @generated ea77e4e3edbffc6e
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { cctx } from "./runtime/cctx.js";
 import { checks } from "./runtime/checks.js";
@@ -138,6 +138,7 @@ const family: Family = {
                 : undefined,
               x.p("iconOnly") ? "wui-button--icon-only" : undefined,
               x.p("dot") ? "wui-button--dotted" : undefined,
+              x.p("lines") !== undefined ? "wui-truncate" : undefined,
               (
                 {
                   solid: "wui-button--solid",
@@ -252,6 +253,7 @@ const family: Family = {
       );
     },
     p: {
+      lines: [4],
       size: [2],
       disabled: [1, false],
       dim: [1, false],
@@ -299,6 +301,9 @@ const family: Family = {
  */
 export class WuiButtonElement extends WuiElement<WuiButtonEventMap> {
   static override readonly family: Family = family;
+
+  /** `1`: its label stays on one line, and ends in an ellipsis where there is no room for it. */
+  declare lines: 1 | undefined;
 
   /**
    * Its size. Default: its ButtonGroup's, else `md`. `xs` is drawn 32 pixels tall and takes a

@@ -23,7 +23,9 @@ AppShellNav	value
 AppShellNavItem	value
 AppShellNotice	value
 AppShellPane	value
+AppShellPartName	type
 AspectRatio	value
+At	type
 AutoComplete	value
 AutoCompleteList	value
 Avatar	value
@@ -82,7 +84,9 @@ FileUpload	value
 Form	value
 FormErrorSummary	value
 Grid	value
+GridAt	type
 GridItem	value
+GridItemAt	type
 Heading	value
 IconTile	value
 Image	value
@@ -117,9 +121,11 @@ Portal	value
 PortalProps	type
 ProgressBar	value
 Prose	value
+ROOM_SIZES	value
 RadioGroup	value
 RadioGroupItem	value
 Rating	value
+RoomSize	type
 ScrollArea	value
 ScrollPlace	type
 SearchInput	value
@@ -149,7 +155,9 @@ Spinner	value
 Splitter	value
 SplitterPanel	value
 Stack	value
+StackAt	type
 StackItem	value
+StackItemAt	type
 Step	value
 StepSeparator	value
 Stepper	value
@@ -160,6 +168,7 @@ TabsList	value
 TabsTrigger	value
 Text	value
 Textarea	value
+TimePicker	value
 Timeline	value
 TimelineItem	value
 Toast	value
@@ -178,7 +187,12 @@ VirtualList	value
 VisuallyHidden	value
 WeiUIConfig	type
 WeiUIProvider	value
+appShellPart	value
+appShellParts	value
+imagePart	value
 partProps	value
+scrollViewportOf	value
+sheetDrag	value
 toast	value
 useAppShell	value
 useCoreController	value

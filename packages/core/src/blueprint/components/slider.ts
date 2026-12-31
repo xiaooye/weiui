@@ -256,7 +256,10 @@ export const slider = blueprint({
               text(invoke(prop("mediaTime"), fallback(valueAt(0), 0))),
               el("span", {
                 class: ["wui-slider__duration"],
-                children: [text(" / "), text(invoke(prop("mediaTime"), fallback(prop("max"), 100)))],
+                children: [
+                  text(" / "),
+                  text(invoke(prop("mediaTime"), fallback(prop("max"), 100))),
+                ],
               }),
             ],
           }),

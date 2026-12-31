@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 55b6d8b90c90737e
+// @generated 1a2489e399a8977c
 "use client";
 import { type ChoiceController, resetChoiceInput } from "@weiui/core";
 import {
@@ -45,6 +45,7 @@ export interface SwitchProps
     | "onCheckedChange"
     | "onLabel"
     | "size"
+    | "wrap"
   > {
   /**
    * The owner's checked, while it holds one: shown as given, and changes are only reported. With
@@ -59,6 +60,11 @@ export interface SwitchProps
   invalid?: boolean;
   /** The visible label; the default slot can stand in for it. */
   label?: string;
+  /**
+   * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file
+   * name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+   */
+  wrap?: "anywhere" | "pre-wrap";
   /** @remarks Size of the switch track and thumb. */
   size?: "sm" | "md" | "lg";
   /** Called with the checked an interaction asks for. */
@@ -81,6 +87,7 @@ export const Switch = /* @__PURE__ */ Object.assign(
       disabled,
       invalid,
       label,
+      wrap,
       size: suppliedSize,
       onCheckedChange,
       onLabel,
@@ -170,7 +177,15 @@ export const Switch = /* @__PURE__ */ Object.assign(
             ) : null}
           </span>
           {children != null || label != null ? (
-            <label {...labelProps} htmlFor={labelProps.htmlFor} className="wui-switch__label">
+            <label
+              {...labelProps}
+              htmlFor={labelProps.htmlFor}
+              className={cn(
+                "wui-switch__label",
+                wrap === "anywhere" && "wui-wrap-anywhere",
+                wrap === "pre-wrap" && "wui-wrap-pre",
+              )}
+            >
               {content ?? label}
             </label>
           ) : null}

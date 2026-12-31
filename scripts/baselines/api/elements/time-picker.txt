@@ -1,0 +1,3 @@
+WuiTimePickerElement	value
+WuiTimePickerEventMap	type
+defineTimePicker	value

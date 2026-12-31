@@ -41,6 +41,7 @@ export * from "./controllers/splitter";
 export * from "./controllers/stepper";
 export * from "./controllers/tabs";
 export * from "./controllers/textarea";
+export * from "./controllers/time-picker";
 export * from "./controllers/toast";
 export * from "./controllers/toggle-group";
 export * from "./controllers/tooltip";

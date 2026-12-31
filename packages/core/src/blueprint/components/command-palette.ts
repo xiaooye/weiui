@@ -15,10 +15,12 @@ import {
   el,
   element,
   empty,
+  eq,
   fallback,
   fixed,
   from,
   get,
+  icon as glyph,
   item,
   method,
   not,
@@ -34,7 +36,8 @@ import {
 import { shortcutHint } from "./shared";
 
 const label = (entry: string) => get(get(item(entry), "item"), "label");
-const shortcut = (entry: string) => get(get(item(entry), "item"), "shortcut");
+const shortcut = (entry: string) => call("getShortcut", get(item(entry), "index"));
+const reason = (entry: string) => call("getDisabledReason", get(item(entry), "index"));
 const icon = (entry: string) => get(get(item(entry), "item"), "icon");
 const loadingLabel = fallback(prop("loadingLabel"), string("commandPalette", "loading"));
 
@@ -45,6 +48,10 @@ export const commandPalette = blueprint({
   typeArguments: { Item: "CommandPaletteItem<Content>" },
   options: {
     open: asModel({ current: call("isOpen") }),
+    query: asModel({ current: call("getQuery") }),
+    embedded: asProp(),
+    hotkey: asProp(),
+    numbered: asProp(),
     items: asProp({ required: true }),
     onSelect: asProp(),
     filter: asProp(),
@@ -75,6 +82,14 @@ export const commandPalette = blueprint({
           type: "string",
           description: "What the list reads when no command matches. Default: the strings table's.",
         },
+        closable: {
+          type: "boolean",
+          description: "A button beside the search field closes it, for a thumb.",
+        },
+        showStatus: {
+          type: "boolean",
+          description: "A line under the list says what Enter would run, and the keys.",
+        },
         loadingLabel: {
           type: "string",
           description: "What it says while `loading`. Default: the strings table's.",
@@ -86,7 +101,9 @@ export const commandPalette = blueprint({
       // the page (a press on it is reported as one outside, below), and the palette moves to the end
       // of the page.
       // Not modal: a popover, the page behind usable and scrolling, focus free to leave.
+      // Embedded, there is no layer: it stands where it is written.
       layer: {
+        open: and(call("isOpen"), not(call("isEmbedded"))),
         modal: call("isModal"),
         lockScroll: call("isModal"),
         dismiss: method("close"),
@@ -134,6 +151,13 @@ export const commandPalette = blueprint({
               on: { input: call("setQuery", targetValue) },
               children: [],
             }),
+            when(prop("closable"), [
+              el("button", {
+                part: "close",
+                class: ["wui-command__close"],
+                children: [glyph("close")],
+              }),
+            ]),
           ],
         }),
         el("div", {
@@ -178,8 +202,18 @@ export const commandPalette = blueprint({
                                 class: ["wui-command__item-label"],
                                 children: [text(label("entry"))],
                               }),
+                              when(not(eq(reason("entry"), "")), [
+                                el("span", {
+                                  part: "reason",
+                                  args: [get(item("entry"), "index")],
+                                  class: ["wui-command__item-reason"],
+                                  children: [text(reason("entry"))],
+                                }),
+                              ]),
                               // Said as the option's key shortcut; its name is its label.
-                              shortcutHint("wui-command__item-shortcut", shortcut("entry")),
+                              when(not(eq(shortcut("entry"), "")), [
+                                shortcutHint("wui-command__item-shortcut", shortcut("entry")),
+                              ]),
                             ],
                           }),
                         ],
@@ -193,6 +227,13 @@ export const commandPalette = blueprint({
             ]),
           ],
         }),
+        when(and(prop("showStatus"), not(eq(call("getStatusText"), ""))), [
+          el("div", {
+            part: "status",
+            class: ["wui-command__status"],
+            children: [text(call("getStatusText"))],
+          }),
+        ]),
         // The loading status and the empty state sit beside the listbox, not in it: a listbox holds
         // options only.
         when(prop("loading"), [

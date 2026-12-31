@@ -19,7 +19,6 @@ import {
   type Controller,
   compareDays,
   fieldValue,
-  isSameDay,
   type Live,
   live,
   prevent,
@@ -28,6 +27,8 @@ import {
 
 /** `"single"` chooses one day; `"range"` chooses a span of days, by a click on each end. */
 export type CalendarMode = "single" | "range";
+/** What is chosen: a day, or a whole month, which its first day stands for. */
+export type CalendarGranularity = "day" | "month";
 /** A day of the week as `Date.prototype.getDay()` counts them: 0 is Sunday. */
 export type CalendarWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 /** A span of days by its two ends, first and last. An end not chosen yet is `null`. */
@@ -60,6 +61,11 @@ export interface CalendarOptions extends LocalizedOptions<CalendarStrings> {
   id: string;
   /** @remarks Whether one date or a start and end date can be selected.  @default "single" */
   mode?: Live<CalendarMode>;
+  /**
+   * @remarks `month`: the grid has the twelve months of a year, and what is chosen is a month, as
+   * its first day.  @default "day"
+   */
+  granularity?: Live<CalendarGranularity>;
   /** The chosen day at first, when the calendar holds it itself. */
   defaultValue?: Date | null;
   /**
@@ -72,8 +78,13 @@ export interface CalendarOptions extends LocalizedOptions<CalendarStrings> {
   onValueChange?: (date: Date) => void;
   /** The owner's span, in range mode, for an owner that holds it itself. */
   range?: () => CalendarRange | undefined;
-  /** Called with a span once both of its ends are chosen, first to last: the consumer's to keep. */
-  onRangeChange?: (range: [Date, Date]) => void;
+  /**
+   * Called with a span once both of its ends are chosen, first to last: the consumer's to keep.
+   * With `openEnded`, also with a span of one end, the other `null`.
+   */
+  onRangeChange?: (range: CalendarRange) => void;
+  /** A span may have one end only: the first choice is reported at once. @default false */
+  openEnded?: Live<boolean>;
   /** The earliest day that can be chosen. Its time of day does not count. */
   min?: Live<Date | undefined>;
   /** The latest day that can be chosen. Its time of day does not count. */
@@ -86,7 +97,10 @@ export interface CalendarOptions extends LocalizedOptions<CalendarStrings> {
   firstDayOfWeek?: Live<CalendarWeekday>;
   /** Names the calendar. @default the strings table's `calendar.label` */
   label?: Live<string | undefined>;
-  /** The first and the last year the year choice offers. @default 50 years either side of the year on show */
+  /**
+   * The first and the last year the year choice offers. @default those of `min` and `max`, and 50
+   * years from the year on show where there is no such bound
+   */
   yearRange?: Live<readonly [number, number] | undefined>;
   /**
    * The header offers the month and the year as two choices (`getMonthSelectProps`,
@@ -154,6 +168,8 @@ export interface CalendarController extends Controller<CalendarState> {
   getMonthLabel(): string;
   getMonthOptions(): readonly CalendarMonthOption[];
   getYearOptions(): readonly number[];
+  /** What a day of the grid shows: its number, or the month's short name. */
+  getDayLabel(date: Date): string;
   getDayState(date: Date): CalendarDayState;
   isDayDisabled(date: Date): boolean;
   /**
@@ -207,10 +223,6 @@ function makeDay(year: number, month: number, day: number): Date {
   return date;
 }
 
-function dayOf(date: Date): Date {
-  return makeDay(date.getFullYear(), date.getMonth(), date.getDate());
-}
-
 function addDays(date: Date, days: number): Date {
   return makeDay(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
@@ -247,6 +259,14 @@ interface KeyFields {
 export function createCalendarController(options: CalendarOptions): CalendarController {
   const ids = createIds("calendar", options.id);
   const mode = () => live(options.mode ?? "single");
+  const byMonth = () => live(options.granularity ?? "day") === "month";
+  // What the grid holds: days, or months by their first day.
+  const dayOf = (date: Date) =>
+    makeDay(date.getFullYear(), date.getMonth(), byMonth() ? 1 : date.getDate());
+  const step = (date: Date, by: number) => (byMonth() ? addMonths(date, by) : addDays(date, by));
+  const compare = (a: Date, b: Date) => compareDays(dayOf(a), dayOf(b));
+  const isSame = (a: Date | null, b: Date | null) =>
+    a === null || b === null ? a === b : compare(a, b) === 0;
   const disabled = () => live(options.disabled ?? false);
   const firstDayOfWeek = () => live(options.firstDayOfWeek ?? 0);
   const text = localizedStrings(calendarStrings, options);
@@ -280,9 +300,9 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
   const isDayDisabled = (date: Date) => {
     if (disabled()) return true;
     const min = live(options.min);
-    if (min !== undefined && compareDays(date, min) < 0) return true;
+    if (min !== undefined && compare(date, min) < 0) return true;
     const max = live(options.max);
-    if (max !== undefined && compareDays(date, max) > 0) return true;
+    if (max !== undefined && compare(date, max) > 0) return true;
     return options.isDateDisabled?.(date) === true;
   };
 
@@ -293,6 +313,10 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
   const tabStop = (): Date | undefined => {
     const { focused, year, month } = store.getState();
     if (!isDayDisabled(focused)) return focused;
+    if (byMonth())
+      return Array.from({ length: 12 }, (_, at) => makeDay(year, at, 1)).find(
+        (first) => !isDayDisabled(first),
+      );
     for (let day = 1; day <= daysInMonth(year, month); day++) {
       const date = makeDay(year, month, day);
       if (!isDayDisabled(date)) return date;
@@ -313,7 +337,7 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
   let followed = options.value?.() ?? null;
   const followValue = (given?: Date | null) => {
     const held = given !== undefined ? given : (options.value?.() ?? null);
-    const same = held === null ? followed === null : followed !== null && isSameDay(held, followed);
+    const same = held === null ? followed === null : followed !== null && isSame(held, followed);
     followed = held;
     if (same || held === null) return;
     const day = dayOf(held);
@@ -337,11 +361,17 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
     // A span begun by its owner — a start and no end yet — is completed by this choice.
     const anchor = store.getState().anchor ?? (start !== null && end === null ? start : null);
     if (anchor === null) {
-      update({ anchor: day, focused: day });
+      const open = live(options.openEnded ?? false);
+      const begun: CalendarRange = [day, null];
+      update({
+        anchor: day,
+        focused: day,
+        ...(open && options.range?.() === undefined ? { range: begun } : {}),
+      });
+      if (open) options.onRangeChange?.(begun);
       return;
     }
-    const span: readonly [Date, Date] =
-      compareDays(anchor, day) <= 0 ? [anchor, day] : [day, anchor];
+    const span: readonly [Date, Date] = compare(anchor, day) <= 0 ? [anchor, day] : [day, anchor];
     update(
       options.range?.() === undefined
         ? { anchor: null, focused: day, range: span }
@@ -354,17 +384,33 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
    * The nearest day that can be chosen, walking from `start` by `step` days: past the bounds, past
    * `stop`, or a year on, there is none.
    */
-  const seek = (start: Date, step: number, stop?: Date): Date | null => {
+  const seek = (start: Date, by: number, stop?: Date): Date | null => {
     const min = live(options.min);
     const max = live(options.max);
-    for (let day = start, walked = 0; walked <= 366; day = addDays(day, step)) {
-      if (stop !== undefined && isSameDay(day, stop)) return null;
+    for (let day = start, walked = 0; walked <= 366; day = step(day, by)) {
+      if (stop !== undefined && isSame(day, stop)) return null;
       if (!isDayDisabled(day)) return day;
-      if (step > 0 && max !== undefined && compareDays(day, max) > 0) return null;
-      if (step < 0 && min !== undefined && compareDays(day, min) < 0) return null;
-      walked += Math.abs(step);
+      if (by > 0 && max !== undefined && compare(day, max) > 0) return null;
+      if (by < 0 && min !== undefined && compare(day, min) < 0) return null;
+      walked += Math.abs(by);
     }
     return null;
+  };
+
+  /** Where a key sends focus among the months, three to a row. */
+  const monthTarget = (event: WeiUIEvent, from: Date, left: () => number) => {
+    const column = from.getMonth() % 3;
+    const moves: Readonly<Record<string, () => Date | null>> = {
+      ArrowLeft: () => seek(addMonths(from, left()), left()),
+      ArrowRight: () => seek(addMonths(from, -left()), -left()),
+      ArrowUp: () => seek(addMonths(from, -3), -3),
+      ArrowDown: () => seek(addMonths(from, 3), 3),
+      Home: () => seek(addMonths(from, -column), 1, from),
+      End: () => seek(addMonths(from, 2 - column), -1, from),
+      PageUp: () => seek(addMonths(from, -12), -1),
+      PageDown: () => seek(addMonths(from, 12), 1),
+    };
+    return moves[event.key ?? ""]?.();
   };
 
   /**
@@ -374,6 +420,7 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
   const keyTarget = (event: WeiUIEvent, from: Date): Date | null | undefined => {
     // The way the left arrow goes: a day back, or, right to left, a day on.
     const left = () => (options.direction?.(event.currentTarget) === "rtl" ? 1 : -1);
+    if (byMonth()) return monthTarget(event, from, left);
     const weekStart = addDays(from, -((from.getDay() - firstDayOfWeek() + 7) % 7));
     const months = (event as WeiUIEvent & KeyFields).shiftKey === true ? 12 : 1;
     switch (event.key) {
@@ -402,17 +449,18 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
 
   // The days' formatter, used 42 times a render, is made when first needed, and again only for
   // another locale.
-  let dayFormat: { locale: string; format: Intl.DateTimeFormat } | undefined;
+  let dayFormat: { key: string; format: Intl.DateTimeFormat } | undefined;
   const dayLabel = (date: Date) => {
     const current = locale();
-    if (dayFormat?.locale !== current)
+    const months = byMonth();
+    const key = `${current} ${months}`;
+    if (dayFormat?.key !== key)
       dayFormat = {
-        locale: current,
+        key,
         format: new Intl.DateTimeFormat(current, {
-          weekday: "long",
           month: "long",
-          day: "numeric",
           year: "numeric",
+          ...(months ? {} : { weekday: "long", day: "numeric" }),
         }),
       };
     return dayFormat.format.format(date);
@@ -431,29 +479,34 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
 
   const getMonthLabel = () => {
     const { year, month } = store.getState();
-    return makeDay(year, month, 1).toLocaleDateString(locale(), { month: "long", year: "numeric" });
+    return makeDay(year, month, 1).toLocaleDateString(locale(), {
+      year: "numeric",
+      ...(byMonth() ? {} : { month: "long" }),
+    });
   };
 
   const getDayState = (date: Date): CalendarDayState => {
     const { year, month } = store.getState();
     const [start, end] = mode() === "range" ? getRange() : [null, null];
     const value = mode() === "single" ? getValue() : null;
-    const rangeStart = start !== null && isSameDay(date, start);
-    const rangeEnd = end !== null && isSameDay(date, end);
+    const rangeStart = start !== null && isSame(date, start);
+    const rangeEnd = end !== null && isSame(date, end);
     const stop = tabStop();
     return {
-      today: isSameDay(date, today()),
-      selected: (value !== null && isSameDay(date, value)) || rangeStart || rangeEnd,
-      outside: date.getFullYear() !== year || date.getMonth() !== month,
+      today: isSame(date, today()),
+      selected: (value !== null && isSame(date, value)) || rangeStart || rangeEnd,
+      outside: date.getFullYear() !== year || (!byMonth() && date.getMonth() !== month),
       disabled: isDayDisabled(date),
+      // A span with one end goes on for ever the other way, where there are such.
       inRange:
-        start !== null &&
-        end !== null &&
-        compareDays(date, start) >= 0 &&
-        compareDays(date, end) <= 0,
+        (live(options.openEnded ?? false)
+          ? start !== null || end !== null
+          : start !== null && end !== null) &&
+        (start === null || compare(date, start) >= 0) &&
+        (end === null || compare(date, end) <= 0),
       rangeStart,
       rangeEnd,
-      focused: stop !== undefined && isSameDay(date, stop),
+      focused: stop !== undefined && isSame(date, stop),
     };
   };
 
@@ -482,11 +535,11 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
 
   const showPreviousMonth = () => {
     const { year, month } = store.getState();
-    showMonth(year, month - 1);
+    showMonth(year, month - (byMonth() ? 12 : 1));
   };
   const showNextMonth = () => {
     const { year, month } = store.getState();
-    showMonth(year, month + 1);
+    showMonth(year, month + (byMonth() ? 12 : 1));
   };
 
   return {
@@ -495,6 +548,11 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
     getRange,
     getWeeks: () => {
       const { year, month } = store.getState();
+      if (byMonth())
+        return Array.from({ length: 4 }, (_, row) => ({
+          key: dayKey(makeDay(year, row * 3, 1)),
+          days: Array.from({ length: 3 }, (_, column) => makeDay(year, row * 3 + column, 1)),
+        }));
       const offset = (makeDay(year, month, 1).getDay() - firstDayOfWeek() + 7) % 7;
       return Array.from({ length: 6 }, (_, row) => {
         const first = 1 - offset + row * 7;
@@ -505,6 +563,7 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
       });
     },
     getWeekdays: () => {
+      if (byMonth()) return [];
       const names = weekdayNames();
       return Array.from({ length: 7 }, (_, column) => {
         const day = ((firstDayOfWeek() + column) % 7) as CalendarWeekday;
@@ -521,9 +580,14 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
     },
     getYearOptions: () => {
       const { year } = store.getState();
-      const [first, last] = live(options.yearRange) ?? [year - 50, year + 50];
+      const [first, last] = live(options.yearRange) ?? [
+        live(options.min)?.getFullYear() ?? year - 50,
+        live(options.max)?.getFullYear() ?? year + 50,
+      ];
       return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => first + index);
     },
+    getDayLabel: (date) =>
+      byMonth() ? date.toLocaleDateString(locale(), { month: "short" }) : String(date.getDate()),
     getDayState,
     isDayDisabled,
     select,
@@ -555,8 +619,13 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
     }),
     getHeaderProps: () => ({ attributes: semanticPart("calendar", "header") }),
     getPreviousTriggerProps: () =>
-      trigger("previousTrigger", text.strings().previousMonth, showPreviousMonth),
-    getNextTriggerProps: () => trigger("nextTrigger", text.strings().nextMonth, showNextMonth),
+      trigger(
+        "previousTrigger",
+        text.strings()[byMonth() ? "previousYear" : "previousMonth"],
+        showPreviousMonth,
+      ),
+    getNextTriggerProps: () =>
+      trigger("nextTrigger", text.strings()[byMonth() ? "nextYear" : "nextMonth"], showNextMonth),
     getTitleProps: () => ({
       attributes: {
         ...semanticPart("calendar", "title"),
@@ -599,6 +668,7 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
       attributes: {
         ...semanticPart("calendar", "grid"),
         role: "grid",
+        "data-granularity": byMonth() ? "month" : undefined,
         ...(live(options.monthChoice ?? false)
           ? { "aria-label": getMonthLabel() }
           : { "aria-labelledby": ids.part("title") }),
@@ -649,7 +719,7 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
           },
           // Focus that arrives by a click or by Tab takes the tab stop along.
           focus: () => {
-            if (!isSameDay(store.getState().focused, date)) update({ focused: dayOf(date) });
+            if (!isSame(store.getState().focused, date)) update({ focused: dayOf(date) });
           },
         },
       };

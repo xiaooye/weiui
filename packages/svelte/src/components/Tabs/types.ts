@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4278dc2d80e99aa9
+// @generated 861cdbcd1e1fd452
 import type { TabsActivationMode, TabsOrientation } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -69,7 +69,12 @@ export interface TabsListProps
 }
 
 export interface TabsTriggerProps
-  extends Omit<SvelteHTMLElements["button"], "children" | "value" | "disabled" | "child"> {
+  extends Omit<
+    SvelteHTMLElements["button"],
+    "children" | "padding" | "value" | "disabled" | "child"
+  > {
+  /** `none`: it has no padding of its own, for content that brings its own. */
+  padding?: "none";
   /** The value of the tab, unique in its tabs. */
   value: string;
   /** @remarks Prevents the tab from receiving focus or being activated. */
@@ -84,7 +89,9 @@ export interface TabsTriggerProps
 }
 
 export interface TabsContentProps
-  extends Omit<SvelteHTMLElements["div"], "children" | "value" | "child"> {
+  extends Omit<SvelteHTMLElements["div"], "children" | "padding" | "value" | "child"> {
+  /** `none`: it has no padding of its own, for content that brings its own. */
+  padding?: "none";
   /** The value of the tab whose panel it is. */
   value: string;
   /** The content. */

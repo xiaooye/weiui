@@ -557,6 +557,13 @@ export const examples: Readonly<Record<string, Child>> = {
     presets: [{ label: "End of March", value: march(31) }],
     $host: { id: "due" },
   }),
+  TimePicker: family("TimePicker", {
+    label: "Starts at",
+    name: "start",
+    clearable: true,
+    value: "14:30",
+    $host: { id: "start" },
+  }),
   ColorPicker: family("ColorPicker", {
     variant: "inline",
     label: "Accent",

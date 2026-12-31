@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated e3ff122c3e94f896
+// @generated 71d5b45ed1974e6e
 "use client";
 import {
   announceOnPage,
@@ -55,12 +55,15 @@ export interface ButtonProps
     | "endIcon"
     | "fullWidth"
     | "iconOnly"
+    | "lines"
     | "loading"
     | "shape"
     | "size"
     | "startIcon"
     | "variant"
   > {
+  /** `1`: its label stays on one line, and ends in an ellipsis where there is no room for it. */
+  lines?: 1;
   /**
    * Its size. Default: its ButtonGroup's, else `md`. `xs` is drawn 32 pixels tall and takes a press
    * over the full target.
@@ -115,6 +118,7 @@ export interface ButtonProps
 export const Button = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>(function Button(
     {
+      lines,
       size,
       disabled = false,
       dim = false,
@@ -187,6 +191,7 @@ export const Button = /* @__PURE__ */ Object.assign(
         sizeValue === "icon" && "wui-button--icon",
         iconOnly && "wui-button--icon-only",
         dot && "wui-button--dotted",
+        lines != null && "wui-truncate",
         buttonVariants.variant[variant],
         buttonVariants.color[color],
         buttonVariants.shape[shape],

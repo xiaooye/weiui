@@ -112,6 +112,7 @@ export const componentCatalog: readonly CatalogEntry[] = [
   entry("ColorPicker", "composite", "C"),
   entry("Calendar", "composite", "C"),
   entry("DatePicker", "composite", "C"),
+  entry("TimePicker", "composite", "C"),
   entry("Sidebar", "composite", "C"),
   entry("SidebarSubMenu", "composite", "C", { component: "sidebar" }),
   entry("Stepper", "composite", "C"),

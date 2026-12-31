@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 4eae61904fd93bce
+// @generated eacc813d066e092d
 import { keepTabInView, type TabsActivationMode, type TabsOrientation } from "@weiui/core";
 import { createTabsController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
@@ -120,6 +120,7 @@ const family: Family = {
               (x.s.p(x.s.r, "variant") as unknown) === "plain"
                 ? "wui-tabs__trigger--plain"
                 : undefined,
+              (x.p("padding") as unknown) === "none" ? "wui-p-0" : undefined,
             ]);
           },
           (pl: Place) => {
@@ -127,7 +128,7 @@ const family: Family = {
           },
         );
       },
-      p: { value: [2], disabled: [1, false] },
+      p: { padding: [2], value: [2], disabled: [1, false] },
       b: [
         [checks, { c: { name: "TabsTrigger", visible: "TabsTrigger" } }],
         [unique, ["Tabs", "TabsTrigger"]],
@@ -148,6 +149,7 @@ const family: Family = {
               (x.s.p(x.s.r, "variant") as unknown) === "plain"
                 ? "wui-tabs__content--plain"
                 : undefined,
+              (x.p("padding") as unknown) === "none" ? "wui-p-0" : undefined,
             ]);
           },
           (pl: Place) => {
@@ -155,7 +157,7 @@ const family: Family = {
           },
         );
       },
-      p: { value: [2] },
+      p: { padding: [2], value: [2] },
       sl: { default: [["div", "content", 1]] },
     },
   },

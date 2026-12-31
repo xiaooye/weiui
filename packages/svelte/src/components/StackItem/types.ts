@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stack-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9df06b0e510cc000
+// @generated 3fca8385ec91c340
 import type { StackItemAt } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -68,10 +68,10 @@ export interface StackItemProps
     | "last baseline";
   /**
    * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
-   * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
-   * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
-   * comes from the next smaller one, then from the component's own props. It may set all of its
-   * props, and `basis` to any CSS size (`"20rem"`).
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+   * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+   * leaves unset comes from the next smaller one, then from the component's own props. It may set
+   * all of its props, and `basis` to any CSS size (`"20rem"`).
    */
   at?: StackItemAt;
   /** The content. */

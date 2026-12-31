@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 140ff8c9825cb5e1
+// @generated 55df35037e252559
 import { afterExit, dialogStrings, keepShellDock, watchSheetDrag } from "@weiui/core";
 import { createDialogController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -81,6 +81,7 @@ const family: Family = {
               [
                 "wui-dialog__content",
                 (x.p("tone") as unknown) === "dark" ? "dark" : undefined,
+                (x.p("padding") as unknown) === "none" ? "wui-p-0" : undefined,
                 (
                   {
                     sm: "wui-dialog__content--sm",
@@ -103,6 +104,7 @@ const family: Family = {
         );
       },
       p: {
+        padding: [2],
         tone: [2],
         keepDock: [1, false],
         swipeable: [1, true],

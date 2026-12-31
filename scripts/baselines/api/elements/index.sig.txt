@@ -1,7 +1,22 @@
+AppShellPartName	type AppShellPartName = keyof typeof SHELL_PARTS
+At	type At<P> = { readonly [Size in RoomSize]?: Readonly<Partial<P>>; }
+GridAt	type GridAt = At<GapAndPadding & { columns: number; templateColumns: string; templateRows: string; justifyItems: Position; alignItems: Position; justifyContent: Distribution | "stretch"; }>
+GridItemAt	type GridItemAt = At<{ column: string; row: string; columnSpan: number; rowSpan: number; justifySelf: Position | "auto"; alignSelf: Position | "auto"; }>
 MotionPresenceElement	interface MotionPresenceElement extends HTMLElement
 MotionPresenceElement.motionOptions	motionOptions: PresenceMotionOptions
 MotionPresenceElement.present	present: boolean
 MotionPresenceElement.target	target: HTMLElement | null
+ROOM_SIZES	const ROOM_SIZES: {…}
+ROOM_SIZES."2xl"	readonly "2xl": 1536
+ROOM_SIZES."3xl"	readonly "3xl": 2048
+ROOM_SIZES.lg	readonly lg: 1024
+ROOM_SIZES.md	readonly md: 768
+ROOM_SIZES.sm	readonly sm: 640
+ROOM_SIZES.xl	readonly xl: 1280
+ROOM_SIZES.xs	readonly xs: 400
+RoomSize	type RoomSize = keyof typeof ROOM_SIZES
+StackAt	type StackAt = At<GapAndPadding & { direction: "row" | "row-reverse" | "column" | "column-reverse"; wrap: "nowrap" | "wrap" | "wrap-reverse"; alignItems: FlexPosition; justifyContent: Distribution | "flex-start" | "flex-end"; }>
+StackItemAt	type StackItemAt = At<{ grow: number; shrink: number; basis: SpacingStep | "auto" | "content" | (string & {}); alignSelf: FlexPosition | "auto"; }>
 WuiAccordionElement	class WuiAccordionElement extends WuiElement<WuiAccordionEventMap>
 WuiAccordionElement.family	static readonly family: Family
 WuiAccordionElement.type	type: AccordionType
@@ -17,6 +32,7 @@ WuiAlertEventMap.dismiss	dismiss: CustomEvent<unknown>
 WuiAppBarElement	class WuiAppBarElement extends WuiVisualElement
 WuiAppBarElement.color	color: "surface" | "primary" | "transparent"
 WuiAppBarElement.family	static readonly family: VisualFamily
+WuiAppBarElement.padding	padding: "none" | undefined
 WuiAppBarElement.position	position: "static" | "sticky" | "fixed"
 WuiAppShellElement	class WuiAppShellElement extends WuiElement<WuiAppShellEventMap>
 WuiAppShellElement.breakpoints	breakpoints: Partial<AppShellBreakpoints> | undefined
@@ -107,6 +123,7 @@ WuiButtonElement.dot	dot: boolean
 WuiButtonElement.family	static readonly family: Family
 WuiButtonElement.fullWidth	fullWidth: boolean
 WuiButtonElement.iconOnly	iconOnly: boolean
+WuiButtonElement.lines	lines: 1 | undefined
 WuiButtonElement.loading	loading: boolean | undefined
 WuiButtonElement.shape	shape: "box" | "round"
 WuiButtonElement.size	size: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon" | undefined
@@ -122,6 +139,7 @@ WuiCalendarElement.autoFocus	autoFocus: boolean
 WuiCalendarElement.disabled	disabled: boolean
 WuiCalendarElement.family	static readonly family: Family
 WuiCalendarElement.firstDayOfWeek	firstDayOfWeek: CalendarWeekday
+WuiCalendarElement.granularity	granularity: CalendarGranularity
 WuiCalendarElement.isDateDisabled	isDateDisabled: ((date: Date) => boolean) | undefined
 WuiCalendarElement.label	label: string | undefined
 WuiCalendarElement.locale	locale: string | undefined
@@ -129,7 +147,8 @@ WuiCalendarElement.max	max: Date | undefined
 WuiCalendarElement.min	min: Date | undefined
 WuiCalendarElement.mode	mode: CalendarMode
 WuiCalendarElement.monthChoice	monthChoice: boolean
-WuiCalendarElement.onRangeChange	onRangeChange: ((range: [ Date, Date ]) => void) | undefined
+WuiCalendarElement.onRangeChange	onRangeChange: ((range: CalendarRange) => void) | undefined
+WuiCalendarElement.openEnded	openEnded: boolean
 WuiCalendarElement.range	range: CalendarRange | undefined
 WuiCalendarElement.value	value: Date | null
 WuiCalendarElement.yearRange	yearRange: readonly [ number, number ] | undefined
@@ -138,6 +157,7 @@ WuiCalendarEventMap."value-change"	"value-change": CustomEvent<Date | null>
 WuiCardElement	class WuiCardElement extends WuiVisualElement
 WuiCardElement.family	static readonly family: VisualFamily
 WuiCardElement.flush	flush: boolean | undefined
+WuiCardElement.padding	padding: "none" | 1 | 2 | 3 | 4 | 5 | 6 | 8 | undefined
 WuiCardElement.scheme	scheme: "dark" | undefined
 WuiCardElement.tint	tint: string | undefined
 WuiCardElement.variant	variant: "elevated" | "outlined" | "filled" | "flat"
@@ -152,6 +172,7 @@ WuiCheckboxElement.indeterminate	indeterminate: boolean | undefined
 WuiCheckboxElement.invalid	invalid: boolean | undefined
 WuiCheckboxElement.label	label: string | undefined
 WuiCheckboxElement.size	size: "sm" | "md" | "lg"
+WuiCheckboxElement.wrap	wrap: "anywhere" | "pre-wrap" | undefined
 WuiCheckboxEventMap	interface WuiCheckboxEventMap extends HTMLElementEventMap
 WuiCheckboxEventMap."checked-change"	"checked-change": CustomEvent<boolean>
 WuiChipElement	class WuiChipElement extends WuiElement<WuiChipEventMap>
@@ -199,31 +220,40 @@ WuiComboboxEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEven
 WuiComboboxEventMap."open-change"	"open-change": CustomEvent<boolean>
 WuiComboboxEventMap."value-change"	"value-change": CustomEvent<string>
 WuiCommandPaletteElement	class WuiCommandPaletteElement extends WuiElement<WuiCommandPaletteEventMap>
+WuiCommandPaletteElement.closable	closable: boolean
+WuiCommandPaletteElement.embedded	embedded: boolean
 WuiCommandPaletteElement.emptyText	emptyText: string | undefined
 WuiCommandPaletteElement.family	static readonly family: Family
 WuiCommandPaletteElement.filter	filter: CommandPaletteFilter<CommandPaletteItem<string>> | undefined
+WuiCommandPaletteElement.hotkey	hotkey: string
 WuiCommandPaletteElement.inline	inline: boolean
 WuiCommandPaletteElement.items	items: readonly CommandPaletteItem<string>[]
 WuiCommandPaletteElement.label	label: string | undefined
 WuiCommandPaletteElement.loading	loading: boolean
 WuiCommandPaletteElement.loadingLabel	loadingLabel: string | undefined
 WuiCommandPaletteElement.modal	modal: boolean
+WuiCommandPaletteElement.numbered	numbered: boolean
 WuiCommandPaletteElement.onSelect	onSelect: ((item: CommandPaletteItem<string>) => void) | undefined
 WuiCommandPaletteElement.open	open: boolean
 WuiCommandPaletteElement.placeholder	placeholder: string | undefined
+WuiCommandPaletteElement.query	query: string
 WuiCommandPaletteElement.recent	recent: CommandPaletteRecent | undefined
+WuiCommandPaletteElement.showStatus	showStatus: boolean
 WuiCommandPaletteElement.to	to: string
 WuiCommandPaletteEventMap	interface WuiCommandPaletteEventMap extends HTMLElementEventMap
 WuiCommandPaletteEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiCommandPaletteEventMap."open-change"	"open-change": CustomEvent<boolean>
+WuiCommandPaletteEventMap."query-change"	"query-change": CustomEvent<string>
 WuiContainerElement	class WuiContainerElement extends WuiVisualElement
 WuiContainerElement.family	static readonly family: VisualFamily
 WuiContainerElement.maxWidth	maxWidth: string | undefined
+WuiContainerElement.padding	padding: "none" | undefined
 WuiDatePickerElement	class WuiDatePickerElement extends WuiFormElement<WuiDatePickerEventMap>
 WuiDatePickerElement.clearable	clearable: boolean
 WuiDatePickerElement.disabled	disabled: boolean
 WuiDatePickerElement.family	static readonly family: Family
 WuiDatePickerElement.firstDayOfWeek	firstDayOfWeek: CalendarWeekday
+WuiDatePickerElement.granularity	granularity: CalendarGranularity
 WuiDatePickerElement.isDateDisabled	isDateDisabled: ((date: Date) => boolean) | undefined
 WuiDatePickerElement.label	label: string | undefined
 WuiDatePickerElement.locale	locale: string | undefined
@@ -232,10 +262,12 @@ WuiDatePickerElement.min	min: Date | undefined
 WuiDatePickerElement.mode	mode: CalendarMode
 WuiDatePickerElement.monthChoice	monthChoice: boolean
 WuiDatePickerElement.name	name: string | undefined
-WuiDatePickerElement.onRangeChange	onRangeChange: ((range: [ Date, Date ]) => void) | undefined
+WuiDatePickerElement.onRangeChange	onRangeChange: ((range: CalendarRange) => void) | undefined
+WuiDatePickerElement.openEnded	openEnded: boolean
 WuiDatePickerElement.placeholder	placeholder: string | undefined
 WuiDatePickerElement.presets	presets: readonly DatePickerPreset[] | undefined
 WuiDatePickerElement.range	range: CalendarRange | undefined
+WuiDatePickerElement.readOnly	readOnly: boolean
 WuiDatePickerElement.value	value: Date | null
 WuiDatePickerElement.variant	variant: "trigger" | "input"
 WuiDatePickerEventMap	interface WuiDatePickerEventMap extends HTMLElementEventMap
@@ -314,6 +346,7 @@ WuiFormEventMap	interface WuiFormEventMap extends HTMLElementEventMap
 WuiGridElement	class WuiGridElement extends WuiVisualElement
 WuiGridElement.alignContent	alignContent: "normal" | "start" | "end" | "center" | "stretch" | "space-between" | "space-around" | "space-evenly" | undefined
 WuiGridElement.alignItems	alignItems: "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "baseline" | "first baseline" | "last baseline" | undefined
+WuiGridElement.at	at: GridAt | undefined
 WuiGridElement.autoColumns	autoColumns: string | undefined
 WuiGridElement.autoFlow	autoFlow: "row" | "column" | "dense" | "row dense" | "column dense" | undefined
 WuiGridElement.autoRows	autoRows: string | undefined
@@ -334,6 +367,7 @@ WuiGridElement.templateRows	templateRows: string | undefined
 WuiGridItemElement	class WuiGridItemElement extends WuiVisualElement
 WuiGridItemElement.alignSelf	alignSelf: "auto" | "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "baseline" | "first baseline" | "last baseline" | undefined
 WuiGridItemElement.area	area: string | undefined
+WuiGridItemElement.at	at: GridItemAt | undefined
 WuiGridItemElement.column	column: string | undefined
 WuiGridItemElement.columnSpan	columnSpan: number | undefined
 WuiGridItemElement.family	static readonly family: VisualFamily
@@ -341,10 +375,12 @@ WuiGridItemElement.justifySelf	justifySelf: "auto" | "normal" | "stretch" | "sta
 WuiGridItemElement.row	row: string | undefined
 WuiGridItemElement.rowSpan	rowSpan: number | undefined
 WuiHeadingElement	class WuiHeadingElement extends WuiVisualElement
+WuiHeadingElement.align	align: "start" | "center" | "end" | undefined
 WuiHeadingElement.family	static readonly family: VisualFamily
 WuiHeadingElement.level	level: 1 | 2 | 3 | 4 | 5 | 6
 WuiHeadingElement.lines	lines: number | undefined
 WuiHeadingElement.size	size: 2 | 3 | 4 | 5 | "display" | undefined
+WuiHeadingElement.wrap	wrap: "anywhere" | "pre-wrap" | undefined
 WuiIconTileElement	class WuiIconTileElement extends WuiVisualElement
 WuiIconTileElement.color	color: string | undefined
 WuiIconTileElement.family	static readonly family: VisualFamily
@@ -563,6 +599,7 @@ WuiProseElement.measure	measure: string | number | undefined
 WuiProseElement.onPhrase	onPhrase: ((index: number, phrase: ProsePhrase) => void) | undefined
 WuiProseElement.phrases	phrases: readonly ProsePhrase[] | undefined
 WuiProseElement.size	size: ProseSize
+WuiProseElement.wrap	wrap: "anywhere" | "pre-wrap" | undefined
 WuiProseEventMap	interface WuiProseEventMap extends HTMLElementEventMap
 WuiProseEventMap."phrase-press"	"phrase-press": CustomEvent<{ index: number; } & ProsePhrase>
 WuiRadioGroupElement	class WuiRadioGroupElement extends WuiElement<WuiRadioGroupEventMap>
@@ -711,6 +748,7 @@ WuiSplitterEventMap."sizes-change"	"sizes-change": CustomEvent<readonly number[]
 WuiStackElement	class WuiStackElement extends WuiVisualElement
 WuiStackElement.alignContent	alignContent: "normal" | "start" | "end" | "center" | "flex-start" | "flex-end" | "stretch" | "space-between" | "space-around" | "space-evenly" | undefined
 WuiStackElement.alignItems	alignItems: "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "flex-start" | "flex-end" | "baseline" | "first baseline" | "last baseline" | undefined
+WuiStackElement.at	at: StackAt | undefined
 WuiStackElement.columnGap	columnGap: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
 WuiStackElement.direction	direction: "row" | "row-reverse" | "column" | "column-reverse"
 WuiStackElement.family	static readonly family: VisualFamily
@@ -724,6 +762,7 @@ WuiStackElement.tone	tone: "dark" | undefined
 WuiStackElement.wrap	wrap: "nowrap" | "wrap" | "wrap-reverse"
 WuiStackItemElement	class WuiStackItemElement extends WuiVisualElement
 WuiStackItemElement.alignSelf	alignSelf: "auto" | "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "flex-start" | "flex-end" | "baseline" | "first baseline" | "last baseline" | undefined
+WuiStackItemElement.at	at: StackItemAt | undefined
 WuiStackItemElement.basis	basis: "auto" | "content" | "max-content" | "min-content" | "fit-content" | 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
 WuiStackItemElement.family	static readonly family: VisualFamily
 WuiStackItemElement.grow	grow: number | undefined
@@ -741,6 +780,7 @@ WuiSwitchElement.family	static readonly family: Family
 WuiSwitchElement.invalid	invalid: boolean | undefined
 WuiSwitchElement.label	label: string | undefined
 WuiSwitchElement.size	size: "sm" | "md" | "lg"
+WuiSwitchElement.wrap	wrap: "anywhere" | "pre-wrap" | undefined
 WuiSwitchEventMap	interface WuiSwitchEventMap extends HTMLElementEventMap
 WuiSwitchEventMap."checked-change"	"checked-change": CustomEvent<boolean>
 WuiTabsElement	class WuiTabsElement extends WuiElement<WuiTabsEventMap>
@@ -754,6 +794,7 @@ WuiTabsElement.variant	variant: "segmented" | "plain"
 WuiTabsEventMap	interface WuiTabsEventMap extends HTMLElementEventMap
 WuiTabsEventMap."value-change"	"value-change": CustomEvent<string>
 WuiTextElement	class WuiTextElement extends WuiVisualElement
+WuiTextElement.align	align: "start" | "center" | "end" | undefined
 WuiTextElement.as	as: "p" | "span" | "div"
 WuiTextElement.color	color: "foreground" | "muted" | "primary" | "destructive" | "success" | "warning"
 WuiTextElement.family	static readonly family: VisualFamily
@@ -763,6 +804,7 @@ WuiTextElement.numeric	numeric: boolean | undefined
 WuiTextElement.size	size: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "4xl"
 WuiTextElement.textFocus	textFocus: boolean | undefined
 WuiTextElement.weight	weight: "regular" | "medium" | "semibold" | "bold" | undefined
+WuiTextElement.wrap	wrap: "anywhere" | "pre-wrap" | undefined
 WuiTextareaElement	class WuiTextareaElement extends WuiElement<WuiTextareaEventMap>
 WuiTextareaElement.autosize	autosize: boolean
 WuiTextareaElement.disabled	disabled: boolean | undefined
@@ -777,6 +819,22 @@ WuiTextareaElement.value	value: string
 WuiTextareaElement.variant	variant: "field" | "bare"
 WuiTextareaEventMap	interface WuiTextareaEventMap extends HTMLElementEventMap
 WuiTextareaEventMap."value-change"	"value-change": CustomEvent<string>
+WuiTimePickerElement	class WuiTimePickerElement extends WuiFormElement<WuiTimePickerEventMap>
+WuiTimePickerElement.clearable	clearable: boolean
+WuiTimePickerElement.disabled	disabled: boolean
+WuiTimePickerElement.family	static readonly family: Family
+WuiTimePickerElement.label	label: string | undefined
+WuiTimePickerElement.locale	locale: string | undefined
+WuiTimePickerElement.max	max: string | undefined
+WuiTimePickerElement.min	min: string | undefined
+WuiTimePickerElement.name	name: string | undefined
+WuiTimePickerElement.placeholder	placeholder: string | undefined
+WuiTimePickerElement.readOnly	readOnly: boolean
+WuiTimePickerElement.required	required: boolean
+WuiTimePickerElement.step	step: number
+WuiTimePickerElement.value	value: string | null
+WuiTimePickerEventMap	interface WuiTimePickerEventMap extends HTMLElementEventMap
+WuiTimePickerEventMap."value-change"	"value-change": CustomEvent<string | null>
 WuiTimelineElement	class WuiTimelineElement extends WuiElement<WuiTimelineEventMap>
 WuiTimelineElement.family	static readonly family: Family
 WuiTimelineElement.mode	mode: "default" | "alternate" | "left" | "right"
@@ -874,8 +932,11 @@ WuiVirtualListElement.overscan	overscan: number
 WuiVirtualListElement.rowGap	rowGap: number | undefined
 WuiVirtualListElement.scrollToKey	scrollToKey(...given: Parameters<VirtualListController["scrollToKey"]>): void
 WuiVirtualListEventMap	interface WuiVirtualListEventMap extends HTMLElementEventMap
+WuiVirtualListEventMap.reachEnd	reachEnd: CustomEvent<unknown>
 WuiVisuallyHiddenElement	class WuiVisuallyHiddenElement extends WuiVisualElement
 WuiVisuallyHiddenElement.family	static readonly family: VisualFamily
+appShellPart	function appShellPart(name: AppShellPartName, root?: ParentNode): HTMLElement | null
+appShellParts	function appShellParts(name: AppShellPartName, root?: ParentNode): HTMLElement[]
 connectDefaults	function connectDefaults(root: Element | ShadowRoot): () => void
 defineAccordion	function defineAccordion(): void
 defineAlert	function defineAlert(): void
@@ -925,6 +986,7 @@ defineListGroup	function defineListGroup(): void
 defineListItem	function defineListItem(): void
 defineMenu	function defineMenu(): void
 defineMotionPresence	function defineMotionPresence(registry?: CustomElementRegistry): void
+defineMotionShift	function defineMotionShift(registry?: CustomElementRegistry): void
 defineMultiSelect	function defineMultiSelect(): void
 definePagination	function definePagination(): void
 definePopover	function definePopover(): void
@@ -951,6 +1013,7 @@ defineSwitch	function defineSwitch(): void
 defineTabs	function defineTabs(): void
 defineText	function defineText(): void
 defineTextarea	function defineTextarea(): void
+defineTimePicker	function defineTimePicker(): void
 defineTimeline	function defineTimeline(): void
 defineToast	function defineToast(): void
 defineToaster	function defineToaster(): void
@@ -1034,6 +1097,7 @@ elementTags.Switch	readonly Switch: "wui-switch"
 elementTags.Tabs	readonly Tabs: "wui-tabs"
 elementTags.Text	readonly Text: "wui-text"
 elementTags.Textarea	readonly Textarea: "wui-textarea"
+elementTags.TimePicker	readonly TimePicker: "wui-time-picker"
 elementTags.Timeline	readonly Timeline: "wui-timeline"
 elementTags.Toast	readonly Toast: "wui-toast"
 elementTags.Toaster	readonly Toaster: "wui-toaster"
@@ -1044,12 +1108,16 @@ elementTags.Transfer	readonly Transfer: "wui-transfer"
 elementTags.TreeView	readonly TreeView: "wui-tree-view"
 elementTags.VirtualList	readonly VirtualList: "wui-virtual-list"
 elementTags.VisuallyHidden	readonly VisuallyHidden: "wui-visually-hidden"
+imagePart	function imagePart(node: Element, part: "frame" | "picture"): HTMLElement | null
+scrollViewportOf	function scrollViewportOf(node: Element): HTMLElement | null
+sheetDrag	function sheetDrag(node: Element): number
 internal:AccordionType	as in core/index.sig.txt
 internal:AlertVariant	as in core/index.sig.txt
 internal:AppShellBreakpoints	as in core/index.sig.txt
 internal:AppShellLayout	as in core/index.sig.txt
 internal:AppShellWidths	as in core/index.sig.txt
 internal:Base	const internal:Base: typeof HTMLElement
+internal:CalendarGranularity	as in core/index.sig.txt
 internal:CalendarMode	as in core/index.sig.txt
 internal:CalendarRange	as in core/index.sig.txt
 internal:CalendarWeekday	as in core/index.sig.txt
@@ -1059,6 +1127,7 @@ internal:CommandPaletteFilter	as in core/index.sig.txt
 internal:CommandPaletteItem	as in core/index.sig.txt
 internal:CommandPaletteRecent	as in core/index.sig.txt
 internal:DatePickerPreset	as in core/index.sig.txt
+internal:Distribution	as in core/index.sig.txt
 internal:DrawerDragFrom	as in core/index.sig.txt
 internal:DrawerSide	as in core/index.sig.txt
 internal:DrawerSnap	as in core/index.sig.txt
@@ -1078,19 +1147,23 @@ internal:Family.pre	readonly pre?: (s: State) => void
 internal:Family.root	readonly root: Part
 internal:Family.t	readonly t: string
 internal:FileRejection	as in core/index.sig.txt
+internal:FlexPosition	as in core/index.sig.txt
 internal:FormFirstCheck	as in core/index.sig.txt
 internal:FormOutput	as in core/index.sig.txt
+internal:GapAndPadding	as in core/index.sig.txt
 internal:ImageFit	as in core/index.sig.txt
 internal:InputPurpose	as in core/index.sig.txt
 internal:ListItemAction	as in core/index.sig.txt
 internal:ListboxFilter	as in core/index.sig.txt
 internal:MultiSelectOption	as in core/index.sig.txt
 internal:OtpPattern	as in core/index.sig.txt
+internal:Position	as in core/index.sig.txt
 internal:PresenceMotionOptions	as in core/motion-dom.sig.txt
 internal:ProsePhrase	as in core/index.sig.txt
 internal:ProseSize	as in core/index.sig.txt
 internal:RadioGroupOrientation	as in core/index.sig.txt
 internal:RowKey	as in core/index.sig.txt
+internal:SHELL_PARTS	as in core/index.sig.txt
 internal:ScrollAxis	as in core/index.sig.txt
 internal:ScrollFollow	as in core/index.sig.txt
 internal:ScrollPlace	as in core/index.sig.txt
@@ -1100,6 +1173,7 @@ internal:SliderSegment	as in core/index.sig.txt
 internal:SliderValue	as in core/index.sig.txt
 internal:SliderVariant	as in core/index.sig.txt
 internal:SpacingInset	as in core/index.sig.txt
+internal:SpacingStep	as in core/index.sig.txt
 internal:SpeedDialDirection	as in core/index.sig.txt
 internal:SpeedDialTriggerMode	as in core/index.sig.txt
 internal:SplitterOrientation	as in core/index.sig.txt
@@ -1210,7 +1284,7 @@ internal:State.rl	rl(n: Inst, again: boolean): void
 internal:State.set	set(name: string, value: unknown): void
 internal:State.u	u(): void
 internal:State.y	readonly y: Set<{ on(): void; off(): void; }>
-internal:VisualProp	type internal:VisualProp = readonly [ kind: 1 | 2 | 4 | 6 | 12, absent?: unknown ]
+internal:VisualProp	type internal:VisualProp = readonly [ kind: 1 | 2 | 4 | 6 | 12 | 16, absent?: unknown ]
 internal:VisualRender	type internal:VisualRender = (node: HTMLElement, host: never) => void
 internal:X	class X
 internal:X.at	at(items: ReadonlyMap<string, unknown>): X

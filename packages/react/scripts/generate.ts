@@ -137,6 +137,7 @@ const PILOT = [
   "Slider",
   "Calendar",
   "DatePicker",
+  "TimePicker",
   "TreeView",
   "PromptSuggestions",
   "PromptInput",

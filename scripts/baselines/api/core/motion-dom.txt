@@ -3,7 +3,9 @@ MotionLayoutSnapshot	type
 PresenceMotionOptions	type
 captureMotionLayout	value
 createPresenceMotion	value
+createShift	value
 inheritMotionMode	value
 playMotionLayout	value
 readMotionMode	value
 watchMotionMode	value
+watchShift	value

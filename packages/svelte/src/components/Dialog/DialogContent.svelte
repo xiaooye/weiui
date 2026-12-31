@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated cdc57d16edfd6f96 -->
+<!-- @generated 07115ea0a6c1747c -->
 <script lang="ts">
 import {
   afterExit,
@@ -25,6 +25,7 @@ import { DialogContext } from "./context.ts";
 import { type DialogContentProps } from "./types.ts";
 
 let {
+  padding,
   tone,
   keepDock = false,
   swipeable = true,
@@ -119,6 +120,7 @@ contentElement = null;
 }), class: [
   "wui-dialog__content",
   (tone === "dark") && "dark",
+  (padding === "none") && "wui-p-0",
   variants.size[size],
   variants.placement[placement],
   className,
@@ -132,6 +134,7 @@ contentElement = null;
     class={[
       "wui-dialog__content",
       (tone === "dark") && "dark",
+      (padding === "none") && "wui-p-0",
       variants.size[size],
       variants.placement[placement],
       className,

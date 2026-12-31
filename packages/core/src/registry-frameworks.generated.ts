@@ -63,6 +63,7 @@ export const componentFrameworks: Readonly<
   ColorPicker: { react: true, vue: true, svelte: true, elements: true },
   Calendar: { react: true, vue: true, svelte: true, elements: true },
   DatePicker: { react: true, vue: true, svelte: true, elements: true },
+  TimePicker: { react: true, vue: true, svelte: true, elements: true },
   Sidebar: { react: true, vue: true, svelte: true, elements: true },
   SidebarSubMenu: { react: true, vue: true, svelte: true, elements: true },
   Stepper: { react: true, vue: true, svelte: true, elements: true },

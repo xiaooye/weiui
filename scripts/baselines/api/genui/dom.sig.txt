@@ -1,0 +1,17 @@
+MountedView	interface MountedView
+MountedView.destroy	destroy(): void
+MountedView.update	update(): void
+ViewChild	type ViewChild = ViewNode | string | number | null | undefined | false | readonly ViewChild[]
+ViewMotion	type ViewMotion = Pick<PresenceMotionOptions, "preset" | "direction" | "speed" | "easing" | "appear"> & {…}
+ViewMotion.stagger	readonly stagger?: number
+ViewNode	interface ViewNode
+ViewNode.children	readonly children: readonly Placed[]
+ViewNode.props	readonly props: Readonly<Record<string, unknown>>
+ViewNode.tag	readonly tag: string
+h	function h(tag: string, props?: Readonly<Record<string, unknown>> | null, ...children: readonly ViewChild[]): ViewNode
+mount	function mount(target: Element, view: () => ViewChild): MountedView
+toNode	const toNode: (view: ViewNode, page?: Document) => Element
+internal:Placed	interface Placed
+internal:Placed.id	readonly id: string
+internal:Placed.view	readonly view: ViewNode | string
+internal:PresenceMotionOptions	as in core/motion-dom.sig.txt

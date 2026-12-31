@@ -97,6 +97,13 @@
   .wui-calendar__day-btn[data-today] {
     border: 1px solid var(--wui-color-primary);
   }
+  /* A year's months, three to a row. */
+  .wui-calendar__grid[data-granularity="month"] .wui-calendar__day-btn {
+    max-inline-size: none;
+    min-block-size: max(var(--wui-size-target), 2.75rem);
+    aspect-ratio: auto;
+    font-size: var(--wui-font-size-sm);
+  }
   /* A day of the month before or after: told apart by the muted text color alone, which holds its
      contrast (a fade would take it under). */
   .wui-calendar__day-btn[data-outside] {

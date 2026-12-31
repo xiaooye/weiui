@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/grid-item.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 52681c32940aae34
+// @generated 93b50cea2617c86a
 "use client";
 import { atLine, atSizes, atValue, type GridItemAt, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -84,10 +84,10 @@ export interface GridItemProps
     | "last baseline";
   /**
    * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
-   * drawer, or `data-wui-room`; the window outside them): `sm` from 640px, `md` 768, `lg` 1024,
-   * `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset comes
-   * from the next smaller one, then from the component's own props. It may set all of its props but
-   * `area`.
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg`
+   * 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+   * comes from the next smaller one, then from the component's own props. It may set all of its
+   * props but `area`.
    */
   at?: GridItemAt;
   /** Content placed in this grid cell or spanned grid area. */

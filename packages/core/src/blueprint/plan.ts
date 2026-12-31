@@ -2044,9 +2044,15 @@ export function partChecks(plan: ComponentPlan, part: PartPlan): PartDiagnostics
   if (["AutoComplete", "MultiSelect", "TreeView", "CommandPalette"].includes(part.name))
     checks.name = part.name;
   if (
-    ["AutoComplete", "DatePicker", "InputNumber", "FileUpload", "MultiSelect", "Slider"].includes(
-      part.name,
-    )
+    [
+      "AutoComplete",
+      "DatePicker",
+      "InputNumber",
+      "FileUpload",
+      "MultiSelect",
+      "Slider",
+      "TimePicker",
+    ].includes(part.name)
   )
     checks.label = part.name;
   if (part.name === "SelectTrigger") {

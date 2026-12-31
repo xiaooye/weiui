@@ -25,6 +25,7 @@ import {
   when,
 } from "../format";
 import { formAnchor, formAnchorEffect, formValidity } from "./form-values";
+import { settingProps, wrapClasses } from "./shared";
 
 const described = or(slotted("description"), defined(prop("description")));
 /** What the radio says of itself to Core, besides its value. */
@@ -94,6 +95,7 @@ export const radioGroup = blueprint({
           type: "string",
           description: "The visible label; the default slot can stand in for it.",
         },
+        wrap: settingProps.wrap,
         description: {
           type: "string",
           description:
@@ -122,7 +124,7 @@ export const radioGroup = blueprint({
               el("label", {
                 part: "label",
                 args: radio,
-                class: ["wui-radio__label"],
+                class: ["wui-radio__label", ...wrapClasses],
                 children: [slot({ fallback: [text(prop("label"))] })],
               }),
             ]),

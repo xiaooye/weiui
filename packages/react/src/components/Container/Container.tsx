@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/container.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 153855482f326211
+// @generated fed8862dbcb7a280
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -8,7 +8,9 @@ import { cn } from "../../utils/cn";
 
 /** Centres its content and bounds its width. */
 export interface ContainerProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "maxWidth"> {
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "maxWidth" | "padding"> {
+  /** `none`: it has no padding of its own, for content that brings its own. */
+  padding?: "none";
   /** Its greatest inline size: any CSS length ("80ch", "1200px"). */
   maxWidth?: string;
   /** Content constrained to the container's configured maximum width. */
@@ -23,14 +25,14 @@ export interface ContainerProps
 /** Centres its content and bounds its width. */
 export const Container = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, ContainerProps>(function Container(
-    { maxWidth, asChild = false, children, className, style, ...rest },
+    { padding, maxWidth, asChild = false, children, className, style, ...rest },
     ref,
   ) {
     const elementProps = {
       ...semanticPart("container", "root"),
       ...rest,
       style: { ...style, ...(maxWidth === undefined ? {} : { maxInlineSize: maxWidth }) },
-      className: cn("wui-container", className),
+      className: cn("wui-container", padding === "none" && "wui-p-0", className),
     } as const;
     return asChild ? (
       <Slot ref={ref} {...elementProps}>

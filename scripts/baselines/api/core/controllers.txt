@@ -27,6 +27,7 @@ AutocompleteOptions	type
 COLOR_PICKER_FORMATS	value
 CalendarController	type
 CalendarDayState	type
+CalendarGranularity	type
 CalendarMode	type
 CalendarMonthOption	type
 CalendarOptions	type
@@ -230,6 +231,11 @@ TextareaFit	type
 TextareaMetrics	type
 TextareaOptions	type
 TextareaState	type
+TimePickerChoice	type
+TimePickerController	type
+TimePickerOptions	type
+TimePickerState	type
+TimePickerUnit	type
 ToastAction	type
 ToastController	type
 ToastEntry	type
@@ -327,6 +333,7 @@ createSwipeDismissController	value
 createSwitchController	value
 createTabsController	value
 createTextareaController	value
+createTimePickerController	value
 createToastController	value
 createToastQueue	value
 createToasterController	value

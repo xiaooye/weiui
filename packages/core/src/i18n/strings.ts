@@ -57,6 +57,8 @@ export interface CalendarStrings {
   readonly label: string;
   readonly previousMonth: string;
   readonly nextMonth: string;
+  readonly previousYear: string;
+  readonly nextYear: string;
   readonly selectMonth: string;
   readonly selectYear: string;
 }
@@ -102,6 +104,9 @@ export interface CommandPaletteStrings {
   readonly loading: string;
   /** The heading of the recently run commands. */
   readonly recent: string;
+  readonly close: string;
+  /** The line under the list: the command Enter runs, and the keys. */
+  readonly status: (command: string) => string;
 }
 
 export interface DataTableStrings {
@@ -133,6 +138,21 @@ export interface DatePickerStrings {
   /** The popup that holds the calendar. */
   readonly dialog: string;
   readonly presets: string;
+  /** The same two where a month is chosen (`granularity="month"`). */
+  readonly monthPlaceholder: string;
+  readonly monthDialog: string;
+  /** A span with a start and no end, and the other way round (`openEnded`). */
+  readonly rangeFrom: (date: string) => string;
+  readonly rangeUntil: (date: string) => string;
+}
+
+export interface TimePickerStrings {
+  readonly placeholder: string;
+  readonly clear: string;
+  /** The button that opens the lists, and the popup that holds them. */
+  readonly dialog: string;
+  readonly hours: string;
+  readonly minutes: string;
 }
 
 export interface DialogStrings {
@@ -384,6 +404,7 @@ export interface WeiStrings {
   readonly commandPalette: CommandPaletteStrings;
   readonly dataTable: DataTableStrings;
   readonly datePicker: DatePickerStrings;
+  readonly timePicker: TimePickerStrings;
   readonly dialog: DialogStrings;
   readonly drawer: DrawerStrings;
   readonly editor: EditorStrings;
@@ -462,6 +483,8 @@ export const calendarStrings: CalendarStrings = {
   label: "Calendar",
   previousMonth: "Previous month",
   nextMonth: "Next month",
+  previousYear: "Previous year",
+  nextYear: "Next year",
   selectMonth: "Select month",
   selectYear: "Select year",
 };
@@ -500,6 +523,8 @@ export const commandPaletteStrings: CommandPaletteStrings = {
   empty: "No results found.",
   loading: "Loading…",
   recent: "Recent",
+  close: "Close",
+  status: (command) => `${command} · ↑ ↓ to choose, Enter to run`,
 };
 
 export const dataTableStrings: DataTableStrings = {
@@ -530,6 +555,18 @@ export const datePickerStrings: DatePickerStrings = {
   clear: "Clear date",
   dialog: "Choose date",
   presets: "Presets",
+  monthPlaceholder: "Select month…",
+  monthDialog: "Choose month",
+  rangeFrom: (date) => `From ${date}`,
+  rangeUntil: (date) => `Until ${date}`,
+};
+
+export const timePickerStrings: TimePickerStrings = {
+  placeholder: "Select time…",
+  clear: "Clear time",
+  dialog: "Choose time",
+  hours: "Hour",
+  minutes: "Minute",
 };
 
 export const dialogStrings: DialogStrings = { close: "Close" };
@@ -767,6 +804,7 @@ export const coreStrings: WeiCoreStrings = {
   commandPalette: commandPaletteStrings,
   dataTable: dataTableStrings,
   datePicker: datePickerStrings,
+  timePicker: timePickerStrings,
   dialog: dialogStrings,
   drawer: drawerStrings,
   editor: editorStrings,

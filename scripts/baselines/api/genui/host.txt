@@ -1,0 +1,9 @@
+AT_PROPS	value
+MOTION_WORDS	value
+ROOM_SIZE_NAMES	value
+RoomSize	type
+VIEW_EVENTS	value
+VIEW_LIMITS	value
+ViewCatalogOptions	type
+createViewCatalog	value
+viewCatalogData	value

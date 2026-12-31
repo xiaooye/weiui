@@ -144,6 +144,7 @@ AppShellPaneOptions	interface AppShellPaneOptions
 AppShellPaneOptions.kind	kind: AppShellPaneKind
 AppShellPaneOptions.label	label?: string
 AppShellPaneOptions.level	level: 1 | 2
+AppShellPartName	type AppShellPartName = keyof typeof SHELL_PARTS
 AppShellState	interface AppShellState
 AppShellState.actions	actions: boolean
 AppShellState.bar	bar: boolean
@@ -175,6 +176,7 @@ AppShellWidths	interface AppShellWidths<Value = number>
 AppShellWidths.main	main: Value
 AppShellWidths.pane	pane: Value
 AppShellWidths.window	window: Value
+At	type At<P> = { readonly [Size in RoomSize]?: Readonly<Partial<P>>; }
 AutocompleteController	type AutocompleteController = ComboboxController
 AutocompleteOptions	type AutocompleteOptions = Omit<ComboboxOptions, "component">
 AvatarStrings	interface AvatarStrings
@@ -190,6 +192,7 @@ CalendarController.applyFocus	applyFocus(element: unknown): void
 CalendarController.focusDay	focusDay(date: Date): void
 CalendarController.followValue	followValue(held?: Date | null): void
 CalendarController.getCellProps	getCellProps(date: Date): WeiDOMProps
+CalendarController.getDayLabel	getDayLabel(date: Date): string
 CalendarController.getDayProps	getDayProps(date: Date): WeiDOMProps
 CalendarController.getDayState	getDayState(date: Date): CalendarDayState
 CalendarController.getGridProps	getGridProps(): WeiDOMProps
@@ -222,6 +225,7 @@ CalendarDayState.rangeEnd	rangeEnd: boolean
 CalendarDayState.rangeStart	rangeStart: boolean
 CalendarDayState.selected	selected: boolean
 CalendarDayState.today	today: boolean
+CalendarGranularity	type CalendarGranularity = "day" | "month"
 CalendarMode	type CalendarMode = "single" | "range"
 CalendarMonthOption	interface CalendarMonthOption
 CalendarMonthOption.label	label: string
@@ -232,6 +236,7 @@ CalendarOptions.defaultValue	defaultValue?: Date | null
 CalendarOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
 CalendarOptions.disabled	disabled?: Live<boolean>
 CalendarOptions.firstDayOfWeek	firstDayOfWeek?: Live<CalendarWeekday>
+CalendarOptions.granularity	granularity?: Live<CalendarGranularity>
 CalendarOptions.id	id: string
 CalendarOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
 CalendarOptions.label	label?: Live<string | undefined>
@@ -239,8 +244,9 @@ CalendarOptions.max	max?: Live<Date | undefined>
 CalendarOptions.min	min?: Live<Date | undefined>
 CalendarOptions.mode	mode?: Live<CalendarMode>
 CalendarOptions.monthChoice	monthChoice?: Live<boolean>
-CalendarOptions.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+CalendarOptions.onRangeChange	onRangeChange?: (range: CalendarRange) => void
 CalendarOptions.onValueChange	onValueChange?: (date: Date) => void
+CalendarOptions.openEnded	openEnded?: Live<boolean>
 CalendarOptions.range	range?: () => CalendarRange | undefined
 CalendarOptions.today	today?: () => Date
 CalendarOptions.value	value?: () => Date | null | undefined
@@ -257,7 +263,9 @@ CalendarState.year	year: number
 CalendarStrings	interface CalendarStrings
 CalendarStrings.label	readonly label: string
 CalendarStrings.nextMonth	readonly nextMonth: string
+CalendarStrings.nextYear	readonly nextYear: string
 CalendarStrings.previousMonth	readonly previousMonth: string
+CalendarStrings.previousYear	readonly previousYear: string
 CalendarStrings.selectMonth	readonly selectMonth: string
 CalendarStrings.selectYear	readonly selectYear: string
 CalendarWeek	interface CalendarWeek
@@ -427,7 +435,9 @@ ComboboxStrings.loading	readonly loading: string
 ComboboxStrings.toggle	readonly toggle: string
 CommandPaletteController	interface CommandPaletteController<Item extends CommandPaletteItem = CommandPaletteItem> extends Controller<CommandPaletteState>
 CommandPaletteController.close	close(): void
+CommandPaletteController.getCloseProps	getCloseProps(): WeiDOMProps
 CommandPaletteController.getContentProps	getContentProps(): WeiDOMProps
+CommandPaletteController.getDisabledReason	getDisabledReason(index: number): string
 CommandPaletteController.getEmptyProps	getEmptyProps(): WeiDOMProps
 CommandPaletteController.getGroupLabelProps	getGroupLabelProps(group: CommandPaletteGroup<Item>): WeiDOMProps
 CommandPaletteController.getGroupProps	getGroupProps(group: CommandPaletteGroup<Item>): WeiDOMProps
@@ -438,8 +448,14 @@ CommandPaletteController.getItems	getItems(): readonly Item[]
 CommandPaletteController.getListProps	getListProps(): WeiDOMProps
 CommandPaletteController.getLoadingProps	getLoadingProps(): WeiDOMProps
 CommandPaletteController.getOverlayProps	getOverlayProps(): WeiDOMProps
+CommandPaletteController.getQuery	getQuery(): string
+CommandPaletteController.getReasonProps	getReasonProps(index: number): WeiDOMProps
+CommandPaletteController.getShortcut	getShortcut(index: number): string
+CommandPaletteController.getStatusProps	getStatusProps(): WeiDOMProps
+CommandPaletteController.getStatusText	getStatusText(): string
 CommandPaletteController.highlight	highlight(index: number): void
 CommandPaletteController.interactOutside	interactOutside(event?: WeiUIEvent, onInteractOutside?: (event: WeiUIEvent) => void): void
+CommandPaletteController.isEmbedded	isEmbedded(): boolean
 CommandPaletteController.isModal	isModal(): boolean
 CommandPaletteController.isOpen	isOpen(): boolean
 CommandPaletteController.open	open(): void
@@ -457,6 +473,7 @@ CommandPaletteGroup.label	label: string | undefined
 CommandPaletteGroup.recent	recent: boolean
 CommandPaletteItem	interface CommandPaletteItem<Icon = unknown>
 CommandPaletteItem.disabled	disabled?: boolean
+CommandPaletteItem.disabledReason	disabledReason?: string
 CommandPaletteItem.group	group?: string
 CommandPaletteItem.icon	icon?: Icon
 CommandPaletteItem.id	id: string
@@ -464,17 +481,23 @@ CommandPaletteItem.label	label: string
 CommandPaletteItem.onSelect	onSelect?: () => void
 CommandPaletteItem.shortcut	shortcut?: string
 CommandPaletteOptions	interface CommandPaletteOptions<Item extends CommandPaletteItem = CommandPaletteItem> extends LocalizedOptions<CommandPaletteStrings>
+CommandPaletteOptions.defaultQuery	defaultQuery?: string
+CommandPaletteOptions.embedded	embedded?: Live<boolean>
 CommandPaletteOptions.filter	filter?: () => CommandPaletteFilter<Item> | undefined
+CommandPaletteOptions.hotkey	hotkey?: Live<string | undefined>
 CommandPaletteOptions.id	id: string
 CommandPaletteOptions.items	items: Live<readonly Item[]>
 CommandPaletteOptions.label	label?: Live<string | undefined>
 CommandPaletteOptions.loading	loading?: Live<boolean>
 CommandPaletteOptions.modal	modal?: Live<boolean | undefined>
+CommandPaletteOptions.numbered	numbered?: Live<boolean>
 CommandPaletteOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+CommandPaletteOptions.onQueryChange	onQueryChange?: (query: string) => void
 CommandPaletteOptions.onSelect	onSelect?: (item: Item) => void
 CommandPaletteOptions.open	open?: () => boolean | undefined
 CommandPaletteOptions.outsideInteraction	outsideInteraction?: "overlay" | "reported"
 CommandPaletteOptions.platform	platform?: Live<ShortcutPlatform | undefined>
+CommandPaletteOptions.query	query?: () => string | undefined
 CommandPaletteOptions.recent	recent?: Live<CommandPaletteRecent | undefined>
 CommandPaletteRecent	interface CommandPaletteRecent
 CommandPaletteRecent.read	read(): readonly string[]
@@ -485,11 +508,13 @@ CommandPaletteState.open	open: boolean
 CommandPaletteState.query	query: string
 CommandPaletteState.recent	recent: readonly string[]
 CommandPaletteStrings	interface CommandPaletteStrings
+CommandPaletteStrings.close	readonly close: string
 CommandPaletteStrings.empty	readonly empty: string
 CommandPaletteStrings.label	readonly label: string
 CommandPaletteStrings.loading	readonly loading: string
 CommandPaletteStrings.placeholder	readonly placeholder: string
 CommandPaletteStrings.recent	readonly recent: string
+CommandPaletteStrings.status	readonly status: (command: string) => string
 ComponentAnatomy	interface ComponentAnatomy<Name extends string = string, Part extends string = string>
 ComponentAnatomy.name	readonly name: Name
 ComponentAnatomy.parts	readonly parts: readonly Part[]
@@ -559,7 +584,7 @@ DatePickerController.applyFocus	applyFocus(element: unknown): void
 DatePickerController.canClear	canClear(): boolean
 DatePickerController.choose	choose(date: Date | null): void
 DatePickerController.choosePreset	choosePreset(value: DatePickerPresetValue): void
-DatePickerController.chooseRange	chooseRange(range: readonly [ Date, Date ]): void
+DatePickerController.chooseRange	chooseRange(range: CalendarRange): void
 DatePickerController.clear	clear(): void
 DatePickerController.commitText	commitText(): void
 DatePickerController.format	format(date: Date): string
@@ -567,6 +592,9 @@ DatePickerController.getClearProps	getClearProps(): WeiDOMProps
 DatePickerController.getContentProps	getContentProps(options?: DisclosureContentOptions): WeiDOMProps
 DatePickerController.getHiddenInputProps	getHiddenInputProps(name?: string): WeiDOMProps
 DatePickerController.getInputProps	getInputProps(): WeiDOMProps
+DatePickerController.getOpenDay	getOpenDay(): Date | null
+DatePickerController.getOpenEndLabel	getOpenEndLabel(end: "start" | "end"): string
+DatePickerController.getOpenEndProps	getOpenEndProps(end: "start" | "end"): WeiDOMProps
 DatePickerController.getPlaceholder	getPlaceholder(): string
 DatePickerController.getPresetProps	getPresetProps(value: DatePickerPresetValue): WeiDOMProps
 DatePickerController.getPresetsProps	getPresetsProps(): WeiDOMProps
@@ -585,6 +613,7 @@ DatePickerOptions.clearable	clearable?: Live<boolean>
 DatePickerOptions.defaultValue	defaultValue?: Date | null
 DatePickerOptions.describedBy	describedBy?: Live<string | undefined>
 DatePickerOptions.disabled	disabled?: Live<boolean>
+DatePickerOptions.granularity	granularity?: Live<CalendarGranularity>
 DatePickerOptions.id	id: string
 DatePickerOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
 DatePickerOptions.label	label?: Live<string | undefined>
@@ -592,10 +621,12 @@ DatePickerOptions.labelledBy	labelledBy?: Live<string | undefined>
 DatePickerOptions.max	max?: Live<Date | undefined>
 DatePickerOptions.min	min?: Live<Date | undefined>
 DatePickerOptions.mode	mode?: Live<CalendarMode>
-DatePickerOptions.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+DatePickerOptions.onRangeChange	onRangeChange?: (range: CalendarRange) => void
 DatePickerOptions.onValueChange	onValueChange?: (value: Date | null) => void
+DatePickerOptions.openEnded	openEnded?: Live<boolean>
 DatePickerOptions.placeholder	placeholder?: Live<string | undefined>
 DatePickerOptions.range	range?: () => CalendarRange | undefined
+DatePickerOptions.readOnly	readOnly?: Live<boolean>
 DatePickerOptions.value	value?: () => Date | null | undefined
 DatePickerPreset	interface DatePickerPreset
 DatePickerPreset.label	label: string
@@ -605,13 +636,18 @@ DatePickerState	interface DatePickerState extends DisclosureState
 DatePickerState.calendarEntry	calendarEntry: number
 DatePickerState.draft	draft: DatePickerDraft | null
 DatePickerState.focusPending	focusPending: "calendar" | "control" | null
+DatePickerState.invalid	invalid: boolean
 DatePickerState.range	range: CalendarRange
 DatePickerState.value	value: Date | null
 DatePickerStrings	interface DatePickerStrings
 DatePickerStrings.clear	readonly clear: string
 DatePickerStrings.dialog	readonly dialog: string
+DatePickerStrings.monthDialog	readonly monthDialog: string
+DatePickerStrings.monthPlaceholder	readonly monthPlaceholder: string
 DatePickerStrings.placeholder	readonly placeholder: string
 DatePickerStrings.presets	readonly presets: string
+DatePickerStrings.rangeFrom	readonly rangeFrom: (date: string) => string
+DatePickerStrings.rangeUntil	readonly rangeUntil: (date: string) => string
 DiagnosticCode	type DiagnosticCode = keyof typeof DIAGNOSTIC_CODES
 DiagnosticsConfig	interface DiagnosticsConfig
 DiagnosticsConfig.silence	silence?: boolean | readonly DiagnosticCode[]
@@ -906,6 +942,8 @@ FormValidationState.submitFailed	submitFailed: boolean
 FormValidationState.submitting	submitting: boolean
 FormValues	type FormValues = Record<string, unknown>
 FrameScheduler	type FrameScheduler = (run: () => void) => () => void
+GridAt	type GridAt = At<GapAndPadding & { columns: number; templateColumns: string; templateRows: string; justifyItems: Position; alignItems: Position; justifyContent: Distribution | "stretch"; }>
+GridItemAt	type GridItemAt = At<{ column: string; row: string; columnSpan: number; rowSpan: number; justifySelf: Position | "auto"; alignSelf: Position | "auto"; }>
 HiddenFormControlOptions	interface HiddenFormControlOptions
 HiddenFormControlOptions.component	component: string
 HiddenFormControlOptions.controlId	controlId?: string
@@ -1422,6 +1460,14 @@ ProseState.x	x: number
 ProseState.y	y: number
 ProseStrings	interface ProseStrings
 ProseStrings.selection	readonly selection: string
+ROOM_SIZES	const ROOM_SIZES: {…}
+ROOM_SIZES."2xl"	readonly "2xl": 1536
+ROOM_SIZES."3xl"	readonly "3xl": 2048
+ROOM_SIZES.lg	readonly lg: 1024
+ROOM_SIZES.md	readonly md: 768
+ROOM_SIZES.sm	readonly sm: 640
+ROOM_SIZES.xl	readonly xl: 1280
+ROOM_SIZES.xs	readonly xs: 400
 RadioGroupController	interface RadioGroupController extends Controller<RadioGroupState>
 RadioGroupController.getDescriptionProps	getDescriptionProps(value: string, item?: RadioGroupItemOptions): WeiDOMProps
 RadioGroupController.getItemProps	getItemProps(value: string, item?: RadioGroupItemOptions): WeiDOMProps
@@ -1488,6 +1534,7 @@ RectLike.height	height: number
 RectLike.width	width: number
 RectLike.x	x: number
 RectLike.y	y: number
+RoomSize	type RoomSize = keyof typeof ROOM_SIZES
 RowKey	type RowKey = string | number
 SPACING_STEPS	const SPACING_STEPS: readonly [ 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24 ]
 ScrollAreaController	interface ScrollAreaController extends Controller<ScrollAreaState>
@@ -1794,6 +1841,8 @@ SplitterPoint	type SplitterPoint = Point
 SplitterRect	type SplitterRect = Rect
 SplitterState	interface SplitterState
 SplitterState.sizes	sizes: readonly number[]
+StackAt	type StackAt = At<GapAndPadding & { direction: "row" | "row-reverse" | "column" | "column-reverse"; wrap: "nowrap" | "wrap" | "wrap-reverse"; alignItems: FlexPosition; justifyContent: Distribution | "flex-start" | "flex-end"; }>
+StackItemAt	type StackItemAt = At<{ grow: number; shrink: number; basis: SpacingStep | "auto" | "content" | (string & {}); alignSelf: FlexPosition | "auto"; }>
 StandardSchemaV1	interface StandardSchemaV1<Input = unknown, Output = Input>
 StandardSchemaV1."~standard"	readonly "~standard": StandardSchemaV1.Props<Input, Output>
 StandardSchemaV1#2	namespace StandardSchemaV1
@@ -1902,6 +1951,59 @@ TextareaState	interface TextareaState
 TextareaState.value	value: string
 TextareaStrings	interface TextareaStrings
 TextareaStrings.count	readonly count: (length: number, max: number | undefined, format: WeiFormat) => string
+TimePickerChoice	interface TimePickerChoice
+TimePickerChoice.focused	focused: boolean
+TimePickerChoice.label	label: string
+TimePickerChoice.selected	selected: boolean
+TimePickerChoice.unit	unit: TimePickerUnit
+TimePickerChoice.value	value: number
+TimePickerController	interface TimePickerController extends Controller<TimePickerState>, Omit<DisclosureController, keyof Controller<DisclosureState>>
+TimePickerController.applyFocus	applyFocus(element: unknown): void
+TimePickerController.canClear	canClear(): boolean
+TimePickerController.choose	choose(unit: TimePickerUnit, value: number): void
+TimePickerController.clear	clear(): void
+TimePickerController.commitText	commitText(): void
+TimePickerController.getChoices	getChoices(unit: TimePickerUnit): readonly TimePickerChoice[]
+TimePickerController.getClearProps	getClearProps(): WeiDOMProps
+TimePickerController.getContentProps	getContentProps(options?: DisclosureContentOptions): WeiDOMProps
+TimePickerController.getHiddenInputProps	getHiddenInputProps(name?: string): WeiDOMProps
+TimePickerController.getInputProps	getInputProps(): WeiDOMProps
+TimePickerController.getListProps	getListProps(unit: TimePickerUnit): WeiDOMProps
+TimePickerController.getOptionProps	getOptionProps(choice: TimePickerChoice): WeiDOMProps
+TimePickerController.getPlaceholder	getPlaceholder(): string
+TimePickerController.getRootProps	getRootProps(): WeiDOMProps
+TimePickerController.getText	getText(): string
+TimePickerController.getTriggerProps	getTriggerProps(): WeiDOMProps
+TimePickerController.getValue	getValue(): string | null
+TimePickerController.input	input(text: string): void
+TimePickerController.reset	reset(): void
+TimePickerOptions	interface TimePickerOptions extends LocalizedOptions<TimePickerStrings>
+TimePickerOptions.clearable	clearable?: Live<boolean>
+TimePickerOptions.defaultValue	defaultValue?: string | null
+TimePickerOptions.describedBy	describedBy?: Live<string | undefined>
+TimePickerOptions.disabled	disabled?: Live<boolean>
+TimePickerOptions.id	id: string
+TimePickerOptions.label	label?: Live<string | undefined>
+TimePickerOptions.labelledBy	labelledBy?: Live<string | undefined>
+TimePickerOptions.max	max?: Live<string | undefined>
+TimePickerOptions.min	min?: Live<string | undefined>
+TimePickerOptions.now	now?: () => Date
+TimePickerOptions.onValueChange	onValueChange?: (value: string | null) => void
+TimePickerOptions.placeholder	placeholder?: Live<string | undefined>
+TimePickerOptions.readOnly	readOnly?: Live<boolean>
+TimePickerOptions.step	step?: Live<number | undefined>
+TimePickerOptions.value	value?: () => string | null | undefined
+TimePickerState	interface TimePickerState extends DisclosureState
+TimePickerState.draft	draft: string | null
+TimePickerState.focusPending	focusPending: TimePickerUnit | "control" | null
+TimePickerState.value	value: string | null
+TimePickerStrings	interface TimePickerStrings
+TimePickerStrings.clear	readonly clear: string
+TimePickerStrings.dialog	readonly dialog: string
+TimePickerStrings.hours	readonly hours: string
+TimePickerStrings.minutes	readonly minutes: string
+TimePickerStrings.placeholder	readonly placeholder: string
+TimePickerUnit	type TimePickerUnit = "hour" | "minute"
 ToastAction	interface ToastAction
 ToastAction.label	label: string
 ToastAction.onClick	onClick: () => void
@@ -2174,6 +2276,7 @@ VirtualListOptions.label	label?: Live<string | undefined>
 VirtualListOptions.lanes	lanes?: Live<number | undefined>
 VirtualListOptions.maxLanes	maxLanes?: Live<number | undefined>
 VirtualListOptions.minLaneWidth	minLaneWidth?: Live<number | undefined>
+VirtualListOptions.onReachEnd	onReachEnd?: () => void
 VirtualListOptions.overscan	overscan?: Live<number>
 VirtualListOptions.rowGap	rowGap?: Live<number | undefined>
 VirtualListState	interface VirtualListState
@@ -2248,6 +2351,7 @@ WeiStrings.slider	readonly slider: SliderStrings
 WeiStrings.speedDial	readonly speedDial: SpeedDialStrings
 WeiStrings.spinner	readonly spinner: SpinnerStrings
 WeiStrings.textarea	readonly textarea: TextareaStrings
+WeiStrings.timePicker	readonly timePicker: TimePickerStrings
 WeiStrings.toast	readonly toast: ToastStrings
 WeiStrings.transfer	readonly transfer: TransferStrings
 WeiStrings.treeView	readonly treeView: TreeViewStrings
@@ -2267,14 +2371,14 @@ anatomy."app-shell"	"app-shell": ComponentAnatomy<"app-shell", "root" | "skip" |
 anatomy."app-shell-notice"	"app-shell-notice": ComponentAnatomy<"app-shell-notice", "root" | "body" | "action" | "words">
 anatomy."code-block"	"code-block": ComponentAnatomy<"code-block", "root" | "header" | "language" | "copy" | "wrap" | "code" | "line">
 anatomy."color-picker"	"color-picker": ComponentAnatomy<"color-picker", "root" | "input" | "preview" | "area" | "areaThumb" | "slider" | "formatGroup" | "format" | "liveRegion" | "swatchGroup" | "swatch">
-anatomy."command-palette"	"command-palette": ComponentAnatomy<"command-palette", "root" | "item" | "input" | "empty" | "loading" | "overlay" | "list" | "group" | "groupLabel">
-anatomy."date-picker"	"date-picker": ComponentAnatomy<"date-picker", "root" | "trigger" | "content" | "input" | "hiddenInput" | "clear" | "presets" | "preset">
+anatomy."command-palette"	"command-palette": ComponentAnatomy<"command-palette", "root" | "item" | "close" | "input" | "empty" | "loading" | "reason" | "overlay" | "status" | "list" | "group" | "groupLabel">
+anatomy."date-picker"	"date-picker": ComponentAnatomy<"date-picker", "root" | "trigger" | "content" | "input" | "hiddenInput" | "clear" | "openEnd" | "presets" | "preset">
 anatomy."file-upload"	"file-upload": ComponentAnatomy<"file-upload", "root" | "item" | "input" | "list" | "dropzone" | "remove" | "progress" | "progress-bar" | "errors">
 anatomy."input-number"	"input-number": ComponentAnatomy<"input-number", "root" | "input" | "incrementTrigger" | "decrementTrigger">
 anatomy."input-otp"	"input-otp": ComponentAnatomy<"input-otp", "root" | "separator" | "slot">
 anatomy."list-group"	"list-group": ComponentAnatomy<"list-group", "root" | "label" | "items">
 anatomy."list-item"	"list-item": ComponentAnatomy<"list-item", "root" | "content" | "action" | "link">
-anatomy."message-feedback"	"message-feedback": ComponentAnatomy<"message-feedback", "root" | "up" | "down" | "form" | "reasonLabel" | "reasons" | "reason" | "comment" | "submit" | "thanks">
+anatomy."message-feedback"	"message-feedback": ComponentAnatomy<"message-feedback", "root" | "reason" | "up" | "down" | "form" | "reasonLabel" | "reasons" | "comment" | "submit" | "thanks">
 anatomy."message-list"	"message-list": ComponentAnatomy<"message-list", "root" | "content" | "scroller" | "historyStatus" | "jumpToLatest">
 anatomy."multi-select"	"multi-select": ComponentAnatomy<"multi-select", "root" | "item" | "trigger" | "content" | "input" | "loading" | "groupLabel" | "selectAll" | "create" | "value" | "valueRemove">
 anatomy."prompt-attachments"	"prompt-attachments": ComponentAnatomy<"prompt-attachments", "item" | "input" | "list" | "pick" | "itemName" | "itemProgress" | "itemError" | "itemRetry" | "itemRemove" | "dropOverlay" | "rejections">
@@ -2288,8 +2392,9 @@ anatomy."source-card"	"source-card": ComponentAnatomy<"source-card", "root" | "i
 anatomy."speed-dial"	"speed-dial": ComponentAnatomy<"speed-dial", "root" | "trigger" | "action" | "menu">
 anatomy."streaming-text"	"streaming-text": ComponentAnatomy<"streaming-text", "root" | "newTab" | "link" | "host" | "block" | "image" | "caret">
 anatomy."task-list"	"task-list": ComponentAnatomy<"task-list", "root" | "item" | "header" | "list" | "progress" | "itemIcon" | "heading" | "itemStatus" | "itemTitle" | "itemDetail" | "sublist">
+anatomy."time-picker"	"time-picker": ComponentAnatomy<"time-picker", "root" | "trigger" | "content" | "input" | "hiddenInput" | "list" | "clear" | "option">
 anatomy."toggle-group"	"toggle-group": ComponentAnatomy<"toggle-group", "root" | "item">
-anatomy."tool-call"	"tool-call": ComponentAnatomy<"tool-call", "root" | "trigger" | "content" | "input" | "summary" | "status" | "name" | "statusIcon" | "inputLabel" | "inputValue" | "output" | "outputLabel" | "outputValue" | "truncated" | "showAll" | "approval">
+anatomy."tool-call"	"tool-call": ComponentAnatomy<"tool-call", "root" | "trigger" | "content" | "input" | "status" | "summary" | "name" | "statusIcon" | "inputLabel" | "inputValue" | "output" | "outputLabel" | "outputValue" | "truncated" | "showAll" | "approval">
 anatomy."tree-view"	"tree-view": ComponentAnatomy<"tree-view", "root" | "item" | "trigger" | "indicator" | "checkbox" | "branch">
 anatomy."usage-meter"	"usage-meter": ComponentAnatomy<"usage-meter", "root" | "bar" | "label" | "value" | "track" | "level">
 anatomy."virtual-list"	"virtual-list": ComponentAnatomy<"virtual-list", "root" | "item" | "row">
@@ -2307,7 +2412,7 @@ anatomy.dialog	dialog: ComponentAnatomy<"dialog", "root" | "trigger" | "content"
 anatomy.disclosure	disclosure: ComponentAnatomy<"disclosure", "root" | "trigger" | "content">
 anatomy.drawer	drawer: ComponentAnatomy<"drawer", "root" | "trigger" | "content" | "body" | "close" | "bar" | "title" | "overlay" | "back" | "handle">
 anatomy.field	field: ComponentAnatomy<"field", "root" | "control" | "label" | "description" | "error" | "required" | "success" | "validating">
-anatomy.form	form: ComponentAnatomy<"form", "root" | "summary" | "summaryTitle" | "summaryLink" | "status">
+anatomy.form	form: ComponentAnatomy<"form", "root" | "status" | "summary" | "summaryTitle" | "summaryLink">
 anatomy.image	image: ComponentAnatomy<"image", "root" | "picture" | "fallback" | "retry" | "layer" | "badge">
 anatomy.input	input: ComponentAnatomy<"input", "input" | "group" | "clear" | "reveal" | "count">
 anatomy.menu	menu: ComponentAnatomy<"menu", "root" | "item" | "trigger" | "content" | "title" | "label" | "group" | "separator" | "contextTrigger" | "sheet" | "itemIndicator" | "itemIcon">
@@ -2332,8 +2437,17 @@ anchorAt	function anchorAt(anchor: unknown, at: { readonly x: number; readonly y
 announceFormValue	function announceFormValue(input: unknown): void
 announceOnPage	function announceOnPage(document: Document, text: string, priority?: LivePriority): void
 appShellAround	function appShellAround(node: Element | null | undefined): AppShellController | undefined
+appShellPart	function appShellPart(name: AppShellPartName, root?: ParentNode): HTMLElement | null
+appShellParts	function appShellParts(name: AppShellPartName, root?: ParentNode): HTMLElement[]
 appShellStrings	const appShellStrings: AppShellStrings
 ariaKeyShortcuts	function ariaKeyShortcuts(shortcut: string, platform: ShortcutPlatform): string
+atGap	function atGap(at: AnyAt, axis: "rowGap" | "columnGap", own: Value, gap: Value): string | undefined
+atInset	function atInset(at: AnyAt, name: "paddingInline" | "paddingBlock", own: SpacingInset | null | undefined): string | undefined
+atLine	function atLine(at: AnyAt, axis: "column" | "row", line: string | null | undefined, span: number | null | undefined, area?: string | null): string | undefined
+atNumber	function atNumber(at: AnyAt, name: string, own: number | null | undefined, initial: string): string | number | undefined
+atSizes	function atSizes(at: AnyAt): string | undefined
+atTracks	function atTracks(at: AnyAt, axis: "columns" | "rows", template: string | null | undefined, count: number | null | undefined): string | undefined
+atValue	function atValue(at: AnyAt, name: string, own: Value, initial: string): string | undefined
 avatarStrings	const avatarStrings: AvatarStrings
 bottomNavStrings	const bottomNavStrings: BottomNavStrings
 breadcrumbStrings	const breadcrumbStrings: BreadcrumbStrings
@@ -2407,6 +2521,7 @@ createSwipeDismissController	function createSwipeDismissController(options: Swip
 createSwitchController	function createSwitchController(options: Omit<ChoiceOptions, "component">): ChoiceController
 createTabsController	function createTabsController(options: TabsOptions): TabsController
 createTextareaController	function createTextareaController(options?: TextareaOptions): TextareaController
+createTimePickerController	function createTimePickerController(options: TimePickerOptions): TimePickerController
 createToastController	function createToastController(options: ToastOptions): ToastController
 createToastQueue	function createToastQueue<Toast extends ToastEntry = ToastEntry>(options?: ToastQueueOptions): ToastQueue<Toast>
 createToasterController	function createToasterController<Content = string>(options?: ToasterOptions): ToasterController<Content>
@@ -2464,6 +2579,7 @@ hexToHsv	function hexToHsv(hex: string): HsvColor | undefined
 hexToRgb	function hexToRgb(hex: string): [ number, number, number ] | undefined
 hsvToHex	function hsvToHex(h: number, s: number, v: number): string
 imageNameOf	function imageNameOf(name: string, direction: "horizontal" | "vertical"): string
+imagePart	function imagePart(node: Element, part: "frame" | "picture"): HTMLElement | null
 imageStrings	const imageStrings: ImageStrings
 imageToneOf	function imageToneOf(name: string): number
 inGroupOrder	function inGroupOrder<Item extends CollectionItem>(items: readonly Item[]): Item[]
@@ -2549,8 +2665,10 @@ rgbToHsl	function rgbToHsl(r: number, g: number, b: number): [ number, number, n
 sameCollectionItems	function sameCollectionItems(left: readonly CollectionItem[], right: readonly CollectionItem[]): boolean
 sayInRegion	function sayInRegion(region: LiveRegionElement | null | undefined, text: string): () => void
 scrollAreaStrings	const scrollAreaStrings: ScrollAreaStrings
+scrollViewportOf	function scrollViewportOf(node: Element): HTMLElement | null
 selectStrings	const selectStrings: SelectStrings
 semanticPart	function semanticPart(component: string, part: string, options?: SemanticPartOptions): Record<string, WeiAttributeValue>
+sheetDrag	function sheetDrag(node: Element): number
 showOverlay	function showOverlay(content: HTMLElement, options?: OverlayOptions): () => void
 showUnanchoredOverlay	function showUnanchoredOverlay(content: HTMLElement, options?: UnanchoredOverlayOptions): () => void
 sidebarStrings	const sidebarStrings: SidebarStrings
@@ -2565,6 +2683,7 @@ tabStopBeside	function tabStopBeside(element: Element): HTMLElement | null
 textContentOf	function textContentOf(element: { textContent: string | null; } | null | undefined): string
 textValueOf	const textValueOf: (target: unknown) => string | undefined
 textareaStrings	const textareaStrings: TextareaStrings
+timePickerStrings	const timePickerStrings: TimePickerStrings
 toast	const toast: ShowToast<unknown>
 toastPlace	function toastPlace(viewport: Element): HTMLElement | undefined
 toastQueue	const toastQueue: ToastQueue<PageToast<unknown>>
@@ -2585,6 +2704,7 @@ watchFormReset	function watchFormReset(element: Element | null | undefined, onRe
 watchOutsidePress	function watchOutsidePress(document: Document, options: OutsidePressOptions): () => void
 watchSheetDrag	function watchSheetDrag(sheet: unknown, onDismiss: () => void, { by, takes }?: Partial<Pick<SheetPull, "by" | "takes">>): () => void
 internal:AiStrings	as in core/ai.sig.txt
+internal:AnyAt	type internal:AnyAt = At<object> | null | undefined
 internal:ControlLike	interface ControlLike
 internal:ControlLike.checked	checked?: boolean
 internal:ControlLike.disabled	disabled?: boolean
@@ -2605,10 +2725,18 @@ internal:ControlLike.validationMessage	validationMessage?: string
 internal:ControlLike.validity	validity?: Partial<Record<keyof ValidityState, boolean>>
 internal:ControlLike.value	value?: unknown
 internal:ControlLike.willValidate	willValidate?: boolean
+internal:Distribution	type internal:Distribution = "normal" | "start" | "end" | "center" | "space-between" | "space-around" | "space-evenly"
 internal:EnvironmentFacts	as in core/environment.sig.txt
 internal:FailureResult	interface FailureResult
 internal:FailureResult.issues	readonly issues: ReadonlyArray<Issue>
 internal:Fields	type internal:Fields = typeof componentVariantValues
+internal:FlexPosition	type internal:FlexPosition = Position | "flex-start" | "flex-end"
+internal:GapAndPadding	interface GapAndPadding
+internal:GapAndPadding.columnGap	columnGap: SpacingStep
+internal:GapAndPadding.gap	gap: SpacingStep
+internal:GapAndPadding.paddingBlock	paddingBlock: SpacingInset
+internal:GapAndPadding.paddingInline	paddingInline: SpacingInset
+internal:GapAndPadding.rowGap	rowGap: SpacingStep
 internal:Issue	interface Issue
 internal:Issue.message	readonly message: string
 internal:Issue.path	readonly path?: ReadonlyArray<PropertyKey | PathSegment> | undefined
@@ -2620,6 +2748,7 @@ internal:PathSegment.key	readonly key: PropertyKey
 internal:Point	interface Point
 internal:Point.x	x: number
 internal:Point.y	y: number
+internal:Position	type internal:Position = "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "baseline" | "first baseline" | "last baseline"
 internal:PressLike	interface PressLike
 internal:PressLike.clientX	clientX?: unknown
 internal:PressLike.clientY	clientY?: unknown
@@ -2641,6 +2770,13 @@ internal:RowsStand.lanes	readonly lanes: ReadonlyMap<RowKey, number>
 internal:RowsStand.layout	readonly layout: RowsLayout
 internal:RowsStand.sizes	readonly sizes: ReadonlyMap<RowKey, number>
 internal:RowsStand.width	readonly width: number
+internal:SHELL_PARTS	const internal:SHELL_PARTS: {…}
+internal:SHELL_PARTS.bar	readonly bar: "bar"
+internal:SHELL_PARTS.dock	readonly dock: "dock"
+internal:SHELL_PARTS.main	readonly main: "main"
+internal:SHELL_PARTS.nav	readonly nav: "nav"
+internal:SHELL_PARTS.navItems	readonly navItems: "navItems"
+internal:SHELL_PARTS.pane	readonly pane: "pane"
 internal:Scheduler	as in core/ai.sig.txt
 internal:SheetPull	interface SheetPull extends Pick<PullHandlers, "takes">
 internal:SheetPull.by	by?: HTMLElement
@@ -2652,6 +2788,7 @@ internal:SuccessResult.value	readonly value: Output
 internal:Types	interface Types<Input = unknown, Output = Input>
 internal:Types.input	readonly input: Input
 internal:Types.output	readonly output: Output
+internal:Value	type internal:Value = string | number | null | undefined
 internal:workflowCatalog	as in core/registry__workflows.sig.txt
 internal:FormLike	interface FormLike
 internal:FormLike.elements	elements: ArrayLike<ControlLike>

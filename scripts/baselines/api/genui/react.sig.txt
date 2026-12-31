@@ -7,6 +7,7 @@ Adapter.uses	readonly uses: readonly string[]
 AdapterProps	interface AdapterProps
 AdapterProps.C	readonly C: Readonly<ComponentMap>
 AdapterProps.attrs	readonly attrs: NodeAttrs
+AdapterProps.blocks	readonly blocks?: Readonly<Record<string, AnyComponent>> | undefined
 AdapterProps.checkForm	readonly checkForm: () => FormCheck
 AdapterProps.children	readonly children: ReactNode
 AdapterProps.container	readonly container: HTMLElement | null | undefined
@@ -21,6 +22,7 @@ AdapterProps.locale	readonly locale: string
 AdapterProps.node	readonly node: GenNode
 AdapterProps.onlyChild	readonly onlyChild: ReactNode
 AdapterProps.props	readonly props: Readonly<Record<string, JsonValue>>
+AdapterProps.rows	readonly rows?: Rows | undefined
 AdapterProps.slots	readonly slots: Readonly<Record<string, ReactNode>>
 AdapterProps.state	readonly state: NodeState | undefined
 AnyComponent	type AnyComponent = ComponentType<never>
@@ -75,3 +77,7 @@ internal:JsonValue	as in genui/index.sig.txt
 internal:NodeAttrs	interface NodeAttrs
 internal:NodeAttrs.[`data-${string}` | `aria-${string}`]	readonly [attribute: `data-${string}` | `aria-${string}`]: string | undefined
 internal:NodeAttrs.style	readonly style?: CSSProperties
+internal:Rows	interface Rows
+internal:Rows.draw	readonly draw: (index: number) => ReactNode
+internal:Rows.empty	readonly empty: ReactNode
+internal:Rows.keys	readonly keys: readonly string[]

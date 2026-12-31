@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/prose.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 25b31e59db6c69b2
+// @generated 1570cf0606f2e4b8
 "use client";
 import {
   cssLength,
@@ -41,6 +41,7 @@ export interface ProseProps
     | "phrases"
     | "selection"
     | "size"
+    | "wrap"
   > {
   /**
    * The words to mark, as the sentence being read aloud: `from` one character up to another,
@@ -58,6 +59,11 @@ export interface ProseProps
    * in it: give those who use one a button that does the same.
    */
   onPhrase?: (index: number, phrase: ProsePhrase) => void;
+  /**
+   * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file
+   * name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+   */
+  wrap?: "anywhere" | "pre-wrap";
   /** Font family for the article. Unset: inherit the surrounding typeface. */
   fontFamily?: "sans" | "serif" | "mono" | "display";
   /** Line height from the type scale. Unset: follow size and indent. */
@@ -95,6 +101,7 @@ export const Prose = /* @__PURE__ */ Object.assign(
       mark,
       phrases,
       onPhrase,
+      wrap,
       fontFamily,
       leading,
       size = "base",
@@ -140,6 +147,8 @@ export const Prose = /* @__PURE__ */ Object.assign(
             size === "base" && "wui-prose--base",
             size === "xl" && "wui-prose--xl",
             indent && "wui-prose--indent",
+            wrap === "anywhere" && "wui-wrap-anywhere",
+            wrap === "pre-wrap" && "wui-wrap-pre",
             measure != null && "wui-prose--measure",
             fontFamily != null && fontFamily !== undefined && `wui-prose--font-${fontFamily}`,
             leading != null && leading !== undefined && `wui-prose--leading-${leading}`,
