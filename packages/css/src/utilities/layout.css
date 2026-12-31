@@ -11,6 +11,9 @@
   wui-tree-view,
   wui-breadcrumb,
   wui-code-block,
+  wui-comment-thread,
+  wui-sparkline,
+  wui-time-picker,
   wui-textarea {
     display: block;
   }

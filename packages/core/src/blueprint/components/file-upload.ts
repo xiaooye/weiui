@@ -125,6 +125,8 @@ export const fileUpload = blueprint({
               children: [text(fallback(dropzoneLabel, string("fileUpload", "dropzone")))],
             }),
             when(defined(prop("hint")), [
+              // Between the two in the text as well, as in the name they make together.
+              " ",
               el("span", { class: ["wui-file-upload__hint"], children: [text(prop("hint"))] }),
             ]),
           ],

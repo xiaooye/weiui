@@ -119,7 +119,9 @@
   }
   .wui-hero-card > .wui-hero-card__title {
     grid-row: 3;
-    margin: 0;
+    /* Its lines are lower than its letters are tall: the last one keeps room for theirs. */
+    margin: 0 0 -0.1em;
+    padding-block-end: 0.1em;
     font-size: clamp(1.625rem, 1.1rem + 2.6cqi, 5.5rem);
     font-weight: var(--wui-font-weight-bold);
     line-height: 1.12;

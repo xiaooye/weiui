@@ -8,13 +8,51 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    /* A place without a height shows as one: never a page as tall as the book. */
+    /* Never a page as tall as the book: where nothing gives it a height, this one. */
     contain: size;
+    contain-intrinsic-block-size: min(70svh, 40rem);
     inline-size: 100%;
     font-family: var(--wui-paged-text-font, inherit);
     font-size: var(--wui-paged-text-size, 1.125rem);
     line-height: var(--wui-paged-text-leading, 1.75);
     color: var(--wui-color-foreground);
+  }
+  /* What hands on a height of its own leaves nothing to add to it: a low window stays the limit. */
+  :is(.wui-app-shell__main, .wui-app-shell__pane-body)
+    .wui-paged-text:where(
+      :not(
+        :is(.wui-app-shell__main, .wui-app-shell__pane-body)
+          :not(
+            .wui-stack,
+            .wui-grid,
+            .wui-tabs--plain,
+            .wui-tabs__content--plain,
+            wui-stack,
+            wui-grid,
+            wui-tabs,
+            wui-scroll-area
+          )
+          *
+      )
+    ),
+  .wui-dialog__content--screen
+    .wui-paged-text:where(
+      :not(
+        .wui-dialog__content--screen
+          :not(
+            .wui-stack,
+            .wui-grid,
+            .wui-tabs--plain,
+            .wui-tabs__content--plain,
+            wui-stack,
+            wui-grid,
+            wui-tabs,
+            wui-scroll-area
+          )
+          *
+      )
+    ) {
+    contain-intrinsic-block-size: none;
   }
   .wui-paged-text:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -78,6 +116,18 @@
     text-spacing-trim: trim-start;
     hanging-punctuation: allow-end;
     hyphens: auto;
+  }
+  /* Pages follow each other to the right, whatever way the page around them is written; each
+     paragraph goes its own way. */
+  .wui-paged-text:not([data-layout="scroll"]) .wui-paged-text__content {
+    direction: ltr;
+  }
+  .wui-paged-text:not([data-layout="scroll"]) .wui-paged-text__content > * {
+    unicode-bidi: plaintext;
+  }
+  /* On a page that is not open: nothing to see, and still there to be read out. */
+  .wui-paged-text__content > [data-away] {
+    clip-path: inset(50%);
   }
   .wui-paged-text__block {
     margin: 0;
@@ -258,13 +308,16 @@
   }
   .wui-reader-progress__words {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--wui-spacing-4);
+    column-gap: var(--wui-spacing-4);
+    min-inline-size: 0;
     padding-inline: var(--wui-spacing-4);
     font-variant-numeric: tabular-nums;
   }
+  /* In a line with the others while it has room for a few words, else on one of its own. */
   .wui-reader-progress__chapter {
-    flex: 1;
+    flex: 1 1 min(100%, 8em);
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -272,7 +325,8 @@
   }
   .wui-reader-progress__remaining,
   .wui-reader-progress__share {
-    flex: none;
+    flex: 0 1 auto;
+    min-inline-size: 0;
   }
   .wui-reader-progress[data-pulled] .wui-reader-progress__chapter,
   .wui-reader-progress[data-pulled] .wui-reader-progress__share {

@@ -382,9 +382,40 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
       if (element) element.style.transform = `translateX(${row.left * view.width}px)`;
     }
   };
+  /** What `show` last showed. */
+  let shown = "";
+  /**
+   * Marks what stands on other pages of the chapter as out of sight. While a page moves, those
+   * beside it are seen. Looks at the page before anything is written, and only as this changes.
+   */
+  const show = (still: boolean) => {
+    const content = contentOf(at);
+    const key = `${at}:${page}:${still}`;
+    if (!content || isScroll() || view.width === 0 || key === shown) return;
+    shown = key;
+    const all = [...content.children];
+    const start = content.getBoundingClientRect().left;
+    const from = start + (still ? page : page - 1) * view.width + 1;
+    const to = start + (still ? page + 1 : page + 2) * view.width - 1;
+    const first = firstWhere(
+      all.length,
+      (index) => (all[index]?.getBoundingClientRect().right ?? 0) > from,
+    );
+    const end = firstWhere(
+      all.length,
+      (index) => (all[index]?.getBoundingClientRect().left ?? 0) >= to,
+    );
+    for (const each of find("track")?.querySelectorAll("[data-away]") ?? [])
+      if (!content.contains(each)) each.removeAttribute("data-away");
+    all.forEach((each, index) => {
+      const away = index < first || index >= end;
+      if (away !== each.hasAttribute("data-away")) each.toggleAttribute("data-away", away);
+    });
+  };
   const draw = (glide = false) => {
     const track = find("track");
     if (!track) return;
+    show(!glide && along === 0);
     if (glide && !isCalm()) track.setAttribute("data-glide", "");
     else track.removeAttribute("data-glide");
     const left = ((rows.get(at)?.left ?? 0) + page) * view.width;
@@ -591,6 +622,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     clearTimeout(resting);
     resting = undefined;
     if (!root) return;
+    show(along === 0);
     stand();
     tell();
     // Only now the chapter after the next one is rendered, and one far behind goes: not while a page
@@ -694,12 +726,15 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
       held = undefined;
     }
     stands = isScroll();
+    shown = "";
     const first = getAll()[at];
     if (!place && first) place = { chapter: first.id };
     if (isScroll()) {
       // Left from its pages.
       const track = find("track");
       if (track?.style.transform) track.style.transform = "";
+      for (const each of track?.querySelectorAll("[data-away]") ?? [])
+        each.removeAttribute("data-away");
       for (const index of [at - 1, at, at + 1]) {
         const element = elementOf(index);
         if (element?.style.transform) element.style.transform = "";

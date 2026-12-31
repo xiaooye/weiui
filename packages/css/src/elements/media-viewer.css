@@ -10,12 +10,50 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    /* As large as its place, and never as its strip. */
+    /* As large as its place, and never as its strip; where nothing gives it a height, this one. */
     contain: size;
+    contain-intrinsic-block-size: min(70svh, 40rem);
     inline-size: 100%;
     overflow: clip;
     color: oklch(1 0 0);
     color-scheme: dark;
+  }
+  /* What hands on a height of its own leaves nothing to add to it: a low window stays the limit. */
+  :is(.wui-app-shell__main, .wui-app-shell__pane-body)
+    .wui-media-viewer:where(
+      :not(
+        :is(.wui-app-shell__main, .wui-app-shell__pane-body)
+          :not(
+            .wui-stack,
+            .wui-grid,
+            .wui-tabs--plain,
+            .wui-tabs__content--plain,
+            wui-stack,
+            wui-grid,
+            wui-tabs,
+            wui-scroll-area
+          )
+          *
+      )
+    ),
+  .wui-dialog__content--screen
+    .wui-media-viewer:where(
+      :not(
+        .wui-dialog__content--screen
+          :not(
+            .wui-stack,
+            .wui-grid,
+            .wui-tabs--plain,
+            .wui-tabs__content--plain,
+            wui-stack,
+            wui-grid,
+            wui-tabs,
+            wui-scroll-area
+          )
+          *
+      )
+    ) {
+    contain-intrinsic-block-size: none;
   }
   .wui-media-viewer:focus {
     outline: none;
@@ -295,9 +333,11 @@
       background-color: oklch(1 0 0 / 0.16);
     }
   }
+  /* White with black inside it: one of them stands out from any picture. */
   .wui-media-viewer :is(button, input):focus-visible {
     outline: 3px solid oklch(1 0 0);
     outline-offset: -3px;
+    box-shadow: inset 0 0 0 5px oklch(0 0 0 / 0.8);
   }
   .wui-media-viewer__stage:focus-visible {
     outline: 3px solid oklch(1 0 0 / 0.6);
@@ -309,7 +349,13 @@
     grid-area: 1 / 1;
     place-self: center start;
     margin-inline: var(--wui-spacing-2);
-    background-color: oklch(0 0 0 / 0.4);
+    /* Dark enough for its white arrow over a white picture. */
+    background-color: oklch(0 0 0 / 0.56);
+  }
+  @media (hover: hover) {
+    .wui-media-viewer__turn:hover {
+      background-color: oklch(0 0 0 / 0.76);
+    }
   }
   .wui-media-viewer > .wui-media-viewer__turn {
     direction: ltr;

@@ -485,7 +485,7 @@ export const examples: Readonly<Record<string, Child>> = {
   }),
   Shelf: family(
     "ScrollArea",
-    { label: "Games" },
+    { label: "Games", maxHeight: "24rem" },
     family("Shelf", {
       label: "Games",
       lanes: 3,
@@ -520,7 +520,7 @@ export const examples: Readonly<Record<string, Child>> = {
   }),
   VirtualList: family(
     "ScrollArea",
-    { label: "Episodes" },
+    { label: "Episodes", maxHeight: "20rem" },
     family("VirtualList", {
       count: 1000,
       estimateSize: 44,

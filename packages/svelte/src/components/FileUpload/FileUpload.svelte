@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/file-upload.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated fffd4a9bda81321c -->
+<!-- @generated e0ded1c47171d5c6 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -136,7 +136,7 @@ useSync(
     <span class="wui-file-upload__text">
       {(label ?? ariaLabelAttribute) ?? stringsOf(env, "fileUpload", fileUploadDefaults).dropzone}
     </span>{#if hint !== undefined}
-      <span class="wui-file-upload__hint">
+      {" "}<span class="wui-file-upload__hint">
         {hint}
       </span>
     {/if}

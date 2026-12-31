@@ -1687,7 +1687,7 @@ walks.
 - Events: `folds-change`, `reachEnd`.
 
 ```html
-<wui-scroll-area label="Games">
+<wui-scroll-area label="Games" max-height="24rem">
   <div data-part="viewport">
     <div data-part="content">
       <wui-shelf id="games" label="Games" lanes="3"></wui-shelf>
@@ -2085,7 +2085,7 @@ walks.
 - Events: `reachEnd`, `reorder`.
 
 ```html
-<wui-scroll-area label="Episodes">
+<wui-scroll-area label="Episodes" max-height="20rem">
   <div data-part="viewport">
     <div data-part="content">
       <wui-virtual-list id="episodes" count="1000" estimate-size="44"></wui-virtual-list>

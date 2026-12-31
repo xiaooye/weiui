@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 186bb0d93198e378
+// @generated 6dcf7e0438fa10ff
 import {
   announceFormValue,
   createFileUploadController,
@@ -186,7 +186,7 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
                   stringsOf(env, "fileUpload", fileUploadStrings).dropzone,
               ),
               props.hint !== undefined
-                ? h("span", { class: "wui-file-upload__hint" }, props.hint)
+                ? [" ", h("span", { class: "wui-file-upload__hint" }, props.hint)]
                 : null,
             ],
           ),
