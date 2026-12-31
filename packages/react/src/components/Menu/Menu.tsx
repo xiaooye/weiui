@@ -1,16 +1,19 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a5855e83ccba3a9a
+// @generated fbf068e00a950ac9
 "use client";
 import {
   afterExit,
+  drawerStrings as drawerDefaults,
   formatShortcut,
   isShortcutDefinition,
   kbdStrings as kbdDefaults,
+  type MenuAction,
   type MenuController,
 } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
+  Fragment,
   forwardRef,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
@@ -31,7 +34,12 @@ import {
 import { useEnvironment } from "../../headless/hooks/use-environment";
 import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
-import { tabFrom, useFocusFollowsHighlight, useFocusMoves } from "../../headless/hooks/use-page";
+import {
+  tabFrom,
+  useFocusFollowsHighlight,
+  useFocusMoves,
+  useFollowing,
+} from "../../headless/hooks/use-page";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { createItemIndex, useCollected } from "../../headless/utils/items";
@@ -43,7 +51,7 @@ import { cn } from "../../utils/cn";
 
 /** What Menu gives its parts: a new object each render, so that each reads the controller afresh. */
 const MenuContext = /* @__PURE__ */ createContext<{
-  readonly controller: MenuController;
+  readonly controller: MenuController<MenuAction>;
   readonly contextTrigger: RefObject<HTMLDivElement | null>;
   readonly trigger: RefObject<HTMLButtonElement | null>;
   readonly side: "top" | "bottom" | "start" | "end" | "left" | "right";
@@ -65,6 +73,8 @@ const menuItemVariants = {
 export interface MenuProps {
   /** The ID its parts' IDs are derived from. Generated when absent. */
   id?: string;
+  /** What it offers, as data, in place of items written in it. */
+  actions?: readonly MenuAction<ReactNode>[];
   /**
    * The owner's open, while it holds one: shown as given, and changes are only reported. With
    * `onOpenChange`, the owner holds it.
@@ -80,24 +90,37 @@ export interface MenuProps {
   offset?: number;
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
+  /** Called with one of `actions` as it is chosen, after its own `onSelect`; not for a next step. */
+  onAction?: (action: MenuAction) => void;
   /** Its content, or a function of what it gives its content. */
-  children?: ReactNode | ((scope: { open: ReturnType<MenuController["isOpen"]> }) => ReactNode);
+  children?:
+    | ReactNode
+    | ((scope: { open: ReturnType<MenuController<MenuAction>["isOpen"]> }) => ReactNode);
 }
 
 export const Menu = /* @__PURE__ */ Object.assign(
   function Menu({
+    actions,
     open,
     defaultOpen = false,
     side = "bottom",
     align = "start",
     offset = 4,
     onOpenChange,
+    onAction,
     children,
     ...rest
   }: MenuProps) {
     const contextTriggerRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
-    const controller = useMenu({ id: rest.id, open, defaultOpen, onOpenChange });
+    const controller = useMenu({
+      id: rest.id,
+      actions,
+      onAction: (action: MenuAction) => onAction?.(action),
+      open,
+      defaultOpen,
+      onOpenChange,
+    });
     const content =
       typeof children === "function" ? children({ open: controller.isOpen() }) : children;
     return (
@@ -259,6 +282,7 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
   ) {
     const root = requireRoot(useContext(MenuContext), "Menu", "MenuContent");
     const controller = root.controller;
+    const drawerStrings = useGroupStrings("drawer", drawerDefaults);
     const [localOpened, setLocalOpened] = useState(controller.isOpen());
     const contentRef = useRef<HTMLDivElement>(null);
     const sheetRef = useRef<HTMLDivElement>(null);
@@ -289,18 +313,28 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
       if (!effect0 || was) return;
       setLocalOpened(true);
     }, [effect0]);
-    const effect1 = localOpened && !controller.isOpen() && !(narrow === "sheet");
+    const effect1 = Boolean(controller.isOpen());
+    const effect1Was = useRef(effect1);
     useEffect(() => {
-      if (!effect1) return undefined;
+      const was = effect1Was.current;
+      effect1Was.current = effect1;
+      if (!effect1 || was) return;
+      controller.startOver();
+    }, [controller, effect1]);
+    const effect2 = controller.getStepKey();
+    useFollowing(effect2, () => controller.enterStep(contentRef.current));
+    const effect3 = localOpened && !controller.isOpen() && !(narrow === "sheet");
+    useEffect(() => {
+      if (!effect3) return undefined;
       const release: unknown = afterExit(contentRef.current, () => setLocalOpened(false));
       return typeof release === "function" ? (release as () => void) : undefined;
-    }, [effect1]);
-    const effect2 = shown && narrow === "sheet";
+    }, [effect3]);
+    const effect4 = shown && narrow === "sheet";
     useEffect(() => {
-      if (!effect2) return undefined;
+      if (!effect4) return undefined;
       const release: unknown = controller.holdSheet(sheetRef.current);
       return typeof release === "function" ? (release as () => void) : undefined;
-    }, [controller, effect2]);
+    }, [controller, effect4]);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDivElement>("Menu", undefined, setRef);
     const content = children;
@@ -349,6 +383,153 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
                     {title}
                   </div>
                 ) : null}
+                {controller.getActionRows().map((row) => (
+                  <Fragment key={row.key}>
+                    {row.parted ? (
+                      <div
+                        {...domProps<ComponentPropsWithoutRef<"div">>(
+                          controller.getSeparatorProps(),
+                        )}
+                        className="wui-menu__separator"
+                      />
+                    ) : null}
+                    {row.kind === "back" ? (
+                      <div
+                        {...domProps<ComponentPropsWithoutRef<"div">>(
+                          controller.getActionRowProps(row),
+                        )}
+                        className={cn("wui-menu__item", "wui-menu__back")}
+                      >
+                        <span
+                          {...domProps<ComponentPropsWithoutRef<"span">>(
+                            controller.getItemIconProps(),
+                          )}
+                          className="wui-menu__icon"
+                        >
+                          {
+                            <svg
+                              viewBox="0 0 24 24"
+                              width="20"
+                              height="20"
+                              aria-hidden="true"
+                              focusable="false"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="m15 18-6-6 6-6" />
+                            </svg>
+                          }
+                        </span>
+                        <span className="wui-sr-only">{drawerStrings.back}</span>
+                        <span className="wui-menu__label">{row.label}</span>
+                      </div>
+                    ) : null}
+                    {row.kind === "link" ? (
+                      <a
+                        {...domProps<ComponentPropsWithoutRef<"a">>(
+                          controller.getActionRowProps(row),
+                        )}
+                        className={cn(
+                          "wui-menu__item",
+                          row.action?.color === "destructive" && "wui-menu__item--destructive",
+                        )}
+                      >
+                        {row.action?.checked != null ? (
+                          <span
+                            {...domProps<ComponentPropsWithoutRef<"span">>(
+                              controller.getItemIndicatorProps(row.action?.checked),
+                            )}
+                            className="wui-menu__indicator"
+                          >
+                            {row.action?.checked ? "✓" : null}
+                          </span>
+                        ) : null}
+                        {row.action?.icon != null ? (
+                          <span
+                            {...domProps<ComponentPropsWithoutRef<"span">>(
+                              controller.getItemIconProps(),
+                            )}
+                            className="wui-menu__icon"
+                          >
+                            {row.action?.icon}
+                          </span>
+                        ) : null}
+                        <span className="wui-menu__label">
+                          {row.label}
+                          {row.help != null ? (
+                            <span className="wui-menu__description">{row.help}</span>
+                          ) : null}
+                        </span>
+                      </a>
+                    ) : null}
+                    {row.kind === "action" ? (
+                      <div
+                        {...domProps<ComponentPropsWithoutRef<"div">>(
+                          controller.getActionRowProps(row),
+                        )}
+                        className={cn(
+                          "wui-menu__item",
+                          row.action?.color === "destructive" && "wui-menu__item--destructive",
+                        )}
+                      >
+                        {row.action?.checked != null ? (
+                          <span
+                            {...domProps<ComponentPropsWithoutRef<"span">>(
+                              controller.getItemIndicatorProps(row.action?.checked),
+                            )}
+                            className="wui-menu__indicator"
+                          >
+                            {row.action?.checked ? "✓" : null}
+                          </span>
+                        ) : null}
+                        {row.action?.icon != null ? (
+                          <span
+                            {...domProps<ComponentPropsWithoutRef<"span">>(
+                              controller.getItemIconProps(),
+                            )}
+                            className="wui-menu__icon"
+                          >
+                            {row.action?.icon}
+                          </span>
+                        ) : null}
+                        <span className="wui-menu__label">
+                          {row.label}
+                          {row.help != null ? (
+                            <span className="wui-menu__description">{row.help}</span>
+                          ) : null}
+                        </span>
+                        {row.action?.actions != null ? (
+                          <span
+                            {...domProps<ComponentPropsWithoutRef<"span">>(
+                              controller.getItemIconProps(),
+                            )}
+                            className={cn("wui-menu__icon", "wui-menu__next")}
+                          >
+                            {
+                              <svg
+                                viewBox="0 0 24 24"
+                                width="20"
+                                height="20"
+                                aria-hidden="true"
+                                focusable="false"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <path d="m15 18-6-6 6-6" />
+                              </svg>
+                            }
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </Fragment>
+                ))}
                 {overlaid}
               </div>
             ) : (
@@ -361,6 +542,153 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
                     {title}
                   </div>
                 ) : null}
+                {controller.getActionRows().map((row) => (
+                  <Fragment key={row.key}>
+                    {row.parted ? (
+                      <div
+                        {...domProps<ComponentPropsWithoutRef<"div">>(
+                          controller.getSeparatorProps(),
+                        )}
+                        className="wui-menu__separator"
+                      />
+                    ) : null}
+                    {row.kind === "back" ? (
+                      <div
+                        {...domProps<ComponentPropsWithoutRef<"div">>(
+                          controller.getActionRowProps(row),
+                        )}
+                        className={cn("wui-menu__item", "wui-menu__back")}
+                      >
+                        <span
+                          {...domProps<ComponentPropsWithoutRef<"span">>(
+                            controller.getItemIconProps(),
+                          )}
+                          className="wui-menu__icon"
+                        >
+                          {
+                            <svg
+                              viewBox="0 0 24 24"
+                              width="20"
+                              height="20"
+                              aria-hidden="true"
+                              focusable="false"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="m15 18-6-6 6-6" />
+                            </svg>
+                          }
+                        </span>
+                        <span className="wui-sr-only">{drawerStrings.back}</span>
+                        <span className="wui-menu__label">{row.label}</span>
+                      </div>
+                    ) : null}
+                    {row.kind === "link" ? (
+                      <a
+                        {...domProps<ComponentPropsWithoutRef<"a">>(
+                          controller.getActionRowProps(row),
+                        )}
+                        className={cn(
+                          "wui-menu__item",
+                          row.action?.color === "destructive" && "wui-menu__item--destructive",
+                        )}
+                      >
+                        {row.action?.checked != null ? (
+                          <span
+                            {...domProps<ComponentPropsWithoutRef<"span">>(
+                              controller.getItemIndicatorProps(row.action?.checked),
+                            )}
+                            className="wui-menu__indicator"
+                          >
+                            {row.action?.checked ? "✓" : null}
+                          </span>
+                        ) : null}
+                        {row.action?.icon != null ? (
+                          <span
+                            {...domProps<ComponentPropsWithoutRef<"span">>(
+                              controller.getItemIconProps(),
+                            )}
+                            className="wui-menu__icon"
+                          >
+                            {row.action?.icon}
+                          </span>
+                        ) : null}
+                        <span className="wui-menu__label">
+                          {row.label}
+                          {row.help != null ? (
+                            <span className="wui-menu__description">{row.help}</span>
+                          ) : null}
+                        </span>
+                      </a>
+                    ) : null}
+                    {row.kind === "action" ? (
+                      <div
+                        {...domProps<ComponentPropsWithoutRef<"div">>(
+                          controller.getActionRowProps(row),
+                        )}
+                        className={cn(
+                          "wui-menu__item",
+                          row.action?.color === "destructive" && "wui-menu__item--destructive",
+                        )}
+                      >
+                        {row.action?.checked != null ? (
+                          <span
+                            {...domProps<ComponentPropsWithoutRef<"span">>(
+                              controller.getItemIndicatorProps(row.action?.checked),
+                            )}
+                            className="wui-menu__indicator"
+                          >
+                            {row.action?.checked ? "✓" : null}
+                          </span>
+                        ) : null}
+                        {row.action?.icon != null ? (
+                          <span
+                            {...domProps<ComponentPropsWithoutRef<"span">>(
+                              controller.getItemIconProps(),
+                            )}
+                            className="wui-menu__icon"
+                          >
+                            {row.action?.icon}
+                          </span>
+                        ) : null}
+                        <span className="wui-menu__label">
+                          {row.label}
+                          {row.help != null ? (
+                            <span className="wui-menu__description">{row.help}</span>
+                          ) : null}
+                        </span>
+                        {row.action?.actions != null ? (
+                          <span
+                            {...domProps<ComponentPropsWithoutRef<"span">>(
+                              controller.getItemIconProps(),
+                            )}
+                            className={cn("wui-menu__icon", "wui-menu__next")}
+                          >
+                            {
+                              <svg
+                                viewBox="0 0 24 24"
+                                width="20"
+                                height="20"
+                                aria-hidden="true"
+                                focusable="false"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <path d="m15 18-6-6 6-6" />
+                              </svg>
+                            }
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </Fragment>
+                ))}
                 {overlaid}
               </>
             )}

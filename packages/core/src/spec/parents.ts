@@ -56,6 +56,7 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
   "date-picker": { preset: "presets" },
   "time-picker": { list: "content", option: "list" },
   dialog: { title: "content", description: "content", close: "content" },
+  "list-group": { description: "root" },
   drawer: {
     bar: "content",
     back: "bar",
@@ -96,6 +97,14 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
   tabs: { trigger: "list" },
   tooltip: { arrow: "content" },
   "virtual-list": { row: "item" },
+  "comment-thread": {
+    sort: "sorts",
+    item: "list",
+    row: "item",
+    line: "row",
+    fold: "row",
+    more: "row",
+  },
   "tree-view": { trigger: "item", indicator: "item", checkbox: "item", branch: "item" },
   ...conversationParents,
   ...promptParents,

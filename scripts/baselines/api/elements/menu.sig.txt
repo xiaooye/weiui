@@ -1,4 +1,5 @@
 WuiMenuElement	class WuiMenuElement extends WuiElement<WuiMenuEventMap>
+WuiMenuElement.actions	actions: readonly MenuAction<string>[] | undefined
 WuiMenuElement.align	align: "start" | "center" | "end"
 WuiMenuElement.family	static readonly family: Family
 WuiMenuElement.offset	offset: number
@@ -8,7 +9,9 @@ WuiMenuEventMap	interface WuiMenuEventMap extends Omit<HTMLElementEventMap, "sel
 WuiMenuEventMap."checked-change"	"checked-change": CustomEvent<boolean>
 WuiMenuEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiMenuEventMap."open-change"	"open-change": CustomEvent<boolean>
+WuiMenuEventMap.action	action: CustomEvent<unknown>
 WuiMenuEventMap.select	select: CustomEvent<unknown>
 defineMenu	function defineMenu(): void
 internal:Family	as in elements/index.sig.txt
+internal:MenuAction	as in core/index.sig.txt
 internal:WuiElement	as in elements/index.sig.txt

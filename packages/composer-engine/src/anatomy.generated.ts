@@ -1109,6 +1109,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     file: "drawer",
     attributes: {
       side: "side",
+      wide: "wide",
+      wideFrom: "wide-from",
       dragFrom: "drag-from",
       modal: "modal",
       snap: "snap",
@@ -1140,10 +1142,13 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         tag: "dialog",
         props: {
           title: "data-title",
+          step: "data-step",
+          size: "data-size",
           to: "data-to",
           inline: "data-inline",
         },
         defaults: {
+          size: "md",
           to: "body",
         },
         inner: [
@@ -1547,7 +1552,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       open: "open",
       defaultOpen: "open",
     },
-    properties: [],
+    properties: ["actions"],
     inner: [
       {
         slot: "default",

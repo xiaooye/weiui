@@ -1414,6 +1414,7 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
  * a registry component that is in neither list: a new component is a decision.
  */
 export const notExposed: Readonly<Record<string, string>> = {
+  Collapse: "it opens by the application's own button: use an Accordion, whose headers open it",
   Prose:
     "it sets plain HTML (paragraphs, headings, lists), which a document does not give: use Heading and Text in a Stack",
   PromptTrigger:
@@ -1432,6 +1433,12 @@ export const notExposed: Readonly<Record<string, string>> = {
     "a press anywhere on it, and its swipes, run the host's own handlers: use a Card that holds a Link or a Button, which says what its press does",
   ScrollArea:
     "what scrolls is the host's own page, or a part of it: a document is as long as what it says",
+  FeedCard:
+    "a press anywhere on it, and its swipes, run the host's own handlers: use a Card that holds a Heading, a Text and Buttons, each of which says what its press does",
+  CommentThread:
+    "it draws the host's own comments, thousands of them, and asks it for more: a document is as long as what it says",
+  HeroCard:
+    "it is what a host's own page opens with, over a picture the host brings: use a Card with a Heading, a Text and Buttons",
   VirtualList:
     "it draws each of its rows with a function of the host's, which a document does not give: use a Stack of Cards",
   GridItem:

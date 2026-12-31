@@ -1,0 +1,3 @@
+WuiHeroCardElement	value
+WuiHeroCardEventMap	type
+defineHeroCard	value

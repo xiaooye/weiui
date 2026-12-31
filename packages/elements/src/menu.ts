@@ -1,11 +1,13 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 06854008dfd795c1
+// @generated 2ed0797c46d094c2
 import {
   afterExit,
+  drawerStrings,
   formatFor,
   formatShortcut,
   isShortcutDefinition,
   kbdStrings,
+  type MenuAction,
 } from "@weiui/core";
 import { createMenuController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
@@ -23,7 +25,7 @@ import {
   type X,
 } from "./runtime/element.js";
 import { focus } from "./runtime/focus.js";
-import { checkIcon } from "./runtime/glyphs.js";
+import { checkIcon, chevronLeftIcon } from "./runtime/glyphs.js";
 import { it } from "./runtime/item.js";
 import { layer } from "./runtime/layer.js";
 import { binding, ch, lv, ov } from "./runtime/models.js";
@@ -31,12 +33,17 @@ import { outsidePress } from "./runtime/outside.js";
 import { discover } from "./runtime/parts.js";
 import { pid } from "./runtime/pid.js";
 import { locale, platform } from "./runtime/provided.js";
-import { advance, el, hide, lit, make, slot, slotted, text } from "./runtime/render.js";
+import { advance, el, hide, list, lit, make, slot, slotted, text } from "./runtime/render.js";
 
 /** The events `<wui-menu>` and its parts dispatch. */
 export interface WuiMenuEventMap extends Omit<HTMLElementEventMap, "select"> {
   /** The open a user asked for. Cancelable: preventing it keeps the open as it was. */
   "open-change": CustomEvent<boolean>;
+  /**
+   * Menu's `action`, dispatched on its element; it bubbles. The detail is what Core reports with
+   * it.
+   */
+  action: CustomEvent<unknown>;
   /**
    * MenuContent asks before a press outside closes it, dispatched on its element with the DOM
    * event as its detail; it bubbles. Cancelable: preventing it refuses the step.
@@ -64,6 +71,7 @@ const family: Family = {
     },
     p: {
       id: [2],
+      actions: [24],
       defaultOpen: [1, false, undefined, "open"],
       side: [2, "bottom"],
       align: [2, "start"],
@@ -137,7 +145,24 @@ const family: Family = {
                 x,
                 pl,
                 "8",
-                { m: ["div", "sheet"], q: [["div", "title"]], sl: ["default"], r: "sheet" },
+                {
+                  m: ["div", "sheet"],
+                  q: [
+                    ["div", "title"],
+                    ["div", "separator"],
+                    ["div", "item"],
+                    ["span", "itemIcon"],
+                    ["a", "item"],
+                    ["span", "itemIndicator"],
+                    ["span", "itemIcon"],
+                    ["div", "item"],
+                    ["span", "itemIndicator"],
+                    ["span", "itemIcon"],
+                    ["span", "itemIcon"],
+                  ],
+                  sl: ["default"],
+                  r: "sheet",
+                },
                 (node: Element) => {
                   w(x, node, x.c.getSheetProps?.(), ["wui-menu__sheet"]);
                 },
@@ -161,31 +186,786 @@ const family: Family = {
                   } else {
                     hide(x, [["div", "title"]]);
                   }
+                  const each1 = (x: X, pl: Place, k: string, of: unknown): void => {
+                    for (const v of list(of)) {
+                      const x1 = x.at(new Map<string, unknown>([...(x.i ?? []), ["row", v]]));
+                      const k1 = JSON.stringify((it(x1, "row") as unknown as Dyn)?.key);
+                      if ((it(x1, "row") as unknown as Dyn)?.parted) {
+                        el(
+                          x1,
+                          pl,
+                          `${k}.${k1}.15`,
+                          { m: ["div", "separator"] },
+                          (node: Element) => {
+                            w(x1, node, x1.c.getSeparatorProps?.(), ["wui-menu__separator"]);
+                          },
+                        );
+                      } else {
+                        hide(x1, [["div", "separator"]]);
+                      }
+                      if (((it(x1, "row") as unknown as Dyn)?.kind as unknown) === "back") {
+                        el(
+                          x1,
+                          pl,
+                          `${k}.${k1}.17`,
+                          { m: ["div", "item"], q: [["span", "itemIcon"]] },
+                          (node: Element) => {
+                            w(x1, node, x1.c.getActionRowProps?.(it(x1, "row")), [
+                              "wui-menu__item",
+                              "wui-menu__back",
+                            ]);
+                          },
+                          (pl: Place) => {
+                            el(
+                              x1,
+                              pl,
+                              `${k}.${k1}.18`,
+                              { m: ["span", "itemIcon"] },
+                              (node: Element) => {
+                                w(x1, node, x1.c.getItemIconProps?.(), ["wui-menu__icon"]);
+                              },
+                              (pl: Place) => {
+                                advance(
+                                  pl,
+                                  make(x1, pl, `${k}.${k1}.19`, () =>
+                                    chevronLeftIcon(x1.s.h.ownerDocument),
+                                  ),
+                                );
+                              },
+                            );
+                            el(
+                              x1,
+                              pl,
+                              `${k}.${k1}.20`,
+                              { m: ["span"] },
+                              (node: Element) => {
+                                w(x1, node, undefined, ["wui-sr-only"]);
+                              },
+                              (pl: Place) => {
+                                text(x1, pl, `${k}.${k1}.21`, drawerStrings.back);
+                              },
+                            );
+                            el(
+                              x1,
+                              pl,
+                              `${k}.${k1}.22`,
+                              { m: ["span"] },
+                              (node: Element) => {
+                                w(x1, node, undefined, ["wui-menu__label"]);
+                              },
+                              (pl: Place) => {
+                                text(
+                                  x1,
+                                  pl,
+                                  `${k}.${k1}.23`,
+                                  (it(x1, "row") as unknown as Dyn)?.label,
+                                );
+                              },
+                            );
+                          },
+                        );
+                      } else {
+                        hide(x1, [
+                          ["div", "item"],
+                          ["span", "itemIcon"],
+                        ]);
+                      }
+                      if (((it(x1, "row") as unknown as Dyn)?.kind as unknown) === "link") {
+                        el(
+                          x1,
+                          pl,
+                          `${k}.${k1}.25`,
+                          {
+                            m: ["a", "item"],
+                            q: [
+                              ["span", "itemIndicator"],
+                              ["span", "itemIcon"],
+                            ],
+                          },
+                          (node: Element) => {
+                            w(x1, node, x1.c.getActionRowProps?.(it(x1, "row")), [
+                              "wui-menu__item",
+                              (((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                ?.color as unknown) === "destructive"
+                                ? "wui-menu__item--destructive"
+                                : undefined,
+                            ]);
+                          },
+                          (pl: Place) => {
+                            if (
+                              ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                ?.checked !== undefined
+                            ) {
+                              el(
+                                x1,
+                                pl,
+                                `${k}.${k1}.27`,
+                                { m: ["span", "itemIndicator"] },
+                                (node: Element) => {
+                                  w(
+                                    x1,
+                                    node,
+                                    x1.c.getItemIndicatorProps?.(
+                                      ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                        ?.checked,
+                                    ),
+                                    ["wui-menu__indicator"],
+                                  );
+                                },
+                                (pl: Place) => {
+                                  if (
+                                    ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                      ?.checked
+                                  ) {
+                                    advance(
+                                      pl,
+                                      make(x1, pl, `${k}.${k1}.29`, () =>
+                                        checkIcon(x1.s.h.ownerDocument),
+                                      ),
+                                    );
+                                  } else {
+                                  }
+                                },
+                              );
+                            } else {
+                              hide(x1, [["span", "itemIndicator"]]);
+                            }
+                            if (
+                              ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                ?.icon !== undefined
+                            ) {
+                              el(
+                                x1,
+                                pl,
+                                `${k}.${k1}.31`,
+                                { m: ["span", "itemIcon"] },
+                                (node: Element) => {
+                                  w(x1, node, x1.c.getItemIconProps?.(), ["wui-menu__icon"]);
+                                },
+                                (pl: Place) => {
+                                  text(
+                                    x1,
+                                    pl,
+                                    `${k}.${k1}.32`,
+                                    ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                      ?.icon,
+                                  );
+                                },
+                              );
+                            } else {
+                              hide(x1, [["span", "itemIcon"]]);
+                            }
+                            el(
+                              x1,
+                              pl,
+                              `${k}.${k1}.33`,
+                              { m: ["span"] },
+                              (node: Element) => {
+                                w(x1, node, undefined, ["wui-menu__label"]);
+                              },
+                              (pl: Place) => {
+                                text(
+                                  x1,
+                                  pl,
+                                  `${k}.${k1}.34`,
+                                  (it(x1, "row") as unknown as Dyn)?.label,
+                                );
+                                if ((it(x1, "row") as unknown as Dyn)?.help !== undefined) {
+                                  el(
+                                    x1,
+                                    pl,
+                                    `${k}.${k1}.36`,
+                                    { m: ["span"] },
+                                    (node: Element) => {
+                                      w(x1, node, undefined, ["wui-menu__description"]);
+                                    },
+                                    (pl: Place) => {
+                                      text(
+                                        x1,
+                                        pl,
+                                        `${k}.${k1}.37`,
+                                        (it(x1, "row") as unknown as Dyn)?.help,
+                                      );
+                                    },
+                                  );
+                                } else {
+                                }
+                              },
+                            );
+                          },
+                        );
+                      } else {
+                        hide(x1, [
+                          ["a", "item"],
+                          ["span", "itemIndicator"],
+                          ["span", "itemIcon"],
+                        ]);
+                      }
+                      if (((it(x1, "row") as unknown as Dyn)?.kind as unknown) === "action") {
+                        el(
+                          x1,
+                          pl,
+                          `${k}.${k1}.39`,
+                          {
+                            m: ["div", "item"],
+                            q: [
+                              ["span", "itemIndicator"],
+                              ["span", "itemIcon"],
+                              ["span", "itemIcon"],
+                            ],
+                          },
+                          (node: Element) => {
+                            w(x1, node, x1.c.getActionRowProps?.(it(x1, "row")), [
+                              "wui-menu__item",
+                              (((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                ?.color as unknown) === "destructive"
+                                ? "wui-menu__item--destructive"
+                                : undefined,
+                            ]);
+                          },
+                          (pl: Place) => {
+                            if (
+                              ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                ?.checked !== undefined
+                            ) {
+                              el(
+                                x1,
+                                pl,
+                                `${k}.${k1}.41`,
+                                { m: ["span", "itemIndicator"] },
+                                (node: Element) => {
+                                  w(
+                                    x1,
+                                    node,
+                                    x1.c.getItemIndicatorProps?.(
+                                      ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                        ?.checked,
+                                    ),
+                                    ["wui-menu__indicator"],
+                                  );
+                                },
+                                (pl: Place) => {
+                                  if (
+                                    ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                      ?.checked
+                                  ) {
+                                    advance(
+                                      pl,
+                                      make(x1, pl, `${k}.${k1}.43`, () =>
+                                        checkIcon(x1.s.h.ownerDocument),
+                                      ),
+                                    );
+                                  } else {
+                                  }
+                                },
+                              );
+                            } else {
+                              hide(x1, [["span", "itemIndicator"]]);
+                            }
+                            if (
+                              ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                ?.icon !== undefined
+                            ) {
+                              el(
+                                x1,
+                                pl,
+                                `${k}.${k1}.45`,
+                                { m: ["span", "itemIcon"] },
+                                (node: Element) => {
+                                  w(x1, node, x1.c.getItemIconProps?.(), ["wui-menu__icon"]);
+                                },
+                                (pl: Place) => {
+                                  text(
+                                    x1,
+                                    pl,
+                                    `${k}.${k1}.46`,
+                                    ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                      ?.icon,
+                                  );
+                                },
+                              );
+                            } else {
+                              hide(x1, [["span", "itemIcon"]]);
+                            }
+                            el(
+                              x1,
+                              pl,
+                              `${k}.${k1}.47`,
+                              { m: ["span"] },
+                              (node: Element) => {
+                                w(x1, node, undefined, ["wui-menu__label"]);
+                              },
+                              (pl: Place) => {
+                                text(
+                                  x1,
+                                  pl,
+                                  `${k}.${k1}.48`,
+                                  (it(x1, "row") as unknown as Dyn)?.label,
+                                );
+                                if ((it(x1, "row") as unknown as Dyn)?.help !== undefined) {
+                                  el(
+                                    x1,
+                                    pl,
+                                    `${k}.${k1}.50`,
+                                    { m: ["span"] },
+                                    (node: Element) => {
+                                      w(x1, node, undefined, ["wui-menu__description"]);
+                                    },
+                                    (pl: Place) => {
+                                      text(
+                                        x1,
+                                        pl,
+                                        `${k}.${k1}.51`,
+                                        (it(x1, "row") as unknown as Dyn)?.help,
+                                      );
+                                    },
+                                  );
+                                } else {
+                                }
+                              },
+                            );
+                            if (
+                              ((it(x1, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                ?.actions !== undefined
+                            ) {
+                              el(
+                                x1,
+                                pl,
+                                `${k}.${k1}.53`,
+                                { m: ["span", "itemIcon"] },
+                                (node: Element) => {
+                                  w(x1, node, x1.c.getItemIconProps?.(), [
+                                    "wui-menu__icon",
+                                    "wui-menu__next",
+                                  ]);
+                                },
+                                (pl: Place) => {
+                                  advance(
+                                    pl,
+                                    make(x1, pl, `${k}.${k1}.54`, () =>
+                                      chevronLeftIcon(x1.s.h.ownerDocument),
+                                    ),
+                                  );
+                                },
+                              );
+                            } else {
+                              hide(x1, [["span", "itemIcon"]]);
+                            }
+                          },
+                        );
+                      } else {
+                        hide(x1, [
+                          ["div", "item"],
+                          ["span", "itemIndicator"],
+                          ["span", "itemIcon"],
+                          ["span", "itemIcon"],
+                        ]);
+                      }
+                    }
+                  };
+                  each1(x, pl, "13", x.c.getActionRows?.());
                   slot(x, pl, "default", undefined, 1);
                 },
               );
-              hide(x, [["div", "title"]]);
+              hide(x, [
+                ["div", "title"],
+                ["div", "separator"],
+                ["div", "item"],
+                ["span", "itemIcon"],
+                ["a", "item"],
+                ["span", "itemIndicator"],
+                ["span", "itemIcon"],
+                ["div", "item"],
+                ["span", "itemIndicator"],
+                ["span", "itemIcon"],
+                ["span", "itemIcon"],
+              ]);
             } else {
               if (x.p("title") !== undefined) {
                 el(
                   x,
                   pl,
-                  "15",
+                  "57",
                   { m: ["div", "title"] },
                   (node: Element) => {
                     w(x, node, x.c.getTitleProps?.(), ["wui-menu__title"]);
                   },
                   (pl: Place) => {
-                    text(x, pl, "16", x.p("title"));
+                    text(x, pl, "58", x.p("title"));
                   },
                 );
               } else {
                 hide(x, [["div", "title"]]);
               }
+              const each2 = (x: X, pl: Place, k: string, of: unknown): void => {
+                for (const v of list(of)) {
+                  const x2 = x.at(new Map<string, unknown>([...(x.i ?? []), ["row", v]]));
+                  const k2 = JSON.stringify((it(x2, "row") as unknown as Dyn)?.key);
+                  if ((it(x2, "row") as unknown as Dyn)?.parted) {
+                    el(x2, pl, `${k}.${k2}.61`, { m: ["div", "separator"] }, (node: Element) => {
+                      w(x2, node, x2.c.getSeparatorProps?.(), ["wui-menu__separator"]);
+                    });
+                  } else {
+                    hide(x2, [["div", "separator"]]);
+                  }
+                  if (((it(x2, "row") as unknown as Dyn)?.kind as unknown) === "back") {
+                    el(
+                      x2,
+                      pl,
+                      `${k}.${k2}.63`,
+                      { m: ["div", "item"], q: [["span", "itemIcon"]] },
+                      (node: Element) => {
+                        w(x2, node, x2.c.getActionRowProps?.(it(x2, "row")), [
+                          "wui-menu__item",
+                          "wui-menu__back",
+                        ]);
+                      },
+                      (pl: Place) => {
+                        el(
+                          x2,
+                          pl,
+                          `${k}.${k2}.64`,
+                          { m: ["span", "itemIcon"] },
+                          (node: Element) => {
+                            w(x2, node, x2.c.getItemIconProps?.(), ["wui-menu__icon"]);
+                          },
+                          (pl: Place) => {
+                            advance(
+                              pl,
+                              make(x2, pl, `${k}.${k2}.65`, () =>
+                                chevronLeftIcon(x2.s.h.ownerDocument),
+                              ),
+                            );
+                          },
+                        );
+                        el(
+                          x2,
+                          pl,
+                          `${k}.${k2}.66`,
+                          { m: ["span"] },
+                          (node: Element) => {
+                            w(x2, node, undefined, ["wui-sr-only"]);
+                          },
+                          (pl: Place) => {
+                            text(x2, pl, `${k}.${k2}.67`, drawerStrings.back);
+                          },
+                        );
+                        el(
+                          x2,
+                          pl,
+                          `${k}.${k2}.68`,
+                          { m: ["span"] },
+                          (node: Element) => {
+                            w(x2, node, undefined, ["wui-menu__label"]);
+                          },
+                          (pl: Place) => {
+                            text(x2, pl, `${k}.${k2}.69`, (it(x2, "row") as unknown as Dyn)?.label);
+                          },
+                        );
+                      },
+                    );
+                  } else {
+                    hide(x2, [
+                      ["div", "item"],
+                      ["span", "itemIcon"],
+                    ]);
+                  }
+                  if (((it(x2, "row") as unknown as Dyn)?.kind as unknown) === "link") {
+                    el(
+                      x2,
+                      pl,
+                      `${k}.${k2}.71`,
+                      {
+                        m: ["a", "item"],
+                        q: [
+                          ["span", "itemIndicator"],
+                          ["span", "itemIcon"],
+                        ],
+                      },
+                      (node: Element) => {
+                        w(x2, node, x2.c.getActionRowProps?.(it(x2, "row")), [
+                          "wui-menu__item",
+                          (((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                            ?.color as unknown) === "destructive"
+                            ? "wui-menu__item--destructive"
+                            : undefined,
+                        ]);
+                      },
+                      (pl: Place) => {
+                        if (
+                          ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)?.checked !==
+                          undefined
+                        ) {
+                          el(
+                            x2,
+                            pl,
+                            `${k}.${k2}.73`,
+                            { m: ["span", "itemIndicator"] },
+                            (node: Element) => {
+                              w(
+                                x2,
+                                node,
+                                x2.c.getItemIndicatorProps?.(
+                                  ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                    ?.checked,
+                                ),
+                                ["wui-menu__indicator"],
+                              );
+                            },
+                            (pl: Place) => {
+                              if (
+                                ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                  ?.checked
+                              ) {
+                                advance(
+                                  pl,
+                                  make(x2, pl, `${k}.${k2}.75`, () =>
+                                    checkIcon(x2.s.h.ownerDocument),
+                                  ),
+                                );
+                              } else {
+                              }
+                            },
+                          );
+                        } else {
+                          hide(x2, [["span", "itemIndicator"]]);
+                        }
+                        if (
+                          ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)?.icon !==
+                          undefined
+                        ) {
+                          el(
+                            x2,
+                            pl,
+                            `${k}.${k2}.77`,
+                            { m: ["span", "itemIcon"] },
+                            (node: Element) => {
+                              w(x2, node, x2.c.getItemIconProps?.(), ["wui-menu__icon"]);
+                            },
+                            (pl: Place) => {
+                              text(
+                                x2,
+                                pl,
+                                `${k}.${k2}.78`,
+                                ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)?.icon,
+                              );
+                            },
+                          );
+                        } else {
+                          hide(x2, [["span", "itemIcon"]]);
+                        }
+                        el(
+                          x2,
+                          pl,
+                          `${k}.${k2}.79`,
+                          { m: ["span"] },
+                          (node: Element) => {
+                            w(x2, node, undefined, ["wui-menu__label"]);
+                          },
+                          (pl: Place) => {
+                            text(x2, pl, `${k}.${k2}.80`, (it(x2, "row") as unknown as Dyn)?.label);
+                            if ((it(x2, "row") as unknown as Dyn)?.help !== undefined) {
+                              el(
+                                x2,
+                                pl,
+                                `${k}.${k2}.82`,
+                                { m: ["span"] },
+                                (node: Element) => {
+                                  w(x2, node, undefined, ["wui-menu__description"]);
+                                },
+                                (pl: Place) => {
+                                  text(
+                                    x2,
+                                    pl,
+                                    `${k}.${k2}.83`,
+                                    (it(x2, "row") as unknown as Dyn)?.help,
+                                  );
+                                },
+                              );
+                            } else {
+                            }
+                          },
+                        );
+                      },
+                    );
+                  } else {
+                    hide(x2, [
+                      ["a", "item"],
+                      ["span", "itemIndicator"],
+                      ["span", "itemIcon"],
+                    ]);
+                  }
+                  if (((it(x2, "row") as unknown as Dyn)?.kind as unknown) === "action") {
+                    el(
+                      x2,
+                      pl,
+                      `${k}.${k2}.85`,
+                      {
+                        m: ["div", "item"],
+                        q: [
+                          ["span", "itemIndicator"],
+                          ["span", "itemIcon"],
+                          ["span", "itemIcon"],
+                        ],
+                      },
+                      (node: Element) => {
+                        w(x2, node, x2.c.getActionRowProps?.(it(x2, "row")), [
+                          "wui-menu__item",
+                          (((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                            ?.color as unknown) === "destructive"
+                            ? "wui-menu__item--destructive"
+                            : undefined,
+                        ]);
+                      },
+                      (pl: Place) => {
+                        if (
+                          ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)?.checked !==
+                          undefined
+                        ) {
+                          el(
+                            x2,
+                            pl,
+                            `${k}.${k2}.87`,
+                            { m: ["span", "itemIndicator"] },
+                            (node: Element) => {
+                              w(
+                                x2,
+                                node,
+                                x2.c.getItemIndicatorProps?.(
+                                  ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                    ?.checked,
+                                ),
+                                ["wui-menu__indicator"],
+                              );
+                            },
+                            (pl: Place) => {
+                              if (
+                                ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)
+                                  ?.checked
+                              ) {
+                                advance(
+                                  pl,
+                                  make(x2, pl, `${k}.${k2}.89`, () =>
+                                    checkIcon(x2.s.h.ownerDocument),
+                                  ),
+                                );
+                              } else {
+                              }
+                            },
+                          );
+                        } else {
+                          hide(x2, [["span", "itemIndicator"]]);
+                        }
+                        if (
+                          ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)?.icon !==
+                          undefined
+                        ) {
+                          el(
+                            x2,
+                            pl,
+                            `${k}.${k2}.91`,
+                            { m: ["span", "itemIcon"] },
+                            (node: Element) => {
+                              w(x2, node, x2.c.getItemIconProps?.(), ["wui-menu__icon"]);
+                            },
+                            (pl: Place) => {
+                              text(
+                                x2,
+                                pl,
+                                `${k}.${k2}.92`,
+                                ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)?.icon,
+                              );
+                            },
+                          );
+                        } else {
+                          hide(x2, [["span", "itemIcon"]]);
+                        }
+                        el(
+                          x2,
+                          pl,
+                          `${k}.${k2}.93`,
+                          { m: ["span"] },
+                          (node: Element) => {
+                            w(x2, node, undefined, ["wui-menu__label"]);
+                          },
+                          (pl: Place) => {
+                            text(x2, pl, `${k}.${k2}.94`, (it(x2, "row") as unknown as Dyn)?.label);
+                            if ((it(x2, "row") as unknown as Dyn)?.help !== undefined) {
+                              el(
+                                x2,
+                                pl,
+                                `${k}.${k2}.96`,
+                                { m: ["span"] },
+                                (node: Element) => {
+                                  w(x2, node, undefined, ["wui-menu__description"]);
+                                },
+                                (pl: Place) => {
+                                  text(
+                                    x2,
+                                    pl,
+                                    `${k}.${k2}.97`,
+                                    (it(x2, "row") as unknown as Dyn)?.help,
+                                  );
+                                },
+                              );
+                            } else {
+                            }
+                          },
+                        );
+                        if (
+                          ((it(x2, "row") as unknown as Dyn)?.action as unknown as Dyn)?.actions !==
+                          undefined
+                        ) {
+                          el(
+                            x2,
+                            pl,
+                            `${k}.${k2}.99`,
+                            { m: ["span", "itemIcon"] },
+                            (node: Element) => {
+                              w(x2, node, x2.c.getItemIconProps?.(), [
+                                "wui-menu__icon",
+                                "wui-menu__next",
+                              ]);
+                            },
+                            (pl: Place) => {
+                              advance(
+                                pl,
+                                make(x2, pl, `${k}.${k2}.100`, () =>
+                                  chevronLeftIcon(x2.s.h.ownerDocument),
+                                ),
+                              );
+                            },
+                          );
+                        } else {
+                          hide(x2, [["span", "itemIcon"]]);
+                        }
+                      },
+                    );
+                  } else {
+                    hide(x2, [
+                      ["div", "item"],
+                      ["span", "itemIndicator"],
+                      ["span", "itemIcon"],
+                      ["span", "itemIcon"],
+                    ]);
+                  }
+                }
+              };
+              each2(x, pl, "59", x.c.getActionRows?.());
               slot(x, pl, "default", undefined, 1);
               hide(x, [
                 ["div", "sheet"],
                 ["div", "title"],
+                ["div", "separator"],
+                ["div", "item"],
+                ["span", "itemIcon"],
+                ["a", "item"],
+                ["span", "itemIndicator"],
+                ["span", "itemIcon"],
+                ["div", "item"],
+                ["span", "itemIndicator"],
+                ["span", "itemIcon"],
+                ["span", "itemIcon"],
               ]);
             }
           },
@@ -232,6 +1012,8 @@ const family: Family = {
           effects,
           [
             { r: (x: X) => x.c.isOpen?.(), run: (x: X) => x.so("opened", true) },
+            { r: (x: X) => x.c.isOpen?.(), run: (x: X) => x.c.startOver?.() },
+            { f: (x: X) => x.c.getStepKey?.(), run: (x: X) => x.c.enterStep?.(x.n.o) },
             {
               w: (x: X) =>
                 (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()) &&
@@ -258,7 +1040,27 @@ const family: Family = {
       pe: [
         ["div", "sheet"],
         ["div", "title"],
+        ["div", "separator"],
+        ["div", "item"],
+        ["span", "itemIcon"],
+        ["a", "item"],
+        ["span", "itemIndicator"],
+        ["span", "itemIcon"],
+        ["div", "item"],
+        ["span", "itemIndicator"],
+        ["span", "itemIcon"],
+        ["span", "itemIcon"],
         ["div", "title"],
+        ["div", "separator"],
+        ["div", "item"],
+        ["span", "itemIcon"],
+        ["a", "item"],
+        ["span", "itemIndicator"],
+        ["span", "itemIcon"],
+        ["div", "item"],
+        ["span", "itemIndicator"],
+        ["span", "itemIcon"],
+        ["span", "itemIcon"],
       ],
     },
     item: {
@@ -267,7 +1069,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "18",
+          "102",
           { m: ["div", "item", 1] },
           (node: Element) => {
             w(
@@ -292,7 +1094,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "20",
+                "104",
                 { m: ["span", "itemIcon"], sl: ["icon"] },
                 (node: Element) => {
                   w(x, node, x.c.getItemIconProps?.(), ["wui-menu__icon"]);
@@ -312,7 +1114,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "23",
+                "107",
                 { m: ["span"], sl: ["default"] },
                 (node: Element) => {
                   w(x, node, undefined, ["wui-menu__label"]);
@@ -323,13 +1125,13 @@ const family: Family = {
                     el(
                       x,
                       pl,
-                      "26",
+                      "110",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, ["wui-menu__description"]);
                       },
                       (pl: Place) => {
-                        text(x, pl, "27", x.p("description"));
+                        text(x, pl, "111", x.p("description"));
                       },
                     );
                   } else {
@@ -340,7 +1142,7 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "29",
+                  "113",
                   { m: ["span"] },
                   (node: Element) => {
                     w(x, node, undefined, ["wui-menu__shortcut"]);
@@ -350,7 +1152,7 @@ const family: Family = {
                       el(
                         x,
                         pl,
-                        "31",
+                        "115",
                         { m: ["span"] },
                         (node: Element) => {
                           w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
@@ -359,7 +1161,7 @@ const family: Family = {
                           text(
                             x,
                             pl,
-                            "32",
+                            "116",
                             (
                               formatShortcut(
                                 x.p("shortcut") as never,
@@ -374,7 +1176,7 @@ const family: Family = {
                       el(
                         x,
                         pl,
-                        "33",
+                        "117",
                         { m: ["span"] },
                         (node: Element) => {
                           w(x, node, undefined, ["wui-sr-only"]);
@@ -383,7 +1185,7 @@ const family: Family = {
                           text(
                             x,
                             pl,
-                            "34",
+                            "118",
                             (
                               formatShortcut(
                                 x.p("shortcut") as never,
@@ -396,7 +1198,7 @@ const family: Family = {
                         },
                       );
                     } else {
-                      text(x, pl, "35", x.p("shortcut"));
+                      text(x, pl, "119", x.p("shortcut"));
                     }
                   },
                 );
@@ -432,7 +1234,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "37",
+          "121",
           { m: ["div", "item", 1] },
           (node: Element) => {
             w(
@@ -453,7 +1255,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "38",
+              "122",
               { m: ["span", "itemIndicator"] },
               (node: Element) => {
                 w(x, node, x.c.getItemIndicatorProps?.(lv(x.s, x.n, "checked")), [
@@ -464,7 +1266,7 @@ const family: Family = {
                 if (lv(x.s, x.n, "checked")) {
                   advance(
                     pl,
-                    make(x, pl, "40", () => checkIcon(x.s.h.ownerDocument)),
+                    make(x, pl, "124", () => checkIcon(x.s.h.ownerDocument)),
                   );
                 } else {
                 }
@@ -474,7 +1276,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "42",
+                "126",
                 { m: ["span"], sl: ["default"] },
                 (node: Element) => {
                   w(x, node, undefined, ["wui-menu__label"]);
@@ -487,7 +1289,7 @@ const family: Family = {
                 el(
                   x,
                   pl,
-                  "45",
+                  "129",
                   { m: ["span"] },
                   (node: Element) => {
                     w(x, node, undefined, ["wui-menu__shortcut"]);
@@ -497,7 +1299,7 @@ const family: Family = {
                       el(
                         x,
                         pl,
-                        "47",
+                        "131",
                         { m: ["span"] },
                         (node: Element) => {
                           w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
@@ -506,7 +1308,7 @@ const family: Family = {
                           text(
                             x,
                             pl,
-                            "48",
+                            "132",
                             (
                               formatShortcut(
                                 x.p("shortcut") as never,
@@ -521,7 +1323,7 @@ const family: Family = {
                       el(
                         x,
                         pl,
-                        "49",
+                        "133",
                         { m: ["span"] },
                         (node: Element) => {
                           w(x, node, undefined, ["wui-sr-only"]);
@@ -530,7 +1332,7 @@ const family: Family = {
                           text(
                             x,
                             pl,
-                            "50",
+                            "134",
                             (
                               formatShortcut(
                                 x.p("shortcut") as never,
@@ -543,7 +1345,7 @@ const family: Family = {
                         },
                       );
                     } else {
-                      text(x, pl, "51", x.p("shortcut"));
+                      text(x, pl, "135", x.p("shortcut"));
                     }
                   },
                 );
@@ -572,7 +1374,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "53",
+          "137",
           { m: ["div", "item", 1] },
           (node: Element) => {
             w(
@@ -592,14 +1394,14 @@ const family: Family = {
             el(
               x,
               pl,
-              "54",
+              "138",
               { m: ["span", "itemIndicator"] },
               (node: Element) => {
                 w(x, node, x.c.getItemIndicatorProps?.(x.p("checked")), ["wui-menu__indicator"]);
               },
               (pl: Place) => {
                 if (x.p("checked")) {
-                  lit(x, pl, "56", "●");
+                  lit(x, pl, "140", "●");
                 } else {
                 }
               },
@@ -607,7 +1409,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "57",
+              "141",
               { m: ["span"], sl: ["default"] },
               (node: Element) => {
                 w(x, node, undefined, ["wui-menu__label"]);
@@ -620,7 +1422,7 @@ const family: Family = {
               el(
                 x,
                 pl,
-                "60",
+                "144",
                 { m: ["span"] },
                 (node: Element) => {
                   w(x, node, undefined, ["wui-menu__shortcut"]);
@@ -630,7 +1432,7 @@ const family: Family = {
                     el(
                       x,
                       pl,
-                      "62",
+                      "146",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, [], { a: { "aria-hidden": "true" } });
@@ -639,7 +1441,7 @@ const family: Family = {
                         text(
                           x,
                           pl,
-                          "63",
+                          "147",
                           (
                             formatShortcut(
                               x.p("shortcut") as never,
@@ -654,7 +1456,7 @@ const family: Family = {
                     el(
                       x,
                       pl,
-                      "64",
+                      "148",
                       { m: ["span"] },
                       (node: Element) => {
                         w(x, node, undefined, ["wui-sr-only"]);
@@ -663,7 +1465,7 @@ const family: Family = {
                         text(
                           x,
                           pl,
-                          "65",
+                          "149",
                           (
                             formatShortcut(
                               x.p("shortcut") as never,
@@ -676,7 +1478,7 @@ const family: Family = {
                       },
                     );
                   } else {
-                    text(x, pl, "66", x.p("shortcut"));
+                    text(x, pl, "150", x.p("shortcut"));
                   }
                 },
               );
@@ -705,7 +1507,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "67",
+          "151",
           { m: ["div", "group", 1] },
           (node: Element) => {
             w(x, node, x.c.getGroupProps?.(x.n.v.has("key") ? x.n.v.get("key") : pid(x)), []);
@@ -725,7 +1527,7 @@ const family: Family = {
         el(
           x,
           pl,
-          "69",
+          "153",
           { m: ["div", "label", 1] },
           (node: Element) => {
             w(x, node, x.c.getLabelProps?.(it(x, "key")), []);
@@ -741,7 +1543,7 @@ const family: Family = {
     separator: {
       n: "MenuSeparator",
       r: (x: X, pl: Place) => {
-        el(x, pl, "71", { m: ["div", "separator", 1] }, (node: Element) => {
+        el(x, pl, "155", { m: ["div", "separator", 1] }, (node: Element) => {
           w(x, node, x.c.getSeparatorProps?.(), ["wui-menu__separator"]);
         });
       },
@@ -766,6 +1568,8 @@ const family: Family = {
   ctl: (x: X) =>
     createMenuController({
       id: x.s.id(),
+      actions: () => x.p("actions"),
+      onAction: (d?: unknown) => x.emit("action", d),
       open: () => ov(x.s, "open"),
       defaultOpen: x.p("defaultOpen"),
       onOpenChange: (v: unknown) => ch(x.s, undefined, "open", v),
@@ -790,6 +1594,9 @@ const family: Family = {
  */
 export class WuiMenuElement extends WuiElement<WuiMenuEventMap> {
   static override readonly family: Family = family;
+
+  /** What it offers, as data, in place of items written in it. */
+  declare actions: readonly MenuAction<string>[] | undefined;
 
   /** The side of its trigger it opens on; `start` and `end` follow the writing direction. */
   declare side: "top" | "bottom" | "start" | "end" | "left" | "right";

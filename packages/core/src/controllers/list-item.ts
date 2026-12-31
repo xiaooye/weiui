@@ -60,6 +60,13 @@ export interface ListItemOptions<Action extends ListItemAction = ListItemAction>
    * asks for a new tab is still the browser's.
    */
   onSelect?: () => void;
+  /**
+   * Whether the setting it stands for is on: the item is a switch then, and a press anywhere on it
+   * asks for the other state. Not with `href`.
+   */
+  checked?: Live<boolean | undefined>;
+  /** Called with the state a press asks for, of an item with `checked`. */
+  onCheckedChange?: (checked: boolean) => void;
   /** Out of reach: it cannot be chosen, nor swiped. */
   disabled?: Live<boolean>;
   /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
@@ -141,7 +148,11 @@ export function createListItemController<Action extends ListItemAction = ListIte
   const store = createStore<ListItemState>(RESTING);
   const isDisabled = () => live(options.disabled ?? false);
   const getElement = (): ListItemElement =>
-    live(options.href) !== undefined ? "a" : options.onSelect ? "button" : "div";
+    live(options.href) !== undefined
+      ? "a"
+      : options.onSelect || live(options.checked) !== undefined
+        ? "button"
+        : "div";
   const getAction = (side: ListItemSide) =>
     live(side === "start" ? options.swipeStart : options.swipeEnd);
   const isSwipeable = () =>
@@ -272,9 +283,11 @@ export function createListItemController<Action extends ListItemAction = ListIte
     getLinkProps: () => {
       const link = getElement() === "a";
       const disabled = isDisabled();
+      const checked = link ? undefined : live(options.checked);
       return {
         attributes: {
           ...semanticPart("list-item", "link", { disabled }),
+          ...(checked === undefined ? {} : { role: "switch", "aria-checked": checked }),
           ...(!link
             ? { type: "button", disabled }
             : disabled
@@ -293,6 +306,10 @@ export function createListItemController<Action extends ListItemAction = ListIte
           click: (event: PressEvent) => {
             if (isDisabled()) {
               prevent(event);
+              return;
+            }
+            if (checked !== undefined) {
+              options.onCheckedChange?.(!checked);
               return;
             }
             const choose = options.onSelect;

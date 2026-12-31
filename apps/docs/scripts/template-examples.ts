@@ -127,6 +127,7 @@ const samples: Record<string, string> = {
   Confirmation: '<Confirmation title="Send the email?" status="pending" />',
   Container: '<Container maxWidth="40rem">Article</Container>',
   DatePicker: '<DatePicker label="Due date" clearable />',
+  Collapse: "<Collapse open>What it shows while it is open.</Collapse>",
   TimePicker: '<TimePicker label="Reminder" clearable />',
   Dialog: `<Dialog>
   <DialogTrigger>Edit profile</DialogTrigger>
@@ -289,6 +290,11 @@ ${indent(prompt("<PromptTriggerPopup />"))}
   Transfer: `<Transfer searchable :sourceItems="${fruit}" />`,
   TreeView: `<TreeView label="Files" :nodes="[{ id: 'docs', label: 'Documents', children: [{ id: 'guide', label: 'Guide' }] }]" />`,
   UsageMeter: '<UsageMeter :used="320" :max="1000" label="Context used" />',
+  FeedCard: `<FeedCard title="The harbour freezes over" author="Mara Holt" time="2 hours ago" text="The first boats are stuck." facts="128 points" href="#harbour" />`,
+  CommentThread: `<ScrollArea label="Comments" maxHeight="20rem">
+  <CommentThread :comments="[{ id: '1', author: 'Mara', text: 'It froze in one night.', replies: [{ id: '2', author: 'Jon', text: 'As it did in 1963.' }] }]" />
+</ScrollArea>`,
+  HeroCard: `<HeroCard title="Harbour lights" description="The harbour master finds a map." :progress="0.4" progressLabel="12 minutes left" tint="teal" />`,
   VirtualList: `<ScrollArea label="Episodes" restoreKey="episodes" maxHeight="20rem">
   <VirtualList :count="1200" :estimateSize="44">
     <template #default="{ index }">Episode {{ index + 1 }}</template>

@@ -1,3 +1,4 @@
+import { LaneDemo } from "../../../../../components/demos/PagePartsDemo";
 import { Preview } from "../../../../../components/preview/Preview";
 import { ContainerDemo } from "../../../../../components/demos/ContainerDemo";
 import { StackDemo } from "../../../../../components/demos/StackDemo";
@@ -425,6 +426,23 @@ With `after` the view moves only now and then: `{ key, after: 0.72 }` waits unti
 `onReachEnd` is called when less than `reachMargin` pixels (1200) are left to scroll: the time to add more. It is called once for what the area holds then, and again if the reader comes back from farther up.
 
 In Elements, `anchor`, `follow` and `onPull` are properties, set from a script, and the events are `anchor`, `followChange`, `pull-down` and `reachEnd`.
+
+### A lane of items
+
+With `axis="x"` and a `gap` or an `itemWidth` the area sets its children side by side itself. Those out of sight are neither laid out nor drawn, so a long lane costs what a short one does. The arrow keys go from one item to the next, Home and End to the first and the last.
+
+<Preview label="A lane">
+  <LaneDemo />
+</Preview>
+```tsx
+import { Card, ScrollArea } from "@weiui/react";
+
+<ScrollArea axis="x" label="Forty cards" gap={4} itemWidth="min(70cqi, 14rem)" snap="start" fade controls>
+  {Array.from({ length: 40 }, (_, index) => (
+    <Card key={index}>{`Card ${index + 1}`}</Card>
+  ))}
+</ScrollArea>
+```
 
 ### ScrollArea props
 

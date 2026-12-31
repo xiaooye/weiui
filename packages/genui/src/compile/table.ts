@@ -173,6 +173,12 @@ export const EMITTERS: Readonly<Record<string, Emit>> = {
   Form: { on: { submit: "onValidSubmit" } },
 
   ListItem: pressed("onSelect"),
+  FeedCard: pressed("onSelect"),
+  CommentThread: {
+    ...value("sort"),
+    on: { press: "onLoadMore", more: "onReachEnd" },
+    gives: ["press"],
+  },
   MediaItem: { on: { press: "onSelect" }, form: "media" },
   LoadState: { form: "load", boxless: true },
   FilterBar: {

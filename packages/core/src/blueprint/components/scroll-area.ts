@@ -41,6 +41,9 @@ const control = (part: "previous" | "next") =>
     children: [icon("chevron-left")],
   });
 
+/** An area along the line whose items it sets apart itself. */
+const lane = and(eq(prop("axis"), "x"), or(defined(prop("gap")), defined(prop("itemWidth"))));
+
 export const scrollArea = blueprint({
   name: "ScrollArea",
   controller: "ScrollArea",
@@ -57,6 +60,7 @@ export const scrollArea = blueprint({
     onPull: asProp({ event: "pull-down" }),
     onReachEnd: from(emit("reachEnd")),
     reachMargin: asProp(),
+    lane: from(lane),
     follow: asProp(),
     onFollowChange: from(emit("followChange")),
   },
@@ -79,6 +83,7 @@ export const scrollArea = blueprint({
           class: "wui-scroll-area--controls",
           when: and(prop("controls"), eq(prop("axis"), "x")),
         },
+        { class: "wui-scroll-area--lane", when: lane },
         { class: "wui-scroll-area--fade", when: prop("fade") },
         { class: "wui-scroll-area--gutter", when: prop("gutter") },
         "wui-scroll-area--snap-{snap}",
@@ -93,6 +98,16 @@ export const scrollArea = blueprint({
           type: { core: "SpacingInset" },
           description:
             'The room between its sides and what it holds: a step of the spacing scale for both, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`). The scroll bar stays at the edge.',
+        },
+        gap: {
+          type: { oneOf: [...spacingSteps] },
+          description:
+            'With `axis="x"`, a lane: its children stand side by side, this far apart (a step of the spacing scale), those out of sight cost nothing to draw, and the arrow keys go from one to the next.',
+        },
+        itemWidth: {
+          type: "string | number",
+          description:
+            "How wide each item of a lane is: pixels, or a CSS length (`80cqi` is 80% of the area, `min(80cqi, 18rem)` at most 18rem). Default: each as wide as it is.",
         },
         maxHeight: {
           type: "string | number",
@@ -131,6 +146,8 @@ export const scrollArea = blueprint({
         "--wui-scroll-area-inset": core("spacingInset", prop("inset")),
         "--wui-scroll-area-fade-size": core("spacingInset", prop("fadeSize")),
         "max-block-size": core("cssLength", prop("maxHeight")),
+        "--wui-scroll-area-gap": core("spacingInset", prop("gap")),
+        "--wui-scroll-area-item": core("cssLength", prop("itemWidth")),
       },
       effects: [
         {

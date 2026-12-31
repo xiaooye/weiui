@@ -196,6 +196,82 @@
     align-items: center;
     justify-content: flex-end;
   }
+  /* The end of a setting: what it is now, its switch, the sign that a press goes on. */
+  .wui-list-item__setting {
+    gap: var(--wui-spacing-2);
+    min-inline-size: 0;
+    pointer-events: none;
+  }
+  .wui-list-item__value {
+    max-inline-size: min(45vw, 20rem);
+    overflow: hidden;
+    font-size: var(--wui-font-size-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wui-list-item__chevron {
+    display: grid;
+    margin-inline-end: calc(-1 * var(--wui-spacing-1));
+  }
+  .wui-list-item__chevron > svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    scale: -1 1;
+  }
+  .wui-list-item__chevron:dir(rtl) > svg {
+    scale: none;
+  }
+  .wui-list-item__switch {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 2.75rem;
+    block-size: 1.625rem;
+    padding: 0.1875rem;
+    border-radius: var(--wui-shape-radius-full);
+    background-color: var(--wui-color-border-control);
+  }
+  .wui-list-item__switch::before {
+    content: "";
+    display: block;
+    block-size: 100%;
+    aspect-ratio: 1;
+    border-radius: inherit;
+    background-color: var(--wui-color-background);
+    box-shadow: var(--wui-elevation-1);
+  }
+  .wui-list-item__switch--on {
+    background-color: var(--wui-color-primary);
+  }
+  .wui-list-item__switch--on::before {
+    translate: 1.125rem;
+  }
+  .wui-list-item__switch--on:dir(rtl)::before {
+    translate: -1.125rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-list-item__switch,
+    .wui-list-item__switch::before {
+      transition:
+        background-color var(--wui-motion-duration-fast),
+        translate var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+  }
+  @media (forced-colors: active) {
+    .wui-list-item__switch {
+      border: 1px solid ButtonText;
+    }
+    .wui-list-item__switch::before {
+      background-color: ButtonText;
+    }
+    .wui-list-item__switch--on {
+      background-color: Highlight;
+    }
+  }
+  .wui-list-group__description {
+    padding-block-start: var(--wui-spacing-2);
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-muted-foreground);
+  }
   .wui-list-item > :where(.wui-list-item__trailing, [slot="trailing"]) {
     color: var(--wui-color-muted-foreground);
   }

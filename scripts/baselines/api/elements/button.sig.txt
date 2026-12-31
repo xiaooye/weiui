@@ -1,4 +1,5 @@
 WuiButtonElement	class WuiButtonElement extends WuiElement<WuiButtonEventMap>
+WuiButtonElement.at	at: ButtonAt | undefined
 WuiButtonElement.color	color: "primary" | "neutral" | "destructive" | "success" | "warning"
 WuiButtonElement.dim	dim: boolean
 WuiButtonElement.disabled	disabled: boolean
@@ -13,5 +14,6 @@ WuiButtonElement.size	size: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon" | 
 WuiButtonElement.variant	variant: "solid" | "outline" | "ghost" | "soft" | "link" | "overlay"
 WuiButtonEventMap	interface WuiButtonEventMap extends HTMLElementEventMap
 defineButton	function defineButton(): void
+internal:ButtonAt	as in core/index.sig.txt
 internal:Family	as in elements/index.sig.txt
 internal:WuiElement	as in elements/index.sig.txt

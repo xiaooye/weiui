@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 54e3f385cbb79d73
+// @generated 1cd0e14eb5e236a6
 import type { ListItemAction } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -14,6 +14,7 @@ export interface ListItemProps
     | "children"
     | "href"
     | "external"
+    | "checked"
     | "disabled"
     | "selected"
     | "current"
@@ -22,6 +23,8 @@ export interface ListItemProps
     | "swipeEnd"
     | "title"
     | "description"
+    | "value"
+    | "chevron"
     | "titleLines"
     | "descriptionLines"
     | "padding"
@@ -34,6 +37,7 @@ export interface ListItemProps
     | "variant"
     | "color"
     | "onSelect"
+    | "onCheckedChange"
     | "leading"
     | "meta"
     | "trailing"
@@ -42,6 +46,11 @@ export interface ListItemProps
   href?: string;
   /** Whether that leads off the site: it opens in a new tab. */
   external?: boolean;
+  /**
+   * Whether the setting it stands for is on: the item is a switch then, and a press anywhere on
+   * it asks for the other state. Not with `href`.
+   */
+  checked?: boolean;
   /** Out of reach: it cannot be chosen, nor swiped. */
   disabled?: boolean;
   /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
@@ -66,6 +75,13 @@ export interface ListItemProps
    * in for the text.
    */
   description?: string | Snippet;
+  /**
+   * What the setting it stands for is now, in faint text at its end. The `trailing` slot stands
+   * in for it, for `checked` and for `chevron`.
+   */
+  value?: string;
+  /** The sign at its end that a press goes on from here: to a page, a choice. */
+  chevron?: boolean;
   /** The most lines the title takes, the rest cut with an ellipsis. */
   titleLines?: number;
   /** The most lines the description takes, the rest cut with an ellipsis. */
@@ -106,6 +122,7 @@ export interface ListItemProps
   /** @remarks `warning` gives its title the colour of something that needs a look. */
   color?: "default" | "warning";
   onSelect?: () => void;
+  onCheckedChange?: (checked: boolean) => void;
   /** The content of its leading slot. */
   leading?: Snippet;
   /** The content of its meta slot. */

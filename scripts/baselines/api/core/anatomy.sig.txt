@@ -7,11 +7,13 @@ anatomy."app-shell-notice"	"app-shell-notice": ComponentAnatomy<"app-shell-notic
 anatomy."code-block"	"code-block": ComponentAnatomy<"code-block", "root" | "header" | "language" | "copy" | "wrap" | "code" | "line">
 anatomy."color-picker"	"color-picker": ComponentAnatomy<"color-picker", "root" | "input" | "preview" | "area" | "areaThumb" | "slider" | "formatGroup" | "format" | "liveRegion" | "swatchGroup" | "swatch">
 anatomy."command-palette"	"command-palette": ComponentAnatomy<"command-palette", "root" | "item" | "close" | "input" | "empty" | "loading" | "reason" | "overlay" | "status" | "list" | "group" | "groupLabel">
+anatomy."comment-thread"	"comment-thread": ComponentAnatomy<"comment-thread", "root" | "item" | "line" | "list" | "sorts" | "sort" | "row" | "fold" | "more" | "next">
 anatomy."date-picker"	"date-picker": ComponentAnatomy<"date-picker", "root" | "trigger" | "content" | "input" | "hiddenInput" | "clear" | "openEnd" | "presets" | "preset">
+anatomy."feed-card"	"feed-card": ComponentAnatomy<"feed-card", "root" | "action" | "more" | "link">
 anatomy."file-upload"	"file-upload": ComponentAnatomy<"file-upload", "root" | "item" | "input" | "list" | "dropzone" | "remove" | "progress" | "progress-bar" | "errors">
 anatomy."input-number"	"input-number": ComponentAnatomy<"input-number", "root" | "input" | "incrementTrigger" | "decrementTrigger">
 anatomy."input-otp"	"input-otp": ComponentAnatomy<"input-otp", "root" | "separator" | "slot">
-anatomy."list-group"	"list-group": ComponentAnatomy<"list-group", "root" | "label" | "items">
+anatomy."list-group"	"list-group": ComponentAnatomy<"list-group", "root" | "label" | "description" | "items">
 anatomy."list-item"	"list-item": ComponentAnatomy<"list-item", "root" | "content" | "action" | "link">
 anatomy."message-feedback"	"message-feedback": ComponentAnatomy<"message-feedback", "root" | "reason" | "up" | "down" | "form" | "reasonLabel" | "reasons" | "comment" | "submit" | "thanks">
 anatomy."message-list"	"message-list": ComponentAnatomy<"message-list", "root" | "content" | "scroller" | "historyStatus" | "jumpToLatest">
@@ -22,7 +24,7 @@ anatomy."prompt-suggestions"	"prompt-suggestions": ComponentAnatomy<"prompt-sugg
 anatomy."prompt-trigger"	"prompt-trigger": ComponentAnatomy<"prompt-trigger", "item" | "status" | "popup" | "listbox" | "itemLabel" | "itemDescription">
 anatomy."radio-group"	"radio-group": ComponentAnatomy<"radio-group", "root" | "item" | "label" | "description">
 anatomy."response-error"	"response-error": ComponentAnatomy<"response-error", "root" | "title" | "details" | "retry" | "message" | "detailsTrigger">
-anatomy."scroll-area"	"scroll-area": ComponentAnatomy<"scroll-area", "root" | "content" | "previous" | "next" | "viewport" | "refresh">
+anatomy."scroll-area"	"scroll-area": ComponentAnatomy<"scroll-area", "root" | "content" | "next" | "previous" | "viewport" | "refresh">
 anatomy."source-card"	"source-card": ComponentAnatomy<"source-card", "root" | "icon" | "title" | "newTab" | "host" | "kind">
 anatomy."speed-dial"	"speed-dial": ComponentAnatomy<"speed-dial", "root" | "trigger" | "action" | "menu">
 anatomy."streaming-text"	"streaming-text": ComponentAnatomy<"streaming-text", "root" | "newTab" | "link" | "host" | "block" | "image" | "caret">
@@ -52,7 +54,7 @@ anatomy.image	image: ComponentAnatomy<"image", "root" | "picture" | "fallback" |
 anatomy.input	input: ComponentAnatomy<"input", "input" | "group" | "clear" | "reveal" | "count">
 anatomy.menu	menu: ComponentAnatomy<"menu", "root" | "item" | "trigger" | "content" | "title" | "label" | "group" | "separator" | "contextTrigger" | "sheet" | "itemIndicator" | "itemIcon">
 anatomy.message	message: ComponentAnatomy<"message", "root" | "body" | "actions" | "status" | "author" | "avatar" | "time">
-anatomy.pagination	pagination: ComponentAnatomy<"pagination", "root" | "item" | "first" | "previous" | "next" | "last" | "ellipsis" | "pageSizeSelect" | "jumpInput">
+anatomy.pagination	pagination: ComponentAnatomy<"pagination", "root" | "item" | "next" | "first" | "previous" | "last" | "ellipsis" | "pageSizeSelect" | "jumpInput">
 anatomy.popover	popover: ComponentAnatomy<"popover", "root" | "trigger" | "content" | "close" | "arrow">
 anatomy.prose	prose: ComponentAnatomy<"prose", "root" | "selection">
 anatomy.rating	rating: ComponentAnatomy<"rating", "root" | "item">

@@ -100,6 +100,64 @@
     block-size: 50dvh;
     padding-block-end: env(safe-area-inset-bottom, 0px);
   }
+  /* In the middle of a wide window it is a dialog, as tall as what it holds. */
+  .wui-drawer--center {
+    inset: 0;
+    inset-block-end: var(--wui-keyboard-inset, 0px);
+    margin: auto;
+    inline-size: calc(100% - 2rem);
+    max-inline-size: 32rem;
+    block-size: fit-content;
+    max-block-size: calc(100dvh - 4rem - var(--wui-keyboard-inset, 0px));
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-lg);
+    box-shadow: var(--wui-elevation-5);
+    overflow: hidden auto;
+    touch-action: auto;
+  }
+  .wui-drawer--sm {
+    --wui-drawer-inline-size: 20rem;
+  }
+  .wui-drawer--lg {
+    --wui-drawer-inline-size: 32rem;
+  }
+  .wui-drawer:is(.wui-drawer--sm, .wui-drawer--lg):not(
+    .wui-drawer--top,
+    .wui-drawer--bottom,
+    .wui-drawer--center
+  ) {
+    inline-size: var(--wui-drawer-inline-size);
+  }
+  .wui-drawer--center.wui-drawer--sm {
+    max-inline-size: 24rem;
+  }
+  .wui-drawer--center.wui-drawer--lg {
+    max-inline-size: 48rem;
+  }
+  /* Where it stands on a wide window it has room above what it holds, and its close button there. */
+  .wui-drawer[data-wide] {
+    padding-block: var(--wui-spacing-3) max(var(--wui-spacing-3), env(safe-area-inset-bottom, 0px));
+  }
+  .wui-drawer[data-wide]:has(> .wui-drawer__close[aria-label]) > .wui-drawer__bar {
+    padding-inline-end: 3.25rem;
+  }
+  .wui-drawer[data-wide] > .wui-drawer__close[aria-label] {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: var(--wui-spacing-3);
+    inset-inline-end: var(--wui-spacing-2);
+    display: grid;
+    place-items: center;
+    inline-size: max(44px, var(--wui-size-target));
+    block-size: max(44px, var(--wui-size-target));
+    border-radius: var(--wui-shape-radius-md);
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-drawer[data-wide] > .wui-drawer__close[aria-label] > svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    stroke-width: 1.5;
+  }
   .wui-drawer__header {
     display: flex;
     align-items: center;
@@ -423,6 +481,9 @@
   .wui-drawer--bottom {
     --wui-drawer-out: translateY(100%);
   }
+  .wui-drawer--center {
+    --wui-drawer-out: scale(0.98);
+  }
   /* Closed but still on the page (it stays, once opened, for its exit): not shown. */
   .wui-drawer[data-state="closed"]:not([open]) {
     display: none;
@@ -439,12 +500,16 @@
     .wui-drawer[data-state="closed"] {
       transform: var(--wui-drawer-out);
     }
-    .wui-drawer[data-state="closed"]::backdrop {
+    .wui-drawer[data-state="closed"]::backdrop,
+    .wui-drawer--center[data-state="closed"] {
       opacity: 0;
     }
     @starting-style {
       .wui-drawer[data-state="open"] {
         transform: var(--wui-drawer-out);
+      }
+      .wui-drawer--center[data-state="open"] {
+        opacity: 0;
       }
       .wui-drawer[data-state="open"]::backdrop {
         opacity: 0;

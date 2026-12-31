@@ -79,6 +79,25 @@
       display: none;
     }
   }
+  /* A next step in the same menu, and the way back out of it. */
+  .wui-menu__back {
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  .wui-menu__next {
+    margin-inline: auto calc(-1 * var(--wui-spacing-1));
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-menu__next > svg,
+  .wui-menu__back:dir(rtl) > .wui-menu__icon > svg {
+    scale: -1 1;
+  }
+  .wui-menu__next:dir(rtl) > svg {
+    scale: none;
+  }
+  a.wui-menu__item {
+    color: inherit;
+    text-decoration: none;
+  }
   .wui-menu__indicator {
     inline-size: 1em;
     display: inline-flex;

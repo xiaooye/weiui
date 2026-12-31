@@ -12,6 +12,8 @@ WuiTextareaElement.value	value: string
 WuiTextareaElement.variant	variant: "field" | "bare"
 WuiTextareaEventMap	interface WuiTextareaEventMap extends HTMLElementEventMap
 WuiTextareaEventMap."value-change"	"value-change": CustomEvent<string>
+WuiTextareaEventMap.enter	enter: CustomEvent<unknown>
+WuiTextareaEventMap.escape	escape: CustomEvent<unknown>
 defineTextarea	function defineTextarea(): void
 internal:Family	as in elements/index.sig.txt
 internal:WuiElement	as in elements/index.sig.txt

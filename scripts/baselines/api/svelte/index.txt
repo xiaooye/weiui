@@ -97,6 +97,8 @@ Chip	value
 ChipProps	type
 Code	value
 CodeProps	type
+Collapse	value
+CollapseProps	type
 ColorPicker	value
 ColorPickerProps	type
 Combobox	value
@@ -111,6 +113,8 @@ ComboboxItemProps	type
 ComboboxProps	type
 CommandPalette	value
 CommandPaletteProps	type
+CommentThread	value
+CommentThreadProps	type
 Container	value
 ContainerProps	type
 CoreBinding	type
@@ -152,6 +156,8 @@ DrawerTrigger	value
 DrawerTriggerProps	type
 EmptyState	value
 EmptyStateProps	type
+FeedCard	value
+FeedCardProps	type
 Field	value
 FieldControl	value
 FieldControlProps	type
@@ -174,6 +180,8 @@ GridItemProps	type
 GridProps	type
 Heading	value
 HeadingProps	type
+HeroCard	value
+HeroCardProps	type
 IconTile	value
 IconTileProps	type
 Image	value

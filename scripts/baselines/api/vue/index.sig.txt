@@ -215,6 +215,7 @@ BreadcrumbSeparator	const BreadcrumbSeparator: Vue component
 BreadcrumbSeparator.$slots.default	default?: () => VNode[]
 Button	const Button: Vue component
 Button.$props.asChild	asChild?: boolean
+Button.$props.at	at?: ButtonAt
 Button.$props.color	color?: "destructive" | "neutral" | "primary" | "success" | "warning"
 Button.$props.dim	dim?: boolean
 Button.$props.disabled	disabled?: boolean
@@ -302,6 +303,9 @@ Chip.$slots.icon	icon?: () => VNode[]
 Code	const Code: Vue component
 Code.$props.inline	inline?: boolean
 Code.$slots.default	default?: () => VNode[]
+Collapse	const Collapse: Vue component
+Collapse.$props.open	open?: boolean
+Collapse.$slots.default	default?: () => VNode[]
 ColorPicker	const ColorPicker: Vue component
 ColorPicker.$props.defaultAlpha	defaultAlpha?: number
 ColorPicker.$props.defaultValue	defaultValue?: string
@@ -351,6 +355,7 @@ ComboboxItem.$props.disabled	disabled?: boolean
 ComboboxItem.$props.value	value: string
 ComboboxItem.$slots.default	default?: () => VNode[]
 CommandPalette	const CommandPalette: Vue component
+CommandPalette.$props.autoFocus	autoFocus?: boolean
 CommandPalette.$props.closable	closable?: boolean
 CommandPalette.$props.defaultQuery	defaultQuery?: string
 CommandPalette.$props.embedded	embedded?: boolean
@@ -363,6 +368,7 @@ CommandPalette.$props.items	items: ReadonlyArray<CommandPaletteItem<VNodeChild>>
 CommandPalette.$props.label	label?: string
 CommandPalette.$props.loading	loading?: boolean
 CommandPalette.$props.loadingLabel	loadingLabel?: string
+CommandPalette.$props.loop	loop?: boolean
 CommandPalette.$props.modal	modal?: boolean
 CommandPalette.$props.numbered	numbered?: boolean
 CommandPalette.$props.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
@@ -376,6 +382,7 @@ CommandPalette.$props.recent	recent?: CommandPaletteRecent
 CommandPalette.$props.showStatus	showStatus?: boolean
 CommandPalette.$props.to	to?: string
 CommandPalette.$slots.emptyState	emptyState?: () => VNode[]
+CommentThread	const CommentThread: WithMethods<typeof CommentThreadComponent, Pick<CommentThreadController, "scrollToComment" | "jump">>
 Container	const Container: Vue component
 Container.$props.asChild	asChild?: boolean
 Container.$props.maxWidth	maxWidth?: string
@@ -458,6 +465,8 @@ Drawer.$props.open	open?: boolean
 Drawer.$props.side	side?: "bottom" | "end" | "left" | "right" | "start" | "top"
 Drawer.$props.snap	snap?: "full" | number
 Drawer.$props.snapPoints	snapPoints?: ReadonlyArray<DrawerSnap>
+Drawer.$props.wide	wide?: "bottom" | "center" | "end" | "left" | "right" | "start" | "top"
+Drawer.$props.wideFrom	wideFrom?: "2xl" | "3xl" | "lg" | "md" | "sm" | "xl" | "xs"
 Drawer.$slots.default	default?: (scope: { open: boolean; close: () => void; }) => VNode[]
 DrawerBody	const DrawerBody: Vue component
 DrawerBody.$props.asChild	asChild?: boolean
@@ -471,6 +480,8 @@ DrawerContent.$props.inline	inline?: boolean
 DrawerContent.$props.onBack	onBack?: () => any
 DrawerContent.$props.onEscapeKeyDown	onEscapeKeyDown?: (event: KeyboardEvent) => void
 DrawerContent.$props.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
+DrawerContent.$props.size	size?: "lg" | "md" | "sm"
+DrawerContent.$props.step	step?: string
 DrawerContent.$props.title	title?: string
 DrawerContent.$props.to	to?: string
 DrawerContent.$slots.default	default?: () => VNode[]
@@ -492,6 +503,42 @@ EmptyState.$props.title	title: string
 EmptyState.$slots.action	action?: () => VNode[]
 EmptyState.$slots.icon	icon?: () => VNode[]
 EmptyState.$slots.illustration	illustration?: () => VNode[]
+FeedCard	const FeedCard: Vue component
+FeedCard.$props.author	author?: string
+FeedCard.$props.current	current?: boolean
+FeedCard.$props.defaultTextOpen	defaultTextOpen?: boolean
+FeedCard.$props.density	density?: "full" | "row" | "tile"
+FeedCard.$props.disabled	disabled?: boolean
+FeedCard.$props.expanded	expanded?: boolean
+FeedCard.$props.external	external?: boolean
+FeedCard.$props.facts	facts?: string
+FeedCard.$props.href	href?: string
+FeedCard.$props.mediaLabel	mediaLabel?: string
+FeedCard.$props.mediaRatio	mediaRatio?: number | string
+FeedCard.$props.onSelect	onSelect?: () => any
+FeedCard.$props.onUpdate:textOpen	onUpdate:textOpen?: (_value: boolean) => any
+FeedCard.$props.progress	progress?: number
+FeedCard.$props.read	read?: boolean
+FeedCard.$props.selected	selected?: boolean
+FeedCard.$props.source	source?: string
+FeedCard.$props.swipeEnd	swipeEnd?: ListItemAction<VNodeChild>
+FeedCard.$props.swipeStart	swipeStart?: ListItemAction<VNodeChild>
+FeedCard.$props.text	text?: string
+FeedCard.$props.textLines	textLines?: number
+FeedCard.$props.textOpen	textOpen?: boolean
+FeedCard.$props.time	time?: string
+FeedCard.$props.tint	tint?: string
+FeedCard.$props.title	title?: string
+FeedCard.$props.titleLines	titleLines?: number
+FeedCard.$slots.actions	actions?: () => VNode[]
+FeedCard.$slots.avatar	avatar?: () => VNode[]
+FeedCard.$slots.byline	byline?: () => VNode[]
+FeedCard.$slots.cover	cover?: () => VNode[]
+FeedCard.$slots.default	default?: () => VNode[]
+FeedCard.$slots.facts	facts?: () => VNode[]
+FeedCard.$slots.media	media?: () => VNode[]
+FeedCard.$slots.text	text?: () => VNode[]
+FeedCard.$slots.title	title?: () => VNode[]
 Field	const Field: Vue component
 Field.$props.disabled	disabled?: boolean
 Field.$props.error	error?: string
@@ -574,11 +621,30 @@ GridItem.$slots.default	default?: () => VNode[]
 GridItemAt	type GridItemAt = At<{ column: string; row: string; columnSpan: number; rowSpan: number; justifySelf: Position | "auto"; alignSelf: Position | "auto"; }>
 Heading	const Heading: Vue component
 Heading.$props.align	align?: "center" | "end" | "start"
+Heading.$props.at	at?: HeadingAt
 Heading.$props.level	level?: 1 | 2 | 3 | 4 | 5 | 6
 Heading.$props.lines	lines?: number
 Heading.$props.size	size?: "display" | 2 | 3 | 4 | 5
 Heading.$props.wrap	wrap?: "anywhere" | "pre-wrap"
 Heading.$slots.default	default?: () => VNode[]
+HeroCard	const HeroCard: Vue component
+HeroCard.$props.description	description?: string
+HeroCard.$props.eyebrow	eyebrow?: string
+HeroCard.$props.headingLevel	headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
+HeroCard.$props.progress	progress?: number
+HeroCard.$props.progressLabel	progressLabel?: string
+HeroCard.$props.size	size?: "lg" | "md"
+HeroCard.$props.soft	soft?: boolean
+HeroCard.$props.tint	tint?: string
+HeroCard.$props.title	title?: string
+HeroCard.$slots.actions	actions?: () => VNode[]
+HeroCard.$slots.corner	corner?: () => VNode[]
+HeroCard.$slots.default	default?: () => VNode[]
+HeroCard.$slots.description	description?: () => VNode[]
+HeroCard.$slots.eyebrow	eyebrow?: () => VNode[]
+HeroCard.$slots.leading	leading?: () => VNode[]
+HeroCard.$slots.picture	picture?: () => VNode[]
+HeroCard.$slots.title	title?: () => VNode[]
 IconTile	const IconTile: Vue component
 IconTile.$props.asChild	asChild?: boolean
 IconTile.$props.color	color?: string
@@ -622,6 +688,8 @@ Input.$props.id	id?: string
 Input.$props.invalid	invalid?: boolean
 Input.$props.maxLength	maxLength?: number
 Input.$props.modelValue	modelValue?: string
+Input.$props.onEnter	onEnter?: (_value: string) => any
+Input.$props.onEscape	onEscape?: (_value: string) => any
 Input.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: string) => any
 Input.$props.purpose	purpose?: "current-password" | "decimal" | "email" | "new-password" | "numeric" | "one-time-code" | "search" | "suggestions" | "tel" | "text" | "url"
 Input.$props.readOnly	readOnly?: boolean
@@ -685,11 +753,15 @@ List.$props.density	density?: "comfortable" | "dense" | "relaxed"
 List.$props.label	label?: string
 List.$slots.default	default?: () => VNode[]
 ListGroup	const ListGroup: Vue component
+ListGroup.$props.description	description?: string
 ListGroup.$props.id	id?: string
 ListGroup.$props.label	label?: string
 ListGroup.$slots.default	default?: () => VNode[]
+ListGroup.$slots.description	description?: () => VNode[]
 ListGroup.$slots.label	label?: () => VNode[]
 ListItem	const ListItem: Vue component
+ListItem.$props.checked	checked?: boolean
+ListItem.$props.chevron	chevron?: boolean
 ListItem.$props.color	color?: "default" | "warning"
 ListItem.$props.current	current?: boolean
 ListItem.$props.density	density?: "comfortable" | "dense" | "relaxed"
@@ -700,7 +772,9 @@ ListItem.$props.expanded	expanded?: boolean
 ListItem.$props.external	external?: boolean
 ListItem.$props.href	href?: string
 ListItem.$props.metaWidth	metaWidth?: number | string
+ListItem.$props.onCheckedChange	onCheckedChange?: (_checked: boolean) => any
 ListItem.$props.onSelect	onSelect?: () => any
+ListItem.$props.padding	padding?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8
 ListItem.$props.read	read?: boolean
 ListItem.$props.selected	selected?: boolean
 ListItem.$props.status	status?: "neutral" | "success" | "warning"
@@ -710,6 +784,7 @@ ListItem.$props.title	title?: string
 ListItem.$props.titleLines	titleLines?: number
 ListItem.$props.trailingWidth	trailingWidth?: number | string
 ListItem.$props.unlined	unlined?: boolean
+ListItem.$props.value	value?: string
 ListItem.$props.variant	variant?: "bare" | "cover" | "row"
 ListItem.$slots.default	default?: () => VNode[]
 ListItem.$slots.description	description?: () => VNode[]
@@ -718,10 +793,12 @@ ListItem.$slots.meta	meta?: () => VNode[]
 ListItem.$slots.title	title?: () => VNode[]
 ListItem.$slots.trailing	trailing?: () => VNode[]
 Menu	const Menu: Vue component
+Menu.$props.actions	actions?: ReadonlyArray<MenuAction<VNodeChild>>
 Menu.$props.align	align?: "center" | "end" | "start"
 Menu.$props.defaultOpen	defaultOpen?: boolean
 Menu.$props.id	id?: string
 Menu.$props.offset	offset?: number
+Menu.$props.onAction	onAction?: (_action: MenuAction<any>) => any
 Menu.$props.onUpdate:open	onUpdate:open?: (_value: boolean) => any
 Menu.$props.open	open?: boolean
 Menu.$props.side	side?: "bottom" | "end" | "left" | "right" | "start" | "top"
@@ -916,8 +993,10 @@ ScrollArea.$props.controls	controls?: boolean
 ScrollArea.$props.fade	fade?: boolean
 ScrollArea.$props.fadeSize	fadeSize?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8
 ScrollArea.$props.follow	follow?: ScrollFollow
+ScrollArea.$props.gap	gap?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8
 ScrollArea.$props.gutter	gutter?: boolean
 ScrollArea.$props.inset	inset?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8 | readonly [start: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 0.5 | 1.5 | 2.5 | 3.5 | 10 | 12 | 16 | 20 | 24, end: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 0.5 | 1.5 | 2.5 | 3.5 | 10 | 12 | 16 | 20 | 24]
+ScrollArea.$props.itemWidth	itemWidth?: number | string
 ScrollArea.$props.label	label?: string
 ScrollArea.$props.maxHeight	maxHeight?: number | string
 ScrollArea.$props.onAnchor	onAnchor?: (_place: ScrollPlace) => any
@@ -932,8 +1011,7 @@ ScrollArea.$slots.default	default?: () => VNode[]
 ScrollPlace	interface ScrollPlace
 ScrollPlace.key	key: RowKey
 ScrollPlace.offset	offset: number
-SearchInput	const SearchInput: Vue component
-SearchInput.$props.clearable	clearable?: boolean
+SearchInput	const SearchInput: typeof Input
 Select	const Select: Vue component
 Select.$props.defaultValue	defaultValue?: string
 Select.$props.disabled	disabled?: boolean
@@ -1099,7 +1177,7 @@ StackItem	const StackItem: Vue component
 StackItem.$props.alignSelf	alignSelf?: "auto" | "baseline" | "center" | "end" | "first baseline" | "flex-end" | "flex-start" | "last baseline" | "normal" | "self-end" | "self-start" | "start" | "stretch"
 StackItem.$props.asChild	asChild?: boolean
 StackItem.$props.at	at?: StackItemAt
-StackItem.$props.basis	basis?: "auto" | "content" | "fit-content" | "max-content" | "min-content" | 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8
+StackItem.$props.basis	basis?: "auto" | "content" | "fit-content" | "max-content" | "min-content" | 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8 | string & {}
 StackItem.$props.grow	grow?: number
 StackItem.$props.shrink	shrink?: number
 StackItem.$slots.default	default?: () => VNode[]
@@ -1173,7 +1251,9 @@ Text.$props.focus	focus?: boolean
 Text.$props.leading	leading?: "loose" | "normal" | "relaxed" | "tight"
 Text.$props.lines	lines?: number
 Text.$props.numeric	numeric?: boolean
+Text.$props.padding	padding?: 0 | 0.5 | 1 | 1.5 | 10 | 12 | 16 | 2 | 2.5 | 20 | 24 | 3 | 3.5 | 4 | 5 | 6 | 8
 Text.$props.size	size?: "2xl" | "4xl" | "base" | "lg" | "sm" | "xl" | "xs"
+Text.$props.strike	strike?: boolean
 Text.$props.weight	weight?: "bold" | "medium" | "regular" | "semibold"
 Text.$props.wrap	wrap?: "anywhere" | "pre-wrap"
 Text.$slots.default	default?: () => VNode[]
@@ -1187,6 +1267,8 @@ Textarea.$props.maxLength	maxLength?: number
 Textarea.$props.maxRows	maxRows?: number
 Textarea.$props.minRows	minRows?: number
 Textarea.$props.modelValue	modelValue?: string
+Textarea.$props.onEnter	onEnter?: (_value: string) => any
+Textarea.$props.onEscape	onEscape?: (_value: string) => any
 Textarea.$props.onUpdate:modelValue	onUpdate:modelValue?: (_value: string) => any
 Textarea.$props.showCount	showCount?: boolean
 Textarea.$props.size	size?: "lg" | "md" | "sm"
@@ -1348,6 +1430,26 @@ internal:AnnounceMode	as in core/ai.sig.txt
 internal:Announcer	as in core/ai.sig.txt
 internal:AppShellController	as in core/index.sig.txt
 internal:AppShellFacts	as in core/index.sig.txt
+internal:CommentThreadComponent	const internal:CommentThreadComponent: Vue component
+internal:CommentThreadComponent.$props.comments	comments: ReadonlyArray<ThreadComment>
+internal:CommentThreadComponent.$props.defaultFolds	defaultFolds?: Readonly<Record<string, boolean>>
+internal:CommentThreadComponent.$props.defaultSort	defaultSort?: string
+internal:CommentThreadComponent.$props.estimateSize	estimateSize?: (comment: ThreadComment, width: number) => number
+internal:CommentThreadComponent.$props.folds	folds?: Readonly<Record<string, boolean>>
+internal:CommentThreadComponent.$props.hideHeader	hideHeader?: boolean
+internal:CommentThreadComponent.$props.label	label?: string
+internal:CommentThreadComponent.$props.onLoadMore	onLoadMore?: (id: string) => void
+internal:CommentThreadComponent.$props.onReachEnd	onReachEnd?: () => any
+internal:CommentThreadComponent.$props.onUpdate:folds	onUpdate:folds?: (_value: Readonly<Record<string, boolean>>) => any
+internal:CommentThreadComponent.$props.onUpdate:sort	onUpdate:sort?: (_value: string) => any
+internal:CommentThreadComponent.$props.openLevels	openLevels?: number
+internal:CommentThreadComponent.$props.overscan	overscan?: number
+internal:CommentThreadComponent.$props.sort	sort?: string
+internal:CommentThreadComponent.$props.sorts	sorts?: ReadonlyArray<ThreadSort>
+internal:CommentThreadComponent.$slots.actions	actions?: (scope: { comment: NonNullable<NonNullable<readonly ThreadRow[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "comment" extends keyof Each ? Each["comment"] : undefined : never : never; }) => VNode[]
+internal:CommentThreadComponent.$slots.avatar	avatar?: (scope: { comment: NonNullable<NonNullable<readonly ThreadRow[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "comment" extends keyof Each ? Each["comment"] : undefined : never : never; }) => VNode[]
+internal:CommentThreadComponent.$slots.default	default?: (scope: { comment: NonNullable<NonNullable<readonly ThreadRow[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "comment" extends keyof Each ? Each["comment"] : undefined : never : never; }) => VNode[]
+internal:CommentThreadController	as in core/index.sig.txt
 internal:ComponentDefaults	as in core/index.sig.txt
 internal:Controller	as in core/index.sig.txt
 internal:Distribution	as in core/index.sig.txt

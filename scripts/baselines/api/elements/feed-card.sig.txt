@@ -1,0 +1,32 @@
+WuiFeedCardElement	class WuiFeedCardElement extends WuiElement<WuiFeedCardEventMap>
+WuiFeedCardElement.author	author: string | undefined
+WuiFeedCardElement.current	current: boolean
+WuiFeedCardElement.density	density: "row" | "tile" | "full"
+WuiFeedCardElement.disabled	disabled: boolean
+WuiFeedCardElement.expanded	expanded: boolean | undefined
+WuiFeedCardElement.external	external: boolean | undefined
+WuiFeedCardElement.facts	facts: string | undefined
+WuiFeedCardElement.family	static readonly family: Family
+WuiFeedCardElement.feedCardTitle	feedCardTitle: string | undefined
+WuiFeedCardElement.href	href: string | undefined
+WuiFeedCardElement.mediaLabel	mediaLabel: string | undefined
+WuiFeedCardElement.mediaRatio	mediaRatio: string | number | undefined
+WuiFeedCardElement.progress	progress: number | undefined
+WuiFeedCardElement.read	read: boolean
+WuiFeedCardElement.selected	selected: boolean
+WuiFeedCardElement.source	source: string | undefined
+WuiFeedCardElement.swipeEnd	swipeEnd: ListItemAction<string> | undefined
+WuiFeedCardElement.swipeStart	swipeStart: ListItemAction<string> | undefined
+WuiFeedCardElement.text	text: string | undefined
+WuiFeedCardElement.textLines	textLines: number | undefined
+WuiFeedCardElement.textOpen	textOpen: boolean
+WuiFeedCardElement.time	time: string | undefined
+WuiFeedCardElement.tint	tint: string | undefined
+WuiFeedCardElement.titleLines	titleLines: number | undefined
+WuiFeedCardEventMap	interface WuiFeedCardEventMap extends Omit<HTMLElementEventMap, "select">
+WuiFeedCardEventMap."text-open-change"	"text-open-change": CustomEvent<boolean>
+WuiFeedCardEventMap.select	select: CustomEvent<unknown>
+defineFeedCard	function defineFeedCard(): void
+internal:Family	as in elements/index.sig.txt
+internal:ListItemAction	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -1,21 +1,26 @@
 import {
   and,
   asModel,
+  asProp,
   blueprint,
   call,
   core,
   defined,
+  each,
   el,
   element,
   emit,
   eq,
   fixed,
+  from,
+  get,
   icon,
   ifElse,
   index,
   item,
   method,
   model,
+  type Node,
   none,
   not,
   omit,
@@ -26,11 +31,89 @@ import {
   setOwn,
   slot,
   slotted,
+  string,
   text,
   update,
   when,
 } from "../format";
 import { placedBy, placementProps, shortcutHint, shortcutProp } from "./shared";
+
+/** One row of a menu given as data: its icon or its mark, its label, and what stands under it. */
+const row = (key: string) => get(item("row"), key);
+const action = (key: string) => get(row("action"), key);
+const rowContent: readonly Node[] = [
+  when(defined(action("checked")), [
+    el("span", {
+      part: "itemIndicator",
+      args: [action("checked")],
+      class: ["wui-menu__indicator"],
+      children: [when(action("checked"), [icon("check")])],
+    }),
+  ]),
+  when(defined(action("icon")), [
+    el("span", { part: "itemIcon", class: ["wui-menu__icon"], children: [text(action("icon"))] }),
+  ]),
+  el("span", {
+    class: ["wui-menu__label"],
+    children: [
+      text(row("label")),
+      when(defined(row("help")), [
+        el("span", { class: ["wui-menu__description"], children: [text(row("help"))] }),
+      ]),
+    ],
+  }),
+];
+const rowClass = [
+  "wui-menu__item",
+  { class: "wui-menu__item--destructive", when: eq(action("color"), "destructive") },
+];
+const actionRow = (tag: "div" | "a", more: readonly Node[] = []) =>
+  el(tag, {
+    part: "item",
+    method: "getActionRowProps",
+    args: [item("row")],
+    class: rowClass,
+    children: [...rowContent, ...more],
+  });
+const rows: Node = each(
+  call("getActionRows"),
+  "row",
+  [
+    when(row("parted"), [
+      el("div", { part: "separator", class: ["wui-menu__separator"], children: [] }),
+    ]),
+    when(eq(row("kind"), "back"), [
+      el("div", {
+        part: "item",
+        method: "getActionRowProps",
+        args: [item("row")],
+        class: ["wui-menu__item", "wui-menu__back"],
+        children: [
+          el("span", {
+            part: "itemIcon",
+            class: ["wui-menu__icon"],
+            children: [icon("chevron-left")],
+          }),
+          el("span", { class: ["wui-sr-only"], children: [text(string("drawer", "back"))] }),
+          el("span", { class: ["wui-menu__label"], children: [text(row("label"))] }),
+        ],
+      }),
+    ]),
+    when(eq(row("kind"), "link"), [actionRow("a")]),
+    when(eq(row("kind"), "action"), [
+      actionRow("div", [
+        when(defined(action("actions")), [
+          el("span", {
+            part: "itemIcon",
+            class: ["wui-menu__icon", "wui-menu__next"],
+            children: [icon("chevron-left")],
+          }),
+        ]),
+      ]),
+    ]),
+  ],
+  row("key"),
+);
 
 /** An item's content: with a shortcut hint, its label and the hint; else as it is. */
 const itemContent = when(
@@ -65,7 +148,11 @@ const back = ifElse(call("openedFromContext"), none, element("trigger"));
 export const menu = blueprint({
   name: "Menu",
   controller: "Menu",
+  // An action's icon is the runtime's content (`Content`: React's `ReactNode`).
+  typeArguments: { Action: "MenuAction<Content>" },
   options: {
+    actions: asProp(),
+    onAction: from(emit("action")),
     loop: omit("The arrows wrap, the default."),
     // Open or closed: its own, or held by its owner (`v-model:open`, `open` / `onOpenChange`).
     open: asModel({ current: call("isOpen") }),
@@ -80,6 +167,7 @@ export const menu = blueprint({
     Menu: {
       // No element of its own: its trigger and its content sit where the consumer puts them.
       props: placementProps({ side: "bottom", align: "start", offset: 4 }),
+      events: ["action"],
       render: [slot({ scope: { open: call("isOpen") } })],
       // A long press under way when it goes opens nothing.
       dispose: "cancelPending",
@@ -137,6 +225,9 @@ export const menu = blueprint({
       own: { opened: call("isOpen") },
       effects: [
         { rises: call("isOpen"), run: setOwn("opened", true) },
+        // Opened by its owner, too, it begins at its own actions.
+        { rises: call("isOpen"), run: call("startOver") },
+        { follows: call("getStepKey"), run: call("enterStep", element("self")) },
         {
           while: and(own("opened"), not(call("isOpen")), not(sheet)),
           run: core("afterExit", element("self"), setOwn("opened", false)),
@@ -179,11 +270,12 @@ export const menu = blueprint({
                   children: [],
                 }),
                 title,
+                rows,
                 slot(),
               ],
             }),
           ],
-          [title, slot()],
+          [title, rows, slot()],
         ),
       ],
     },
@@ -191,6 +283,7 @@ export const menu = blueprint({
       childrenDescription: "Visible label of the selectable menu command.",
       tag: "div",
       part: "item",
+      method: "getItemProps",
       class: ["wui-menu__item"],
       variants: { color: { default: "", destructive: "wui-menu__item--destructive" } },
       defaultVariants: { color: "default" },
@@ -248,6 +341,7 @@ export const menu = blueprint({
     MenuCheckboxItem: {
       tag: "div",
       part: "item",
+      method: "getItemProps",
       class: ["wui-menu__item"],
       props: { disabled, closeOnSelect, ...shortcutProp },
       model: { checked: { type: "boolean", description: "Whether it is checked." } },
@@ -277,6 +371,7 @@ export const menu = blueprint({
       description: "One choice of several: checked while it is the one chosen.",
       tag: "div",
       part: "item",
+      method: "getItemProps",
       class: ["wui-menu__item"],
       props: {
         disabled,

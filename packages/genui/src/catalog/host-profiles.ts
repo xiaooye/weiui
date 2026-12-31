@@ -56,6 +56,31 @@ const own: Readonly<Record<string, ComponentProfile>> = {
     events: ["press"],
     omit: noSwipe,
   },
+  FeedCard: {
+    kind: "content",
+    description:
+      "One entry of a feed: byline, title, a text that folds, media, facts, actions. `press` is a press on the entry.",
+    children: "nodes",
+    accepts: flow,
+    events: ["press"],
+    omit: noSwipe,
+  },
+  HeroCard: {
+    kind: "layout",
+    description:
+      "The large card a page opens with: a picture as its ground, a title, words, progress, up to three actions.",
+    children: "nodes",
+    accepts: flow,
+  },
+  CommentThread: {
+    kind: "content",
+    description:
+      "Comments and the answers to them (`comments`, bound to the data), in a ScrollArea. `press`: the answers of a comment that are not loaded were asked for, `value` its ID. `more`: the end came near.",
+    state: "sort",
+    stateType: text,
+    children: "none",
+    events: ["change", "press", "more"],
+  },
   MediaItem: {
     kind: "content",
     description: "A ListItem led by a picture (`src`), or by what fills its `image` slot.",
@@ -114,6 +139,12 @@ const own: Readonly<Record<string, ComponentProfile>> = {
     children: "nodes",
     accepts: flow,
     events: ["press"],
+  },
+  Collapse: {
+    kind: "layout",
+    description: "Opens and closes what it holds in its place, by `open`.",
+    children: "nodes",
+    accepts: flow,
   },
   Prose: {
     kind: "content",

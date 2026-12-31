@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7caa2e884ac44dfc
+// @generated e272b22209adff80
 import {
   createListItemController,
   cssLength,
@@ -20,6 +20,7 @@ import {
 } from "vue";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { glyph } from "../binding/glyphs";
 import { addStyle, partProps, useListens } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { whileOn } from "../binding/when";
@@ -51,6 +52,11 @@ export const ListItem = /* @__PURE__ */ defineComponent({
     href: String,
     /** Whether that leads off the site: it opens in a new tab. */
     external: { type: Boolean, default: undefined },
+    /**
+     * Whether the setting it stands for is on: the item is a switch then, and a press anywhere on
+     * it asks for the other state. Not with `href`.
+     */
+    checked: { type: Boolean, default: undefined },
     /** Out of reach: it cannot be chosen, nor swiped. */
     disabled: Boolean,
     /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
@@ -70,6 +76,13 @@ export const ListItem = /* @__PURE__ */ defineComponent({
     title: String,
     /** Smaller text under the title; the `description` slot can stand in for it. */
     description: String,
+    /**
+     * What the setting it stands for is now, in faint text at its end. The `trailing` slot stands
+     * in for it, for `checked` and for `chevron`.
+     */
+    value: String,
+    /** The sign at its end that a press goes on from here: to a page, a choice. */
+    chevron: Boolean,
     /** The most lines the title takes, the rest cut with an ellipsis. */
     titleLines: Number,
     /** The most lines the description takes, the rest cut with an ellipsis. */
@@ -114,7 +127,7 @@ export const ListItem = /* @__PURE__ */ defineComponent({
     /** @remarks `warning` gives its title the colour of something that needs a look. */
     color: { type: String as PropType<"default" | "warning">, default: undefined },
   },
-  emits: { select: () => true },
+  emits: { select: () => true, checkedChange: (_checked: boolean) => true },
   slots: Object as SlotsType<{
     title?: () => VNode[];
     description?: () => VNode[];
@@ -145,6 +158,8 @@ export const ListItem = /* @__PURE__ */ defineComponent({
         href: () => props.href,
         external: () => props.external,
         onSelect: listens("select") ? () => emit("select") : undefined,
+        checked: () => props.checked,
+        onCheckedChange: (checked: boolean) => emit("checkedChange", checked),
         disabled: () => props.disabled,
         selected: () => props.selected,
         current: () => props.current,
@@ -333,6 +348,30 @@ export const ListItem = /* @__PURE__ */ defineComponent({
             : null,
           slots.trailing !== undefined || props.trailingWidth !== undefined
             ? h("div", { class: "wui-list-item__trailing" }, slots.trailing?.())
+            : null,
+          !slots.trailing !== undefined &&
+          (props.value !== undefined || props.chevron || props.checked !== undefined)
+            ? h("div", { class: ["wui-list-item__trailing", "wui-list-item__setting"] }, [
+                props.value !== undefined
+                  ? h("span", { class: "wui-list-item__value" }, props.value)
+                  : null,
+                props.checked !== undefined
+                  ? h("span", {
+                      "aria-hidden": "true",
+                      class: [
+                        "wui-list-item__switch",
+                        props.checked && "wui-list-item__switch--on",
+                      ],
+                    })
+                  : null,
+                props.chevron
+                  ? h(
+                      "span",
+                      { "aria-hidden": "true", class: "wui-list-item__chevron" },
+                      glyph("chevron-left"),
+                    )
+                  : null,
+              ])
             : null,
           slots.default !== undefined
             ? h(

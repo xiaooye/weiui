@@ -1,3 +1,4 @@
+import { DrawerWideDemo } from "../../../../../components/demos/PagePartsDemo";
 import { Preview } from "../../../../../components/preview/Preview";
 import { DrawerDemo } from "../../../../../components/demos/DrawerDemo";
 import { DrawerSheetDemo } from "../../../../../components/demos/DrawerSheetDemo";
@@ -219,6 +220,38 @@ import { Drawer, DrawerContent } from "@weiui/react";
 <Drawer side="bottom"><DrawerContent aria-label="Bottom">Bottom</DrawerContent></Drawer>
 <Drawer side="start"><DrawerContent aria-label="Start">Start (left in LTR, right in RTL)</DrawerContent></Drawer>
 <Drawer side="end"><DrawerContent aria-label="End">End (right in LTR, left in RTL)</DrawerContent></Drawer>
+```
+
+### From below on a phone, a dialog on a wide window
+
+`wide` says where the drawer stands once the window is at least `wideFrom` wide (`"sm"`, 40rem): `"end"` for a sheet along the side, `"center"` for a dialog. It stays the same drawer, so its fields, its focus and where it is scrolled to survive a resize. For several steps in one panel, name the one on show with `step` and take one back with `onBack`: each step is scrolled to where it was, and the height follows smoothly.
+
+<Preview label="A panel with two steps">
+  <DrawerWideDemo />
+</Preview>
+```tsx
+import { useState } from "react";
+import { Drawer, DrawerBody, DrawerContent, DrawerHandle, DrawerTrigger, ListItem } from "@weiui/react";
+
+const [step, setStep] = useState("list");
+
+<Drawer side="bottom" wide="center">
+  <DrawerTrigger>Account</DrawerTrigger>
+  <DrawerContent
+    step={step}
+    title={step === "list" ? "Account" : "About"}
+    onBack={step === "about" ? () => setStep("list") : undefined}
+  >
+    <DrawerHandle />
+    <DrawerBody>
+      {step === "list" ? (
+        <ListItem title="About" chevron onSelect={() => setStep("about")} />
+      ) : (
+        <p>One step on.</p>
+      )}
+    </DrawerBody>
+  </DrawerContent>
+</Drawer>
 ```
 
 ### Nested drawers

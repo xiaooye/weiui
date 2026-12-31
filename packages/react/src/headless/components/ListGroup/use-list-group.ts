@@ -8,6 +8,8 @@ export interface UseListGroupOptions {
   id?: string;
   /** Whether a name stands over its items: it is then the name of their list. */
   labelled?: boolean;
+  /** Whether something is said under its items. */
+  described?: boolean;
 }
 
 /** Core's group of items for the calling component. It holds no state. */
@@ -18,6 +20,7 @@ export function useListGroup(options: UseListGroupOptions): ListGroupController 
   controller.current ??= createListGroupController({
     id: options.id ?? generatedId,
     labelled: () => latest.current.labelled ?? false,
+    described: () => latest.current.described ?? false,
   });
   return controller.current;
 }

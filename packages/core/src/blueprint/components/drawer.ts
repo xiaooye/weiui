@@ -28,6 +28,7 @@ import {
   own,
   prop,
   provided,
+  rootProp,
   service,
   setOwn,
   slot,
@@ -38,7 +39,7 @@ import {
 } from "../format";
 import { closeButton, openScope } from "./shared";
 
-const SIDES = ["left", "right", "top", "bottom", "start", "end"] as const;
+const SIDES = ["left", "right", "top", "bottom", "start", "end", "center"] as const;
 
 export const drawer = blueprint({
   name: "Drawer",
@@ -46,6 +47,8 @@ export const drawer = blueprint({
   options: {
     open: asModel({ current: call("isOpen") }),
     side: asProp(),
+    wide: asProp(),
+    wideFrom: asProp(),
     snapPoints: asProp(),
     snap: asModel({ current: call("getSnap") }),
     dragFrom: asProp(),
@@ -92,6 +95,18 @@ export const drawer = blueprint({
           description: "What it is about: it names the drawer, and shows in a bar at its top.",
           hostName: "drawer-content-title",
         },
+        step: {
+          type: "string",
+          description:
+            "Which step of several it shows, any text: as it changes, a step seen before is scrolled to where it was and a new one to its top, and the focus stays in the drawer. Take one back with its `back` event.",
+        },
+      },
+      variants: {
+        size: { sm: "wui-drawer--sm", md: "", lg: "wui-drawer--lg" },
+      },
+      defaultVariants: { size: "md" },
+      variantDescriptions: {
+        size: "How wide it is at a side or in the middle: 20, 24 and 32rem at a side, 24, 32 and 48rem in the middle.",
       },
       events: ["back"],
       args: [{ titled: defined(prop("title")) }],
@@ -112,6 +127,13 @@ export const drawer = blueprint({
       when: or(call("isOpen"), own("opened")),
       own: { opened: call("isOpen") },
       effects: [
+        { while: defined(rootProp("wide")), beforePaint: true, run: call("watchWide") },
+        { while: call("isOpen"), run: call("holdSteps", element("self")) },
+        {
+          follows: prop("step"),
+          beforePaint: true,
+          run: call("showStep", element("self"), prop("step")),
+        },
         { rises: call("isOpen"), run: setOwn("opened", true) },
         {
           while: and(call("isOpen"), eq(call("getSide"), "bottom")),

@@ -55,6 +55,9 @@ CommandPaletteItem	type
 CommandPaletteOptions	type
 CommandPaletteRecent	type
 CommandPaletteState	type
+CommentThreadController	type
+CommentThreadOptions	type
+CommentThreadState	type
 Controller	type
 DatePickerController	type
 DatePickerDraft	type
@@ -76,9 +79,13 @@ DrawerContentOptions	type
 DrawerController	type
 DrawerDragFrom	type
 DrawerOptions	type
+DrawerPlace	type
 DrawerSide	type
 DrawerSnap	type
 DrawerState	type
+FeedCardController	type
+FeedCardOptions	type
+FeedCardState	type
 FieldControlOptions	type
 FieldController	type
 FieldDescribing	type
@@ -129,6 +136,8 @@ ListItemState	type
 ListboxClosedContent	type
 ListboxContentOptions	type
 ListboxFilter	type
+MenuAction	type
+MenuActionRow	type
 MenuContentOptions	type
 MenuController	type
 MenuItemOptions	type
@@ -174,6 +183,7 @@ ScrollFollow	type
 ScrollPlace	type
 ScrollPull	type
 ScrollRows	type
+ScrollToRowOptions	type
 ScrollView	type
 SelectController	type
 SelectOptions	type
@@ -231,6 +241,9 @@ TextareaFit	type
 TextareaMetrics	type
 TextareaOptions	type
 TextareaState	type
+ThreadComment	type
+ThreadRow	type
+ThreadSort	type
 TimePickerChoice	type
 TimePickerController	type
 TimePickerOptions	type
@@ -285,6 +298,7 @@ VirtualItem	type
 VirtualListController	type
 VirtualListOptions	type
 VirtualListState	type
+answerKeys	value
 appShellAround	value
 ariaKeyShortcuts	value
 commandContains	value
@@ -300,10 +314,12 @@ createChoiceController	value
 createColorPickerController	value
 createComboboxController	value
 createCommandPaletteController	value
+createCommentThreadController	value
 createDatePickerController	value
 createDialogController	value
 createDisclosureController	value
 createDrawerController	value
+createFeedCardController	value
 createFieldController	value
 createFileUploadController	value
 createFormValidationController	value

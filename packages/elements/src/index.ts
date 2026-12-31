@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated b473aa9a3e443c5c
+// @generated ab848fb97af9bbec
 /*
  * `@weiui/elements`: WeiUI's Core behavior on plain HTML. Importing registers nothing: call the
  * `define…()` of each element a page uses, or `defineAll()`.
@@ -24,21 +24,25 @@ import { defineCard } from "./card.js";
 import { defineCheckbox } from "./checkbox.js";
 import { defineChip } from "./chip.js";
 import { defineCode } from "./code.js";
+import { defineCollapse } from "./collapse.js";
 import { defineColorPicker } from "./color-picker.js";
 import { defineCombobox } from "./combobox.js";
 import { defineCommandPalette } from "./command-palette.js";
+import { defineCommentThread } from "./comment-thread.js";
 import { defineContainer } from "./container.js";
 import { defineDatePicker } from "./date-picker.js";
 import { defineDialog } from "./dialog.js";
 import { defineDivider } from "./divider.js";
 import { defineDrawer } from "./drawer.js";
 import { defineEmptyState } from "./empty-state.js";
+import { defineFeedCard } from "./feed-card.js";
 import { defineField } from "./field.js";
 import { defineFileUpload } from "./file-upload.js";
 import { defineForm } from "./form.js";
 import { defineGrid } from "./grid.js";
 import { defineGridItem } from "./grid-item.js";
 import { defineHeading } from "./heading.js";
+import { defineHeroCard } from "./hero-card.js";
 import { defineIconTile } from "./icon-tile.js";
 import { defineImage } from "./image.js";
 import { defineInput } from "./input.js";
@@ -124,21 +128,25 @@ export * from "./card.js";
 export * from "./checkbox.js";
 export * from "./chip.js";
 export * from "./code.js";
+export * from "./collapse.js";
 export * from "./color-picker.js";
 export * from "./combobox.js";
 export * from "./command-palette.js";
+export * from "./comment-thread.js";
 export * from "./container.js";
 export * from "./date-picker.js";
 export * from "./dialog.js";
 export * from "./divider.js";
 export * from "./drawer.js";
 export * from "./empty-state.js";
+export * from "./feed-card.js";
 export * from "./field.js";
 export * from "./file-upload.js";
 export * from "./form.js";
 export * from "./grid.js";
 export * from "./grid-item.js";
 export * from "./heading.js";
+export * from "./hero-card.js";
 export * from "./icon-tile.js";
 export * from "./image.js";
 export * from "./input.js";
@@ -198,6 +206,8 @@ export function connectDefaults(root: Element | ShadowRoot): () => void {
     "wui-chip": "Chip",
     "wui-color-picker": "ColorPicker",
     "wui-dialog": "Dialog",
+    "wui-drawer": "Drawer",
+    "wui-feed-card": "FeedCard",
     "wui-image": "Image",
     "wui-input": "Input",
     "wui-list-item": "ListItem",
@@ -236,21 +246,25 @@ export const elementTags = {
   Checkbox: "wui-checkbox",
   Chip: "wui-chip",
   Code: "wui-code",
+  Collapse: "wui-collapse",
   ColorPicker: "wui-color-picker",
   Combobox: "wui-combobox",
   CommandPalette: "wui-command-palette",
+  CommentThread: "wui-comment-thread",
   Container: "wui-container",
   DatePicker: "wui-date-picker",
   Dialog: "wui-dialog",
   Divider: "wui-divider",
   Drawer: "wui-drawer",
   EmptyState: "wui-empty-state",
+  FeedCard: "wui-feed-card",
   Field: "wui-field",
   FileUpload: "wui-file-upload",
   Form: "wui-form",
   Grid: "wui-grid",
   GridItem: "wui-grid-item",
   Heading: "wui-heading",
+  HeroCard: "wui-hero-card",
   IconTile: "wui-icon-tile",
   Image: "wui-image",
   Input: "wui-input",
@@ -323,21 +337,25 @@ export function defineAll(): void {
   defineCheckbox();
   defineChip();
   defineCode();
+  defineCollapse();
   defineColorPicker();
   defineCombobox();
   defineCommandPalette();
+  defineCommentThread();
   defineContainer();
   defineDatePicker();
   defineDialog();
   defineDivider();
   defineDrawer();
   defineEmptyState();
+  defineFeedCard();
   defineField();
   defineFileUpload();
   defineForm();
   defineGrid();
   defineGridItem();
   defineHeading();
+  defineHeroCard();
   defineIconTile();
   defineImage();
   defineInput();

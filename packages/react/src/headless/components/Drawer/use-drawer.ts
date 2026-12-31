@@ -3,8 +3,10 @@ import {
   createSwipeDismissController,
   type DrawerController,
   type DrawerDragFrom,
+  type DrawerPlace,
   type DrawerSide,
   type DrawerSnap,
+  type RoomSize,
   type SwipeDismissController,
 } from "@weiui/core";
 import { useLocalizedOptions } from "../../../provider/config";
@@ -28,6 +30,10 @@ export interface UseDrawerOptions {
    * The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `"full"`: up to a
    * strip at the top of the page. It opens at the first. @default as tall as what it holds
    */
+  /** Where it stands instead while the window is wide: at a side, or in the middle as a dialog. */
+  wide?: DrawerPlace;
+  /** From which width of the window on it is wide. @default "sm" */
+  wideFrom?: RoomSize;
   snapPoints?: readonly DrawerSnap[];
   /** Which of `snapPoints` it stops at, when the owner holds the state. */
   snap?: DrawerSnap;
@@ -65,6 +71,8 @@ export function useDrawer(options: UseDrawerOptions): DrawerController {
       open: () => latest.current.open,
       onOpenChange: (next) => latest.current.onOpenChange?.(next),
       side: () => latest.current.side ?? "right",
+      wide: () => latest.current.wide,
+      wideFrom: () => latest.current.wideFrom,
       snapPoints: () => latest.current.snapPoints,
       snap: () => latest.current.snap,
       onSnapChange: (snap) => latest.current.onSnapChange?.(snap),

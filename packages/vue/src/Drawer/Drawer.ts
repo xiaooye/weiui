@@ -1,14 +1,16 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 28bac1db646d55f6
+// @generated 7be73eef1921c6d1
 import {
   createDrawerController,
   type DrawerController,
   type DrawerDragFrom,
+  type DrawerPlace,
   type DrawerSide,
   type DrawerSnap,
   dialogStrings,
   drawerStrings,
   layerSupport,
+  type RoomSize,
   readDirection,
   showUnanchoredOverlay,
 } from "@weiui/core";
@@ -34,18 +36,34 @@ import {
   trapFocus,
   useFocusMoves,
   useOutsidePress,
+  useSync,
 } from "../binding/page";
 import { addStyle, partProps, useListens, withListener } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { onRise, whileOn } from "../binding/when";
 
-export const DrawerContext = /* @__PURE__ */ createContext<BindingOf<DrawerController>>("Drawer");
+export const DrawerContext = /* @__PURE__ */ createContext<
+  BindingOf<DrawerController> & { readonly wide: () => DrawerPlace | undefined }
+>("Drawer");
+
+/** The classes of DrawerContent's variants, by prop and value. */
+const drawerContentVariants = {
+  size: { sm: "wui-drawer--sm", md: "", lg: "wui-drawer--lg" },
+} as const;
 
 export const Drawer = /* @__PURE__ */ defineComponent({
   name: "WuiDrawer",
   inheritAttrs: false,
   props: {
     side: { type: String as PropType<DrawerSide>, default: "right" },
+    /**
+     * Where it stands instead while the window is wide: `"end"`, a sheet along the side, or
+     * `"center"`, a dialog. It is the same drawer: what it holds, its focus and where it is
+     * scrolled to stay as the window is made wider or narrower.
+     */
+    wide: { type: String as PropType<DrawerPlace> },
+    /** From which width of the window on it is wide. */
+    wideFrom: { type: String as PropType<RoomSize> },
     /**
      * The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `"full"`: up
      * to a strip at the top of the page. It opens at the first.
@@ -87,6 +105,8 @@ export const Drawer = /* @__PURE__ */ defineComponent({
     const binding = bindController(() =>
       createDrawerController({
         side: () => props.side,
+        wide: () => props.wide,
+        wideFrom: () => props.wideFrom,
         snapPoints: () => props.snapPoints,
         snap: () => props.snap,
         onSnapChange: (value) => emit("update:snap", value),
@@ -104,7 +124,7 @@ export const Drawer = /* @__PURE__ */ defineComponent({
         locale: () => env().locale,
       }),
     );
-    DrawerContext.provide(binding);
+    DrawerContext.provide({ ...binding, wide: () => props.wide });
     return () => {
       const controller = binding.read();
       return slots.default?.({ open: controller.isOpen(), close: controller.close });
@@ -151,6 +171,12 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
     /** What it is about: it names the drawer, and shows in a bar at its top. */
     title: String,
     /**
+     * Which step of several it shows, any text: as it changes, a step seen before is scrolled to
+     * where it was and a new one to its top, and the focus stays in the drawer. Take one back
+     * with its `back` event.
+     */
+    step: String,
+    /**
      * Called when a press lands outside the drawer content. Call `event.preventDefault()` to keep
      * it open.
      */
@@ -160,6 +186,11 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
      * back). Call `event.preventDefault()` to keep it open.
      */
     onEscapeKeyDown: { type: Function as PropType<(event: KeyboardEvent) => void> },
+    /**
+     * @remarks How wide it is at a side or in the middle: 20, 24 and 32rem at a side, 24, 32 and
+     * 48rem in the middle.
+     */
+    size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
     /**
      * Where the open content is rendered (a CSS selector) where the browser has no top layer for
      * it. In the top layer it is rendered where it is written.
@@ -175,9 +206,20 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
   },
   emits: { back: () => true },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
-  setup(props, { attrs, emit, slots }) {
+  setup(supplied, { attrs, emit, slots }) {
     const listens = useListens();
     const env = useConfig();
+    const fallback = { size: "md" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.DrawerContent?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     const root = DrawerContext.use("DrawerContent");
     const content = ref<HTMLElement | null>(null);
     // The top layer, known once on the page: the server, and hydration, render the content where it is written.
@@ -207,6 +249,18 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
         }),
     });
     const localOpened = ref(root.read().isOpen());
+    whileOn(
+      () => root.wide() !== undefined,
+      () => root.read().watchWide(),
+    );
+    whileOn(
+      () => root.read().isOpen(),
+      () => root.read().holdSteps(content.value),
+    );
+    useSync(
+      () => props.step,
+      () => root.read().showStep(content.value, props.step),
+    );
     onRise(
       () => root.read().isOpen(),
       () => {
@@ -291,6 +345,8 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
                       controller.getSide() === "bottom" && "wui-drawer--bottom",
                       controller.getSide() === "start" && "wui-drawer--start",
                       controller.getSide() === "end" && "wui-drawer--end",
+                      controller.getSide() === "center" && "wui-drawer--center",
+                      drawerContentVariants.size[props.size],
                       attrs.class,
                     ],
                   },

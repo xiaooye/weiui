@@ -265,6 +265,32 @@ export interface KbdStrings {
   readonly shortcut: (keys: readonly string[], format: WeiFormat) => string;
 }
 
+export interface FeedCardStrings {
+  /** The button that shows all of a folded text, and the one that folds it. */
+  readonly more: string;
+  readonly less: string;
+  /** Read after the title of an entry that was opened before. */
+  readonly read: string;
+  /** The name of the line that shows how far the reader came. */
+  readonly progress: string;
+}
+
+export interface CommentThreadStrings {
+  readonly label: string;
+  readonly count: (count: number, format: WeiFormat) => string;
+  /** The name of the choice of an order. */
+  readonly sort: string;
+  /** The mark of whoever wrote what is commented on. */
+  readonly writer: string;
+  readonly replyTo: (author: string) => string;
+  readonly fold: string;
+  readonly unfold: (count: number, format: WeiFormat) => string;
+  readonly more: (count: number, format: WeiFormat) => string;
+  readonly loading: string;
+  /** Goes to the next comment that answers none. */
+  readonly next: string;
+}
+
 export interface ListItemStrings {
   /** Read after the title of the item that is open beside the list. */
   readonly selected: string;
@@ -416,6 +442,8 @@ export interface WeiStrings {
   readonly inputNumber: InputNumberStrings;
   readonly inputOTP: InputOTPStrings;
   readonly kbd: KbdStrings;
+  readonly commentThread: CommentThreadStrings;
+  readonly feedCard: FeedCardStrings;
   readonly listItem: ListItemStrings;
   readonly multiSelect: MultiSelectStrings;
   readonly pagination: PaginationStrings;
@@ -687,6 +715,29 @@ export const kbdStrings: KbdStrings = {
   shortcut: (keys) => keys.join(" "),
 };
 
+export const feedCardStrings: FeedCardStrings = {
+  more: "Show more",
+  less: "Show less",
+  read: "Read",
+  progress: "Progress",
+};
+
+export const commentThreadStrings: CommentThreadStrings = {
+  label: "Comments",
+  count: (count, format) =>
+    `${format.number(count)} ${format.plural(count) === "one" ? "comment" : "comments"}`,
+  sort: "Order",
+  writer: "Author",
+  replyTo: (author) => `Reply to ${author}`,
+  fold: "Hide replies",
+  unfold: (count, format) =>
+    `Show ${format.number(count)} ${format.plural(count) === "one" ? "reply" : "replies"}`,
+  more: (count, format) =>
+    `Load ${format.number(count)} more ${format.plural(count) === "one" ? "reply" : "replies"}`,
+  loading: "Loading…",
+  next: "Next comment",
+};
+
 export const listItemStrings: ListItemStrings = { selected: "Open now" };
 
 export const multiSelectStrings: MultiSelectStrings = {
@@ -816,6 +867,8 @@ export const coreStrings: WeiCoreStrings = {
   inputNumber: inputNumberStrings,
   inputOTP: inputOTPStrings,
   kbd: kbdStrings,
+  commentThread: commentThreadStrings,
+  feedCard: feedCardStrings,
   listItem: listItemStrings,
   multiSelect: multiSelectStrings,
   pagination: paginationStrings,

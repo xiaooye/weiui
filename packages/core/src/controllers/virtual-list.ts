@@ -110,6 +110,14 @@ export interface VirtualListOptions {
   onReachEnd?: () => void;
 }
 
+/** How a row is brought into view. */
+export interface ScrollToRowOptions {
+  /** `nearest`: by the least scrolling that shows it. `start`: to the top. @default "nearest" */
+  align?: "nearest" | "start";
+  /** Whether what the row holds takes the focus. @default false */
+  focus?: boolean;
+}
+
 export interface VirtualListController extends Controller<VirtualListState> {
   /** For a runtime to call with its element, once that is on the page. Gives back the way to stop. */
   observe(list: unknown): () => void;
@@ -117,8 +125,8 @@ export interface VirtualListController extends Controller<VirtualListState> {
   getRevision(): number;
   /** For a runtime to call once the rows of another revision are on the page, before the paint. */
   rendered(): void;
-  /** Brings the row with this key into view, by the least scrolling that shows it. */
-  scrollToKey(key: RowKey): void;
+  /** Brings the row with this key into view, by the least scrolling that shows it or to the top. */
+  scrollToKey(key: RowKey, options?: ScrollToRowOptions): void;
   /** The rows to render, in the order of the list, each under its key. */
   getItems(): readonly VirtualItem[];
   getRootProps(): WeiDOMProps;
@@ -237,7 +245,7 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
   /** The row that holds the focus: it stays on the page, with its neighbours for the Tab key. */
   let focused: RowKey | undefined;
   /** The row the reader is taken to, until it is in view and its size is known. */
-  let wanted: { key: RowKey; focus: boolean } | undefined;
+  let wanted: { key: RowKey; focus: boolean; start?: boolean } | undefined;
 
   let shown: Stand = {
     revision: 0,
@@ -298,11 +306,13 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
     laneWidth: number,
     stay: boolean,
     left?: RowsStand,
+    afresh?: boolean,
   ) => {
     const { layout, given: before } = shown;
     const { keys, headings, rowGap } = given;
     if (
       stay &&
+      !afresh &&
       shown.known === known &&
       shown.laneWidth === laneWidth &&
       before.keys === keys &&
@@ -332,6 +342,12 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
     });
   };
 
+  /**
+   * Whether the lanes are to start level again: they were moved apart to hold the rows in view, and
+   * the top of the list is near.
+   */
+  const levels = (layout: RowsLayout, at: number, size: number, overscan: number) =>
+    layout.uneven === true && layout.sections.length === 1 && at < size * Math.min(1, overscan);
   /** What has to be in view for the row `index` to be seen: a heading that stays covers the rest. */
   const viewOf = (layout: RowsLayout, index: number) => {
     const heading = headingOver(layout, index);
@@ -351,7 +367,9 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
     const size = view?.size || VIEW_HEIGHT;
     const reach = overscan * size;
     const left = leftAt(given, laneCount);
-    let fresh = place(given, laneCount, laneWidth, stay, left);
+    const rests = (view?.top ?? 0) - (box?.top ?? 0);
+    const afresh = levels(shown.layout, rests, size, overscan);
+    let fresh = place(given, laneCount, laneWidth, stay, left, afresh);
     if (left) fresh = settleRows(holdRows(left.layout, fresh, left.at, reach));
     /** Where a view that shows a place begins in the list, if the place is in it. */
     const topFor = (place: ScrollPlace | undefined) => {
@@ -382,7 +400,8 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
     }
     const goal = wanted && places.get(wanted.key);
     if (goal !== undefined) {
-      const { top, size: height } = viewOf(layout, goal);
+      const { top, size: tall } = viewOf(layout, goal);
+      const height = wanted?.start ? Math.max(tall, size + 1) : tall;
       at = revealFrom(at + before, size - before - after, top, top + height) - before;
     }
     const from = at - reach;
@@ -433,15 +452,18 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
     [...watched].find(([, each]) => each === key)?.[0] as HTMLElement | undefined;
   /** What in a row takes the focus: the link of its item, before any other control. */
   const holderIn = (row: HTMLElement) =>
-    row.querySelector<HTMLElement>('[data-wui-component="list-item"][data-part="link"]') ??
-    focusableElements(row)[0];
+    row.querySelector<HTMLElement>(
+      ':is([data-wui-component="list-item"], [data-wui-component="feed-card"])[data-part="link"]',
+    ) ?? focusableElements(row)[0];
   /** Shows the row the reader is taken to, and gives it the focus they moved. */
   const arrive = () => {
     const index = wanted && shown.given.places.get(wanted.key);
     const element = wanted && elementOf(wanted.key);
     if (wanted === undefined || index === undefined || !element || !box) return;
-    const { top, size } = viewOf(shown.layout, index);
+    const { top, size: tall } = viewOf(shown.layout, index);
     const { size: height = 0, before = 0, after = 0 } = area()?.getView() ?? {};
+    // Taller than the view, a place is shown from its top.
+    const size = wanted.start ? Math.max(tall, height + 1) : tall;
     const end = box.top + top + size;
     const { key, focus } = wanted;
     if (sizes.has(key)) wanted = undefined;
@@ -453,8 +475,8 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
   };
   /** The count `onReachEnd` was last called for. */
   let reached = 0;
-  const go = (key: RowKey, focus: boolean) => {
-    wanted = { key, focus };
+  const go = (key: RowKey, focus: boolean, start = false) => {
+    wanted = { key, focus, start };
     // On the page already, it is gone to at once.
     if (elementOf(key)) arrive();
     else refresh();
@@ -528,7 +550,9 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
       const { layout, given, from, to } = shown;
       const at = view.top - box.top;
       const spare = (given.overscan * view.size) / 2;
-      const settled = layout.lead === 0 || (view.moving && at >= view.size);
+      const settled =
+        (layout.lead === 0 && !levels(layout, at, view.size, given.overscan)) ||
+        (view.moving && at >= view.size);
       const above = from <= 0 || at - spare >= from;
       const below = to >= layout.height || at + view.size + spare <= to;
       if (!settled || !above || !below) refresh();
@@ -654,7 +678,7 @@ export function createVirtualListController(options: VirtualListOptions): Virtua
       reached = length;
       options.onReachEnd?.();
     },
-    scrollToKey: (key) => go(key, false),
+    scrollToKey: (key, { align, focus = false } = {}) => go(key, focus, align === "start"),
     getItems: () => work().items,
     getRootProps: () => {
       const { given, layout } = work();

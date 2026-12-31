@@ -1,12 +1,14 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated e17ab7b2c267a98a
+// @generated b90a676b2434376c
 "use client";
 import {
   type DrawerController,
   type DrawerDragFrom,
+  type DrawerPlace,
   type DrawerSide,
   type DrawerSnap,
   drawerStrings as drawerDefaults,
+  type RoomSize,
 } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
@@ -15,6 +17,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -24,25 +27,39 @@ import { useAccessibleNameRef, useOverlayNameRef } from "../../headless/hooks/us
 import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
 import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useUnanchoredLayer } from "../../headless/hooks/use-overlay-layer";
-import { useFocusMoves } from "../../headless/hooks/use-page";
+import { useFocusMoves, useFollowingBeforePaint } from "../../headless/hooks/use-page";
 import { allowsEscape, askOnEscape } from "../../headless/utils/ask-on-escape";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { PopupPortal, usePortalTarget } from "../../headless/utils/popup-portal";
 import { Slot } from "../../headless/utils/slot";
-import { useGroupStrings } from "../../provider/config";
+import { useGroupStrings, useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Drawer gives its parts: a new object each render, so that each reads the controller afresh. */
 const DrawerContext = /* @__PURE__ */ createContext<{
   readonly controller: DrawerController;
+  readonly wide: DrawerPlace | undefined;
 } | null>(null);
+
+/** The classes of DrawerContent's variants, by prop and value. */
+const drawerContentVariants = {
+  size: { sm: "wui-drawer--sm", md: "", lg: "wui-drawer--lg" },
+} as const;
 
 export interface DrawerProps {
   /** The ID its parts' IDs are derived from. Generated when absent. */
   id?: string;
   side?: DrawerSide;
+  /**
+   * Where it stands instead while the window is wide: `"end"`, a sheet along the side, or
+   * `"center"`, a dialog. It is the same drawer: what it holds, its focus and where it is scrolled
+   * to stay as the window is made wider or narrower.
+   */
+  wide?: DrawerPlace;
+  /** From which width of the window on it is wide. */
+  wideFrom?: RoomSize;
   /**
    * The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `"full"`: up to a
    * strip at the top of the page. It opens at the first.
@@ -89,6 +106,8 @@ export interface DrawerProps {
 export const Drawer = /* @__PURE__ */ Object.assign(
   function Drawer({
     side = "right",
+    wide,
+    wideFrom,
     snapPoints,
     snap,
     dragFrom = "anywhere",
@@ -102,6 +121,8 @@ export const Drawer = /* @__PURE__ */ Object.assign(
   }: DrawerProps) {
     const controller = useDrawer({
       side,
+      wide,
+      wideFrom,
       snapPoints,
       snap,
       onSnapChange,
@@ -116,7 +137,9 @@ export const Drawer = /* @__PURE__ */ Object.assign(
       typeof children === "function"
         ? children({ open: controller.isOpen(), close: controller.close })
         : children;
-    return <DrawerContext.Provider value={{ controller }}>{content}</DrawerContext.Provider>;
+    return (
+      <DrawerContext.Provider value={{ controller, wide: wide }}>{content}</DrawerContext.Provider>
+    );
   },
   { displayName: "Drawer" },
 );
@@ -174,11 +197,19 @@ export interface DrawerContentProps
     | "onBack"
     | "onEscapeKeyDown"
     | "onInteractOutside"
+    | "size"
+    | "step"
     | "title"
     | "to"
   > {
   /** What it is about: it names the drawer, and shows in a bar at its top. */
   title?: string;
+  /**
+   * Which step of several it shows, any text: as it changes, a step seen before is scrolled to
+   * where it was and a new one to its top, and the focus stays in the drawer. Take one back with
+   * its `back` event.
+   */
+  step?: string;
   /**
    * Called when a press lands outside the drawer content. Call `event.preventDefault()` to keep it
    * open.
@@ -189,6 +220,11 @@ export interface DrawerContentProps
    * Call `event.preventDefault()` to keep it open.
    */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  /**
+   * @remarks How wide it is at a side or in the middle: 20, 24 and 32rem at a side, 24, 32 and
+   * 48rem in the middle.
+   */
+  size?: "sm" | "md" | "lg";
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for it.
    * In the top layer it is rendered where it is written.
@@ -219,8 +255,10 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDialogElement, DrawerContentProps>(function DrawerContent(
     {
       title,
+      step,
       onInteractOutside,
       onEscapeKeyDown,
+      size: suppliedSize,
       to = "body",
       inline = false,
       onBack,
@@ -232,6 +270,8 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.DrawerContent;
+    const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
     const root = requireRoot(useContext(DrawerContext), "Drawer", "DrawerContent");
     const controller = root.controller;
     const drawerStrings = useGroupStrings("drawer", drawerDefaults);
@@ -251,20 +291,35 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
       backdrop: overlayRef,
     });
     useFocusTrap(contentRef, shown && controller.isModal());
-    const effect0 = Boolean(controller.isOpen());
-    const effect0Was = useRef(effect0);
-    useEffect(() => {
-      const was = effect0Was.current;
-      effect0Was.current = effect0;
-      if (!effect0 || was) return;
-      setLocalOpened(true);
-    }, [effect0]);
-    const effect1 = shown && controller.getSide() === "bottom";
+    const effect0 = root.wide != null;
+    useLayoutEffect(() => {
+      if (!effect0) return undefined;
+      const release: unknown = controller.watchWide();
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [controller, effect0]);
+    const effect1 = shown;
     useEffect(() => {
       if (!effect1) return undefined;
-      const release: unknown = controller.holdSheet(contentRef.current);
+      const release: unknown = controller.holdSteps(contentRef.current);
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [controller, effect1]);
+    const effect2 = step;
+    const effect2Arg0 = step;
+    useFollowingBeforePaint(effect2, () => controller.showStep(contentRef.current, effect2Arg0));
+    const effect3 = Boolean(controller.isOpen());
+    const effect3Was = useRef(effect3);
+    useEffect(() => {
+      const was = effect3Was.current;
+      effect3Was.current = effect3;
+      if (!effect3 || was) return;
+      setLocalOpened(true);
+    }, [effect3]);
+    const effect4 = shown && controller.getSide() === "bottom";
+    useEffect(() => {
+      if (!effect4) return undefined;
+      const release: unknown = controller.holdSheet(contentRef.current);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [controller, effect4]);
     const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDialogElement>("Drawer", undefined, setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
@@ -299,6 +354,8 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
         controller.getSide() === "bottom" && "wui-drawer--bottom",
         controller.getSide() === "start" && "wui-drawer--start",
         controller.getSide() === "end" && "wui-drawer--end",
+        controller.getSide() === "center" && "wui-drawer--center",
+        drawerContentVariants.size[size],
         className,
       ),
     } as const;

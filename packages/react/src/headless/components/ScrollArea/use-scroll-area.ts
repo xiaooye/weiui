@@ -41,6 +41,8 @@ export interface UseScrollAreaOptions {
   onReachEnd?: () => void;
   /** How little that is, in pixels. @default 1200 */
   reachMargin?: number;
+  /** It holds items side by side: the arrow keys go from one to the next. */
+  lane?: boolean;
   /**
    * Keeps this item in view, by its key in a VirtualList or its `data-keep`. It stops as soon as the
    * reader scrolls, until `follow` is taken away and given again.
@@ -70,6 +72,7 @@ export function useScrollArea(options: UseScrollAreaOptions = {}): ScrollAreaCon
       onPull: (pull) => latest.current.onPull?.(pull),
       onReachEnd: () => latest.current.onReachEnd?.(),
       reachMargin: () => latest.current.reachMargin ?? 1200,
+      lane: () => latest.current.lane ?? false,
       follow: () => latest.current.follow,
       onFollowChange: (following) => latest.current.onFollowChange?.(following),
     }),

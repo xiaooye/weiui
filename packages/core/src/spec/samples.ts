@@ -15,10 +15,12 @@ import {
   createColorPickerController,
   createComboboxController,
   createCommandPaletteController,
+  createCommentThreadController,
   createDatePickerController,
   createDialogController,
   createDisclosureController,
   createDrawerController,
+  createFeedCardController,
   createFieldController,
   createFileUploadController,
   createFormValidationController,
@@ -73,6 +75,12 @@ export type { AnySample, ControllerSample, PartArgs, PartMethod } from "./sample
  * (`src/ai/<group>/spec-samples.ts`) and are spread in at the end.
  */
 
+const MENU_ACTIONS = [
+  { id: "save", label: "Save", checked: true },
+  { id: "site", label: "Site", href: "https://example.com" },
+  { id: "sort", label: "Sort", group: "view", actions: [{ id: "new", label: "Newest" }] },
+  { id: "drop", label: "Delete", disabled: true, disabledReason: "Not yours" },
+];
 const ITEMS: readonly CollectionItem[] = [
   { value: "a", label: "Apple" },
   { value: "b", label: "Banana", disabled: true },
@@ -584,8 +592,17 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
           clientY: 20,
         }),
     },
+    variants: {
+      // Given as data: one step in, and one that says why it cannot be chosen.
+      data: () => {
+        const menu = createMenuController({ id: "m", scheduler: still, actions: MENU_ACTIONS });
+        menu.open();
+        return menu;
+      },
+    },
     args: {
       getContentProps: [[{ titled: true }]],
+      getActionRowProps: (c) => c.getActionRows().map((row) => [row]),
       getItemProps: [
         [0],
         [0, { dim: true }],
@@ -890,6 +907,54 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
         createVirtualListController({ count: 3, lanes: 2, gap: 8, isHeading: (at) => at === 0 }),
     },
     args: { getItemProps: (c) => c.getItems().map((item) => [item]) },
+  }),
+  CommentThread: sample({
+    create: () =>
+      createCommentThreadController({
+        comments: [
+          { id: "a", author: "Mara", replies: [{ id: "b", author: "Jon" }], more: 4 },
+          { id: "c", author: "Ines", folded: true, replies: [{ id: "d", author: "Tom" }] },
+        ],
+        sorts: [
+          { value: "top", label: "Top" },
+          { value: "new", label: "New" },
+        ],
+      }),
+    states: { folded: (c) => c.setFolded("a", true) },
+    variants: {
+      loading: () =>
+        createCommentThreadController({ comments: [{ id: "a", more: 4, loading: true }] }),
+    },
+    args: {
+      getItemProps: (c) => c.getRows().map((row) => [row]),
+      getRowProps: (c) => c.getRows().map((row) => [row]),
+      getLineProps: (c) => c.getRows().map((row) => [row.comment]),
+      getFoldProps: (c) => c.getRows().map((row) => [row]),
+      getMoreProps: (c) => c.getRows().map((row) => [row]),
+      getSortProps: (c) => c.getSorts().map((sort) => [sort]),
+    },
+  }),
+  FeedCard: sample({
+    create: () =>
+      createFeedCardController<ListItemAction>({
+        href: "/a",
+        swipeStart: { label: "Save", on: true },
+        swipeEnd: { label: "Archive" },
+      }),
+    states: {
+      open: (c) => hear(c.getMoreProps(), "click", {}),
+      ready: (c) => {
+        const finger = { pointerId: 1, pointerType: "touch", currentTarget: ROW, target: ROW };
+        hear(c.getRootProps(), "pointerdown", { ...finger, clientX: 100, clientY: 20 });
+        hear(c.getRootProps(), "pointermove", { ...finger, clientX: 110, clientY: 20 });
+        hear(c.getRootProps(), "pointermove", { ...finger, clientX: 250, clientY: 20 });
+      },
+    },
+    variants: {
+      button: () => createFeedCardController({ onSelect: () => {}, selected: true, current: true }),
+      disabled: () => createFeedCardController({ href: "/a", disabled: true }),
+    },
+    args: { getActionProps: [["start"], ["end"]] },
   }),
   ...conversationSamples,
   ...promptSamples,

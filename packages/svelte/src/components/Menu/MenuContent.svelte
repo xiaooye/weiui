@@ -1,10 +1,12 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated f1f0917cb72bea3e -->
+<!-- @generated e0df7d96f13d4a51 -->
 <script lang="ts">
-import { afterExit, showOverlay } from "@weiui/core";
+import { afterExit, drawerStrings as drawerDefaults, showOverlay } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
+import Glyph from "../../binding/Glyph.svelte";
 import {
   onRise,
   portal,
@@ -12,6 +14,7 @@ import {
   useFocusFollowsHighlight,
   useFocusMoves,
   useOutsidePress,
+  useSync,
   useTopLayer,
   whileOn,
 } from "../../binding/page.svelte.ts";
@@ -29,6 +32,7 @@ let {
   class: className,
   ...rest
 }: MenuContentProps = $props();
+const env = useConfig();
 const root = MenuContext.get("MenuContent");
 let contentElement: HTMLElement | null = $state(null);
 let sheetElement: HTMLElement | null = $state(null);
@@ -71,6 +75,16 @@ onRise(
     localOpened = true;
   },
 );
+onRise(
+  () => root.controller.isOpen(),
+  () => {
+    root.controller.startOver();
+  },
+);
+useSync(
+  () => root.controller.getStepKey(),
+  () => root.controller.enterStep(contentElement),
+);
 whileOn(
   () => localOpened && !root.controller.isOpen() && !(narrow === "sheet"),
   () =>
@@ -109,14 +123,178 @@ contentElement = null;
           <div {...partProps(root.controller.getTitleProps())} class="wui-menu__title">
             {title}
           </div>
-        {/if}{@render children?.()}
+        {/if}{#each root.controller.getActionRows() as row (row?.key)}
+          {#if row?.parted}
+            <div {...partProps(root.controller.getSeparatorProps())} class="wui-menu__separator"></div>
+          {/if}{#if row?.kind === "back"}
+            <div
+              {...partProps(root.controller.getActionRowProps(row))}
+              class={["wui-menu__item", "wui-menu__back"]}
+            >
+              <span {...partProps(root.controller.getItemIconProps())} class="wui-menu__icon">
+                <Glyph name="chevron-left" />
+              </span><span class="wui-sr-only">
+                {stringsOf(env, "drawer", drawerDefaults).back}
+              </span><span class="wui-menu__label">
+                {row?.label}
+              </span>
+            </div>
+          {/if}{#if row?.kind === "link"}
+            <a
+              {...partProps(root.controller.getActionRowProps(row))}
+              class={[
+                "wui-menu__item",
+                (row?.action?.color === "destructive") && "wui-menu__item--destructive",
+              ]}
+            >
+              {#if row?.action?.checked !== undefined}
+                <span
+                  {...partProps(root.controller.getItemIndicatorProps(row?.action?.checked))}
+                  class="wui-menu__indicator"
+                >
+                  {#if row?.action?.checked}
+                    <Glyph name="check" />
+                  {/if}
+                </span>
+              {/if}{#if row?.action?.icon !== undefined}
+                <span {...partProps(root.controller.getItemIconProps())} class="wui-menu__icon">
+                  {row?.action?.icon}
+                </span>
+              {/if}<span class="wui-menu__label">
+                {row?.label}{#if row?.help !== undefined}
+                  <span class="wui-menu__description">
+                    {row?.help}
+                  </span>
+                {/if}
+              </span>
+            </a>
+          {/if}{#if row?.kind === "action"}
+            <div
+              {...partProps(root.controller.getActionRowProps(row))}
+              class={[
+                "wui-menu__item",
+                (row?.action?.color === "destructive") && "wui-menu__item--destructive",
+              ]}
+            >
+              {#if row?.action?.checked !== undefined}
+                <span
+                  {...partProps(root.controller.getItemIndicatorProps(row?.action?.checked))}
+                  class="wui-menu__indicator"
+                >
+                  {#if row?.action?.checked}
+                    <Glyph name="check" />
+                  {/if}
+                </span>
+              {/if}{#if row?.action?.icon !== undefined}
+                <span {...partProps(root.controller.getItemIconProps())} class="wui-menu__icon">
+                  {row?.action?.icon}
+                </span>
+              {/if}<span class="wui-menu__label">
+                {row?.label}{#if row?.help !== undefined}
+                  <span class="wui-menu__description">
+                    {row?.help}
+                  </span>
+                {/if}
+              </span>{#if row?.action?.actions !== undefined}
+                <span
+                  {...partProps(root.controller.getItemIconProps())}
+                  class={["wui-menu__icon", "wui-menu__next"]}
+                >
+                  <Glyph name="chevron-left" />
+                </span>
+              {/if}
+            </div>
+          {/if}
+        {/each}{@render children?.()}
       </div>
     {:else}
       {#if title !== undefined}
         <div {...partProps(root.controller.getTitleProps())} class="wui-menu__title">
           {title}
         </div>
-      {/if}{@render children?.()}
+      {/if}{#each root.controller.getActionRows() as row (row?.key)}
+        {#if row?.parted}
+          <div {...partProps(root.controller.getSeparatorProps())} class="wui-menu__separator"></div>
+        {/if}{#if row?.kind === "back"}
+          <div
+            {...partProps(root.controller.getActionRowProps(row))}
+            class={["wui-menu__item", "wui-menu__back"]}
+          >
+            <span {...partProps(root.controller.getItemIconProps())} class="wui-menu__icon">
+              <Glyph name="chevron-left" />
+            </span><span class="wui-sr-only">
+              {stringsOf(env, "drawer", drawerDefaults).back}
+            </span><span class="wui-menu__label">
+              {row?.label}
+            </span>
+          </div>
+        {/if}{#if row?.kind === "link"}
+          <a
+            {...partProps(root.controller.getActionRowProps(row))}
+            class={[
+              "wui-menu__item",
+              (row?.action?.color === "destructive") && "wui-menu__item--destructive",
+            ]}
+          >
+            {#if row?.action?.checked !== undefined}
+              <span
+                {...partProps(root.controller.getItemIndicatorProps(row?.action?.checked))}
+                class="wui-menu__indicator"
+              >
+                {#if row?.action?.checked}
+                  <Glyph name="check" />
+                {/if}
+              </span>
+            {/if}{#if row?.action?.icon !== undefined}
+              <span {...partProps(root.controller.getItemIconProps())} class="wui-menu__icon">
+                {row?.action?.icon}
+              </span>
+            {/if}<span class="wui-menu__label">
+              {row?.label}{#if row?.help !== undefined}
+                <span class="wui-menu__description">
+                  {row?.help}
+                </span>
+              {/if}
+            </span>
+          </a>
+        {/if}{#if row?.kind === "action"}
+          <div
+            {...partProps(root.controller.getActionRowProps(row))}
+            class={[
+              "wui-menu__item",
+              (row?.action?.color === "destructive") && "wui-menu__item--destructive",
+            ]}
+          >
+            {#if row?.action?.checked !== undefined}
+              <span
+                {...partProps(root.controller.getItemIndicatorProps(row?.action?.checked))}
+                class="wui-menu__indicator"
+              >
+                {#if row?.action?.checked}
+                  <Glyph name="check" />
+                {/if}
+              </span>
+            {/if}{#if row?.action?.icon !== undefined}
+              <span {...partProps(root.controller.getItemIconProps())} class="wui-menu__icon">
+                {row?.action?.icon}
+              </span>
+            {/if}<span class="wui-menu__label">
+              {row?.label}{#if row?.help !== undefined}
+                <span class="wui-menu__description">
+                  {row?.help}
+                </span>
+              {/if}
+            </span>{#if row?.action?.actions !== undefined}
+              <span
+                {...partProps(root.controller.getItemIconProps())}
+                class={["wui-menu__icon", "wui-menu__next"]}
+              >
+                <Glyph name="chevron-left" />
+              </span>
+            {/if}
+          </div>
+        {/if}
+      {/each}{@render children?.()}
     {/if}
   </div>
 {/if}

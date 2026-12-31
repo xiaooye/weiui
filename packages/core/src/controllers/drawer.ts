@@ -5,7 +5,9 @@ import {
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
+import { easeHeight } from "../panel-height";
 import { pulledAway, pullSheet, scrollsOn } from "../press";
+import { ROOM_SIZES, type RoomSize } from "../rooms";
 import { createStore } from "../store";
 import {
   createDialogController,
@@ -31,6 +33,8 @@ import {
  * the left and the right in left to right text, the right and the left in right to left.
  */
 export type DrawerSide = "left" | "right" | "top" | "bottom" | "start" | "end";
+/** Where a drawer stands on a wide window: at an edge, or in the middle, as a dialog. */
+export type DrawerPlace = DrawerSide | "center";
 
 /** What a swipe reads from a pointer event. Structural, as Core reads every event. */
 export interface SwipePointerEvent extends WeiUIEvent {
@@ -237,10 +241,20 @@ export interface DrawerState extends DisclosureState {
   dragOffset: number;
   /** Which of its `snapPoints` it was pulled to, or its handle took it to, since it opened. */
   snap?: DrawerSnap;
+  /** Whether the window is a wide one, of a drawer that says where it stands there (`wide`). */
+  wide: boolean;
 }
 export interface DrawerOptions extends Omit<DialogOptions, "component"> {
   /** Give an accessor when the owner can change it. @default "right" */
   side?: DrawerSide | (() => DrawerSide);
+  /**
+   * Where it stands instead while the window is wide: `"end"`, a sheet along the side, or
+   * `"center"`, a dialog. It is the same drawer: what it holds, its focus and where it is scrolled to
+   * stay as the window is made wider or narrower. @default its `side`
+   */
+  wide?: Live<DrawerPlace | undefined>;
+  /** From which width of the window on it is wide. @default "sm", 40rem */
+  wideFrom?: Live<RoomSize | undefined>;
   /**
    * The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `"full"`: up to a
    * strip at the top of the page. It opens at the first. @default as tall as what it holds
@@ -276,7 +290,22 @@ export interface DrawerContentOptions extends DialogContentOptions {
 export interface DrawerController
   extends Omit<DialogController, "getState" | "subscribe" | "getDescriptionProps">,
     Controller<DrawerState> {
-  getSide(): DrawerSide;
+  /** Where it stands now. */
+  getSide(): DrawerPlace;
+  /** Whether it stands where `wide` says. */
+  isWide(): boolean;
+  /** For a runtime to call while it has `wide`: follows the window's width. Returns what stops it. */
+  watchWide(): () => void;
+  /**
+   * For a runtime to call with the open content: it remembers how far each step is scrolled, and
+   * goes smoothly to the height of what it holds. Returns what stops it.
+   */
+  holdSteps(content: unknown): () => void;
+  /**
+   * For a runtime to call once it has rendered another `step`: one that was there before is scrolled
+   * to where it was, a new one to its top, and the focus stays in the drawer.
+   */
+  showStep(content: unknown, step: string | undefined): void;
   /** Which of its `snapPoints` it stops at: nothing without them. */
   getSnap(): DrawerSnap | undefined;
   /** The shares of the page's height it takes where it stops now and at its lowest `snapPoints`. */
@@ -331,12 +360,14 @@ const GRIPS = [partSelector(COMPONENT, "handle"), partSelector(COMPONENT, "bar")
 const SHEET_PARTS = `${GRIPS}, ${partSelector(COMPONENT, "body")}`;
 
 export function createDrawerController(options: DrawerOptions): DrawerController {
-  const getSide = () => live(options.side ?? "right");
+  const own = createStore<Pick<DrawerState, "snap" | "wide">>({ snap: undefined, wide: false });
+  const isWide = () => own.getState().wide && live(options.wide) !== undefined;
+  const getSide = (): DrawerPlace =>
+    (isWide() ? live(options.wide) : undefined) ?? live(options.side ?? "right");
   // Modal unless its owner says otherwise (`modal`, as a dialog's).
   const dialog = createDialogController({ ...options, component: COMPONENT });
 
   /* Where it stops. */
-  const own = createStore<Pick<DrawerState, "snap">>({ snap: undefined });
   /** Where it was as it closed: there it stays on its way out. */
   let left: DrawerSnap | undefined;
   const points = () => live(options.snapPoints) ?? [];
@@ -348,7 +379,7 @@ export function createDrawerController(options: DrawerOptions): DrawerController
   };
   const setSnap = (snap: DrawerSnap) => {
     if (snap === getSnap()) return;
-    if (options.snap?.() === undefined) own.setState({ snap });
+    if (options.snap?.() === undefined) own.setState({ ...own.getState(), snap });
     options.onSnapChange?.(snap);
   };
   /** The next one up from where it is. */
@@ -367,8 +398,12 @@ export function createDrawerController(options: DrawerOptions): DrawerController
   const byHandle = () => live(options.dragFrom ?? "anywhere") === "handle";
   const swipeable = () => dialog.isOpen() && (options.swipeable?.() ?? true);
   const swipe = createSwipeDismissController({
-    side: getSide,
-    enabled: () => swipeable() && !byHandle() && !isSheet(),
+    side: () => {
+      const side = getSide();
+      return side === "center" ? "bottom" : side;
+    },
+    // In the middle there is no edge to leave by.
+    enabled: () => swipeable() && !byHandle() && !isSheet() && getSide() !== "center",
     onDismiss: () => dialog.close(),
     direction: options.direction,
   });
@@ -421,7 +456,7 @@ export function createDrawerController(options: DrawerOptions): DrawerController
   const read = (): DrawerState => ({
     open: dialog.getState().open,
     dragOffset: swipe.getState().offset,
-    snap: own.getState().snap,
+    ...own.getState(),
   });
   let snapshot = read();
   const getState = () => {
@@ -429,13 +464,64 @@ export function createDrawerController(options: DrawerOptions): DrawerController
     if (
       snapshot.open !== now.open ||
       snapshot.dragOffset !== now.dragOffset ||
-      snapshot.snap !== now.snap
+      snapshot.snap !== now.snap ||
+      snapshot.wide !== now.wide
     )
       snapshot = now;
     return snapshot;
   };
+  /* Its steps. */
+  /** How far down each step was scrolled, and which one shows. */
+  const tops = new Map<string, number>();
+  let shownStep = "";
+  const scrollerOf = (content: HTMLElement) =>
+    content.querySelector<HTMLElement>(partSelector(COMPONENT, "body")) ?? content;
+  const elementOf = (content: unknown) => {
+    const element = content as HTMLElement | null | undefined;
+    return typeof element?.addEventListener === "function" ? element : undefined;
+  };
   return {
     ...dialog,
+    isWide,
+    watchWide: () => {
+      if (typeof matchMedia !== "function") return () => {};
+      const from = ROOM_SIZES[live(options.wideFrom) ?? "sm"] / 16;
+      const query = matchMedia(`(width >= ${from}rem)`);
+      const look = () => {
+        if (own.getState().wide !== query.matches)
+          own.setState({ ...own.getState(), wide: query.matches });
+      };
+      look();
+      query.addEventListener("change", look);
+      return () => query.removeEventListener("change", look);
+    },
+    holdSteps: (content) => {
+      const element = elementOf(content);
+      if (!element) return () => {};
+      tops.clear();
+      const note = (event: Event) => {
+        if (event.target === scrollerOf(element))
+          tops.set(shownStep, (event.target as HTMLElement).scrollTop);
+      };
+      element.addEventListener("scroll", note, { capture: true, passive: true });
+      // At the side it is as tall as the page; with stops it is as they say.
+      const free = () =>
+        (getSide() === "bottom" && points().length === 0) || getSide() === "center";
+      const still = free() ? easeHeight(element, () => getSide() === "bottom") : () => {};
+      return () => {
+        element.removeEventListener("scroll", note, { capture: true });
+        still();
+      };
+    },
+    showStep: (content, step = "") => {
+      if (step === shownStep) return;
+      shownStep = step;
+      const element = elementOf(content);
+      if (!element || !dialog.isOpen()) return;
+      scrollerOf(element).scrollTop = tops.get(step) ?? 0;
+      const { activeElement, body } = element.ownerDocument;
+      if (!activeElement || activeElement === body) element.focus({ preventScroll: true });
+    },
     getState,
     subscribe: (listener) => {
       const stops = [dialog, swipe, own].map((each) => each.subscribe(() => listener(getState())));
@@ -480,6 +566,7 @@ export function createDrawerController(options: DrawerOptions): DrawerController
         attributes: {
           ...Object.fromEntries(attributes),
           "data-side": getSide(),
+          "data-wide": isWide() ? "" : undefined,
           "data-snap": getSide() === "bottom" ? getSnap() : undefined,
         },
       };

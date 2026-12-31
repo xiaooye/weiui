@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/scroll-area.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 065fa0c59fb4784f
+// @generated 632fb9d1e0295056
 import type { ScrollAxis, ScrollFollow, ScrollPlace, ScrollPull, SpacingInset } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -21,6 +21,8 @@ export interface ScrollAreaProps
     | "follow"
     | "label"
     | "inset"
+    | "gap"
+    | "itemWidth"
     | "maxHeight"
     | "fade"
     | "fadeSize"
@@ -66,6 +68,17 @@ export interface ScrollAreaProps
    * the edge.
    */
   inset?: SpacingInset;
+  /**
+   * With `axis="x"`, a lane: its children stand side by side, this far apart (a step of the
+   * spacing scale), those out of sight cost nothing to draw, and the arrow keys go from one to
+   * the next.
+   */
+  gap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
+  /**
+   * How wide each item of a lane is: pixels, or a CSS length (`80cqi` is 80% of the area,
+   * `min(80cqi, 18rem)` at most 18rem). Default: each as wide as it is.
+   */
+  itemWidth?: string | number;
   /**
    * Its height is that of what it holds, up to this: pixels, or a CSS length. Default: it fills
    * what it stands in.

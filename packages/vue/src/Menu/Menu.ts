@@ -1,18 +1,21 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0e9990f633ad48be
+// @generated acda829487f44014
 import {
   afterExit,
   createMenuController,
+  drawerStrings,
   formatFor,
   formatShortcut,
   isShortcutDefinition,
   kbdStrings,
   layerSupport,
+  type MenuAction,
   type MenuController,
   showOverlay,
 } from "@weiui/core";
 import {
   defineComponent,
+  Fragment,
   h,
   onMounted,
   type PropType,
@@ -22,13 +25,20 @@ import {
   Teleport,
   useId,
   type VNode,
+  type VNodeChild,
 } from "vue";
 import { asChild } from "../binding/as-child";
 import { stringsOf, useConfig, usePlatform } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld, uniqueValue } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
-import { tabFrom, useFocusFollowsHighlight, useFocusMoves, useOutsidePress } from "../binding/page";
+import {
+  tabFrom,
+  useFocusFollowsHighlight,
+  useFocusMoves,
+  useOutsidePress,
+  useSync,
+} from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
 import { createItemIndex } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -60,6 +70,8 @@ export const Menu = /* @__PURE__ */ defineComponent({
   props: {
     /** The ID its parts' IDs are derived from. Generated when absent. */
     id: String,
+    /** What it offers, as data, in place of items written in it. */
+    actions: { type: Array as PropType<readonly MenuAction<VNodeChild>[]> },
     /**
      * The owner's open, while it holds one: shown as given, and changes are only reported.
      * `v-model:open`.
@@ -77,7 +89,7 @@ export const Menu = /* @__PURE__ */ defineComponent({
     /** The gap between the trigger and it, in pixels. */
     offset: { type: Number, default: 4 },
   },
-  emits: { "update:open": (_value: boolean) => true },
+  emits: { "update:open": (_value: boolean) => true, action: (_action: MenuAction) => true },
   slots: Object as SlotsType<{ default?: (scope: { open: boolean }) => VNode[] }>,
   setup(props, { emit, slots }) {
     const generatedId = useId();
@@ -88,6 +100,8 @@ export const Menu = /* @__PURE__ */ defineComponent({
       () =>
         createMenuController({
           id: props.id ?? generatedId,
+          actions: () => props.actions,
+          onAction: (action: MenuAction) => emit("action", action),
           open: () => props.open,
           defaultOpen: props.defaultOpen,
           onOpenChange: (value) => emit("update:open", value),
@@ -206,6 +220,7 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
+    const env = useConfig();
     const root = MenuContext.use("MenuContent");
     const content = ref<HTMLElement | null>(null);
     const sheet = ref<HTMLElement | null>(null);
@@ -250,6 +265,16 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
       () => {
         localOpened.value = true;
       },
+    );
+    onRise(
+      () => root.read().isOpen(),
+      () => {
+        root.read().startOver();
+      },
+    );
+    useSync(
+      () => root.read().getStepKey(),
+      () => root.read().enterStep(content.value),
     );
     whileOn(
       () => localOpened.value && !root.read().isOpen() && !(props.narrow === "sheet"),
@@ -298,6 +323,149 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
                                     props.title,
                                   )
                                 : null,
+                              controller.getActionRows().map((row) =>
+                                h(Fragment, { key: row?.key }, [
+                                  row?.parted
+                                    ? h("div", {
+                                        ...partProps(controller.getSeparatorProps()),
+                                        class: "wui-menu__separator",
+                                      })
+                                    : null,
+                                  row?.kind === "back"
+                                    ? h(
+                                        "div",
+                                        {
+                                          ...partProps(controller.getActionRowProps(row)),
+                                          class: ["wui-menu__item", "wui-menu__back"],
+                                        },
+                                        [
+                                          h(
+                                            "span",
+                                            {
+                                              ...partProps(controller.getItemIconProps()),
+                                              class: "wui-menu__icon",
+                                            },
+                                            glyph("chevron-left"),
+                                          ),
+                                          h(
+                                            "span",
+                                            { class: "wui-sr-only" },
+                                            stringsOf(env, "drawer", drawerStrings).back,
+                                          ),
+                                          h("span", { class: "wui-menu__label" }, row?.label),
+                                        ],
+                                      )
+                                    : null,
+                                  row?.kind === "link"
+                                    ? h(
+                                        "a",
+                                        {
+                                          ...partProps(controller.getActionRowProps(row)),
+                                          class: [
+                                            "wui-menu__item",
+                                            row?.action?.color === "destructive" &&
+                                              "wui-menu__item--destructive",
+                                          ],
+                                        },
+                                        [
+                                          row?.action?.checked !== undefined
+                                            ? h(
+                                                "span",
+                                                {
+                                                  ...partProps(
+                                                    controller.getItemIndicatorProps(
+                                                      row?.action?.checked,
+                                                    ),
+                                                  ),
+                                                  class: "wui-menu__indicator",
+                                                },
+                                                [row?.action?.checked ? glyph("check") : null],
+                                              )
+                                            : null,
+                                          row?.action?.icon !== undefined
+                                            ? h(
+                                                "span",
+                                                {
+                                                  ...partProps(controller.getItemIconProps()),
+                                                  class: "wui-menu__icon",
+                                                },
+                                                row?.action?.icon,
+                                              )
+                                            : null,
+                                          h("span", { class: "wui-menu__label" }, [
+                                            row?.label,
+                                            row?.help !== undefined
+                                              ? h(
+                                                  "span",
+                                                  { class: "wui-menu__description" },
+                                                  row?.help,
+                                                )
+                                              : null,
+                                          ]),
+                                        ],
+                                      )
+                                    : null,
+                                  row?.kind === "action"
+                                    ? h(
+                                        "div",
+                                        {
+                                          ...partProps(controller.getActionRowProps(row)),
+                                          class: [
+                                            "wui-menu__item",
+                                            row?.action?.color === "destructive" &&
+                                              "wui-menu__item--destructive",
+                                          ],
+                                        },
+                                        [
+                                          row?.action?.checked !== undefined
+                                            ? h(
+                                                "span",
+                                                {
+                                                  ...partProps(
+                                                    controller.getItemIndicatorProps(
+                                                      row?.action?.checked,
+                                                    ),
+                                                  ),
+                                                  class: "wui-menu__indicator",
+                                                },
+                                                [row?.action?.checked ? glyph("check") : null],
+                                              )
+                                            : null,
+                                          row?.action?.icon !== undefined
+                                            ? h(
+                                                "span",
+                                                {
+                                                  ...partProps(controller.getItemIconProps()),
+                                                  class: "wui-menu__icon",
+                                                },
+                                                row?.action?.icon,
+                                              )
+                                            : null,
+                                          h("span", { class: "wui-menu__label" }, [
+                                            row?.label,
+                                            row?.help !== undefined
+                                              ? h(
+                                                  "span",
+                                                  { class: "wui-menu__description" },
+                                                  row?.help,
+                                                )
+                                              : null,
+                                          ]),
+                                          row?.action?.actions !== undefined
+                                            ? h(
+                                                "span",
+                                                {
+                                                  ...partProps(controller.getItemIconProps()),
+                                                  class: ["wui-menu__icon", "wui-menu__next"],
+                                                },
+                                                glyph("chevron-left"),
+                                              )
+                                            : null,
+                                        ],
+                                      )
+                                    : null,
+                                ]),
+                              ),
                               nodes,
                             ],
                           )
@@ -312,6 +480,149 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
                                   props.title,
                                 )
                               : null,
+                            controller.getActionRows().map((row) =>
+                              h(Fragment, { key: row?.key }, [
+                                row?.parted
+                                  ? h("div", {
+                                      ...partProps(controller.getSeparatorProps()),
+                                      class: "wui-menu__separator",
+                                    })
+                                  : null,
+                                row?.kind === "back"
+                                  ? h(
+                                      "div",
+                                      {
+                                        ...partProps(controller.getActionRowProps(row)),
+                                        class: ["wui-menu__item", "wui-menu__back"],
+                                      },
+                                      [
+                                        h(
+                                          "span",
+                                          {
+                                            ...partProps(controller.getItemIconProps()),
+                                            class: "wui-menu__icon",
+                                          },
+                                          glyph("chevron-left"),
+                                        ),
+                                        h(
+                                          "span",
+                                          { class: "wui-sr-only" },
+                                          stringsOf(env, "drawer", drawerStrings).back,
+                                        ),
+                                        h("span", { class: "wui-menu__label" }, row?.label),
+                                      ],
+                                    )
+                                  : null,
+                                row?.kind === "link"
+                                  ? h(
+                                      "a",
+                                      {
+                                        ...partProps(controller.getActionRowProps(row)),
+                                        class: [
+                                          "wui-menu__item",
+                                          row?.action?.color === "destructive" &&
+                                            "wui-menu__item--destructive",
+                                        ],
+                                      },
+                                      [
+                                        row?.action?.checked !== undefined
+                                          ? h(
+                                              "span",
+                                              {
+                                                ...partProps(
+                                                  controller.getItemIndicatorProps(
+                                                    row?.action?.checked,
+                                                  ),
+                                                ),
+                                                class: "wui-menu__indicator",
+                                              },
+                                              [row?.action?.checked ? glyph("check") : null],
+                                            )
+                                          : null,
+                                        row?.action?.icon !== undefined
+                                          ? h(
+                                              "span",
+                                              {
+                                                ...partProps(controller.getItemIconProps()),
+                                                class: "wui-menu__icon",
+                                              },
+                                              row?.action?.icon,
+                                            )
+                                          : null,
+                                        h("span", { class: "wui-menu__label" }, [
+                                          row?.label,
+                                          row?.help !== undefined
+                                            ? h(
+                                                "span",
+                                                { class: "wui-menu__description" },
+                                                row?.help,
+                                              )
+                                            : null,
+                                        ]),
+                                      ],
+                                    )
+                                  : null,
+                                row?.kind === "action"
+                                  ? h(
+                                      "div",
+                                      {
+                                        ...partProps(controller.getActionRowProps(row)),
+                                        class: [
+                                          "wui-menu__item",
+                                          row?.action?.color === "destructive" &&
+                                            "wui-menu__item--destructive",
+                                        ],
+                                      },
+                                      [
+                                        row?.action?.checked !== undefined
+                                          ? h(
+                                              "span",
+                                              {
+                                                ...partProps(
+                                                  controller.getItemIndicatorProps(
+                                                    row?.action?.checked,
+                                                  ),
+                                                ),
+                                                class: "wui-menu__indicator",
+                                              },
+                                              [row?.action?.checked ? glyph("check") : null],
+                                            )
+                                          : null,
+                                        row?.action?.icon !== undefined
+                                          ? h(
+                                              "span",
+                                              {
+                                                ...partProps(controller.getItemIconProps()),
+                                                class: "wui-menu__icon",
+                                              },
+                                              row?.action?.icon,
+                                            )
+                                          : null,
+                                        h("span", { class: "wui-menu__label" }, [
+                                          row?.label,
+                                          row?.help !== undefined
+                                            ? h(
+                                                "span",
+                                                { class: "wui-menu__description" },
+                                                row?.help,
+                                              )
+                                            : null,
+                                        ]),
+                                        row?.action?.actions !== undefined
+                                          ? h(
+                                              "span",
+                                              {
+                                                ...partProps(controller.getItemIconProps()),
+                                                class: ["wui-menu__icon", "wui-menu__next"],
+                                              },
+                                              glyph("chevron-left"),
+                                            )
+                                          : null,
+                                      ],
+                                    )
+                                  : null,
+                              ]),
+                            ),
                             nodes,
                           ],
                     ]))({

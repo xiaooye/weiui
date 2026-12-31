@@ -23,21 +23,25 @@ import { card } from "./components/card";
 import { checkbox } from "./components/checkbox";
 import { chip } from "./components/chip";
 import { code } from "./components/code";
+import { collapse } from "./components/collapse";
 import { colorPicker } from "./components/color-picker";
 import { combobox } from "./components/combobox";
 import { commandPalette } from "./components/command-palette";
+import { commentThread } from "./components/comment-thread";
 import { container } from "./components/container";
 import { datePicker } from "./components/date-picker";
 import { dialog } from "./components/dialog";
 import { divider } from "./components/divider";
 import { drawer } from "./components/drawer";
 import { emptyState } from "./components/empty-state";
+import { feedCard } from "./components/feed-card";
 import { field } from "./components/field";
 import { fileUpload } from "./components/file-upload";
 import { form } from "./components/form";
 import { grid } from "./components/grid";
 import { gridItem } from "./components/grid-item";
 import { heading } from "./components/heading";
+import { heroCard } from "./components/hero-card";
 import { iconTile } from "./components/icon-tile";
 import { image } from "./components/image";
 import { input } from "./components/input";
@@ -139,6 +143,7 @@ export const blueprintFiles: Readonly<Record<string, Blueprint>> = {
   checkbox,
   combobox,
   "command-palette": commandPalette,
+  collapse,
   "date-picker": datePicker,
   "time-picker": timePicker,
   dialog,
@@ -169,6 +174,9 @@ export const blueprintFiles: Readonly<Record<string, Blueprint>> = {
   pagination,
   "scroll-area": scrollArea,
   "virtual-list": virtualList,
+  "comment-thread": commentThread,
+  "feed-card": feedCard,
+  "hero-card": heroCard,
   drawer,
   sidebar,
   "sidebar-submenu": sidebarSubMenu,

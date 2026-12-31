@@ -1,4 +1,9 @@
-import { type CollectionItem, createMenuController, type MenuController } from "@weiui/core";
+import {
+  type CollectionItem,
+  createMenuController,
+  type MenuAction,
+  type MenuController,
+} from "@weiui/core";
 import {
   Children,
   cloneElement,
@@ -15,7 +20,11 @@ import { useOutsidePress } from "../../hooks/use-outside-press";
 import { tabFrom, useFocusFollowsHighlight, useFocusMoves } from "../../hooks/use-page";
 import type { MenuContextValue } from "./MenuContext";
 
-export interface UseMenuOptions {
+export interface UseMenuOptions<Action extends MenuAction = MenuAction> {
+  /** What it offers, as data, in place of items written in it. */
+  actions?: readonly Action[];
+  /** Called with one of `actions` as it is chosen, after its own `onSelect`. */
+  onAction?: (action: Action) => void;
   /** The menu's ID; its parts' IDs are derived from it. Generated when absent. */
   id?: string;
   /** Whether the menu is open, when the owner holds it. */
@@ -30,13 +39,17 @@ export interface UseMenuOptions {
  * Core's menu, bound to the calling component: the component renders again when the menu
  * changes.
  */
-export function useMenu(options: UseMenuOptions = {}): MenuController {
+export function useMenu<Action extends MenuAction = MenuAction>(
+  options: UseMenuOptions<Action> = {},
+): MenuController<Action> {
   const generatedId = useId("menu");
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("Menu", options, [["open", "onOpenChange"]]);
   const [controller] = useCoreController(() =>
-    createMenuController({
+    createMenuController<Action>({
       id: options.id ?? generatedId,
+      actions: () => latest.current.actions,
+      onAction: (action) => latest.current.onAction?.(action),
       open: () => latest.current.open,
       defaultOpen: options.defaultOpen,
       onOpenChange: (open) => latest.current.onOpenChange?.(open),

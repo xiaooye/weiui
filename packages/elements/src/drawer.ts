@@ -1,11 +1,13 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 56515f28135068c5
+// @generated 65fb1865b2fee339
 import {
   type DrawerDragFrom,
+  type DrawerPlace,
   type DrawerSide,
   type DrawerSnap,
   dialogStrings,
   drawerStrings,
+  type RoomSize,
   readDirection,
 } from "@weiui/core";
 import { createDrawerController } from "@weiui/core/controllers";
@@ -64,6 +66,8 @@ const family: Family = {
     },
     p: {
       side: [2, "right"],
+      wide: [2],
+      wideFrom: [2],
       snapPoints: [24],
       dragFrom: [2, "anywhere"],
       id: [2],
@@ -116,6 +120,10 @@ const family: Family = {
                 (x.c.getSide?.() as unknown) === "bottom" ? "wui-drawer--bottom" : undefined,
                 (x.c.getSide?.() as unknown) === "start" ? "wui-drawer--start" : undefined,
                 (x.c.getSide?.() as unknown) === "end" ? "wui-drawer--end" : undefined,
+                (x.c.getSide?.() as unknown) === "center" ? "wui-drawer--center" : undefined,
+                ({ sm: "wui-drawer--sm", lg: "wui-drawer--lg" } as Record<string, string>)[
+                  String(x.p("size") ?? "md")
+                ],
               ],
               {
                 d: { tabindex: "-1" },
@@ -198,7 +206,13 @@ const family: Family = {
           },
         );
       },
-      p: { title: [2, undefined, ["h2", "title"]], to: [2, "body"], inline: [1, false] },
+      p: {
+        title: [2, undefined, ["h2", "title"]],
+        step: [2],
+        size: [2, "md"],
+        to: [2, "body"],
+        inline: [1, false],
+      },
       rf: [["content", 0]],
       b: [
         [
@@ -222,6 +236,9 @@ const family: Family = {
         [
           effects,
           [
+            { w: (x: X) => x.s.p(x.s.r, "wide") !== undefined, run: (x: X) => x.c.watchWide?.() },
+            { w: (x: X) => x.c.isOpen?.(), run: (x: X) => x.c.holdSteps?.(x.n.o) },
+            { f: (x: X) => x.p("step"), run: (x: X) => x.c.showStep?.(x.n.o, x.p("step")) },
             { r: (x: X) => x.c.isOpen?.(), run: (x: X) => x.so("opened", true) },
             {
               w: (x: X) => x.c.isOpen?.() && (x.c.getSide?.() as unknown) === "bottom",
@@ -340,6 +357,8 @@ const family: Family = {
   ctl: (x: X) =>
     createDrawerController({
       side: () => x.p("side"),
+      wide: () => x.p("wide"),
+      wideFrom: () => x.p("wideFrom"),
       snapPoints: () => x.p("snapPoints"),
       snap: () => ov(x.s, "snap"),
       onSnapChange: (v: unknown) => ch(x.s, undefined, "snap", v),
@@ -369,6 +388,16 @@ export class WuiDrawerElement extends WuiElement<WuiDrawerEventMap> {
   static override readonly family: Family = family;
 
   declare side: DrawerSide;
+
+  /**
+   * Where it stands instead while the window is wide: `"end"`, a sheet along the side, or
+   * `"center"`, a dialog. It is the same drawer: what it holds, its focus and where it is
+   * scrolled to stay as the window is made wider or narrower.
+   */
+  declare wide: DrawerPlace | undefined;
+
+  /** From which width of the window on it is wide. */
+  declare wideFrom: RoomSize | undefined;
 
   /**
    * The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `"full"`: up to

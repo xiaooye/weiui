@@ -1,11 +1,19 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1b4e81b54513a149
-import type { DrawerDragFrom, DrawerSide, DrawerSnap } from "@weiui/core";
+// @generated f9e1050c5454cce1
+import type { DrawerDragFrom, DrawerPlace, DrawerSide, DrawerSnap, RoomSize } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
 export interface DrawerProps {
   side?: DrawerSide;
+  /**
+   * Where it stands instead while the window is wide: `"end"`, a sheet along the side, or
+   * `"center"`, a dialog. It is the same drawer: what it holds, its focus and where it is
+   * scrolled to stay as the window is made wider or narrower.
+   */
+  wide?: DrawerPlace;
+  /** From which width of the window on it is wide. */
+  wideFrom?: RoomSize;
   /**
    * The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `"full"`: up to
    * a strip at the top of the page. It opens at the first.
@@ -64,8 +72,10 @@ export interface DrawerContentProps
     SvelteHTMLElements["dialog"],
     | "children"
     | "title"
+    | "step"
     | "onInteractOutside"
     | "onEscapeKeyDown"
+    | "size"
     | "to"
     | "inline"
     | "onBack"
@@ -73,6 +83,12 @@ export interface DrawerContentProps
   > {
   /** What it is about: it names the drawer, and shows in a bar at its top. */
   title?: string;
+  /**
+   * Which step of several it shows, any text: as it changes, a step seen before is scrolled to
+   * where it was and a new one to its top, and the focus stays in the drawer. Take one back with
+   * its `back` event.
+   */
+  step?: string;
   /**
    * Called when a press lands outside the drawer content. Call `event.preventDefault()` to keep
    * it open.
@@ -83,6 +99,11 @@ export interface DrawerContentProps
    * Call `event.preventDefault()` to keep it open.
    */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  /**
+   * @remarks How wide it is at a side or in the middle: 20, 24 and 32rem at a side, 24, 32 and
+   * 48rem in the middle.
+   */
+  size?: "sm" | "md" | "lg";
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for
    * it. In the top layer it is rendered where it is written.

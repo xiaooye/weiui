@@ -61,6 +61,8 @@ export interface RowsLayout {
    * view turned out taller or shorter and the rows in view were held still (`holdRows`).
    */
   readonly lead: number;
+  /** Whether its lanes were moved apart to hold the rows in view: they start level no more. */
+  readonly uneven?: boolean;
 }
 
 export const NO_ROWS: RowsLayout = {
@@ -306,6 +308,7 @@ function moveRows(
     })),
     height: layout.height + below,
     lead: layout.lead + above,
+    uneven: layout.uneven || inLanes.some((each) => each !== inLanes[0]),
   };
 }
 

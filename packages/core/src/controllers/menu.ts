@@ -1,14 +1,17 @@
 import { type CollectionItem, type CollectionStore, createCollection } from "../collection";
 import {
+  isExternalHref,
   isPartElement,
   type PartElement,
   partSelector,
+  readDirection,
   semanticPart,
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
 import { createIds } from "../ids";
 import { anchorAt } from "../layer";
+import { easeHeight } from "../panel-height";
 import { targetIn, watchLongPress, watchSheetDrag } from "../press";
 import { createStore } from "../store";
 import type { DisclosureClosedContent, DisclosureState } from "./disclosure";
@@ -20,6 +23,8 @@ import {
   findLabel,
   isShortcut,
   keyIs,
+  type Live,
+  live,
   ownerPrevented,
   type Point,
   pointOf,
@@ -31,9 +36,62 @@ import {
 
 export interface MenuState extends DisclosureState {
   highlightedIndex: number;
+  /** The ids of the `actions` gone into, outermost first: none at the menu's own. */
+  step: readonly string[];
 }
-export interface MenuOptions {
+
+/**
+ * One thing a menu given as data offers (`actions`). `Icon` is what the runtime renders before its
+ * label: hidden from assistive technology.
+ */
+// biome-ignore lint/suspicious/noExplicitAny: a runtime renders it as whatever it was given
+export interface MenuAction<Icon = any> {
+  /** Unique among those beside it. */
   id: string;
+  label: string;
+  icon?: Icon;
+  /** A line of fainter text under its label. */
+  description?: string;
+  /** Actions of one group stand together: a line parts them from the next group's. */
+  group?: string;
+  /** `destructive`: it deletes something. */
+  color?: "default" | "destructive";
+  /** Whether it is the one chosen, of several that stand for each other: it has a mark then. */
+  checked?: boolean;
+  /** Not possible now. */
+  disabled?: boolean;
+  /**
+   * Why it is not possible, shown under its label in place of its description. It is reached by the
+   * keys then, so that it is read out; chosen, it does nothing, and the menu stays.
+   */
+  disabledReason?: string;
+  /** Where it leads: it is a link then. */
+  href?: string;
+  /** What choosing it goes on to: a next step in the same menu, with a way back. */
+  actions?: readonly MenuAction<Icon>[];
+  /** What choosing it does: called before the menu's own `onAction`. */
+  onSelect?: () => void;
+}
+/** One row of a menu given as data. */
+export interface MenuActionRow<Action extends MenuAction = MenuAction> {
+  key: string;
+  /** Its place among the rows. */
+  index: number;
+  /** The way back to the step before, or an action. */
+  kind: "back" | "link" | "action";
+  label: string;
+  /** What stands under its label: why it cannot be chosen, else its description. */
+  help: string | undefined;
+  /** Whether a line parts it from the row before. */
+  parted: boolean;
+  action: Action | undefined;
+}
+export interface MenuOptions<Action extends MenuAction = MenuAction> {
+  id: string;
+  /** What it offers, as data, in place of items written in it. */
+  actions?: Live<readonly Action[] | undefined>;
+  /** Called with one of `actions` as it is chosen, after its own `onSelect`; not for a next step. */
+  onAction?: (action: Action) => void;
   /** @remarks Wraps keyboard focus from the last enabled menu item to the first and vice versa. */
   loop?: boolean;
   /**
@@ -86,8 +144,22 @@ export interface MenuItemOptions {
   /** Whether choosing it closes the menu. @default true */
   closeOnSelect?: boolean;
 }
-export interface MenuController extends Controller<MenuState> {
+export interface MenuController<Action extends MenuAction = MenuAction>
+  extends Controller<MenuState> {
   readonly collection: CollectionStore;
+  /** The rows of the step it is at, of a menu given as data; none for one with items of its own. */
+  getActionRows(): readonly MenuActionRow<Action>[];
+  /** Which step it is at, as text: another one is another list. */
+  getStepKey(): string;
+  /** Back to the menu's own actions: for a runtime to call as it opens. */
+  startOver(): void;
+  /**
+   * For a runtime to call with the content once it has rendered another step: the focus, which went
+   * with the row pressed, goes to the row highlighted now.
+   */
+  enterStep(content: unknown): void;
+  /** The row of an action, a link's too, or the way back. */
+  getActionRowProps(row: MenuActionRow<Action>): WeiDOMProps;
   setItems(items: readonly CollectionItem[]): void;
   open(): void;
   close(): void;
@@ -145,6 +217,7 @@ export interface MenuController extends Controller<MenuState> {
 
 /** How long a pause in typing ends a typeahead search, in milliseconds. */
 const TYPEAHEAD_PAUSE = 500;
+const NO_ROWS: readonly never[] = [];
 
 const ITEM_ROLES: Readonly<Record<MenuItemType, string>> = {
   item: "menuitem",
@@ -194,13 +267,71 @@ function shownLabels(event: WeiUIEvent): (string | undefined)[] | undefined {
   });
 }
 
-export function createMenuController(options: MenuOptions): MenuController {
+export function createMenuController<Action extends MenuAction = MenuAction>(
+  options: MenuOptions<Action>,
+): MenuController<Action> {
   const ids = createIds("menu", options.id);
   const collection = createCollection();
   const store = createStore<MenuState>({
     open: options.defaultOpen ?? false,
     highlightedIndex: -1,
+    step: [],
   });
+
+  /* A menu given as data: the rows of the step it is at. */
+  let made:
+    | { from: readonly Action[]; step: readonly string[]; rows: readonly MenuActionRow<Action>[] }
+    | undefined;
+  const getActionRows = (): readonly MenuActionRow<Action>[] => {
+    const from = live(options.actions);
+    if (from === undefined) return NO_ROWS;
+    const { step } = store.getState();
+    if (made?.from === from && made.step === step) return made.rows;
+    let actions = from;
+    let into: Action | undefined;
+    for (const id of step) {
+      const next = actions.find((action) => action.id === id);
+      // Its owner has taken it away meanwhile: as far as there still is something.
+      if (!next?.actions) break;
+      into = next;
+      actions = next.actions as readonly Action[];
+    }
+    const rows: MenuActionRow<Action>[] = into
+      ? [
+          {
+            key: "back",
+            index: 0,
+            kind: "back",
+            label: into.label,
+            help: undefined,
+            parted: false,
+            action: undefined,
+          },
+        ]
+      : [];
+    for (const [at, action] of actions.entries())
+      rows.push({
+        key: `action:${action.id}`,
+        index: rows.length,
+        kind: action.href !== undefined && !action.disabled ? "link" : "action",
+        label: action.label,
+        help: (action.disabled && action.disabledReason) || action.description,
+        parted: at === 0 ? into !== undefined : action.group !== actions[at - 1]?.group,
+        action,
+      });
+    made = { from, step, rows };
+    return rows;
+  };
+  const isData = () => live(options.actions) !== undefined;
+  /** What the keys go through: the rows of its data, or the items written in it. */
+  const items = (): readonly CollectionItem[] =>
+    isData()
+      ? getActionRows().map(({ key, label, action }) => ({
+          value: key,
+          label,
+          disabled: action?.disabled === true && !action.disabledReason,
+        }))
+      : collection.items;
   const closedContent = options.closedContent ?? "hidden";
   const ownsOpen = () => options.open?.() !== undefined;
   const isOpen = () => options.open?.() ?? store.getState().open;
@@ -212,10 +343,34 @@ export function createMenuController(options: MenuOptions): MenuController {
    */
   let highlightOnItems = isOpen() && options.highlightOnOpen === "first";
   /** The first or the last item that can be chosen, or -1. */
-  const edge = (which: "first" | "last") =>
-    which === "first" ? collection.nextEnabled(-1, 1) : collection.nextEnabled(-1, -1);
+  const edge = (which: "first" | "last") => {
+    if (!isData()) return collection.nextEnabled(-1, which === "first" ? 1 : -1);
+    const rows = items();
+    return which === "first"
+      ? rows.findIndex((row) => !row.disabled)
+      : rows.map((row) => !row.disabled).lastIndexOf(true);
+  };
+  /** To the step `step`, with the row that `to` is the place of highlighted, or the next after it. */
+  const goTo = (step: readonly string[], to: number) => {
+    store.setState({ ...store.getState(), step });
+    const rows = items();
+    const found = rows.findIndex((row, index) => index >= to && !row.disabled);
+    highlight(found < 0 ? edge("first") : found);
+  };
+  const goInto = (action: Action) => goTo([...store.getState().step, action.id], 1);
+  const goBack = () => {
+    const { step } = store.getState();
+    const left = step[step.length - 1];
+    goTo(step.slice(0, -1), 0);
+    const row = getActionRows().find(({ action }) => action?.id === left);
+    if (row) highlight(row.index);
+  };
   const syncOpen = (open: boolean) =>
-    store.setState({ open, highlightedIndex: open ? store.getState().highlightedIndex : -1 });
+    store.setState({
+      ...store.getState(),
+      open,
+      highlightedIndex: open ? store.getState().highlightedIndex : -1,
+    });
   let fromContext = false;
   let contextTriggerId: string | undefined;
   /**
@@ -227,7 +382,9 @@ export function createMenuController(options: MenuOptions): MenuController {
     if (open) fromContext = context;
     highlightOnItems = false;
     const onOpen = from ?? (options.highlightOnOpen === "first" ? "first" : undefined);
+    if (open && store.getState().step.length > 0) store.setState({ ...store.getState(), step: [] });
     store.setState({
+      ...store.getState(),
       // What the owner holds stays as the owner has it.
       open: ownsOpen() ? store.getState().open : open,
       highlightedIndex: !open ? -1 : onOpen ? edge(onOpen) : store.getState().highlightedIndex,
@@ -242,7 +399,7 @@ export function createMenuController(options: MenuOptions): MenuController {
   const move = (direction: 1 | -1) => {
     highlight(
       stepListboxHighlight(
-        collection.items,
+        items(),
         store.getState().highlightedIndex,
         direction,
         options.loop ?? true,
@@ -270,9 +427,9 @@ export function createMenuController(options: MenuOptions): MenuController {
   const typeahead = (event: WeiUIEvent) => {
     const key = event.key;
     if (key === undefined || key.length !== 1 || isShortcut(event)) return;
-    const labels = (shownLabels(event) ?? collection.items.map((item) => item.label)).map(
-      (label, index) =>
-        collection.items[index]?.disabled ? undefined : label?.trim().toLocaleLowerCase(),
+    const known = items();
+    const labels = (shownLabels(event) ?? known.map((item) => item.label)).map((label, index) =>
+      known[index]?.disabled ? undefined : label?.trim().toLocaleLowerCase(),
     );
     if (labels.length === 0) return;
     prevent(event);
@@ -284,7 +441,21 @@ export function createMenuController(options: MenuOptions): MenuController {
     const found = findLabel(labels, search, store.getState().highlightedIndex);
     if (found >= 0) highlight(found);
   };
+  /** Along the line: into the next step of the row highlighted, and back out of this one. */
+  const stepKey = (event: WeiUIEvent): boolean => {
+    if (!isData()) return false;
+    const { step, highlightedIndex } = store.getState();
+    const rtl = readDirection(event.currentTarget) === "rtl";
+    const action = getActionRows()[highlightedIndex]?.action;
+    if (keyIs(event, rtl ? "ArrowLeft" : "ArrowRight") && action?.actions && !action.disabled)
+      goInto(action);
+    else if (step.length > 0 && keyIs(event, rtl ? "ArrowRight" : "ArrowLeft", "Escape")) goBack();
+    else return false;
+    prevent(event);
+    return true;
+  };
   const keydown = (event: WeiUIEvent) => {
+    if (stepKey(event)) return;
     if (keyIs(event, "ArrowDown")) {
       prevent(event);
       move(1);
@@ -306,10 +477,112 @@ export function createMenuController(options: MenuOptions): MenuController {
     } else typeahead(event);
   };
 
+  const getItemProps = (index: number, item: MenuItemOptions = {}): WeiDOMProps => {
+    const disabled = item.disabled ?? items()[index]?.disabled ?? false;
+    const highlighted = store.getState().highlightedIndex === index;
+    const type = item.type ?? "item";
+    const checkable = type !== "item";
+    const checked = item.checked ?? false;
+    const choose = () => {
+      if (disabled) return;
+      item.onSelect?.();
+      if (type === "checkbox") item.onCheckedChange?.(!checked);
+      if (item.closeOnSelect !== false) setOpen(false);
+    };
+    return {
+      attributes: {
+        ...semanticPart("menu", "item", {
+          disabled,
+          highlighted,
+          state: checkable ? (checked ? "checked" : "unchecked") : undefined,
+        }),
+        id: ids.part("item", index),
+        role: ITEM_ROLES[type],
+        // The menu's one Tab stop while it is open; closing (still on the page as it fades),
+        // none: Tab goes on past it.
+        tabindex: highlighted && isOpen() ? 0 : -1,
+        "aria-disabled": disabled || item.dim || undefined,
+        ...(item.dim ? { "data-dim": "" } : {}),
+        ...(checkable ? { "aria-checked": checked, "data-checked": checked ? "" : undefined } : {}),
+      },
+      listeners: {
+        pointermove: () => {
+          if (!disabled) highlight(index);
+        },
+        click: choose,
+        keydown: (event) => {
+          if (disabled) return;
+          // A space typed into a search under way is part of the search, not a choice.
+          if (!keyIs(event, "Enter") && !(keyIs(event, " ") && !typingAhead(event))) return;
+          prevent(event);
+          const element = event.currentTarget;
+          // Chosen by a click, so that the item's own click handling, the owner's included, runs
+          // as it does for the pointer.
+          if (canClick(element)) element.click();
+          else choose();
+        },
+      },
+    };
+  };
+  /** The step `enterStep` last saw. */
+  let entered: string | undefined;
+  const getStepKey = () => JSON.stringify(store.getState().step);
+
   return {
     ...baseController(store),
     collection,
+    getActionRows,
+    getStepKey,
+    startOver: () => {
+      if (store.getState().step.length > 0) goTo([], 0);
+    },
+    enterStep: (content) => {
+      const step = getStepKey();
+      const another = entered !== undefined && entered !== step;
+      entered = step;
+      if (!another || !isOpen() || !isPartElement(content)) return;
+      const [row] = contentItems(content).filter((item) =>
+        (item as unknown as Element).matches("[data-highlighted]"),
+      );
+      (row ?? content).focus({ preventScroll: true });
+    },
+    getActionRowProps: ({ index, kind, action }) => {
+      if (action === undefined)
+        return getItemProps(index, { disabled: false, closeOnSelect: false, onSelect: goBack });
+      const { checked, disabled = false, disabledReason, actions } = action;
+      const told = disabled && !!disabledReason;
+      const props = getItemProps(index, {
+        type: checked === undefined ? "item" : "radio",
+        checked,
+        disabled: disabled && !told,
+        dim: told,
+        closeOnSelect: !told && !actions,
+        onSelect: () => {
+          if (told) return;
+          if (actions) return goInto(action);
+          action.onSelect?.();
+          options.onAction?.(action);
+        },
+      });
+      return {
+        ...props,
+        attributes: {
+          ...props.attributes,
+          "aria-haspopup": actions && !disabled ? "menu" : undefined,
+          ...(kind === "link"
+            ? {
+                href: action.href,
+                ...(isExternalHref(action.href)
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {}),
+              }
+            : {}),
+        },
+      };
+    },
     setItems: (items) => {
+      // The rows of its data are its items.
+      if (isData()) return;
       collection.setItems(items);
       if (!highlightOnItems || !isOpen()) return;
       const first = edge("first");
@@ -424,7 +697,16 @@ export function createMenuController(options: MenuOptions): MenuController {
       },
     }),
     getSheetProps: () => ({ attributes: semanticPart("menu", "sheet") }),
-    holdSheet: (sheet) => watchSheetDrag(sheet, () => setOpen(false)),
+    holdSheet: (sheet) => {
+      const letGo = watchSheetDrag(sheet, () => setOpen(false));
+      const element = sheet as HTMLElement | null | undefined;
+      // Another step is another height. Beside its trigger there is no box to give one.
+      const still = element?.ownerDocument ? easeHeight(element, () => true) : () => {};
+      return () => {
+        letGo();
+        still();
+      };
+    },
     getTitleProps: () => ({
       attributes: { ...semanticPart("menu", "title"), id: ids.part("title") },
     }),

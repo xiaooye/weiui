@@ -6,8 +6,10 @@ WuiScrollAreaElement.fade	fade: boolean
 WuiScrollAreaElement.fadeSize	fadeSize: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
 WuiScrollAreaElement.family	static readonly family: Family
 WuiScrollAreaElement.follow	follow: ScrollFollow | null | undefined
+WuiScrollAreaElement.gap	gap: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
 WuiScrollAreaElement.gutter	gutter: boolean
 WuiScrollAreaElement.inset	inset: SpacingInset | undefined
+WuiScrollAreaElement.itemWidth	itemWidth: string | number | undefined
 WuiScrollAreaElement.label	label: string | undefined
 WuiScrollAreaElement.maxHeight	maxHeight: string | number | undefined
 WuiScrollAreaElement.onPull	onPull: ((pull: ScrollPull) => unknown) | undefined

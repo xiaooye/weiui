@@ -3133,6 +3133,252 @@ export const componentSpecs: readonly ComponentSpec[] = [
     },
   },
   {
+    name: "CommentThread",
+    factory: "createCommentThreadController",
+    component: "comment-thread",
+    stability: "stable",
+    options: [
+      {
+        name: "comments",
+        type: "Live<readonly ThreadComment[]>",
+        optional: false,
+        description: "The comments that answer none, each with its answers.",
+      },
+      {
+        name: "label",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: "the strings table's",
+        description: "What the rows are, for a screen reader.",
+      },
+      {
+        name: "openLevels",
+        type: "Live<number | undefined>",
+        optional: true,
+        default: "all",
+        description: "How many levels are open until the reader folds or opens one.",
+      },
+      {
+        name: "defaultFolds",
+        type: "Readonly<Record<string, boolean>>",
+        optional: true,
+        description:
+          "What the reader folded (`true`) or opened (`false`) at first, by the comment's ID.",
+      },
+      {
+        name: "folds",
+        type: "() => Readonly<Record<string, boolean>> | undefined",
+        optional: true,
+      },
+      {
+        name: "onFoldsChange",
+        type: "(folds: Readonly<Record<string, boolean>>) => void",
+        optional: true,
+      },
+      {
+        name: "sorts",
+        type: "Live<readonly ThreadSort[] | undefined>",
+        optional: true,
+        description: "The orders to choose from; none is offered of fewer than two.",
+      },
+      { name: "defaultSort", type: "string", optional: true },
+      { name: "sort", type: "() => string | undefined", optional: true },
+      { name: "onSortChange", type: "(sort: string) => void", optional: true },
+      {
+        name: "onLoadMore",
+        type: "(id: string) => void",
+        optional: true,
+        description: "Brings the answers a comment does not hold yet (`more`), by its ID.",
+      },
+      {
+        name: "onReachEnd",
+        type: "() => void",
+        optional: true,
+        description:
+          "Called as the end comes near: time to load more comments. Once for each number of rows.",
+      },
+      {
+        name: "estimateSize",
+        type: "(comment: ThreadComment, width: number) => number",
+        optional: true,
+        default: "told from its text",
+        description: "How tall a comment is until it has been on the page.",
+      },
+      {
+        name: "overscan",
+        type: "Live<number>",
+        optional: true,
+        default: "1",
+        description: "How many screens of rows are on the page above the view, and below it.",
+      },
+      {
+        name: "area",
+        type: "Live<ScrollAreaController | undefined>",
+        optional: true,
+        description: "The ScrollArea it is in.",
+      },
+      { name: "direction", type: '(element: unknown) => "ltr" | "rtl"', optional: true },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
+    ],
+    methods: [
+      { name: "observe" },
+      { name: "getRevision" },
+      { name: "rendered" },
+      { name: "getRows", description: "The rows to render." },
+      {
+        name: "getLines",
+        description:
+          "The nearest of the comments a row answers: each is a line beside it that folds its branch.",
+      },
+      {
+        name: "getDepth",
+        description:
+          "Which lines there is no room for: `narrow` in a narrow place, `wide` anywhere.",
+      },
+      { name: "getParent", description: "The name of who a row answers." },
+      { name: "getReplyText" },
+      { name: "isOpen", description: "Whether answers of its own show below it." },
+      { name: "hasReplies", description: "Whether it has answers to fold or to open." },
+      { name: "getFoldLabel" },
+      { name: "getMoreLabel" },
+      { name: "setFolded" },
+      {
+        name: "getCountText",
+        description: "The comments there are, with those not loaded, in words.",
+      },
+      { name: "getSorts" },
+      { name: "getSort" },
+      { name: "setSort" },
+      { name: "canJump", description: "Whether there is another top comment to go to." },
+      {
+        name: "jump",
+        description: "Goes to the top comment after the one at the top of the view, or before it.",
+      },
+      {
+        name: "scrollToComment",
+        description: "Opens what a comment is folded into, and brings it into view.",
+      },
+    ],
+    parts: [
+      {
+        name: "root",
+        parent: null,
+        methods: ["getRootProps"],
+        roles: [],
+        attributes: [{ name: "aria-label" }],
+        listeners: ["keydown"],
+        style: [],
+      },
+      {
+        name: "sorts",
+        parent: "root",
+        methods: ["getSortsProps"],
+        roles: ["group"],
+        attributes: [{ name: "aria-label" }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "sort",
+        parent: "sorts",
+        methods: ["getSortProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-pressed", values: ["false", "true"] },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "list",
+        parent: "root",
+        methods: ["getListProps"],
+        roles: ["list"],
+        attributes: [{ name: "aria-label" }],
+        listeners: ["focusin", "focusout", "keydown"],
+        style: ["--wui-virtual-list-gap", "--wui-virtual-list-lanes", "block-size"],
+      },
+      {
+        name: "item",
+        parent: "list",
+        methods: ["getItemProps"],
+        roles: ["listitem"],
+        attributes: [{ name: "aria-posinset" }, { name: "aria-setsize" }],
+        listeners: [],
+        style: ["--wui-virtual-list-lane", "inset-block-start"],
+      },
+      {
+        name: "row",
+        parent: "item",
+        methods: ["getRowProps"],
+        roles: [],
+        attributes: [{ name: "data-kind", values: ["comment", "more"] }, { name: "data-level" }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "line",
+        parent: "row",
+        methods: ["getLineProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-hidden", values: ["true"] },
+          { name: "tabIndex" },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "fold",
+        parent: "row",
+        methods: ["getFoldProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-expanded", values: ["false", "true"] },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "more",
+        parent: "row",
+        methods: ["getMoreProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-busy", values: ["true"] },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "next",
+        parent: "root",
+        methods: ["getNextProps"],
+        roles: [],
+        attributes: [{ name: "aria-keyshortcuts" }, { name: "type", values: ["button"] }],
+        listeners: ["click"],
+        style: [],
+      },
+    ],
+    facts: {},
+  },
+  {
     name: "Confirmation",
     factory: "createConfirmationController",
     component: "confirmation",
@@ -4064,6 +4310,21 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "Give an accessor when the owner can change it.",
       },
       {
+        name: "wide",
+        type: "Live<DrawerPlace | undefined>",
+        optional: true,
+        default: "its `side`",
+        description:
+          'Where it stands instead while the window is wide: `"end"`, a sheet along the side, or `"center"`, a dialog. It is the same drawer: what it holds, its focus and where it is scrolled to stay as the window is made wider or narrower.',
+      },
+      {
+        name: "wideFrom",
+        type: "Live<RoomSize | undefined>",
+        optional: true,
+        default: '"sm", 40rem',
+        description: "From which width of the window on it is wide.",
+      },
+      {
         name: "snapPoints",
         type: "Live<readonly DrawerSnap[] | undefined>",
         optional: true,
@@ -4161,7 +4422,23 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
     ],
     methods: [
-      { name: "getSide" },
+      { name: "getSide", description: "Where it stands now." },
+      { name: "isWide", description: "Whether it stands where `wide` says." },
+      {
+        name: "watchWide",
+        description:
+          "For a runtime to call while it has `wide`: follows the window's width. Returns what stops it.",
+      },
+      {
+        name: "holdSteps",
+        description:
+          "For a runtime to call with the open content: it remembers how far each step is scrolled, and goes smoothly to the height of what it holds. Returns what stops it.",
+      },
+      {
+        name: "showStep",
+        description:
+          "For a runtime to call once it has rendered another `step`: one that was there before is scrolled to where it was, a new one to its top, and the focus stays in the drawer.",
+      },
       {
         name: "getSnap",
         description: "Which of its `snapPoints` it stops at: nothing without them.",
@@ -4331,6 +4608,197 @@ export const componentSpecs: readonly ComponentSpec[] = [
         note: "Existing behavior fixtures render and hydrate in React, Vue and Svelte, and upgrade declarative server markup in Elements. Coverage is limited to fixture states; see docs/design/server-rendering.md.",
       },
     },
+  },
+  {
+    name: "FeedCard",
+    factory: "createFeedCardController",
+    component: "feed-card",
+    stability: "stable",
+    options: [
+      {
+        name: "defaultTextOpen",
+        type: "boolean",
+        optional: true,
+        default: "false",
+        description: "Whether all of the text shows at first.",
+      },
+      {
+        name: "textOpen",
+        type: "() => boolean | undefined",
+        optional: true,
+        description: "Whether all of the text shows, for an owner that holds that itself.",
+      },
+      { name: "onTextOpenChange", type: "(textOpen: boolean) => void", optional: true },
+      {
+        name: "disabled",
+        type: "Live<boolean>",
+        optional: true,
+        description: "Out of reach: it cannot be chosen, nor swiped.",
+      },
+      {
+        name: "href",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "Where it leads: its title is a link, and a press anywhere on the item follows it.",
+      },
+      {
+        name: "external",
+        type: "Live<boolean | undefined>",
+        optional: true,
+        default: "told from `href`",
+        description: "Whether that leads off the site: it opens in a new tab.",
+      },
+      {
+        name: "onSelect",
+        type: "() => void",
+        optional: true,
+        description:
+          "Called when the item is chosen. With `href`, in place of following the link here; a press that asks for a new tab is still the browser's.",
+      },
+      {
+        name: "selected",
+        type: "Live<boolean>",
+        optional: true,
+        description:
+          "Whether it is the one open beside the list: tinted, and said so to a screen reader.",
+      },
+      {
+        name: "current",
+        type: "Live<boolean>",
+        optional: true,
+        description:
+          "Whether it is the current one, what plays or runs now: its title takes the accent colour.",
+      },
+      {
+        name: "expanded",
+        type: "Live<boolean | undefined>",
+        optional: true,
+        description:
+          "Whether what a press on it opens below it is open now: said to a screen reader on its title. Left out, it opens nothing there.",
+      },
+      {
+        name: "swipeStart",
+        type: "Live<Action | undefined>",
+        optional: true,
+        description: "What swiping it towards the end of the line does, by finger or pen.",
+      },
+      {
+        name: "swipeEnd",
+        type: "Live<Action | undefined>",
+        optional: true,
+        description: "What swiping it towards the start of the line does, by finger or pen.",
+      },
+      {
+        name: "direction",
+        type: '(element: unknown) => "ltr" | "rtl"',
+        optional: true,
+        default: "left to right",
+        description:
+          "Reads the writing direction an element is laid out in, which the swipes follow.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
+    ],
+    methods: [
+      { name: "isTextOpen" },
+      {
+        name: "hasFold",
+        description: "Whether there is more of the text to show, or to fold again.",
+      },
+      {
+        name: "observeText",
+        description:
+          "For a runtime to call with the element of the text. Gives back the way to stop.",
+      },
+      { name: "getMoreLabel", description: "What that button says." },
+      {
+        name: "getElement",
+        description: "What its title is, by what it was given: `href`, `onSelect`, or neither.",
+      },
+      { name: "isSwipeable", description: "Whether a swipe does anything on it." },
+      { name: "getAction", description: "What the swipe that uncovers `side` does." },
+      {
+        name: "markSelected",
+        description:
+          "For a runtime to call with the item while it is selected: what it stands in, in its list (the trigger of its menu, a virtual list's place), says so as well. Returns what takes that back.",
+      },
+    ],
+    parts: [
+      {
+        name: "link",
+        parent: "root",
+        methods: ["getLinkProps"],
+        roles: ["link"],
+        attributes: [
+          { name: "aria-current", values: ["true"] },
+          { name: "aria-disabled", values: ["true"] },
+          { name: "data-disabled", values: [""] },
+          { name: "disabled", values: ["false"] },
+          { name: "href" },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "root",
+        parent: null,
+        methods: ["getRootProps"],
+        roles: [],
+        attributes: [
+          { name: "data-disabled", values: [""] },
+          { name: "data-ready", values: [""] },
+          { name: "data-selected", values: [""] },
+          { name: "data-swiping", values: ["start"] },
+        ],
+        listeners: [
+          "lostpointercapture",
+          "pointercancel",
+          "pointerdown",
+          "pointermove",
+          "pointerup",
+        ],
+        style: ["--wui-list-item-reveal", "--wui-list-item-shift"],
+      },
+      {
+        name: "action",
+        parent: "root",
+        methods: ["getActionProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-hidden", values: ["true"] },
+          { name: "data-on", values: [""] },
+          { name: "data-side", values: ["end", "start"] },
+        ],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "more",
+        parent: "root",
+        methods: ["getMoreProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-expanded", values: ["false", "true"] },
+          { name: "type", values: ["button"] },
+        ],
+        listeners: ["click"],
+        style: [],
+      },
+    ],
+    facts: {},
   },
   {
     name: "Field",
@@ -5801,6 +6269,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
     stability: "stable",
     options: [
       {
+        name: "described",
+        type: "Live<boolean>",
+        optional: true,
+        description: "Whether something is said under its items, which describes them.",
+      },
+      {
         name: "id",
         type: "string",
         optional: false,
@@ -5828,6 +6302,15 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "label",
         parent: "root",
         methods: ["getLabelProps"],
+        roles: [],
+        attributes: [{ name: "id" }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "description",
+        parent: "root",
+        methods: ["getDescriptionProps"],
         roles: [],
         attributes: [{ name: "id" }],
         listeners: [],
@@ -5871,6 +6354,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description:
           "Called when the item is chosen. With `href`, in place of following the link here; a press that asks for a new tab is still the browser's.",
+      },
+      {
+        name: "checked",
+        type: "Live<boolean | undefined>",
+        optional: true,
+        description:
+          "Whether the setting it stands for is on: the item is a switch then, and a press anywhere on it asks for the other state. Not with `href`.",
+      },
+      {
+        name: "onCheckedChange",
+        type: "(checked: boolean) => void",
+        optional: true,
+        description: "Called with the state a press asks for, of an item with `checked`.",
       },
       {
         name: "disabled",
@@ -6005,6 +6501,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
     stability: "stable",
     options: [
       { name: "id", type: "string", optional: false },
+      {
+        name: "actions",
+        type: "Live<readonly Action[] | undefined>",
+        optional: true,
+        description: "What it offers, as data, in place of items written in it.",
+      },
+      {
+        name: "onAction",
+        type: "(action: Action) => void",
+        optional: true,
+        description:
+          "Called with one of `actions` as it is chosen, after its own `onSelect`; not for a next step.",
+      },
       { name: "loop", type: "boolean", optional: true },
       {
         name: "open",
@@ -6051,6 +6560,24 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
     ],
     methods: [
+      {
+        name: "getActionRows",
+        description:
+          "The rows of the step it is at, of a menu given as data; none for one with items of its own.",
+      },
+      {
+        name: "getStepKey",
+        description: "Which step it is at, as text: another one is another list.",
+      },
+      {
+        name: "startOver",
+        description: "Back to the menu's own actions: for a runtime to call as it opens.",
+      },
+      {
+        name: "enterStep",
+        description:
+          "For a runtime to call with the content once it has rendered another step: the focus, which went with the row pressed, goes to the row highlighted now.",
+      },
       { name: "setItems" },
       { name: "open" },
       { name: "close" },
@@ -6081,6 +6608,30 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
     ],
     parts: [
+      {
+        name: "item",
+        parent: "content",
+        via: ["sheet", "group"],
+        methods: ["getActionRowProps", "getItemProps"],
+        roles: ["menuitem", "menuitemcheckbox", "menuitemradio"],
+        attributes: [
+          { name: "aria-checked", values: ["false", "true"] },
+          { name: "aria-disabled", values: ["true"] },
+          { name: "aria-haspopup", values: ["menu"] },
+          { name: "data-checked", values: [""] },
+          { name: "data-dim", values: [""] },
+          { name: "data-disabled", values: [""] },
+          { name: "data-highlighted", values: [""] },
+          { name: "data-state", values: ["checked", "unchecked"] },
+          { name: "href" },
+          { name: "id" },
+          { name: "rel" },
+          { name: "tabindex" },
+          { name: "target" },
+        ],
+        listeners: ["click", "keydown", "pointermove"],
+        style: [],
+      },
       {
         name: "root",
         parent: null,
@@ -6147,26 +6698,6 @@ export const componentSpecs: readonly ComponentSpec[] = [
         roles: [],
         attributes: [{ name: "id" }],
         listeners: [],
-        style: [],
-      },
-      {
-        name: "item",
-        parent: "content",
-        via: ["sheet", "group"],
-        methods: ["getItemProps"],
-        roles: ["menuitem", "menuitemcheckbox", "menuitemradio"],
-        attributes: [
-          { name: "aria-checked", values: ["false", "true"] },
-          { name: "aria-disabled", values: ["true"] },
-          { name: "data-checked", values: [""] },
-          { name: "data-dim", values: [""] },
-          { name: "data-disabled", values: [""] },
-          { name: "data-highlighted", values: [""] },
-          { name: "data-state", values: ["checked", "unchecked"] },
-          { name: "id" },
-          { name: "tabindex" },
-        ],
-        listeners: ["click", "keydown", "pointermove"],
         style: [],
       },
       {
@@ -9237,6 +9768,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         default: "1200",
         description: "How much is left to scroll, in pixels, as `onReachEnd` is called.",
+      },
+      {
+        name: "lane",
+        type: "Live<boolean>",
+        optional: true,
+        default: "false",
+        description: "It holds items side by side: the arrow keys go from one to the next.",
       },
       {
         name: "follow",
@@ -13628,7 +14166,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "scrollToKey",
         description:
-          "Brings the row with this key into view, by the least scrolling that shows it.",
+          "Brings the row with this key into view, by the least scrolling that shows it or to the top.",
       },
       {
         name: "getItems",

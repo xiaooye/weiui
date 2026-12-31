@@ -84,6 +84,7 @@ export { Card, CardContent, CardFooter, CardHeader, type CardProps } from "./com
 export { Checkbox, type CheckboxProps } from "./components/Checkbox";
 export { Chip, type ChipProps } from "./components/Chip";
 export { Code, type CodeProps } from "./components/Code";
+export { Collapse, type CollapseProps } from "./components/Collapse";
 export { ColorPicker, type ColorPickerProps } from "./components/ColorPicker";
 export {
   Combobox,
@@ -97,6 +98,11 @@ export {
   type ComboboxItemProps,
   type ComboboxProps,
 } from "./components/Combobox";
+export {
+  CommentThread,
+  type CommentThreadHandle,
+  type CommentThreadProps,
+} from "./components/CommentThread";
 // Layout components
 export { Container, type ContainerProps } from "./components/Container";
 export { DatePicker, type DatePickerProps } from "./components/DatePicker";
@@ -136,6 +142,7 @@ export {
   type DrawerTriggerProps,
 } from "./components/Drawer";
 export { EmptyState, type EmptyStateProps } from "./components/EmptyState";
+export { FeedCard, type FeedCardProps } from "./components/FeedCard";
 // Form
 export {
   Field,
@@ -155,6 +162,7 @@ export { Grid, type GridProps } from "./components/Grid";
 export { GridItem, type GridItemProps } from "./components/GridItem";
 // Typography
 export { Heading, type HeadingProps } from "./components/Heading";
+export { HeroCard, type HeroCardProps } from "./components/HeroCard";
 export { IconTile, type IconTileProps } from "./components/IconTile";
 export { Image, type ImageProps } from "./components/Image";
 export { Input, type InputProps } from "./components/Input";

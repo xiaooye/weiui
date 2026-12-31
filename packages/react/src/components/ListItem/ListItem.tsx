@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated fb5dc5d596f11cd1
+// @generated bf27e5356e82880a
 "use client";
 import {
   cssLength,
@@ -49,6 +49,8 @@ const listItemVariants = {
 export interface ListItemProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
+    | "checked"
+    | "chevron"
     | "children"
     | "color"
     | "current"
@@ -62,6 +64,7 @@ export interface ListItemProps
     | "leading"
     | "meta"
     | "metaWidth"
+    | "onCheckedChange"
     | "onSelect"
     | "padding"
     | "read"
@@ -74,12 +77,18 @@ export interface ListItemProps
     | "trailing"
     | "trailingWidth"
     | "unlined"
+    | "value"
     | "variant"
   > {
   /** Where it leads: its title is a link, and a press anywhere on the item follows it. */
   href?: string;
   /** Whether that leads off the site: it opens in a new tab. */
   external?: boolean;
+  /**
+   * Whether the setting it stands for is on: the item is a switch then, and a press anywhere on it
+   * asks for the other state. Not with `href`.
+   */
+  checked?: boolean;
   /** Out of reach: it cannot be chosen, nor swiped. */
   disabled?: boolean;
   /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
@@ -99,6 +108,13 @@ export interface ListItemProps
   title?: string | ReactNode;
   /** Smaller text under the title; the `description` slot can stand in for it. */
   description?: string | ReactNode;
+  /**
+   * What the setting it stands for is now, in faint text at its end. The `trailing` slot stands in
+   * for it, for `checked` and for `chevron`.
+   */
+  value?: string;
+  /** The sign at its end that a press goes on from here: to a page, a choice. */
+  chevron?: boolean;
   /** The most lines the title takes, the rest cut with an ellipsis. */
   titleLines?: number;
   /** The most lines the description takes, the rest cut with an ellipsis. */
@@ -142,6 +158,8 @@ export interface ListItemProps
    * asks for a new tab is still the browser's.
    */
   onSelect?: () => void;
+  /** Called with the state a press asks for, of an item with `checked`. */
+  onCheckedChange?: (checked: boolean) => void;
   /** The content of its `leading` slot. */
   leading?: ReactNode;
   /** The content of its `meta` slot. */
@@ -161,6 +179,7 @@ export const ListItem = /* @__PURE__ */ Object.assign(
     {
       href,
       external,
+      checked,
       disabled = false,
       selected = false,
       current = false,
@@ -169,6 +188,8 @@ export const ListItem = /* @__PURE__ */ Object.assign(
       swipeEnd,
       title,
       description,
+      value,
+      chevron = false,
       titleLines,
       descriptionLines,
       padding,
@@ -181,6 +202,7 @@ export const ListItem = /* @__PURE__ */ Object.assign(
       variant: suppliedVariant,
       color: suppliedColor,
       onSelect,
+      onCheckedChange,
       leading,
       meta,
       trailing,
@@ -203,6 +225,8 @@ export const ListItem = /* @__PURE__ */ Object.assign(
       href,
       external,
       onSelect: onSelect !== undefined ? () => onSelect?.() : undefined,
+      checked,
+      onCheckedChange: (checked: boolean) => onCheckedChange?.(checked),
       disabled,
       selected,
       current,
@@ -366,6 +390,37 @@ export const ListItem = /* @__PURE__ */ Object.assign(
           ) : null}
           {trailing != null || trailingWidth != null ? (
             <div className="wui-list-item__trailing">{trailing}</div>
+          ) : null}
+          {!(trailing != null) && (value != null || chevron || checked != null) ? (
+            <div className={cn("wui-list-item__trailing", "wui-list-item__setting")}>
+              {value != null ? <span className="wui-list-item__value">{value}</span> : null}
+              {checked != null ? (
+                <span
+                  aria-hidden="true"
+                  className={cn("wui-list-item__switch", checked && "wui-list-item__switch--on")}
+                />
+              ) : null}
+              {chevron ? (
+                <span aria-hidden="true" className="wui-list-item__chevron">
+                  {
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      aria-hidden="true"
+                      focusable="false"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                  }
+                </span>
+              ) : null}
+            </div>
           ) : null}
           {children != null ? (
             <div

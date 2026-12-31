@@ -111,6 +111,27 @@
     flex: none;
   }
 
+  /*
+   * A lane: items side by side, set apart by the area itself. One out of sight is neither laid out
+   * nor drawn, and adds nothing to the lane's height until it has been seen; what reaches out of an
+   * item (its shadow, a focus ring) is still drawn.
+   */
+  .wui-scroll-area--lane {
+    --wui-scroll-area-item: initial;
+  }
+  .wui-scroll-area--lane > .wui-scroll-area__viewport {
+    container-type: inline-size;
+  }
+  .wui-scroll-area--lane > .wui-scroll-area__viewport > .wui-scroll-area__content {
+    column-gap: var(--wui-scroll-area-gap, 0px);
+  }
+  .wui-scroll-area--lane > .wui-scroll-area__viewport > .wui-scroll-area__content > * {
+    inline-size: var(--wui-scroll-area-item, auto);
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--wui-scroll-area-item, 12rem) auto 0px;
+    overflow-clip-margin: 2rem;
+  }
+
   /* Its two buttons are for a mouse, which cannot swipe; Core stands them level with its pictures. */
   .wui-scroll-area__control {
     display: none;

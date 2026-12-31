@@ -303,6 +303,7 @@ UseCommandPaletteOptions.id	id?: string
 UseCommandPaletteOptions.items	items: readonly Item[]
 UseCommandPaletteOptions.label	label?: string
 UseCommandPaletteOptions.loading	loading?: boolean
+UseCommandPaletteOptions.loop	loop?: boolean
 UseCommandPaletteOptions.modal	modal?: boolean
 UseCommandPaletteOptions.numbered	numbered?: boolean
 UseCommandPaletteOptions.onOpenChange	onOpenChange?: (open: boolean) => void
@@ -311,6 +312,22 @@ UseCommandPaletteOptions.onSelect	onSelect?: (item: Item) => void
 UseCommandPaletteOptions.open	open?: boolean
 UseCommandPaletteOptions.query	query?: string
 UseCommandPaletteOptions.recent	recent?: CommandPaletteRecent
+UseCommentThreadOptions	interface UseCommentThreadOptions
+UseCommentThreadOptions.area	area?: ScrollAreaController
+UseCommentThreadOptions.comments	comments: readonly ThreadComment[]
+UseCommentThreadOptions.defaultFolds	defaultFolds?: Readonly<Record<string, boolean>>
+UseCommentThreadOptions.defaultSort	defaultSort?: string
+UseCommentThreadOptions.estimateSize	estimateSize?: (comment: ThreadComment, width: number) => number
+UseCommentThreadOptions.folds	folds?: Readonly<Record<string, boolean>>
+UseCommentThreadOptions.label	label?: string
+UseCommentThreadOptions.onFoldsChange	onFoldsChange?: (folds: Readonly<Record<string, boolean>>) => void
+UseCommentThreadOptions.onLoadMore	onLoadMore?: (id: string) => void
+UseCommentThreadOptions.onReachEnd	onReachEnd?: () => void
+UseCommentThreadOptions.onSortChange	onSortChange?: (sort: string) => void
+UseCommentThreadOptions.openLevels	openLevels?: number
+UseCommentThreadOptions.overscan	overscan?: number
+UseCommentThreadOptions.sort	sort?: string
+UseCommentThreadOptions.sorts	sorts?: readonly ThreadSort[]
 UseDatePickerOptions	interface UseDatePickerOptions
 UseDatePickerOptions.clearable	clearable?: boolean
 UseDatePickerOptions.defaultValue	defaultValue?: Date | null
@@ -360,6 +377,12 @@ UseDrawerOptions.open	open?: boolean
 UseDrawerOptions.side	side?: DrawerSide
 UseDrawerOptions.snap	snap?: DrawerSnap
 UseDrawerOptions.snapPoints	snapPoints?: readonly DrawerSnap[]
+UseDrawerOptions.wide	wide?: DrawerPlace
+UseDrawerOptions.wideFrom	wideFrom?: RoomSize
+UseFeedCardOptions	interface UseFeedCardOptions<Action extends ListItemAction = ListItemAction> extends Omit<UseListItemOptions<Action>, "checked" | "onCheckedChange">
+UseFeedCardOptions.defaultTextOpen	defaultTextOpen?: boolean
+UseFeedCardOptions.onTextOpenChange	onTextOpenChange?: (textOpen: boolean) => void
+UseFeedCardOptions.textOpen	textOpen?: boolean
 UseFieldOptions	interface UseFieldOptions
 UseFieldOptions.announceError	announceError?: boolean
 UseFieldOptions.disabled	disabled?: boolean
@@ -460,6 +483,8 @@ UseInputOptions.id	id?: string
 UseInputOptions.invalid	invalid?: boolean
 UseInputOptions.maxLength	maxLength?: number
 UseInputOptions.onClear	onClear?: () => void
+UseInputOptions.onEnter	onEnter?: (value: string) => void
+UseInputOptions.onEscape	onEscape?: (value: string) => void
 UseInputOptions.purpose	purpose?: InputPurpose
 UseInputOptions.readOnly	readOnly?: boolean
 UseInputOptions.revealable	revealable?: boolean
@@ -476,21 +501,26 @@ UseKeyboardNavReturn.activeIndex	activeIndex: number
 UseKeyboardNavReturn.getItemProps	getItemProps: (index: number) => { tabIndex: number; onKeyDown: (e: React.KeyboardEvent) => void; }
 UseKeyboardNavReturn.setActiveIndex	setActiveIndex: (index: number) => void
 UseListGroupOptions	interface UseListGroupOptions
+UseListGroupOptions.described	described?: boolean
 UseListGroupOptions.id	id?: string
 UseListGroupOptions.labelled	labelled?: boolean
 UseListItemOptions	interface UseListItemOptions<Action extends ListItemAction = ListItemAction>
+UseListItemOptions.checked	checked?: boolean
 UseListItemOptions.current	current?: boolean
 UseListItemOptions.disabled	disabled?: boolean
 UseListItemOptions.expanded	expanded?: boolean
 UseListItemOptions.external	external?: boolean
 UseListItemOptions.href	href?: string
+UseListItemOptions.onCheckedChange	onCheckedChange?: (checked: boolean) => void
 UseListItemOptions.onSelect	onSelect?: () => void
 UseListItemOptions.selected	selected?: boolean
 UseListItemOptions.swipeEnd	swipeEnd?: Action
 UseListItemOptions.swipeStart	swipeStart?: Action
-UseMenuOptions	interface UseMenuOptions
+UseMenuOptions	interface UseMenuOptions<Action extends MenuAction = MenuAction>
+UseMenuOptions.actions	actions?: readonly Action[]
 UseMenuOptions.defaultOpen	defaultOpen?: boolean
 UseMenuOptions.id	id?: string
+UseMenuOptions.onAction	onAction?: (action: Action) => void
 UseMenuOptions.onOpenChange	onOpenChange?: (open: boolean) => void
 UseMenuOptions.open	open?: boolean
 UseMultiSelectOptions	interface UseMultiSelectOptions<Item extends CollectionItem>
@@ -559,6 +589,7 @@ UseScrollAreaOptions.axis	axis?: ScrollAxis
 UseScrollAreaOptions.follow	follow?: ScrollFollow | null
 UseScrollAreaOptions.label	label?: string
 UseScrollAreaOptions.labelledBy	labelledBy?: string
+UseScrollAreaOptions.lane	lane?: boolean
 UseScrollAreaOptions.onAnchor	onAnchor?: (place: ScrollPlace) => void
 UseScrollAreaOptions.onFollowChange	onFollowChange?: (following: boolean) => void
 UseScrollAreaOptions.onPull	onPull?: (pull: ScrollPull) => unknown
@@ -654,6 +685,8 @@ UseTextareaOptions.invalid	invalid?: boolean
 UseTextareaOptions.maxLength	maxLength?: number
 UseTextareaOptions.maxRows	maxRows?: number
 UseTextareaOptions.minRows	minRows?: number
+UseTextareaOptions.onEnter	onEnter?: (value: string) => void
+UseTextareaOptions.onEscape	onEscape?: (value: string) => void
 UseTextareaOptions.value	value?: string
 UseTimePickerOptions	interface UseTimePickerOptions
 UseTimePickerOptions.clearable	clearable?: boolean
@@ -771,12 +804,14 @@ useCheckbox	function useCheckbox(options: UseCheckboxOptions): ChoiceController
 useColorPicker	function useColorPicker(options: UseColorPickerOptions): ColorPickerController
 useCombobox	function useCombobox(options: UseComboboxOptions): ComboboxController
 useCommandPalette	function useCommandPalette<Item extends CommandPaletteItem>(options: UseCommandPaletteOptions<Item>): CommandPaletteController<Item>
+useCommentThread	function useCommentThread(options: UseCommentThreadOptions): CommentThreadController
 useControllable	function useControllable<T>(props: { value?: T; defaultValue: T; onChange?: (value: T) => void; }): [ T, (next: T) => void ]
 useDatePicker	function useDatePicker(options: UseDatePickerOptions): DatePickerController
 useDialog	function useDialog(options: UseDialogOptions): DialogController
 useDisclosure	function useDisclosure(props?: UseDisclosureProps): UseDisclosureReturn
 useDrawer	function useDrawer(options: UseDrawerOptions): DrawerController
 useEnvironment	function useEnvironment<Fact extends EnvironmentFact>(fact: Fact): EnvironmentFacts[Fact]
+useFeedCard	function useFeedCard<Action extends ListItemAction>(options: UseFeedCardOptions<Action>): FeedCardController<Action>
 useField	function useField(options: UseFieldOptions): FieldController
 useFieldValidation	function useFieldValidation(options: UseFieldValidationOptions): FieldValidation
 useFileUpload	function useFileUpload(options: UseFileUploadOptions): FileUploadController<File>
@@ -794,7 +829,7 @@ useKeyboardNav	function useKeyboardNav(props: UseKeyboardNavProps): UseKeyboardN
 useListGroup	function useListGroup(options: UseListGroupOptions): ListGroupController
 useListItem	function useListItem<Action extends ListItemAction>(options: UseListItemOptions<Action>): ListItemController<Action>
 useLocalizedOptions	function useLocalizedOptions<Group extends keyof WeiStrings>(group: Group, locale?: string): { strings: () => Partial<WeiStrings[Group]> | undefined; locale: () => string; }
-useMenu	function useMenu(options?: UseMenuOptions): MenuController
+useMenu	function useMenu<Action extends MenuAction = MenuAction>(options?: UseMenuOptions<Action>): MenuController<Action>
 useMultiSelect	function useMultiSelect<Item extends CollectionItem>(options: UseMultiSelectOptions<Item>): MultiSelectController<Item>
 useOutsideClick	function useOutsideClick(ref: RefObject<HTMLElement | null>, handler: () => void, active: boolean, ignoreRef?: RefObject<HTMLElement | null>, activation?: "press" | "release"): void
 usePagination	function usePagination(options: UsePaginationOptions): PaginationController
@@ -846,15 +881,18 @@ internal:CommandPaletteController	as in core/index.sig.txt
 internal:CommandPaletteFilter	as in core/index.sig.txt
 internal:CommandPaletteItem	as in core/index.sig.txt
 internal:CommandPaletteRecent	as in core/index.sig.txt
+internal:CommentThreadController	as in core/index.sig.txt
 internal:ComponentDefaults	as in core/index.sig.txt
 internal:DatePickerController	as in core/index.sig.txt
 internal:DialogController	as in core/index.sig.txt
 internal:DrawerController	as in core/index.sig.txt
 internal:DrawerDragFrom	as in core/index.sig.txt
+internal:DrawerPlace	as in core/index.sig.txt
 internal:DrawerSide	as in core/index.sig.txt
 internal:DrawerSnap	as in core/index.sig.txt
 internal:EnvironmentFact	as in core/environment.sig.txt
 internal:EnvironmentFacts	as in core/environment.sig.txt
+internal:FeedCardController	as in core/index.sig.txt
 internal:FieldController	as in core/index.sig.txt
 internal:FileRejection	as in core/index.sig.txt
 internal:FileUploadController	as in core/index.sig.txt
@@ -874,6 +912,7 @@ internal:ListGroupController	as in core/index.sig.txt
 internal:ListItemAction	as in core/index.sig.txt
 internal:ListItemController	as in core/index.sig.txt
 internal:ListboxFilter	as in core/index.sig.txt
+internal:MenuAction	as in core/index.sig.txt
 internal:MenuController	as in core/index.sig.txt
 internal:MultiSelectController	as in core/index.sig.txt
 internal:OtpPattern	as in core/index.sig.txt
@@ -883,6 +922,7 @@ internal:ProseController	as in core/index.sig.txt
 internal:ProsePhrase	as in core/index.sig.txt
 internal:RadioGroupController	as in core/index.sig.txt
 internal:RatingController	as in core/index.sig.txt
+internal:RoomSize	as in core/index.sig.txt
 internal:RowKey	as in core/index.sig.txt
 internal:ScrollAreaController	as in core/index.sig.txt
 internal:ScrollAxis	as in core/index.sig.txt
@@ -909,6 +949,8 @@ internal:TabsController	as in core/index.sig.txt
 internal:TabsOrientation	as in core/index.sig.txt
 internal:TextDirection	as in core/index.sig.txt
 internal:TextareaController	as in core/index.sig.txt
+internal:ThreadComment	as in core/index.sig.txt
+internal:ThreadSort	as in core/index.sig.txt
 internal:TimePickerController	as in core/index.sig.txt
 internal:ToastController	as in core/index.sig.txt
 internal:ToggleGroupController	as in core/index.sig.txt

@@ -1,10 +1,13 @@
-WuiHeadingElement	class WuiHeadingElement extends WuiVisualElement
+WuiHeadingElement	class WuiHeadingElement extends WuiElement<WuiHeadingEventMap>
 WuiHeadingElement.align	align: "start" | "center" | "end" | undefined
-WuiHeadingElement.family	static readonly family: VisualFamily
+WuiHeadingElement.at	at: HeadingAt | undefined
+WuiHeadingElement.family	static readonly family: Family
 WuiHeadingElement.level	level: 1 | 2 | 3 | 4 | 5 | 6
 WuiHeadingElement.lines	lines: number | undefined
 WuiHeadingElement.size	size: 2 | 3 | 4 | 5 | "display" | undefined
 WuiHeadingElement.wrap	wrap: "anywhere" | "pre-wrap" | undefined
+WuiHeadingEventMap	interface WuiHeadingEventMap extends HTMLElementEventMap
 defineHeading	function defineHeading(): void
-internal:VisualFamily	as in elements/index.sig.txt
-internal:WuiVisualElement	as in elements/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:HeadingAt	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

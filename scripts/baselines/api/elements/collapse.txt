@@ -1,0 +1,3 @@
+WuiCollapseElement	value
+WuiCollapseEventMap	type
+defineCollapse	value

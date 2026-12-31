@@ -697,6 +697,9 @@ export const render = {
         as: "aria-label",
       },
     },
+    defaults: {
+      size: "md",
+    },
   },
   "Drawer.close": {
     family: "Drawer",
@@ -1270,8 +1273,16 @@ export const excluded = {
     "registry status stable: GenUI does not map it: it is the host's own page: its navigation, its bars and its player",
   AppShellNotice:
     "registry status stable: GenUI does not map it: it is what the host itself says, at the edge of its own page: use an Alert",
+  Collapse:
+    "registry status stable: GenUI does not map it: it opens by the application's own button: use an Accordion, whose headers open it",
+  CommentThread:
+    "registry status stable: GenUI does not map it: it draws the host's own comments, thousands of them, and asks it for more: a document is as long as what it says",
+  FeedCard:
+    "registry status stable: GenUI does not map it: a press anywhere on it, and its swipes, run the host's own handlers: use a Card that holds a Heading, a Text and Buttons, each of which says what its press does",
   GridItem:
     "registry status stable: GenUI does not map it: use the Grid child's own `layout.span` (columns and rows, 1–12), width, height and align for span, size and block-axis alignment. Native GridItem's explicit grid lines, named areas and independent justifySelf have no design mapping",
+  HeroCard:
+    "registry status stable: GenUI does not map it: it is what a host's own page opens with, over a picture the host brings: use a Card with a Heading, a Text and Buttons",
   IconTile:
     "registry status stable: GenUI does not map it: a mark the component draws: a document carries no icons",
   Image:

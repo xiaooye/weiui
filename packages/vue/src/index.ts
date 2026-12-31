@@ -63,6 +63,7 @@ export { Card, CardContent, CardFooter, CardHeader } from "./Card";
 export { Checkbox } from "./Checkbox";
 export { Chip } from "./Chip";
 export { Code } from "./Code";
+export { Collapse } from "./Collapse";
 export { ColorPicker } from "./ColorPicker";
 export {
   Combobox,
@@ -72,6 +73,7 @@ export {
   ComboboxItem,
 } from "./Combobox";
 export { CommandPalette } from "./CommandPalette";
+export { CommentThread } from "./CommentThread";
 export { Container } from "./Container";
 export { DatePicker } from "./DatePicker";
 export {
@@ -95,12 +97,14 @@ export {
   DrawerTrigger,
 } from "./Drawer";
 export { EmptyState } from "./EmptyState";
+export { FeedCard } from "./FeedCard";
 export { Field, FieldControl, FieldDescription, FieldLabel } from "./Field";
 export { FileUpload } from "./FileUpload";
 export { Form, FormErrorSummary } from "./Form";
 export { Grid } from "./Grid";
 export { GridItem } from "./GridItem";
 export { Heading } from "./Heading";
+export { HeroCard } from "./HeroCard";
 export { IconTile } from "./IconTile";
 export { Image } from "./Image";
 export { Input } from "./Input";

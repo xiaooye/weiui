@@ -1,0 +1,3 @@
+WuiCommentThreadElement	value
+WuiCommentThreadEventMap	type
+defineCommentThread	value

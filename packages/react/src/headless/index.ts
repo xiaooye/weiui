@@ -63,6 +63,10 @@ export {
   type UseCommandPaletteOptions,
   useCommandPalette,
 } from "./components/CommandPalette/use-command-palette";
+export {
+  type UseCommentThreadOptions,
+  useCommentThread,
+} from "./components/CommentThread/use-comment-thread";
 export { type UseDatePickerOptions, useDatePicker } from "./components/DatePicker/use-date-picker";
 // Components - Dialog
 export {
@@ -81,6 +85,7 @@ export {
 } from "./components/Dialog";
 export { type UseDialogOptions, useDialog } from "./components/Dialog/use-dialog";
 export { type UseDrawerOptions, useDrawer } from "./components/Drawer/use-drawer";
+export { type UseFeedCardOptions, useFeedCard } from "./components/FeedCard/use-feed-card";
 export { type UseFieldOptions, useField } from "./components/Field/use-field";
 export { type UseFileUploadOptions, useFileUpload } from "./components/FileUpload/use-file-upload";
 export {

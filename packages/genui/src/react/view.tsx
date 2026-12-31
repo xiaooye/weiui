@@ -16,9 +16,13 @@ import {
   AppShellIndexItem,
   AppShellNotice,
   AppShellPane,
+  Collapse,
   CollapsingHeader,
+  CommentThread,
+  FeedCard,
   FilterBar,
   GridItem,
+  HeroCard,
   IconTile,
   Image,
   List,
@@ -53,6 +57,7 @@ export const viewComponents: ReactComponents = {
   AppShellIndexItem,
   AppShellNotice,
   AppShellPane,
+  Collapse,
   CollapsingHeader,
   FilterBar,
   GridItem,
@@ -68,6 +73,9 @@ export const viewComponents: ReactComponents = {
   ScrollArea,
   StackItem,
   VirtualList,
+  FeedCard,
+  CommentThread,
+  HeroCard,
 };
 
 const parts = { PresenceGroup, Shift, StackItem, GridItem, Skeleton, Alert } as ViewHost["parts"];

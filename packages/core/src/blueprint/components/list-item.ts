@@ -23,6 +23,7 @@ import {
   fallback,
   from,
   get,
+  icon,
   ifElse,
   listens,
   type Node,
@@ -92,6 +93,44 @@ const column = (name: string, width: string) =>
     el("div", { class: [`wui-list-item__${name}`], children: [slot({ name })] }),
   ]);
 
+/**
+ * What stands at the end of the row of a setting: what it is now, its switch (drawn only: the item
+ * is the switch), and the sign that a press goes on from here. The `trailing` slot stands in for it.
+ */
+const setting: Node = when(
+  and(
+    not(slotted("trailing")),
+    or(defined(prop("value")), prop("chevron"), defined(prop("checked"))),
+  ),
+  [
+    el("div", {
+      class: ["wui-list-item__trailing", "wui-list-item__setting"],
+      children: [
+        when(defined(prop("value")), [
+          el("span", { class: ["wui-list-item__value"], children: [text(prop("value"))] }),
+        ]),
+        when(defined(prop("checked")), [
+          el("span", {
+            class: [
+              "wui-list-item__switch",
+              { class: "wui-list-item__switch--on", when: prop("checked") },
+            ],
+            attrs: { "aria-hidden": "true" },
+            children: [],
+          }),
+        ]),
+        when(prop("chevron"), [
+          el("span", {
+            class: ["wui-list-item__chevron"],
+            attrs: { "aria-hidden": "true" },
+            children: [icon("chevron-left")],
+          }),
+        ]),
+      ],
+    }),
+  ],
+);
+
 export const listItem = blueprint({
   name: "ListItem",
   controller: "ListItem",
@@ -102,6 +141,8 @@ export const listItem = blueprint({
     external: asProp({ optional: true }),
     // Given only where the consumer listens: an item without a link is then a button.
     onSelect: from(ifElse(listens("select"), emit("select"), none)),
+    checked: asProp({ optional: true }),
+    onCheckedChange: from(emit("checkedChange")),
     disabled: asProp(),
     selected: asProp(),
     current: asProp(),
@@ -166,6 +207,15 @@ export const listItem = blueprint({
           type: "string",
           description: "Smaller text under the title; the `description` slot can stand in for it.",
         },
+        value: {
+          type: "string",
+          description:
+            "What the setting it stands for is now, in faint text at its end. The `trailing` slot stands in for it, for `checked` and for `chevron`.",
+        },
+        chevron: {
+          type: "boolean",
+          description: "The sign at its end that a press goes on from here: to a page, a choice.",
+        },
         titleLines: {
           type: "number",
           description: "The most lines the title takes, the rest cut with an ellipsis.",
@@ -206,7 +256,7 @@ export const listItem = blueprint({
             "The width kept for `trailing`, whether it has any: for rows that share no List, a virtual list's. A number is pixels.",
         },
       },
-      events: ["select"],
+      events: ["select", "checkedChange"],
       // The next row of its list draws no line against a tinted one.
       effects: [
         { while: prop("selected"), beforePaint: true, run: call("markSelected", element("self")) },
@@ -241,6 +291,7 @@ export const listItem = blueprint({
         ]),
         column("meta", "metaWidth"),
         column("trailing", "trailingWidth"),
+        setting,
         when(slotted(), [
           el("div", { part: "content", class: ["wui-list-item__content"], children: [slot()] }),
         ]),

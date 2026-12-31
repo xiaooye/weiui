@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 8552b891b39fefe3 -->
+<!-- @generated e469460f20da111e -->
 <script lang="ts">
 import {
   createDrawerController,
@@ -8,12 +8,14 @@ import {
   readDirection,
 } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
-import { bindController, ownerModel } from "../../binding/core.svelte.ts";
+import { bindController, ownerModel, share } from "../../binding/core.svelte.ts";
 import { DrawerContext } from "./context.ts";
 import { type DrawerProps } from "./types.ts";
 
 let {
   side = "right",
+  wide,
+  wideFrom,
   snapPoints,
   snap = $bindable(),
   dragFrom = "anywhere",
@@ -39,6 +41,8 @@ const openModel = ownerModel(
 const binding = bindController(() =>
   createDrawerController({
     side: () => side,
+    wide: () => wide,
+    wideFrom: () => wideFrom,
     snapPoints: () => snapPoints,
     snap: () => snapModel.current,
     onSnapChange: (next) => {
@@ -64,7 +68,13 @@ const binding = bindController(() =>
     locale: () => env().locale,
   }),
 );
-DrawerContext.set(binding);
+DrawerContext.set(
+  share(binding, {
+    get wide() {
+      return wide;
+    },
+  }),
+);
 </script>
 
 {@render children?.({ open: binding.controller.isOpen(), close: binding.controller.close })}

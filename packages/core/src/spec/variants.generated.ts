@@ -41,4 +41,6 @@ export const componentVariantValues = {
     size: ["sm", "md", "lg"],
     fullWidth: [true, false],
   },
+  FeedCard: { density: ["row", "tile", "full"] },
+  DrawerContent: { size: ["sm", "md", "lg"] },
 } as const;

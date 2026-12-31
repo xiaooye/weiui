@@ -1,19 +1,21 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 0033c754267051f5 -->
+<!-- @generated eda9b37b122a0d55 -->
 <script lang="ts">
-import { createMenuController } from "@weiui/core";
+import { createMenuController, type MenuAction } from "@weiui/core";
 import { bindController, ownerModel, share } from "../../binding/core.svelte.ts";
 import { MenuContext } from "./context.ts";
 import { type MenuProps } from "./types.ts";
 
 let {
   id,
+  actions,
   open = $bindable(),
   defaultOpen = false,
   side = "bottom",
   align = "start",
   offset = 4,
   onOpenChange,
+  onAction,
   children,
 }: MenuProps = $props();
 const generatedId = $props.id();
@@ -25,8 +27,10 @@ const openModel = ownerModel(
 );
 const binding = bindController(
   () =>
-    createMenuController({
+    createMenuController<MenuAction<string>>({
       id: id ?? generatedId,
+      actions: () => actions,
+      onAction: (action: MenuAction) => onAction?.(action),
       open: () => openModel.current,
       defaultOpen: defaultOpen,
       onOpenChange: (next) => {

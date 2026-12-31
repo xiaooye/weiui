@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-item.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 29a14c107b8c664e
+// @generated 6713109e13a775d9
 import {
   cssLength,
   type ListItemAction,
@@ -20,9 +20,10 @@ import {
   w,
   type X,
 } from "./runtime/element.js";
+import { chevronLeftIcon } from "./runtime/glyphs.js";
 import { hear, ls } from "./runtime/listens.js";
 import { binding } from "./runtime/models.js";
-import { el, hide, lit, slot, slotted, text } from "./runtime/render.js";
+import { advance, el, hide, lit, make, slot, slotted, text } from "./runtime/render.js";
 
 /** The events `<wui-list-item>` and its parts dispatch. */
 export interface WuiListItemEventMap extends Omit<HTMLElementEventMap, "select"> {
@@ -31,6 +32,11 @@ export interface WuiListItemEventMap extends Omit<HTMLElementEventMap, "select">
    * with it.
    */
   select: CustomEvent<unknown>;
+  /**
+   * ListItem's `checkedChange`, dispatched on its element; it bubbles. The detail is what Core
+   * reports with it.
+   */
+  checkedChange: CustomEvent<unknown>;
 }
 
 /** ListItem's plan, compiled: its parts, its models and its controller. */
@@ -396,11 +402,78 @@ const family: Family = {
             );
           } else {
           }
-          if (slotted(x, "default")) {
+          if (
+            !slotted(x, "trailing") &&
+            (x.p("value") !== undefined || x.p("chevron") || x.p("checked") !== undefined)
+          ) {
             el(
               x,
               pl,
               "54",
+              { m: ["div"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-list-item__trailing", "wui-list-item__setting"]);
+              },
+              (pl: Place) => {
+                if (x.p("value") !== undefined) {
+                  el(
+                    x,
+                    pl,
+                    "56",
+                    { m: ["span"] },
+                    (node: Element) => {
+                      w(x, node, undefined, ["wui-list-item__value"]);
+                    },
+                    (pl: Place) => {
+                      text(x, pl, "57", x.p("value"));
+                    },
+                  );
+                } else {
+                }
+                if (x.p("checked") !== undefined) {
+                  el(x, pl, "59", { m: ["span"] }, (node: Element) => {
+                    w(
+                      x,
+                      node,
+                      undefined,
+                      [
+                        "wui-list-item__switch",
+                        x.p("checked") ? "wui-list-item__switch--on" : undefined,
+                      ],
+                      { a: { "aria-hidden": "true" } },
+                    );
+                  });
+                } else {
+                }
+                if (x.p("chevron")) {
+                  el(
+                    x,
+                    pl,
+                    "61",
+                    { m: ["span"] },
+                    (node: Element) => {
+                      w(x, node, undefined, ["wui-list-item__chevron"], {
+                        a: { "aria-hidden": "true" },
+                      });
+                    },
+                    (pl: Place) => {
+                      advance(
+                        pl,
+                        make(x, pl, "62", () => chevronLeftIcon(x.s.h.ownerDocument)),
+                      );
+                    },
+                  );
+                } else {
+                }
+              },
+            );
+          } else {
+          }
+          if (slotted(x, "default")) {
+            el(
+              x,
+              pl,
+              "64",
               { m: ["div", "content"], sl: ["default"] },
               (node: Element) => {
                 w(x, node, x.c.getContentProps?.(), ["wui-list-item__content"]);
@@ -418,6 +491,7 @@ const family: Family = {
     p: {
       href: [2],
       external: [1],
+      checked: [1],
       disabled: [1, false],
       selected: [1, false],
       current: [1, false],
@@ -426,6 +500,8 @@ const family: Family = {
       swipeEnd: [16],
       title: [2],
       description: [2],
+      value: [2],
+      chevron: [1, false],
       titleLines: [4],
       descriptionLines: [4],
       padding: [4],
@@ -471,6 +547,8 @@ const family: Family = {
       get onSelect() {
         return ls(x, "select") ? (d?: unknown) => x.emit("select", d) : undefined;
       },
+      checked: () => x.p("checked"),
+      onCheckedChange: (d?: unknown) => x.emit("checkedChange", d),
       disabled: () => x.p("disabled"),
       selected: () => x.p("selected"),
       current: () => x.p("current"),
@@ -495,6 +573,12 @@ export class WuiListItemElement extends WuiElement<WuiListItemEventMap> {
 
   /** Whether that leads off the site: it opens in a new tab. */
   declare external: boolean | undefined;
+
+  /**
+   * Whether the setting it stands for is on: the item is a switch then, and a press anywhere on
+   * it asks for the other state. Not with `href`.
+   */
+  declare checked: boolean | undefined;
 
   /** Out of reach: it cannot be chosen, nor swiped. */
   declare disabled: boolean;
@@ -522,6 +606,15 @@ export class WuiListItemElement extends WuiElement<WuiListItemEventMap> {
 
   /** Smaller text under the title; the `description` slot can stand in for it. */
   declare description: string | undefined;
+
+  /**
+   * What the setting it stands for is now, in faint text at its end. The `trailing` slot stands
+   * in for it, for `checked` and for `chevron`.
+   */
+  declare value: string | undefined;
+
+  /** The sign at its end that a press goes on from here: to a page, a choice. */
+  declare chevron: boolean;
 
   /** The most lines the title takes, the rest cut with an ellipsis. */
   declare titleLines: number | undefined;

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 759cbeb3b96c1cad
+// @generated d6995e01dc987b10
 import { createListGroupController } from "@weiui/core/controllers";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { binding } from "./runtime/models.js";
@@ -53,10 +53,32 @@ const family: Family = {
               slot(x, pl, "default", undefined, 1);
             },
           );
+          if (slotted(x, "description") || x.p("description") !== undefined) {
+            el(
+              x,
+              pl,
+              "9",
+              { m: ["div", "description"], sl: ["description"] },
+              (node: Element) => {
+                w(x, node, x.c.getDescriptionProps?.(), ["wui-list-group__description"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "description", (pl: Place) => {
+                  text(x, pl, "11", x.p("description"));
+                });
+              },
+            );
+          } else {
+            hide(x, [["div", "description"]]);
+          }
         },
       );
     },
-    p: { id: [2], label: [2, undefined, ["div", "label"]] },
+    p: {
+      id: [2],
+      label: [2, undefined, ["div", "label"]],
+      description: [2, undefined, ["div", "description"]],
+    },
     sl: {
       label: [
         ["div", "label"],
@@ -66,15 +88,21 @@ const family: Family = {
         ["div", "items"],
         ["div", "root", 1],
       ],
+      description: [
+        ["div", "description"],
+        ["div", "root", 1],
+      ],
     },
     pe: [
       ["div", "label"],
       ["div", "items"],
+      ["div", "description"],
     ],
   },
-  k: ["items", "label", "root"],
+  k: ["description", "items", "label", "root"],
   ctl: (x: X) =>
     createListGroupController({
+      described: () => slotted(x, "description") || x.p("description") !== undefined,
       id: x.s.id(),
       labelled: () => slotted(x, "label") || x.p("label") !== undefined,
     } as never),
@@ -93,6 +121,12 @@ export class WuiListGroupElement extends WuiElement<WuiListGroupEventMap> {
    * (a Heading).
    */
   declare label: string | undefined;
+
+  /**
+   * What is said of them, under the items: what the settings do. The `description` slot can stand
+   * in for it.
+   */
+  declare description: string | undefined;
 }
 
 /** Registers `<wui-list-group>`; safe to call more than once. */

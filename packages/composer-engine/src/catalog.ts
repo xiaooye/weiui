@@ -17,6 +17,7 @@ export const HOST_COMPONENTS = [
   "LoadState",
   "FilterBar",
   "Image",
+  "Collapse",
   "Prose",
   "IconTile",
   "ScrollArea",

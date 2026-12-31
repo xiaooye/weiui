@@ -874,6 +874,17 @@ walks.
 </wui-code>
 ```
 
+### `<wui-collapse>` — Collapse
+
+`import { defineCollapse } from "@weiui/elements/collapse";` Class `WuiCollapseElement`.
+
+- The element is Collapse's root (`div` in other runtimes).
+- Attributes: `open`.
+
+```html
+<wui-collapse open>What it shows while it is open.</wui-collapse>
+```
+
 ### `<wui-color-picker>` — ColorPicker
 
 `import { defineColorPicker } from "@weiui/elements/color-picker";` Class `WuiColorPickerElement`.
@@ -931,6 +942,30 @@ walks.
 </script>
 ```
 
+### `<wui-comment-thread>` — CommentThread
+
+`import { defineCommentThread } from "@weiui/elements/comment-thread";` Class `WuiCommentThreadElement`.
+
+- The element is CommentThread's root (`section` in other runtimes).
+- Written by the element as needed: `<div class="wui-comment-thread__header">`, `<span class="wui-comment-thread__count">`, `<div data-part="sorts" class="wui-comment-thread__sorts">`, `<button data-part="next" class="wui-comment-thread__next">`.
+- Attributes: `label`, `open-levels`, `overscan`, `hide-header`, `folds`, `sort`.
+- What an entry holds is its `content` property: a function of what the entry is.
+- Methods: `scrollToComment`, `jump`.
+- Events: `folds-change`, `sort-change`, `load-more`, `reachEnd`.
+
+```html
+<wui-scroll-area label="Comments">
+  <div data-part="viewport">
+    <div data-part="content">
+      <wui-comment-thread id="comments"></wui-comment-thread>
+    </div>
+  </div>
+</wui-scroll-area>
+<script type="module">
+  document.getElementById("comments").comments = [{ id: "1", author: "Mara", text: "It froze in one night.", replies: [{ id: "2", author: "Jon", text: "As it did in 1963.", writer: true }] }, { id: "3", author: "Ines", text: "Is the ferry running?" }];
+</script>
+```
+
 ### `<wui-date-picker>` — DatePicker
 
 `import { defineDatePicker } from "@weiui/elements/date-picker";` Class `WuiDatePickerElement`. A form control (`ElementInternals`): its value is submitted under `name`.
@@ -982,14 +1017,14 @@ walks.
 
 - Drawer renders no element of its own: the element holds its parts.
 - DrawerTrigger: `data-part="trigger"` on a `<button>`.
-- DrawerContent: `data-part="content"` on a `<dialog>`; title `data-title`, to `data-to`, inline `data-inline`.
+- DrawerContent: `data-part="content"` on a `<dialog>`; title `data-title`, step `data-step`, size `data-size`, to `data-to`, inline `data-inline`.
 - DrawerHandle: `data-part="handle"` on a `<button>`.
 - DrawerBody: `data-part="body"` on a `<div>`.
 - DrawerHeader: `data-part="header"` on a `<div>`.
 - DrawerFooter: `data-part="footer"` on a `<div>`.
 - DrawerClose: `data-part="close"` on a `<button>`.
 - Written by the element as needed: `<div data-part="bar" class="wui-drawer__bar">`, `<button data-part="back" class="wui-drawer__back">`, `<h2 data-part="title" class="wui-drawer__title">`.
-- Attributes: `side`, `drag-from`, `modal`, `snap`, `open`.
+- Attributes: `side`, `wide`, `wide-from`, `drag-from`, `modal`, `snap`, `open`.
 - Events: `snap-change`, `open-change`, `interact-outside`, `escape-key-down`, `back`.
 
 ```html
@@ -1024,6 +1059,19 @@ walks.
     <button type="button">Clear filters</button>
   </span>
 </wui-empty-state>
+```
+
+### `<wui-feed-card>` — FeedCard
+
+`import { defineFeedCard } from "@weiui/elements/feed-card";` Class `WuiFeedCardElement`.
+
+- The element is FeedCard's root (`article` in other runtimes).
+- Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`, `<button data-part="more" class="wui-feed-card__more">`, `<span class="wui-feed-card__label">`, `<div class="wui-feed-card__progress">`.
+- Attributes: `disabled`, `href`, `external`, `selected`, `current`, `expanded`, `feed-card-title`, `title-lines`, `author`, `source`, `time`, `text`, `text-lines`, `media-ratio`, `media-label`, `progress`, `facts`, `read`, `tint`, `density`, `text-open`.
+- Events: `text-open-change`, `select`.
+
+```html
+<wui-feed-card href="#harbour" feed-card-title="The harbour freezes over" author="Mara Holt" time="2 hours ago" text="The first boats are stuck, and the ferry waits outside the breakwater." facts="128 points, 42 comments"></wui-feed-card>
 ```
 
 ### `<wui-field>` — Field
@@ -1099,6 +1147,24 @@ walks.
 <wui-heading level="2">
   <h{level}>Dashboard</h{level}>
 </wui-heading>
+```
+
+### `<wui-hero-card>` — HeroCard
+
+`import { defineHeroCard } from "@weiui/elements/hero-card";` Class `WuiHeroCardElement`.
+
+- The element is HeroCard's root (`section` in other runtimes).
+- Written by the element as needed: `<div class="wui-hero-card__progress">`.
+- Attributes: `hero-card-title`, `heading-level`, `eyebrow`, `description`, `progress`, `progress-label`, `size`, `soft`, `tint`.
+
+```html
+<wui-hero-card hero-card-title="Harbour lights" description="The harbour master finds a map." progress="0.4" progress-label="12 minutes left" tint="teal">
+  <span slot="actions">
+    <wui-button>
+      <button type="button">Continue</button>
+    </wui-button>
+  </span>
+</wui-hero-card>
 ```
 
 ### `<wui-image>` — Image
@@ -1217,7 +1283,7 @@ walks.
 `import { defineListGroup } from "@weiui/elements/list-group";` Class `WuiListGroupElement`.
 
 - The element is ListGroup's root (`div` in other runtimes).
-- Attributes: `label`.
+- Attributes: `label`, `description`.
 
 ```html
 <wui-list-group label="Playback">
@@ -1240,9 +1306,9 @@ walks.
 `import { defineListItem } from "@weiui/elements/list-item";` Class `WuiListItemElement`.
 
 - The element is ListItem's root (`div` in other runtimes).
-- Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`.
-- Attributes: `href`, `external`, `disabled`, `selected`, `current`, `expanded`, `list-item-title`, `description`, `title-lines`, `description-lines`, `padding`, `read`, `unlined`, `density`, `status`, `meta-width`, `trailing-width`, `variant`, `color`.
-- Events: `select`.
+- Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`, `<div class="wui-list-item__trailing wui-list-item__setting">`, `<span class="wui-list-item__value">`, `<span class="wui-list-item__switch">`, `<span class="wui-list-item__chevron">`.
+- Attributes: `href`, `external`, `checked`, `disabled`, `selected`, `current`, `expanded`, `list-item-title`, `description`, `value`, `chevron`, `title-lines`, `description-lines`, `padding`, `read`, `unlined`, `density`, `status`, `meta-width`, `trailing-width`, `variant`, `color`.
+- Events: `select`, `checkedChange`.
 
 ```html
 <wui-list label="Episodes">
@@ -1290,7 +1356,7 @@ walks.
 - MenuSeparator: `data-part="separator"` on a `<div>`.
 - Written by the element as needed: `<span class="wui-menu__grip">`, `<div data-part="title" class="wui-menu__title">`, `<span class="wui-menu__description">`, `<span class="wui-menu__shortcut">`, `<span>`, `<span class="wui-sr-only">`, `<span data-part="itemIndicator" class="wui-menu__indicator">`.
 - Attributes: `side`, `align`, `offset`, `open`.
-- Events: `open-change`, `interact-outside`, `select`, `checked-change`.
+- Events: `open-change`, `action`, `interact-outside`, `select`, `checked-change`.
 
 ```html
 <wui-menu>
@@ -1445,7 +1511,7 @@ walks.
 
 - The element is ScrollArea's root (`div` in other runtimes).
 - Written by the element as needed: `<button data-part="previous" class="wui-scroll-area__control wui-scroll-area__control--previous">`, `<button data-part="next" class="wui-scroll-area__control wui-scroll-area__control--next">`, `<div data-part="refresh" class="wui-scroll-area__refresh">`.
-- Attributes: `axis`, `restore-key`, `pull`, `reach-margin`, `label`, `inset`, `max-height`, `fade`, `fade-size`, `gutter`, `snap`, `controls`.
+- Attributes: `axis`, `restore-key`, `pull`, `reach-margin`, `label`, `inset`, `gap`, `item-width`, `max-height`, `fade`, `fade-size`, `gutter`, `snap`, `controls`.
 - Events: `pull-down`, `anchor`, `reachEnd`, `followChange`.
 
 ```html

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/scroll-area.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3a18e267d6bb2afa
+// @generated 84bb9a5540bee21f
 "use client";
 import {
   cssLength,
@@ -49,8 +49,10 @@ export interface ScrollAreaProps
     | "fade"
     | "fadeSize"
     | "follow"
+    | "gap"
     | "gutter"
     | "inset"
+    | "itemWidth"
     | "label"
     | "maxHeight"
     | "onAnchor"
@@ -97,6 +99,16 @@ export interface ScrollAreaProps
    * edge.
    */
   inset?: SpacingInset;
+  /**
+   * With `axis="x"`, a lane: its children stand side by side, this far apart (a step of the spacing
+   * scale), those out of sight cost nothing to draw, and the arrow keys go from one to the next.
+   */
+  gap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
+  /**
+   * How wide each item of a lane is: pixels, or a CSS length (`80cqi` is 80% of the area,
+   * `min(80cqi, 18rem)` at most 18rem). Default: each as wide as it is.
+   */
+  itemWidth?: string | number;
   /**
    * Its height is that of what it holds, up to this: pixels, or a CSS length. Default: it fills
    * what it stands in.
@@ -153,6 +165,8 @@ export const ScrollArea = /* @__PURE__ */ Object.assign(
       follow,
       label,
       inset,
+      gap,
+      itemWidth,
       maxHeight,
       fade = false,
       fadeSize,
@@ -186,6 +200,7 @@ export const ScrollArea = /* @__PURE__ */ Object.assign(
       onPull,
       onReachEnd: () => onReachEnd?.(),
       reachMargin,
+      lane: axis === "x" && (gap != null || itemWidth != null),
       follow,
       onFollowChange: (following: boolean) => onFollowChange?.(following),
     });
@@ -200,6 +215,8 @@ export const ScrollArea = /* @__PURE__ */ Object.assign(
     const wuiScrollAreaInsetStyle = spacingInset(inset);
     const wuiScrollAreaFadeSizeStyle = spacingInset(fadeSize);
     const maxBlockSizeStyle = cssLength(maxHeight);
+    const wuiScrollAreaGapStyle = spacingInset(gap);
+    const wuiScrollAreaItemStyle = cssLength(itemWidth);
     return (
       <ScrollAreaContext.Provider value={provided}>
         <div
@@ -213,6 +230,12 @@ export const ScrollArea = /* @__PURE__ */ Object.assign(
                 ? {}
                 : { "--wui-scroll-area-fade-size": wuiScrollAreaFadeSizeStyle }),
               ...(maxBlockSizeStyle === undefined ? {} : { maxBlockSize: maxBlockSizeStyle }),
+              ...(wuiScrollAreaGapStyle === undefined
+                ? {}
+                : { "--wui-scroll-area-gap": wuiScrollAreaGapStyle }),
+              ...(wuiScrollAreaItemStyle === undefined
+                ? {}
+                : { "--wui-scroll-area-item": wuiScrollAreaItemStyle }),
             },
           })}
           className={cn(
@@ -220,6 +243,7 @@ export const ScrollArea = /* @__PURE__ */ Object.assign(
             !(axis === "x" || maxHeight != null) && "wui-scroll-area--fill",
             maxHeight != null && "wui-scroll-area--bounded",
             controls && axis === "x" && "wui-scroll-area--controls",
+            axis === "x" && (gap != null || itemWidth != null) && "wui-scroll-area--lane",
             fade && "wui-scroll-area--fade",
             gutter && "wui-scroll-area--gutter",
             snap !== undefined && `wui-scroll-area--snap-${snap}`,

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/list-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 24490d9267b66864
+// @generated 0480898bca5808df
 "use client";
 import type { ListGroupController } from "@weiui/core";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -13,30 +13,41 @@ export const ListGroupContext = /* @__PURE__ */ createContext<{
 } | null>(null);
 
 /**
- * Items that belong together, under a name, on one raised surface. In an AppShellPane, a surface
- * already, it draws none.
+ * Items that belong together, under a name, on one raised surface: the settings of one thing,
+ * each a ListItem with its `value`, `checked`, `href` or an action in `trailing`. In an
+ * AppShellPane, a surface already, it draws none.
  */
 export interface ListGroupProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "children" | "label"> {
+  extends Omit<ComponentPropsWithoutRef<"div">, "children" | "description" | "label"> {
   /**
    * The name over the items, theirs for a screen reader too; the `label` slot can stand in for it
    * (a Heading).
    */
   label?: string | ReactNode;
+  /**
+   * What is said of them, under the items: what the settings do. The `description` slot can stand
+   * in for it.
+   */
+  description?: string | ReactNode;
   /** ListItem parts, each alone or in the context trigger of its menu. */
   children?: ReactNode;
 }
 
 /**
- * Items that belong together, under a name, on one raised surface. In an AppShellPane, a surface
- * already, it draws none.
+ * Items that belong together, under a name, on one raised surface: the settings of one thing,
+ * each a ListItem with its `value`, `checked`, `href` or an action in `trailing`. In an
+ * AppShellPane, a surface already, it draws none.
  */
 export const ListGroup = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, ListGroupProps>(function ListGroup(
-    { label, children, className, ...rest },
+    { label, description, children, className, ...rest },
     ref,
   ) {
-    const controller = useListGroup({ id: rest.id, labelled: label != null || label != null });
+    const controller = useListGroup({
+      described: description != null || description != null,
+      id: rest.id,
+      labelled: label != null || label != null,
+    });
     return (
       <ListGroupContext.Provider value={{ controller }}>
         <div
@@ -58,6 +69,14 @@ export const ListGroup = /* @__PURE__ */ Object.assign(
           >
             {children}
           </div>
+          {description != null || description != null ? (
+            <div
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getDescriptionProps())}
+              className="wui-list-group__description"
+            >
+              {description ?? description}
+            </div>
+          ) : null}
         </div>
       </ListGroupContext.Provider>
     );

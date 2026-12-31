@@ -1,3 +1,4 @@
+import { SettingsDemo } from "../../../../../components/demos/PagePartsDemo";
 import { Preview } from "../../../../../components/preview/Preview";
 import { CardDemo } from "../../../../../components/demos/CardDemo";
 import { CardFlatDemo } from "../../../../../components/demos/CardFlatDemo";
@@ -11,6 +12,9 @@ import { ListGroupDemo } from "../../../../../components/demos/ListGroupDemo";
 import { ListItemDemo } from "../../../../../components/demos/ListItemDemo";
 import { SkeletonDemo } from "../../../../../components/demos/SkeletonDemo";
 import { VirtualListDemo } from "../../../../../components/demos/VirtualListDemo";
+import { FeedCardDemo } from "../../../../../components/demos/FeedCardDemo";
+import { CommentThreadDemo } from "../../../../../components/demos/CommentThreadDemo";
+import { HeroCardDemo } from "../../../../../components/demos/HeroCardDemo";
 
 # 数据展示
 
@@ -544,6 +548,24 @@ const [subtitles, setSubtitles] = useState(true);
 
 在 Elements 中，把条目写在 `<div data-part="items">` 里。
 
+### 设置
+
+给 ListItem 加上 `checked`，整行就是一个开关，按哪里都行。`value` 显示现在的值，`chevron` 表示按下会进入下一处，`trailing` 放这一行自己的按钮。
+
+<Preview label="设置">
+  <SettingsDemo />
+</Preview>
+```tsx
+import { Button, ListGroup, ListItem } from "@weiui/react";
+
+<ListGroup label="Notifications" description="Sent once a day at most.">
+  <ListItem title="By mail" checked onCheckedChange={(on) => console.log(on)} />
+  <ListItem title="Time" value="08:00" chevron onSelect={() => console.log("time")} />
+  <ListItem title="Help" href="/help" chevron />
+  <ListItem title="Test message" trailing={<Button size="sm">Send</Button>} />
+</ListGroup>
+```
+
 ### ListGroup 属性
 
 <ApiReference component="ListGroup" />
@@ -636,7 +658,7 @@ const episodes = Array.from({ length: 1200 }, (_, at) => ({
 
 ### 多列
 
-`lanes={3}` 固定排成三列。设置 `minLaneWidth` 时，放得下几列就排几列，最多 `maxLanes` 列。`gap` 是两列之间的距离，`rowGap` 是两行之间的距离，单位均为像素。新的一行放进最短的一列，之后不再换列。窗口变化使列数改变时，读者看到的那一行仍在顶部。在 AppShell 里，列表会报出每一列的边缘，盖在上面的窗格因此不会把一列切成两半。
+`lanes={3}` 固定排成三列。设置 `minLaneWidth` 时，放得下几列就排几列，最多 `maxLanes` 列。`gap` 是两列之间的距离，`rowGap` 是两行之间的距离，单位均为像素。新的一行放进最短的一列，之后不再换列。窗口变化使列数改变时，读者看到的那一行仍在顶部。在 AppShell 里，列表会报出每一列的边缘，盖在上面的窗格因此不会把一列切成两半。高度不一的卡片这样排就是瀑布流，例子见[信息流卡片](#feedcard)。晚量到高度的行不会移动正在看的内容；回到顶部附近时，各列重新对齐。
 
 ### 标题行
 
@@ -644,7 +666,7 @@ const episodes = Array.from({ length: 1200 }, (_, at) => ({
 
 ### 跳到某一行
 
-`scrollToKey` 以最少的滚动让一行出现在视图中。
+`scrollToKey` 以最少的滚动让一行出现在视图中。加 `{ align: "start" }` 会把它滚到顶部，加 `{ focus: true }` 会把焦点一并移过去。
 
 ```tsx
 import { Button, ScrollArea, VirtualList, type VirtualListHandle } from "@weiui/react";
@@ -673,6 +695,127 @@ const list = useRef<VirtualListHandle>(null);
 - 无论列表滚动多远，焦点所在的行都留在页面上。
 - 无论行在哪一列，屏幕阅读器都按数据的顺序朗读。
 - 没有条目时，请改用 [EmptyState](/docs/components/feedback#emptystate)，不要留一个空列表。
+
+## 信息流卡片（FeedCard）
+
+<Runtimes name="FeedCard" />
+
+<RuntimeTabs component="FeedCard" />
+
+信息流里的一条内容：作者、标题、可折叠的正文、图片或视频、补充信息和操作。按卡片任意处等于按标题，与 [ListItem](#listitem) 相同；插槽里的控件各自响应，左右滑动的用法也一样。
+
+<Preview label="四百条内容排成的瀑布流">
+  <FeedCardDemo />
+</Preview>
+
+```tsx
+import { Avatar, Button, FeedCard, Image } from "@weiui/react";
+
+<FeedCard
+  density="tile"
+  title="The harbour freezes over"
+  href="/entries/12"
+  author="Mara Holt"
+  time="2 hours ago"
+  avatar={<Avatar name="Mara Holt" size="sm" />}
+  text="The first boats are stuck, and the ferry waits outside the breakwater."
+  textLines={3}
+  mediaRatio={3 / 2}
+  media={<Image src="/ice.webp" alt="Boats in the ice" fit="cover" />}
+  facts="128 points"
+  actions={<Button size="sm" variant="ghost">Save</Button>}
+/>
+```
+
+### 三种排法
+
+`row` 是列表里的一行，小图在行尾；`tile` 是瀑布流里的卡片，图在文字上方；`full` 按阅读宽度单条显示，图片放大。`tile` 和 `full` 自带卡片底色，不要再套 Card。三种排法都按自身宽度调整。
+
+### 正文与图片
+
+`textLines` 指定折叠后的行数。正文更长时，按钮出现在最后一行上，不会引起跳动。图片没到之前，`media` 已按 `mediaRatio` 留好位置。两张图平分，三张图第一张较大，四张及以上只显示四张；剩余数量或视频时长写在 `mediaLabel` 里。
+
+`cover` 插槽的内容盖住整张卡片，尺寸不变，适合显示“已隐藏”和撤销按钮。
+
+### FeedCard 属性
+
+<ApiReference component="FeedCard" />
+
+## 评论（CommentThread）
+
+<Runtimes name="CommentThread" />
+
+<RuntimeTabs component="CommentThread" />
+
+多层嵌套的评论，层数和条数不限，页面上只保留可见区域附近的内容。它要放在 [ScrollArea](/docs/components/layout#scrollarea) 里。
+
+<Preview label="八十组评论，最深六层">
+  <CommentThreadDemo />
+</Preview>
+
+```tsx
+import { CommentThread, ScrollArea } from "@weiui/react";
+
+<ScrollArea label="Comments" maxHeight={480}>
+  <CommentThread
+    comments={[
+      {
+        id: "1",
+        author: "Mara",
+        text: "It froze in one night.",
+        replies: [{ id: "2", author: "Jon", text: "As it did in 1963.", writer: true }],
+        more: 12,
+      },
+    ]}
+    onLoadMore={(id) => console.log("load the answers to", id)}
+  />
+</ScrollArea>
+```
+
+评论有变化时请传入新数组，同一个对象不会重新读取。`more` 是尚未加载的回复数，由 `onLoadMore` 加载，加载期间把 `loading` 设为 true。`openLevels` 以下的层级先折叠。子内容是函数，按 `comment` 画出正文；`avatar` 和 `actions` 同样可以是函数。
+
+`sorts` 提供排序选项。带 `compare` 的由组件排好每一层，不带的请在 `onSortChange` 里自行排序。ref 上的 `scrollToComment(id)` 会展开折叠的上级并滚到那条评论。
+
+### CommentThread 属性
+
+<ApiReference component="CommentThread" />
+
+### 无障碍
+
+- 评论旁边的竖线可以折叠这一支；键盘和读屏用户用评论下方的按钮。
+- 焦点在评论区时，按 N 到下一条主评论，按 P 到上一条，方向键逐条移动。
+- 读屏始终会读出回复的是谁；竖线画不下时，屏幕上也会显示。
+
+## 主视觉卡片（HeroCard）
+
+<Runtimes name="HeroCard" />
+
+<RuntimeTabs component="HeroCard" />
+
+页面顶部的大卡片：以图片为底，上面有大标题、简介、进度和最多三个操作。
+
+<Preview label="继续观看">
+  <HeroCardDemo />
+</Preview>
+
+```tsx
+import { Button, HeroCard, Image } from "@weiui/react";
+
+<HeroCard
+  title="Harbour lights"
+  description="The harbour master finds a map."
+  progress={0.4}
+  progressLabel="12 minutes left"
+  picture={<Image src="/harbour.webp" alt="" fit="cover" priority />}
+  actions={<Button size="lg">Continue</Button>}
+/>
+```
+
+字号和留白随卡片自身宽度变化，从手机到大屏都适用。需要完整显示的封面放进 `leading`，再用 `soft` 把背景图虚化成底色。`size="md"` 时高度由文字决定。没有图片时可用 `tint` 设底色。默认内容显示在下方，占满卡片宽度。
+
+### HeroCard 属性
+
+<ApiReference component="HeroCard" />
 
 ## 使用场景
 

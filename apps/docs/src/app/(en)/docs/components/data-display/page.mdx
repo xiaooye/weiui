@@ -1,3 +1,4 @@
+import { SettingsDemo } from "../../../../../components/demos/PagePartsDemo";
 import { Preview } from "../../../../../components/preview/Preview";
 import { CardDemo } from "../../../../../components/demos/CardDemo";
 import { CardFlatDemo } from "../../../../../components/demos/CardFlatDemo";
@@ -11,6 +12,9 @@ import { ListGroupDemo } from "../../../../../components/demos/ListGroupDemo";
 import { ListItemDemo } from "../../../../../components/demos/ListItemDemo";
 import { SkeletonDemo } from "../../../../../components/demos/SkeletonDemo";
 import { VirtualListDemo } from "../../../../../components/demos/VirtualListDemo";
+import { FeedCardDemo } from "../../../../../components/demos/FeedCardDemo";
+import { CommentThreadDemo } from "../../../../../components/demos/CommentThreadDemo";
+import { HeroCardDemo } from "../../../../../components/demos/HeroCardDemo";
 
 # Data Display
 
@@ -544,6 +548,24 @@ Values (`meta`) and what follows them (`trailing`) stand in two columns that all
 
 In Elements, write the items in a `<div data-part="items">`.
 
+### Settings
+
+With `checked` a ListItem is a switch: a press anywhere on it asks for the other state. `value` says what a setting is now, `chevron` that a press goes on from here, and `trailing` holds a button of its own.
+
+<Preview label="Settings">
+  <SettingsDemo />
+</Preview>
+```tsx
+import { Button, ListGroup, ListItem } from "@weiui/react";
+
+<ListGroup label="Notifications" description="Sent once a day at most.">
+  <ListItem title="By mail" checked onCheckedChange={(on) => console.log(on)} />
+  <ListItem title="Time" value="08:00" chevron onSelect={() => console.log("time")} />
+  <ListItem title="Help" href="/help" chevron />
+  <ListItem title="Test message" trailing={<Button size="sm">Send</Button>} />
+</ListGroup>
+```
+
 ### ListGroup props
 
 <ApiReference component="ListGroup" />
@@ -636,7 +658,7 @@ const episodes = Array.from({ length: 1200 }, (_, at) => ({
 
 ### Columns
 
-`lanes={3}` makes three columns. With `minLaneWidth` there are as many as fit, `maxLanes` at most. `gap` is the room between two columns, in pixels, and `rowGap` that between two rows. Each new row goes to the shortest column, and stays in it. When the window changes how many columns there are, the row the reader was at is still at the top. In an AppShell the list tells where its columns end, so that a pane that opens over them leaves whole ones.
+`lanes={3}` makes three columns. With `minLaneWidth` there are as many as fit, `maxLanes` at most. `gap` is the room between two columns, in pixels, and `rowGap` that between two rows. Each new row goes to the shortest column, and stays in it: with cards of unequal height this is a masonry wall, and [FeedCard](#feedcard) shows one. Rows that are measured late never move what is being read; the columns start level again as the reader comes back to the top. When the window changes how many columns there are, the row the reader was at is still at the top. In an AppShell the list tells where its columns end, so that a pane that opens over them leaves whole ones.
 
 ### Headings
 
@@ -644,7 +666,7 @@ A row that `isHeading` names takes all columns, and stays at the top of the view
 
 ### Going to a row
 
-`scrollToKey` brings a row into view, by the least scrolling that shows it.
+`scrollToKey` brings a row into view, by the least scrolling that shows it, or to the top with `{ align: "start" }`. `{ focus: true }` moves the focus there as well.
 
 ```tsx
 import { Button, ScrollArea, VirtualList, type VirtualListHandle } from "@weiui/react";
@@ -673,6 +695,127 @@ It is on the component's `ref` in React and Vue, on its instance in Svelte (`bin
 - The row that has the focus stays on the page, however far the list is scrolled.
 - A screen reader reads the rows in the order of the data, whatever column they stand in.
 - With nothing to show, render an [EmptyState](/docs/components/feedback#emptystate) instead of an empty list.
+
+## FeedCard
+
+<Runtimes name="FeedCard" />
+
+<RuntimeTabs component="FeedCard" />
+
+One entry of a feed: who wrote it, its title, a text that folds, its pictures or its clip, small facts and what can be done with it. A press anywhere on it is that of its title, as in a [ListItem](#listitem); the controls in its slots keep theirs, and it swipes the same way.
+
+<Preview label="A wall of four hundred entries">
+  <FeedCardDemo />
+</Preview>
+
+```tsx
+import { Avatar, Button, FeedCard, Image } from "@weiui/react";
+
+<FeedCard
+  density="tile"
+  title="The harbour freezes over"
+  href="/entries/12"
+  author="Mara Holt"
+  time="2 hours ago"
+  avatar={<Avatar name="Mara Holt" size="sm" />}
+  text="The first boats are stuck, and the ferry waits outside the breakwater."
+  textLines={3}
+  mediaRatio={3 / 2}
+  media={<Image src="/ice.webp" alt="Boats in the ice" fit="cover" />}
+  facts="128 points"
+  actions={<Button size="sm" variant="ghost">Save</Button>}
+/>
+```
+
+### Densities
+
+`row` is a line of a list with a small picture at its end, `tile` a card of a wall with its picture over the words, and `full` one entry at reading width with its picture large. `tile` and `full` are surfaces of their own: do not put them in a Card. Each is laid out by the width it has itself.
+
+### Text and media
+
+With `textLines` the text is folded to that many lines. A longer one gets its button on the last of them, so nothing moves when it appears. The place of the `media` has the shape `mediaRatio` gives it before a picture is there. Two pictures share it, of three the first is the large one, and from four on four show: say how many are left in `mediaLabel`, which also takes the length of a clip.
+
+What fills the `cover` slot lies over the card and hides the rest at the same size: an entry that was put away, with a way back.
+
+### FeedCard props
+
+<ApiReference component="FeedCard" />
+
+## CommentThread
+
+<Runtimes name="CommentThread" />
+
+<RuntimeTabs component="CommentThread" />
+
+Comments and the answers to them, however deep and however many: only those near the view are on the page. It stands in a [ScrollArea](/docs/components/layout#scrollarea).
+
+<Preview label="Eighty threads, up to six deep">
+  <CommentThreadDemo />
+</Preview>
+
+```tsx
+import { CommentThread, ScrollArea } from "@weiui/react";
+
+<ScrollArea label="Comments" maxHeight={480}>
+  <CommentThread
+    comments={[
+      {
+        id: "1",
+        author: "Mara",
+        text: "It froze in one night.",
+        replies: [{ id: "2", author: "Jon", text: "As it did in 1963.", writer: true }],
+        more: 12,
+      },
+    ]}
+    onLoadMore={(id) => console.log("load the answers to", id)}
+  />
+</ScrollArea>
+```
+
+Give a new array when comments come in: the same objects are not read again. `more` says how many answers are not there yet, `onLoadMore` brings them, and `loading` says that they are on their way. `openLevels` folds what is deeper until the reader opens it. The children are the words of one comment, a function of its `comment`; `avatar` and `actions` are functions as well.
+
+`sorts` offers orders. One with `compare` is put in order here, at every level; without it, order the comments yourself in `onSortChange`. `scrollToComment(id)`, on its reference, opens what a comment is folded into and goes to it.
+
+### CommentThread props
+
+<ApiReference component="CommentThread" />
+
+### Accessibility
+
+- A line beside a comment folds its branch; the button under the comment does the same for the keyboard and a screen reader.
+- With focus in the thread, N goes to the next comment that answers none, and P to the one before. The arrow keys go from row to row.
+- Who a comment answers is always read, and shown where there is no room for all the lines.
+
+## HeroCard
+
+<Runtimes name="HeroCard" />
+
+<RuntimeTabs component="HeroCard" />
+
+The card a page opens with: a picture as its ground, a large title, a few words, how far along it is, and up to three things to do.
+
+<Preview label="What to continue with">
+  <HeroCardDemo />
+</Preview>
+
+```tsx
+import { Button, HeroCard, Image } from "@weiui/react";
+
+<HeroCard
+  title="Harbour lights"
+  description="The harbour master finds a map."
+  progress={0.4}
+  progressLabel="12 minutes left"
+  picture={<Image src="/harbour.webp" alt="" fit="cover" priority />}
+  actions={<Button size="lg">Continue</Button>}
+/>
+```
+
+Its letters and its room grow with its own width, from a phone's to that of a wall screen. A cover that is to be seen whole goes in `leading`, and `soft` makes the picture behind it a ground of colour. `size="md"` is as tall as its words. Without a picture, `tint` gives the ground a color. Its default content stands below, across the card.
+
+### HeroCard props
+
+<ApiReference component="HeroCard" />
 
 ## When to use which
 

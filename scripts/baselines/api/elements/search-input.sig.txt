@@ -14,6 +14,8 @@ WuiSearchInputElement.value	value: string
 WuiSearchInputElement.variant	variant: "field" | "bare"
 WuiSearchInputEventMap	interface WuiSearchInputEventMap extends HTMLElementEventMap
 WuiSearchInputEventMap."value-change"	"value-change": CustomEvent<string>
+WuiSearchInputEventMap.enter	enter: CustomEvent<unknown>
+WuiSearchInputEventMap.escape	escape: CustomEvent<unknown>
 defineSearchInput	function defineSearchInput(): void
 internal:Family	as in elements/index.sig.txt
 internal:InputPurpose	as in core/index.sig.txt

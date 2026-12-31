@@ -1,3 +1,4 @@
+import { MenuActionsDemo } from "../../../../../components/demos/PagePartsDemo";
 import { Preview } from "../../../../../components/preview/Preview";
 import { DialogDemo } from "../../../../../components/demos/DialogDemo";
 import { DialogScreenDemo } from "../../../../../components/demos/DialogScreenDemo";
@@ -249,6 +250,42 @@ const exit = () => console.log("exit");
     <MenuItem disabled onSelect={() => save()}>Save (disabled)</MenuItem>
     <MenuItem onSelect={() => exit()}>Exit</MenuItem>
   </MenuContent>
+</Menu>
+```
+
+### 用数据给出操作
+
+把 `actions` 交给 `Menu`，它会画出图标、说明、选中标记和分组线。自带 `actions` 的一项会在同一个菜单里进入下一步，按左方向键或 Escape 返回；带 `disabledReason` 的一项可以停留，并说明为什么不能选。`narrow="sheet"` 让它在手机上从底部弹出。用同一菜单的 `MenuContextTrigger` 包住卡片，右键或长按也能打开。
+
+<Preview label="菜单操作">
+  <MenuActionsDemo />
+</Preview>
+
+```tsx
+import { Button, Menu, MenuContent, MenuTrigger } from "@weiui/react";
+
+<Menu
+  align="end"
+  actions={[
+    { id: "save", label: "Save", description: "Kept on this device" },
+    {
+      id: "sort",
+      label: "Sort by",
+      group: "view",
+      actions: [
+        { id: "new", label: "Newest", checked: true },
+        { id: "top", label: "Most read", checked: false },
+      ],
+    },
+    { id: "move", label: "Move", group: "view", disabled: true, disabledReason: "It has no folder" },
+    { id: "delete", label: "Delete", group: "danger", color: "destructive" },
+  ]}
+  onAction={(action) => console.log(action.id)}
+>
+  <MenuTrigger asChild>
+    <Button variant="ghost">Actions</Button>
+  </MenuTrigger>
+  <MenuContent narrow="sheet" title="Weekly report" />
 </Menu>
 ```
 

@@ -1,11 +1,14 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6ba9b38bba221974
+// @generated d70712925df13404
+import type { MenuAction } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
 export interface MenuProps {
   /** The ID its parts' IDs are derived from. Generated when absent. */
   id?: string;
+  /** What it offers, as data, in place of items written in it. */
+  actions?: readonly MenuAction<string>[];
   /**
    * The owner's open, while it holds one: shown as given, and changes are only reported.
    * `bind:open`.
@@ -21,6 +24,7 @@ export interface MenuProps {
   offset?: number;
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
+  onAction?: (action: MenuAction) => void;
   /** The content. */
   children?: Snippet<[{ open: boolean }]>;
 }

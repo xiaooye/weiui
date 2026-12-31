@@ -31,6 +31,7 @@ AutocompleteOptions	type
 AvatarStrings	type
 BottomNavStrings	type
 BreadcrumbStrings	type
+ButtonAt	type
 COLOR_PICKER_FORMATS	value
 CalendarController	type
 CalendarDayState	type
@@ -70,6 +71,10 @@ CommandPaletteOptions	type
 CommandPaletteRecent	type
 CommandPaletteState	type
 CommandPaletteStrings	type
+CommentThreadController	type
+CommentThreadOptions	type
+CommentThreadState	type
+CommentThreadStrings	type
 ComponentAnatomy	type
 ComponentDefaults	type
 ComponentRegistryEntry	type
@@ -102,6 +107,7 @@ DrawerContentOptions	type
 DrawerController	type
 DrawerDragFrom	type
 DrawerOptions	type
+DrawerPlace	type
 DrawerSide	type
 DrawerSnap	type
 DrawerState	type
@@ -110,6 +116,10 @@ EditorStrings	type
 FOCUSABLE_SELECTOR	value
 FORM_CONTROL_ATTRIBUTE	value
 FORM_NAME_ATTRIBUTE	value
+FeedCardController	type
+FeedCardOptions	type
+FeedCardState	type
+FeedCardStrings	type
 FieldControlOptions	type
 FieldController	type
 FieldDescribing	type
@@ -145,6 +155,7 @@ FormValues	type
 FrameScheduler	type
 GridAt	type
 GridItemAt	type
+HeadingAt	type
 HiddenFormControlOptions	type
 HsvColor	type
 INPUT_PURPOSES	value
@@ -192,6 +203,8 @@ LiveText	type
 LiveTextOptions	type
 Localized	type
 LocalizedOptions	type
+MenuAction	type
+MenuActionRow	type
 MenuContentOptions	type
 MenuController	type
 MenuItemOptions	type
@@ -262,6 +275,7 @@ ScrollFollow	type
 ScrollPlace	type
 ScrollPull	type
 ScrollRows	type
+ScrollToRowOptions	type
 ScrollView	type
 SelectController	type
 SelectOptions	type
@@ -310,6 +324,7 @@ SplitterRect	type
 SplitterState	type
 StackAt	type
 StackItemAt	type
+StackItemBasis	type
 StandardSchemaV1	type
 StepperController	type
 StepperOptions	type
@@ -336,6 +351,9 @@ TextareaMetrics	type
 TextareaOptions	type
 TextareaState	type
 TextareaStrings	type
+ThreadComment	type
+ThreadRow	type
+ThreadSort	type
 TimePickerChoice	type
 TimePickerController	type
 TimePickerOptions	type
@@ -417,15 +435,18 @@ anatomy	value
 anchorAt	value
 announceFormValue	value
 announceOnPage	value
+answerKeys	value
 appShellAround	value
 appShellPart	value
 appShellParts	value
 appShellStrings	value
 ariaKeyShortcuts	value
+atBasis	value
 atGap	value
 atInset	value
 atLine	value
 atNumber	value
+atSize	value
 atSizes	value
 atTracks	value
 atValue	value
@@ -445,6 +466,7 @@ colorPickerStrings	value
 comboboxStrings	value
 commandContains	value
 commandPaletteStrings	value
+commentThreadStrings	value
 componentRegistry	value
 computeFloatingPosition	value
 configureDiagnostics	value
@@ -464,10 +486,12 @@ createCollection	value
 createColorPickerController	value
 createComboboxController	value
 createCommandPaletteController	value
+createCommentThreadController	value
 createDatePickerController	value
 createDialogController	value
 createDisclosureController	value
 createDrawerController	value
+createFeedCardController	value
 createFieldController	value
 createFileUploadController	value
 createFormValidationController	value
@@ -527,6 +551,7 @@ drawerStrings	value
 editorStrings	value
 enStrings	value
 enterOverlay	value
+feedCardStrings	value
 fieldControlProps	value
 fieldDescribedBy	value
 fieldStrings	value

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/list-item.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 09662db08fc8e30d -->
+<!-- @generated 31f18de355096a85 -->
 <!--
 @component
 One item: a title that is a link (`href`) or a button (`onSelect`) and takes a press anywhere on the item, and slots around it whose own controls keep theirs.
@@ -15,6 +15,7 @@ import {
 } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
+import Glyph from "../../binding/Glyph.svelte";
 import { whileOn } from "../../binding/page.svelte.ts";
 import { ListContext } from "../List/context.ts";
 import { ListGroupContext } from "../ListGroup/context.ts";
@@ -24,6 +25,7 @@ import { type ListItemProps } from "./types.ts";
 let {
   href,
   external,
+  checked,
   disabled = false,
   selected = false,
   current = false,
@@ -32,6 +34,8 @@ let {
   swipeEnd,
   title,
   description,
+  value,
+  chevron = false,
   titleLines,
   descriptionLines,
   padding,
@@ -44,6 +48,7 @@ let {
   variant: explicitVariant,
   color: explicitColor,
   onSelect,
+  onCheckedChange,
   leading,
   meta,
   trailing,
@@ -66,6 +71,8 @@ const binding = bindController(() =>
     href: () => href,
     external: () => external,
     onSelect: onSelect !== undefined ? () => onSelect?.() : undefined,
+    checked: () => checked,
+    onCheckedChange: (checked: boolean) => onCheckedChange?.(checked),
     disabled: () => disabled,
     selected: () => selected,
     current: () => current,
@@ -214,6 +221,23 @@ const variants = {
   {/if}{#if trailing !== undefined || (trailingWidth !== undefined)}
     <div class="wui-list-item__trailing">
       {@render trailing?.()}
+    </div>
+  {/if}{#if (!trailing !== undefined) && ((value !== undefined) || chevron || (checked !== undefined))}
+    <div class={["wui-list-item__trailing", "wui-list-item__setting"]}>
+      {#if value !== undefined}
+        <span class="wui-list-item__value">
+          {value}
+        </span>
+      {/if}{#if checked !== undefined}
+        <span
+          aria-hidden="true"
+          class={["wui-list-item__switch", checked && "wui-list-item__switch--on"]}
+        ></span>
+      {/if}{#if chevron}
+        <span aria-hidden="true" class="wui-list-item__chevron">
+          <Glyph name="chevron-left" />
+        </span>
+      {/if}
     </div>
   {/if}{#if children !== undefined}
     <div {...partProps(binding.controller.getContentProps())} class="wui-list-item__content">

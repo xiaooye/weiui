@@ -49,6 +49,7 @@ CardHeader	value
 Checkbox	value
 Chip	value
 Code	value
+Collapse	value
 ColorPicker	value
 Combobox	value
 ComboboxContent	value
@@ -56,6 +57,7 @@ ComboboxEmpty	value
 ComboboxInput	value
 ComboboxItem	value
 CommandPalette	value
+CommentThread	value
 Container	value
 CoreBinding	type
 DatePicker	value
@@ -76,6 +78,7 @@ DrawerHandle	value
 DrawerHeader	value
 DrawerTrigger	value
 EmptyState	value
+FeedCard	value
 Field	value
 FieldControl	value
 FieldDescription	value
@@ -88,6 +91,7 @@ GridAt	type
 GridItem	value
 GridItemAt	type
 Heading	value
+HeroCard	value
 IconTile	value
 Image	value
 Input	value

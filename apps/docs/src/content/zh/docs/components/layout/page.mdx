@@ -1,3 +1,4 @@
+import { LaneDemo } from "../../../../../components/demos/PagePartsDemo";
 import { Preview } from "../../../../../components/preview/Preview";
 import { ContainerDemo } from "../../../../../components/demos/ContainerDemo";
 import { StackDemo } from "../../../../../components/demos/StackDemo";
@@ -438,6 +439,23 @@ const [following, setFollowing] = useState(true);
 剩余的内容不足 `reachMargin`（默认 1200 像素）时调用 `onReachEnd`，可以在这时加载更多。同样的内容只调用一次；读者往回看了一段再回到末尾，会再次调用。
 
 在 Web Component 中，`anchor`、`follow` 和 `onPull` 是用脚本设置的元素属性（property），事件为 `anchor`、`followChange`、`pull-down` 和 `reachEnd`。
+
+### 横向一排
+
+`axis="x"` 加上 `gap` 或 `itemWidth`，滚动区域会自己把子项排成一行。看不见的子项不排版也不绘制，再长的一排也不费资源。左右方向键逐项移动，Home 和 End 到首项和末项。
+
+<Preview label="横向一排">
+  <LaneDemo />
+</Preview>
+```tsx
+import { Card, ScrollArea } from "@weiui/react";
+
+<ScrollArea axis="x" label="Forty cards" gap={4} itemWidth="min(70cqi, 14rem)" snap="start" fade controls>
+  {Array.from({ length: 40 }, (_, index) => (
+    <Card key={index}>{`Card ${index + 1}`}</Card>
+  ))}
+</ScrollArea>
+```
 
 ### ScrollArea 属性
 

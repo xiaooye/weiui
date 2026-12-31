@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1c478060575ad6d9
+// @generated 64f1405a4d778cac
 export { default as Accordion } from "./Accordion/Accordion.svelte";
 export { default as AccordionContent } from "./Accordion/AccordionContent.svelte";
 export { default as AccordionItem } from "./Accordion/AccordionItem.svelte";
@@ -100,6 +100,8 @@ export { default as Chip } from "./Chip/Chip.svelte";
 export type { ChipProps } from "./Chip/types.ts";
 export { default as Code } from "./Code/Code.svelte";
 export type { CodeProps } from "./Code/types.ts";
+export { default as Collapse } from "./Collapse/Collapse.svelte";
+export type { CollapseProps } from "./Collapse/types.ts";
 export { default as ColorPicker } from "./ColorPicker/ColorPicker.svelte";
 export type { ColorPickerProps } from "./ColorPicker/types.ts";
 export { default as Combobox } from "./Combobox/Combobox.svelte";
@@ -116,6 +118,8 @@ export type {
 } from "./Combobox/types.ts";
 export { default as CommandPalette } from "./CommandPalette/CommandPalette.svelte";
 export type { CommandPaletteProps } from "./CommandPalette/types.ts";
+export { default as CommentThread } from "./CommentThread/CommentThread.svelte";
+export type { CommentThreadProps } from "./CommentThread/types.ts";
 export { default as Container } from "./Container/Container.svelte";
 export type { ContainerProps } from "./Container/types.ts";
 export { default as DatePicker } from "./DatePicker/DatePicker.svelte";
@@ -159,6 +163,8 @@ export type {
 } from "./Drawer/types.ts";
 export { default as EmptyState } from "./EmptyState/EmptyState.svelte";
 export type { EmptyStateProps } from "./EmptyState/types.ts";
+export { default as FeedCard } from "./FeedCard/FeedCard.svelte";
+export type { FeedCardProps } from "./FeedCard/types.ts";
 export { default as Field } from "./Field/Field.svelte";
 export { default as FieldControl } from "./Field/FieldControl.svelte";
 export { default as FieldDescription } from "./Field/FieldDescription.svelte";
@@ -180,6 +186,8 @@ export { default as GridItem } from "./GridItem/GridItem.svelte";
 export type { GridItemProps } from "./GridItem/types.ts";
 export { default as Heading } from "./Heading/Heading.svelte";
 export type { HeadingProps } from "./Heading/types.ts";
+export { default as HeroCard } from "./HeroCard/HeroCard.svelte";
+export type { HeroCardProps } from "./HeroCard/types.ts";
 export { default as IconTile } from "./IconTile/IconTile.svelte";
 export type { IconTileProps } from "./IconTile/types.ts";
 export { default as Image } from "./Image/Image.svelte";

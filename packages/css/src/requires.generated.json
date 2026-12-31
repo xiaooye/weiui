@@ -1,21 +1,23 @@
 {
   "autocomplete": { "elements": ["popover"], "a11y": ["sr-only"] },
   "button": { "elements": ["spinner"], "a11y": ["sr-only"] },
-  "card": { "elements": ["dialog"], "a11y": ["contrast"] },
+  "card": { "elements": ["dialog", "hero-card"], "a11y": ["contrast"] },
   "chart": { "elements": ["empty-state"], "a11y": ["sr-only"] },
   "combobox": { "elements": ["popover"], "a11y": [] },
   "command-palette": { "elements": ["popover", "spinner"], "a11y": ["sr-only"] },
+  "comment-thread": { "elements": ["list", "virtual-list"], "a11y": [] },
   "date-picker": { "elements": ["calendar", "popover"], "a11y": [] },
-  "dialog": { "elements": ["card", "popover"], "a11y": ["contrast"] },
+  "dialog": { "elements": ["card", "hero-card", "popover"], "a11y": ["contrast"] },
   "drawer": { "elements": ["popover"], "a11y": ["motion"] },
   "field": { "elements": ["label"], "a11y": ["sr-only"] },
   "file-upload": { "elements": [], "a11y": ["sr-only"] },
   "heading": { "elements": ["text"], "a11y": [] },
+  "hero-card": { "elements": ["card", "dialog"], "a11y": ["contrast"] },
   "image": { "elements": [], "a11y": ["sr-only"] },
   "input-number": { "elements": [], "a11y": ["sr-only"] },
   "input-otp": { "elements": [], "a11y": ["sr-only"] },
   "kbd": { "elements": [], "a11y": ["sr-only"] },
-  "list": { "elements": ["text"], "a11y": ["sr-only"] },
+  "list": { "elements": ["feed-card", "text"], "a11y": ["sr-only"] },
   "menu": { "elements": ["popover"], "a11y": ["sr-only"] },
   "multi-select": { "elements": ["popover", "spinner"], "a11y": ["sr-only"] },
   "rating": { "elements": [], "a11y": ["sr-only"] },
@@ -28,5 +30,5 @@
   "toggle-group": { "elements": [], "a11y": ["sr-only"] },
   "tooltip": { "elements": ["popover"], "a11y": [] },
   "transfer": { "elements": [], "a11y": ["sr-only"] },
-  "virtual-list": { "elements": ["list"], "a11y": [] }
+  "virtual-list": { "elements": ["comment-thread", "list"], "a11y": [] }
 }

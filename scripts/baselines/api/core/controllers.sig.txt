@@ -431,6 +431,7 @@ CommandPaletteOptions.id	id: string
 CommandPaletteOptions.items	items: Live<readonly Item[]>
 CommandPaletteOptions.label	label?: Live<string | undefined>
 CommandPaletteOptions.loading	loading?: Live<boolean>
+CommandPaletteOptions.loop	loop?: Live<boolean>
 CommandPaletteOptions.modal	modal?: Live<boolean | undefined>
 CommandPaletteOptions.numbered	numbered?: Live<boolean>
 CommandPaletteOptions.onOpenChange	onOpenChange?: (open: boolean) => void
@@ -449,6 +450,58 @@ CommandPaletteState.highlightedIndex	highlightedIndex: number
 CommandPaletteState.open	open: boolean
 CommandPaletteState.query	query: string
 CommandPaletteState.recent	recent: readonly string[]
+CommentThreadController	interface CommentThreadController extends Controller<CommentThreadState>
+CommentThreadController.canJump	canJump(): boolean
+CommentThreadController.getCountText	getCountText(): string
+CommentThreadController.getDepth	getDepth(row: ThreadRow): "narrow" | "wide" | undefined
+CommentThreadController.getFoldLabel	getFoldLabel(row: ThreadRow): string
+CommentThreadController.getFoldProps	getFoldProps(row: ThreadRow): WeiDOMProps
+CommentThreadController.getItemProps	getItemProps(row: ThreadRow): WeiDOMProps
+CommentThreadController.getLineProps	getLineProps(comment: ThreadComment): WeiDOMProps
+CommentThreadController.getLines	getLines(row: ThreadRow): readonly ThreadComment[]
+CommentThreadController.getListProps	getListProps(): WeiDOMProps
+CommentThreadController.getMoreLabel	getMoreLabel(row: ThreadRow): string
+CommentThreadController.getMoreProps	getMoreProps(row: ThreadRow): WeiDOMProps
+CommentThreadController.getNextProps	getNextProps(): WeiDOMProps
+CommentThreadController.getParent	getParent(row: ThreadRow): string | undefined
+CommentThreadController.getReplyText	getReplyText(row: ThreadRow): string | undefined
+CommentThreadController.getRevision	getRevision(): number
+CommentThreadController.getRootProps	getRootProps(): WeiDOMProps
+CommentThreadController.getRowProps	getRowProps(row: ThreadRow): WeiDOMProps
+CommentThreadController.getRows	getRows(): readonly ThreadRow[]
+CommentThreadController.getSort	getSort(): string | undefined
+CommentThreadController.getSortProps	getSortProps(sort: ThreadSort): WeiDOMProps
+CommentThreadController.getSorts	getSorts(): readonly ThreadSort[]
+CommentThreadController.getSortsProps	getSortsProps(): WeiDOMProps
+CommentThreadController.hasReplies	hasReplies(row: ThreadRow): boolean
+CommentThreadController.isOpen	isOpen(row: ThreadRow): boolean
+CommentThreadController.jump	jump(way: 1 | -1): void
+CommentThreadController.observe	observe(list: unknown): () => void
+CommentThreadController.rendered	rendered(): void
+CommentThreadController.scrollToComment	scrollToComment(id: string): void
+CommentThreadController.setFolded	setFolded(id: string, folded: boolean): void
+CommentThreadController.setSort	setSort(sort: string): void
+CommentThreadOptions	interface CommentThreadOptions extends LocalizedOptions<CommentThreadStrings>
+CommentThreadOptions.area	area?: Live<ScrollAreaController | undefined>
+CommentThreadOptions.comments	comments: Live<readonly ThreadComment[]>
+CommentThreadOptions.defaultFolds	defaultFolds?: Readonly<Record<string, boolean>>
+CommentThreadOptions.defaultSort	defaultSort?: string
+CommentThreadOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
+CommentThreadOptions.estimateSize	estimateSize?: (comment: ThreadComment, width: number) => number
+CommentThreadOptions.folds	folds?: () => Readonly<Record<string, boolean>> | undefined
+CommentThreadOptions.label	label?: Live<string | undefined>
+CommentThreadOptions.onFoldsChange	onFoldsChange?: (folds: Readonly<Record<string, boolean>>) => void
+CommentThreadOptions.onLoadMore	onLoadMore?: (id: string) => void
+CommentThreadOptions.onReachEnd	onReachEnd?: () => void
+CommentThreadOptions.onSortChange	onSortChange?: (sort: string) => void
+CommentThreadOptions.openLevels	openLevels?: Live<number | undefined>
+CommentThreadOptions.overscan	overscan?: Live<number>
+CommentThreadOptions.sort	sort?: () => string | undefined
+CommentThreadOptions.sorts	sorts?: Live<readonly ThreadSort[] | undefined>
+CommentThreadState	interface CommentThreadState
+CommentThreadState.folds	folds: Readonly<Record<string, boolean>>
+CommentThreadState.revision	revision: number
+CommentThreadState.sort	sort: string | undefined
 Controller	interface Controller<State>
 Controller.getState	getState(): Readonly<State>
 Controller.subscribe	subscribe(listener: (state: Readonly<State>) => void): () => void
@@ -562,9 +615,13 @@ DrawerController.getBodyProps	getBodyProps(): WeiDOMProps
 DrawerController.getContentProps	getContentProps(options?: DrawerContentOptions): WeiDOMProps
 DrawerController.getHandleProps	getHandleProps(): WeiDOMProps
 DrawerController.getShares	getShares(): { readonly now: number; readonly lowest: number; } | undefined
-DrawerController.getSide	getSide(): DrawerSide
+DrawerController.getSide	getSide(): DrawerPlace
 DrawerController.getSnap	getSnap(): DrawerSnap | undefined
 DrawerController.holdSheet	holdSheet(content: unknown): () => void
+DrawerController.holdSteps	holdSteps(content: unknown): () => void
+DrawerController.isWide	isWide(): boolean
+DrawerController.showStep	showStep(content: unknown, step: string | undefined): void
+DrawerController.watchWide	watchWide(): () => void
 DrawerDragFrom	type DrawerDragFrom = "anywhere" | "handle"
 DrawerOptions	interface DrawerOptions extends Omit<DialogOptions, "component">
 DrawerOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
@@ -574,11 +631,30 @@ DrawerOptions.side	side?: DrawerSide | (() => DrawerSide)
 DrawerOptions.snap	snap?: () => DrawerSnap | undefined
 DrawerOptions.snapPoints	snapPoints?: Live<readonly DrawerSnap[] | undefined>
 DrawerOptions.swipeable	swipeable?: () => boolean
+DrawerOptions.wide	wide?: Live<DrawerPlace | undefined>
+DrawerOptions.wideFrom	wideFrom?: Live<RoomSize | undefined>
+DrawerPlace	type DrawerPlace = DrawerSide | "center"
 DrawerSide	type DrawerSide = "left" | "right" | "top" | "bottom" | "start" | "end"
 DrawerSnap	type DrawerSnap = number | "full"
 DrawerState	interface DrawerState extends DisclosureState
 DrawerState.dragOffset	dragOffset: number
 DrawerState.snap	snap?: DrawerSnap
+DrawerState.wide	wide: boolean
+FeedCardController	interface FeedCardController<Action extends ListItemAction = ListItemAction> extends Controller<FeedCardState>, Pick<ListItemController<Action>, "getElement" | "isSwipeable" | "getAction" | "markSelected" | "getLinkProps">
+FeedCardController.getActionProps	getActionProps(side: "start" | "end"): WeiDOMProps
+FeedCardController.getMoreLabel	getMoreLabel(): string
+FeedCardController.getMoreProps	getMoreProps(): WeiDOMProps
+FeedCardController.getRootProps	getRootProps(): WeiDOMProps
+FeedCardController.hasFold	hasFold(): boolean
+FeedCardController.isTextOpen	isTextOpen(): boolean
+FeedCardController.observeText	observeText(text: unknown): () => void
+FeedCardOptions	interface FeedCardOptions<Action extends ListItemAction = ListItemAction> extends Omit<ListItemOptions<Action>, "checked" | "onCheckedChange">, LocalizedOptions<FeedCardStrings>
+FeedCardOptions.defaultTextOpen	defaultTextOpen?: boolean
+FeedCardOptions.onTextOpenChange	onTextOpenChange?: (textOpen: boolean) => void
+FeedCardOptions.textOpen	textOpen?: () => boolean | undefined
+FeedCardState	interface FeedCardState extends ListItemState
+FeedCardState.cut	cut: boolean
+FeedCardState.textOpen	textOpen: boolean
 FieldControlOptions	interface FieldControlOptions
 FieldControlOptions.describedBy	describedBy?: string
 FieldControlOptions.disabled	disabled?: boolean
@@ -847,6 +923,8 @@ InputOptions.id	id?: Live<string | undefined>
 InputOptions.invalid	invalid?: Live<boolean | undefined>
 InputOptions.maxLength	maxLength?: Live<number | undefined>
 InputOptions.onClear	onClear?: () => void
+InputOptions.onEnter	onEnter?: (value: string) => void
+InputOptions.onEscape	onEscape?: (value: string) => void
 InputOptions.purpose	purpose?: Live<InputPurpose | undefined>
 InputOptions.readOnly	readOnly?: Live<boolean | undefined>
 InputOptions.revealable	revealable?: Live<boolean | undefined>
@@ -865,10 +943,12 @@ InputState	interface InputState
 InputState.revealed	revealed: boolean
 InputState.value	value: string
 ListGroupController	interface ListGroupController
+ListGroupController.getDescriptionProps	getDescriptionProps(): WeiDOMProps
 ListGroupController.getItemsProps	getItemsProps(): WeiDOMProps
 ListGroupController.getLabelProps	getLabelProps(): WeiDOMProps
 ListGroupController.getRootProps	getRootProps(): WeiDOMProps
 ListGroupOptions	interface ListGroupOptions
+ListGroupOptions.described	described?: Live<boolean>
 ListGroupOptions.id	id: string
 ListGroupOptions.labelled	labelled?: Live<boolean>
 ListItemAction	interface ListItemAction<Icon = unknown>
@@ -887,12 +967,14 @@ ListItemController.isSwipeable	isSwipeable(): boolean
 ListItemController.markSelected	markSelected(item: unknown): () => void
 ListItemElement	type ListItemElement = "a" | "button" | "div"
 ListItemOptions	interface ListItemOptions<Action extends ListItemAction = ListItemAction>
+ListItemOptions.checked	checked?: Live<boolean | undefined>
 ListItemOptions.current	current?: Live<boolean>
 ListItemOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
 ListItemOptions.disabled	disabled?: Live<boolean>
 ListItemOptions.expanded	expanded?: Live<boolean | undefined>
 ListItemOptions.external	external?: Live<boolean | undefined>
 ListItemOptions.href	href?: Live<string | undefined>
+ListItemOptions.onCheckedChange	onCheckedChange?: (checked: boolean) => void
 ListItemOptions.onSelect	onSelect?: () => void
 ListItemOptions.selected	selected?: Live<boolean>
 ListItemOptions.swipeEnd	swipeEnd?: Live<Action | undefined>
@@ -907,12 +989,36 @@ ListboxContentOptions	interface ListboxContentOptions
 ListboxContentOptions.label	label?: string
 ListboxContentOptions.labelledBy	labelledBy?: string
 ListboxFilter	type ListboxFilter<Item extends CollectionItem = CollectionItem> = (inputValue: string, item: Item) => boolean
+MenuAction	interface MenuAction<Icon = any>
+MenuAction.actions	actions?: readonly MenuAction<Icon>[]
+MenuAction.checked	checked?: boolean
+MenuAction.color	color?: "default" | "destructive"
+MenuAction.description	description?: string
+MenuAction.disabled	disabled?: boolean
+MenuAction.disabledReason	disabledReason?: string
+MenuAction.group	group?: string
+MenuAction.href	href?: string
+MenuAction.icon	icon?: Icon
+MenuAction.id	id: string
+MenuAction.label	label: string
+MenuAction.onSelect	onSelect?: () => void
+MenuActionRow	interface MenuActionRow<Action extends MenuAction = MenuAction>
+MenuActionRow.action	action: Action | undefined
+MenuActionRow.help	help: string | undefined
+MenuActionRow.index	index: number
+MenuActionRow.key	key: string
+MenuActionRow.kind	kind: "back" | "link" | "action"
+MenuActionRow.label	label: string
+MenuActionRow.parted	parted: boolean
 MenuContentOptions	interface MenuContentOptions
 MenuContentOptions.titled	titled?: boolean
-MenuController	interface MenuController extends Controller<MenuState>
+MenuController	interface MenuController<Action extends MenuAction = MenuAction> extends Controller<MenuState>
 MenuController.cancelPending	cancelPending(): void
 MenuController.close	close(): void
 MenuController.collection	readonly collection: CollectionStore
+MenuController.enterStep	enterStep(content: unknown): void
+MenuController.getActionRowProps	getActionRowProps(row: MenuActionRow<Action>): WeiDOMProps
+MenuController.getActionRows	getActionRows(): readonly MenuActionRow<Action>[]
 MenuController.getContentProps	getContentProps(content?: MenuContentOptions): WeiDOMProps
 MenuController.getContextTriggerProps	getContextTriggerProps(): WeiDOMProps
 MenuController.getGroupProps	getGroupProps(key: string | number): WeiDOMProps
@@ -923,6 +1029,7 @@ MenuController.getLabelProps	getLabelProps(key?: string | number): WeiDOMProps
 MenuController.getRootProps	getRootProps(): WeiDOMProps
 MenuController.getSeparatorProps	getSeparatorProps(): WeiDOMProps
 MenuController.getSheetProps	getSheetProps(): WeiDOMProps
+MenuController.getStepKey	getStepKey(): string
 MenuController.getTitleProps	getTitleProps(): WeiDOMProps
 MenuController.getTriggerProps	getTriggerProps(): WeiDOMProps
 MenuController.highlight	highlight(index: number): void
@@ -934,6 +1041,7 @@ MenuController.open	open(): void
 MenuController.openedFromContext	openedFromContext(): boolean
 MenuController.setItems	setItems(items: readonly CollectionItem[]): void
 MenuController.setOpen	setOpen(open: boolean): void
+MenuController.startOver	startOver(): void
 MenuController.syncOpen	syncOpen(open: boolean): void
 MenuController.toggle	toggle(): void
 MenuItemOptions	interface MenuItemOptions
@@ -945,18 +1053,21 @@ MenuItemOptions.onCheckedChange	onCheckedChange?: (checked: boolean) => void
 MenuItemOptions.onSelect	onSelect?: () => void
 MenuItemOptions.type	type?: MenuItemType
 MenuItemType	type MenuItemType = "item" | "checkbox" | "radio"
-MenuOptions	interface MenuOptions
+MenuOptions	interface MenuOptions<Action extends MenuAction = MenuAction>
+MenuOptions.actions	actions?: Live<readonly Action[] | undefined>
 MenuOptions.closedContent	closedContent?: DisclosureClosedContent
 MenuOptions.defaultOpen	defaultOpen?: boolean
 MenuOptions.highlightOnOpen	highlightOnOpen?: "none" | "first"
 MenuOptions.id	id: string
 MenuOptions.loop	loop?: boolean
+MenuOptions.onAction	onAction?: (action: Action) => void
 MenuOptions.onOpenChange	onOpenChange?: (open: boolean) => void
 MenuOptions.open	open?: () => boolean | undefined
 MenuOptions.scheduler	scheduler?: Scheduler
 MenuOptions.triggerAction	triggerAction?: "toggle" | "open"
 MenuState	interface MenuState extends DisclosureState
 MenuState.highlightedIndex	highlightedIndex: number
+MenuState.step	step: readonly string[]
 MultiSelectController	interface MultiSelectController<Item extends CollectionItem = CollectionItem> extends Controller<MultiSelectState>
 MultiSelectController.canCreate	canCreate(): boolean
 MultiSelectController.close	close(): void
@@ -1187,6 +1298,7 @@ ScrollAreaOptions.axis	axis?: Live<ScrollAxis>
 ScrollAreaOptions.follow	follow?: Live<ScrollFollow | null | undefined>
 ScrollAreaOptions.label	label?: Live<string | undefined>
 ScrollAreaOptions.labelledBy	labelledBy?: Live<string | undefined>
+ScrollAreaOptions.lane	lane?: Live<boolean>
 ScrollAreaOptions.onAnchor	onAnchor?: (place: ScrollPlace) => void
 ScrollAreaOptions.onFollowChange	onFollowChange?: (following: boolean) => void
 ScrollAreaOptions.onPull	onPull?: (pull: ScrollPull) => unknown
@@ -1218,6 +1330,9 @@ ScrollRows.getStand	getStand(): RowsStand | undefined
 ScrollRows.moved	moved(): void
 ScrollRows.placeAt	placeAt(top: number): ScrollPlace | undefined
 ScrollRows.sized	sized(rows: readonly ResizeObserverEntry[], area: boolean): boolean
+ScrollToRowOptions	interface ScrollToRowOptions
+ScrollToRowOptions.align	align?: "nearest" | "start"
+ScrollToRowOptions.focus	focus?: boolean
 ScrollView	interface ScrollView
 ScrollView.after	readonly after: number
 ScrollView.before	readonly before: number
@@ -1523,9 +1638,32 @@ TextareaOptions.invalid	invalid?: Live<boolean | undefined>
 TextareaOptions.maxLength	maxLength?: Live<number | undefined>
 TextareaOptions.maxRows	maxRows?: Live<number>
 TextareaOptions.minRows	minRows?: Live<number>
+TextareaOptions.onEnter	onEnter?: (value: string) => void
+TextareaOptions.onEscape	onEscape?: (value: string) => void
 TextareaOptions.value	value?: () => string | undefined
 TextareaState	interface TextareaState
 TextareaState.value	value: string
+ThreadComment	interface ThreadComment
+ThreadComment.author	author?: string
+ThreadComment.authorHref	authorHref?: string
+ThreadComment.facts	facts?: string
+ThreadComment.folded	folded?: boolean
+ThreadComment.id	id: string
+ThreadComment.loading	loading?: boolean
+ThreadComment.more	more?: number
+ThreadComment.replies	replies?: readonly ThreadComment[]
+ThreadComment.text	text?: string
+ThreadComment.time	time?: string
+ThreadComment.writer	writer?: boolean
+ThreadRow	interface ThreadRow extends VirtualItem
+ThreadRow.above	above: readonly ThreadComment[]
+ThreadRow.comment	comment: ThreadComment
+ThreadRow.kind	kind: "comment" | "more"
+ThreadRow.level	level: number
+ThreadSort	interface ThreadSort
+ThreadSort.compare	compare?: (a: ThreadComment, b: ThreadComment) => number
+ThreadSort.label	label: string
+ThreadSort.value	value: string
 TimePickerChoice	interface TimePickerChoice
 TimePickerChoice.focused	focused: boolean
 TimePickerChoice.label	label: string
@@ -1810,7 +1948,7 @@ VirtualListController.getRootProps	getRootProps(): WeiDOMProps
 VirtualListController.getRowProps	getRowProps(): WeiDOMProps
 VirtualListController.observe	observe(list: unknown): () => void
 VirtualListController.rendered	rendered(): void
-VirtualListController.scrollToKey	scrollToKey(key: RowKey): void
+VirtualListController.scrollToKey	scrollToKey(key: RowKey, options?: ScrollToRowOptions): void
 VirtualListOptions	interface VirtualListOptions
 VirtualListOptions.area	area?: Live<ScrollAreaController | undefined>
 VirtualListOptions.count	count: Live<number>
@@ -1828,6 +1966,7 @@ VirtualListOptions.overscan	overscan?: Live<number>
 VirtualListOptions.rowGap	rowGap?: Live<number | undefined>
 VirtualListState	interface VirtualListState
 VirtualListState.revision	revision: number
+answerKeys	function answerKeys(options: Pick<InputOptions, "onEnter" | "onEscape">, getValue: () => string, lines?: boolean): WeiDOMProps["listeners"]
 appShellAround	function appShellAround(node: Element | null | undefined): AppShellController | undefined
 ariaKeyShortcuts	function ariaKeyShortcuts(shortcut: string, platform: ShortcutPlatform): string
 commandContains	function commandContains<Item extends CommandPaletteItem>(items: readonly Item[], query: string): readonly Item[]
@@ -1843,10 +1982,12 @@ createChoiceController	function createChoiceController(options: ChoiceOptions): 
 createColorPickerController	function createColorPickerController(options: ColorPickerOptions): ColorPickerController
 createComboboxController	function createComboboxController(options: ComboboxOptions): ComboboxController
 createCommandPaletteController	function createCommandPaletteController<Item extends CommandPaletteItem>(options: CommandPaletteOptions<Item>): CommandPaletteController<Item>
+createCommentThreadController	function createCommentThreadController(options: CommentThreadOptions): CommentThreadController
 createDatePickerController	function createDatePickerController(options: DatePickerOptions): DatePickerController
 createDialogController	function createDialogController(options: DialogOptions): DialogController
 createDisclosureController	function createDisclosureController(options: DisclosureOptions): DisclosureController
 createDrawerController	function createDrawerController(options: DrawerOptions): DrawerController
+createFeedCardController	function createFeedCardController<Action extends ListItemAction = ListItemAction>(options?: FeedCardOptions<Action>): FeedCardController<Action>
 createFieldController	function createFieldController(options: FieldOptions): FieldController
 createFileUploadController	function createFileUploadController<Item extends FileInfo = FileInfo>(options?: FileUploadOptions<Item>): FileUploadController<Item>
 createFormValidationController	function createFormValidationController<Output = FormValues>(options: FormValidationOptions<Output>): FormValidationController<Output>
@@ -1857,7 +1998,7 @@ createInputOTPController	function createInputOTPController(options?: InputOTPOpt
 createItemMatcher	function createItemMatcher<Item extends CollectionItem>(): (items: readonly Item[], inputValue: string, filter: ListboxFilter<Item> | undefined) => readonly Item[]
 createListGroupController	function createListGroupController(options: ListGroupOptions): ListGroupController
 createListItemController	function createListItemController<Action extends ListItemAction = ListItemAction>(options?: ListItemOptions<Action>): ListItemController<Action>
-createMenuController	function createMenuController(options: MenuOptions): MenuController
+createMenuController	function createMenuController<Action extends MenuAction = MenuAction>(options: MenuOptions<Action>): MenuController<Action>
 createMultiSelectController	function createMultiSelectController<Item extends CollectionItem>(options: MultiSelectOptions<Item>): MultiSelectController<Item>
 createPaginationController	function createPaginationController(options: PaginationOptions): PaginationController
 createPopoverController	function createPopoverController(options: PopoverOptions): PopoverController
@@ -1940,10 +2081,12 @@ internal:CollectionStore	as in core/index.sig.txt
 internal:ColorPickerStrings	as in core/index.sig.txt
 internal:ComboboxStrings	as in core/index.sig.txt
 internal:CommandPaletteStrings	as in core/index.sig.txt
+internal:CommentThreadStrings	as in core/index.sig.txt
 internal:ControlLike	as in core/index.sig.txt
 internal:DatePickerStrings	as in core/index.sig.txt
 internal:DialogStrings	as in core/index.sig.txt
 internal:EnvironmentFacts	as in core/environment.sig.txt
+internal:FeedCardStrings	as in core/index.sig.txt
 internal:FileUploadStrings	as in core/index.sig.txt
 internal:FloatingSide	as in core/index.sig.txt
 internal:FormStrings	as in core/index.sig.txt
@@ -1961,6 +2104,7 @@ internal:PopoverStrings	as in core/index.sig.txt
 internal:ProseStrings	as in core/index.sig.txt
 internal:RatingStrings	as in core/index.sig.txt
 internal:Rect	as in core/index.sig.txt
+internal:RoomSize	as in core/index.sig.txt
 internal:RowsStand	as in core/index.sig.txt
 internal:Scheduler	as in core/ai.sig.txt
 internal:SliderStrings	as in core/index.sig.txt

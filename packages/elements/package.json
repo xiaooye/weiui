@@ -175,6 +175,10 @@
       "types": "./dist/code.d.ts",
       "import": "./dist/code.js"
     },
+    "./collapse": {
+      "types": "./dist/collapse.d.ts",
+      "import": "./dist/collapse.js"
+    },
     "./color-picker": {
       "types": "./dist/color-picker.d.ts",
       "import": "./dist/color-picker.js"
@@ -186,6 +190,10 @@
     "./command-palette": {
       "types": "./dist/command-palette.d.ts",
       "import": "./dist/command-palette.js"
+    },
+    "./comment-thread": {
+      "types": "./dist/comment-thread.d.ts",
+      "import": "./dist/comment-thread.js"
     },
     "./container": {
       "types": "./dist/container.d.ts",
@@ -211,6 +219,10 @@
       "types": "./dist/empty-state.d.ts",
       "import": "./dist/empty-state.js"
     },
+    "./feed-card": {
+      "types": "./dist/feed-card.d.ts",
+      "import": "./dist/feed-card.js"
+    },
     "./field": {
       "types": "./dist/field.d.ts",
       "import": "./dist/field.js"
@@ -234,6 +246,10 @@
     "./heading": {
       "types": "./dist/heading.d.ts",
       "import": "./dist/heading.js"
+    },
+    "./hero-card": {
+      "types": "./dist/hero-card.d.ts",
+      "import": "./dist/hero-card.js"
     },
     "./icon-tile": {
       "types": "./dist/icon-tile.d.ts",

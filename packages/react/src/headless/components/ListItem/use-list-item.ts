@@ -16,6 +16,9 @@ export interface UseListItemOptions<Action extends ListItemAction = ListItemActi
    * asks for a new tab is still the browser's.
    */
   onSelect?: () => void;
+  /** Whether the setting it stands for is on: a press anywhere on it asks for the other state. */
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
   /** Out of reach: it cannot be chosen, nor swiped. */
   disabled?: boolean;
   /** Whether it is the one open beside the list: tinted, and said so to a screen reader. */
@@ -49,6 +52,8 @@ export function useListItem<Action extends ListItemAction>(
       get onSelect() {
         return latest.current.onSelect;
       },
+      checked: () => latest.current.checked,
+      onCheckedChange: (checked) => latest.current.onCheckedChange?.(checked),
       disabled: () => latest.current.disabled ?? false,
       selected: () => latest.current.selected ?? false,
       current: () => latest.current.current ?? false,

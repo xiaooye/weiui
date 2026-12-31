@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated d9ca396c38fe32d6 -->
+<!-- @generated 8fcaa8487d2f12b8 -->
 <!--
 @component
 The drawer itself: name it with its `title`, or with `aria-label` or `aria-labelledby`. Its `back` event is that of the button at the start of its bar, which is there where someone listens: for a drawer that shows a next step in place of what it held.
@@ -17,6 +17,7 @@ import {
   portal,
   useFocusMoves,
   useOutsidePress,
+  useSync,
   useTopLayer,
   whileOn,
 } from "../../binding/page.svelte.ts";
@@ -25,8 +26,10 @@ import { type DrawerContentProps } from "./types.ts";
 
 let {
   title,
+  step,
   onInteractOutside,
   onEscapeKeyDown,
+  size: explicitSize,
   to = "body",
   inline = false,
   onBack,
@@ -36,6 +39,9 @@ let {
   ...rest
 }: DrawerContentProps = $props();
 const env = useConfig();
+const size = $derived(
+  explicitSize === undefined ? (env().defaults?.DrawerContent?.size ?? "md") : explicitSize,
+);
 const root = DrawerContext.get("DrawerContent");
 let contentElement: HTMLElement | null = $state(null);
 let localOpened = $state(root.controller.isOpen());
@@ -60,6 +66,18 @@ useFocusMoves({
   }),
   show: showUnanchoredOverlay,
 });
+whileOn(
+  () => root.wide !== undefined,
+  () => root.controller.watchWide(),
+);
+whileOn(
+  () => root.controller.isOpen(),
+  () => root.controller.holdSteps(contentElement),
+);
+useSync(
+  () => step,
+  () => root.controller.showStep(contentElement, step),
+);
 onRise(
   () => root.controller.isOpen(),
   () => {
@@ -70,6 +88,8 @@ whileOn(
   () => root.controller.isOpen() && root.controller.getSide() === "bottom",
   () => root.controller.holdSheet(contentElement),
 );
+/** The classes of its variants, by prop and value. */
+const variants = { size: { sm: "wui-drawer--sm", md: "", lg: "wui-drawer--lg" } } as const;
 </script>
 
 <!-- In the top layer the content's own ::backdrop stands for it. -->{#if (root.controller.isOpen() || localOpened) && !topLayer.current && root.controller.isModal()}
@@ -90,6 +110,8 @@ contentElement = null;
   (root.controller.getSide() === "bottom") && "wui-drawer--bottom",
   (root.controller.getSide() === "start") && "wui-drawer--start",
   (root.controller.getSide() === "end") && "wui-drawer--end",
+  (root.controller.getSide() === "center") && "wui-drawer--center",
+  variants.size[size],
   className,
 ] }, { transition: (root.state.dragOffset === 0) ? undefined : "none", "--wui-drawer-snap": root.controller.getShares()?.now, "--wui-drawer-low": root.controller.getShares()?.lowest }) })}
 {/if}{#if (root.controller.isOpen() || localOpened) && !child}
@@ -106,6 +128,8 @@ contentElement = null;
       (root.controller.getSide() === "bottom") && "wui-drawer--bottom",
       (root.controller.getSide() === "start") && "wui-drawer--start",
       (root.controller.getSide() === "end") && "wui-drawer--end",
+      (root.controller.getSide() === "center") && "wui-drawer--center",
+      variants.size[size],
       className,
     ]}
     style:transition={(root.state.dragOffset === 0) ? undefined : "none"}

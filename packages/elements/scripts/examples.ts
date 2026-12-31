@@ -434,6 +434,38 @@ export const examples: Readonly<Record<string, Child>> = {
       tag("a", { href: `#${season.toLowerCase()}`, "data-keep": season.toLowerCase() }, season),
     ),
   ),
+  FeedCard: family("FeedCard", {
+    href: "#harbour",
+    title: "The harbour freezes over",
+    author: "Mara Holt",
+    time: "2 hours ago",
+    text: "The first boats are stuck, and the ferry waits outside the breakwater.",
+    facts: "128 points, 42 comments",
+  }),
+  CommentThread: family(
+    "ScrollArea",
+    { label: "Comments" },
+    family("CommentThread", {
+      comments: [
+        {
+          id: "1",
+          author: "Mara",
+          text: "It froze in one night.",
+          replies: [{ id: "2", author: "Jon", text: "As it did in 1963.", writer: true }],
+        },
+        { id: "3", author: "Ines", text: "Is the ferry running?" },
+      ],
+      $host: { id: "comments" },
+    }),
+  ),
+  HeroCard: family("HeroCard", {
+    title: "Harbour lights",
+    description: "The harbour master finds a map.",
+    progress: 0.4,
+    progressLabel: "12 minutes left",
+    tint: "teal",
+    $slots: { actions: family("Button", {}, "Continue") },
+  }),
   VirtualList: family(
     "ScrollArea",
     { label: "Episodes" },
@@ -710,6 +742,7 @@ export const examples: Readonly<Record<string, Child>> = {
   AspectRatio: family("AspectRatio", { ratio: 16 / 9 }, "Chart area"),
   Badge: family("Badge", { variant: "soft" }, "New"),
   Code: family("Code", {}, "npm install"),
+  Collapse: family("Collapse", { open: true }, "What it shows while it is open."),
   Container: family("Container", { maxWidth: "40rem" }, "Content"),
   Divider: family("Divider"),
   EmptyState: family("EmptyState", {

@@ -1,2 +1,3 @@
 WuiStackItemElement	value
+WuiStackItemEventMap	type
 defineStackItem	value

@@ -105,6 +105,7 @@ const CATEGORY_MAP: Record<string, string> = {
   Skeleton: "feedback",
   Spinner: "feedback",
   // display
+  Collapse: "display",
   Accordion: "display",
   Avatar: "display",
   AvatarGroup: "display",
@@ -118,6 +119,9 @@ const CATEGORY_MAP: Record<string, string> = {
   ListItem: "display",
   Rating: "display",
   VirtualList: "display",
+  FeedCard: "display",
+  CommentThread: "display",
+  HeroCard: "display",
   // layout
   AppShell: "layout",
   AppShellNotice: "layout",

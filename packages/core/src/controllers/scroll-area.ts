@@ -7,7 +7,13 @@
  * What is inside may stand its own rows (a VirtualList): it joins the area, hears of the view, and
  * says where its rows are. Any other item is known by its `data-keep`.
  */
-import { partSelector, semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import {
+  partSelector,
+  readDirection,
+  semanticPart,
+  type WeiDOMProps,
+  type WeiUIEvent,
+} from "../dom";
 import { listen } from "../listen";
 import { allowsMotion } from "../motion-preference";
 import { scrollsOn, targetIn, watchPull, watchSheetDrag } from "../press";
@@ -18,9 +24,13 @@ import {
   baseController,
   type Controller,
   clamp,
+  isComposingKey,
+  isShortcut,
+  keyIs,
   type Live,
   live,
   pageTimers,
+  prevent,
   round,
   updateStore,
 } from "./shared";
@@ -141,6 +151,8 @@ export interface ScrollAreaOptions {
   onReachEnd?: () => void;
   /** How much is left to scroll, in pixels, as `onReachEnd` is called. @default 1200 */
   reachMargin?: Live<number>;
+  /** It holds items side by side: the arrow keys go from one to the next. @default false */
+  lane?: Live<boolean>;
   /**
    * Keeps this item in view, by its key in a VirtualList or its `data-keep`. It stops as soon as the
    * reader scrolls, until `follow` is taken away and given again.
@@ -200,6 +212,11 @@ export interface ScrollAreaController extends Controller<ScrollAreaState> {
 }
 
 const COMPONENT = "scroll-area";
+/** What answers the arrow keys itself. */
+const OWN_ARROWS =
+  'input, textarea, select, video, audio, [contenteditable], [role="slider"], [role="tablist"], [role="radiogroup"], [role="menu"], [role="listbox"]';
+/** What of an item of a lane the arrow keys go to: the first of these. */
+const LANE_STOPS = 'a[href], button:not(:disabled), [tabindex="0"]';
 /** The scrolling has stopped when nothing has moved for this long, in milliseconds. */
 const REST = 150;
 /** How long the view glides to an item it follows, in milliseconds. */
@@ -728,6 +745,33 @@ export function createScrollAreaController(options: ScrollAreaOptions = {}): Scr
     pulling = { kind, stop };
   };
 
+  /**
+   * In a lane the arrows go from one item to the next, Home and End to the first and the last: to
+   * the link or the button of each. A control that uses them itself keeps them.
+   */
+  const alongLane = (event: WeiUIEvent) => {
+    const { defaultPrevented, target } = event;
+    if (defaultPrevented || isShortcut(event) || isComposingKey(event)) return;
+    const on = target as Partial<Element> | null | undefined;
+    if (on?.closest?.(OWN_ARROWS)) return;
+    const items = Array.from((event.currentTarget as Element).firstElementChild?.children ?? []);
+    const at = items.findIndex((item) => item.contains(target as Node | null));
+    if (at < 0) return;
+    const rtl = readDirection(event.currentTarget) === "rtl";
+    const way = keyIs(event, "ArrowRight") ? 1 : keyIs(event, "ArrowLeft") ? -1 : 0;
+    const to = keyIs(event, "Home")
+      ? 0
+      : keyIs(event, "End")
+        ? items.length - 1
+        : way === 0
+          ? at
+          : at + (rtl ? -way : way);
+    const next = to === at ? undefined : items[to]?.querySelector<HTMLElement>(LANE_STOPS);
+    if (!next) return;
+    prevent(event);
+    // The browser brings it into view, past its neighbours, where the snapping takes over.
+    next.focus();
+  };
   const buttonProps = (part: "previous" | "next", way: 1 | -1): WeiDOMProps => {
     const { atStart, atEnd, level } = store.getState();
     return {
@@ -887,6 +931,7 @@ export function createScrollAreaController(options: ScrollAreaOptions = {}): Scr
     },
     getViewportProps: () => {
       const { atStart, atEnd } = store.getState();
+      const lane = !isVertical() && live(options.lane ?? false);
       const label = live(options.label);
       const labelledBy = live(options.labelledBy);
       return {
@@ -898,6 +943,7 @@ export function createScrollAreaController(options: ScrollAreaOptions = {}): Scr
           // The keyboard scrolls it; with nothing to scroll it is no stop on the way.
           tabindex: atStart && atEnd ? -1 : 0,
         },
+        ...(lane ? { listeners: { keydown: alongLane } } : {}),
       };
     },
     getContentProps: () => ({ attributes: semanticPart(COMPONENT, "content") }),

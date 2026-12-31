@@ -85,6 +85,8 @@ Chip	value
 ChipProps	type
 Code	value
 CodeProps	type
+Collapse	value
+CollapseProps	type
 CollapsingHeader	value
 CollapsingHeaderHandle	type
 CollapsingHeaderProps	type
@@ -103,6 +105,9 @@ ComboboxProps	type
 CommandPalette	value
 CommandPaletteItem	type
 CommandPaletteProps	type
+CommentThread	value
+CommentThreadHandle	type
+CommentThreadProps	type
 Container	value
 ContainerProps	type
 DIAGNOSTIC_CODES	value
@@ -143,6 +148,8 @@ DrawerTrigger	value
 DrawerTriggerProps	type
 EmptyState	value
 EmptyStateProps	type
+FeedCard	value
+FeedCardProps	type
 Field	value
 FieldControl	value
 FieldDescription	value
@@ -165,6 +172,8 @@ GridItemProps	type
 GridProps	type
 Heading	value
 HeadingProps	type
+HeroCard	value
+HeroCardProps	type
 IconTile	value
 IconTileProps	type
 Image	value

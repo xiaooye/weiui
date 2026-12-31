@@ -487,6 +487,7 @@ Menu.id: ids in the page belong to the host
 Menu.open: its state: bind `open` to data
 Menu.defaultOpen: its state: bind `open` to data
 Menu.onOpenChange: a function
+Menu.onAction: a function
 Menu.children: a node's children are its `children`
 Menu.trigger.children: a node's children are its `children`
 Menu.trigger.asChild: clones a child element, and a document has none

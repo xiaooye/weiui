@@ -1,3 +1,4 @@
+import { MenuActionsDemo } from "../../../../../components/demos/PagePartsDemo";
 import { Preview } from "../../../../../components/preview/Preview";
 import { DialogDemo } from "../../../../../components/demos/DialogDemo";
 import { DialogScreenDemo } from "../../../../../components/demos/DialogScreenDemo";
@@ -249,6 +250,41 @@ const exit = () => console.log("exit");
     <MenuItem disabled onSelect={() => save()}>Save (disabled)</MenuItem>
     <MenuItem onSelect={() => exit()}>Exit</MenuItem>
   </MenuContent>
+</Menu>
+```
+
+### Actions as data
+
+Give `Menu` its `actions` and it draws them: with an icon, a line of help, a mark on the one chosen, lines between groups. An action with `actions` of its own is a next step in the same menu, with a way back (Arrow Left or Escape); one with a `disabledReason` can be reached and says why it cannot be chosen. With `narrow="sheet"` it is a sheet by the thumb on a phone. Put the same menu's `MenuContextTrigger` around a card and it opens there on a right press or a long press.
+
+<Preview label="Menu actions">
+  <MenuActionsDemo />
+</Preview>
+```tsx
+import { Button, Menu, MenuContent, MenuTrigger } from "@weiui/react";
+
+<Menu
+  align="end"
+  actions={[
+    { id: "save", label: "Save", description: "Kept on this device" },
+    {
+      id: "sort",
+      label: "Sort by",
+      group: "view",
+      actions: [
+        { id: "new", label: "Newest", checked: true },
+        { id: "top", label: "Most read", checked: false },
+      ],
+    },
+    { id: "move", label: "Move", group: "view", disabled: true, disabledReason: "It has no folder" },
+    { id: "delete", label: "Delete", group: "danger", color: "destructive" },
+  ]}
+  onAction={(action) => console.log(action.id)}
+>
+  <MenuTrigger asChild>
+    <Button variant="ghost">Actions</Button>
+  </MenuTrigger>
+  <MenuContent narrow="sheet" title="Weekly report" />
 </Menu>
 ```
 

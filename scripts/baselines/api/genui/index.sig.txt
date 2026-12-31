@@ -140,7 +140,7 @@ GenError.nodeId	readonly nodeId?: string
 GenError.path	readonly path: string
 GenError.severity	readonly severity: "error" | "warning"
 GenErrorCode	type GenErrorCode = "invalid-json" | "invalid-document" | "invalid-id" | "duplicate-id" | "unknown-component" | "unknown-prop" | "invalid-prop" | "missing-prop" | "invalid-children" | "disallowed-child" | "unknown-slot" | "dangling-child" | "multiple-parents" | "cycle" | "missing-root" | "unreachable" | "too-many-nodes" | "too-many-children" | "too-deep" | "too-long" | "document-too-large" | "unsafe-key" | "unsafe-url" | "invalid-binding" | "invalid-event" | "unknown-action" | "invalid-params" | "invalid-data" | "invalid-op" | "invalid-expression" | "invalid-repeat" | "too-many-items" | "unsupported-version" | "unknown-field" | "invalid-layout" | "invalid-motion" | "unknown-block"
-GenEvent	type GenEvent = "press" | "change" | "submit" | "more" | "dismiss"
+GenEvent	type GenEvent = "press" | "change" | "submit" | "more" | "dismiss" | "escape"
 GenExpr	type GenExpr = string | number | boolean | null | GenExpr[] | { ref: string; } | { op: string; args?: GenExpr[]; options?: JsonObject; } | { literal: JsonValue; }
 GenField	type GenField = "when" | "each" | "loading" | "error" | "live" | "slot" | "layout" | "at" | "show" | "motion"
 GenHandler	interface GenHandler
@@ -256,6 +256,7 @@ NestedNode.id	readonly id: string
 NestedNode.props	readonly props?: Readonly<Record<string, unknown>>
 NestedNode.text	readonly text?: string
 NestedNode.type	readonly type: string
+OP_EXAMPLES	const OP_EXAMPLES: Readonly<Record<string, string>>
 ParamsSchema	interface ParamsSchema
 ParamsSchema.additionalProperties	readonly additionalProperties?: boolean
 ParamsSchema.const	readonly const?: JsonValue
