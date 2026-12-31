@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 15f14021f40841fa
+// @generated b81b7f93711febae
 import {
   createPagedTextController,
   type PagedTextController,
@@ -9,6 +9,7 @@ import {
   type TextMark,
   type TextPlace,
   type TextPlaceReason,
+  type TextPress,
   type TextProgress,
   type TextSelection,
   type TextSpan,
@@ -61,7 +62,11 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
     /**
      * A press on the words, with their place. Answering `true` takes it over: nothing is turned.
      */
-    onPress: { type: Function as PropType<(place: Required<TextPlace>) => boolean> },
+    onPress: {
+      type: Function as PropType<(place: Required<TextPlace>, press: TextPress) => boolean>,
+    },
+    /** A press in the middle, or anywhere in a scroll. */
+    onMiddle: { type: Function as PropType<(press: TextPress) => void> },
     marks: { type: Array as PropType<readonly TextMark[]> },
     /** A press on what is marked, with the mark's ID. */
     onMarkPress: { type: Function as PropType<(id: string) => void> },
@@ -82,7 +87,6 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
     spoken: { type: Object as PropType<TextSpan> },
     label: String,
   },
-  emits: { middle: () => true },
   slots: Object as SlotsType<{
     default?: (scope: {
       block: NonNullable<
@@ -120,7 +124,7 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
         : unknown;
     }) => VNode[];
   }>,
-  setup(props, { attrs, emit, slots, expose }) {
+  setup(props, { attrs, slots, expose }) {
     const env = useConfig();
     const element = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
@@ -151,7 +155,9 @@ const PagedTextComponent = /* @__PURE__ */ defineComponent({
         get onPress() {
           return props.onPress;
         },
-        onMiddle: () => emit("middle"),
+        get onMiddle() {
+          return props.onMiddle;
+        },
         marks: () => props.marks,
         get onMarkPress() {
           return props.onMarkPress;

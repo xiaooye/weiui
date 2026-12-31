@@ -61,6 +61,10 @@ export interface UseMediaViewerOptions {
   tapSides?: boolean;
   /** A single press, at a share of the width and the height. Answering `true` takes it over. */
   onTap?: (x: number, y: number) => boolean | undefined;
+  /** Has a press answered at once, and a second one right after it be a press of its own. */
+  quickTap?: boolean;
+  /** The picture became larger than its place, or fits it again. */
+  onLargeChange?: (large: boolean) => void;
   /** It was pulled away or closed, and is back where it came from. */
   onClose?: () => void;
   /** A turn past the last picture (1), or before the first (-1). */
@@ -110,6 +114,8 @@ export function useMediaViewer(options: UseMediaViewerOptions): MediaViewerContr
       onPlayingChange: (playing) => latest.current.onPlayingChange?.(playing),
       interval: () => latest.current.interval,
       tapSides: () => latest.current.tapSides,
+      quickTap: () => latest.current.quickTap,
+      onLargeChange: (large) => latest.current.onLargeChange?.(large),
       defaultChrome: options.defaultChrome,
       chrome: () => latest.current.chrome,
       onChromeChange: (chrome) => latest.current.onChromeChange?.(chrome),

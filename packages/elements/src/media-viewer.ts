@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 961410290797a07f
+// @generated 75af7ba8d8239343
 import {
   cssLength,
   type MediaViewerController,
@@ -50,6 +50,12 @@ export interface WuiMediaViewerEventMap extends Omit<HTMLElementEventMap, "close
    */
   "place-change": CustomEvent<{ place: ViewerPlaceNow }>;
   /**
+   * `onLargeChange` as an event, for a page that sets no property: dispatched on its element each
+   * time MediaViewer hands a large over, before the `onLargeChange` set (if any) is called, with
+   * the large as the detail; it bubbles.
+   */
+  "large-change": CustomEvent<{ large: boolean }>;
+  /**
    * `onPastEnd` as an event, for a page that sets no property: dispatched on its element each
    * time MediaViewer hands a way over, before the `onPastEnd` set (if any) is called, with the
    * way as the detail; it bubbles.
@@ -79,7 +85,13 @@ const family: Family = {
             node,
             x.c.getRootProps?.(),
             ["wui-media-viewer", "dark", x.p("framed") ? "wui-media-viewer--framed" : undefined],
-            { s: { "--wui-media-viewer-row-gap": cssLength(x.p("stripGap") as never) } },
+            {
+              s: {
+                "--wui-media-viewer-row-gap": cssLength(x.p("stripGap") as never),
+                "--wui-media-viewer-start": cssLength(x.p("stripStart") as never),
+                "--wui-media-viewer-end": cssLength(x.p("stripEnd") as never),
+              },
+            },
           );
         },
         (pl: Place) => {
@@ -892,12 +904,16 @@ const family: Family = {
       onPlaceChange: [16],
       tapSides: [1, false],
       onTap: [16],
+      quickTap: [1, false],
+      onLargeChange: [16],
       onPastEnd: [16],
       origin: [16],
       label: [2],
       ambient: [1, false],
       framed: [1, false],
       stripGap: [6],
+      stripStart: [6],
+      stripEnd: [6],
       rail: [1, false],
       scrubber: [1, false],
       pages: [1, false],
@@ -1059,6 +1075,14 @@ const family: Family = {
       get onTap() {
         return x.p("onTap");
       },
+      quickTap: () => x.p("quickTap"),
+      get onLargeChange() {
+        const given = x.p("onLargeChange") as ((...args: unknown[]) => unknown) | undefined;
+        return (large: unknown) => {
+          x.emit("large-change", { large });
+          return given?.(large);
+        };
+      },
       get onClose() {
         return ls(x, "close") ? (d?: unknown) => x.emit("close", d) : undefined;
       },
@@ -1142,6 +1166,15 @@ export class WuiMediaViewerElement extends WuiElement<WuiMediaViewerEventMap> {
    */
   declare onTap: ((x: number, y: number) => boolean) | undefined;
 
+  /**
+   * Has a press answered at once: a second one right after it is a press of its own, and makes
+   * nothing larger. For who goes on by pressing.
+   */
+  declare quickTap: boolean;
+
+  /** The picture became larger than its place, or fits it again. */
+  declare onLargeChange: ((large: boolean) => void) | undefined;
+
   /** A turn past the last picture (1), or before the first (-1): another chapter. */
   declare onPastEnd: ((way: 1 | -1) => void) | undefined;
 
@@ -1165,6 +1198,18 @@ export class WuiMediaViewerElement extends WuiElement<WuiMediaViewerEventMap> {
 
   /** The room between the pictures of a strip; a number is pixels. */
   declare stripGap: string | number | undefined;
+
+  /**
+   * The room over the first picture of a strip, for the bar above; a number is pixels. Default:
+   * none, and with `framed` as tall as that bar.
+   */
+  declare stripStart: string | number | undefined;
+
+  /**
+   * The room under the last picture of a strip, for the bar below; a number is pixels. Default:
+   * 80, and with `framed` as tall as that bar.
+   */
+  declare stripEnd: string | number | undefined;
 
   /**
    * Shows a rail of small pictures, the one that is looked at in its middle: a finger or the

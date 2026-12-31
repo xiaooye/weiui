@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/paged-text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated c4cf81bd78ff80a5 -->
+<!-- @generated 8fdd821a1044144f -->
 <!--
 @component
 A long text to read, a chapter at a time, as pages, as two side by side or as one scroll. The place of the reader is kept through every change of its letters or its size.
@@ -29,6 +29,7 @@ let {
   tapZones = "sides",
   line = 0,
   onPress,
+  onMiddle,
   marks,
   onMarkPress,
   hits,
@@ -38,7 +39,6 @@ let {
   paused = false,
   spoken,
   label,
-  onMiddle,
   children,
   picture,
   selection,
@@ -75,7 +75,9 @@ const binding = bindController(() =>
     get onPress() {
       return onPress;
     },
-    onMiddle: () => onMiddle?.(),
+    get onMiddle() {
+      return onMiddle;
+    },
     marks: () => marks,
     get onMarkPress() {
       return onMarkPress;

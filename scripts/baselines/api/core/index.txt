@@ -393,6 +393,7 @@ TextMark	type
 TextMarkColor	type
 TextPlace	type
 TextPlaceReason	type
+TextPress	type
 TextProgress	type
 TextSelection	type
 TextSpan	type

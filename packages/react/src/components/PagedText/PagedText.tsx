@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8144e172229bdde3
+// @generated 866a04018f450f29
 "use client";
 import {
   type PagedTextController,
@@ -9,6 +9,7 @@ import {
   type TextMark,
   type TextPlace,
   type TextPlaceReason,
+  type TextPress,
   type TextProgress,
   type TextSpan,
 } from "@weiui/core";
@@ -100,7 +101,9 @@ export interface PagedTextProps
   /** In a scroll: how far down the view the line is that is read, 0 to 1. */
   line?: number;
   /** A press on the words, with their place. Answering `true` takes it over: nothing is turned. */
-  onPress?: (place: Required<TextPlace>) => boolean;
+  onPress?: (place: Required<TextPlace>, press: TextPress) => boolean;
+  /** A press in the middle, or anywhere in a scroll. */
+  onMiddle?: (press: TextPress) => void;
   marks?: readonly TextMark[];
   /** A press on what is marked, with the mark's ID. */
   onMarkPress?: (id: string) => void;
@@ -119,8 +122,6 @@ export interface PagedTextProps
   /** What is read aloud now: the pages follow it, but for a while after the reader turned. */
   spoken?: TextSpan;
   label?: string;
-  /** A press in the middle, or anywhere in a scroll. */
-  onMiddle?: () => void;
   /** The content of its `picture` slot, or a function of what it gives that content. */
   picture?:
     | ReactNode
@@ -210,6 +211,7 @@ export const PagedText = /* @__PURE__ */ Object.assign(
       tapZones = "sides",
       line = 0,
       onPress,
+      onMiddle,
       marks,
       onMarkPress,
       hits,
@@ -219,7 +221,6 @@ export const PagedText = /* @__PURE__ */ Object.assign(
       paused = false,
       spoken,
       label,
-      onMiddle,
       picture,
       selection,
       children,
@@ -247,7 +248,7 @@ export const PagedText = /* @__PURE__ */ Object.assign(
       tapZones,
       line,
       onPress,
-      onMiddle: () => onMiddle?.(),
+      onMiddle,
       marks,
       onMarkPress,
       hits,

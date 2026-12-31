@@ -12449,6 +12449,14 @@
               "fieldName": "tapSides"
             },
             {
+              "name": "quick-tap",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Has a press answered at once: a second one right after it is a press of its own, and makes nothing larger. For who goes on by pressing.",
+              "fieldName": "quickTap"
+            },
+            {
               "name": "label",
               "type": {
                 "text": "string | undefined"
@@ -12479,6 +12487,22 @@
               },
               "description": "The room between the pictures of a strip; a number is pixels.",
               "fieldName": "stripGap"
+            },
+            {
+              "name": "strip-start",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The room over the first picture of a strip, for the bar above; a number is pixels. Default: none, and with `framed` as tall as that bar.",
+              "fieldName": "stripStart"
+            },
+            {
+              "name": "strip-end",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The room under the last picture of a strip, for the bar below; a number is pixels. Default: 80, and with `framed` as tall as that bar.",
+              "fieldName": "stripEnd"
             },
             {
               "name": "rail",
@@ -12692,6 +12716,23 @@
             },
             {
               "kind": "field",
+              "name": "quickTap",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Has a press answered at once: a second one right after it is a press of its own, and makes nothing larger. For who goes on by pressing.",
+              "attribute": "quick-tap"
+            },
+            {
+              "kind": "field",
+              "name": "onLargeChange",
+              "type": {
+                "text": "((large: boolean) => void) | undefined"
+              },
+              "description": "The picture became larger than its place, or fits it again."
+            },
+            {
+              "kind": "field",
               "name": "onPastEnd",
               "type": {
                 "text": "((way: 1 | -1) => void) | undefined"
@@ -12741,6 +12782,24 @@
               },
               "description": "The room between the pictures of a strip; a number is pixels.",
               "attribute": "strip-gap"
+            },
+            {
+              "kind": "field",
+              "name": "stripStart",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The room over the first picture of a strip, for the bar above; a number is pixels. Default: none, and with `framed` as tall as that bar.",
+              "attribute": "strip-start"
+            },
+            {
+              "kind": "field",
+              "name": "stripEnd",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "The room under the last picture of a strip, for the bar below; a number is pixels. Default: 80, and with `framed` as tall as that bar.",
+              "attribute": "strip-end"
             },
             {
               "kind": "field",
@@ -12909,6 +12968,13 @@
                 "text": "CustomEvent<{ place: ViewerPlaceNow }>"
               },
               "description": "`onPlaceChange` as an event, for a page that sets no property: dispatched on its element each time MediaViewer hands a place over, before the `onPlaceChange` set (if any) is called, with the place as the detail; it bubbles."
+            },
+            {
+              "name": "large-change",
+              "type": {
+                "text": "CustomEvent<{ large: boolean }>"
+              },
+              "description": "`onLargeChange` as an event, for a page that sets no property: dispatched on its element each time MediaViewer hands a large over, before the `onLargeChange` set (if any) is called, with the large as the detail; it bubbles."
             },
             {
               "name": "past-end",
@@ -13699,9 +13765,17 @@
               "kind": "field",
               "name": "onPress",
               "type": {
-                "text": "((place: Required<TextPlace>) => boolean) | undefined"
+                "text": "((place: Required<TextPlace>, press: TextPress) => boolean) | undefined"
               },
               "description": "A press on the words, with their place. Answering `true` takes it over: nothing is turned."
+            },
+            {
+              "kind": "field",
+              "name": "onMiddle",
+              "type": {
+                "text": "((press: TextPress) => void) | undefined"
+              },
+              "description": "A press in the middle, or anywhere in a scroll."
             },
             {
               "kind": "field",
@@ -13846,18 +13920,18 @@
               "description": "`onPastEnd` as an event, for a page that sets no property: dispatched on its element each time PagedText hands a way over, before the `onPastEnd` set (if any) is called, with the way as the detail; it bubbles."
             },
             {
+              "name": "middle-press",
+              "type": {
+                "text": "CustomEvent<{ press: TextPress }>"
+              },
+              "description": "`onMiddle` as an event, for a page that sets no property: dispatched on its element each time PagedText hands a press over, before the `onMiddle` set (if any) is called, with the press as the detail; it bubbles."
+            },
+            {
               "name": "mark-press",
               "type": {
                 "text": "CustomEvent<{ id: string }>"
               },
               "description": "`onMarkPress` as an event, for a page that sets no property: dispatched on its element each time PagedText hands a id over, before the `onMarkPress` set (if any) is called, with the id as the detail; it bubbles."
-            },
-            {
-              "name": "middle",
-              "type": {
-                "text": "CustomEvent<unknown>"
-              },
-              "description": "PagedText's `middle`, dispatched on its element; it bubbles. The detail is what Core reports with it."
             }
           ]
         }

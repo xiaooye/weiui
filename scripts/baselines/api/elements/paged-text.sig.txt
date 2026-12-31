@@ -20,10 +20,11 @@ WuiPagedTextElement.margin	margin: number | undefined
 WuiPagedTextElement.marks	marks: readonly TextMark[] | undefined
 WuiPagedTextElement.measure	measure: number
 WuiPagedTextElement.onMarkPress	onMarkPress: ((id: string) => void) | undefined
+WuiPagedTextElement.onMiddle	onMiddle: ((press: TextPress) => void) | undefined
 WuiPagedTextElement.onNeed	onNeed: ((chapter: string) => void) | undefined
 WuiPagedTextElement.onPastEnd	onPastEnd: ((way: 1 | -1) => void) | undefined
 WuiPagedTextElement.onPlaceChange	onPlaceChange: ((place: TextPlace, reason: TextPlaceReason) => void) | undefined
-WuiPagedTextElement.onPress	onPress: ((place: Required<TextPlace>) => boolean) | undefined
+WuiPagedTextElement.onPress	onPress: ((place: Required<TextPlace>, press: TextPress) => boolean) | undefined
 WuiPagedTextElement.onProgress	onProgress: ((progress: TextProgress) => void) | undefined
 WuiPagedTextElement.pace	pace: number | undefined
 WuiPagedTextElement.paused	paused: boolean
@@ -33,11 +34,11 @@ WuiPagedTextElement.tapZones	tapZones: "sides" | "forward" | "off"
 WuiPagedTextElement.turn	turn(...given: Parameters<PagedTextController["turn"]>): void
 WuiPagedTextEventMap	interface WuiPagedTextEventMap extends HTMLElementEventMap
 WuiPagedTextEventMap."mark-press"	"mark-press": CustomEvent<{ id: string; }>
+WuiPagedTextEventMap."middle-press"	"middle-press": CustomEvent<{ press: TextPress; }>
 WuiPagedTextEventMap."need-chapter"	"need-chapter": CustomEvent<{ chapter: string; }>
 WuiPagedTextEventMap."past-end"	"past-end": CustomEvent<{ way: 1 | -1; }>
 WuiPagedTextEventMap."place-change"	"place-change": CustomEvent<{ place: TextPlace; } & TextPlaceReason>
 WuiPagedTextEventMap."reading-progress"	"reading-progress": CustomEvent<{ progress: TextProgress; }>
-WuiPagedTextEventMap.middle	middle: CustomEvent<unknown>
 definePagedText	function definePagedText(): void
 internal:Family	as in elements/index.sig.txt
 internal:PagedTextController	as in core/index.sig.txt
@@ -46,6 +47,7 @@ internal:TextChapter	as in core/index.sig.txt
 internal:TextMark	as in core/index.sig.txt
 internal:TextPlace	as in core/index.sig.txt
 internal:TextPlaceReason	as in core/index.sig.txt
+internal:TextPress	as in core/index.sig.txt
 internal:TextProgress	as in core/index.sig.txt
 internal:TextSpan	as in core/index.sig.txt
 internal:WuiElement	as in elements/index.sig.txt

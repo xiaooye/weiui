@@ -1492,6 +1492,7 @@ MediaViewerOptions.layout	layout?: Live<MediaViewerLayout | undefined>
 MediaViewerOptions.onAtChange	onAtChange?: (at: number) => void
 MediaViewerOptions.onChromeChange	onChromeChange?: (chrome: boolean) => void
 MediaViewerOptions.onClose	onClose?: () => void
+MediaViewerOptions.onLargeChange	onLargeChange?: (large: boolean) => void
 MediaViewerOptions.onOverviewChange	onOverviewChange?: (overview: boolean) => void
 MediaViewerOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 MediaViewerOptions.onPlaceChange	onPlaceChange?: (place: ViewerPlaceNow) => void
@@ -1504,6 +1505,7 @@ MediaViewerOptions.panes	panes?: Live<MediaViewerPanes | undefined>
 MediaViewerOptions.paused	paused?: Live<boolean | undefined>
 MediaViewerOptions.playing	playing?: () => boolean | undefined
 MediaViewerOptions.preload	preload?: Live<number | undefined>
+MediaViewerOptions.quickTap	quickTap?: Live<boolean | undefined>
 MediaViewerOptions.rtl	rtl?: Live<boolean | undefined>
 MediaViewerOptions.scale	scale?: () => number | undefined
 MediaViewerOptions.stripSpeed	stripSpeed?: Live<number | undefined>
@@ -1773,11 +1775,11 @@ PagedTextOptions.margin	margin?: Live<number | undefined>
 PagedTextOptions.marks	marks?: Live<readonly TextMark[] | undefined>
 PagedTextOptions.measure	measure?: Live<number | undefined>
 PagedTextOptions.onMarkPress	onMarkPress?: (id: string) => void
-PagedTextOptions.onMiddle	onMiddle?: () => void
+PagedTextOptions.onMiddle	onMiddle?: (press: TextPress) => void
 PagedTextOptions.onNeed	onNeed?: (chapter: string) => void
 PagedTextOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 PagedTextOptions.onPlaceChange	onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void
-PagedTextOptions.onPress	onPress?: (place: Required<TextPlace>) => boolean | undefined
+PagedTextOptions.onPress	onPress?: (place: Required<TextPlace>, press: TextPress) => boolean | undefined
 PagedTextOptions.onProgress	onProgress?: (progress: TextProgress) => void
 PagedTextOptions.pace	pace?: Live<number | undefined>
 PagedTextOptions.paused	paused?: Live<boolean | undefined>
@@ -1788,6 +1790,7 @@ PagedTextState	interface PagedTextState
 PagedTextState.chapter	chapter: number
 PagedTextState.from	from: number
 PagedTextState.selection	selection: TextSelection | undefined
+PagedTextState.to	to: number
 PagedTextStrings	interface PagedTextStrings
 PagedTextStrings.label	readonly label: string
 PagedTextStrings.loading	readonly loading: string
@@ -2493,6 +2496,10 @@ TextPlace.block	block?: string
 TextPlace.chapter	chapter: string
 TextPlace.offset	offset?: number
 TextPlaceReason	type TextPlaceReason = "hand" | "auto" | "voice" | "goTo" | "layout"
+TextPress	interface TextPress
+TextPress.pointer	pointer: string
+TextPress.x	x: number
+TextPress.y	y: number
 TextProgress	interface TextProgress
 TextProgress.chapter	chapter: string
 TextProgress.index	index: number

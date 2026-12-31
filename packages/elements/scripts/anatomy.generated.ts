@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 522f7898d6828fb7
+// @generated 7b23fce1c19f5a6f
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -1664,10 +1664,13 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       chromeDelay: "chrome-delay",
       apart: "apart",
       tapSides: "tap-sides",
+      quickTap: "quick-tap",
       label: "label",
       ambient: "ambient",
       framed: "framed",
       stripGap: "strip-gap",
+      stripStart: "strip-start",
+      stripEnd: "strip-end",
       rail: "rail",
       scrubber: "scrubber",
       pages: "pages",
@@ -1683,7 +1686,15 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       defaultPlaying: "playing",
       defaultChrome: "chrome",
     },
-    properties: ["items", "onPlaceChange", "onTap", "onPastEnd", "origin", "content"],
+    properties: [
+      "items",
+      "onPlaceChange",
+      "onTap",
+      "onLargeChange",
+      "onPastEnd",
+      "origin",
+      "content",
+    ],
     parts: {},
   },
   Menu: {
@@ -1859,6 +1870,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       "onNeed",
       "onPastEnd",
       "onPress",
+      "onMiddle",
       "marks",
       "onMarkPress",
       "hits",

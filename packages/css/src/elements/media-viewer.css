@@ -187,7 +187,11 @@
       var(--wui-media-viewer-scale, 1)
     );
     margin-inline: auto;
-    padding-block-end: var(--wui-media-viewer-end, 5rem);
+    padding-block: var(--wui-media-viewer-start, 0px) var(--wui-media-viewer-end, 5rem);
+  }
+  .wui-media-viewer--framed .wui-media-viewer__column {
+    padding-block: var(--wui-media-viewer-start, var(--wui-media-viewer-head, 0px))
+      var(--wui-media-viewer-end, var(--wui-media-viewer-foot, 5rem));
   }
   .wui-media-viewer[data-layout="strip"] .wui-media-viewer__frame {
     inline-size: 100%;

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated ad1780f1c99bf11a
+// @generated 43978450288ae3f0
 import {
   createMediaViewerController,
   cssLength,
@@ -105,6 +105,13 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
      * takes it over.
      */
     onTap: { type: Function as PropType<(x: number, y: number) => boolean> },
+    /**
+     * Has a press answered at once: a second one right after it is a press of its own, and makes
+     * nothing larger. For who goes on by pressing.
+     */
+    quickTap: Boolean,
+    /** The picture became larger than its place, or fits it again. */
+    onLargeChange: { type: Function as PropType<(large: boolean) => void> },
     /** A turn past the last picture (1), or before the first (-1): another chapter. */
     onPastEnd: { type: Function as PropType<(way: 1 | -1) => void> },
     /** The element a picture was opened from, which it comes out of and goes back into. */
@@ -123,6 +130,16 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
     framed: Boolean,
     /** The room between the pictures of a strip; a number is pixels. */
     stripGap: { type: [Number, String] as PropType<string | number> },
+    /**
+     * The room over the first picture of a strip, for the bar above; a number is pixels. Default:
+     * none, and with `framed` as tall as that bar.
+     */
+    stripStart: { type: [Number, String] as PropType<string | number> },
+    /**
+     * The room under the last picture of a strip, for the bar below; a number is pixels. Default:
+     * 80, and with `framed` as tall as that bar.
+     */
+    stripEnd: { type: [Number, String] as PropType<string | number> },
     /**
      * Shows a rail of small pictures, the one that is looked at in its middle: a finger or the
      * wheel goes along all of them.
@@ -393,6 +410,10 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
         get onTap() {
           return props.onTap;
         },
+        quickTap: () => props.quickTap,
+        get onLargeChange() {
+          return props.onLargeChange;
+        },
         onClose: listens("close") ? () => emit("close") : undefined,
         get onPastEnd() {
           return props.onPastEnd;
@@ -446,7 +467,11 @@ const MediaViewerComponent = /* @__PURE__ */ defineComponent({
               attrs.class,
             ],
           },
-          { "--wui-media-viewer-row-gap": cssLength(props.stripGap) },
+          {
+            "--wui-media-viewer-row-gap": cssLength(props.stripGap),
+            "--wui-media-viewer-start": cssLength(props.stripStart),
+            "--wui-media-viewer-end": cssLength(props.stripEnd),
+          },
         ),
         [
           h(

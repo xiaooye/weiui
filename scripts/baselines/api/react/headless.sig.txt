@@ -570,6 +570,7 @@ UseMediaViewerOptions.layout	layout?: MediaViewerLayout
 UseMediaViewerOptions.onAtChange	onAtChange?: (at: number) => void
 UseMediaViewerOptions.onChromeChange	onChromeChange?: (chrome: boolean) => void
 UseMediaViewerOptions.onClose	onClose?: () => void
+UseMediaViewerOptions.onLargeChange	onLargeChange?: (large: boolean) => void
 UseMediaViewerOptions.onOverviewChange	onOverviewChange?: (overview: boolean) => void
 UseMediaViewerOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 UseMediaViewerOptions.onPlaceChange	onPlaceChange?: (place: ViewerPlaceNow) => void
@@ -582,6 +583,7 @@ UseMediaViewerOptions.panes	panes?: MediaViewerPanes
 UseMediaViewerOptions.paused	paused?: boolean
 UseMediaViewerOptions.playing	playing?: boolean
 UseMediaViewerOptions.preload	preload?: number
+UseMediaViewerOptions.quickTap	quickTap?: boolean
 UseMediaViewerOptions.rtl	rtl?: boolean
 UseMediaViewerOptions.scale	scale?: number
 UseMediaViewerOptions.stripSpeed	stripSpeed?: number
@@ -628,11 +630,11 @@ UsePagedTextOptions.margin	margin?: number
 UsePagedTextOptions.marks	marks?: readonly TextMark[]
 UsePagedTextOptions.measure	measure?: number
 UsePagedTextOptions.onMarkPress	onMarkPress?: (id: string) => void
-UsePagedTextOptions.onMiddle	onMiddle?: () => void
+UsePagedTextOptions.onMiddle	onMiddle?: (press: TextPress) => void
 UsePagedTextOptions.onNeed	onNeed?: (chapter: string) => void
 UsePagedTextOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 UsePagedTextOptions.onPlaceChange	onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void
-UsePagedTextOptions.onPress	onPress?: (place: Required<TextPlace>) => boolean | undefined
+UsePagedTextOptions.onPress	onPress?: (place: Required<TextPlace>, press: TextPress) => boolean | undefined
 UsePagedTextOptions.onProgress	onProgress?: (progress: TextProgress) => void
 UsePagedTextOptions.pace	pace?: number
 UsePagedTextOptions.paused	paused?: boolean
@@ -1113,6 +1115,7 @@ internal:TextDirection	as in core/index.sig.txt
 internal:TextMark	as in core/index.sig.txt
 internal:TextPlace	as in core/index.sig.txt
 internal:TextPlaceReason	as in core/index.sig.txt
+internal:TextPress	as in core/index.sig.txt
 internal:TextProgress	as in core/index.sig.txt
 internal:TextSpan	as in core/index.sig.txt
 internal:TextareaController	as in core/index.sig.txt

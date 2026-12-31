@@ -171,6 +171,13 @@ export interface MediaViewerOptions extends LocalizedOptions<MediaViewerStrings>
    * it over.
    */
   onTap?: (x: number, y: number) => boolean | undefined;
+  /**
+   * Has a press answered at once: a second one right after it is a press of its own, and makes
+   * nothing larger. For who goes on by pressing.
+   */
+  quickTap?: Live<boolean | undefined>;
+  /** The picture became larger than its place, or fits it again. */
+  onLargeChange?: (large: boolean) => void;
   /** It was pulled away, closed by its button or by Escape, and is back where it came from. */
   onClose?: () => void;
   /** A turn past the last picture (1), or before the first (-1): another chapter. */
@@ -527,6 +534,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     const large = isLarge();
     if (large !== store.getState().large) {
       updateStore(store, { large });
+      options.onLargeChange?.(large);
       if (live(options.chromeDelay)) setChrome(!large);
     }
   };
@@ -643,6 +651,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     const next = sheetOf(at);
     const left = getAt();
     read = { at, pane: to_ };
+    stripAt = at;
     if (options.at?.() === undefined) updateStore(store, { at });
     options.onAtChange?.(at);
     if (next !== before && getAt() !== left) {
@@ -654,7 +663,8 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       }
       rest();
     }
-    if (!isStrip()) tell();
+    // An owner that holds it says so with the next render: told then.
+    if (!isStrip() && getAt() === at) tell();
     near = Math.abs(next - before) <= 1;
     draw(near);
     wind();
@@ -924,6 +934,10 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
   const press = (event: PointerEvent, twice: (point: Point) => void) => {
     clearTimeout(wait);
     const point = { x: event.clientX, y: event.clientY };
+    if (live(options.quickTap)) {
+      tap(point);
+      return;
+    }
     if (event.timeStamp - pressed < SECOND) {
       pressed = Number.NEGATIVE_INFINITY;
       twice(point);
@@ -1092,7 +1106,11 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
         : undefined;
     },
     step: () => stepStrip(1),
-    begins: () => standStrip(),
+    begins: () => {
+      putAt = undefined;
+      seek();
+      standStrip();
+    },
     isComing: () => {
       const strip = find("stage");
       return isCalm() && !!strip && strip.scrollTop + strip.clientHeight < strip.scrollHeight - 2;
@@ -1234,7 +1252,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
         index,
         pane: getPane(),
         panes: paneCount(index),
-        share: isStrip() ? round(share * 100) / 100 : 0,
+        share: isStrip() ? Math.round(share * 1e4) / 1e4 : 0,
       }
     );
   };
@@ -1255,12 +1273,46 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
   let share = clamp(options.defaultPlace?.share ?? 0, 0, 1);
   /** Whether the reader was sent to a share of the picture, and not to its top. */
   let sentShare = options.defaultPlace?.share !== undefined;
+  /** The picture the strip was last at, by a scroll or because it was sent there. */
+  let stripAt = startAt(options);
+  /** Where it was put, as long as nobody scrolled on: that says nothing of what is read. */
+  let putAt: number | undefined;
+  const isAtEnd = (strip: HTMLElement) =>
+    strip.scrollTop > 0 && strip.scrollTop + strip.clientHeight >= strip.scrollHeight - 2;
+  /** The picture at the line, by the heights of all: those that are not laid out have theirs too. */
+  const indexAtLine = (strip: HTMLElement): number => {
+    const items = getItems();
+    if (isAtEnd(strip)) return items.length - 1;
+    const column = find("column");
+    const view = root?.ownerDocument.defaultView;
+    if (!column || !view) return getAt();
+    const frame = column.querySelector<HTMLElement>(part("frame"));
+    const gap = frame ? Number.parseFloat(view.getComputedStyle(frame).marginBottom) || 0 : 0;
+    const start = Number.parseFloat(view.getComputedStyle(column).paddingTop) || 0;
+    const top = column.getBoundingClientRect().top - strip.getBoundingClientRect().top + start;
+    let left = strip.clientHeight * LINE - top;
+    for (const [index, item] of items.entries()) {
+      left -= column.offsetWidth / ratioOf(item) + gap;
+      if (left <= 0) return index;
+    }
+    return items.length - 1;
+  };
+  /** Goes to what the scroll stands at: far off as well, where no picture was laid out. */
+  const seek = () => {
+    const strip = find("stage");
+    if (!strip || !isStrip() || sent || putAt === strip.scrollTop) return;
+    putAt = undefined;
+    const index = indexAtLine(strip);
+    if (index !== getAt()) goTo(index, true);
+  };
   const standStrip = () => {
     const strip = find("stage");
     const frame = frameAt(getAt());
     if (!strip || !frame || !isStrip()) return;
     const top = frame.getBoundingClientRect().top - strip.getBoundingClientRect().top;
-    share = clamp((strip.clientHeight * LINE - top) / Math.max(1, frame.offsetHeight), 0, 1);
+    const last = getAt() === getItems().length - 1 && isAtEnd(strip);
+    const far = (strip.clientHeight * LINE - top) / Math.max(1, frame.offsetHeight);
+    share = last ? 1 : clamp(far, 0, 1);
     tell();
   };
   let resting: ReturnType<typeof setTimeout> | undefined;
@@ -1270,6 +1322,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     clearTimeout(resting);
     resting = setTimeout(() => {
       resting = undefined;
+      seek();
       standStrip();
     }, 120);
   };
@@ -1277,9 +1330,14 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     const strip = find("stage");
     const frame = frameAt(getAt());
     if (!strip || !frame) return;
+    const column = find("column");
+    const face = column && root?.ownerDocument.defaultView?.getComputedStyle(column);
+    // Below what is kept free for the bar over it.
+    const start = Number.parseFloat(face?.paddingTop ?? "") || 0;
     strip.scrollTop = keep
       ? frame.offsetTop + frame.offsetHeight * share - strip.clientHeight * LINE
-      : frame.offsetTop;
+      : frame.offsetTop - start;
+    putAt = strip.scrollTop;
   };
   const watchStrip = () => {
     lines?.disconnect();
@@ -1289,13 +1347,13 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     if (!isStrip() || !strip || !Observer) return;
     lines = new Observer(
       (entries) => {
-        const seen = entries.filter((entry) => entry.isIntersecting).at(-1);
-        const index = Number((seen?.target as HTMLElement | undefined)?.dataset.index);
-        if (seen && !sent && index !== getAt()) goTo(index, true);
+        if (entries.some((entry) => entry.isIntersecting)) seek();
       },
       { root: strip, rootMargin: `-${LINE * 100}% 0px -${99 - LINE * 100}% 0px` },
     );
-    for (const frame of root?.querySelectorAll(part("frame")) ?? []) lines.observe(frame);
+    // The room of the others as well: a scroll bar goes there at once.
+    for (const place of strip.querySelectorAll(`${part("frame")}, ${part("space")}`))
+      lines.observe(place);
   };
   const stripFrom = () => Math.max(0, Math.floor((getAt() - STRIP) / STEP) * STEP);
   const stripTo = () => Math.min(getItems().length, stripFrom() + 2 * STRIP + STEP);
@@ -1537,6 +1595,13 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       }
       if (isStrip()) {
         rest();
+        // The owner went elsewhere, or did not go along with a scroll.
+        if (!sent && getAt() !== stripAt) {
+          sent = true;
+          sentShare = false;
+          share = 0;
+        }
+        stripAt = getAt();
         if (sent) {
           drift.stop();
           toPicture(sentShare);
@@ -1547,7 +1612,8 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
           if (strip && frame) strip.scrollTop += frame.getBoundingClientRect().top - held.top;
         }
         held = undefined;
-        if (sent) standStrip();
+        // Sent there, or come to rest where nothing was laid out before.
+        if (sent || resting === undefined) standStrip();
         sent = false;
         watchStrip();
         drift.update();
@@ -1557,6 +1623,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
         if (settled !== sheetOf(getAt()) || !isLarge()) rest();
         draw(near);
         dress();
+        tell();
       }
       wind();
     },
@@ -1581,15 +1648,16 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
     getPages: () => {
       const at = getAt();
       const preload = getPreload();
-      // So many views above and below, however low the pictures are; two of them in any case.
-      const room = (preload + 1) * (stage.height || 900);
+      // What is in view whatever part of the picture the line is at, and so many views beyond.
+      const view = stage.height || 900;
+      const room = preload * view;
       const column = stripWidth || 700;
       const close = new Set([at]);
       for (const way of [-1, 1]) {
-        let far = way < 0 ? 0 : -(stage.height || 900);
+        let far = -(way < 0 ? LINE : 1 - LINE) * view;
         for (let index = at + way; index >= stripFrom() && index < stripTo(); index += way) {
           const item = getItems()[index];
-          if (!item || (far > room && Math.abs(index - at) > preload)) break;
+          if (!item || (far >= room && Math.abs(index - at) > preload)) break;
           close.add(index);
           far += column / ratioOf(item);
         }
@@ -1802,7 +1870,7 @@ export function createMediaViewerController(options: MediaViewerOptions): MediaV
       return {
         attributes: { ...semanticPart(COMPONENT, "space"), "aria-hidden": true },
         style: {
-          "--wui-media-viewer-tall": round(tall * 100) / 100,
+          "--wui-media-viewer-tall": Math.round(tall * 1e4) / 1e4,
           "--wui-media-viewer-count": pages.length,
         },
       };

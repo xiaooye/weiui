@@ -6,6 +6,7 @@ import {
   type TextMark,
   type TextPlace,
   type TextPlaceReason,
+  type TextPress,
   type TextProgress,
   type TextSpan,
 } from "@weiui/core";
@@ -41,8 +42,8 @@ export interface UsePagedTextOptions {
   /** In a scroll: how far down the view the line is that is read, 0 to 1. @default 0 */
   line?: number;
   /** A press on the words, with their place. Answering `true` takes it over. */
-  onPress?: (place: Required<TextPlace>) => boolean | undefined;
-  onMiddle?: () => void;
+  onPress?: (place: Required<TextPlace>, press: TextPress) => boolean | undefined;
+  onMiddle?: (press: TextPress) => void;
   marks?: readonly TextMark[];
   onMarkPress?: (id: string) => void;
   hits?: readonly TextSpan[];
@@ -88,7 +89,7 @@ export function usePagedText(options: UsePagedTextOptions): PagedTextController 
       get onPress() {
         return latest.current.onPress;
       },
-      onMiddle: () => latest.current.onMiddle?.(),
+      onMiddle: (press) => latest.current.onMiddle?.(press),
       marks: () => latest.current.marks,
       // Read as it is now: whether there is one decides whose a press on a mark is.
       get onMarkPress() {

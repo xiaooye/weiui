@@ -109,6 +109,8 @@ export const mediaViewer = blueprint({
     defaultPlace: asProp(),
     onPlaceChange: asProp({ event: "place-change" }),
     onTap: asProp(),
+    quickTap: asProp(),
+    onLargeChange: asProp({ event: "large-change" }),
     // Only a viewer whose owner listens can be pulled away.
     onClose: from(ifElse(listens("close"), emit("close"), none)),
     onPastEnd: asProp({ event: "past-end" }),
@@ -128,7 +130,11 @@ export const mediaViewer = blueprint({
         "dark",
         { class: "wui-media-viewer--framed", when: prop("framed") },
       ],
-      style: { "--wui-media-viewer-row-gap": core("cssLength", prop("stripGap")) },
+      style: {
+        "--wui-media-viewer-row-gap": core("cssLength", prop("stripGap")),
+        "--wui-media-viewer-start": core("cssLength", prop("stripStart")),
+        "--wui-media-viewer-end": core("cssLength", prop("stripEnd")),
+      },
       events: ["close"],
       props: {
         ambient: {
@@ -144,6 +150,16 @@ export const mediaViewer = blueprint({
         stripGap: {
           type: "string | number",
           description: "The room between the pictures of a strip; a number is pixels.",
+        },
+        stripStart: {
+          type: "string | number",
+          description:
+            "The room over the first picture of a strip, for the bar above; a number is pixels. Default: none, and with `framed` as tall as that bar.",
+        },
+        stripEnd: {
+          type: "string | number",
+          description:
+            "The room under the last picture of a strip, for the bar below; a number is pixels. Default: 80, and with `framed` as tall as that bar.",
         },
         rail: {
           type: "boolean",

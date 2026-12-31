@@ -1,11 +1,12 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated e894a4de4c62ad8b
+// @generated c892277ac911f3a9
 import type {
   PagedTextLayout,
   TextChapter,
   TextMark,
   TextPlace,
   TextPlaceReason,
+  TextPress,
   TextProgress,
   TextSelection,
   TextSpan,
@@ -37,6 +38,7 @@ export interface PagedTextProps
     | "tapZones"
     | "line"
     | "onPress"
+    | "onMiddle"
     | "marks"
     | "onMarkPress"
     | "hits"
@@ -46,7 +48,6 @@ export interface PagedTextProps
     | "paused"
     | "spoken"
     | "label"
-    | "onMiddle"
     | "picture"
     | "selection"
   > {
@@ -78,7 +79,9 @@ export interface PagedTextProps
   /** In a scroll: how far down the view the line is that is read, 0 to 1. */
   line?: number;
   /** A press on the words, with their place. Answering `true` takes it over: nothing is turned. */
-  onPress?: (place: Required<TextPlace>) => boolean;
+  onPress?: (place: Required<TextPlace>, press: TextPress) => boolean;
+  /** A press in the middle, or anywhere in a scroll. */
+  onMiddle?: (press: TextPress) => void;
   marks?: readonly TextMark[];
   /** A press on what is marked, with the mark's ID. */
   onMarkPress?: (id: string) => void;
@@ -97,7 +100,6 @@ export interface PagedTextProps
   /** What is read aloud now: the pages follow it, but for a while after the reader turned. */
   spoken?: TextSpan;
   label?: string;
-  onMiddle?: () => void;
   /** The content. */
   children?: Snippet<
     [

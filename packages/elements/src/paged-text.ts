@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/paged-text.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 22485981fc2d0a08
+// @generated 75913a3277365c7c
 import {
   type PagedTextController,
   type PagedTextLayout,
@@ -8,6 +8,7 @@ import {
   type TextMark,
   type TextPlace,
   type TextPlaceReason,
+  type TextPress,
   type TextProgress,
   type TextSpan,
 } from "@weiui/core";
@@ -56,16 +57,17 @@ export interface WuiPagedTextEventMap extends HTMLElementEventMap {
    */
   "past-end": CustomEvent<{ way: 1 | -1 }>;
   /**
+   * `onMiddle` as an event, for a page that sets no property: dispatched on its element each time
+   * PagedText hands a press over, before the `onMiddle` set (if any) is called, with the press as
+   * the detail; it bubbles.
+   */
+  "middle-press": CustomEvent<{ press: TextPress }>;
+  /**
    * `onMarkPress` as an event, for a page that sets no property: dispatched on its element each
    * time PagedText hands a id over, before the `onMarkPress` set (if any) is called, with the id
    * as the detail; it bubbles.
    */
   "mark-press": CustomEvent<{ id: string }>;
-  /**
-   * PagedText's `middle`, dispatched on its element; it bubbles. The detail is what Core reports
-   * with it.
-   */
-  middle: CustomEvent<unknown>;
 }
 
 /** PagedText's plan, compiled: its parts, its models and its controller. */
@@ -540,6 +542,7 @@ const family: Family = {
       tapZones: [2, "sides"],
       line: [4, 0],
       onPress: [16],
+      onMiddle: [16],
       marks: [24],
       onMarkPress: [16],
       hits: [24],
@@ -659,7 +662,13 @@ const family: Family = {
       get onPress() {
         return x.p("onPress");
       },
-      onMiddle: (d?: unknown) => x.emit("middle", d),
+      get onMiddle() {
+        const given = x.p("onMiddle") as ((...args: unknown[]) => unknown) | undefined;
+        return (press: unknown) => {
+          x.emit("middle-press", { press });
+          return given?.(press);
+        };
+      },
       marks: () => x.p("marks"),
       get onMarkPress() {
         const given = x.p("onMarkPress") as ((...args: unknown[]) => unknown) | undefined;
@@ -728,7 +737,10 @@ export class WuiPagedTextElement extends WuiElement<WuiPagedTextEventMap> {
   declare line: number;
 
   /** A press on the words, with their place. Answering `true` takes it over: nothing is turned. */
-  declare onPress: ((place: Required<TextPlace>) => boolean) | undefined;
+  declare onPress: ((place: Required<TextPlace>, press: TextPress) => boolean) | undefined;
+
+  /** A press in the middle, or anywhere in a scroll. */
+  declare onMiddle: ((press: TextPress) => void) | undefined;
 
   declare marks: readonly TextMark[] | undefined;
 

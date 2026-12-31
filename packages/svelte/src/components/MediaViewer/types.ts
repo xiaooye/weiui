@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2ba49ab6eada6f66
+// @generated 1cd3ee042abbadbe
 import type {
   MediaViewerItem,
   MediaViewerLayout,
@@ -45,12 +45,16 @@ export interface MediaViewerProps
     | "onPlaceChange"
     | "tapSides"
     | "onTap"
+    | "quickTap"
+    | "onLargeChange"
     | "onPastEnd"
     | "origin"
     | "label"
     | "ambient"
     | "framed"
     | "stripGap"
+    | "stripStart"
+    | "stripEnd"
     | "rail"
     | "scrubber"
     | "pages"
@@ -147,6 +151,13 @@ export interface MediaViewerProps
    * takes it over.
    */
   onTap?: (x: number, y: number) => boolean;
+  /**
+   * Has a press answered at once: a second one right after it is a press of its own, and makes
+   * nothing larger. For who goes on by pressing.
+   */
+  quickTap?: boolean;
+  /** The picture became larger than its place, or fits it again. */
+  onLargeChange?: (large: boolean) => void;
   /** A turn past the last picture (1), or before the first (-1): another chapter. */
   onPastEnd?: (way: 1 | -1) => void;
   /** The element a picture was opened from, which it comes out of and goes back into. */
@@ -165,6 +176,16 @@ export interface MediaViewerProps
   framed?: boolean;
   /** The room between the pictures of a strip; a number is pixels. */
   stripGap?: string | number;
+  /**
+   * The room over the first picture of a strip, for the bar above; a number is pixels. Default:
+   * none, and with `framed` as tall as that bar.
+   */
+  stripStart?: string | number;
+  /**
+   * The room under the last picture of a strip, for the bar below; a number is pixels. Default:
+   * 80, and with `framed` as tall as that bar.
+   */
+  stripEnd?: string | number;
   /**
    * Shows a rail of small pictures, the one that is looked at in its middle: a finger or the
    * wheel goes along all of them.

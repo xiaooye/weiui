@@ -100,6 +100,14 @@ export interface TextProgress {
   share: number;
   left: number;
 }
+/** Where and with what the reader pressed. */
+export interface TextPress {
+  /** A share of the width and of the height of the view, 0 to 1. */
+  x: number;
+  y: number;
+  /** `mouse`, `touch` or `pen`. */
+  pointer: string;
+}
 /** `page`: one at a time. `spread`: two side by side where there is room. `scroll`: no pages. */
 export type PagedTextLayout = "page" | "spread" | "scroll";
 
@@ -108,6 +116,8 @@ export interface PagedTextState {
   chapter: number;
   /** In a scroll: the first that is on the page. Those left behind go once it rests. */
   from: number;
+  /** And the last, exclusive: more of them where they are short. */
+  to: number;
   selection: TextSelection | undefined;
 }
 
@@ -142,9 +152,9 @@ export interface PagedTextOptions extends LocalizedOptions<PagedTextStrings> {
   /** In a scroll: how far down the view the line is that is read, 0 to 1. @default 0 */
   line?: Live<number | undefined>;
   /** A press on the words, with their place. Answering `true` takes it over: nothing is turned. */
-  onPress?: (place: Required<TextPlace>) => boolean | undefined;
+  onPress?: (place: Required<TextPlace>, press: TextPress) => boolean | undefined;
   /** A press in the middle, or anywhere in a scroll. */
-  onMiddle?: () => void;
+  onMiddle?: (press: TextPress) => void;
   marks?: Live<readonly TextMark[] | undefined>;
   /** A press on what is marked, with the mark's ID. */
   onMarkPress?: (id: string) => void;
@@ -247,6 +257,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
   const store = createStore<PagedTextState>({
     chapter: Math.max(0, options.defaultPlace ? indexOf(options.defaultPlace.chapter) : 0),
     from: Math.max(0, (options.defaultPlace ? indexOf(options.defaultPlace.chapter) : 0) - 1),
+    to: (options.defaultPlace ? Math.max(0, indexOf(options.defaultPlace.chapter)) : 0) + 2,
     selection: undefined,
   });
   const isScroll = () => live(options.layout) === "scroll";
@@ -403,16 +414,40 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     const share = clamp(live(options.line) ?? 0, 0, 1);
     return (box?.getBoundingClientRect().top ?? 0) + share * (box?.clientHeight ?? 0);
   };
+  /** Whether a chapter stands there with its text: asked of the page, which may be behind the data. */
+  const hasText = (index: number) => {
+    const content = contentOf(index);
+    return content !== undefined && content.querySelector(part("block")) !== null;
+  };
+  /** Whether a scroll is at the end of all there is. */
+  const isAtEnd = () => {
+    const box = isScroll() ? find("stage") : undefined;
+    const last = getAll().length - 1;
+    return (
+      box !== undefined &&
+      box.scrollTop > 1 &&
+      box.scrollTop + box.clientHeight >= box.scrollHeight - 2 &&
+      hasText(last)
+    );
+  };
   /** The first sign that is read from the edge of the view on: a few looks at the page. */
-  const placeNow = (page_ = page): TextPlace | undefined => {
-    const chapter = getAll()[at];
-    const content = contentOf(at);
+  const placeNow = (page_ = page, of = at): TextPlace | undefined => {
+    const chapter = getAll()[of];
+    const content = contentOf(of);
     if (!chapter || !content) return undefined;
     const blocks = blocksOf(content);
     if (blocks.length === 0) return { chapter: chapter.id };
     // All the way up, its name is what is read.
-    if (isScroll() && at === mountedFrom() && (find("stage")?.scrollTop ?? 0) <= 1)
+    if (isScroll() && of === mountedFrom() && (find("stage")?.scrollTop ?? 0) <= 1)
       return { chapter: chapter.id };
+    // All the way down, its last letter is.
+    const end = blocks.at(-1);
+    if (end?.dataset.block && of === getAll().length - 1 && isAtEnd())
+      return {
+        chapter: chapter.id,
+        block: end.dataset.block,
+        offset: Math.max(0, (end.textContent?.length ?? 0) - 1),
+      };
     const edge = isScroll()
       ? edgeOf() + 2
       : content.getBoundingClientRect().left + page_ * view.width - 1;
@@ -466,18 +501,22 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
   let told = "";
   /** What the reader, or what moves by itself, did last. */
   let why: TextPlaceReason = "goTo";
+  let toldPlace = "";
   const tell = (reason = why) => {
     const progress = getProgress();
     if (!progress || !place) return;
     const news = JSON.stringify([place, progress]);
     if (news === told) return;
     told = news;
+    toldPlace = JSON.stringify(place);
     options.onPlaceChange?.(place, reason);
     options.onProgress?.(progress);
   };
   const asked = new Set<string>();
   const need = () => {
-    for (const chapter of [getAll()[at], getAll()[at + 1], getAll()[at - 1]]) {
+    const { to } = store.getState();
+    const more = isScroll() ? getAll().slice(Math.min(at + 2, to), to) : [];
+    for (const chapter of [getAll()[at], getAll()[at + 1], getAll()[at - 1], ...more]) {
       if (!chapter) continue;
       if (chapter.blocks || chapter.failed) asked.delete(chapter.id);
       else if (!asked.has(chapter.id)) {
@@ -489,10 +528,41 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
 
   /* Coming to rest. */
   let resting: ReturnType<typeof setTimeout> | undefined;
-  const mount = () => {
-    const from = Math.max(0, at - 1);
+  /**
+   * Which chapters are on the page: those beside the one that is read, and of a scroll so many more
+   * that there is a view of text above and below. `rests`: only then something changes above.
+   */
+  const mount = (rests = true) => {
     const state = store.getState();
-    if (state.chapter !== at || state.from !== from) updateStore(store, { chapter: at, from });
+    const count = getAll().length;
+    let from = rests ? Math.max(0, at - 1) : Math.min(state.from, Math.max(0, at - 1));
+    let to = Math.min(count, at + 2);
+    const box = isScroll() ? find("stage") : undefined;
+    if (box) {
+      const view = box.clientHeight;
+      const heightOf = (index: number) => elementOf(index)?.offsetHeight ?? 0;
+      // Those that are there stay while they are of use; one more comes once the last has its text.
+      let below = box.scrollHeight - box.scrollTop - view;
+      let last = Math.max(to, Math.min(count, state.to));
+      while (rests && last > to && below - heightOf(last - 1) > 2 * view) {
+        below -= heightOf(last - 1);
+        last -= 1;
+      }
+      to = last;
+      if (below < view && to < count && getAll()[to - 1]?.blocks && elementOf(to - 1)) to += 1;
+      if (rests) {
+        let above = box.scrollTop;
+        let first = Math.min(from, state.from);
+        while (first < from && above - heightOf(first) > 2 * view) {
+          above -= heightOf(first);
+          first += 1;
+        }
+        from = first;
+        if (above < view && from > 0 && getAll()[from]?.blocks && elementOf(from)) from -= 1;
+      }
+    }
+    if (state.chapter !== at || state.from !== from || state.to !== to)
+      updateStore(store, { chapter: at, from, to });
   };
   /** In a scroll: how far the line of the place is cut off at the top of the view, in pixels. */
   let lead = 0;
@@ -558,9 +628,36 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     const block = of.block === undefined ? undefined : content && blockIn(content, of.block);
     return block ? boxAt(block, of.offset).top : elementOf(index)?.getBoundingClientRect().top;
   };
+  /** The chapter at the line of a scroll, of those on the page. */
+  const chapterAtLine = () => {
+    if (isAtEnd()) return getAll().length - 1;
+    const edge = edgeOf() + 1;
+    const { to } = store.getState();
+    let index = mountedFrom();
+    for (let each = index; each < to; each += 1) {
+      const box = elementOf(each)?.getBoundingClientRect();
+      if (!box) continue;
+      index = each;
+      if (box.bottom > edge) break;
+    }
+    return index;
+  };
+  /** Whether the page stands as a scroll: it still has its columns as another layout is asked for. */
+  let stands: boolean | undefined;
   const note = () => {
-    if (!root || !isScroll() || sent || held) return;
-    const now = placeNow();
+    if (!root || !isScroll() || stands !== true || sent || held) return;
+    let index = chapterAtLine();
+    let now: TextPlace | undefined;
+    if (hasText(index)) now = placeNow(page, index);
+    else {
+      // One that is still on its way becomes taller itself: what holds is the text after it.
+      const { to } = store.getState();
+      const from = index;
+      for (index += 1; index < to && !hasText(index); ) index += 1;
+      if (!hasText(index)) index = from - 1;
+      const chapter = getAll()[index];
+      now = chapter && { chapter: chapter.id };
+    }
     if (!now) return;
     const of = { chapter: now.chapter, block: now.block, offset: now.offset ?? 0 };
     const top = topOf(of);
@@ -579,6 +676,12 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
   let laid = "";
   const relayout = (sizedOnly = false) => {
     if (!root) return;
+    if (stands !== undefined && stands !== isScroll()) {
+      sent ??= "place";
+      lead = 0;
+      held = undefined;
+    }
+    stands = isScroll();
     const first = getAll()[at];
     if (!place && first) place = { chapter: first.id };
     if (isScroll()) {
@@ -609,11 +712,20 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     }
     held = undefined;
     drift.update();
-    const reason = sent ? why : "layout";
+    // The reader moved, and is told of now: it was not the letters that did.
+    const moved = place !== undefined && JSON.stringify(place) !== toldPlace;
+    const reason = sent || moved ? why : "layout";
     const chapter = getAll()[at];
     if (sent === "end" && chapter?.blocks) place = placeNow() ?? place;
-    if (chapter?.blocks) sent = undefined;
+    // Near the end of what is there, a place is not at the line yet: more comes below it first.
+    const short =
+      box !== undefined &&
+      sent === "place" &&
+      box.scrollTop + box.clientHeight >= box.scrollHeight - 1 &&
+      store.getState().to < getAll().length;
+    if (chapter?.blocks && !short) sent = undefined;
     tell(reason);
+    if (box) mount(false);
   };
 
   let byHand = Number.NEGATIVE_INFINITY;
@@ -624,7 +736,12 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     page = 0;
     sent = where;
     if (store.getState().chapter === index) relayout();
-    else updateStore(store, { chapter: index, from: Math.max(0, index - 1) });
+    else
+      updateStore(store, {
+        chapter: index,
+        from: Math.max(0, index - 1),
+        to: Math.min(getAll().length, index + 2),
+      });
     need();
   };
   const goTo = (to: TextPlace) => {
@@ -687,12 +804,15 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
   let speed = 0;
   let last = { x: 0, at: 0 };
   let dragged = false;
+  let pointer = "mouse";
   const isSelecting = () => {
     const selection = root?.ownerDocument.getSelection();
     return !!selection && !selection.isCollapsed && root?.contains(selection.anchorNode) === true;
   };
   const onDown = (event: PointerEvent) => {
     dragged = false;
+    pointer = event.pointerType || "mouse";
+    if (isScroll() && getAll()[at]?.blocks) sent = undefined;
     byHand = Date.now();
     why = "hand";
     if (isScroll() || event.pointerType === "mouse" || !event.isPrimary || isSelecting()) return;
@@ -749,6 +869,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
   /** One push of a wheel or of two fingers is one turn, however long it runs on. */
   let wheel = { at: Number.NEGATIVE_INFINITY, sum: 0, turned: false };
   const onWheel = (event: WheelEvent) => {
+    if (isScroll() && getAll()[at]?.blocks) sent = undefined;
     byHand = Date.now();
     why = "hand";
     if (isScroll() || event.ctrlKey) return;
@@ -830,28 +951,29 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
       options.onMarkPress?.(mark.id);
       return;
     }
-    if (spot && options.onPress?.(spot) === true) return;
+    const press: TextPress = {
+      x: clamp((event.clientX - box.left) / Math.max(1, box.width), 0, 1),
+      y: clamp((event.clientY - box.top) / Math.max(1, box.height), 0, 1),
+      pointer: (event as PointerEvent).pointerType || pointer,
+    };
+    if (spot && options.onPress?.(spot, press) === true) return;
     const zones = live(options.tapZones) ?? "sides";
     const share = (event.clientX - box.left) / Math.max(1, box.width);
     if (!isScroll() && zones !== "off" && (share < 0.3 || share > 0.7))
       turn(share < 0.3 && zones === "sides" ? -1 : 1);
-    else options.onMiddle?.();
+    else options.onMiddle?.(press);
   };
 
   /* A scroll: the chapter at its top is the one that is read. */
   const cross = () => {
-    const box = find("stage");
-    const element = elementOf(at);
-    if (!box || !element || sent) return;
-    const top = box.scrollTop;
-    const from = element.offsetTop;
-    const by = top < from - 1 ? -1 : top >= from + element.offsetHeight ? 1 : 0;
-    if (by === 0 || !elementOf(at + by)) return;
-    at += by;
+    if (!find("stage") || sent) return;
+    const index = chapterAtLine();
+    // One that is still on its way is not read yet.
+    if (index === at || !getAll()[index]?.blocks || !elementOf(index)) return;
+    at = index;
     stand();
-    // Going down, one more comes below; the one behind stays until it rests.
-    const { from: first } = store.getState();
-    updateStore(store, { chapter: at, from: Math.min(first, Math.max(0, at - 1)) });
+    // Going down, more comes below; what is behind stays until it rests.
+    mount(false);
     need();
   };
   const onScroll = () => {
@@ -859,6 +981,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     clearTimeout(resting);
     resting = setTimeout(settle, 140);
     cross();
+    mount(false);
   };
 
   /* Going on by itself. */
@@ -1085,7 +1208,10 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
     const { chapter, from } = store.getState();
     return isScroll() ? Math.min(from, Math.max(0, chapter - 1)) : Math.max(0, chapter - 1);
   };
-  const mounted = () => getAll().slice(mountedFrom(), store.getState().chapter + 2);
+  const mounted = () => {
+    const { chapter, to } = store.getState();
+    return getAll().slice(mountedFrom(), isScroll() ? Math.max(to, chapter + 2) : chapter + 2);
+  };
   /** What decides how the text is laid out. */
   const setting = () =>
     [
@@ -1209,7 +1335,11 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
       need();
       return () => {
         drift.stop();
-        settle();
+        // Told once more only where the reader has not come to rest yet.
+        if (resting !== undefined) {
+          stand();
+          tell();
+        }
         erase();
         life.abort();
         sizes?.disconnect();
@@ -1228,6 +1358,7 @@ export function createPagedTextController(options: PagedTextOptions): PagedTextC
       }
       rendered = setting();
       relayout();
+      cross();
       need();
     },
     getPacing: () =>

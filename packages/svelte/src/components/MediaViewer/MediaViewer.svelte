@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/media-viewer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated eacd1e5f26125b16 -->
+<!-- @generated 1738022498a54b99 -->
 <!--
 @component
 Pictures as large as the window: fingers, wheel and keys make one larger, move it, turn to the next and pull it away. It stands in a Dialog of `size="screen"`.
@@ -40,12 +40,16 @@ let {
   onPlaceChange,
   tapSides = false,
   onTap,
+  quickTap = false,
+  onLargeChange,
   onPastEnd,
   origin,
   label,
   ambient = false,
   framed = false,
   stripGap,
+  stripStart,
+  stripEnd,
   rail = false,
   scrubber = false,
   pages = false,
@@ -149,6 +153,10 @@ const binding = bindController(() =>
     get onTap() {
       return onTap;
     },
+    quickTap: () => quickTap,
+    get onLargeChange() {
+      return onLargeChange;
+    },
     onClose: onClose !== undefined ? () => onClose?.() : undefined,
     get onPastEnd() {
       return onPastEnd;
@@ -197,6 +205,8 @@ export const setChrome = binding.controller.setChrome;
     className,
   ]}
   style:--wui-media-viewer-row-gap={cssLength(stripGap)}
+  style:--wui-media-viewer-start={cssLength(stripStart)}
+  style:--wui-media-viewer-end={cssLength(stripEnd)}
 >
   <div {...partProps(binding.controller.getBackdropProps())} class="wui-media-viewer__backdrop">
     {#if ground !== undefined || ambient}

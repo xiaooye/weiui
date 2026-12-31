@@ -991,16 +991,16 @@ Two fingers, a double tap or the wheel make a picture larger about the point the
 
 ### What the host decides
 
-- `preload`: how many on either side are loaded ahead, 0 for none. What is farther away is taken off the page.
+- `preload`: how many on either side are loaded ahead, 0 for none. What is farther away is taken off the page. A strip counts views: 0 loads what is seen.
 - `ambient`: a soft blur of the picture itself behind it, from its `thumbnail`; the `ground` slot stands in with a small picture of your own.
 - `chrome`: whether the buttons and words over the pictures show, for you to hold. `chromeDelay` has them go by themselves after so many milliseconds, and while a picture is larger. `framed` stands the picture between the bars on a large screen. The room kept is as tall as what stands in the bars, whatever you put there.
 - `top` and `bottom` draw a whole bar yourself, `count` only the number; each is given `item`, `index`, `pane` and `panes`. `thumb` draws a small picture of the rail. A single picture has no number.
 - `defaultPlace` and `onPlaceChange`: which picture, which part of it and which share of a long one the reader is at, to be kept and given back; `goTo(at, { pane, share })` on the reference goes there.
 - `apart`: the IDs of pictures that stand alone in a `spread`; those after them pair anew.
-- `stripGap` is the room between the pictures of a strip, and `getScroller()` the element that scrolls.
+- `stripGap` is the room between the pictures of a strip, and `getScroller()` the element that scrolls. `stripStart` and `stripEnd` are the room for the bars over its first picture and under its last; with `framed` that is as tall as they are.
 - `origin`: the element a picture was opened from. It comes out of that and goes back into it.
 - Children: draw a picture yourself, for its `item` and `index`. `overlay` lies exactly over a picture (a translation), `caption` and `actions` over all of them.
-- `onTap`: a single press, at a share of the width and height. Return `true` to take it over. `tapSides` turns at the sides.
+- `onTap`: a single press, at a share of the width and height. Return `true` to take it over. `tapSides` turns at the sides. With `quickTap` a press is answered at once and a second one is another press, not a larger picture, for who goes on by pressing. `onLargeChange` says whether a picture is larger.
 - `onPastEnd`: a turn past an end, for another chapter.
 
 ### MediaViewer props
@@ -1061,7 +1061,7 @@ A place is a chapter, a block and how many signs into it, so it holds whatever t
 
 ### Marks, search and voice
 
-`marks`, `hits` and `spoken` are pieces of blocks (`chapter`, `block`, `from`, `to`). They are drawn over the words without touching them, by the browser's own highlights where it has them. The pages follow `spoken`, but for four seconds after the reader turned by hand. The `selection` slot shows what can be done with selected words; it has their `text` and `spans`, ready to be marks. `onPress` gives the place of the letter that was pressed; answer `true` and nothing is turned, to read aloud from there. The `title` of a mark shows as the mouse rests on it.
+`marks`, `hits` and `spoken` are pieces of blocks (`chapter`, `block`, `from`, `to`). They are drawn over the words without touching them, by the browser's own highlights where it has them. The pages follow `spoken`, but for four seconds after the reader turned by hand. The `selection` slot shows what can be done with selected words; it has their `text` and `spans`, ready to be marks. `onPress` gives the place of the letter that was pressed; answer `true` and nothing is turned, to read aloud from there. The `title` of a mark shows as the mouse rests on it. `onPress` and `onMiddle` are also given where in the view that was (`x` and `y`, 0 to 1) and whether by `mouse`, `touch` or `pen` (`pointer`).
 
 ### Setting
 

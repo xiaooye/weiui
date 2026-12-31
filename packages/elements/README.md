@@ -1392,10 +1392,10 @@ walks.
 
 - The element is MediaViewer's root (`div` in other runtimes).
 - Written by the element as needed: `<div data-part="space" class="wui-media-viewer__space">`, `<button data-part="pages" class="wui-media-viewer__button">`, `<button data-part="play" class="wui-media-viewer__button">`, `<button data-part="close" class="wui-media-viewer__button">`, `<button data-part="previous" class="wui-media-viewer__button wui-media-viewer__turn">`, `<button data-part="next" class="wui-media-viewer__button wui-media-viewer__turn wui-media-viewer__turn--next">`, `<input data-part="scrub" class="wui-media-viewer__scrub">`.
-- Attributes: `layout`, `rtl`, `cover-alone`, `panes`, `strip-step`, `strip-speed`, `paused`, `preload`, `interval`, `chrome-delay`, `apart`, `tap-sides`, `label`, `ambient`, `framed`, `strip-gap`, `rail`, `scrubber`, `pages`, `slideshow`, `at`, `scale`, `overview`, `playing`, `chrome`.
+- Attributes: `layout`, `rtl`, `cover-alone`, `panes`, `strip-step`, `strip-speed`, `paused`, `preload`, `interval`, `chrome-delay`, `apart`, `tap-sides`, `quick-tap`, `label`, `ambient`, `framed`, `strip-gap`, `strip-start`, `strip-end`, `rail`, `scrubber`, `pages`, `slideshow`, `at`, `scale`, `overview`, `playing`, `chrome`.
 - What an entry holds is its `content` property: a function of what the entry is.
 - Methods: `goTo`, `turn`, `zoomTo`, `close`, `getPlace`, `getScroller`, `setChrome`.
-- Events: `at-change`, `scale-change`, `overview-change`, `playing-change`, `chrome-change`, `place-change`, `past-end`, `close`.
+- Events: `at-change`, `scale-change`, `overview-change`, `playing-change`, `chrome-change`, `place-change`, `large-change`, `past-end`, `close`.
 
 ```html
 <wui-media-viewer id="pictures"></wui-media-viewer>
@@ -1463,7 +1463,7 @@ walks.
 - Attributes: `layout`, `font-size`, `line-height`, `font-family`, `measure`, `margin`, `indent`, `tap-zones`, `line`, `hit`, `pace`, `speed`, `paused`, `label`.
 - What an entry holds is its `content` property: a function of what the entry is.
 - Methods: `turn`, `goTo`, `goToShare`, `getPlace`, `getProgress`, `clearSelection`.
-- Events: `place-change`, `reading-progress`, `need-chapter`, `past-end`, `mark-press`, `middle`.
+- Events: `place-change`, `reading-progress`, `need-chapter`, `past-end`, `middle-press`, `mark-press`.
 
 ```html
 <wui-paged-text id="book" label="Harbour lights"></wui-paged-text>

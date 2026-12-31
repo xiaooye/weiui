@@ -1117,7 +1117,7 @@ MediaItemProps.width	width?: ImageProps["width"]
 MediaViewer	const MediaViewer: import("react").ForwardRefExoticComponent<MediaViewerProps & import("react").RefAttributes<MediaViewerHandle>> & {…}
 MediaViewer.displayName	displayName: string
 MediaViewerHandle	type MediaViewerHandle = HTMLDivElement & Pick<MediaViewerController, "goTo" | "turn" | "zoomTo" | "close" | "getPlace" | "getScroller" | "setChrome">
-MediaViewerProps	interface MediaViewerProps extends Omit<ComponentPropsWithoutRef<"div">, "actions" | "ambient" | "apart" | "at" | "bottom" | "caption" | "cell" | "children" | "chrome" | "chromeDelay" | "count" | "coverAlone" | "defaultAt" | "defaultChrome" | "defaultOverview" | "defaultPlace" | "defaultPlaying" | "defaultScale" | "framed" | "ground" | "interval" | "items" | "label" | "layout" | "onAtChange" | "onChromeChange" | "onClose" | "onOverviewChange" | "onPastEnd" | "onPlaceChange" | "onPlayingChange" | "onScaleChange" | "onTap" | "origin" | "overlay" | "overview" | "pages" | "panes" | "paused" | "playing" | "preload" | "rail" | "rtl" | "scale" | "scrubber" | "slideshow" | "stripGap" | "stripSpeed" | "stripStep" | "tapSides" | "thumb" | "top">
+MediaViewerProps	interface MediaViewerProps extends Omit<ComponentPropsWithoutRef<"div">, "actions" | "ambient" | "apart" | "at" | "bottom" | "caption" | "cell" | "children" | "chrome" | "chromeDelay" | "count" | "coverAlone" | "defaultAt" | "defaultChrome" | "defaultOverview" | "defaultPlace" | "defaultPlaying" | "defaultScale" | "framed" | "ground" | "interval" | "items" | "label" | "layout" | "onAtChange" | "onChromeChange" | "onClose" | "onLargeChange" | "onOverviewChange" | "onPastEnd" | "onPlaceChange" | "onPlayingChange" | "onScaleChange" | "onTap" | "origin" | "overlay" | "overview" | "pages" | "panes" | "paused" | "playing" | "preload" | "quickTap" | "rail" | "rtl" | "scale" | "scrubber" | "slideshow" | "stripEnd" | "stripGap" | "stripSpeed" | "stripStart" | "stripStep" | "tapSides" | "thumb" | "top">
 MediaViewerProps.actions	actions?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getCurrent"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
 MediaViewerProps.ambient	ambient?: boolean
 MediaViewerProps.apart	apart?: readonly string[]
@@ -1145,6 +1145,7 @@ MediaViewerProps.layout	layout?: MediaViewerLayout
 MediaViewerProps.onAtChange	onAtChange?: (at: number) => void
 MediaViewerProps.onChromeChange	onChromeChange?: (chrome: boolean) => void
 MediaViewerProps.onClose	onClose?: () => void
+MediaViewerProps.onLargeChange	onLargeChange?: (large: boolean) => void
 MediaViewerProps.onOverviewChange	onOverviewChange?: (overview: boolean) => void
 MediaViewerProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 MediaViewerProps.onPlaceChange	onPlaceChange?: (place: ViewerPlaceNow) => void
@@ -1159,13 +1160,16 @@ MediaViewerProps.panes	panes?: MediaViewerPanes
 MediaViewerProps.paused	paused?: boolean
 MediaViewerProps.playing	playing?: boolean
 MediaViewerProps.preload	preload?: number
+MediaViewerProps.quickTap	quickTap?: boolean
 MediaViewerProps.rail	rail?: boolean
 MediaViewerProps.rtl	rtl?: boolean
 MediaViewerProps.scale	scale?: number
 MediaViewerProps.scrubber	scrubber?: boolean
 MediaViewerProps.slideshow	slideshow?: boolean
+MediaViewerProps.stripEnd	stripEnd?: string | number
 MediaViewerProps.stripGap	stripGap?: string | number
 MediaViewerProps.stripSpeed	stripSpeed?: number
+MediaViewerProps.stripStart	stripStart?: string | number
 MediaViewerProps.stripStep	stripStep?: number
 MediaViewerProps.tapSides	tapSides?: boolean
 MediaViewerProps.thumb	thumb?: ReactNode | ((scope: { item: NonNullable<NonNullable<ReturnType<MediaViewerController["getThumbs"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<ReturnType<MediaViewerController["getThumbs"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => ReactNode)
@@ -1296,11 +1300,11 @@ PagedTextProps.margin	margin?: number
 PagedTextProps.marks	marks?: readonly TextMark[]
 PagedTextProps.measure	measure?: number
 PagedTextProps.onMarkPress	onMarkPress?: (id: string) => void
-PagedTextProps.onMiddle	onMiddle?: () => void
+PagedTextProps.onMiddle	onMiddle?: (press: TextPress) => void
 PagedTextProps.onNeed	onNeed?: (chapter: string) => void
 PagedTextProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 PagedTextProps.onPlaceChange	onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void
-PagedTextProps.onPress	onPress?: (place: Required<TextPlace>) => boolean
+PagedTextProps.onPress	onPress?: (place: Required<TextPlace>, press: TextPress) => boolean
 PagedTextProps.onProgress	onProgress?: (progress: TextProgress) => void
 PagedTextProps.pace	pace?: number
 PagedTextProps.paused	paused?: boolean
@@ -2234,6 +2238,7 @@ internal:TextDirection	as in core/index.sig.txt
 internal:TextMark	as in core/index.sig.txt
 internal:TextPlace	as in core/index.sig.txt
 internal:TextPlaceReason	as in core/index.sig.txt
+internal:TextPress	as in core/index.sig.txt
 internal:TextProgress	as in core/index.sig.txt
 internal:TextSpan	as in core/index.sig.txt
 internal:ThreadComment	as in core/index.sig.txt

@@ -7135,6 +7135,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
           "A single press on the pictures, at a share of the width and the height. Answering `true` takes it over.",
       },
       {
+        name: "quickTap",
+        type: "Live<boolean | undefined>",
+        optional: true,
+        description:
+          "Has a press answered at once: a second one right after it is a press of its own, and makes nothing larger. For who goes on by pressing.",
+      },
+      {
+        name: "onLargeChange",
+        type: "(large: boolean) => void",
+        optional: true,
+        description: "The picture became larger than its place, or fits it again.",
+      },
+      {
         name: "onClose",
         type: "() => void",
         optional: true,
@@ -8879,14 +8892,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "onPress",
-        type: "(place: Required<TextPlace>) => boolean | undefined",
+        type: "(place: Required<TextPlace>, press: TextPress) => boolean | undefined",
         optional: true,
         description:
           "A press on the words, with their place. Answering `true` takes it over: nothing is turned.",
       },
       {
         name: "onMiddle",
-        type: "() => void",
+        type: "(press: TextPress) => void",
         optional: true,
         description: "A press in the middle, or anywhere in a scroll.",
       },

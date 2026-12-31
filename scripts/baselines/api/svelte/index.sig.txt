@@ -1079,7 +1079,7 @@ MediaBarProps.title	title?: string | Snippet
 MediaBarProps.trackKey	trackKey?: string | number
 MediaViewer	from svelte
 MediaViewer#2	from svelte
-MediaViewerProps	interface MediaViewerProps extends Omit<SvelteHTMLElements["div"], "children" | "items" | "at" | "defaultAt" | "layout" | "rtl" | "coverAlone" | "panes" | "scale" | "defaultScale" | "stripStep" | "stripSpeed" | "paused" | "overview" | "defaultOverview" | "preload" | "playing" | "defaultPlaying" | "interval" | "chrome" | "defaultChrome" | "chromeDelay" | "apart" | "defaultPlace" | "onPlaceChange" | "tapSides" | "onTap" | "onPastEnd" | "origin" | "label" | "ambient" | "framed" | "stripGap" | "rail" | "scrubber" | "pages" | "slideshow" | "onAtChange" | "onScaleChange" | "onOverviewChange" | "onPlayingChange" | "onChromeChange" | "onClose" | "ground" | "overlay" | "top" | "count" | "actions" | "bottom" | "caption" | "thumb" | "cell">
+MediaViewerProps	interface MediaViewerProps extends Omit<SvelteHTMLElements["div"], "children" | "items" | "at" | "defaultAt" | "layout" | "rtl" | "coverAlone" | "panes" | "scale" | "defaultScale" | "stripStep" | "stripSpeed" | "paused" | "overview" | "defaultOverview" | "preload" | "playing" | "defaultPlaying" | "interval" | "chrome" | "defaultChrome" | "chromeDelay" | "apart" | "defaultPlace" | "onPlaceChange" | "tapSides" | "onTap" | "quickTap" | "onLargeChange" | "onPastEnd" | "origin" | "label" | "ambient" | "framed" | "stripGap" | "stripStart" | "stripEnd" | "rail" | "scrubber" | "pages" | "slideshow" | "onAtChange" | "onScaleChange" | "onOverviewChange" | "onPlayingChange" | "onChromeChange" | "onClose" | "ground" | "overlay" | "top" | "count" | "actions" | "bottom" | "caption" | "thumb" | "cell">
 MediaViewerProps.actions	actions?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
 MediaViewerProps.ambient	ambient?: boolean
 MediaViewerProps.apart	apart?: readonly string[]
@@ -1107,6 +1107,7 @@ MediaViewerProps.layout	layout?: MediaViewerLayout
 MediaViewerProps.onAtChange	onAtChange?: (at: number) => void
 MediaViewerProps.onChromeChange	onChromeChange?: (chrome: boolean) => void
 MediaViewerProps.onClose	onClose?: () => void
+MediaViewerProps.onLargeChange	onLargeChange?: (large: boolean) => void
 MediaViewerProps.onOverviewChange	onOverviewChange?: (overview: boolean) => void
 MediaViewerProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 MediaViewerProps.onPlaceChange	onPlaceChange?: (place: ViewerPlaceNow) => void
@@ -1121,13 +1122,16 @@ MediaViewerProps.panes	panes?: MediaViewerPanes
 MediaViewerProps.paused	paused?: boolean
 MediaViewerProps.playing	playing?: boolean
 MediaViewerProps.preload	preload?: number
+MediaViewerProps.quickTap	quickTap?: boolean
 MediaViewerProps.rail	rail?: boolean
 MediaViewerProps.rtl	rtl?: boolean
 MediaViewerProps.scale	scale?: number
 MediaViewerProps.scrubber	scrubber?: boolean
 MediaViewerProps.slideshow	slideshow?: boolean
+MediaViewerProps.stripEnd	stripEnd?: string | number
 MediaViewerProps.stripGap	stripGap?: string | number
 MediaViewerProps.stripSpeed	stripSpeed?: number
+MediaViewerProps.stripStart	stripStart?: string | number
 MediaViewerProps.stripStep	stripStep?: number
 MediaViewerProps.tapSides	tapSides?: boolean
 MediaViewerProps.thumb	thumb?: Snippet<[ { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; } ]>
@@ -1242,7 +1246,7 @@ MultiSelectProps.selectAll	selectAll?: boolean
 MultiSelectProps.value	value?: readonly string[]
 PagedText	from svelte
 PagedText#2	from svelte
-PagedTextProps	interface PagedTextProps extends Omit<SvelteHTMLElements["div"], "children" | "chapters" | "defaultPlace" | "onPlaceChange" | "onProgress" | "onNeed" | "onPastEnd" | "layout" | "fontSize" | "lineHeight" | "fontFamily" | "measure" | "margin" | "indent" | "tapZones" | "line" | "onPress" | "marks" | "onMarkPress" | "hits" | "hit" | "pace" | "speed" | "paused" | "spoken" | "label" | "onMiddle" | "picture" | "selection">
+PagedTextProps	interface PagedTextProps extends Omit<SvelteHTMLElements["div"], "children" | "chapters" | "defaultPlace" | "onPlaceChange" | "onProgress" | "onNeed" | "onPastEnd" | "layout" | "fontSize" | "lineHeight" | "fontFamily" | "measure" | "margin" | "indent" | "tapZones" | "line" | "onPress" | "onMiddle" | "marks" | "onMarkPress" | "hits" | "hit" | "pace" | "speed" | "paused" | "spoken" | "label" | "picture" | "selection">
 PagedTextProps.chapters	chapters: readonly TextChapter[]
 PagedTextProps.children	children?: Snippet<[ { block: NonNullable<NonNullable<NonNullable<readonly TextChapter[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "blocks" extends keyof Each ? Each["blocks"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; } ]>
 PagedTextProps.defaultPlace	defaultPlace?: TextPlace
@@ -1259,11 +1263,11 @@ PagedTextProps.margin	margin?: number
 PagedTextProps.marks	marks?: readonly TextMark[]
 PagedTextProps.measure	measure?: number
 PagedTextProps.onMarkPress	onMarkPress?: (id: string) => void
-PagedTextProps.onMiddle	onMiddle?: () => void
+PagedTextProps.onMiddle	onMiddle?: (press: TextPress) => void
 PagedTextProps.onNeed	onNeed?: (chapter: string) => void
 PagedTextProps.onPastEnd	onPastEnd?: (way: 1 | -1) => void
 PagedTextProps.onPlaceChange	onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void
-PagedTextProps.onPress	onPress?: (place: Required<TextPlace>) => boolean
+PagedTextProps.onPress	onPress?: (place: Required<TextPlace>, press: TextPress) => boolean
 PagedTextProps.onProgress	onProgress?: (progress: TextProgress) => void
 PagedTextProps.pace	pace?: number
 PagedTextProps.paused	paused?: boolean
@@ -2135,6 +2139,7 @@ internal:TextDirection	as in core/index.sig.txt
 internal:TextMark	as in core/index.sig.txt
 internal:TextPlace	as in core/index.sig.txt
 internal:TextPlaceReason	as in core/index.sig.txt
+internal:TextPress	as in core/index.sig.txt
 internal:TextProgress	as in core/index.sig.txt
 internal:TextSelection	as in core/index.sig.txt
 internal:TextSpan	as in core/index.sig.txt
