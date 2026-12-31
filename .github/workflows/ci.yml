@@ -225,7 +225,7 @@ jobs:
       run:
         shell: bash
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         # Chromium also runs the touch, reflow and preference variants, so it has more parts.
         engine: [firefox, webkit]
@@ -307,7 +307,7 @@ jobs:
       - name: Part ${{ matrix.shard }}/${{ matrix.total }} of every scenario, audit and matrix point in ${{ matrix.engine }}
         if: steps.blob.outputs.cache-hit != 'true'
         # WebKit runs the full audit with less contention on shared runners.
-        run: pnpm --filter @weiui/browser-tests test:browser --workers=${{ matrix.engine == 'webkit' && 2 || 4 }} --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/${{ matrix.total }} --reporter=list,html,blob --max-failures=60
+        run: pnpm --filter @weiui/browser-tests test:browser --workers=${{ matrix.engine == 'webkit' && 2 || 4 }} --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/${{ matrix.total }} --reporter=list,html,blob --max-failures=1
         env:
           PLAYWRIGHT_HTML_OPEN: never
           PLAYWRIGHT_BLOB_OUTPUT_FILE: ${{ runner.temp }}/browser-blob/results-${{ matrix.engine }}-${{ matrix.shard }}.zip
@@ -494,14 +494,14 @@ jobs:
 
   stop-changed:
     needs: changed
-    if: false
+    if: ${{ !cancelled() && needs.changed.result == 'failure' }}
     permissions:
       actions: write
     uses: ./.github/workflows/stop-on-failure.yml
 
   stop-verify:
     needs: verify
-    if: false
+    if: ${{ !cancelled() && needs.verify.result == 'failure' }}
     permissions:
       actions: write
     uses: ./.github/workflows/stop-on-failure.yml
