@@ -259,6 +259,23 @@ const insideScroller = (element: Element) => {
 };
 
 /**
+ * Whether `element` only carries others and something inside the window cuts it: the track of a
+ * viewer, moved aside by one picture. It shows nothing itself, so nothing of it is lost. What it
+ * carries is looked at one by one, where a track that is reported stands for all of it.
+ */
+const cutCarrier = (element: Element, ownText: boolean, width: number) => {
+  if (ownText || element.childElementCount === 0 || a11y.roleOf(element) !== undefined)
+    return false;
+  for (let parent = element.parentElement; parent !== null; parent = parent.parentElement) {
+    if (parent === document.body) return false;
+    if (!clips(getComputedStyle(parent).overflowX)) continue;
+    const frame = parent.getBoundingClientRect();
+    return frame.left >= -1 && frame.right <= width + 1;
+  }
+  return false;
+};
+
+/**
  * What the page does when it is narrow: the document scrolling sideways, elements outside the
  * viewport, text cut off by something that does not scroll. Content inside a container that
  * scrolls on its own is not the page's overflow.
@@ -272,11 +289,15 @@ export function reflow(): ReflowReport {
   for (const element of Array.from(document.body.querySelectorAll("*"))) {
     if (!visible(element) || visuallyHidden(element) || insideScroller(element)) continue;
     const box = element.getBoundingClientRect();
-    if ((box.right > width + 1 || box.left < -1) && !outside.some((out) => out.contains(element)))
-      outside.push(element);
     const ownText = Array.from(element.childNodes).some(
       (node) => node.nodeType === Node.TEXT_NODE && (node.nodeValue ?? "").trim() !== "",
     );
+    if (
+      (box.right > width + 1 || box.left < -1) &&
+      !outside.some((out) => out.contains(element)) &&
+      !cutCarrier(element, ownText, width)
+    )
+      outside.push(element);
     if (!ownText) continue;
     const style = getComputedStyle(element);
     if (
