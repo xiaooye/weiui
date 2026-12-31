@@ -12,12 +12,17 @@
 import type { Catalog } from "./catalog/catalog";
 import { build, type Issue } from "./compile/build";
 import { print } from "./compile/doc";
+import { elementsModule } from "./compile/elements";
 import { isComponentName, reactModule } from "./compile/react";
+import { svelteModule } from "./compile/svelte";
+import type { Runtime } from "./compile/table";
+import { vueModule } from "./compile/vue";
 import type { GenDocumentInput } from "./format";
 import { createViewCatalog } from "./host";
 import { validateDocument } from "./validate";
 
 export type { Issue } from "./compile/build";
+export type { Runtime } from "./compile/table";
 
 export interface CompileOptions {
   /** The component's name: `OverviewTiles`. */
@@ -30,19 +35,39 @@ export interface CompileOptions {
   readonly blocks?: Readonly<Record<string, { readonly from: string; readonly export?: string }>>;
   /** Package name to import from. @default "@wx-dev/ui" */
   readonly package?: string;
+  /** What it is written for. @default "react" */
+  readonly target?: Runtime;
   /** What the first line says it was made from. @default "a view" */
   readonly source?: string;
 }
 
 export interface CompiledView {
-  /** The module; `""` when the document has no root to draw. */
+  /** The file; `""` when the document has no root to draw. */
   readonly code: string;
   readonly issues: readonly Issue[];
   /** The components it imports, by name. */
   readonly components: readonly string[];
 }
 
-/** `document` as a React component in TypeScript. Never throws: what is wrong is in `issues`. */
+const PRINTERS = {
+  react: reactModule,
+  vue: vueModule,
+  svelte: svelteModule,
+  elements: elementsModule,
+} as const;
+/** The file a view for each runtime is written in. */
+export const EXTENSIONS: Readonly<Record<Runtime, string>> = {
+  react: ".tsx",
+  vue: ".vue",
+  svelte: ".svelte",
+  elements: ".ts",
+};
+
+/**
+ * `document` as a component of `target`: React in TypeScript, a Vue or Svelte file, or a function
+ * for WeiUI Elements that `mount` of `@weiui/genui/dom` draws. Never throws: what is wrong is in
+ * `issues`.
+ */
 export function compileView(document: GenDocumentInput, options: CompileOptions): CompiledView {
   const blocks = options.blocks ?? {};
   const catalog = options.catalog ?? createViewCatalog({ blocks: Object.keys(blocks) });
@@ -61,7 +86,8 @@ export function compileView(document: GenDocumentInput, options: CompileOptions)
   if (tree?.root === undefined || !tree.nodes.has(tree.root)) {
     return { code: "", issues, components: [] };
   }
-  const built = build(tree, catalog, issues);
+  const target = options.target ?? "react";
+  const built = build(tree, catalog, issues, target);
   const components = [...built.imports.values()].flatMap((used) => [...used]);
   for (const [component, block] of built.blocks) {
     if (blocks[block] === undefined && !issues.some((found) => found.code === "unknown-block"))
@@ -81,12 +107,13 @@ export function compileView(document: GenDocumentInput, options: CompileOptions)
     fail("name-taken", `The view has the name of a component it uses.`, "Give it another name.");
   return {
     code: print(
-      reactModule(built, {
+      PRINTERS[target](built, {
         name: options.name,
         package: options.package ?? "@wx-dev/ui",
         source: options.source ?? "a view",
         locale: tree.locale,
         blocks,
+        refuse: (message, hint) => fail("no-form", message, hint),
         ...(options.model === undefined ? {} : { model: options.model }),
       }),
     ),

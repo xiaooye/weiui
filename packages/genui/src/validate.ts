@@ -29,7 +29,7 @@ import {
   type RefUse,
   STRING,
 } from "./expr";
-import { checkFields } from "./fields";
+import { checkFields, propOf } from "./fields";
 import {
   DOCUMENT_FIELDS,
   GENUI_MINOR_VERSION,
@@ -863,7 +863,7 @@ export function validateNode(
         );
         continue;
       }
-      const def: PropDef | undefined = hasOwn(entry.props, key) ? entry.props[key] : undefined;
+      const def: PropDef | undefined = propOf(entry, key, catalog);
       if (def === undefined) {
         errors.push(
           genError(
@@ -918,7 +918,8 @@ export function validateNode(
       for (const [prop, value] of Object.entries(raw.bind)) {
         const bindPath = `${at}.bind.${prop.slice(0, 40)}`;
         const isText = prop === "children" && takesText;
-        if (UNSAFE_KEYS.has(prop) || (!isText && !hasOwn(entry.props, prop))) {
+        const def = propOf(entry, prop, catalog);
+        if (UNSAFE_KEYS.has(prop) || (!isText && def === undefined)) {
           errors.push(
             genError(
               "invalid-binding",
@@ -935,7 +936,7 @@ export function validateNode(
           continue;
         }
         if (streaming && typeof value === "string" && parseRef(value) === undefined) continue;
-        const feeds: Feeds = isText ? { text: true } : { prop: entry.props[prop] as PropDef };
+        const feeds: Feeds = isText ? { text: true } : { prop: def as PropDef };
         if (
           !catalog.trusted &&
           prop === entry.state &&
@@ -1104,8 +1105,18 @@ export function validateNode(
     if (!streaming) errors.push(...checked.problems.map((found) => layoutError(found, at, id)));
   }
 
-  const fields = checkFields(raw, entry, catalog, at, id, (value, type, path) =>
-    checkValue(value, type, catalog, path, id),
+  const fields = checkFields(
+    raw,
+    entry,
+    catalog,
+    at,
+    id,
+    (value, type, path) => checkValue(value, type, catalog, path, id),
+    (value, path) => {
+      if (!catalog.trusted || !isComputed(value)) return false;
+      checkExpression(value, exprOptions(catalog, path, id, lenient), errors);
+      return true;
+    },
   );
   // As a layout's: what is whole shows while the node arrives.
   if (!streaming) errors.push(...fields.errors);
@@ -1190,6 +1201,7 @@ export function refsOfNode(node: GenNode): { readonly repeat?: DataRef; readonly
   binding(node.loading, `${at}.loading`);
   binding(node.error, `${at}.error`);
   if (node.component === BLOCK) walk(node.props.params, `${at}.props.params`);
+  walk(node.at, `${at}.at`);
   for (const [event, handler] of Object.entries(node.on)) {
     if (handler?.params !== undefined) walk(handler.params, `${at}.on.${event}.params`);
   }
@@ -1445,6 +1457,8 @@ function refusal(
 ): GenError | undefined {
   const at = `nodes.${parent.id}.children`;
   const childEntry = catalog.components.get(child.component);
+  // The application's own component: its slots are the element props it takes, by any name.
+  if (catalog.trusted && parent.component === BLOCK && child.slot !== undefined) return undefined;
   const slot =
     child.slot === undefined
       ? undefined

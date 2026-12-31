@@ -222,14 +222,28 @@ const stateTypes: Readonly<Record<string, PropType>> = {
 };
 
 function openText<P extends ComponentProfile | PartProfile>(name: string, given: P): P {
-  const { omit: _, ...rest } = given;
-  const profile = rest as P;
+  const { omit, ...rest } = given;
+  // The one prop its children say, here too.
+  const profile = (
+    name === "MessageList"
+      ? { ...rest, omit: { count: omit?.count ?? "its children are counted" } }
+      : rest
+  ) as P;
   if (profile.children === "node") return { ...profile, accepts: flow };
   // A part its owner reads as data gives its text only.
   return profile.children === "text" && boxlessReason(name) === undefined
     ? { ...profile, children: "text-or-nodes", accepts: flow }
     : profile;
 }
+
+/** Written on a `<span>`, for a place that takes words only (a title, a button). */
+const span = {
+  as: {
+    type: { type: "string", enum: ["span"] } as PropType,
+    description: "`span`: drawn on a <span>, where only words may stand (a title's slot).",
+  },
+};
+const SPANS: readonly string[] = ["Stack", "Grid", "StackItem", "GridItem"];
 
 export const hostProfiles: Readonly<Record<string, ComponentProfile>> = {
   ...Object.fromEntries(
@@ -257,6 +271,11 @@ export const hostProfiles: Readonly<Record<string, ComponentProfile>> = {
   ),
   ...own,
 };
+for (const name of SPANS) {
+  const profile = hostProfiles[name];
+  if (profile !== undefined)
+    (hostProfiles as Record<string, ComponentProfile>)[name] = { ...profile, adapterProps: span };
+}
 
 /**
  * What the registry does not list as components of their own: compositions, and the shell's parts a

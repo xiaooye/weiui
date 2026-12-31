@@ -29,6 +29,7 @@ import { getTokens } from "./tools/get-tokens.js";
 import { listCategories, listComponents, renderComponentList } from "./tools/list-components.js";
 import { inspectProjection, invalidMode, proposeFromProjection } from "./tools/projection.js";
 import { renderSearchResults, searchComponents } from "./tools/search-components.js";
+import { documentWarnings } from "./tools/view.js";
 
 const runtime = z.enum(["react", "vue", "svelte", "elements"]);
 const NAME_HINT = "Component name as written in JSX, any case: Dialog, DataTable, PromptInput.";
@@ -206,7 +207,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "Check usage",
       description:
-        "Call on every file before delivery. Check code or files (JSX/TSX, Vue, Svelte, Elements HTML) for API, accessibility, styling and import issues. Returns WUI codes, lines and fixes.",
+        "Call on every file before delivery. Check code or files (JSX/TSX, Vue, Svelte, Elements HTML, a view's or design's .json) for API, accessibility, styling and import issues. Returns WUI codes, lines and fixes.",
       inputSchema: {
         code: z.string().optional().describe("One UI source snippet."),
         syntax: z
@@ -233,7 +234,14 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
         ...(code === undefined ? [] : [{ path: "snippet", code, syntax }]),
         ...(files ?? []),
       ];
-      return text(renderUsage(await checkUsageFiles({ loadIndex, loadComponent }, { files: all })));
+      // A design or a view is checked as the document it is, by its catalog.
+      const documents = all.flatMap((file) => {
+        const warnings = documentWarnings(file.code);
+        return warnings === undefined ? [] : [{ path: file.path, warnings }];
+      });
+      const sources = all.filter((file) => !documents.some(({ path }) => path === file.path));
+      const checked = await checkUsageFiles({ loadIndex, loadComponent }, { files: sources });
+      return text(renderUsage({ files: [...documents, ...checked.files] }));
     },
   );
 
@@ -322,6 +330,13 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
       ),
   };
 
+  const view = z
+    .boolean()
+    .optional()
+    .describe(
+      "A view: an application's own screen, with data, lists, conditions, actions and motion. A document that says any of these is read as one without it.",
+    );
+
   server.registerTool(
     "describe_design",
     {
@@ -330,13 +345,17 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
         "Call before editing for commands, fields, valid children, optIn risks and layout rules. Omit components for motion adapters and host exchange. Lengths use spacing units (0–480) or percentages.",
       inputSchema: {
         components: z.array(z.string()).optional().describe("Stack, Button… All when left out."),
+        view,
       },
       annotations: readOnly,
     },
-    async ({ components }) => {
-      const design = describeDesign(components ? { components } : {});
+    async ({ components, view }) => {
+      const design = describeDesign({
+        ...(components ? { components } : {}),
+        ...(view ? { view } : {}),
+      });
       const result =
-        design.ok && !components?.length
+        design.ok && !components?.length && !view
           ? { ...design, workflows: workflowCatalog(ui.version) }
           : design;
       return json(result);
@@ -353,6 +372,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
         "Call with projection alone for editable fields, choices and movable children. For a design, read a subtree and revision (edit base). Read cut nodes separately. `diagnostics` covers this revision or is null.",
       inputSchema: z.looseObject({
         ...source,
+        view,
         projection,
         id: z.string().optional().describe("A node id. The root when left out."),
         depth: z
@@ -371,8 +391,8 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
         );
       // Keep the original design tools tolerant of unrelated client arguments.
       // Projection mode above requires exactly one source.
-      const { file, document, link, id, depth } = input;
-      return json(await readDesign({ file, document, link, id, depth }, access, composer));
+      const { file, document, link, id, depth, view } = input;
+      return json(await readDesign({ file, document, link, id, depth, view }, access, composer));
     },
   );
 
@@ -387,6 +407,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
       } ${UNCHECKED}`,
       inputSchema: z.looseObject({
         ...source,
+        view,
         projection,
         changes: z
           .array(z.unknown().meta({ type: "object" }))
@@ -403,10 +424,12 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
             "Projection only. Distinct zero-based indices to keep, replayed in original order. Omit to review all.",
           ),
         commands: z
-          .array(z.object({ type: z.string() }).passthrough())
+          .array(z.object({ type: z.string().optional(), op: z.string().optional() }).passthrough())
           .min(1)
           .optional()
-          .describe("See describe_design for each command's shape."),
+          .describe(
+            "See describe_design for each command's shape: { type, … } for a design, { op, … } for a view.",
+          ),
         base: z.string().optional().describe("The revision the commands were written against."),
       }),
       annotations: access.files
@@ -425,8 +448,8 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
         return exchange(proposeFromProjection(projection, changes, selected));
       }
       if (!commands) return exchange(invalidMode());
-      const { file, document, link, base } = input;
-      return json(await editDesign({ file, document, link, base, commands }, access));
+      const { file, document, link, base, view } = input;
+      return json(await editDesign({ file, document, link, base, commands, view }, access));
     },
   );
 
@@ -470,8 +493,26 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     "export_design",
     {
       title: "Export a design",
-      description: "Call to export React, Vue, Svelte, Elements HTML or canonical JSON.",
-      inputSchema: { ...source, target: z.enum(["react", "vue", "svelte", "elements", "json"]) },
+      description:
+        "Call to export React, Vue, Svelte, Elements HTML or canonical JSON. target view compiles an application's screen: a typed component of runtime, with its data, actions and motion.",
+      inputSchema: {
+        ...source,
+        target: z.enum(["react", "vue", "svelte", "elements", "json", "view"]),
+        name: z
+          .string()
+          .regex(/^[A-Z][A-Za-z0-9]*$/)
+          .optional()
+          .describe("View only. The component's name, e.g. OverviewTiles."),
+        runtime: runtime.optional().describe("View only. Default react."),
+        model: z
+          .object({ from: z.string(), data: z.string().optional(), actions: z.string().optional() })
+          .optional()
+          .describe("View only. The module of the host's Data and Actions types."),
+        blocks: z
+          .record(z.string(), z.object({ from: z.string(), export: z.string().optional() }))
+          .optional()
+          .describe("View only. Block name → the module and export that draw it."),
+      },
       annotations: readOnly,
     },
     async (input) => json(await exportDesign(input, access)),

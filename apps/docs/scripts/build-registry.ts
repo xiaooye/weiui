@@ -152,6 +152,7 @@ const CATEGORY_MAP: Record<string, string> = {
   // date
   Calendar: "date",
   DatePicker: "date",
+  TimePicker: "date",
   // interactive (other)
   Editor: "interactive",
 };

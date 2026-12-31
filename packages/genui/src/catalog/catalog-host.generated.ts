@@ -12,6 +12,14 @@ export const hostCatalogData: CatalogData = {
       kind: "layout",
       description: "Lays its children out in a column (default) or a row, spaced by tokens.",
       props: {
+        as: {
+          type: {
+            type: "string",
+            enum: ["span"],
+          },
+          description: "`span`: drawn on a <span>, where only words may stand (a title's slot).",
+          source: "adapter",
+        },
         direction: {
           type: {
             type: "string",
@@ -171,6 +179,14 @@ export const hostCatalogData: CatalogData = {
       kind: "layout",
       description: "Equal columns.",
       props: {
+        as: {
+          type: {
+            type: "string",
+            enum: ["span"],
+          },
+          description: "`span`: drawn on a <span>, where only words may stand (a title's slot).",
+          source: "adapter",
+        },
         columns: {
           type: {
             type: "number",
@@ -384,6 +400,14 @@ export const hostCatalogData: CatalogData = {
       kind: "layout",
       description: "Centres its content with a maximum inline size.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
         maxWidth: {
           type: {
             type: "string",
@@ -430,11 +454,20 @@ export const hostCatalogData: CatalogData = {
         },
         padding: {
           type: {
-            type: "string",
-            enum: ["none"],
+            type: "union",
+            of: [
+              {
+                type: "string",
+                enum: ["none"],
+              },
+              {
+                type: "number",
+                enum: [1, 2, 3, 4, 5, 6, 8],
+              },
+            ],
           },
           description:
-            "`none`: the card has no padding of its own, for content that brings its own.",
+            "The room between its edges and what it holds: a step of the spacing scale, or `none` for content that brings its own.",
           source: "runtime",
         },
         flush: {
@@ -648,7 +681,7 @@ export const hostCatalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["base", "sm", "lg", "xl", "2xl", "xs", "4xl"],
+            enum: ["base", "xs", "sm", "lg", "xl", "2xl", "4xl"],
           },
           description: "Its size on the type scale.",
           source: "runtime",
@@ -1291,10 +1324,19 @@ export const hostCatalogData: CatalogData = {
       kind: "action",
       description: "Does something when pressed: give it an `on.press` action.",
       props: {
+        lines: {
+          type: {
+            type: "number",
+            enum: [1],
+          },
+          description:
+            "`1`: its label stays on one line, and ends in an ellipsis where there is no room for it.",
+          source: "runtime",
+        },
         size: {
           type: {
             type: "string",
-            enum: ["sm", "md", "lg", "xl", "2xl", "xs", "icon"],
+            enum: ["xs", "sm", "md", "lg", "xl", "2xl", "icon"],
           },
           description: "Its size.",
           source: "runtime",
@@ -1434,7 +1476,7 @@ export const hostCatalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "md", "lg", "xl", "2xl", "xs", "icon"],
+            enum: ["xs", "sm", "md", "lg", "xl", "2xl", "icon"],
           },
           description: "The size of each button that gives none of its own.",
           source: "runtime",
@@ -1885,6 +1927,15 @@ export const hostCatalogData: CatalogData = {
           description: "The visible label; the default slot can stand in for it.",
           source: "runtime",
         },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
         invalid: {
           type: {
             type: "boolean",
@@ -1984,6 +2035,15 @@ export const hostCatalogData: CatalogData = {
             type: "string",
           },
           description: "The visible label; the default slot can stand in for it.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
           source: "runtime",
         },
         size: {
@@ -2129,6 +2189,15 @@ export const hostCatalogData: CatalogData = {
             type: "string",
           },
           description: "The visible label; the default slot can stand in for it.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
           source: "runtime",
         },
         description: {
@@ -2758,6 +2827,14 @@ export const hostCatalogData: CatalogData = {
       kind: "part",
       description: "One tab; `value` names the panel it shows.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
         value: {
           type: {
             type: "string",
@@ -2794,6 +2871,14 @@ export const hostCatalogData: CatalogData = {
       kind: "part",
       description: "One panel; `value` matches its tab.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
         value: {
           type: {
             type: "string",
@@ -3981,6 +4066,20 @@ export const hostCatalogData: CatalogData = {
           },
           source: "runtime",
         },
+        granularity: {
+          type: {
+            type: "string",
+            enum: ["month", "day"],
+          },
+          source: "runtime",
+        },
+        openEnded: {
+          type: {
+            type: "boolean",
+          },
+          description: "A span may have one end only: the first choice is reported at once.",
+          source: "runtime",
+        },
         min: {
           type: {
             type: "string",
@@ -4070,10 +4169,32 @@ export const hostCatalogData: CatalogData = {
           },
           source: "runtime",
         },
+        granularity: {
+          type: {
+            type: "string",
+            enum: ["month", "day"],
+          },
+          source: "runtime",
+        },
+        openEnded: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "A span may have one end only: after the first day the popup offers it as the start or as the end of a span with no other.",
+          source: "runtime",
+        },
         disabled: {
           type: {
             type: "boolean",
           },
+          source: "runtime",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          description: "The date can be read and submitted, not changed.",
           source: "runtime",
         },
         placeholder: {
@@ -4148,7 +4269,8 @@ export const hostCatalogData: CatalogData = {
           type: {
             type: "string",
           },
-          description: "The name the date is submitted under with a form, as `YYYY-MM-DD`.",
+          description:
+            "The name the date is submitted under with a form, as `YYYY-MM-DD`; a month as `YYYY-MM`.",
           source: "runtime",
         },
         topSlot: {
@@ -4172,6 +4294,95 @@ export const hostCatalogData: CatalogData = {
       slots: {
         topSlot: ["@flow"],
       },
+      events: ["change"],
+    },
+    {
+      name: "TimePicker",
+      component: "TimePicker",
+      status: "stable",
+      kind: "control",
+      description: 'A time of day, "HH:mm" in 24 hours, typed or picked from lists.',
+      props: {
+        min: {
+          type: {
+            type: "string",
+          },
+          description: "The earliest time that can be chosen, `HH:mm`.",
+          source: "runtime",
+        },
+        max: {
+          type: {
+            type: "string",
+          },
+          description: "The latest time that can be chosen, `HH:mm`.",
+          source: "runtime",
+        },
+        step: {
+          type: {
+            type: "number",
+          },
+          source: "runtime",
+        },
+        clearable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Offers a button that clears the time.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          description: "The time can be read and submitted, not changed.",
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description: "What the field reads with no time.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Names the field.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no time is chosen.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description: "The name the time is submitted under with a form, as `HH:mm`.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
       events: ["change"],
     },
     {
@@ -4649,6 +4860,14 @@ export const hostCatalogData: CatalogData = {
       kind: "part",
       description: "The window: its Dialog.title, then anything.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
         tone: {
           type: {
             type: "string",
@@ -5905,6 +6124,15 @@ export const hostCatalogData: CatalogData = {
           description: "Whether it is the current page.",
           source: "runtime",
         },
+        lines: {
+          type: {
+            type: "number",
+            enum: [1],
+          },
+          description:
+            "`1`: its label stays on one line, and ends in an ellipsis where there is no room for it.",
+          source: "runtime",
+        },
         "aria-label": {
           type: {
             type: "string",
@@ -5948,6 +6176,14 @@ export const hostCatalogData: CatalogData = {
       kind: "layout",
       description: "A bar across the top: its brand, navigation and actions.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
         position: {
           type: {
             type: "string",
@@ -6502,6 +6738,43 @@ export const hostCatalogData: CatalogData = {
           },
           source: "runtime",
         },
+        query: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The owner's query, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultQuery: {
+          type: {
+            type: "string",
+          },
+          description: "What is searched for as it opens.",
+          source: "runtime",
+        },
+        embedded: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        hotkey: {
+          type: {
+            type: "string",
+          },
+          description:
+            'The key that opens and closes it anywhere on the page, as a command\'s `shortcut` is written; `"none"` for none.',
+          source: "runtime",
+        },
+        numbered: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key.",
+          source: "runtime",
+        },
         recent: {
           type: {
             type: "json",
@@ -6544,6 +6817,20 @@ export const hostCatalogData: CatalogData = {
             type: "string",
           },
           description: "What the list reads when no command matches.",
+          source: "runtime",
+        },
+        closable: {
+          type: {
+            type: "boolean",
+          },
+          description: "A button beside the search field closes it, for a thumb.",
+          source: "runtime",
+        },
+        showStatus: {
+          type: {
+            type: "boolean",
+          },
+          description: "A line under the list says what Enter would run, and the keys.",
           source: "runtime",
         },
         loadingLabel: {
@@ -6634,6 +6921,13 @@ export const hostCatalogData: CatalogData = {
           type: {
             type: "boolean",
           },
+          source: "runtime",
+        },
+        disabledReason: {
+          type: {
+            type: "string",
+          },
+          description: "Why it is disabled: shown beside its label and said as its description.",
           source: "runtime",
         },
       },
@@ -7300,14 +7594,6 @@ export const hostCatalogData: CatalogData = {
       kind: "layout",
       description: "A conversation: its Message children in order, newest last.",
       props: {
-        count: {
-          type: {
-            type: "number",
-          },
-          description: "How many messages are loaded.",
-          required: true,
-          source: "runtime",
-        },
         total: {
           type: {
             type: "number",
@@ -8143,7 +8429,6 @@ export const hostCatalogData: CatalogData = {
             type: "json",
           },
           description: "The message's sources.",
-          required: true,
           source: "runtime",
         },
         numbers: {
@@ -8941,6 +9226,14 @@ export const hostCatalogData: CatalogData = {
       kind: "layout",
       description: "A child of a Stack with its own share of the line.",
       props: {
+        as: {
+          type: {
+            type: "string",
+            enum: ["span"],
+          },
+          description: "`span`: drawn on a <span>, where only words may stand (a title's slot).",
+          source: "adapter",
+        },
         grow: {
           type: {
             type: "number",
@@ -9018,6 +9311,14 @@ export const hostCatalogData: CatalogData = {
       kind: "layout",
       description: "A child of a Grid with its own cells.",
       props: {
+        as: {
+          type: {
+            type: "string",
+            enum: ["span"],
+          },
+          description: "`span`: drawn on a <span>, where only words may stand (a title's slot).",
+          source: "adapter",
+        },
         column: {
           type: {
             type: "string",
@@ -10066,6 +10367,15 @@ export const hostCatalogData: CatalogData = {
           },
           description:
             "Its phrases, counted as `mark` is, for one that comes with them: `onPhrase` then tells the place in this list.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
           source: "runtime",
         },
         fontFamily: {

@@ -704,6 +704,23 @@ export const adapters: Readonly<Record<string, Adapter>> = {
       );
     },
   },
+  TimePicker: {
+    uses: ["TimePicker"],
+    render: ({ C, props, attrs, state, locale }) => {
+      const TimePicker = open(C.TimePicker);
+      const value = text(state?.value);
+      return (
+        <Contents attrs={attrs}>
+          <TimePicker
+            {...omit(props, "value")}
+            value={value === "" ? null : value}
+            onValueChange={(time: string | null) => state?.set(time)}
+            locale={locale}
+          />
+        </Contents>
+      );
+    },
+  },
   Pagination: {
     uses: ["Pagination"],
     render: ({ C, props, attrs, state }) => {

@@ -1,7 +1,7 @@
 /*
  * A document's expressions as JavaScript: the same in every runtime's output. What JavaScript says
  * as briefly is written so; what it does not (a list that is empty is false, a date for people) is a
- * function of `@weiui/genui/ops`, noted in `Names.ops`.
+ * function of the `ops` module, noted in `Names.ops`.
  */
 
 import { formOf } from "../expr";
@@ -17,6 +17,8 @@ export interface Names {
   locale: boolean;
   timeZone: boolean;
   readonly actions: Set<string>;
+  /** The application's refs it gives elements to, by name. */
+  readonly refs: Set<string>;
 }
 
 /** A repeat around the code: the variable its item is, and how to say where the item is. */

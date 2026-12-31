@@ -5,7 +5,7 @@
  */
 
 import type { Catalog } from "./catalog/catalog";
-import type { CatalogComponent, PropType } from "./catalog/types";
+import type { CatalogComponent, PropDef, PropType } from "./catalog/types";
 import type { GenAt, GenError, GenMotion, GenShow, JsonValue, RoomSize } from "./format";
 import { genError, ROOM_SIZE_NAMES } from "./format";
 import { defineOwn, hasOwn, isPlainObject } from "./json";
@@ -58,7 +58,29 @@ export function atPropsOf(entry: CatalogComponent): readonly string[] {
 
 /** Whether a component's children glide when their order changes (`motion.shift`). */
 export const takesShift = (entry: CatalogComponent): boolean =>
-  entry.flow !== undefined || entry.name === "List";
+  entry.flow !== undefined || entry.name === "List" || entry.name === "Block";
+
+/**
+ * Attributes of the page a view may put on what a component draws, beside its props: its name and
+ * state for a screen reader, what a test or a style of the page finds it by, how a field is typed in.
+ * `ref` is a name: the application's own ref of that name gets the element (to focus it, measure it).
+ */
+const ATTRIBUTE =
+  /^(?:data-[a-z][a-z0-9-]*|aria-[a-z]+|role|title|id|lang|dir|ref|tabIndex|autoFocus|autoComplete|enterKeyHint|inputMode)$/;
+const ATTRIBUTE_PROP: PropDef = {
+  type: { type: "union", of: [{ type: "string" }, { type: "boolean" }, { type: "number" }] },
+  source: "runtime",
+};
+/** The definition of `name` on `entry`: its prop, or in a view an attribute of the page. */
+export function propOf(
+  entry: CatalogComponent | undefined,
+  name: string,
+  catalog: Catalog,
+): PropDef | undefined {
+  if (entry === undefined) return undefined;
+  if (hasOwn(entry.props, name)) return entry.props[name];
+  return catalog.trusted && ATTRIBUTE.test(name) ? ATTRIBUTE_PROP : undefined;
+}
 
 type Check = (
   value: unknown,
@@ -84,6 +106,8 @@ export function checkFields(
   at: string,
   id: string,
   check: Check,
+  /** In a view, a value read from data: checks it and says whether it was one. */
+  computed: (value: unknown, path: string) => boolean,
 ): { readonly found: Found; readonly errors: readonly GenError[] } {
   const errors: GenError[] = [];
   const fail = (path: string, message: string, hint: string, code: GenError["code"]) =>
@@ -121,7 +145,17 @@ export function checkFields(
             );
             continue;
           }
-          const checked = check(value, def.type, `${at}.at.${size}.${name}`);
+          const path = `${at}.at.${size}.${name}`;
+          if (computed(value, path)) {
+            defineOwn(own, name, value);
+            continue;
+          }
+          // An item's basis is any size here, where the prop itself is a step or a word.
+          const type: PropType =
+            catalog.trusted && name === "basis"
+              ? { type: "union", of: [def.type, { type: "string" }] }
+              : def.type;
+          const checked = check(value, type, path);
           if ("error" in checked) errors.push(checked.error);
           else if ("value" in checked) defineOwn(own, name, checked.value);
         }

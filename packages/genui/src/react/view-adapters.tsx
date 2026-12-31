@@ -8,13 +8,21 @@
  */
 
 import type { ReactNode } from "react";
-import { emitOf, exportOf, MEDIA_IMAGE } from "../compile/table";
+import { emitOf, exportOf, MEDIA_IMAGE, SPANS } from "../compile/table";
 import type { GenEvent, JsonObject, JsonValue } from "../format";
 import { viewCatalogData } from "../host";
 import type { CollectedItem } from "../instances";
 import { fromDay, fromDays, toDay, toDays } from "../ops";
 import { BLOCK } from "../validate";
-import { type Adapter, type AdapterProps, adapters, collected, omit, open } from "./adapters";
+import {
+  type Adapter,
+  type AdapterProps,
+  adapters,
+  collected,
+  inlineIn,
+  omit,
+  open,
+} from "./adapters";
 import { extendedAdapters } from "./extended";
 
 type Handler = (...args: unknown[]) => unknown;
@@ -35,6 +43,13 @@ function over(own: Given, attrs: object): Given {
   return out;
 }
 
+/** In a contained view: what stays where it is written, and what is not modal to the page. */
+const INLINE: ReadonlySet<string> = new Set([
+  "Dialog.content",
+  "Drawer.content",
+  "Tooltip.content",
+]);
+const MODAL: ReadonlySet<string> = new Set(["Dialog", "Popover"]);
 const DATED: ReadonlySet<string> = new Set(["Calendar", "DatePicker"]);
 
 /** A component by the table: its state, its events, its slots. */
@@ -55,6 +70,7 @@ function fromTable(name: string, state: string | undefined, takesChildren: boole
       fire,
       onlyChild,
       firstValue,
+      container,
     }) => {
       const Component = open(C[component]);
       const given: Given = { ...emit.fixed, ...(state === undefined ? props : omit(props, state)) };
@@ -64,7 +80,6 @@ function fromTable(name: string, state: string | undefined, takesChildren: boole
         for (const limit of ["min", "max", "minDate", "maxDate"])
           if (typeof given[limit] === "string") given[limit] = toDay(given[limit]) ?? undefined;
       }
-      if (node.at !== undefined) given.at = node.at;
       Object.assign(given, slots);
 
       if (state !== undefined && emit.state !== undefined) {
@@ -108,7 +123,21 @@ function fromTable(name: string, state: string | undefined, takesChildren: boole
             ? (value: JsonValue) => fire(event as GenEvent, { value })
             : () => fire(event as GenEvent);
       }
-      const inside = onlyChild ?? children;
+      const words = SPANS.has(name) && given.as === "span";
+      if (words) {
+        delete given.as;
+        given.asChild = true;
+      }
+      if (container !== undefined) {
+        if (INLINE.has(name)) given.inline = true;
+        if (MODAL.has(name)) given.modal = false;
+        if (name === "Portal") {
+          // Nothing until the end of the view is there to hold it.
+          if (container === null) return null;
+          given.container = container;
+        }
+      }
+      const inside = words ? <span>{children}</span> : (onlyChild ?? children);
       const all = emit.boxless === true ? given : over(given, attrs);
       return takesChildren ? <Component {...all}>{inside}</Component> : <Component {...all} />;
     },
@@ -125,7 +154,11 @@ const Select: Adapter = {
       open(C.SelectValue),
       open(C.SelectContent),
     ];
-    const { value, placeholder, "aria-label": label, ...rest } = props;
+    const { value, placeholder, ...given } = props;
+    // What names or marks it belongs to what one presses.
+    const [marks, rest]: [Given, Given] = [{}, {}];
+    for (const [key, own] of Object.entries(given))
+      (/^(?:aria|data)-|^(?:role|title|id)$/.test(key) ? marks : rest)[key] = own;
     const shown = typeof value === "string" ? labelOf("item", value) : undefined;
     const bound = node.bind.value !== undefined;
     return (
@@ -134,7 +167,7 @@ const Select: Adapter = {
         {...(value === undefined && !bound ? {} : { [bound ? "value" : "defaultValue"]: value })}
         onValueChange={(next: string) => state?.set(next)}
       >
-        <Trigger {...(label === undefined ? {} : { "aria-label": label })} {...attrs}>
+        <Trigger {...marks} {...attrs}>
           <Value placeholder={shown ?? placeholder} />
         </Trigger>
         <Content>{children}</Content>
@@ -204,7 +237,7 @@ const VirtualList: Adapter = {
   },
 };
 
-function BlockView({ node, props, attrs, children, blocks }: AdapterProps) {
+function BlockView({ node, props, attrs, children, slots, blocks }: AdapterProps) {
   const name = String(props.name ?? "");
   const found = blocks !== undefined && Object.hasOwn(blocks, name) ? blocks[name] : undefined;
   if (found === undefined) {
@@ -220,7 +253,7 @@ function BlockView({ node, props, attrs, children, blocks }: AdapterProps) {
     Object.entries(attrs).filter(([key]) => !key.startsWith("data-genui-")),
   );
   return (
-    <Component {...(props.params as JsonObject)} {...given}>
+    <Component {...(props.params as JsonObject)} {...slots} {...given}>
       {children}
     </Component>
   );
@@ -231,7 +264,7 @@ const MenuContent: Adapter = {
   uses: ["MenuContent", "MenuItem", "MenuGroup"],
   collects: ["item", "group"],
   groups: { group: "item" },
-  render: ({ C, props, attrs, node, children, items, fireItem, contentOf }) => {
+  render: ({ C, props, attrs, node, children, items, fireItem, contentOf, container }) => {
     const [Content, Item, Group] = [open(C.MenuContent), open(C.MenuItem), open(C.MenuGroup)];
     const drawn: readonly ReactNode[] = Array.isArray(children) ? children : [];
     const draw = (item: CollectedItem) => (
@@ -248,7 +281,7 @@ const MenuContent: Adapter = {
     );
     const [all, groups] = [items("item"), items("group")];
     return (
-      <Content {...props} {...attrs}>
+      <Content {...props} {...inlineIn(container)} {...attrs}>
         {(typeof node.children === "string" ? [] : node.children).flatMap<ReactNode>(
           (id, index) => {
             const own = all.filter((item) => item.id === id);
@@ -294,7 +327,8 @@ const reads = (name: string, component: string): boolean =>
   emitOf(component).items !== undefined ||
   emitOf(component).form === "stepper" ||
   emitOf(component).form === "splitter" ||
-  emitOf(component).missing !== undefined;
+  emitOf(component).inside !== undefined ||
+  ["messages", "confirmation", "source"].includes(emitOf(component).form ?? "");
 
 /** Its items are its item children, or the application's own list given as the prop. */
 function listed(shared: Adapter, given: Adapter, prop: string): Adapter {

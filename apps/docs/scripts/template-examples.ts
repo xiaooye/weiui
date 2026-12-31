@@ -127,6 +127,7 @@ const samples: Record<string, string> = {
   Confirmation: '<Confirmation title="Send the email?" status="pending" />',
   Container: '<Container maxWidth="40rem">Article</Container>',
   DatePicker: '<DatePicker label="Due date" clearable />',
+  TimePicker: '<TimePicker label="Reminder" clearable />',
   Dialog: `<Dialog>
   <DialogTrigger>Edit profile</DialogTrigger>
   <DialogContent>

@@ -18,6 +18,7 @@ Container.children: a node's children are its `children`
 Container.asChild: clones a child element, and a document has none
 Card.tint: it is a service's or a cover's color, which the host picks
 Card.scheme: it is for what is shown by its own light, and a document shows no such thing
+Card.padding: a union of types a document cannot tell apart
 Card.picture: a document lays nothing over a picture
 Card.children: a node's children are its `children`
 Card.asChild: clones a child element, and a document has none
@@ -340,6 +341,17 @@ DatePicker.id: ids in the page belong to the host
 DatePicker.labelledBy: ids in the page belong to the host
 DatePicker.describedBy: ids in the page belong to the host
 DatePicker.strings: no JSON form in the specification
+TimePicker.value: its state: bind `value` to data
+TimePicker.defaultValue: its state: bind `value` to data
+TimePicker.form: names a form element of the host page
+TimePicker.locale: the document's locale applies
+TimePicker.onValueChange: a function
+TimePicker.children: a node's children are its `children`
+TimePicker.id: ids in the page belong to the host
+TimePicker.labelledBy: ids in the page belong to the host
+TimePicker.describedBy: ids in the page belong to the host
+TimePicker.now: a function or accessor in the specification
+TimePicker.strings: no JSON form in the specification
 Pagination.page: its state: bind `page` to data
 Pagination.defaultPage: its state: bind `page` to data
 Pagination.pageSizeOptions: changing the page size needs a handler of the host's own
@@ -577,6 +589,7 @@ CommandPalette.onInteractOutside: a function
 CommandPalette.to: where the content renders is the host's page, not the document's
 CommandPalette.inline: where the content renders is the host's page, not the document's
 CommandPalette.onOpenChange: a function
+CommandPalette.onQueryChange: a function
 CommandPalette.emptyState: emptyText says it
 CommandPalette.children: a node's children are its `children`
 CommandPalette.id: ids in the page belong to the host

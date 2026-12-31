@@ -60,6 +60,7 @@ export {
   isComputed,
   truthy,
 } from "./expr";
+export { AT_PROPS, MOTION_WORDS } from "./fields";
 export {
   DEFAULT_LIMITS,
   GEN_EVENTS,

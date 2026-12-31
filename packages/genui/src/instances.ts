@@ -13,6 +13,7 @@
 import type { Catalog } from "./catalog/catalog";
 import type { CatalogComponent } from "./catalog/types";
 import { computeJson, type ExprContext, evaluate, formOf, truthy } from "./expr";
+import { propOf } from "./fields";
 import {
   type GenBinding,
   type GenError,
@@ -127,7 +128,7 @@ export function resolveNode(
         text = String(read.value);
       continue;
     }
-    const def = entry?.props[prop];
+    const def = propOf(entry, prop, catalog);
     if (def === undefined) continue;
     if (prop === entry?.state && read.path !== undefined) statePath = read.path;
     if (read.value === undefined || read.value === null) continue;
@@ -155,6 +156,8 @@ export function resolveNode(
       ...(isPlainObject(bound) ? bound : {}),
     } as JsonObject;
   }
+  if (catalog.trusted && node.at !== undefined)
+    props.at = computeJson(node.at as JsonObject, contextOf(env, scope, catalog));
   const state = entry?.state;
   if (state !== undefined && statePath === undefined && env.local !== undefined) {
     const local = env.local(instanceKey(node.id, scope), node.props[state]);

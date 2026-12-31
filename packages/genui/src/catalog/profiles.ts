@@ -614,6 +614,14 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
     children: "none",
     events: ["change"],
   },
+  TimePicker: {
+    kind: "control",
+    description: 'A time of day, "HH:mm" in 24 hours, typed or picked from lists.',
+    state: "value",
+    narrow: { step: int(1, 60) },
+    children: "none",
+    events: ["change"],
+  },
   Pagination: {
     kind: "control",
     description: "Which page of `totalPages` shows: bind `page` and fetch that page on `change`.",

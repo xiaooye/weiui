@@ -30,6 +30,15 @@ export function bracket(open: string, items: readonly Doc[], close: string, spac
   return group(open, indent(space, joinDocs(items, [",", line])), space, close);
 }
 
+/** `doc` with every text in it changed: what an attribute's quotes ask to be escaped. */
+export function mapText(doc: Doc, change: (text: string) => string): Doc {
+  if (typeof doc === "string") return change(doc);
+  if (isList(doc)) return doc.map((each) => mapText(each, change));
+  if (doc.type === "line") return doc;
+  if (doc.type === "broken") return { ...doc, text: change(doc.text) };
+  return { ...doc, doc: mapText(doc.doc, change) };
+}
+
 type Frame = readonly [indentation: number, broken: boolean, doc: Doc];
 
 const isList = (doc: Doc): doc is readonly Doc[] => Array.isArray(doc);

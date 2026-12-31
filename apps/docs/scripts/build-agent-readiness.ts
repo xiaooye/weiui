@@ -486,8 +486,17 @@ export function authMd(facts: AgentFacts): string {
   ].join("\n");
 }
 
-/** The tools the page registers for a browser's agent: three of the MCP server's, and the playground. */
-export const PAGE_MCP_TOOLS = ["search_components", "get_component", "get_example"] as const;
+/** The tools the page registers for a browser's agent: these of the MCP server's, and the playground. */
+export const PAGE_MCP_TOOLS = [
+  "search_components",
+  "get_component",
+  "get_example",
+  "check_usage",
+  "describe_design",
+  "read_design",
+  "edit_design",
+  "export_design",
+] as const;
 
 export function pageTools(facts: AgentFacts): PageTool[] {
   const fromServer = PAGE_MCP_TOOLS.map((name): PageTool => {
@@ -498,7 +507,7 @@ export function pageTools(facts: AgentFacts): PageTool[] {
       ...(tool.title ? { title: tool.title } : {}),
       description: tool.description ?? tool.name,
       inputSchema: tool.inputSchema as Record<string, unknown>,
-      annotations: { readOnlyHint: tool.annotations?.readOnlyHint ?? false },
+      annotations: { readOnlyHint: false, ...tool.annotations },
       run: { kind: "mcp", endpoint: AGENT_PATHS.mcp },
     };
   });

@@ -188,6 +188,8 @@ export interface ViewHost {
     | undefined;
   readonly set?: ((pointer: string, value: never) => void) | undefined;
   readonly blocks?: Readonly<Record<string, AnyComponent>> | undefined;
+  /** The application's refs, by the names nodes give (`props.ref`). */
+  readonly refs?: Readonly<Record<string, Ref<unknown> | undefined>> | undefined;
   /** `PresenceGroup` and `Shift`, StackItem, GridItem, Skeleton and Alert. */
   readonly parts: Readonly<
     Record<
@@ -873,6 +875,39 @@ function Held({
 
 const NOTHING_GIVEN: Readonly<Record<string, unknown>> = {};
 
+function give(ref: unknown, element: unknown): (() => void) | undefined {
+  if (typeof ref === "function") {
+    const done = ref(element);
+    return typeof done === "function" ? done : () => ref(null);
+  }
+  if (typeof ref !== "object" || ref === null) return undefined;
+  (ref as { current: unknown }).current = element;
+  return () => {
+    (ref as { current: unknown }).current = null;
+  };
+}
+
+/** What goes on a view's node from outside, with the application's ref of the name it gives. */
+function useOuter(
+  node: GenNode,
+  outer: Readonly<Record<string, unknown>>,
+  view: ViewHost | undefined,
+): Readonly<Record<string, unknown>> {
+  const name = view === undefined ? undefined : node.props.ref;
+  const own = typeof name === "string" ? view?.refs?.[name] : undefined;
+  const above = outer.ref;
+  return useMemo(() => {
+    if (own === undefined) return outer;
+    const both = (element: unknown) => {
+      const undo = [give(own, element), give(above, element)];
+      return () => {
+        for (const each of undo) each?.();
+      };
+    };
+    return { ...outer, ref: both };
+  }, [own, above, outer]);
+}
+
 /** The slots of a view's node that something fills now: one left empty is not given at all. */
 function useFilled(node: GenNode, scope: Scope | undefined): string {
   const context = useRender();
@@ -897,7 +932,7 @@ function useFilled(node: GenNode, scope: Scope | undefined): string {
 function InstanceView({
   node,
   scope,
-  outer = NOTHING_GIVEN,
+  outer: around = NOTHING_GIVEN,
 }: {
   node: GenNode;
   scope: Scope | undefined;
@@ -906,6 +941,7 @@ function InstanceView({
 }) {
   const context = useRender();
   const view = context.view?.();
+  const outer = useOuter(node, around, view);
   const { catalog, components, data: store, local, marks, dispatcher, strings, reject } = context;
   const entry = catalog.components.get(node.component);
   const resolved = useResolved(node, entry, scope);
@@ -1015,6 +1051,7 @@ function InstanceView({
   };
   const stateProp = entry.state;
   const props: Record<string, JsonValue> = { ...resolved.props };
+  if (view !== undefined) delete props.ref;
   if (marked && hasOwnProp(entry, "invalid")) props.invalid = true;
   const state =
     stateProp === undefined
@@ -1577,8 +1614,14 @@ export function Renderer(props: GenUIProps & { readonly view?: ViewHost }) {
     return (
       <BareContext.Provider value={true}>
         <Context.Provider value={context}>
-          <div ref={region} data-genui-view="" style={LAYER}>
+          <div
+            ref={region}
+            data-genui-view=""
+            style={LAYER}
+            {...(contained ? { [OVERLAY_FALLBACK_ATTRIBUTE]: "fallback" } : {})}
+          >
             {tree.root === undefined ? null : <NodeView id={tree.root} />}
+            {contained ? <div ref={setLayer} data-genui-layer="" style={LAYER} /> : null}
           </div>
         </Context.Provider>
       </BareContext.Provider>

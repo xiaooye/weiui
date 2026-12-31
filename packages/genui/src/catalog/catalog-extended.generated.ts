@@ -60,6 +60,14 @@ export const extendedCatalogData: CatalogData = {
       kind: "part",
       description: "The window: its Dialog.title, then anything.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
         size: {
           type: {
             type: "string",
@@ -1017,6 +1025,15 @@ export const extendedCatalogData: CatalogData = {
           description: "Whether it is the current page.",
           source: "runtime",
         },
+        lines: {
+          type: {
+            type: "number",
+            enum: [1],
+          },
+          description:
+            "`1`: its label stays on one line, and ends in an ellipsis where there is no room for it.",
+          source: "runtime",
+        },
       },
       children: "text-or-nodes",
       accepts: ["@inline"],
@@ -1045,6 +1062,14 @@ export const extendedCatalogData: CatalogData = {
       kind: "layout",
       description: "A bar across the top: its brand, navigation and actions.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
         position: {
           type: {
             type: "string",
@@ -1442,6 +1467,43 @@ export const extendedCatalogData: CatalogData = {
       description:
         "A window with a search box over a list of commands that each run an action. It opens when `open` is true: the host binds `open` to data (its shortcut is the host's).",
       props: {
+        query: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The owner's query, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultQuery: {
+          type: {
+            type: "string",
+          },
+          description: "What is searched for as it opens.",
+          source: "spec",
+        },
+        embedded: {
+          type: {
+            type: "boolean",
+          },
+          source: "spec",
+        },
+        hotkey: {
+          type: {
+            type: "string",
+          },
+          description:
+            'The key that opens and closes it anywhere on the page, as a command\'s `shortcut` is written; `"none"` for none.',
+          source: "spec",
+        },
+        numbered: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key.",
+          source: "spec",
+        },
         label: {
           type: {
             type: "string",
@@ -1469,6 +1531,20 @@ export const extendedCatalogData: CatalogData = {
             type: "string",
           },
           description: "What the list reads when no command matches.",
+          source: "runtime",
+        },
+        closable: {
+          type: {
+            type: "boolean",
+          },
+          description: "A button beside the search field closes it, for a thumb.",
+          source: "runtime",
+        },
+        showStatus: {
+          type: {
+            type: "boolean",
+          },
+          description: "A line under the list says what Enter would run, and the keys.",
           source: "runtime",
         },
         open: {
@@ -1523,6 +1599,13 @@ export const extendedCatalogData: CatalogData = {
           type: {
             type: "boolean",
           },
+          source: "runtime",
+        },
+        disabledReason: {
+          type: {
+            type: "string",
+          },
+          description: "Why it is disabled: shown beside its label and said as its description.",
           source: "runtime",
         },
       },

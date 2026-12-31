@@ -235,7 +235,7 @@ export const aiAdapters: Readonly<Record<string, Adapter>> = {
         <SourceCard
           {...(linkTarget === undefined ? {} : { linkTarget })}
           {...attrs}
-          source={{ ...source, type: "source", sourceId: node.id }}
+          source={{ type: "source", sourceId: node.id, ...source }}
         />
       );
     },

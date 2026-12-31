@@ -891,7 +891,16 @@ export function createPatchStream(
     initial.push(JSON.stringify(options.initial));
     const tree = initial.end();
     errors.push(...tree.errors);
-    state = { root: tree.root, nodes: tree.nodes, data: tree.data };
+    // As written: what fills a slot is among its node's children, where the tree is built from.
+    const nodes = new Map(
+      [...tree.nodes].map(([id, node]) => {
+        const fillers = Object.values(node.slots).flat();
+        return fillers.length === 0 || typeof node.children === "string"
+          ? [id, node]
+          : [id, { ...node, children: [...node.children, ...fillers], slots: {} }];
+      }),
+    );
+    state = { root: tree.root, nodes, data: tree.data };
     locale = tree.locale;
     minor = tree.minor ?? minor;
   }

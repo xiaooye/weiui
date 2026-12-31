@@ -38,7 +38,7 @@ export const GEN_EVENTS: readonly GenEvent[] = ["press", "change", "submit"];
 export const VIEW_EVENTS: readonly GenEvent[] = [...GEN_EVENTS, "more", "dismiss"];
 
 /** The sizes of a room, small to large (Core's `ROOM_SIZES`). */
-export const ROOM_SIZE_NAMES = ["sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+export const ROOM_SIZE_NAMES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 export type RoomSize = (typeof ROOM_SIZE_NAMES)[number];
 
 /** Props by the size of the room: each from its size up, over the smaller ones. */

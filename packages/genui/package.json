@@ -75,6 +75,10 @@
     "./react/view": {
       "types": "./dist/react/view.d.ts",
       "import": "./dist/react/view.js"
+    },
+    "./dom": {
+      "types": "./dist/dom.d.ts",
+      "import": "./dist/dom.js"
     }
   },
   "files": [

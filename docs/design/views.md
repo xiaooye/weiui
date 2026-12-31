@@ -19,7 +19,7 @@ open pane is narrow on a wide screen.
 
 ```ts
 /** @weiui/core: the inline size, in CSS pixels, from which a size applies. */
-export const ROOM_SIZES = { sm: 640, md: 768, lg: 1024, xl: 1280, "2xl": 1536, "3xl": 2048 } as const;
+export const ROOM_SIZES = { xs: 400, sm: 640, md: 768, lg: 1024, xl: 1280, "2xl": 1536, "3xl": 2048 } as const;
 export type RoomSize = keyof typeof ROOM_SIZES;
 ```
 
@@ -44,7 +44,7 @@ export type RoomSize = keyof typeof ROOM_SIZES;
 | Grid | `columns`, `templateColumns`, `templateRows`, `gap`, `rowGap`, `columnGap`, `paddingInline`, `paddingBlock`, `justifyItems`, `alignItems`, `justifyContent` |
 | GridItem | `column`, `row`, `columnSpan`, `rowSpan`, `justifySelf`, `alignSelf` |
 | Stack | `direction`, `wrap`, `gap`, `rowGap`, `columnGap`, `paddingInline`, `paddingBlock`, `alignItems`, `justifyContent` |
-| StackItem | `grow`, `shrink`, `basis`, `alignSelf` |
+| StackItem | `grow`, `shrink`, `basis` (here any CSS size, `"20rem"`), `alignSelf` |
 
 Any element is shown only in some rooms with `data-wui-show-from="<size>"` and
 `data-wui-show-until="<size>"` (from that size up; below that size). What is not shown is
@@ -100,10 +100,17 @@ application itself:
 - Links may be relative; an image may come from any address the application gives it.
 - Limits are an application's: long texts, and lists as long as its data.
 
+- In a view a value in `at` may be an expression (`{ "op": "if", … }`), read where the node stands.
+- Beside a component's props a node takes the page's attributes: `data-*`, `aria-*`, `role`, `title`,
+  `id`, `lang`, `dir`, `tabIndex`, `autoFocus`, `autoComplete`, `enterKeyHint`, `inputMode`; written or
+  bound. `props.ref` is a name: the host's `refs[name]` gets the element (React; not in a list).
+- Stack, Grid and their items take `as: "span"`, for a slot where only words may stand.
+
 `Block` stands for a component the application wrote by hand (a drawing, a player, a chart of its
 own): `{ "component": "Block", "props": { "name": "weather", "params": { … } } }`. Its params may be
 bound. The name must be one the host registers; an unknown one is an error when checked, and a note
-in place when rendered. Icons are blocks as well: `props.icon` style props are slots.
+in place when rendered. A Block's child with a `slot` is an element prop of that name, and `shift` on a
+Block needs its component to pass a `ref` on to the element that holds the children. Icons are blocks as well: `props.icon` style props are slots.
 
 `VirtualList` holds one child with `each`: the list draws only the items in sight. Its `more` event
 fires when its end comes near.
@@ -141,6 +148,8 @@ interface CompileOptions {
   blocks?: Record<string, { from: string; export?: string }>;
   /** Package name to import from. @default "@wx-dev/ui" */
   package?: string;
+  /** @default "react" */
+  target?: "react" | "vue" | "svelte" | "elements";
 }
 interface CompiledView { code: string; issues: readonly Issue[]; components: readonly string[] }
 ```
@@ -156,9 +165,14 @@ It prints what a person would write:
   A design whose layout has no such form is an issue, not a style.
 - Deterministic: the same document gives the same bytes, so a generated file can be checked in and
   a build can tell that it is stale. Its first line says it is generated and from what.
-- React first. A document that uses data, repeats, actions or motion has an issue (`not-in-runtime`)
-  for Vue, Svelte and Elements; a static design still exports to all four, now without styles in
-  React.
+- The same document compiles for Vue and Svelte (a component file each) and for Elements: a function
+  that gives a tree of `h(tag, props, …children)`, which `mount` of `@wx-dev/ui/genui/dom` draws and
+  `update` patches. A component a runtime does not have is an issue (`not-in-runtime`): the charts,
+  the table and the editor, MediaItem, LoadState, FilterBar, CollapsingHeader and LocalTheme outside
+  React; in Elements the shell's pane and index too, which are parts of the shell's own element.
+- What comes and goes is a `PresenceGroup` (`…/react|vue|svelte/motion`): what left stays, drawn as it
+  last was, until it is gone.
+- Composer's export of a still design has no styles in React; a layout no prop says is an issue.
 
 ## 6. Where a view is drawn or changed
 
@@ -168,9 +182,11 @@ In stages: the compiler and the renderer first, then MCP, then Composer's own co
   `show` and `motion`: a size switch over the canvas, and a motion section in the inspector that
   plays what it sets. The palette lists the host's components in a group of their own.
 - **MCP** (`read_design`, `edit_design`, `check_usage`, `export_design`): the same document, the same
-  checks, and `export_design` with `target: "view"` is the compiler. `describe_design` states the
-  three new fields.
-- **WebMCP** registers the same tools in a page. It is a draft in a trial, so it adds a way in and
+  checks, and `export_design` with `target: "view"` is the compiler (`name`, `runtime`, `model`,
+  `blocks`). A document with data, lists, conditions, actions or a component a design lacks is read as
+  a view, or with `view: true`; it is edited with GenUI's own operations (`{ "op": … }`).
+  `describe_design` states the three new fields, and with `view: true` the catalog of a view.
+- **WebMCP** registers the same tools in a page (`document.modelContext`), with their annotations. It is a draft in a trial, so it adds a way in and
   nothing depends on it.
 - **A running application** shows a view to an agent as a projection and takes a proposal
   (`@weiui/genui/exchange`); `at`, `show` and `motion` are paths a host may grant like any prop.

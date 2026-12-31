@@ -34,7 +34,7 @@ import {
   VirtualList,
 } from "@weiui/react";
 import { PresenceGroup, Shift } from "@weiui/react/motion";
-import { useMemo } from "react";
+import { type Ref, useMemo } from "react";
 import type { Catalog } from "../catalog/catalog";
 import type { GenDocumentInput, GenTree } from "../format";
 import { createViewCatalog } from "../host";
@@ -83,11 +83,20 @@ export interface GenViewProps<Data = unknown> {
   readonly set?: (pointer: string, value: never) => void;
   /** The application's own components, by the names a Block gives. */
   readonly blocks?: Readonly<Record<string, AnyComponent>>;
+  /** Refs by the names nodes give (`props.ref`): each gets its node's element. */
+  // biome-ignore lint/suspicious/noExplicitAny: a ref of whichever element it is given
+  readonly refs?: Readonly<Record<string, Ref<any> | undefined>>;
   /** What the document is checked against. @default a view's, with these `blocks` */
   readonly catalog?: Catalog;
   /** More components and their adapters (`chartComponents`, `chartAdapters`). */
   readonly components?: ReactComponents;
   readonly adapters?: Readonly<Record<string, Adapter>>;
+  /**
+   * Overlays and what a Portal holds stay inside the view, and none is modal to the page, as in
+   * `GenUI`: for a host that shows the view as part of a page of its own (a design canvas).
+   * @default false
+   */
+  readonly contained?: boolean;
   /** The language dates and numbers are formatted in when the document names none. @default "en" */
   readonly locale?: string;
   readonly timeZone?: string;
@@ -99,9 +108,11 @@ export function GenView<Data>({
   actions,
   set,
   blocks,
+  refs,
   catalog,
   components,
   adapters,
+  contained,
   locale,
   timeZone,
 }: GenViewProps<Data>) {
@@ -124,7 +135,8 @@ export function GenView<Data>({
       components={allComponents}
       adapters={allAdapters}
       document={document}
-      view={{ data, actions, set, blocks, parts }}
+      view={{ data, actions, set, blocks, refs, parts }}
+      {...(contained === undefined ? {} : { contained })}
       {...(locale === undefined ? {} : { locale })}
       {...(timeZone === undefined ? {} : { timeZone })}
     />

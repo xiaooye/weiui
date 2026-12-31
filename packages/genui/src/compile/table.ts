@@ -8,6 +8,22 @@
 
 import type { GenEvent, JsonValue } from "../format";
 
+/** What a view compiles for. */
+export type Runtime = "react" | "vue" | "svelte" | "elements";
+export const RUNTIME_NAMES: Readonly<Record<Runtime, string>> = {
+  react: "React",
+  vue: "Vue",
+  svelte: "Svelte",
+  elements: "Elements",
+};
+
+/** A part a component is written with; `holds` the node's children, or more parts. */
+export interface InsideEmit {
+  readonly as: string;
+  readonly holds?: true;
+  readonly inside?: readonly InsideEmit[];
+}
+
 export interface StateEmit {
   /** The prop bound data feeds. @default the catalog's state prop */
   readonly prop?: string;
@@ -27,6 +43,8 @@ export interface ItemsEmit {
   /** Called with the item pressed, which `by` tells. */
   readonly press?: string;
   readonly by?: string;
+  /** Fields every item has. */
+  readonly fixed?: Readonly<Record<string, string>>;
 }
 
 export interface Emit {
@@ -38,15 +56,27 @@ export interface Emit {
   readonly on?: Readonly<Partial<Record<GenEvent, string>>>;
   /** Events whose handler gets the new value (one that is no state). */
   readonly gives?: GenEvent;
+  /** That value is an object: its fields are the parameters. */
+  readonly spreads?: true;
   /** Props it always has. */
   readonly fixed?: Readonly<Record<string, JsonValue>>;
   /** It draws no element of its own: nothing can be put on it, or around it as one. */
   readonly boxless?: true;
   /** It takes no children, whatever the document's shape. */
   readonly items?: ItemsEmit;
-  readonly form?: "select" | "chart" | "media" | "load" | "stepper" | "splitter" | "virtual";
-  /** Not written yet, and why. */
-  readonly missing?: string;
+  readonly form?:
+    | "select"
+    | "chart"
+    | "media"
+    | "load"
+    | "stepper"
+    | "splitter"
+    | "virtual"
+    | "messages"
+    | "confirmation"
+    | "source";
+  /** The parts it is written with, in place of its children. */
+  readonly inside?: readonly InsideEmit[];
 }
 
 const value = (prop = "value", from?: Emit["from"]): Emit => {
@@ -68,7 +98,6 @@ const collected = (
 });
 const ai = (more: Emit = {}): Emit => ({ from: "ai", ...more });
 const disclosure = value("open", "ai");
-const composed = "it is made of parts a view cannot name yet: use a Block";
 
 export const EMITTERS: Readonly<Record<string, Emit>> = {
   Alert: { on: { dismiss: "onDismiss" } },
@@ -103,6 +132,7 @@ export const EMITTERS: Readonly<Record<string, Emit>> = {
   Rating: value(),
   Calendar: value(),
   DatePicker: value(),
+  TimePicker: value(),
   Pagination: value("page"),
   Stepper: { form: "stepper" },
   Splitter: { ...value("sizes"), form: "splitter" },
@@ -157,14 +187,38 @@ export const EMITTERS: Readonly<Record<string, Emit>> = {
   ResponseError: { ...disclosure, on: { press: "onRetry" } },
   TaskList: ai(collected("item", "tasks", { rename: { value: "id" } })),
   PromptSuggestions: ai(collected("item", "items", { press: "onSelect", by: "value" })),
-  PromptInput: ai({ missing: composed }),
-  PromptAttachments: ai({ missing: composed }),
-  MessageList: ai({ missing: composed }),
-  Reasoning: ai({ missing: composed }),
-  Confirmation: ai({ missing: composed }),
-  Citations: ai({ missing: composed }),
-  SourceCard: ai({ missing: composed }),
-  MessageFeedback: ai({ missing: composed }),
+  PromptInput: {
+    ...value("value", "ai"),
+    on: { submit: "onSubmit" },
+    gives: "submit",
+    inside: [
+      { as: "PromptInputTextarea" },
+      { as: "PromptInputToolbar", inside: [{ as: "PromptInputSubmit" }] },
+    ],
+  },
+  PromptAttachments: ai({
+    on: { change: "onAttachmentsChange" },
+    gives: "change",
+    inside: [{ as: "PromptAttachmentsPick" }, { as: "PromptAttachmentsList" }],
+  }),
+  MessageList: ai({ form: "messages" }),
+  Reasoning: {
+    ...disclosure,
+    inside: [{ as: "ReasoningTrigger" }, { as: "ReasoningContent", holds: true }],
+  },
+  Confirmation: ai({ form: "confirmation" }),
+  Citations: ai({
+    ...collected("source", "sources", { fixed: { type: "source" } }),
+    inside: [{ as: "CitationSources" }],
+  }),
+  SourceCard: ai({ form: "source" }),
+  MessageFeedback: {
+    ...value("value", "ai"),
+    ...collected("reason", "reasons"),
+    on: { submit: "onSubmit" },
+    gives: "submit",
+    spreads: true,
+  },
   Chart: { from: "chart", form: "chart" },
   DataTable: { from: "data-table", on: { press: "onRowClick" } },
   Editor: { from: "editor", on: { change: "onValueChange" }, gives: "change" },
@@ -187,6 +241,14 @@ export const CHARTS: Readonly<Record<string, string>> = {
   donut: "DonutChart",
   radar: "RadarChart",
 };
+
+/** Components whose `as` draws them on another element, by `asChild`. */
+export const SPANS: ReadonlySet<string> = new Set(["Stack", "Grid", "StackItem", "GridItem"]);
+
+/** Attributes React spells its own way: the page's own names, for the other runtimes. */
+const SPELLED = new Set(["tabIndex", "autoFocus", "autoComplete", "enterKeyHint", "inputMode"]);
+export const attributeName = (name: string): string =>
+  SPELLED.has(name) ? name.toLowerCase() : name;
 
 /** A MediaItem's props that are its picture's. */
 export const MEDIA_IMAGE = ["src", "alt", "placeholder", "fallbackText", "badge"] as const;

@@ -28,7 +28,18 @@ import {
   quote,
   type ScopeNames,
 } from "./expression";
-import { CHARTS, type Emit, emitOf, exportOf, MEDIA_IMAGE } from "./table";
+import { MISSING } from "./runtimes.generated";
+import {
+  CHARTS,
+  type Emit,
+  emitOf,
+  exportOf,
+  type InsideEmit,
+  MEDIA_IMAGE,
+  RUNTIME_NAMES,
+  type Runtime,
+  SPANS,
+} from "./table";
 
 /** One problem with compiling a view: a validation error, or what the output has no form for. */
 export interface Issue {
@@ -62,12 +73,33 @@ export type View =
       readonly index: string | undefined;
       readonly body: View;
     }
+  /** What plays its way in and out: one that is there on a condition, or a list's items. */
+  | {
+      readonly kind: "presence";
+      readonly motion: readonly Prop[];
+      readonly body: View;
+      readonly when?: {
+        readonly test: string;
+        /** The variables it is drawn from, to keep as they last were while it leaves. */
+        readonly keep: readonly string[];
+      };
+      readonly each?: {
+        readonly list: string;
+        readonly item: string;
+        readonly index: string | undefined;
+        readonly key: string;
+        readonly test?: string;
+      };
+    }
   /** Several in one place; `key` where a list needs one. */
   | { readonly kind: "fragment"; readonly key?: string; readonly children: readonly View[] };
 
+/** A prop by the name React gives it; the other printers know theirs from it. */
 export interface Prop {
   readonly name: string;
   readonly value: Value;
+  /** It holds the component's state. */
+  readonly state?: true;
 }
 
 export type Value =
@@ -79,10 +111,13 @@ export type Value =
   | { readonly kind: "list"; readonly items: readonly ListItem[] }
   /** A function: what the user did, or what the component draws. */
   | { readonly kind: "handler"; readonly param?: string; readonly body: readonly Doc[] }
+  /** Elements drawn on demand. */
+  | { readonly kind: "draw"; readonly views: readonly View[] }
+  /** The row at `index` of `list`, its item named `item`. */
   | {
-      readonly kind: "render";
-      readonly params: string;
-      readonly before: readonly string[];
+      readonly kind: "row";
+      readonly list: string;
+      readonly item: string;
       readonly views: readonly View[];
     }
   | { readonly kind: "spread"; readonly code: string };
@@ -136,7 +171,51 @@ export function pascal(name: string): string {
   return /^[A-Z]/.test(joined) ? joined : `Block${joined}`;
 }
 
-export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
+/** How many elements `views` come to, as code. */
+function countOf(views: readonly View[]): string {
+  let fixed = 0;
+  const counted: string[] = [];
+  for (const view of views) {
+    if (view.kind === "each" || (view.kind === "presence" && view.each !== undefined)) {
+      const { list, item, index } =
+        view.kind === "each" ? view : (view.each as NonNullable<typeof view.each>);
+      const test =
+        view.kind === "presence"
+          ? view.each?.test
+          : view.body.kind === "if"
+            ? view.body.test
+            : undefined;
+      counted.push(
+        test === undefined
+          ? `${list}.length`
+          : `${list}.filter((${item}${index === undefined ? "" : `, ${index}`}) => ${test}).length`,
+      );
+    } else if (view.kind === "if" || view.kind === "presence") {
+      const test = view.kind === "if" ? view.test : (view.when?.test ?? "true");
+      const [yes, no] = view.kind === "if" ? [view.yes, view.other] : [[view.body], []];
+      counted.push(`(${test} ? ${countOf(yes)} : ${countOf(no)})`);
+    } else fixed++;
+  }
+  if (fixed > 0 || counted.length === 0) counted.push(String(fixed));
+  return counted.join(" + ");
+}
+
+/** Whether what `view` prints names `name`. */
+const mentions = (view: unknown, name: string): boolean =>
+  new RegExp(`(?<![\\w$])${name.replace(/\$/g, "\\$")}(?![\\w$-])`).test(JSON.stringify(view));
+
+/** `view` told from its siblings by `key` (code). */
+export const keyed = (view: View, key: string): View =>
+  view.kind === "element"
+    ? { ...view, props: [{ name: "key", value: code(key) }, ...view.props] }
+    : { kind: "fragment", key, children: [view] };
+
+export function build(
+  tree: GenTree,
+  catalog: Catalog,
+  issues: Issue[],
+  target: Runtime = "react",
+): Built {
   const names: Names = {
     ops: new Set(),
     data: false,
@@ -144,6 +223,7 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
     locale: false,
     timeZone: false,
     actions: new Set(),
+    refs: new Set(),
   };
   const imports = new Map<string, Set<string>>();
   const blocks = new Map<string, string>();
@@ -217,43 +297,55 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
   /** Whether `motion` says how the node comes and goes, beside its own children's shift. */
   const comes = (motion: GenMotion | undefined): motion is GenMotion =>
     motion !== undefined && MOTION.some((name) => motion[name] !== undefined);
-  const presence = (motion: GenMotion, children: readonly View[]): View => ({
-    kind: "element",
-    name: use("PresenceGroup", "motion"),
-    props: motionProps(motion),
-    children,
-  });
-
   /** A child id as what stands in its place: its element, a condition, a list. */
   const place = (id: string, scope: ScopeNames | undefined, flow: NodeFlow): View[] => {
     const node = tree.nodes.get(id);
     if (node === undefined) return [];
     if (node.each !== undefined) return repeat(node, scope, flow);
     const own = self(node, scope, flow);
-    const view: View =
-      node.when === undefined
-        ? own
-        : { kind: "if", test: condition(node.when, scope, names), yes: [own], other: [] };
-    return comes(node.motion) && (node.when !== undefined || node.motion.appear === true)
-      ? [presence(node.motion, [view])]
-      : [view];
+    const test = node.when === undefined ? undefined : condition(node.when, scope, names);
+    if (comes(node.motion) && (test !== undefined || node.motion.appear === true)) {
+      use("PresenceGroup", "motion");
+      const keep: string[] = [];
+      for (let current = scope; current !== undefined; current = current.parent)
+        keep.unshift(current.item, current.index);
+      return [
+        {
+          kind: "presence",
+          motion: motionProps(node.motion),
+          body: own,
+          when: {
+            test: test ?? "true",
+            keep: ["data", ...keep].filter((name) => mentions([own, test], name)),
+          },
+        },
+      ];
+    }
+    return [test === undefined ? own : { kind: "if", test, yes: [own], other: [] }];
   };
 
   const repeat = (node: GenNode, scope: ScopeNames | undefined, flow: NodeFlow): View[] => {
     const own = inner(node, scope);
     const list = listOf(node, scope);
     const key = keyOf(node, own);
-    let body = keyed(self(node, own, flow), key);
-    if (node.when !== undefined)
-      body = { kind: "if", test: condition(node.when, own, names), yes: [body], other: [] };
+    const item = self(node, own, flow);
+    const shown = node.when === undefined ? undefined : condition(node.when, own, names);
+    const at = { list, item: own.item, index: own.indexed ? own.index : undefined };
+    const body = keyed(item, key);
     const each: View = {
       kind: "each",
-      list,
-      item: own.item,
-      index: own.indexed ? own.index : undefined,
-      body,
+      ...at,
+      body: shown === undefined ? body : { kind: "if", test: shown, yes: [body], other: [] },
     };
-    const drawn = comes(node.motion) ? presence(node.motion, [each]) : each;
+    if (comes(node.motion)) use("PresenceGroup", "motion");
+    const drawn: View = comes(node.motion)
+      ? {
+          kind: "presence",
+          motion: motionProps(node.motion),
+          body: item,
+          each: { ...at, key, ...(shown === undefined ? {} : { test: shown }) },
+        }
+      : each;
     const empty = node.each?.empty;
     if (empty === undefined) return [drawn];
     let some = `${list}.length > 0`;
@@ -276,11 +368,6 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
           },
         ];
   };
-
-  const keyed = (view: View, key: string): View =>
-    view.kind === "element"
-      ? { ...view, props: [{ name: "key", value: code(key) }, ...view.props] }
-      : { kind: "fragment", key, children: [view] };
 
   /** A node where it shows: its placeholder, its error or itself. */
   const self = (node: GenNode, scope: ScopeNames | undefined, flow: NodeFlow): View => {
@@ -324,7 +411,8 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
     names.actions.add(handler.action);
     const call = member("actions", handler.action);
     const params = paramsOf(handler.params ?? {}, scope);
-    if (value !== undefined) params.push([...(value === "value" ? [value] : [`value: ${value}`])]);
+    if (value !== undefined)
+      params.push(value === "value" || value.startsWith("...") ? value : `value: ${value}`);
     if (params.length === 0) return [`${call}()`];
     const shape = literal(handler.params ?? {}, compute(scope));
     if (value === undefined) return [[`${call}(`, shape, ")"]];
@@ -387,6 +475,21 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
         out.set(name, date === quote(written) ? text(written) : code(date));
       } else if (written !== undefined) out.set(name, code(literal(written)));
     }
+    const ref = out.get("ref");
+    if (ref !== undefined) {
+      if (ref.kind !== "text" || scope !== undefined || node.each !== undefined)
+        issue(
+          node,
+          "props.ref",
+          "A ref is one element's.",
+          "Name it on a node that does not repeat.",
+        );
+      else {
+        names.refs.add(ref.text);
+        interactive = true;
+        out.set("ref", code(member("refs?", ref.text)));
+      }
+    }
     for (const [slot, ids] of Object.entries(node.slots)) {
       out.set(slot, { kind: "view", views: ids.flatMap((id) => place(id, scope, flow)) });
     }
@@ -412,7 +515,7 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
     const written = node.props[name];
     let write: string | undefined;
     if (bound !== undefined) {
-      out.push({ name: prop, value: code(as(binding(bound, scope, names).code)) });
+      out.push({ name: prop, value: code(as(binding(bound, scope, names).code)), state: true });
       const ref = typeof bound === "string" ? bound : "ref" in bound ? bound.ref : undefined;
       write = ref === undefined ? undefined : pointerCode(ref, scope);
     } else if (written !== undefined) {
@@ -499,7 +602,9 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
       const entry = catalog.components.get(node.component) as CatalogComponent;
       const within = node.each === undefined ? scope : inner(node, scope);
       const props = own(node, entry, within, flow);
-      const entries: [string, Value][] = [];
+      const entries: [string, Value][] = Object.entries(emit.fixed ?? {}).flatMap(
+        ([key, value]): [string, Value][] => (props.has(key) ? [] : [[key, text(value)]]),
+      );
       let by = props.get(emit.by ?? "");
       if (emit.by === "id") {
         by =
@@ -555,13 +660,13 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
     const entry = catalog.components.get(node.component) as CatalogComponent;
     const emit = emitOf(node.component);
     const flow = flowOf(entry.flow, node.props);
-    if (emit.missing !== undefined) {
+    if (target !== "react" && MISSING[target].includes(node.component)) {
       issue(
         node,
         "component",
-        `${node.component} has no written form yet: ${emit.missing}.`,
+        `WeiUI for ${RUNTIME_NAMES[target]} has no ${node.component}.`,
         "Use another component, or a Block.",
-        "no-emitter",
+        "not-in-runtime",
       );
       return { kind: "fragment", children: [] };
     }
@@ -652,12 +757,24 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
       Object.entries(emit.on ?? {}).flatMap(([event, prop]): Prop[] => {
         if (skip.includes(event as GenEvent)) return [];
         const gives = emit.gives === event;
-        const body = calls(node, event as GenEvent, scope, gives ? "value" : undefined);
-        return body.length === 0 ? [] : [handler(prop, body, gives ? "value" : undefined)];
+        const param = emit.spreads === true ? "given" : "value";
+        const value = emit.spreads === true ? "...given" : param;
+        const body = calls(node, event as GenEvent, scope, gives ? value : undefined);
+        return body.length === 0 ? [] : [handler(prop, body, gives ? param : undefined)];
       });
+    /** The parts a component is written with around, or instead of, its children. */
+    const inside = (parts: readonly InsideEmit[]): View[] =>
+      parts.map((part) => ({
+        kind: "element",
+        name: use(part.as, emit.from),
+        props: [],
+        children: part.holds === true ? childrenOf(node, scope, flow) : inside(part.inside ?? []),
+      }));
     const rest = (): Prop[] => [...props].map(([key, value]) => ({ name: key, value }));
     const at: Prop[] =
-      node.at === undefined ? [] : [{ name: "at", value: code(literal(node.at as JsonObject)) }];
+      node.at === undefined
+        ? []
+        : [{ name: "at", value: code(literal(node.at as JsonObject, compute(scope))) }];
     const fixed: Prop[] = Object.entries(emit.fixed ?? {}).map(([key, value]) => ({
       name: key,
       value: code(literal(value)),
@@ -671,7 +788,9 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
 
     switch (emit.form) {
       case "select": {
-        const outer = take("aria-label");
+        const outer = take(
+          ...[...props.keys()].filter((key) => /^(?:aria|data)-|^(?:role|title|id)$/.test(key)),
+        );
         const placeholder = props.get("placeholder");
         props.delete("placeholder");
         const shown = chosen(node, scope, placeholder);
@@ -709,7 +828,7 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
         interactive ||= picture !== undefined;
         const value: Value =
           picture?.kind === "view"
-            ? { kind: "render", params: "", before: [], views: picture.views }
+            ? { kind: "draw", views: picture.views }
             : image.length === 0
               ? code("null")
               : { kind: "object", entries: image };
@@ -726,6 +845,33 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
         return virtual(node, scope, flow, [...rest(), ...events(), ...attributes], name);
       case "chart":
         return chart(node, props, attributes, scope);
+      case "messages": {
+        const messages = childrenOf(node, scope, flow);
+        return drawn(
+          [{ name: "count", value: code(countOf(messages)) }, ...rest(), ...attributes],
+          messages,
+        );
+      }
+      case "confirmation": {
+        const answers = (["approve", "deny", "edit"] as const).flatMap((part) => {
+          const [answer] = partsOf(node, part);
+          const body = answer === undefined ? [] : calls(answer, "press", scope);
+          return body.length === 0 ? [] : [handler(`on${pascal(part)}`, body)];
+        });
+        return drawn([...rest(), ...answers, ...attributes], []);
+      }
+      case "source": {
+        const link = take("linkTarget");
+        const source: Value = {
+          kind: "object",
+          entries: [
+            ...(props.has("type") ? [] : [["type", text("source")] as const]),
+            ...(props.has("sourceId") ? [] : [["sourceId", text(node.id)] as const]),
+            ...props,
+          ],
+        };
+        return drawn([{ name: "source", value: source }, ...link, ...attributes], []);
+      }
       default: {
         const presses: Doc[] = [];
         const data: Prop[] =
@@ -737,9 +883,20 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
             ? []
             : [handler(emit.items.press, presses, "chosen")];
         const children =
-          emit.items === undefined && entry.children !== "none"
-            ? childrenOf(node, scope, flow)
-            : [];
+          emit.inside !== undefined
+            ? inside(emit.inside)
+            : emit.items === undefined && entry.children !== "none"
+              ? childrenOf(node, scope, flow)
+              : [];
+        const as = SPANS.has(node.component) ? props.get("as") : undefined;
+        if (as?.kind === "text") {
+          props.delete("as");
+          const inner: View = { kind: "element", name: as.text, props: [], children };
+          return drawn(
+            [{ name: "asChild", value: code("true") }, ...rest(), ...at, ...attributes],
+            [inner],
+          );
+        }
         return drawn(
           [
             ...fixed,
@@ -779,6 +936,10 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
         name: "params",
         value: { kind: "spread", code: binding(node.bind.params, scope, names).code },
       });
+    }
+    for (const [slot, ids] of Object.entries(node.slots)) {
+      const views = ids.flatMap((id) => place(id, scope, flow));
+      params.push({ name: slot, value: { kind: "view", views } });
     }
     return {
       kind: "element",
@@ -998,12 +1159,9 @@ export function build(tree: GenTree, catalog: Catalog, issues: Issue[]): Built {
         {
           name: "children",
           value: {
-            kind: "render",
-            params: "{ index }",
-            before: [
-              `const ${within.item} = ${list}[index]`,
-              `if (${within.item} === undefined) return null`,
-            ],
+            kind: "row",
+            list,
+            item: within.item,
             views: [row],
           },
         },

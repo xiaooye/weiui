@@ -105,7 +105,7 @@ function roomText(entries: readonly CatalogComponent[]): string {
     return props.length === 0 ? [] : [`${entry.name}: ${props.join(", ")}`];
   });
   return [
-    `Layout follows the width of the room a node stands in, not of the window. Sizes: ${ROOM_SIZE_NAMES.join(", ")} (from 640, 768, 1024, 1280, 1536, 2048px up). "show":{"from"?:size,"until"?:size} shows a node only from, or only below, a size.`,
+    `Layout follows the width of the room a node stands in, not of the window. Sizes: ${ROOM_SIZE_NAMES.join(", ")} (from 400, 640, 768, 1024, 1280, 1536, 2048px up). "show":{"from"?:size,"until"?:size} shows a node only from, or only below, a size.`,
     takes.length > 0
       ? ` "at":{"md":{…}} sets props from a size up, over the node's own (${takes.join("; ")}).`
       : "",

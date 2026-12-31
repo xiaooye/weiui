@@ -16,7 +16,8 @@ export interface PageTool {
   title?: string;
   description: string;
   inputSchema: Record<string, unknown>;
-  annotations?: { readOnlyHint?: boolean };
+  /** As the MCP server gives them: a browser reads those it knows. */
+  annotations?: Readonly<Record<string, boolean | string>>;
   run:
     | { kind: "mcp"; endpoint: string }
     | {
@@ -146,7 +147,7 @@ export function registration(
     ...(tool.title ? { title: tool.title } : {}),
     description: tool.description,
     inputSchema: tool.inputSchema,
-    annotations: { readOnlyHint: tool.annotations?.readOnlyHint ?? false },
+    annotations: { readOnlyHint: false, ...tool.annotations },
   };
   return shape === "flat"
     ? { name: tool.name, ...described, execute }

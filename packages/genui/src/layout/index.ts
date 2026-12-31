@@ -11,6 +11,7 @@
  * Kept off the root entry: a host that does not print layouts never bundles `layoutStyle`.
  */
 
+export { type LayoutProps, layoutProps } from "./props";
 export {
   boxlessReason,
   type FlowKind,
