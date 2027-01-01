@@ -3,6 +3,7 @@
  * props the component takes. A printer gives how it writes elements inside an expression.
  */
 
+import { escapeRegExp } from "../regexp";
 import type { Built, ListItem, Value, View } from "./build";
 import { bracket, type Doc, group, hardline, indent, joinDocs, line, softline } from "./doc";
 import { property, quote } from "./expression";
@@ -114,7 +115,7 @@ export class Guards {
     if (this.held.length === 0) return undefined;
     const text = JSON.stringify(content, (_, each) => (each?.kind === "handler" ? null : each));
     const tests = this.held.filter((test) => {
-      const path = test.slice("isTrue(".length, -1).replace(/[$.]/g, "\\$&");
+      const path = escapeRegExp(test.slice("isTrue(".length, -1));
       return new RegExp(`(?<![\\w$.])${path}(?![\\w$])`).test(text);
     });
     return tests.length === 0 ? undefined : tests.join(" && ");

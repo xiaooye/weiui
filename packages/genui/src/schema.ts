@@ -33,6 +33,7 @@ import {
 } from "./layout/rules";
 import type { ParamsSchema } from "./params";
 import { REF_PATTERN, REPEAT_NAME_PATTERN } from "./refs";
+import { escapeRegExp } from "./regexp";
 import { fieldsOf } from "./stream";
 
 export interface SchemaOptions {
@@ -43,10 +44,6 @@ export interface SchemaOptions {
 const DRAFT = "https://json-schema.org/draft/2020-12/schema";
 /** A JSON Pointer that goes through no `__proto__`, `constructor` or `prototype`. */
 const POINTER_PATTERN = "^(/(?!(__proto__|constructor|prototype)(/|$))[^/]+)+$";
-
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
 
 function propSchema(
   type: PropType,

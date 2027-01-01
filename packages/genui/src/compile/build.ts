@@ -12,6 +12,7 @@ import { parsePointer } from "../json";
 import { layoutProps } from "../layout/props";
 import { flowOf, type NodeFlow } from "../layout/rules";
 import { parseRef } from "../refs";
+import { escapeRegExp } from "../regexp";
 import { BLOCK } from "../validate";
 import type { Doc } from "./doc";
 import {
@@ -243,7 +244,7 @@ function filling(views: readonly View[]): readonly View[] {
 
 /** Whether what `view` prints names `name`. */
 const mentions = (view: unknown, name: string): boolean =>
-  new RegExp(`(?<![\\w$])${name.replace(/\$/g, "\\$")}(?![\\w$-])`).test(JSON.stringify(view));
+  new RegExp(`(?<![\\w$])${escapeRegExp(name)}(?![\\w$-])`).test(JSON.stringify(view));
 
 /** `view` told from its siblings by `key` (code). */
 export const keyed = (view: View, key: string): View =>
